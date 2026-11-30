@@ -1,9 +1,9 @@
 {
  "kind": "scan_coverage",
  "schema": 1,
- "as_of": "2026-11-30T14:48:01+09:00",
+ "as_of": "2026-11-30T15:50:03+09:00",
  "date": "2026-11-30",
- "cut": "14:47",
+ "cut": "15:45",
  "definitions": {
   "target": "감시 대상 = 수집기 fetch_log 고유 종목(유니버스)",
   "completed": "완료 = 대상 중 해당 세션(장중) 1분봉을 가진 종목",
@@ -25,7 +25,7 @@
    "coverage_pct": 99.3,
    "unprocessed_pct": 0.7,
    "fetch_errors": 0,
-   "last_bar_kst": "2026-11-30T14:46:00",
+   "last_bar_kst": "2026-11-30T15:46:00",
    "stale_examples": [
     "KRW-SOPH",
     "KRW-ZIL"
@@ -35,37 +35,37 @@
    "listed_raw": null,
    "excluded_note": "KRW 마켓만 감시(BTC/USDT 마켓 제외) — 원천 목록 수는 수집기가 남기지 않음",
    "round": {
-    "last_batch_processed": 233,
-    "last_unique_fetched": 233,
+    "last_batch_processed": 234,
+    "last_unique_fetched": 234,
     "last_dedup_skipped": 0,
-    "missing_markets": 69
+    "missing_markets": 67
    },
    "db": {
-    "candles_1m": 1294970,
-    "db_bytes": 256581632
+    "candles_1m": 1301182,
+    "db_bytes": 257900544
    },
    "source": "scheduled-actions/📈-업비트-모의투자-분석/state/{upbit_1m.db,dashboard_stats.json}"
   },
   "KR": {
    "market": "KR",
    "date": "2026-11-30",
-   "cut": "14:47",
+   "cut": "15:45",
    "ok": true,
    "session_state": "in_session",
    "target": 3227,
-   "target_snapshot": 3169,
-   "completed": 3117,
+   "target_snapshot": 3171,
+   "completed": 3120,
    "completed_basis": "bars_in_session(window_probe)",
    "on_time": null,
    "fresh": null,
-   "visited_today": 3172,
-   "visited_session": 3172,
-   "unprocessed": 110,
-   "excluded": 1155,
+   "visited_today": 3174,
+   "visited_session": 3174,
+   "unprocessed": 107,
+   "excluded": 1154,
    "listed_raw": 4325,
    "excluded_by_reason": {
     "non_code": 436,
-    "price_under_1000": 134,
+    "price_under_1000": 133,
     "etf_etn_spac_pref": 585
    },
    "quarantined": 5,
@@ -79,21 +79,21 @@
     "265690.KS",
     "377460.KQ"
    ],
-   "quarantine_updated_at": "2026-11-30T14:45:49+09:00",
+   "quarantine_updated_at": "2026-11-30T15:45:51+09:00",
    "quarantine_note": "야후 404 격리 종목 — 순환 재시도에서 제외(네이버 실시간 보강은 유지), 1·2·4·7일 간격으로 자동 재시도. 사유: 봉 0 + 404 / 연속 3회 404 / 유니버스 밖 잔존",
-   "coverage_pct": 96.6,
-   "unprocessed_pct": 3.4,
-   "completed_ledger": 3164,
+   "coverage_pct": 96.7,
+   "unprocessed_pct": 3.3,
+   "completed_ledger": 3166,
    "ledger_gap_note": "원장(방문) − 봉 기준 차이는 '방문했으나 봉 0' 종목이다",
    "fetch_errors": 0,
    "round": {
-    "visited": 41,
-    "rotation": 41,
+    "visited": 15,
+    "rotation": 15,
     "priority": 0,
     "budget_s": 42.0,
-    "elapsed_s": 42.1,
-    "naver_seconds": 10.05,
-    "at": "2026-11-30T14:45:49+09:00",
+    "elapsed_s": 44.0,
+    "naver_seconds": 7.03,
+    "at": "2026-11-30T15:45:51+09:00",
     "order_mode": "lru",
     "pending_priority": 0
    },
@@ -129,16 +129,33 @@
  },
  "candidate_zero_suffix": {
   "UP": "평가 범위 302/304(99.3%) · 미처리 2종목(0.7%) — 스캔 미완료",
-  "KR": "평가 범위 3,117/3,227(96.6%) · 미처리 110종목(3.4%) — 스캔 미완료 · 404 격리 5종목",
+  "KR": "평가 범위 3,120/3,227(96.7%) · 미처리 107종목(3.3%) — 스캔 미완료 · 404 격리 5종목",
   "US": "평가 범위 1,398/1,400(99.9%) · 미처리 2종목(0.1%) — 스캔 미완료"
  },
- "cut_note": null,
+ "cut_note": "장 마감 후 — 15:45 마감 컷",
  "cut_in_future": false,
- "alerts": [],
+ "alerts": [
+  {
+   "kind": "round_yield_low",
+   "market": "KR",
+   "severity": "warn",
+   "evidence": {
+    "round_rotation": 15,
+    "threshold": 25,
+    "budget_s": 42.0,
+    "elapsed_s": 44.0,
+    "naver_seconds": 7.03
+   },
+   "cause": "KR 스캔 미완료: 최근 회차 순환 처리 15종목(예산 42.0s, 회차 44.0s, 네이버 보강 7.03s) → 예산·선행비용(유니버스+네이버) 대비 순환 처리량 부족",
+   "sig": "SCAN_091E5A1977",
+   "date": "2026-11-30",
+   "detected_at": "2026-11-30T15:50:03+09:00"
+  }
+ ],
  "producer": {
   "script": "research/scan_coverage.py",
   "mode": "light",
-  "elapsed_s": 8.87
+  "elapsed_s": 11.6
  },
  "written": {
   "out": "/workspace/scheduled-actions/📊-업비트-전진검증-채점/state/scan_coverage_latest.json"
