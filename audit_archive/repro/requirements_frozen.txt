@@ -1,0 +1,61 @@
+# 실측 고정 의존성 — `pip freeze` 발췌 (2026-12-01 KST)
+# ─────────────────────────────────────────────────────────────────────────────
+# 두 런타임이 있다. 어느 것으로 돌렸는지가 결과 숫자에 영향을 준다(특히 numpy 소수 자리).
+#
+# ① 운영 런타임  /usr/local/bin/python3  (Python 3.12.16, Linux 6.12.118 x86_64, CPU 2코어)
+#    수집기·발송·원장·평가 스크립트가 쓰는 기본 파이썬.
+#      python3 -m pip freeze | grep -E '^(numpy|scipy|pandas|scikit-learn|polars|pyarrow|psutil|requests|yfinance|websockets)='
+#
+# ② 연구 런타임  <WORKSPACE>/.venv_research/bin/python  (Python 3.12.16)
+#    P0 ML 환경·무거운 연구용. torch/tensorflow 는 설치하지 않았다.
+#      <WORKSPACE>/.venv_research/bin/python -m pip freeze
+#
+# 재현 시에는 ①을 권장한다 — 원장·평가(forecast_ledger/forecast_eval)와 repro_verify 는
+# **numpy + 표준 라이브러리만** 쓰므로 ①로 충분하고, 숫자도 이 파일과 같은 소수 자리로 나온다.
+# repro_verify 는 rtol 1e-6 로 비교하므로 numpy 패치 버전 차이는 흡수된다.
+
+# ── ① 운영 런타임 (2026-12-01 실측)
+joblib==1.6.0
+narwhals==2.29.0
+numpy==2.5.4
+packaging==26.3
+pandas==3.1.1
+polars==2.1.0
+psutil==7.2.2
+python-dateutil==4.0.0
+pytz==2026.6
+requests==2.34.2
+scikit-learn==1.9.1
+scipy==1.18.1
+threadpoolctl==3.8.0
+tzdata==2026.6
+websockets==17.4
+yfinance==1.8.0
+
+# ── ② 연구 런타임 (2026-12-01 실측, <WORKSPACE>/.venv_research)
+#    주의: 운영과 numpy 패치 버전이 다르다(2.5.5 vs 2.5.4). 같은 결과를 기대하려면 한쪽으로 통일한다.
+# cloudpickle==3.1.3
+# contourpy==1.4.0
+# cycler==0.12.1
+# duckdb==2.0.1
+# fonttools==4.68.0
+# hdbscan==0.8.44
+# joblib==1.6.0
+# kiwisolver==1.5.1
+# lightgbm==4.7.0
+# matplotlib==3.11.2
+# narwhals==2.29.0
+# numpy==2.5.5
+# packaging==26.3
+# pillow==13.0.0
+# polars==2.1.0
+# polars-runtime-32==2.1.0
+# pyarrow==26.0.1
+# pyparsing==3.3.3
+# python-dateutil==4.0.0
+# river==0.27.0
+# scikit-learn==1.9.1
+# scipy==1.18.1
+# threadpoolctl==3.8.0
+# tzdata==2026.6
+# websockets==17.4

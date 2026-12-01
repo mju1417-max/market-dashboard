@@ -270,8 +270,8 @@ RULES: list[FileRule] = [
     FileRule("research/tests", "*.py", "tests", "tests", "테스트 코드", False),
     FileRule("research/test_results", "*.json", "tests/test_results", "tests", "테스트 실행 결과", False),
     # 독립 재현 패키지 (P3 산출물 경로 자동 포함)
-    FileRule("research/repro", "**/*", "repro", "repro", "독립 재현 패키지(스키마·스크립트·기대값)", False),
-    FileRule("research/repro", "*", "repro", "repro", "독립 재현 패키지(최상위 파일)", False),
+    FileRule("research/repro_package", "**/*", "repro", "repro", "독립 재현 패키지(P3 스키마·스크립트·기대값)", False),
+    FileRule("research/repro", "**/*", "repro", "repro", "독립 재현 패키지(보조 경로)", False),
     # 예측 성능 평가 원장 (P4 산출물 경로 자동 포함)
     FileRule("research", "*forecast*ledger*.jsonl", "forward/prediction_ledger", "forward",
              "판단 시점 예측 기록(append-only)", False),
