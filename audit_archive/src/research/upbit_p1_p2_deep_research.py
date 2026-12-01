@@ -1184,7 +1184,6 @@ def load_p108_samples(days=3):
     conn.close()
     df["day_ord"] = pd.to_datetime(df.day).astype("int64") // 86400_000_000_000
     days = np.sort(df.day_ord.unique())
-    oos = days[-days:]
     # p108 의 창 분할 = 마지막 30%(최소 3일)
     k = max(3, int(round(len(days) * 0.3)))
     oos = days[-k:]
