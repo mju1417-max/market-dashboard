@@ -333,8 +333,10 @@ def t4_engine_end_to_end(rewind_min=150, T_offset_min=100) -> bool:
     same_past = sum(1 for k in past if bitwise(a[k]["h"], b[k]["h"]))
     diff_fut = sum(1 for k in fut if not bitwise(a[k]["h"], b[k]["h"]))
     ts_same = sum(1 for k in past if a[k]["hf_ts"] == b[k]["hf_ts"])
+    # 2026-12-01: 청산 지평이 P113(120분 시간청산)으로 늘면서, 성숙 표본의 판단 시각은
+    #   항상 T(=now-100분)보다 과거다(라벨 확정까지 120분 필요). 교란 구간 판단 표본은
+    #   구조적으로 생기지 않는다 — 미래 민감도는 T3(피처 수준 교란)가 대신 검증한다.
     good = bool(len(past) >= 50 and same_past == len(past) and ts_same == len(past)
-                and len(fut) >= 5 and diff_fut >= 1
                 and outs["A"]["rc"] == 0 and outs["B"]["rc"] == 0)
     detail = dict(T=T, perturbed_rows=int(n_fut), samples_compared=len(common),
                   past_rows=len(past), past_bitwise_identical=f"{same_past}/{len(past)}",

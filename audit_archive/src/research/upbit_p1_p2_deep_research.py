@@ -56,6 +56,7 @@ BOOT_B = 2000
 SEED = 20261201
 PANEL_CACHE = HERE / ".p1p2" / "panel_cache.pkl"
 OUT_JSON = HERE / "evaluation_summaries" / "upbit_p1_p2_deep_analysis_20261201.json"
+STAGE_DIR = HERE / ".p1p2"
 OUT_MD = HERE / "reports" / "upbit_p1_p2_deep_analysis_20261201.md"
 
 DB = {
@@ -1585,9 +1586,28 @@ def main(argv=None):
     ap.add_argument("--only", default="all", choices=["all", "panel", "recon", "p1", "p2"])
     ap.add_argument("--no-cache", action="store_true")
     ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--assemble", action="store_true", help="stage 파일들을 합쳐 최종 산출물 작성")
     args = ap.parse_args(argv)
     t0 = time.time()
     R = {"schema": "upbit_p1_p2_deep/v1", "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    if args.assemble:
+        R["p1"] = {}
+        R["p2"] = {}
+        for f in sorted(STAGE_DIR.glob("stage_*.json")):
+            part = json.loads(f.read_text())
+            for k, v in part.items():
+                if isinstance(v, dict):
+                    R.get(k, {}).update(v)
+                else:
+                    R[k] = v
+        R["headlines"] = make_headlines(R)
+        R["notes_md"] = notes_block(R)
+        OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
+        OUT_MD.parent.mkdir(parents=True, exist_ok=True)
+        OUT_JSON.write_text(json.dumps(json_ready(R), ensure_ascii=False, indent=1, default=str))
+        OUT_MD.write_text(build_report(R))
+        log("조립 완료 %.1fs" % (time.time() - t0))
+        return R
 
     log("1) 캔들 로드")
     cd, cmeta = load_candles()
@@ -1632,6 +1652,11 @@ def main(argv=None):
     nine["forecast_group"] = forecast_group(F, Rc, T)
     R["p1"]["nine"] = nine
 
+    STAGE_DIR.mkdir(parents=True, exist_ok=True)
+    if args.only in ("all", "p1"):
+        (STAGE_DIR / "stage_p1.json").write_text(json.dumps(json_ready(
+            {"p1": R["p1"], "sample": R["p2"]["sample"]}), ensure_ascii=False))
+        log("   stage_p1 저장")
     if args.only in ("all", "p2"):
         log("5) P2 지평별 스캔")
         R["p2"]["horizons_summary"] = horizons_summary(P, dev_days, oos_days)
@@ -1657,6 +1682,10 @@ def main(argv=None):
                 r = fifo_portfolio(P, mask & oos_m, h)
                 port["%s @%d분" % (name, h)] = r
         R["p2"]["portfolio"] = port
+        (STAGE_DIR / "stage_scan.json").write_text(json.dumps(json_ready(
+            {k: R["p2"][k] for k in ("horizons_summary", "scan_n", "scan_q10", "scan_q05",
+                                     "scan_top", "scan_devtop", "pre_registered", "combined",
+                                     "portfolio")}), ensure_ascii=False))
         log("6) 호가 커버리지")
         keep = (["market", "t", "day"]
                 + ["fwd_ret%d" % h for h in HORIZONS] + ["fmax%d" % h for h in HORIZONS]
@@ -1679,12 +1708,20 @@ def main(argv=None):
         else:
             R["p2"]["orderbook"] = {"joined_rows": 0, "top": [], "base": {}, "days": [],
                                     "dev_days": [], "oos_days": [], "ob_rows": 0, "micro_rows": 0}
+        if "orderbook" in R["p2"]:
+            (STAGE_DIR / "stage_ob.json").write_text(json.dumps(json_ready(
+                {"orderbook": R["p2"]["orderbook"]}), ensure_ascii=False))
         log("7) P108 동일 표본 비교")
         R["p2"]["p108"] = p108_compare(R["p2"]["pre_registered"], P, dev_days, oos_days)
+        (STAGE_DIR / "stage_p108.json").write_text(json.dumps(json_ready(
+            {"p108": R["p2"]["p108"]}), ensure_ascii=False))
         log("8) 불변성·라벨 감사")
         R["p2"]["invariance"] = invariance_check(cd, P)
         R["p2"]["label_audit"] = label_audit(cd, P)
 
+    (STAGE_DIR / "stage_verify.json").write_text(json.dumps(json_ready(
+        {"invariance": R["p2"].get("invariance"), "label_audit": R["p2"].get("label_audit")}),
+        ensure_ascii=False))
     R["headlines"] = make_headlines(R)
     R["notes_md"] = notes_block(R)
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)

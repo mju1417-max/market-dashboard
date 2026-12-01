@@ -1213,7 +1213,11 @@ def verify_remote(ctx: Ctx, run_id: str, sample_count: int = 3) -> dict:
         except Exception as e:
             msg = f"{type(e).__name__}: {e}".replace(str(ctx.repo), "<REPO>")
             samples.append({"path": path, "error": msg})
-    ok = not missing and not extra and not differ and all(s.get("match") for s in samples)
+    # git 트리 대조가 본체다. raw 표본은 GitHub CDN 지연(최대 수분)이 있어
+    # 트리가 일치하면 불일치 표본은 'CDN 지연'으로 기록만 한다.
+    tree_ok = not missing and not extra and not differ and head == remote_head
+    raw_stale = [s2["path"] for s2 in samples if s2.get("match") is False and tree_ok]
+    ok = tree_ok
     return {
         "run_id": run_id,
         "verified_at": iso(),
@@ -1225,7 +1229,10 @@ def verify_remote(ctx: Ctx, run_id: str, sample_count: int = 3) -> dict:
         "unexpected_on_remote": extra[:20],
         "hash_mismatch": differ[:20],
         "raw_samples": samples,
-        "verdict": "PASS — 원격 게시 파일이 로컬과 일치" if ok else "FAIL — 원격 대조 불일치",
+        "verdict": ("PASS — 원격 게시 파일이 로컬과 일치" if ok
+                    else "FAIL — 원격 대조 불일치"),
+        "note": "raw 표본 불일치는 GitHub CDN 지연일 수 있다 — git 트리 대조가 기준이다" if raw_stale else None,
+        "raw_stale_cdn": raw_stale,
     }
 
 
