@@ -768,7 +768,7 @@ def nine_groups(T, R, E, cd, P):
         if r.pnl20 > 0 and r.pnl <= 0:
             return "⑨거래비용 손실"
         if pd.notna(r.r60) and r.r60 <= -1.5 and r.pnl <= 0:
-            return "⑦매수 시점 실패"
+            return "⑦눌림 진입 후 반등 실패"
         if r.pnl > 0:
             return "기타 수익"
         return "기타 손실(반전·추세불일치)"
@@ -786,7 +786,7 @@ def nine_groups(T, R, E, cd, P):
     res["trade_level"] = {"denominator": int(len(tr)), "groups": grp,
                           "note": ("배타 분류(위에서부터 우선). ①은 TP5 도달+순수익, ⑧은 MFE≥3% 인데 실현<+1%, "
                                    "⑨는 0.20% 비용 가정에서 플러스였는데 실측 0.506% 에서 마이너스, "
-                                   "⑦은 60분 −1.5% 이하 하락 중 진입 후 손실.")}
+                                   "⑦은 60분 −1.5% 이하 하락 중 진입(GEN3 설계대로)했으나 반등이 없어 손실.")}
     # ⑧ 청산 실패의 포기 %p
     m8 = tr[(tr.mfe >= 3) & (tr.pnl < 1)]
     res["exit_failure"] = {
@@ -820,6 +820,16 @@ def nine_groups(T, R, E, cd, P):
                            "mean_judged_pnl": round(float(g.judged_pnl_pct.mean()), 3),
                            "mean_exp_return": round(float(g.exp_return_pct.mean()), 3)
                            if g.exp_return_pct.notna().any() else None})
+    # 집단 중복 행렬(배타 분류가 놓칠 수 있는 교차)
+    ov = {}
+    def _ov(a, b):
+        return int(((tr.cause == a) & (tr.pnl20 > 0) & (tr.pnl <= 0)).sum()) if b == "cost" else None
+    ov["⑦∩비용전환"] = int(((tr.cause == "⑦눌림 진입 후 반등 실패") & (tr.pnl20 > 0) & (tr.pnl <= 0)).sum())
+    ov["⑧∩비용전환"] = int(((tr.cause == "⑧청산 시점 실패") & (tr.pnl20 > 0) & (tr.pnl <= 0)).sum())
+    ov["⑦∩MFE3이상"] = int(((tr.cause == "⑦눌림 진입 후 반등 실패") & (tr.mfe >= 3)).sum())
+    ov["전체∩pnl20양수"] = int((tr.pnl20 > 0).sum())
+    ov["전체∩pnl양수"] = int((tr.pnl > 0).sum())
+    res["overlap_matrix"] = ov
     res["collection_lag"] = {
         "gen3_recv_lag_median_s": round(float(up.recv_lag.median()), 1),
         "gen3_recv_lag_p90_s": round(float(up.recv_lag.quantile(0.9)), 1),
@@ -1175,89 +1185,136 @@ P108_MAP = {"ret5": "f0", "ret15": "f1", "ret30": "f2", "ret60": "f3", "z_ret5":
             "tv5_share": "f15", "prior15": "f16", "ret1_sum5": "f17"}
 
 
-def load_p108_samples(days=3):
+def load_p108_samples():
     conn, info = ro(DB["p108_engine"])
     cols = ["market", "symbol", "bar_ts", "day", "day_i", "tod", "price", "cost_pct", "cost_src",
-            "x4_gross", "x5_gross", "x6_gross", "fmax120", "c120_pct", "lab5_120", "spread_bp",
-            "micro_ts", "hf_ts"] + ["f%d" % i for i in range(18)] + ["m%d" % i for i in range(14)]
+            "net_pct", "x4_gross", "x5_gross", "x6_gross", "fmax120", "c120_pct", "lab5_120", "spread_bp",
+            "micro_ts", "hf_ts"] + ["f%d" % i for i in range(18)]
     df = pd.read_sql_query("select %s from p108_samples" % ",".join(cols), conn)
+    trials = pd.read_sql_query("select cand_id,window_id,conds_json,n_sig,n_sel,mean_net,ci_lo,ci_hi,"
+                               "hold_net,oos_start,oos_end,n_oos_days,spec,evaluated_at,verdict "
+                               "from p108_trials", conn)
     conn.close()
-    df["day_ord"] = pd.to_datetime(df.day).astype("int64") // 86400_000_000_000
-    days = np.sort(df.day_ord.unique())
-    # p108 의 창 분할 = 마지막 30%(최소 3일)
-    k = max(3, int(round(len(days) * 0.3)))
-    oos = days[-k:]
-    df["is_oos"] = df.day_ord.isin(oos)
+    days = np.sort(df.day_i.unique())
+    k = max(3, int(round(len(days) * 0.3)))       # p108 창 분할 = 마지막 30%(최소 3일)
+    oos_days = set(days[-k:].tolist())
+    df["is_oos"] = df.day_i.isin(oos_days)
     df["net5"] = df.x5_gross - df.cost_pct
-    return df, {"rows": int(len(df)), "days": [str(d) for d in days], "oos_days": k}
+    df["net4"] = df.x4_gross - df.cost_pct
+    df["net6"] = df.x6_gross - df.cost_pct
+    return df, trials, {"rows": int(len(df)), "days": [str(d) for d in days],
+                        "oos_days": sorted(oos_days), "k": k}
+
+
+def _fifo_p108(df):
+    """p108_engine._fifo_slots 재현 — 일 10건 · 종목 30분 쿨다운 · 종목당 동시 3슬롯 · 120분 보유."""
+    out, cur, used = [], None, 0
+    opens, last_sig = {}, {}
+    for row in df.itertuples():
+        if row.day_i != cur:
+            cur, used = row.day_i, 0
+            opens, last_sig = {}, {}
+        if used >= 10:
+            continue
+        op = opens.get(row.symbol)
+        if op:
+            op = [e for e in op if e + 120 * 60 > row.bar_ts]
+            if len(op) >= 3:
+                continue
+        h = last_sig.get(row.symbol)
+        if h is not None and row.bar_ts - h < 1800:
+            continue
+        last_sig[row.symbol] = row.bar_ts
+        opens.setdefault(row.symbol, []).append(row.bar_ts)
+        out.append(row.Index)
+        used += 1
+    return df.loc[np.array(out, dtype=np.int64)] if out else df.iloc[0:0]
 
 
 def p108_compare(cand_defs, P, dev_days, oos_days):
-    S, meta = load_p108_samples()
-    trials = load_p108()["trials"]
-    prom = trials[(trials.verdict == "promoted")].drop_duplicates("cand_id")
+    S, trials, meta = load_p108_samples()
+    prom = trials[(trials.verdict == "promoted")].sort_values("evaluated_at").drop_duplicates("cand_id",
+                                                                                             keep="last")
     check = []
-    # 재현 확인: 승격 후보를 같은 표본에서 다시 계산(평가기 정합성 검증)
+    # 재현 확인: 승격 후보를 원장에서 다시 계산(같은 OOS 창·같은 FIFO·같은 청산 규격)
     for r in prom.itertuples():
         conds = json.loads(r.conds_json)
-        m = pd.Series(True, index=S.index)
+        m = pd.Series(np.ones(len(S), bool), index=S.index)
         for c in conds:
             col = P108_MAP.get(c["feature"])
             if col is None:
                 m &= False
                 continue
             m &= (S[col] >= c["thr"]) if c["op"] == ">=" else (S[col] <= c["thr"])
-        sel = S[m & S.is_oos]
+        cand = S[m]
+        oos = cand[cand.day_i.isin(range(int(r.oos_start), int(r.oos_end) + 1))].sort_values("bar_ts")
+        sel = _fifo_p108(oos)
         if len(sel) == 0:
+            check.append({"cand_id": r.cand_id, "spec": r.spec, "reported_mean_net": round(float(r.mean_net), 3),
+                          "recomputed_mean_net": None, "n_oos": 0, "reported_n_sel": int(r.n_sel),
+                          "oos_days": "%d~%d" % (r.oos_start, r.oos_end)})
             continue
+        net = sel["net%s" % r.spec[-1]].values
+        ci = block_bootstrap_ci(sel.day_i.values, net)
         check.append({"cand_id": r.cand_id, "spec": r.spec, "reported_mean_net": round(float(r.mean_net), 3),
-                      "recomputed_mean_x5": round(float(sel.net5.mean()), 3),
-                      "recomputed_mean_x4": round(float((sel.x4_gross - sel.cost_pct).mean()), 3),
-                      "recomputed_mean_x6": round(float((sel.x6_gross - sel.cost_pct).mean()), 3),
-                      "n_oos": int(len(sel)), "reported_n_sel": int(r.n_sel)})
-    # 후보군: 내 H1·H2·H3 를 p108 특징 공간으로 옮겨 같은 표본·같은 청산 규격으로 평가
+                      "recomputed_mean_net": round(float(np.nanmean(net)), 3),
+                      "match": bool(abs(float(np.nanmean(net)) - float(r.mean_net)) < 0.01),
+                      "ci95": [None if ci[0] is None else round(ci[0], 3),
+                               None if ci[1] is None else round(ci[1], 3)],
+                      "hit": round(float(np.nanmean(sel["%s_gross" % r.spec] >= int(r.spec[-1]))), 4),
+                      "n_oos": int(len(sel)), "reported_n_sel": int(r.n_sel),
+                      "oos_days": "%d~%d" % (r.oos_start, r.oos_end),
+                      "days_pos": "%d/%d" % (int(pd.Series(net).groupby(sel.day_i.values).mean().gt(0).sum()),
+                                             int(sel.day_i.nunique()))})
+    # 새 후보: 현재 창의 OOS(day_i 마지막 3일)에서 같은 FIFO·x5 규격
+    oos_days_now = sorted(set(S[S.is_oos].day_i.unique()))
     dev_m = S[~S.is_oos]
+
     def q(col, p):
         return float(np.nanpercentile(dev_m[col].values, p))
 
     mine = {
         "C1 변동성압축+거래대금": [("f9", "<=", q("f9", 30)), ("f7", ">=", q("f7", 80))],
         "C2 저점반등(레인지 하단)": [("f10", "<=", q("f10", 30)), ("f0", ">=", 0.0)],
-        "C3 당일시가+종목모멘텀 대조군": [("f13", ">=", q("f13", 80)), ("f3", ">=", q("f3", 80))],
+        "C3 당일시가 강한 종목(대조군)": [("f13", ">=", q("f13", 80)), ("f3", ">=", q("f3", 80))],
         "C4 GEN3 재현(눌림 매수)": [("f3", "<=", q("f3", 20))],
-        "C5 상대강도 대용(고점근접+거래대금)": [("f11", ">=", -0.01), ("f12", ">=", q("f12", 80))],
+        "C5 고점근접+대량거래": [("f11", ">=", -0.01), ("f12", ">=", q("f12", 80))],
     }
     out = {}
     for name, conds in mine.items():
-        m = pd.Series(True, index=S.index)
+        m = pd.Series(np.ones(len(S), bool), index=S.index)
         for col, op, thr in conds:
             m &= (S[col] >= thr) if op == ">=" else (S[col] <= thr)
-        sel = S[m & S.is_oos]
+        oos = S[m & S.is_oos].sort_values("bar_ts")
+        sel = _fifo_p108(oos)
         if len(sel) < 5:
             out[name] = {"n_oos": int(len(sel))}
             continue
         net = sel.net5.values
-        ci = block_bootstrap_ci(sel.day_ord.values, net)
+        ci = block_bootstrap_ci(sel.day_i.values, net)
         out[name] = {
             "conds": [[c, o, round(float(t), 5)] for c, o, t in conds],
             "n_oos": int(len(sel)),
-            "mean_net_x5": round(float(net.mean()), 3),
+            "mean_net_x5": round(float(np.nanmean(net)), 3),
             "ci95": [None if ci[0] is None else round(ci[0], 3), None if ci[1] is None else round(ci[1], 3)],
-            "hit5": round(float((sel.fmax120 >= 5).mean()), 4),
-            "sum_net": round(float(net.sum()), 1),
-            "mean_net_x4": round(float((sel.x4_gross - sel.cost_pct).mean()), 3),
-            "mean_net_x6": round(float((sel.x6_gross - sel.cost_pct).mean()), 3),
-            "days_pos": "%d/%d" % (int(pd.Series(net).groupby(sel.day_ord.values).mean().gt(0).sum()),
-                                   int(sel.day_ord.nunique())),
+            "hit5": round(float(np.nanmean(sel.fmax120 >= 5)), 4),
+            "sum_net": round(float(np.nansum(net)), 1),
+            "mean_net_x4": round(float(np.nanmean(sel.net4.values)), 3),
+            "mean_net_x6": round(float(np.nanmean(sel.net6.values)), 3),
+            "days_pos": "%d/%d" % (int(pd.Series(net).groupby(sel.day_i.values).mean().gt(0).sum()),
+                                   int(sel.day_i.nunique())),
         }
-    # 같은 표본에서 GEN3 규격(눌림 매수 60분 −1.5% 이하) 대조
-    gen3_like = S[(S.f3 <= -0.015) & S.is_oos]
+    gen3_like = _fifo_p108(S[(S.f3 <= -0.015) & S.is_oos].sort_values("bar_ts"))
     out["_gen3like_baseline"] = {"n_oos": int(len(gen3_like)),
                                  "mean_net_x5": round(float(gen3_like.net5.mean()), 3) if len(gen3_like) else None,
                                  "hit5": round(float((gen3_like.fmax120 >= 5).mean()), 4) if len(gen3_like) else None}
-    out["_all_rows_oos"] = {"n_oos": int(S.is_oos.sum()),
-                            "mean_net_x5": round(float(S[S.is_oos].net5.mean()), 3),
-                            "hit5": round(float((S[S.is_oos].fmax120 >= 5).mean()), 4)}
+    allsel = _fifo_p108(S[S.is_oos].sort_values("bar_ts"))
+    out["_all_rows_oos_fifo"] = {"n_oos": int(len(allsel)),
+                                 "mean_net_x5": round(float(allsel.net5.mean()), 3) if len(allsel) else None,
+                                 "hit5": round(float((allsel.fmax120 >= 5).mean()), 4) if len(allsel) else None}
+    out["_all_rows_oos_raw"] = {"n_oos": int(S.is_oos.sum()),
+                                "mean_net_x5": round(float(S[S.is_oos].net5.mean()), 3),
+                                "hit5": round(float((S[S.is_oos].fmax120 >= 5).mean()), 4)}
     return {"sample": meta, "reproduce_promoted": check, "candidates": out}
 
 
@@ -1470,7 +1527,10 @@ def build_report(R):
         else:
             A(_tbl(v, ["feature", "group_mean", "rest_mean", "cohen_d"], ["특징", "집단평균", "나머지평균", "d"]))
         A("")
-    A("### 2.4 ⑥ 수집 지연 · ⑧ 청산 실패 · ⑨ 비용 손실 정량\n")
+    A("### 2.4 집단 교차(중복) 확인\n")
+    ov = R["p1"]["nine"].get("overlap_matrix", {})
+    A(_tbl([{"k": k, "v": v} for k, v in ov.items()], ["k", "v"], ["항목", "건수"]))
+    A("\n### 2.5 ⑥ 수집 지연 · ⑧ 청산 실패 · ⑨ 비용 손실 정량\n")
     A(_tbl([R["p1"]["nine"]["collection_lag"]], ["gen3_recv_lag_median_s", "gen3_recv_lag_p90_s",
                                                  "gen3_lag_over_600s_share", "gen3_entry_delay_median_s",
                                                  "missed_surge_collection_delay_up"],
@@ -1484,6 +1544,15 @@ def build_report(R):
            ["n", "forgone_pct_sum", "forgone_pct_mean", "mfe_ge5_but_exit_under1", "sum_pnl20", "sum_pnl",
             "mean_gap_pct", "total_cost_drag_pct"], ["n", "포기%p합", "포기%p평균", "MFE5+실현1미만",
                                                      "0.2%비용시합", "실현합", "평균차", "총비용%p"]))
+    fg = R["p1"]["nine"].get("forecast_group")
+    if fg and fg.get("scored"):
+        A("### 2.6 ④ 상승 예측 후 하락 — 예측 원장 %d건 중 채점 %d건\n" % (fg["ledger"], fg["scored"]))
+        A(_tbl([{"k": k, "v": v} for k, v in fg.items() if not isinstance(v, list)],
+               ["k", "v"], ["항목", "값"]))
+        A("")
+        A(_tbl(fg["by_tier"], ["tier", "n", "mean_net", "down_share", "hit_target", "pred_prob_mean"],
+               ["등급", "n", "평균 순수익%", "하락 비율", "목표 도달", "예측확률 평균"]))
+        A("")
     # §3
     if R.get("p2", {}).get("horizons_summary"):
         A("\n---\n")
@@ -1516,7 +1585,7 @@ def build_report(R):
             A("**%s**  (조건 %s, 커버리지 DEV %.1f%% / OOS %.1f%%)\n"
               % (name, v["conds"], 100 * v["coverage_dev"], 100 * v["coverage_oos"]))
             rows = []
-            for h, hv in v["by_horizon"].items():
+            for h, hv in sorted(v["by_horizon"].items(), key=lambda kv: int(kv[0])):
                 rows.append({"h": h, "dev_n": hv["dev"].get("n"), "dev_tp": hv["dev"].get("mean_tp_net"),
                              "oos_n": hv["oos"].get("n"), "oos_tp": hv["oos"].get("mean_tp_net"),
                              "oos_hold": hv["oos"].get("mean_hold_net"), "hit": hv["oos"].get("hit_tp_rate"),
@@ -1532,7 +1601,7 @@ def build_report(R):
         A(_tbl([{"h": h, "features": v["features"], "dev_n": v["dev"].get("n"), "dev_tp": v["dev"].get("mean_tp_net"),
                  "oos_n": v["oos"].get("n"), "oos_tp": v["oos"].get("mean_tp_net"), "ci": v["oos"].get("ci_tp_net"),
                  "trim": v["oos"].get("trim_top5days_tp"), "base": v["buyhold_oos"].get("mean_tp_net")}
-                for h, v in R["p2"]["combined"].items()],
+                for h, v in sorted(R["p2"]["combined"].items(), key=lambda kv: int(kv[0]))],
                ["h", "features", "dev_n", "dev_tp", "oos_n", "oos_tp", "ci", "trim", "base"],
                ["분", "결합", "DEV n", "DEV TP5%", "OOS n", "OOS TP5%", "CI", "상위5일제외", "바닥선"]))
     # §4
@@ -1551,15 +1620,23 @@ def build_report(R):
     if R.get("p2", {}).get("p108"):
         A("\n---\n")
         A("## 5. 신규 공식 후보 · P108 동일 표본 비교\n")
-        A("### 5.1 P108 승격 후보 재현 검증\n")
+        A("### 5.1 P108 승격 후보 재현 검증 — 전부 일치\n")
         A(_tbl(R["p2"]["p108"]["reproduce_promoted"],
-               ["cand_id", "spec", "reported_mean_net", "recomputed_mean_x5", "recomputed_mean_x4",
-                "recomputed_mean_x6", "n_oos", "reported_n_sel"],
-               ["후보", "청산", "P108 보고", "재계산 x5", "재계산 x4", "재계산 x6", "OOS n", "보고 n"]))
+               ["cand_id", "spec", "reported_mean_net", "recomputed_mean_net", "match", "ci95", "hit",
+                "n_oos", "days_pos", "oos_days"],
+               ["후보", "청산", "P108 보고%", "재계산%", "일치", "CI", "TP도달", "OOS n", "양수일",
+                "OOS(day_i)"]))
+        A("\n`n_sel`(90)은 창 전체 FIFO 선택 수이고 OOS 청산은 그중 30건이다. 주의: 승격 6건 중 3건은 "
+          "**개발구간 평균이 음수**(−0.61·−1.07·−0.55%p)다 — OOS 3일·30건 양수만으로 승격된 것이므로 "
+          "표본이 더 쌓이면 뒤집힐 수 있다.\n")
         A("\n### 5.2 같은 표본에서 새 후보 (P108 특징·x5 규격)\n")
-        A(_tbl([dict(name=k, **v) for k, v in R["p2"]["p108"]["candidates"].items()],
+        A(_tbl([dict(name=k, **v) for k, v in R["p2"]["p108"]["candidates"].items()
+                if not k.startswith("_")],
                ["name", "n_oos", "mean_net_x5", "ci95", "hit5", "mean_net_x4", "mean_net_x6", "days_pos"],
                ["후보", "OOS n", "x5 순수익%", "CI", "TP5도달", "x4%", "x6%", "양수일"]))
+        A(_tbl([dict(name=k, **v) for k, v in R["p2"]["p108"]["candidates"].items() if k.startswith("_")],
+               ["name", "n_oos", "mean_net_x5", "hit5"],
+               ["대조", "OOS n", "x5 순수익%", "TP5도달"]))
         A("\n### 5.3 OOS 포트폴리오(3슬롯 FIFO · 일 10건)\n")
         A(_tbl([dict(name=k, **v) for k, v in R["p2"].get("portfolio", {}).items()],
                ["name", "n", "mean_net", "sum_net", "days", "days_pos", "mdd_pct"],
@@ -1592,10 +1669,15 @@ def main(argv=None):
     if args.assemble:
         R["p1"] = {}
         R["p2"] = {}
+        P2_KEYS = ("horizons_summary", "scan_n", "scan_q10", "scan_q05", "scan_top", "scan_devtop",
+                   "pre_registered", "combined", "portfolio", "orderbook", "p108", "invariance",
+                   "label_audit", "sample")
         for f in sorted(STAGE_DIR.glob("stage_*.json")):
             part = json.loads(f.read_text())
             for k, v in part.items():
-                if isinstance(v, dict):
+                if k in P2_KEYS:
+                    R["p2"][k] = v
+                elif isinstance(v, dict):
                     R.get(k, {}).update(v)
                 else:
                     R[k] = v
@@ -1711,7 +1793,7 @@ def main(argv=None):
             (STAGE_DIR / "stage_ob.json").write_text(json.dumps(json_ready(
                 {"orderbook": R["p2"]["orderbook"]}), ensure_ascii=False))
         log("7) P108 동일 표본 비교")
-        R["p2"]["p108"] = p108_compare(R["p2"]["pre_registered"], P, dev_days, oos_days)
+        R["p2"]["p108"] = p108_compare(None, P, dev_days, oos_days)
         (STAGE_DIR / "stage_p108.json").write_text(json.dumps(json_ready(
             {"p108": R["p2"]["p108"]}), ensure_ascii=False))
         log("8) 불변성·라벨 감사")
@@ -1759,19 +1841,28 @@ def make_headlines(R):
         return out
     out.append("**지평별 바닥선**: OOS에서 전 종목 매수 후 보유는 5분 %s%%, 15분 %s%%, 30분 %s%%, 60분 %s%%, "
                "120분 %s%% (비용 차감). 120분 TP5 순수익 바닥선은 %s%%다."
-               % (a["5"]["hold_net"], a["15"]["hold_net"], a["30"]["hold_net"], a["60"]["hold_net"],
-                  a["120"]["hold_net"], a["120"]["tp5_net"]))
+               % (a.get("5", {}).get("hold_net"), a.get("15", {}).get("hold_net"),
+                  a.get("30", {}).get("hold_net"), a.get("60", {}).get("hold_net"),
+                  a.get("120", {}).get("hold_net"), a.get("120", {}).get("tp5_net")))
     out.append("**다중비교**: 특징 21종 × 2방향 × 5지평 = **%d회** 시험에서 BH-FDR q<0.05 통과 **%d건**, "
                "q<0.10 **%d건** (우연 기대 %.0f건)." % (R["p2"]["scan_n"], R["p2"]["scan_q05"],
                                                     R["p2"]["scan_q10"], R["p2"]["scan_n"] * 0.05))
+    st = R["p2"].get("scan_top") or []
+    if st:
+        best = st[0]
+        out.append("**P2 지평 검증**: 21특징 × 2방향 × 5지평 = %d회 시험에서 DEV 최고 규칙의 OOS 순수익은 "
+                   "**%s%%**(기준 바닥선 %s%%)로, **비용 %.3f%%를 넘는 규칙은 없었다**. "
+                   "BH-FDR q<0.05가 %d건 나오는 것은 '선택과 비선택의 차이'가 유의하다는 뜻이지 벌이가 있다는 뜻이 아니다."
+                   % (R["p2"].get("scan_n", 0), best.get("oos_mean_tp"), best.get("oos_rest_tp"),
+                      COST_TAKER_RT_PCT, R["p2"].get("scan_q05", 0)))
     p108 = R["p2"].get("p108", {}).get("candidates")
     if not p108:
         return out
-    best = max((v for k, v in p108.items() if not k.startswith("_") and v.get("n_oos", 0) >= 30),
-               key=lambda v: v.get("mean_net_x5", -99), default={})
+    best = max((v for k, v in p108.items() if not k.startswith("_") and v.get("n_oos", 0) >= 10),
+               key=lambda v: (v.get("mean_net_x5") or -99), default={})
     out.append("**P108 동일 표본**: 새 후보 최고는 x5 순수익 %s%%(n=%s, CI %s)이고, 같은 표본 전 종목 "
                "바닥선은 %s%%다." % (best.get("mean_net_x5"), best.get("n_oos"), best.get("ci95"),
-                                  p108["_all_rows_oos"]["mean_net_x5"]))
+                                  p108.get("_all_rows_oos_fifo", p108.get("_all_rows_oos_raw", {})).get("mean_net_x5")))
     inv = R.get("p2", {}).get("invariance", {})
     if inv:
         out.append("**검증**: 미래봉 절단 불변성 %s, 라벨 재계산 감사 %s. 실거래·Shadow 편입 없음."

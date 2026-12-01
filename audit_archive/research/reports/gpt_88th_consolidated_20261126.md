@@ -14,7 +14,7 @@ kind: report
 
 ## 0. 한 줄 결론
 
-1. **텔레그램은 정상 수신 경로다** — 봇 `@<BOT_NAME_REDACTED>`(id <BOT_ID_REDACTED>) → 개인 채팅 <CHAT_ID_REDACTED>. `[수신 확인]` 테스트 **message_id 981**(19:09:17) API 접수. 04시 보고와 실전 추천(승인 시)은 **같은 봇·같은 채팅**을 쓰고, 토픽(thread)은 없다. 단말 도착은 사용자 확인 전까지 **미측정**.
+1. **텔레그램은 정상 수신 경로다** — 봇 `@<REDACTED>`(id <REDACTED>) → 개인 채팅 <REDACTED>. `[수신 확인]` 테스트 **message_id 981**(19:09:17) API 접수. 04시 보고와 실전 추천(승인 시)은 **같은 봇·같은 채팅**을 쓰고, 토픽(thread)은 없다. 단말 도착은 사용자 확인 전까지 **미측정**.
 2. **04시 보고 첫 줄에 시장별 발전 여부가 들어갔다** — 신규 전진 표본·포착률·선행시간·예상 상승폭 오차·실제 진입가 기준 비용차감 손익·추천 자격 통과를 UP·KR·US 한 표에 놓고, 근거가 없으면 `미입증` + 다음 검증 한 줄을 붙인다. 미리보기 `--cutoff "2026-11-27 04:00"` 정상 출력(§3).
 3. **판단 시점 예상 상승폭 기록을 구현·검증했다** — `research/expected_upside.py`(walk-forward MFE 중앙값, `estimated`만), rec_ledger `judgment_record.exp_rise_pct`로 고정. 사본 검증 **7/7 PASS**, 운영 첫 기록 실측(**KRW-PROS, 0.9535%, 19:26:39**) 확인. **모델 예측이 아니라 추정**이며 MAE 1.3394%p(고정 중앙값 1.3414 대비 −0.15%, 개선 미미)다.
 4. **3시장 같은 예산 비교는 UP만 성립한다** — KR은 **청산 0건**, US는 휴장·표본 소량. UP 후보는 손실을 줄이지만(−0.511→+0.130%/건) **포착률이 2.65→0.59%로 후퇴** — "급등을 더 잡는" 개선이 아니다(89차 값 인용).
@@ -42,8 +42,8 @@ kind: report
 |---|---|---|---|
 | 실행 코드 | `daily_report_generator.py --send` → `telegram_reporter.Telegram(ledger=research/.daily/auto_report_delivery.jsonl)` · 시장 check.sh `tg --market` | `rec_market_link.TelegramSender` → `telegram_reporter.Telegram()` — **3중 잠금 통과 시에만 생성** | — |
 | 설정 파일 | `research/.telegram_config.json` | **같은 파일** | ✅ |
-| 봇 (getMe 실측) | `@<BOT_NAME_REDACTED>`, id **<BOT_ID_REDACTED>**, 이름 "빠끄" | 동일 | ✅ |
-| 채팅 (getChat 실측) | id **<CHAT_ID_REDACTED>**, type `private` | 동일 | ✅ |
+| 봇 (getMe 실측) | `@<REDACTED>`, id **<REDACTED>**, 이름 "빠끄" | 동일 | ✅ |
+| 채팅 (getChat 실측) | id **<REDACTED>**, type `private` | 동일 | ✅ |
 | 토픽(thread_id) | **없음**(개인 채팅) | **없음** | ✅ |
 | 발송 원장 | `research/.daily/auto_report_delivery.jsonl` · 시장별 `state/telegram_delivery.jsonl` | `rec_ledger.message_link`(추천 ID 연결) | 원장만 다름 |
 
@@ -52,7 +52,7 @@ kind: report
 | 단계 | 값 | 근거 |
 |---|---|---|
 | API 접수 | **O** — HTTP 200, `ok=true`, **message_id 981** | Telegram `sendMessage` 응답 (2026-11-26 19:09:17 KST) |
-| 대상 | chat.id <CHAT_ID_REDACTED>, type private, thread 없음 | 응답 `result.chat` |
+| 대상 | chat.id <REDACTED>, type private, thread 없음 | 응답 `result.chat` |
 | 단말 수신 | **미측정** | 봇 API로 확인 불가(추정 금지) |
 | 사용자 확인 | **미확인** | 사용자 회신 전 |
 | 부가 증거 | 같은 봇·채팅으로 19:03:58 정기 보고 **message_id 980** 접수, 04시 보고 **message_id 897**(11-26 04:02:09) | `state/telegram_delivery.jsonl` · `auto_report_sent_20261126.json` |

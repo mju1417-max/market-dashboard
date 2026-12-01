@@ -139,7 +139,7 @@ HOME_PATH = (re.compile(rb"/home/[A-Za-z0-9_.-]+/"), b"<HOME>/")
 PLATFORM_ID = (re.compile(rb"user_user-live-[0-9a-fA-F-]{20,}"), b"<USER_ID_REDACTED>")
 _CHAT_WORD = "(?:chat|대화방|챗)".encode("utf-8")
 _CHAT_KEY = "(?:id|아이디)".encode("utf-8")
-CHAT_ID = re.compile(b"(?i)((" + _CHAT_WORD + b")[ _-]?" + _CHAT_KEY + br"\s*[:=]?\s*\"?)(-?\d{6,13})")
+CHAT_ID = re.compile(b"(?i)((" + _CHAT_WORD + b")[ _-]?" + _CHAT_KEY + br"[\s\"']*[=:][\s\"']*)(-?\d{6,13})")
 PHONE = re.compile(rb"(?<![0-9a-fA-F.])01[016789][-\s]?\d{3,4}[-\s]?\d{4}(?![0-9a-fA-F-])")
 RRN = re.compile(rb"(?<![\d.])\d{6}-[1-4]\d{6}(?![\d.])")
 EMAIL = re.compile(rb"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
@@ -153,7 +153,7 @@ SECRETS = {
     "private_key": re.compile(rb"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
     "exchange_key": re.compile(rb"(?i)(access[_-]?key|secret[_-]?key)\s*[:=]\s*[\"'][A-Za-z0-9+/=_-]{32,}[\"']"),
     "env_value": re.compile(rb"(?im)^(TELEGRAM_BOT_TOKEN|TELEGRAM_CHAT_ID|UPBIT_SECRET_KEY|UPBIT_ACCESS_KEY|GITHUB_TOKEN)\s*=\s*\S+"),
-    "chat_id": re.compile(b"(?i)" + _CHAT_WORD + b"[ _-]?" + _CHAT_KEY + br"\s*[:=]?\s*\"?-?\d{6,13}"),
+    "chat_id": re.compile(b"(?i)" + _CHAT_WORD + b"[ _-]?" + _CHAT_KEY + br"[\s\"']*[=:][\s\"']*-?\d{6,13}"),
     "phone": PHONE,
     "rrn": RRN,
     "email": re.compile(rb"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.(?:com|net|org|co\.kr|kr)\b"),

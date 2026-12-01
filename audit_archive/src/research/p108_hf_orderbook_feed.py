@@ -156,7 +156,20 @@ def load_hf_frame(lookback_s: int | None = DEFAULT_LOOKBACK_S, db: Path = HF_DB,
     try:
         c = _ro(Path(db), deadline=deadline)
         deadline_guard(c, deadline)
-        df = pd.read_sql_query(q, c, params=params)
+        try:
+            df = pd.read_sql_query(q, c, params=params)
+        except Exception as exc:
+            # 기한에서 끊긴 읽기는 **한 번만** 기한 없이 다시 읽는다(0.3~8s 변동 — 잠금·I/O
+            # 스파이크에 묶음 전체를 잃지 않게 한다, 2026-12-01 P0). 두 번 다 늦으면 회차가
+            # 죽는 것보다 낫다 — 이 읽기는 어차피 회차 말미 보강이고, 실패하면 다음 회차가 잇는다.
+            meta["error"] = f"{type(exc).__name__}: {exc}"
+            try:
+                c.close()
+            except Exception:
+                pass
+            c = _ro(Path(db), deadline=None)
+            df = pd.read_sql_query(q, c, params=params)
+            meta["retried_without_deadline"] = True
         try:
             r = c.execute("select min(ts), max(ts), count(distinct market) from ob_hf").fetchone()
         except Exception:
