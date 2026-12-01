@@ -265,6 +265,10 @@ def _rewind_ckpt(state, minutes):
     con = sqlite3.connect(os.path.join(state, "p108_engine.db"))
     cut = int(time.time() - minutes * 60)
     con.execute("update p108_ckpt set last_bar_ts=?", (cut,))
+    # 2026-12-01: 운영 원장의 전 구간 훑기 커서가 끝에 머물러(32시간 교착) 복사본 첫 회차가
+    # 주기 닫기만 하고 표본을 안 만든다. 수리된 엔진 기준 상태(주기 닫힘 직후)로 놓고 시작한다.
+    con.execute("update p108_meta set value='' where key='full_cursor'")
+    con.execute("update p108_meta set value=? where key='last_full_load'", (str(time.time()),))
     con.commit()
     con.close()
 
@@ -286,6 +290,7 @@ def _run_engine(state, hf_db, budget=22):
     env["P108_HF_DB"] = hf_db
     p = subprocess.run([sys.executable, os.path.join(WS, "research", "p108_engine.py"),
                         "--state", state, "--budget", str(budget), "--batch", "4", "--batches", "1",
+                        "--shell-budget", str(budget + 14),
                         "--quiet"], capture_output=True, text=True, env=env, timeout=180)
     tail = (p.stdout or "").strip().splitlines()[-1:] or [""]
     return p.returncode, tail[0][:300]

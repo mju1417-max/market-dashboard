@@ -88,6 +88,11 @@ FEATURE_LABEL = {
 }
 
 
+def kst_date(d):
+    """일 번호((t+9h)//86400) → KST 날짜 문자열."""
+    return str(pd.to_datetime(int(d) * 86400, unit="s").date())
+
+
 def log(msg):
     print("[%s] %s" % (time.strftime("%H:%M:%S"), msg), flush=True)
 
@@ -1026,79 +1031,100 @@ def fifo_portfolio(P, mask, h, slots=3, budget_per_day=10, tp=5.0):
 
 
 # ═══════════════════════════════════════ §4 호가 커버리지(11-29~12-01)
-def orderbook_panel(cd, P):
+def orderbook_panel(cd, P, keep=None):
+    """15초 호가·5분 마이크로를 판단 시각에 as-of 결합. 메모리 제약(3GB)에 맞춘다.
+
+    keep : P 에서 남길 열 목록(라벨·특징 최소한). 기본은 라벨+day 만.
+    """
+    if keep is None:
+        keep = (["market", "t", "day"]
+                + ["fwd_ret%d" % h for h in HORIZONS] + ["fmax%d" % h for h in HORIZONS]
+                + ["fmin%d" % h for h in HORIZONS])
     conn, info = ro(DB["upbit_ob_hf"])
-    meta = {}
-    ob = pd.read_sql_query("select market, ts, ask1, bid1, ask1_sz, bid1_sz, spread_bp10, ask5_krw, "
-                           "bid5_krw, imb5_bp, imb_all_bp from ob_hf", conn)
-    meta["ob_rows"] = int(len(ob))
+    t_min = int(P.t.min()) - 3600
+    ob = pd.read_sql_query("select market, ts, ask1_sz, bid1_sz, spread_bp10, ask5_krw, "
+                           "bid5_krw, imb5_bp, imb_all_bp from ob_hf where ts >= %d" % t_min, conn)
+    meta = {"ob_rows": int(len(ob))}
     conn.close()
     conn, _ = ro(DB["upbit_micro"])
     mi = pd.read_sql_query("select market, ts, spread_bp10 as m_spread, bid_depth5_krw, ask_depth5_krw, "
-                           "buy_ratio_bp, net_buy_krw, n_trades, bar_top5_bp, bar_all_bp from micro_5m", conn)
+                           "buy_ratio_bp, net_buy_krw, n_trades from micro_5m where ts >= %d" % t_min, conn)
     meta["micro_rows"] = int(len(mi))
     conn.close()
-    ob = ob.sort_values(["market", "ts"])
+    for c in ob.columns:
+        if c != "market":
+            ob[c] = ob[c].astype(np.float32)
+    ob.sort_values(["market", "ts"], inplace=True)
     ob["spread_bp"] = ob.spread_bp10 / 10.0
     ob["log_ask5"] = np.log1p(ob.ask5_krw.clip(lower=0))
     ob["log_bid5"] = np.log1p(ob.bid5_krw.clip(lower=0))
-    # 300초 전 대비 변화량(매도잔량 소진/적재)
-    lag = ob.groupby("market")[["log_ask5", "log_bid5", "imb_all_bp", "spread_bp"]]
-    ob = ob.join(lag.shift(20).rename(columns={"log_ask5": "lag_ask5", "log_bid5": "lag_bid5",
-                                               "imb_all_bp": "lag_imb", "spread_bp": "lag_spread"}))
+    g = ob.groupby("market", sort=False)
+    for src, dst in (("log_ask5", "lag_ask5"), ("log_bid5", "lag_bid5"),
+                     ("imb_all_bp", "lag_imb"), ("spread_bp", "lag_spread")):
+        ob[dst] = g[src].shift(20)
     ob["d_ask5"] = ob.log_ask5 - ob.lag_ask5
     ob["d_bid5"] = ob.log_bid5 - ob.lag_bid5
     ob["d_imb"] = ob.imb_all_bp - ob.lag_imb
     ob["d_spread"] = ob.spread_bp - ob.lag_spread
     ob = ob.dropna(subset=["lag_ask5"])
+    cols = ["spread_bp", "imb5_bp", "imb_all_bp", "log_ask5", "log_bid5", "d_ask5", "d_bid5",
+            "d_imb", "d_spread", "ask5_krw"]
+    Pk = P[keep]
     out = []
-    for mk, g in ob.groupby("market", sort=False):
-        sub = P[P.market == mk]
-        if len(sub) == 0:
+    ob_by = {mk: gg for mk, gg in ob.groupby("market", sort=False)}
+    for mk, sub in Pk.groupby("market", sort=False):
+        gg = ob_by.get(mk)
+        if gg is None or len(gg) == 0:
             continue
-        ts = g.ts.values.astype(np.int64)
+        ts = gg.ts.values.astype(np.int64)
         pos = np.searchsorted(ts, sub.t.values.astype(np.int64), "right") - 1
-        ok = pos >= 0
+        ok = (pos >= 0)
         pos = np.clip(pos, 0, len(ts) - 1)
         age = np.where(ok, sub.t.values.astype(np.int64) - ts[pos], 10 ** 9)
         ok = ok & (age <= 300)
-        cols = ["spread_bp", "imb5_bp", "imb_all_bp", "log_ask5", "log_bid5", "d_ask5", "d_bid5",
-                "d_imb", "d_spread", "ask5_krw"]
-        d = {"t": sub.t.values, "market": mk, "ob_age": age}
+        d = {"t": sub.t.values, "market": mk, "day": sub.day.values, "ob_age": age}
+        for c in keep:
+            if c in ("market", "t", "day"):
+                continue
+            d[c] = sub[c].values
         for c in cols:
-            v = np.full(len(sub), np.nan)
-            v[ok] = g[c].values[pos[ok]]
+            v = np.full(len(sub), np.nan, dtype=np.float32)
+            v[ok] = gg[c].values[pos[ok]]
             d[c] = v
         out.append(pd.DataFrame(d))
+    del ob, ob_by
     if not out:
-        return None
+        return None, meta
     OB = pd.concat(out, ignore_index=True)
-    OB["market"] = OB.market
-    OB["day"] = ((OB.t + 9 * 3600) // 86400).astype(np.int64)
-    M = P.merge(OB, on=["market", "t"], how="inner")
-    # micro_5m 도 as-of 로 붙인다(15초 호가가 비는 구간 보완)
+    del out
+    # micro as-of
     micro = []
-    for mk, g in mi.groupby("market", sort=False):
-        ts = g.ts.values.astype(np.int64)
-        msub = M[M.market == mk]
-        if len(msub) == 0:
+    mi_by = {mk: gg for mk, gg in mi.groupby("market", sort=False)}
+    for mk, sub in OB.groupby("market", sort=False):
+        gg = mi_by.get(mk)
+        if gg is None or len(gg) == 0:
             continue
-        pos = np.searchsorted(ts, msub.t.values.astype(np.int64), "right") - 1
-        ok = pos >= 0
+        ts = gg.ts.values.astype(np.int64)
+        pos = np.searchsorted(ts, sub.t.values.astype(np.int64), "right") - 1
+        ok = (pos >= 0)
         pos = np.clip(pos, 0, len(ts) - 1)
-        age = np.where(ok, msub.t.values.astype(np.int64) - ts[pos], 10 ** 9)
+        age = np.where(ok, sub.t.values.astype(np.int64) - ts[pos], 10 ** 9)
         ok = ok & (age <= 400)
-        d = {"t": msub.t.values, "market": mk}
         for c in ["m_spread", "bid_depth5_krw", "ask_depth5_krw", "buy_ratio_bp", "net_buy_krw", "n_trades"]:
-            v = np.full(len(msub), np.nan)
-            v[ok] = g[c].values[pos[ok]]
-            d[c] = v
-        micro.append(pd.DataFrame(d))
+            v = np.full(len(sub), np.nan, dtype=np.float32)
+            v[ok] = gg[c].values[pos[ok]]
+            sub[c] = v
+        micro.append(sub)
+    del mi, mi_by
     if micro:
-        M = M.merge(pd.concat(micro, ignore_index=True), on=["market", "t"], how="left")
-    M["cost_spread_pct"] = FEE_RT_PCT + M.spread_bp.fillna(0) / 100.0
-    meta["joined_rows"] = int(len(M))
-    return M, meta
+        OB = pd.concat(micro, ignore_index=True)
+        del micro
+    OB = OB[np.isfinite(OB.spread_bp.values)]
+    OB = OB.reset_index(drop=True)
+    OB["cost_spread_pct"] = FEE_RT_PCT + OB.spread_bp / 100.0
+    meta["joined_rows"] = int(len(OB))
+    meta["covered_markets"] = int(OB.market.nunique())
+    return OB, meta
 
 
 def orderbook_tests(OB, dev_days, oos_days, horizons=(5, 15, 30, 60)):
@@ -1113,6 +1139,7 @@ def orderbook_tests(OB, dev_days, oos_days, horizons=(5, 15, 30, 60)):
         fmax = OB["fmax%d" % h].values
         ytp = np.where(fmax >= 5, 5.0, fwd) - COST_TAKER_RT_PCT
         base[h] = float(np.nanmean(ytp[oos_m]))
+    obf = [c for c in obf if c in OB.columns]
     for h in horizons:
         fwd = OB["fwd_ret%d" % h].values
         fmax = OB["fmax%d" % h].values
@@ -1577,8 +1604,8 @@ def main(argv=None):
     dev_days, oos_days = split_days(P)
     R["p2"]["sample"].update({
         "panel_rows": int(len(P)), "panel_markets": int(P.market.nunique()),
-        "dev_days": [str(pd.to_datetime(d * 86400 - 9 * 3600, unit="s").date()) for d in dev_days],
-        "oos_days": [str(pd.to_datetime(d * 86400 - 9 * 3600, unit="s").date()) for d in oos_days],
+        "dev_days": [kst_date(d) for d in dev_days],
+        "oos_days": [kst_date(d) for d in oos_days],
         "entry_lag_min": ENTRY_LAG_MIN, "cost_taker_rt_pct": COST_TAKER_RT_PCT,
     })
     log("   패널 %d행 · DEV %d일 / OOS %d일" % (len(P), len(dev_days), len(oos_days)))
@@ -1631,18 +1658,22 @@ def main(argv=None):
                 port["%s @%d분" % (name, h)] = r
         R["p2"]["portfolio"] = port
         log("6) 호가 커버리지")
-        OB, obmeta = orderbook_panel(cd, P)
+        keep = (["market", "t", "day"]
+                + ["fwd_ret%d" % h for h in HORIZONS] + ["fmax%d" % h for h in HORIZONS]
+                + ["fmin%d" % h for h in HORIZONS])
+        OB, obmeta = orderbook_panel(cd, P, keep=keep)
         if OB is not None and len(OB) > 1000:
             days_ob = np.sort(OB.day.unique())
-            ob_dev, ob_oos = days_ob[:-1], days_ob[-1:]
+            k = 2 if len(days_ob) >= 3 else 1   # 커버리지 3일이면 DEV 1 · OOS 2
+            ob_dev, ob_oos = days_ob[:-k], days_ob[-k:]
             tests, base = orderbook_tests(OB, ob_dev, ob_oos)
             tests.sort(key=lambda r: -(r["oos_mean_tp"] or 0))
             R["p2"]["orderbook"] = {
                 "ob_rows": obmeta["ob_rows"], "micro_rows": obmeta["micro_rows"],
                 "joined_rows": int(len(OB)),
-                "days": [str(pd.to_datetime(d * 86400 - 9 * 3600, unit="s").date()) for d in days_ob],
-                "dev_days": [str(pd.to_datetime(d * 86400 - 9 * 3600, unit="s").date()) for d in ob_dev],
-                "oos_days": [str(pd.to_datetime(d * 86400 - 9 * 3600, unit="s").date()) for d in ob_oos],
+                "days": [kst_date(d) for d in days_ob],
+                "dev_days": [kst_date(d) for d in ob_dev],
+                "oos_days": [kst_date(d) for d in ob_oos],
                 "top": tests[:10], "n_tests": len(tests), "base": base,
             }
         else:

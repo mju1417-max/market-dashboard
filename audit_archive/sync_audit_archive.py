@@ -227,7 +227,11 @@ def scan_bytes(data: bytes, rel: str, pii: dict) -> list[dict]:
                 continue
             if name in ("abs_path", "home_path") and rel.endswith("sync_audit_archive.py"):
                 continue
-            if name in ("chat_id", "phone", "email", "github_token") and any(a in frag for a in allowed_literal):
+            # 더미 값 허용은 테스트·도구 파일로 한정한다(실제 유출은 어디서든 잡는다)
+            is_fixture = "/tests/" in rel or rel.endswith("test_sync_audit_archive.py") \
+                or rel.endswith("sync_audit_archive.py")
+            if is_fixture and name in ("chat_id", "phone", "email", "github_token") \
+                    and any(a in frag for a in allowed_literal):
                 continue
             masked = frag[:3].decode("utf-8", "replace") + "***"
             hits.append(dict(pattern=name, path=rel, masked=masked))
