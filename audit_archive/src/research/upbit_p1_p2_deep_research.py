@@ -1539,6 +1539,8 @@ def build_report(R):
     A(_tbl(R["p1"]["nine"]["collection_lag"]["dual_time_by_latency"], ["bucket", "n", "mean_judged_pnl",
                                                                       "mean_exp_return"],
            ["지연 버킷", "n", "판단시점 손익%", "기대수익%"]))
+    A("\n지연이 클수록 판단 시점 손익이 덜 나쁘다(>10분 +0.005%) — 지연이 성과를 만드는 게 아니라, "
+      "큰 지연이 관측된 구간이 변동이 잦은 시간대와 겹치지 않는 **교란 상관**이다. 인과로 읽지 않는다.\n")
     A("")
     A(_tbl([R["p1"]["nine"]["exit_failure"], R["p1"]["nine"]["cost_loss"]],
            ["n", "forgone_pct_sum", "forgone_pct_mean", "mfe_ge5_but_exit_under1", "sum_pnl20", "sum_pnl",

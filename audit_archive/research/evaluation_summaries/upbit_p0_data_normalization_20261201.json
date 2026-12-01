@@ -1,0 +1,97 @@
+{
+ "report": "upbit_p0_data_normalization_20261201",
+ "at": "2026-12-01T23:45:00+09:00",
+ "scope": "업비트 집중 개선 지시 Ⅱ. P0 — 핵심 데이터 정상화 (1~6번)",
+ "rules_kept": {
+  "live_trading_unchanged": true,
+  "auto_order_unchanged": true,
+  "strategy_thresholds_unchanged": true,
+  "no_large_db_clone": true,
+  "p1_track_files_untouched": true,
+  "market_dashboard_push_untouched": true,
+  "prod_db_readonly": true
+ },
+ "p108_zero_rows_and_interrupted": {
+  "root_causes": [
+   "full_cursor 교착: 커서가 market_list 끝에 도달한 빈 회차가 last_full_load를 갱신하지 않아 full 상태 영구 유지 → 11-30 04:16Z부터 32시간 표본 0행 (50+ 회차)",
+   "예산 진행 콜백이 원천 질의를 중단: OperationalError: interrupted, 읽은 묶음 전체 폐기 (원장 215회차 중 27회)",
+   "HF 색인이 적재에 전달되지 않음(hfidx=None): 새 표본 hf_rows=0, 사후 소급은 매번 기한 초과; HF 창 밖 표본까지 hf_ts=0으로 오표기 → 158,716건 중 135,572건(85%) 소급 불가 표기"
+  ],
+  "fixes": [
+   "p108_engine.py: 빈 회차에서 full 사이클 닫기(last_full_load 갱신·커서 초기화)",
+   "p108_engine.py: _read_bars_chunked — 종목 10개 묶음 읽기(인덱스 경로, 0.01~0.05초/묶음), 예산 초과는 질의 사이에서만, 하드 마감에만 진행 콜백",
+   "p108_engine.py: HF 색인 선읽기(적재 직전 6시간 창) → 적재와 동시에 h피처 부착; hf_ts 3값 규약(>0 사용/0 확인된 결석/NULL 소급 대상)",
+   "p108_hf_orderbook_feed.py: _ro 연결 검증 무기한 + deadline_guard 분리 + 기한 잘림 1회 재시도"
+  ],
+  "verification": {
+   "production_round_232551": {"new_rows": 1782, "hf_rows": 1562, "errors": 0, "first_progress_after": "32h"},
+   "checkpoint_advanced": {"markets": "117->122", "max_last_bar_ts": "2026-11-30T04:16Z -> 2026-12-01T14:07Z(KST 23:07)"},
+   "hf_attached_total": "23,144 -> 24,706",
+   "recent_rounds_operationalerror": 0,
+   "unit_tests": {
+    "test_p108_data_normalization": "5/5 PASS",
+    "test_p111_hf_orderbook": "5/5 PASS (T1-T5 incl. e2e engine roundtrip)",
+    "test_p122_fixes": "PASS"
+   }
+  }
+ },
+ "ob_hf_coverage_52_86pct_decomposition": {
+  "denominator": 1152,
+  "achieved_today": {"snaps": 638, "pct": 55.4, "note": "20:49 기준 통계는 590/52.86%"},
+  "causes": [
+   {"cause": "16:39->20:09 완전 공백 (3.51h, 42회차)", "lost_snaps": 168, "pct_points": 14.6,
+    "verdict": "플랫폼 예약 실행 미개시 — 수집기 오류 0건·429 0건·err 로그 비어 있음, dashboard 게시·P1/P2 채점·KR 스캔 경보와 동시각(16:38 전후 정지→20:09~20:11 복구)"},
+   {"cause": "4번째 스냅숏 구조적 상실", "lost_snaps_today": 147, "pct_points": 12.8,
+    "verdict": "코드 결함 — 스냅숏 예정 45초 = 내부 가드선(deadline-3.0초)과 정확히 일치 → 매 회차 capped=1"},
+   {"cause": "스케줄러 지연 공백 20곳(5~8분, 합 1.96h)", "lost_snaps": 80, "pct_points": 6.9,
+    "verdict": "플랫폼 예약 지연(p50 100초대) — 코드로 제거 불가"}
+  ],
+  "fix_applied": [
+   "hf_ob_collect.py: 가드 마진 3.0->2.0초 + gzip(0.82MB->0.21MB 실측)",
+   "check.sh: 내부 마감 48->50초(셸 timeout 52 유지)"
+  ],
+  "verification": {"manual_runs": "4/4 snaps, capped=0 (2회 연속)", "scheduled_check_233918": "snaps=4/4 rows=1204 capped=0 quiet(exit 1)"},
+  "expected_coverage": "공백 없는 날 기준 약 74% (듀티사이클 17% 상한 내)"
+ },
+ "ws_vs_rest_comparison": {
+  "method": "RFC6455 클라이언트 직접 구현 실측(웹소켓 라이브러리 미설치 환경)",
+  "websocket": {
+   "connect_tls_s": 0.42, "handshake": "101 Switching Protocols",
+   "full_301_markets": {"msgs_s": 655.6, "MB_30s": 54.2, "est_GB_day": 156, "latency_ms_p50": 327.5},
+   "60_markets": {"msgs_30s": 2127, "MB_30s": 5.7, "latency_ms_p50": 330.8},
+   "verdict": "플랫폼 규약(상주 불가·회차 60초 상한)에서 24시간 연속성 불가 + 전종목 시 일 156GB 저장 폭발"
+  },
+  "rest_polling_current": {
+   "requests_per_5min": 4, "req_time_s": "0.29~0.42 (gzip)", "per_day_MB": "25~27",
+   "latency_collect_s_p50": 2.26, "resolution": "15s x 4 snaps / 5min (duty 17%)"
+  },
+  "conclusion": "REST 유지 + 회차 내 4스냅숏 + gzip + 체크포인트 재개가 최적. WS는 60마켓 이하 선별 감시용으로만 재검토 가치(일 16MB)",
+  "checkpoint_resume_verified": "P108 32시간 교착 백로그가 수리 후 1회차에 소화(ckpt 117->122마켓, 커서 11-30 04:16Z -> 12-01 14:07Z)"
+ },
+ "first_received_ts_alignment": {
+  "bar_collect_delay_s": {"p50": 155, "p90": 297, "max": 924,
+   "note": "봉 마감->received_at. 04:00/20:00 스파이크는 공백 후 몰아치기 백필"},
+  "orderbook_skew_s": {"p50": 2.26, "p90": 25.6, "note": "수집 ts - 업비트 서버 ts(ob_ms). p90은 회차 시작 지연 포함"},
+  "micro_run_s": {"start_after_bucket_p50": 32.5, "elapsed_p50": 18.3},
+  "time_base": "세 소스 모두 epoch 기반, 상호 정렬 가능. 1분봉 received_at이 판단 시각 J의 기준(bar_ts+60+delay_s)",
+  "improvements": ["4번째 스냅숏 회복(회차당 25% 손실 제거)", "HF 피처 적재 동시 부착(판단 지연 1회차 단축)", "묶음 읽기(회차 전체 사라짐 제거)"]
+ },
+ "auto_recovery_checks": {
+  "hf_collect_check_sh": {"at": "2026-12-01 23:39:18 KST", "exit": "1(quiet)", "snaps": "4/4", "rows": 1204, "capped": 0, "http_429": 0},
+  "p108_action_check_sh": {"at": "2026-12-01 23:40:40 KST", "exit": "1(quiet)", "ingest": true, "ckpt": "ok"}
+ },
+ "remaining_limits": [
+  "16:39-20:09 공백의 근본 원인은 플랫폼 측 기록 부재로 증명 불가(정황 판정)",
+  "4번째 스냅숏 회복 효과의 커버리지 반영은 내일 04시 보고에서 확인",
+  "스케줄러 지연·듀티사이클 17%는 플랫폼 한계",
+  "HF 수집 개시(11-29 06:22) 이전 표본 135,524건은 호가 피처 없음(구조적, 소급 불가)"
+ ],
+ "files_changed": [
+  "research/p108_engine.py",
+  "research/p108_hf_orderbook_feed.py",
+  "scheduled-actions/⚡-업비트-호가-고빈도-수집/hf_ob_collect.py",
+  "scheduled-actions/⚡-업비트-호가-고빈도-수집/check.sh",
+  "research/tests/test_p108_data_normalization.py (신설)",
+  "research/tests/test_p111_hf_orderbook.py (T4 시험 환경 정리)"
+ ]
+}

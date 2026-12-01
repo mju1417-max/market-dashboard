@@ -10,7 +10,7 @@ mkdir -p "$STATE" 2>/dev/null || true
 T0=$(date +%s 2>/dev/null || echo 0)
 
 OUT=$(timeout 52 python3 "$DIR/hf_ob_collect.py" \
-        --state-dir "$STATE" --budget-s 48 --spacing 15 --snapshots 4 --quiet \
+        --state-dir "$STATE" --budget-s 50 --spacing 15 --snapshots 4 --quiet \
         2>>"$STATE/hf_ob.err")
 RC=$?
 NOW=$(date +%s 2>/dev/null || echo 0)

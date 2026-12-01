@@ -279,6 +279,8 @@ RULES: list[FileRule] = [
              "판단 시점 예측 기록(append-only)", False),
     FileRule("research", "*forecast*eval*.json", "research/evaluation_summaries", "research",
              "예측 성능 평가 결과", False),
+    FileRule("research/state", "*forecast*", "forward/prediction_ledger", "forward",
+             "판단 시점 예측 불변 원장(P4 append-only)", False),
     # 백테스트 원본
     FileRule("research/.p118", "*.json", "backtests/p118", "backtests", "P118 결과 원본", False),
     FileRule("research/.p119", "*.json", "backtests/p119", "backtests", "P119 결과 원본", False),
@@ -722,7 +724,7 @@ def collect_files(ctx: Ctx) -> tuple[list[Plan], list[dict], dict[str, str]]:
                 continue
             if any(part in SKIP_PARTS for part in src.parts):
                 continue
-            if src.name.startswith("."):
+            if src.name.startswith(".") or ".superseded" in src.name or src.name.endswith(".bak"):
                 continue
             rel_src = src.relative_to(base)
             if rule.base == "scheduled-actions" and rel_src.parts and rel_src.parts[0] in INTERNAL_ACTIONS:
