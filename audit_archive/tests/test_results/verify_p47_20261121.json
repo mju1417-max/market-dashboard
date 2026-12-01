@@ -1,0 +1,727 @@
+{
+ "verified_at": "2026-11-21T15:36:04+09:00",
+ "task": "GPT 47차 — 실전형 LightGBM 경제성·순차 고정 평가",
+ "script_sha1": "d666679a30e44f8d72d88e3424cadb33693b02ed",
+ "artifacts": {
+  "research/.p47_shadow/protocol_p47.json": "2771662287bf2f9102c5c5af8323c6df898c8575",
+  "research/.p47_shadow/audit.json": "cf734147bc9f138a29d708c8546c57e43a2518a9",
+  "research/.p47_shadow/sequential.json": "a4aa1a16db1ed9f3befac11822dd5b7e3b770a71",
+  "research/.p47_shadow/bias.json": "df2d3d3c605a8b5cf749d5f4c51d63934fe976c6",
+  "research/.p47_shadow/prospective.json": "34fe96d0a4cd90508447c607ddbfb5cb6e6f5ea1",
+  "research/.p47_shadow/boundary.json": "f080effcfe1df8e015d228e7d2bc70e7e55a3589",
+  "research/evaluation_summaries/gpt_47th_20261121.json": "41d53ee8bb2c98ac66affd6b003844ca0c0954b8",
+  "research/reports/gpt_47th_report_20261121.md": "a631b7f5343e6988a9386cb9eee1dae877023899"
+ },
+ "passed": 53,
+ "total": 53,
+ "verdict": "ALL PASS",
+ "recomputed": {
+  "S1|rule|v17|fixed|K3|lag0": {
+   "alerts": 49,
+   "n": 49,
+   "mine": {
+    "n": 49,
+    "mean": -0.035497,
+    "total": -1.739373,
+    "win": 0.367347,
+    "ci": [
+     -0.99732,
+     0.987729
+    ]
+   },
+   "stored": {
+    "alerts": 49,
+    "n": 49,
+    "mean": -0.0355,
+    "total": -1.7394,
+    "ci": [
+     -0.9973,
+     0.9877
+    ]
+   }
+  },
+  "S1|logistic|v17|fixed|K3|lag0": {
+   "alerts": 360,
+   "n": 358,
+   "mine": {
+    "n": 358,
+    "mean": -0.174419,
+    "total": -62.442059,
+    "win": 0.405028,
+    "ci": [
+     -0.524107,
+     0.174111
+    ]
+   },
+   "stored": {
+    "alerts": 360,
+    "n": 358,
+    "mean": -0.1744,
+    "total": -62.4421,
+    "ci": [
+     -0.5241,
+     0.1741
+    ]
+   }
+  },
+  "S1|lightgbm|v17|fixed|K3|lag0": {
+   "alerts": 474,
+   "n": 471,
+   "mine": {
+    "n": 471,
+    "mean": 0.143915,
+    "total": 67.784101,
+    "win": 0.462845,
+    "ci": [
+     -0.162348,
+     0.446788
+    ]
+   },
+   "stored": {
+    "alerts": 474,
+    "n": 471,
+    "mean": 0.1439,
+    "total": 67.7841,
+    "ci": [
+     -0.1623,
+     0.4468
+    ]
+   }
+  },
+  "S1|lightgbm|v16|fixed|K3|lag0": {
+   "alerts": 474,
+   "n": 473,
+   "mine": {
+    "n": 473,
+    "mean": 0.219092,
+    "total": 103.630382,
+    "win": 0.460888,
+    "ci": [
+     -0.079136,
+     0.523297
+    ]
+   },
+   "stored": {
+    "alerts": 474,
+    "n": 473,
+    "mean": 0.2191,
+    "total": 103.6304,
+    "ci": [
+     -0.0791,
+     0.5233
+    ]
+   }
+  },
+  "S2|lightgbm|v17|fixed|K3|lag0": {
+   "alerts": 27,
+   "n": 27,
+   "mine": {
+    "n": 27,
+    "mean": -0.488387,
+    "total": -13.186452,
+    "win": 0.37037,
+    "ci": [
+     -1.711821,
+     0.780601
+    ]
+   },
+   "stored": {
+    "alerts": 27,
+    "n": 27,
+    "mean": -0.4884,
+    "total": -13.1865,
+    "ci": [
+     -1.7118,
+     0.7806
+    ]
+   }
+  },
+  "S2|lightgbm|v16|fixed|K3|lag0": {
+   "alerts": 30,
+   "n": 30,
+   "mine": {
+    "n": 30,
+    "mean": -0.368752,
+    "total": -11.062565,
+    "win": 0.4,
+    "ci": [
+     -1.483351,
+     0.822788
+    ]
+   },
+   "stored": {
+    "alerts": 30,
+    "n": 30,
+    "mean": -0.3688,
+    "total": -11.0626,
+    "ci": [
+     -1.4834,
+     0.8228
+    ]
+   }
+  }
+ },
+ "checks": [
+  {
+   "name": "audit_global_sort_present",
+   "passed": true,
+   "detail": {
+    "global_sort": true,
+    "selected_fn": true,
+    "cumulative_k": true,
+    "selected_src": "  s = int(syms[i])\n        t = int(as_of[i])\n        if s in last and t - last[s] < cooldown:\n            continue\n        last[s] = t\n        out.append(int(i))\n        if len(out) >= K:\n            break\n    return out"
+   }
+  },
+  {
+   "name": "audit_k3_is_3_alerts_over_period",
+   "passed": true,
+   "detail": {
+    "alerts": 3,
+    "distinct_rounds": 3,
+    "span": [
+     "2026-11-21 05:20:00",
+     "2026-11-21 09:00:00"
+    ],
+    "rounds_share": 0.0323,
+    "max_alerts_in_one_round": 1,
+    "precision": 0.3333,
+    "positives": 1,
+    "alerts_not_symbol_first_alert": 3,
+    "examples": [
+     {
+      "symbol": "KRW-KERNEL",
+      "selected_at": "2026-11-21 05:20:00",
+      "earlier_alert_at": "2026-11-21 04:00:00"
+     },
+     {
+      "symbol": "KRW-BMT",
+      "selected_at": "2026-11-21 08:40:00",
+      "earlier_alert_at": "2026-11-21 08:35:00"
+     },
+     {
+      "symbol": "KRW-KERNEL",
+      "selected_at": "2026-11-21 09:00:00",
+      "earlier_alert_at": "2026-11-21 04:00:00"
+     }
+    ]
+   }
+  },
+  {
+   "name": "audit_k3_uses_future_alert_to_drop_earlier",
+   "passed": true,
+   "detail": {
+    "n": 3,
+    "examples": [
+     {
+      "symbol": "KRW-KERNEL",
+      "selected_at": "2026-11-21 05:20:00",
+      "earlier_alert_at": "2026-11-21 04:00:00"
+     },
+     {
+      "symbol": "KRW-BMT",
+      "selected_at": "2026-11-21 08:40:00",
+      "earlier_alert_at": "2026-11-21 08:35:00"
+     },
+     {
+      "symbol": "KRW-KERNEL",
+      "selected_at": "2026-11-21 09:00:00",
+      "earlier_alert_at": "2026-11-21 04:00:00"
+     }
+    ]
+   }
+  },
+  {
+   "name": "audit_verdict_recorded",
+   "passed": true,
+   "detail": "global_posthoc_topk"
+  },
+  {
+   "name": "protocol_hash_matches",
+   "passed": true,
+   "detail": {
+    "stored": "84d0285173350a5cd80575c44aa6d781a504767c",
+    "recomputed": "84d0285173350a5cd80575c44aa6d781a504767c"
+   }
+  },
+  {
+   "name": "protocol_frozen_before_eval",
+   "passed": true,
+   "detail": {
+    "protocol": "2026-11-21 15:16:43",
+    "sequential": "2026-11-21 15:19:34",
+    "report": "2026-11-21 15:36:01"
+   }
+  },
+  {
+   "name": "sequential_cites_protocol_hash",
+   "passed": true,
+   "detail": "84d0285173350a5cd80575c44aa6d781a504767c"
+  },
+  {
+   "name": "alerts_match:S1|rule|v17|fixed|K3|lag0",
+   "passed": true,
+   "detail": {
+    "stored": 49,
+    "mine": 49
+   }
+  },
+  {
+   "name": "net_mean_match:S1|rule|v17|fixed|K3|lag0",
+   "passed": true,
+   "detail": {
+    "mine": -0.035497,
+    "stored": -0.0355
+   }
+  },
+  {
+   "name": "net_total_match:S1|rule|v17|fixed|K3|lag0",
+   "passed": true,
+   "detail": {
+    "mine": -1.739373,
+    "stored": -1.7394
+   }
+  },
+  {
+   "name": "entry_after_decision:S1|rule|v17|fixed|K3|lag0",
+   "passed": true,
+   "detail": {
+    "n": 49,
+    "all_after": true
+   }
+  },
+  {
+   "name": "alerts_match:S1|logistic|v17|fixed|K3|lag0",
+   "passed": true,
+   "detail": {
+    "stored": 360,
+    "mine": 360
+   }
+  },
+  {
+   "name": "net_mean_match:S1|logistic|v17|fixed|K3|lag0",
+   "passed": true,
+   "detail": {
+    "mine": -0.174419,
+    "stored": -0.1744
+   }
+  },
+  {
+   "name": "net_total_match:S1|logistic|v17|fixed|K3|lag0",
+   "passed": true,
+   "detail": {
+    "mine": -62.442059,
+    "stored": -62.4421
+   }
+  },
+  {
+   "name": "entry_after_decision:S1|logistic|v17|fixed|K3|lag0",
+   "passed": true,
+   "detail": {
+    "n": 358,
+    "all_after": true
+   }
+  },
+  {
+   "name": "alerts_match:S1|lightgbm|v17|fixed|K3|lag0",
+   "passed": true,
+   "detail": {
+    "stored": 474,
+    "mine": 474
+   }
+  },
+  {
+   "name": "net_mean_match:S1|lightgbm|v17|fixed|K3|lag0",
+   "passed": true,
+   "detail": {
+    "mine": 0.143915,
+    "stored": 0.1439
+   }
+  },
+  {
+   "name": "net_total_match:S1|lightgbm|v17|fixed|K3|lag0",
+   "passed": true,
+   "detail": {
+    "mine": 67.784101,
+    "stored": 67.7841
+   }
+  },
+  {
+   "name": "entry_after_decision:S1|lightgbm|v17|fixed|K3|lag0",
+   "passed": true,
+   "detail": {
+    "n": 471,
+    "all_after": true
+   }
+  },
+  {
+   "name": "alerts_match:S1|lightgbm|v16|fixed|K3|lag0",
+   "passed": true,
+   "detail": {
+    "stored": 474,
+    "mine": 474
+   }
+  },
+  {
+   "name": "net_mean_match:S1|lightgbm|v16|fixed|K3|lag0",
+   "passed": true,
+   "detail": {
+    "mine": 0.219092,
+    "stored": 0.2191
+   }
+  },
+  {
+   "name": "net_total_match:S1|lightgbm|v16|fixed|K3|lag0",
+   "passed": true,
+   "detail": {
+    "mine": 103.630382,
+    "stored": 103.6304
+   }
+  },
+  {
+   "name": "entry_after_decision:S1|lightgbm|v16|fixed|K3|lag0",
+   "passed": true,
+   "detail": {
+    "n": 473,
+    "all_after": true
+   }
+  },
+  {
+   "name": "alerts_match:S2|lightgbm|v17|fixed|K3|lag0",
+   "passed": true,
+   "detail": {
+    "stored": 27,
+    "mine": 27
+   }
+  },
+  {
+   "name": "net_mean_match:S2|lightgbm|v17|fixed|K3|lag0",
+   "passed": true,
+   "detail": {
+    "mine": -0.488387,
+    "stored": -0.4884
+   }
+  },
+  {
+   "name": "net_total_match:S2|lightgbm|v17|fixed|K3|lag0",
+   "passed": true,
+   "detail": {
+    "mine": -13.186452,
+    "stored": -13.1865
+   }
+  },
+  {
+   "name": "entry_after_decision:S2|lightgbm|v17|fixed|K3|lag0",
+   "passed": true,
+   "detail": {
+    "n": 27,
+    "all_after": true
+   }
+  },
+  {
+   "name": "alerts_match:S2|lightgbm|v16|fixed|K3|lag0",
+   "passed": true,
+   "detail": {
+    "stored": 30,
+    "mine": 30
+   }
+  },
+  {
+   "name": "net_mean_match:S2|lightgbm|v16|fixed|K3|lag0",
+   "passed": true,
+   "detail": {
+    "mine": -0.368752,
+    "stored": -0.3688
+   }
+  },
+  {
+   "name": "net_total_match:S2|lightgbm|v16|fixed|K3|lag0",
+   "passed": true,
+   "detail": {
+    "mine": -11.062565,
+    "stored": -11.0626
+   }
+  },
+  {
+   "name": "entry_after_decision:S2|lightgbm|v16|fixed|K3|lag0",
+   "passed": true,
+   "detail": {
+    "n": 30,
+    "all_after": true
+   }
+  },
+  {
+   "name": "cooldown_and_budget_respected",
+   "passed": true,
+   "detail": {
+    "cooldown_violations": 0,
+    "rounds_over_K": 0
+   }
+  },
+  {
+   "name": "cost_formula_consistent",
+   "passed": true,
+   "detail": {
+    "cells": 468,
+    "mismatches": []
+   }
+  },
+  {
+   "name": "mdd_recomputed",
+   "passed": true,
+   "detail": {
+    "n_detail": 300,
+    "alerts": 474,
+    "partial_mine": -31.8575,
+    "note": "상세 300건 제한 — 부분 재계산은 전체보다 작거나 같아야 한다"
+   }
+  },
+  {
+   "name": "bootstrap_ci_reproducible",
+   "passed": true,
+   "detail": [
+    {
+     "key": "S1|rule|v17|fixed|K3|lag0",
+     "ok": true,
+     "mine": [
+      -0.99732,
+      0.987729
+     ],
+     "stored": [
+      -0.9973,
+      0.9877
+     ]
+    },
+    {
+     "key": "S1|logistic|v17|fixed|K3|lag0",
+     "ok": true,
+     "mine": [
+      -0.524107,
+      0.174111
+     ],
+     "stored": [
+      -0.5241,
+      0.1741
+     ]
+    },
+    {
+     "key": "S1|lightgbm|v17|fixed|K3|lag0",
+     "ok": true,
+     "mine": [
+      -0.162348,
+      0.446788
+     ],
+     "stored": [
+      -0.1623,
+      0.4468
+     ]
+    },
+    {
+     "key": "S1|lightgbm|v16|fixed|K3|lag0",
+     "ok": true,
+     "mine": [
+      -0.079136,
+      0.523297
+     ],
+     "stored": [
+      -0.0791,
+      0.5233
+     ]
+    },
+    {
+     "key": "S2|lightgbm|v17|fixed|K3|lag0",
+     "ok": true,
+     "mine": [
+      -1.711821,
+      0.780601
+     ],
+     "stored": [
+      -1.7118,
+      0.7806
+     ]
+    },
+    {
+     "key": "S2|lightgbm|v16|fixed|K3|lag0",
+     "ok": true,
+     "mine": [
+      -1.483351,
+      0.822788
+     ],
+     "stored": [
+      -1.4834,
+      0.8228
+     ]
+    }
+   ]
+  },
+  {
+   "name": "receipt_rows_separated",
+   "passed": true,
+   "detail": {
+    "verified": 1079,
+    "unverified": 6,
+    "share": 0.9945
+   }
+  },
+  {
+   "name": "selection_bias_reported",
+   "passed": true,
+   "detail": {
+    "keys": [
+     "rule|v17",
+     "logistic|v17",
+     "logistic|v16",
+     "lightgbm|v17",
+     "lightgbm|v16"
+    ]
+   }
+  },
+  {
+   "name": "sample_sizes_consistent",
+   "passed": true,
+   "detail": {
+    "rows": 1079,
+    "rounds": 93
+   }
+  },
+  {
+   "name": "prospective_reads_latest_minute",
+   "passed": true,
+   "detail": {
+    "db_last_bar": "2026-11-21 15:33:00",
+    "report_last_bar": "2026-11-21 15:29:00"
+   }
+  },
+  {
+   "name": "prospective_covers_state_and_db",
+   "passed": true,
+   "detail": {
+    "state_now": 126,
+    "state_at_eval": 126,
+    "db_now": 33,
+    "db_at_eval": 33,
+    "union": 159
+   }
+  },
+  {
+   "name": "prospective_maturity_consistent",
+   "passed": true,
+   "detail": {
+    "earliest": "2026-11-21 15:17:00",
+    "matured": 33,
+    "last_bar": "2026-11-21 15:33:00",
+    "determined_early": 2
+   }
+  },
+  {
+   "name": "live_code_unchanged",
+   "passed": true,
+   "detail": {
+    "diff_vs_first": 0,
+    "vs_p46": {
+     "compared": 5,
+     "same": 5,
+     "diff": {},
+     "not_in_p47_snapshot": [
+      "scheduled-actions/📈-업비트-모의투자-분석/action.md"
+     ]
+    }
+   }
+  },
+  {
+   "name": "live_code_unchanged_now",
+   "passed": true,
+   "detail": {
+    "same": 13,
+    "diff": {}
+   }
+  },
+  {
+   "name": "live_dbs_readable_readonly",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "name": "ledger_fix_verification_present",
+   "passed": true,
+   "detail": {
+    "verdict": "ALL PASS",
+    "passed": 6,
+    "total": 6
+   }
+  },
+  {
+   "name": "eval_script_writes_no_live_sql",
+   "passed": true,
+   "detail": {
+    "n": 0,
+    "sample": []
+   }
+  },
+  {
+   "name": "writes_within_allowed_paths",
+   "passed": true,
+   "detail": {
+    "outside": [],
+    "n": 0,
+    "excluded_sidecars": [
+     "research/knowledge.db-shm",
+     "research/knowledge_ledger.py (승인된 원장 수정)",
+     "research/__pycache__/knowledge_ledger.cpython-312.pyc",
+     "research/__pycache__/p47_lgbm_economic_eval.cpython-312.pyc",
+     "research/.p46_shadow/p46_shadow.db-shm"
+    ],
+    "note": "__pycache__·sqlite sidecar(-shm/-wal)는 읽기전용 접속/파이썬 캐시가 만든 파일이라 제외"
+   }
+  },
+  {
+   "name": "report_exists",
+   "passed": true,
+   "detail": {
+    "chars": 16700
+   }
+  },
+  {
+   "name": "report_withdraws_k_posthoc",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "name": "report_has_cost_grid",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "name": "report_numbers_match_summary",
+   "passed": true,
+   "detail": {
+    "value": 0.2191
+   }
+  },
+  {
+   "name": "summary_has_all_sections",
+   "passed": true,
+   "detail": {
+    "keys": [
+     "generated_at",
+     "protocol_version",
+     "protocol_sha256",
+     "protocol_frozen_at",
+     "audit",
+     "ab",
+     "sequential",
+     "bias",
+     "prospective",
+     "boundary",
+     "ledger_fix"
+    ]
+   }
+  },
+  {
+   "name": "promotion_rule_not_met",
+   "passed": true,
+   "detail": {
+    "note": "모든 셀의 95% CI 하한이 0 이하 → 승격 없음"
+   }
+  }
+ ]
+}

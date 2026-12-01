@@ -1,0 +1,248 @@
+{
+ "generated_at": "2026-11-21T04:48:28",
+ "passed": 11,
+ "total": 11,
+ "results": [
+  {
+   "test": "T1a shadow_block 조회 실패 → status=query_error + 지표 null",
+   "ok": true,
+   "detail": {
+    "status": "query_error",
+    "pros": null,
+    "tp": null,
+    "detail": "database is locked"
+   }
+  },
+  {
+   "test": "T1b 실패 원문(예외·SQL·DB/테이블/열)이 기록된다",
+   "ok": true,
+   "detail": {
+    "exc_type": "OperationalError",
+    "message": "database is locked",
+    "db": "knowledge.db",
+    "table": "prod_signals"
+   }
+  },
+  {
+   "test": "T1c connection 지표도 0 이 아니라 null",
+   "ok": true,
+   "detail": {
+    "pros": null,
+    "tp": null,
+    "err": null
+   }
+  },
+  {
+   "test": "T2 열 누락 원장에서 죽지 않고 측정(Nullable 폴백)",
+   "ok": true,
+   "detail": {
+    "status": "registered_late_only",
+    "missing": [
+     "capture_class",
+     "collector_received_at",
+     "bar_close_at",
+     "event_at"
+    ],
+    "recorded": 27
+   }
+  },
+  {
+   "test": "T2b 누락 열은 schema.columns_missing 에 남는다",
+   "ok": true,
+   "detail": {
+    "dropped": [
+     "capture_class",
+     "collector_received_at",
+     "bar_close_at",
+     "event_at"
+    ]
+   }
+  },
+  {
+   "test": "T3a 사전포착 0건이면 prospective MAE·순성과는 null",
+   "ok": true,
+   "detail": {
+    "upbit": {
+     "pros": 0,
+     "late": {
+      "n": 8,
+      "mae_pct": 4.7031,
+      "net_pct": -2.9745,
+      "definition": "late_observation + catch_up_window — 사전포착 성과가 아니다"
+     },
+     "mae": null,
+     "net": null,
+     "tp": 0,
+     "fp": 0
+    },
+    "us": {
+     "pros": 0,
+     "late": {
+      "n": 27,
+      "mae_pct": 1.8318,
+      "net_pct": -2.5165,
+      "definition": "late_observation + catch_up_window — 사전포착 성과가 아니다"
+     },
+     "mae": null,
+     "net": null,
+     "tp": 0,
+     "fp": 0
+    }
+   }
+  },
+  {
+   "test": "T3b 지연 관측 성과는 late_observation_performance 로 분리",
+   "ok": true,
+   "detail": {
+    "upbit": {
+     "pros": 0,
+     "late": {
+      "n": 8,
+      "mae_pct": 4.7031,
+      "net_pct": -2.9745,
+      "definition": "late_observation + catch_up_window — 사전포착 성과가 아니다"
+     },
+     "mae": null,
+     "net": null,
+     "tp": 0,
+     "fp": 0
+    },
+    "us": {
+     "pros": 0,
+     "late": {
+      "n": 27,
+      "mae_pct": 1.8318,
+      "net_pct": -2.5165,
+      "definition": "late_observation + catch_up_window — 사전포착 성과가 아니다"
+     },
+     "mae": null,
+     "net": null,
+     "tp": 0,
+     "fp": 0
+    }
+   }
+  },
+  {
+   "test": "T4 조회 실패 시 연구 Shadow 합계는 null(0 아님) + 오류 시장 기록",
+   "ok": true,
+   "detail": {
+    "research_shadow_signals_prospective": null,
+    "research_shadow_available": false,
+    "shadow_query_error_markets": [
+     "upbit",
+     "kr",
+     "us"
+    ],
+    "research_shadow_tp": null
+   }
+  },
+  {
+   "test": "T4b consistency 에도 오류 시장이 남는다",
+   "ok": true,
+   "detail": [
+    "upbit",
+    "kr",
+    "us"
+   ]
+  },
+  {
+   "test": "T5a 같은 시각 재계산 → 실시간 장부 합계와 정확히 일치",
+   "ok": true,
+   "detail": {
+    "live": {
+     "signals": 770,
+     "closed": 434
+    },
+    "fresh": {
+     "signals": 770,
+     "closed": 434
+    },
+    "cached": {
+     "signals": 768,
+     "closed": 433
+    },
+    "cache_age_note": "cached=monitor_research 캐시(최대 900초 TTL)"
+   }
+  },
+  {
+   "test": "T5b 차이는 캐시 스냅숏(TTL) 때문 — 캐시 값 ≠ 현재 값이면 캐시 지연",
+   "ok": true,
+   "detail": {
+    "cached": 768,
+    "live": 770
+   }
+  }
+ ],
+ "forward_snapshot": {
+  "live": {
+   "signals": 770,
+   "closed": 434
+  },
+  "fresh": {
+   "signals": 770,
+   "closed": 434
+  },
+  "cached": {
+   "signals": 768,
+   "closed": 433
+  },
+  "tracks": {
+   "UPBIT_GEN3": {
+    "market": "upbit",
+    "signals": 411,
+    "closed": 386,
+    "entries": 392,
+    "wins": 164
+   },
+   "UP_ZVOL_GATE": {
+    "market": "upbit",
+    "signals": 23,
+    "closed": 23,
+    "entries": 23,
+    "wins": 9
+   },
+   "UPBIT_GEN2": {
+    "market": "upbit",
+    "signals": 0,
+    "closed": 0,
+    "entries": 0,
+    "wins": 0
+   },
+   "KR_S16": {
+    "market": "kr",
+    "signals": 304,
+    "closed": 0,
+    "entries": 0,
+    "wins": 0
+   },
+   "KR_VCP": {
+    "market": "kr",
+    "signals": 2,
+    "closed": 0,
+    "entries": 1,
+    "wins": 0
+   },
+   "KR_S3": {
+    "market": "kr",
+    "signals": 0,
+    "closed": 0,
+    "entries": 0,
+    "wins": 0
+   },
+   "US_GEN16": {
+    "market": "us",
+    "signals": 28,
+    "closed": 23,
+    "entries": 23,
+    "wins": 7
+   },
+   "US_WAVE": {
+    "market": "us",
+    "signals": 2,
+    "closed": 2,
+    "entries": 2,
+    "wins": 1
+   }
+  }
+ }
+}

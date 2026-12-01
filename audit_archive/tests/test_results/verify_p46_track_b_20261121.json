@@ -1,0 +1,443 @@
+{
+ "version": "p46trackb-verify/1.0.0",
+ "generated_at": "2026-11-21 14:57:43",
+ "summary_path": "research/evaluation_summaries/gpt_46th_track_b_20261121.json",
+ "checks": [
+  {
+   "id": "V1",
+   "name": "발행 이력: query_error 는 3시장 동시 실패 + 오류 캐시 다수",
+   "ok": true,
+   "detail": {
+    "publications": 60,
+    "query_error_publications": 36,
+    "all_three": true,
+    "error_cache_generations": [
+     "2026-11-21T09:45:14+09:00",
+     "2026-11-21T10:20:09+09:00",
+     "2026-11-21T10:55:03+09:00",
+     "2026-11-21T12:40:16+09:00",
+     "2026-11-21T13:10:24+09:00"
+    ]
+   }
+  },
+  {
+   "id": "V2",
+   "name": "수정 전 재현: BUSY(5)·READONLY_DIRECTORY(1544) 실제 예외",
+   "ok": true,
+   "detail": {
+    "busy": {
+     "result": "query_error",
+     "exc": "database is locked",
+     "code": 5,
+     "elapsed_s": 8.017
+    },
+    "ro_dir": {
+     "result": "query_error",
+     "exc": "attempt to write a readonly database",
+     "code": 1544,
+     "elapsed_s": 0.009
+    }
+   }
+  },
+  {
+   "id": "V3",
+   "name": "수정 후 회귀: 회전 전/중/후 query_error 0 · 3시장 지표 측정",
+   "ok": true,
+   "detail": {
+    "scenarios": [
+     "baseline_idle",
+     "rotation_during_exclusive_lock",
+     "rotation_during_big_write",
+     "rotation_post_clean_close_ro_dir"
+    ],
+    "bad": {},
+    "post_rotation_read_mode": "snapshot_copy",
+    "post_rotation_error_code": 1544,
+    "post_rotation_snapshot_ms": 968
+   }
+  },
+  {
+   "id": "V4",
+   "name": "실패 격리: 장애 시 지표 null(0 아님) + 직전 정상값 인용",
+   "ok": true,
+   "detail": {
+    "no_snapshot_path": {
+     "UP": {
+      "query_error": true,
+      "prospective": null,
+      "error_code": 5,
+      "last_good": "2026-11-21T14:41:20+09:00"
+     },
+     "KR": {
+      "query_error": true,
+      "prospective": null,
+      "error_code": 5,
+      "last_good": "2026-11-21T14:41:20+09:00"
+     },
+     "US": {
+      "query_error": true,
+      "prospective": null,
+      "error_code": 5,
+      "last_good": "2026-11-21T14:41:20+09:00"
+     }
+    },
+    "corrupt_snapshot": {
+     "UP": {
+      "query_error": true,
+      "error_code": 14
+     },
+     "KR": {
+      "query_error": true,
+      "error_code": 14
+     },
+     "US": {
+      "query_error": true,
+      "error_code": 14
+     }
+    },
+    "ledger_missing": {
+     "UP": "ledger_missing",
+     "KR": "ledger_missing",
+     "US": "ledger_missing"
+    }
+   }
+  },
+  {
+   "id": "V5",
+   "name": "재시도 상한: 잠금 대기가 예산을 넘지 않는다",
+   "ok": true,
+   "detail": {
+    "1.0": {
+     "UP": {
+      "retry_wait_ms": 1002,
+      "waited_ms": 2101,
+      "snapshot_ms": 1097,
+      "read_mode": "snapshot_copy",
+      "query_status": "snapshot"
+     },
+     "KR": {
+      "retry_wait_ms": 1002,
+      "waited_ms": 2101,
+      "snapshot_ms": 1097,
+      "read_mode": "snapshot_copy",
+      "query_status": "snapshot"
+     },
+     "US": {
+      "retry_wait_ms": 1002,
+      "waited_ms": 2101,
+      "snapshot_ms": 1097,
+      "read_mode": "snapshot_copy",
+      "query_status": "snapshot"
+     }
+    },
+    "3.0": {
+     "UP": {
+      "retry_wait_ms": 3002,
+      "waited_ms": 4110,
+      "snapshot_ms": 1106,
+      "read_mode": "snapshot_copy",
+      "query_status": "snapshot"
+     },
+     "KR": {
+      "retry_wait_ms": 3002,
+      "waited_ms": 4110,
+      "snapshot_ms": 1106,
+      "read_mode": "snapshot_copy",
+      "query_status": "snapshot"
+     },
+     "US": {
+      "retry_wait_ms": 3002,
+      "waited_ms": 4110,
+      "snapshot_ms": 1106,
+      "read_mode": "snapshot_copy",
+      "query_status": "snapshot"
+     }
+    }
+   }
+  },
+  {
+   "id": "V6",
+   "name": "캐시 상태 분리: query_attempt_at·query_status·last_good_at·error_code·data_age_sec",
+   "ok": true,
+   "detail": {
+    "ledger_read_keys": {
+     "query_attempt_at": "2026-11-21T14:42:33+09:00",
+     "query_status": "ok",
+     "last_good_at": "2026-11-21T14:42:33+09:00",
+     "error_code": null,
+     "data_age_sec": 0.0
+    },
+    "market_query_fields": {
+     "upbit": [
+      "attempts",
+      "data_age_sec",
+      "definition",
+      "error_code",
+      "error_name",
+      "error_text",
+      "last_good_age_sec",
+      "last_good_at",
+      "ledger_mtime_age_sec",
+      "query_attempt_at",
+      "query_status",
+      "read_mode",
+      "retry_wait_ms",
+      "snapshot_at",
+      "snapshot_gen",
+      "snapshot_ms",
+      "waited_ms"
+     ],
+     "kr": [
+      "attempts",
+      "data_age_sec",
+      "definition",
+      "error_code",
+      "error_name",
+      "error_text",
+      "last_good_age_sec",
+      "last_good_at",
+      "ledger_mtime_age_sec",
+      "query_attempt_at",
+      "query_status",
+      "read_mode",
+      "retry_wait_ms",
+      "snapshot_at",
+      "snapshot_gen",
+      "snapshot_ms",
+      "waited_ms"
+     ],
+     "us": [
+      "attempts",
+      "data_age_sec",
+      "definition",
+      "error_code",
+      "error_name",
+      "error_text",
+      "last_good_age_sec",
+      "last_good_at",
+      "ledger_mtime_age_sec",
+      "query_attempt_at",
+      "query_status",
+      "read_mode",
+      "retry_wait_ms",
+      "snapshot_at",
+      "snapshot_gen",
+      "snapshot_ms",
+      "waited_ms"
+     ]
+    },
+    "metrics_source": {
+     "upbit": "live",
+     "kr": "live",
+     "us": "live"
+    }
+   }
+  },
+  {
+   "id": "V7",
+   "name": "라이브 3시장 정상 조회(지금 다시 빌드)",
+   "ok": true,
+   "detail": {
+    "build_sec": 4.99,
+    "markets": {
+     "upbit": {
+      "shadow_status": "registered_late_only",
+      "query_status": "ok",
+      "metrics_source": "live",
+      "data_age_sec": 0.0,
+      "recorded": 8
+     },
+     "kr": {
+      "shadow_status": "registered_no_signal",
+      "query_status": "ok",
+      "metrics_source": "live",
+      "data_age_sec": 0.0,
+      "recorded": 0
+     },
+     "us": {
+      "shadow_status": "registered_late_only",
+      "query_status": "ok",
+      "metrics_source": "live",
+      "data_age_sec": 0.0,
+      "recorded": 35
+     }
+    }
+   }
+  },
+  {
+   "id": "V8",
+   "name": "정규 회차 재발 0(요약 + 지금 연속 빌드)",
+   "ok": true,
+   "detail": {
+    "summary_rounds": 4,
+    "summary_query_error_rounds": 0,
+    "recheck_rounds": [
+     {
+      "at": "2026-11-21T14:57:32+09:00",
+      "status": "ok",
+      "query_error_markets": []
+     },
+     {
+      "at": "2026-11-21T14:57:38+09:00",
+      "status": "ok",
+      "query_error_markets": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "V9",
+   "name": "P1-1: 같은 분 늦은 행 누락 재현 + `>=` 에서 누락 0",
+   "ok": true,
+   "detail": {
+    "line": 259,
+    "dropped": [
+     {
+      "symbol": "KRW-C",
+      "bar_ts": 1795224000
+     },
+     {
+      "symbol": "KRW-D",
+      "bar_ts": 1795224000
+     }
+    ],
+    "before_fix_rows": 3,
+    "expected": 5,
+    "ge_rows": 5,
+    "ge_dropped": []
+   }
+  },
+  {
+   "id": "V10",
+   "name": "KR bar_receipts 0행: 원인(계측 시점·마지막 봉) 모순 없음",
+   "ok": true,
+   "detail": {
+    "bar_receipts_rows_now": 0,
+    "table_exists": true,
+    "collector_has_record_receipts": true,
+    "collector_mtime": "2026-11-21 04:04:30",
+    "last_candle_kst": "2026-11-20 15:44:00",
+    "finding": "KR 수집기에 봉별 수신 기록(record_receipts)이 들어온 것은 2026-11-21 04:04 (check.sh mtime)이고, 한국장 마지막 봉은 2026-11-20 15:44 다. 그 뒤로 새 봉을 받은 회차가 없어(오늘 회차는 0~1초에 종료) bar_receipts 는 **아직 0행**이다 — 코드 결함이 아니라 '세션 종료 후 계측 시작' 상태다. 첫 실수신 기록은 다음 정규장(2026-11-23 09:00 KST)부터 쌓인다."
+   }
+  },
+  {
+   "id": "V11",
+   "name": "P1-3 파이프라인: 멱등 · 분류 · as-of 위반 0",
+   "ok": true,
+   "detail": {
+    "recorded": 20000,
+    "idempotent": true,
+    "classes_now": {
+     "backfill": 20000
+    },
+    "asof_now": {
+     "source": "now(backfill)",
+     "bars": 1500,
+     "decisions": 0,
+     "lookahead_violations": 0,
+     "skipped_no_genuine_receipt": 1500,
+     "entry_rule": "decision_at 까지 수신된 가장 최근 봉의 종가(그 가격을 그때 알 수 있었다)",
+     "note": "실수신(genuine) 기록이 없는 봉은 as-of 평가에 쓰지 않는다 — '받은 적 없는 봉'으로 과거를 평가하면 그건 미래를 본 것이다."
+    },
+    "asof_sim": {
+     "source": "simulated_realtime(recv=bar_close+45s)",
+     "bars": 3000,
+     "decisions": 3000,
+     "lookahead_violations": 0,
+     "skipped_no_genuine_receipt": 0,
+     "entry_rule": "decision_at 까지 수신된 가장 최근 봉의 종가(그 가격을 그때 알 수 있었다)",
+     "note": "실수신(genuine) 기록이 없는 봉은 as-of 평가에 쓰지 않는다 — '받은 적 없는 봉'으로 과거를 평가하면 그건 미래를 본 것이다."
+    }
+   }
+  },
+  {
+   "id": "V12",
+   "name": "P1-3 설계: 수집기 무수정 스키마·규칙 명시",
+   "ok": true,
+   "detail": {
+    "tables": [
+     "kr_receipts_norm",
+     "kr_asof_decision"
+    ],
+    "rules_n": 5,
+    "collector_change_required": false
+   }
+  },
+  {
+   "id": "V13",
+   "name": "D70c 운영 미적용(라이브 수집기 문자열 0 · US 수집기 해시 동일)",
+   "ok": true,
+   "detail": {
+    "live_d70c_lines": {
+     "upbit_collector": 0,
+     "kr_collector": 0,
+     "us_collector": 0,
+     "dashboard_check": 0,
+     "research_rotation": 0
+    },
+    "us_collector_sha256": "41b7a5097185bd813740fe00939f0cec59c24aa2593744545e2c18d849779fb0"
+   }
+  },
+  {
+   "id": "V14",
+   "name": "3시장 공통 스키마 회귀(필수 키·query state·전진==트랙)",
+   "ok": true,
+   "detail": {
+    "markets": {
+     "upbit": {
+      "missing": [],
+      "query_state": true
+     },
+     "kr": {
+      "missing": [],
+      "query_state": true
+     },
+     "us": {
+      "missing": [],
+      "query_state": true
+     }
+    },
+    "consistency": {
+     "forward_equals_tracks": true,
+     "deprecated_null": true,
+     "shadow_separate_from_forward": true,
+     "shadow_query_error_markets": [],
+     "shadow_measured_markets": [
+      "upbit",
+      "kr",
+      "us"
+     ]
+    }
+   }
+  },
+  {
+   "id": "V15",
+   "name": "운영 무변경: 라이브 코드 해시 동일 · 원장 쓰기 없음",
+   "ok": true,
+   "detail": {
+    "code_hashes_same_as_summary": true,
+    "changed_during_run": [],
+    "monitor_writes_ledger": false,
+    "forward_tracks_note": "forward_tracks 는 라이브 채점 액션이 5분마다 스스로 쓴다. 이 작업은 읽기만 했고, 파일의 last_run_at 이 액션 하트비트와 함께 전진했는지로 구분한다."
+   }
+  },
+  {
+   "id": "V16",
+   "name": "산출물 3종 + 보고서 필수 절",
+   "ok": true,
+   "detail": {
+    "report": "research/reports/gpt_46th_track_b_report_20261121.md",
+    "report_bytes": 17900,
+    "summary": "research/evaluation_summaries/gpt_46th_track_b_20261121.json",
+    "monitor_sha256": "c60f547af961333b1bd28cb705c08e45e665b15744fbc89b55c7a701bbe9bcda"
+   }
+  }
+ ],
+ "summary": {
+  "total": 16,
+  "passed": 16,
+  "failed": 0,
+  "all_pass": true
+ },
+ "elapsed_s": 34.35
+}

@@ -1,0 +1,487 @@
+{
+ "generated_at": "2026-11-22T08:25:16+09:00",
+ "task": "p54_track_b",
+ "total": 52,
+ "passed": 52,
+ "failed": 0,
+ "all_pass": true,
+ "groups": [
+  {
+   "group": "inputs",
+   "desc": "판넬 sha256 이 52차 고정값과 같다, 판넬 행/종목 수, 전조 파라미터 8개·문턱 기록, 추격 모델 파라미터, 사건 수 268",
+   "ok": true,
+   "n": 5
+  },
+  {
+   "group": "scores",
+   "desc": "규칙 점수 재계산 일치, 전조 복합점수 재계산 일치, 추격 확률 재계산 일치, 전조 플래그 수 일치",
+   "ok": true,
+   "n": 4
+  },
+  {
+   "group": "selection",
+   "desc": "규칙 팔 선택 90건 재현, 단독 전조 선택 120건 재현",
+   "ok": true,
+   "n": 2
+  },
+  {
+   "group": "budget",
+   "desc": "하루 15건 초과 없음(전조), 종목 60분 쿨다운 준수(전조)",
+   "ok": true,
+   "n": 2
+  },
+  {
+   "group": "pnl",
+   "desc": "패널 gross 재현(lag 68s, 표본 25), 비용식(net=gross-fee-spread-impact) 재계산",
+   "ok": true,
+   "n": 2
+  },
+  {
+   "group": "item3",
+   "desc": "수신 중앙 재계산 일치, 빠른수신 > 5분수집(건당), 즉시 vs 빠른수신 동일(진입봉 불변)",
+   "ok": true,
+   "n": 3
+  },
+  {
+   "group": "item4",
+   "desc": "전조 플래그 하루 부피 재계산, 단독 전조 순손익이 음수(재현), 미거래 로그 존재",
+   "ok": true,
+   "n": 3
+  },
+  {
+   "group": "item5",
+   "desc": "하드 차단이 선택에서 제거한 수와 기록 일치, 두 방식이 같은 추격 문턱을 쓴다, 하드 차단 후 재현율이 감소",
+   "ok": true,
+   "n": 3
+  },
+  {
+   "group": "freeze",
+   "desc": "원형 2개 동결, P1_rule_struct 파라미터 해시 재계산, P2_natural_rule_chase_demote 파라미터 해시 재계산, 평가 시작이 동결 이후, 원장 DB 존재",
+   "ok": true,
+   "n": 5
+  },
+  {
+   "group": "ledger",
+   "desc": "스키마 테이블 6개, 신호 중복 0, 평가 시작 이전 신호가 forward 로 세어지지 않는다, both_sides 는 양쪽 VWAP 이 있을 때만, 양쪽 호가 관측 거래 수가 기록과 일치, 승격 게이트 미달 표기",
+   "ok": true,
+   "n": 6
+  },
+  {
+   "group": "verdict",
+   "desc": "최선 결합 CI 하한 ≤ 0 (엣지 없음 판정), 무거래 0% 대비 열위, 차기 가설 5개",
+   "ok": true,
+   "n": 3
+  },
+  {
+   "group": "boundary",
+   "desc": "라이브 16파일 sha1 불변, upbit_1m.db append-only, 52차·R1 입력 불변, 지금 이 순간 라이브 파일이 시작 스냅샷과 동일",
+   "ok": true,
+   "n": 4
+  },
+  {
+   "group": "artifacts",
+   "desc": "보고서 존재, 보고서에 '빠른 수신' 포함, 보고서에 '전조 302' 포함, 보고서에 '추격' 포함, 보고서에 '동결' 포함, 보고서에 '판정' 포함, 보고서에 '승격' 포함, 요약 JSON 항목 3~8 포함, 요약의 전조 부피가 산출물과 일치, 승격 없음 표기",
+   "ok": true,
+   "n": 10
+  }
+ ],
+ "checks": [
+  {
+   "group": "inputs",
+   "desc": "판넬 sha256 이 52차 고정값과 같다",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "inputs",
+   "desc": "판넬 행/종목 수",
+   "ok": true,
+   "detail": {
+    "rows": 335829,
+    "markets": 302
+   },
+   "n": 1
+  },
+  {
+   "group": "inputs",
+   "desc": "전조 파라미터 8개·문턱 기록",
+   "ok": true,
+   "detail": 0.8182,
+   "n": 1
+  },
+  {
+   "group": "inputs",
+   "desc": "추격 모델 파라미터",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "inputs",
+   "desc": "사건 수 268",
+   "ok": true,
+   "detail": 268,
+   "n": 1
+  },
+  {
+   "group": "scores",
+   "desc": "규칙 점수 재계산 일치",
+   "ok": true,
+   "detail": 0.0,
+   "n": 1
+  },
+  {
+   "group": "scores",
+   "desc": "전조 복합점수 재계산 일치",
+   "ok": true,
+   "detail": 1.191249556775631e-07,
+   "n": 1
+  },
+  {
+   "group": "scores",
+   "desc": "추격 확률 재계산 일치",
+   "ok": true,
+   "detail": 2.9802272982770717e-08,
+   "n": 1
+  },
+  {
+   "group": "scores",
+   "desc": "전조 플래그 수 일치",
+   "ok": true,
+   "detail": 22669,
+   "n": 1
+  },
+  {
+   "group": "selection",
+   "desc": "규칙 팔 선택 90건 재현",
+   "ok": true,
+   "detail": {
+    "recomputed": 90,
+    "recorded": 90
+   },
+   "n": 1
+  },
+  {
+   "group": "selection",
+   "desc": "단독 전조 선택 120건 재현",
+   "ok": true,
+   "detail": 120,
+   "n": 1
+  },
+  {
+   "group": "budget",
+   "desc": "하루 15건 초과 없음(전조)",
+   "ok": true,
+   "detail": 15,
+   "n": 1
+  },
+  {
+   "group": "budget",
+   "desc": "종목 60분 쿨다운 준수(전조)",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "pnl",
+   "desc": "패널 gross 재현(lag 68s, 표본 25)",
+   "ok": true,
+   "detail": {
+    "n": 25,
+    "max_abs_diff": 4.4952180720869706e-05
+   },
+   "n": 1
+  },
+  {
+   "group": "pnl",
+   "desc": "비용식(net=gross-fee-spread-impact) 재계산",
+   "ok": true,
+   "detail": 4.495478378352402e-05,
+   "n": 1
+  },
+  {
+   "group": "item3",
+   "desc": "수신 중앙 재계산 일치",
+   "ok": true,
+   "detail": {
+    "recomputed": 203.0,
+    "recorded": 203.0
+   },
+   "n": 1
+  },
+  {
+   "group": "item3",
+   "desc": "빠른수신 > 5분수집(건당)",
+   "ok": true,
+   "detail": {
+    "fast": -0.9548,
+    "slow": -1.6698
+   },
+   "n": 1
+  },
+  {
+   "group": "item3",
+   "desc": "즉시 vs 빠른수신 동일(진입봉 불변)",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "item4",
+   "desc": "전조 플래그 하루 부피 재계산",
+   "ok": true,
+   "detail": 2080.7,
+   "n": 1
+  },
+  {
+   "group": "item4",
+   "desc": "단독 전조 순손익이 음수(재현)",
+   "ok": true,
+   "detail": -1.648,
+   "n": 1
+  },
+  {
+   "group": "item4",
+   "desc": "미거래 로그 존재",
+   "ok": true,
+   "detail": 15735,
+   "n": 1
+  },
+  {
+   "group": "item5",
+   "desc": "하드 차단이 선택에서 제거한 수와 기록 일치",
+   "ok": true,
+   "detail": {
+    "base": 90,
+    "hard": 64,
+    "removed": 27,
+    "recorded": 27
+   },
+   "n": 1
+  },
+  {
+   "group": "item5",
+   "desc": "두 방식이 같은 추격 문턱을 쓴다",
+   "ok": true,
+   "detail": 0.35,
+   "n": 1
+  },
+  {
+   "group": "item5",
+   "desc": "하드 차단 후 재현율이 감소",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "freeze",
+   "desc": "원형 2개 동결",
+   "ok": true,
+   "detail": [
+    "P1_rule_struct",
+    "P2_natural_rule_chase_demote"
+   ],
+   "n": 1
+  },
+  {
+   "group": "freeze",
+   "desc": "P1_rule_struct 파라미터 해시 재계산",
+   "ok": true,
+   "detail": "94fc4b1b5f8bba1a",
+   "n": 1
+  },
+  {
+   "group": "freeze",
+   "desc": "P2_natural_rule_chase_demote 파라미터 해시 재계산",
+   "ok": true,
+   "detail": "d5e5e3dece66d3d4",
+   "n": 1
+  },
+  {
+   "group": "freeze",
+   "desc": "평가 시작이 동결 이후",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "freeze",
+   "desc": "원장 DB 존재",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "ledger",
+   "desc": "스키마 테이블 6개",
+   "ok": true,
+   "detail": [],
+   "n": 1
+  },
+  {
+   "group": "ledger",
+   "desc": "신호 중복 0",
+   "ok": true,
+   "detail": 0,
+   "n": 1
+  },
+  {
+   "group": "ledger",
+   "desc": "평가 시작 이전 신호가 forward 로 세어지지 않는다",
+   "ok": true,
+   "detail": 0,
+   "n": 1
+  },
+  {
+   "group": "ledger",
+   "desc": "both_sides 는 양쪽 VWAP 이 있을 때만",
+   "ok": true,
+   "detail": 0,
+   "n": 1
+  },
+  {
+   "group": "ledger",
+   "desc": "양쪽 호가 관측 거래 수가 기록과 일치",
+   "ok": true,
+   "detail": 0,
+   "n": 1
+  },
+  {
+   "group": "ledger",
+   "desc": "승격 게이트 미달 표기",
+   "ok": true,
+   "detail": [
+    0,
+    0,
+    0
+   ],
+   "n": 1
+  },
+  {
+   "group": "verdict",
+   "desc": "최선 결합 CI 하한 ≤ 0 (엣지 없음 판정)",
+   "ok": true,
+   "detail": [
+    -1.5656,
+    -0.2744
+   ],
+   "n": 1
+  },
+  {
+   "group": "verdict",
+   "desc": "무거래 0% 대비 열위",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "verdict",
+   "desc": "차기 가설 5개",
+   "ok": true,
+   "detail": 5,
+   "n": 1
+  },
+  {
+   "group": "boundary",
+   "desc": "라이브 16파일 sha1 불변",
+   "ok": true,
+   "detail": [],
+   "n": 1
+  },
+  {
+   "group": "boundary",
+   "desc": "upbit_1m.db append-only",
+   "ok": true,
+   "detail": [
+    1762950,
+    1764850
+   ],
+   "n": 1
+  },
+  {
+   "group": "boundary",
+   "desc": "52차·R1 입력 불변",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "boundary",
+   "desc": "지금 이 순간 라이브 파일이 시작 스냅샷과 동일",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "artifacts",
+   "desc": "보고서 존재",
+   "ok": true,
+   "detail": "<WORKSPACE>/research/reports/gpt_54th_track_b_strategy_20261122.md",
+   "n": 1
+  },
+  {
+   "group": "artifacts",
+   "desc": "보고서에 '빠른 수신' 포함",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "artifacts",
+   "desc": "보고서에 '전조 302' 포함",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "artifacts",
+   "desc": "보고서에 '추격' 포함",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "artifacts",
+   "desc": "보고서에 '동결' 포함",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "artifacts",
+   "desc": "보고서에 '판정' 포함",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "artifacts",
+   "desc": "보고서에 '승격' 포함",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "artifacts",
+   "desc": "요약 JSON 항목 3~8 포함",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "artifacts",
+   "desc": "요약의 전조 부피가 산출물과 일치",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "artifacts",
+   "desc": "승격 없음 표기",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  }
+ ]
+}

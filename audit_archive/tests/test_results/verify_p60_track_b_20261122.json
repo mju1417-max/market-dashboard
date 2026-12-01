@@ -1,0 +1,86 @@
+{
+ "script": "research/verify_p60_track_b.py",
+ "target": "research/p60_track_b_watch_entry.py",
+ "finished_kst": "2026-11-22T16:26:15+09:00",
+ "all_pass": true,
+ "checks": [
+  {
+   "check": "V1_source_match",
+   "ok": true,
+   "detail": {
+    "max_abs_diff_pct": {
+     "mfe60": 1.1444091796875e-05,
+     "mae60": 1.1026859283447266e-05,
+     "net60": 1.1444091796875e-05
+    },
+    "cells": 1121357
+   }
+  },
+  {
+   "check": "V2_p59_intact",
+   "ok": true,
+   "detail": {
+    "n_episodes": 902,
+    "rows": 1793598
+   }
+  },
+  {
+   "check": "V3_protected_files",
+   "ok": true,
+   "detail": {
+    "checked": 21,
+    "changed": []
+   }
+  },
+  {
+   "check": "V4_walkforward",
+   "ok": true,
+   "detail": [
+    "W1: train_end 11-11 21:50 val 2026-11-12",
+    "W2: train_end 11-13 21:50 val 2026-11-14",
+    "W3: train_end 11-15 21:50 val 2026-11-16"
+   ]
+  },
+  {
+   "check": "V5_ledger",
+   "ok": true,
+   "detail": {
+    "blocks": [
+     "W1",
+     "W2",
+     "W3",
+     "OOS"
+    ]
+   }
+  },
+  {
+   "check": "V6_no_leakage_feats",
+   "ok": true,
+   "detail": {
+    "bad_feats": [],
+    "n_feats": 23,
+    "causal_ok": [
+     "ret_since_watch",
+     "hi_since_watch",
+     "dd_from_hi",
+     "dr15",
+     "dr30",
+     "tvx_ratio",
+     "dt_min",
+     "p_surge",
+     "p_mild",
+     "p_down"
+    ]
+   }
+  },
+  {
+   "check": "V7_no_orders",
+   "ok": true,
+   "detail": {
+    "order_hits": [],
+    "trade_api_hits": [],
+    "note": "urllib Telegram 보고 전송만 허용(단방향 알림)"
+   }
+  }
+ ]
+}

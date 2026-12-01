@@ -1,0 +1,400 @@
+{
+ "generated_at": "2026-11-21T19:10:48+09:00",
+ "protocol": "verify-p50-track-a/1.0.0",
+ "n_checks": 33,
+ "n_failed": 0,
+ "ok": true,
+ "elapsed_s": 2.65,
+ "checks": [
+  {
+   "check": "L1_v16_artifact_hash_matches_meta",
+   "ok": true,
+   "detail": {
+    "file_sha256": "5ecc6d9afa97f17dbc29aa64c3ad6d380d690d1efcd21e192310f8e57028df8b",
+    "meta": "5ecc6d9afa97f17dbc29aa64c3ad6d380d690d1efcd21e192310f8e57028df8b",
+    "protocol": "5ecc6d9afa97f17dbc29aa64c3ad6d380d690d1efcd21e192310f8e57028df8b"
+   }
+  },
+  {
+   "check": "L2_v17_artifact_hash_matches_judgment",
+   "ok": true,
+   "detail": {
+    "file_sha256": "c1e1bec2993c284c6c9634512964f2cceb2ca8574658bd63bcb3a3f817f055f9"
+   }
+  },
+  {
+   "check": "L3_distinct_feature_counts",
+   "ok": true,
+   "detail": {
+    "v17": 17,
+    "v16": 16,
+    "v17_med": 17,
+    "v16_med": 16
+   }
+  },
+  {
+   "check": "L4_distinct_tree_structures",
+   "ok": true,
+   "detail": {
+    "v17_dump": "33a324732baba0e1",
+    "v16_dump": "24375e1b1f7c2295"
+   }
+  },
+  {
+   "check": "L5_verdict_distinct",
+   "ok": true,
+   "detail": "두 산출물은 학습 라벨·파라미터·폴드(3)는 같지만 입력 특징 집합이 17개 vs 16개(f_market_med60 제외)로 다르고, 동결된 LightGBM 부스터의 트리 구조 해시가 다르며(n_features_in 17 vs 16), 같은 스냅샷 예측도 동일하지 않다. v16 은 v17 을 잘라낸 것이 아니라 **다시 학습한 별도 동결 모델**이다."
+  },
+  {
+   "check": "L6_no_identical_predictions",
+   "ok": true,
+   "detail": {
+    "common_input": 0.0,
+    "oof": 0.0,
+    "max_abs_diff": 0.5431401346385217
+   }
+  },
+  {
+   "check": "L7_oof_ap_differs",
+   "ok": true,
+   "detail": {
+    "ap_v16": 0.305054,
+    "ap_v17": 0.315142,
+    "n": 21044
+   }
+  },
+  {
+   "check": "F1_all_v16_rows_have_lineage_fields",
+   "ok": true,
+   "detail": {
+    "n_rows": 6,
+    "missing": []
+   }
+  },
+  {
+   "check": "F2_v16_rows_lineage_values_match_current_artifacts",
+   "ok": true,
+   "detail": {
+    "bad": [],
+    "n_bad": 0
+   }
+  },
+  {
+   "check": "F3_no_v16_rows_in_v17_ledger",
+   "ok": true,
+   "detail": {
+    "live_rows": 207,
+    "leaked": 0
+   }
+  },
+  {
+   "check": "F4_runner_records_lineage_meta_in_last_run",
+   "ok": true,
+   "detail": {
+    "run_id": "P46LIVE-20261121185827",
+    "v16_ms": 23.6
+   }
+  },
+  {
+   "check": "P1_population_recomputed_matches",
+   "ok": true,
+   "detail": {
+    "recomputed": 6,
+    "reported": 6,
+    "source_rows": 6,
+    "cutoff": "2026-11-21T19:10:13+09:00"
+   }
+  },
+  {
+   "check": "P2_gate_blocks_all_tampered",
+   "ok": true,
+   "detail": {
+    "tamper_model": {
+     "ok": false,
+     "reason": "model_not_v16"
+    },
+    "tamper_version": {
+     "ok": false,
+     "reason": "model_version_mismatch"
+    },
+    "tamper_artifact": {
+     "ok": false,
+     "reason": "model_sha256_mismatch"
+    },
+    "tamper_protocol": {
+     "ok": false,
+     "reason": "protocol_sha256_mismatch"
+    },
+    "tamper_feature_version": {
+     "ok": false,
+     "reason": "feature_version_mismatch"
+    },
+    "tamper_feature_schema": {
+     "ok": false,
+     "reason": "feature_schema_mismatch"
+    },
+    "tamper_time_reversal": {
+     "ok": false,
+     "reason": "written_before_decision"
+    },
+    "tamper_before_freeze": {
+     "ok": false,
+     "reason": "before_protocol_freeze"
+    },
+    "clean": {
+     "ok": true,
+     "reason": "ok"
+    }
+   }
+  },
+  {
+   "check": "P3_non_v16_excluded_from_population",
+   "ok": true,
+   "detail": {
+    "live_rows_at_cutoff": 207,
+    "v17_excluded": {
+     "model_not_v16": 207
+    },
+    "cutoff": "2026-11-21T19:10:13+09:00"
+   }
+  },
+  {
+   "check": "P4_p48live_rows_excluded_without_lineage",
+   "ok": true,
+   "detail": {
+    "rows": 18,
+    "reported": 18,
+    "excluded": {
+     "model_not_v16": 9,
+     "model_version_mismatch": 9
+    }
+   }
+  },
+  {
+   "check": "B1_v16_hook_overhead_small",
+   "ok": true,
+   "detail": {
+    "v16_ms": 23.6,
+    "predict_ms": 23.4
+   }
+  },
+  {
+   "check": "B2_runner_total_under_60s",
+   "ok": true,
+   "detail": {
+    "runner_total_s": 5.16
+   }
+  },
+  {
+   "check": "B3_recent_measured_runs_under_60s",
+   "ok": true,
+   "detail": {
+    "recent": [
+     10,
+     11,
+     12,
+     11,
+     12,
+     9,
+     15,
+     9,
+     5,
+     6
+    ],
+    "max": 15
+   }
+  },
+  {
+   "check": "B4_day_scale_tracking_within_digest_window",
+   "ok": true,
+   "detail": {
+    "n_alerts": 864,
+    "total_seconds": 24.84,
+    "backfill": {
+     "seconds": 18.92,
+     "api_calls": 30,
+     "api_failed": 0
+    },
+    "track": {
+     "seconds": 3.8,
+     "n_tracking": 864,
+     "n_mature": 864
+    }
+   }
+  },
+  {
+   "check": "D1_control_completes",
+   "ok": true,
+   "detail": {
+    "complete": true,
+    "partial": false,
+    "summary_digest_complete": true
+   }
+  },
+  {
+   "check": "D2_skip_happens_on_third_failure",
+   "ok": true,
+   "detail": {
+    "attempts": [
+     [
+      "fault_1",
+      false,
+      false
+     ],
+     [
+      "fault_2",
+      false,
+      false
+     ],
+     [
+      "fault_3",
+      true,
+      false
+     ],
+     [
+      "fault_4",
+      true,
+      false
+     ]
+    ]
+   }
+  },
+  {
+   "check": "D3_no_complete_after_skip",
+   "ok": true,
+   "detail": {
+    "complete_after_skip": false,
+    "partial_after_skip": true
+   }
+  },
+  {
+   "check": "D4_final_summary_is_partial",
+   "ok": true,
+   "detail": {
+    "partial": true,
+    "complete": false,
+    "summary_digest_complete": false,
+    "summary_partial": true,
+    "summary_skipped": [
+     "track"
+    ],
+    "last_digest_complete": false,
+    "last_digest_partial": true
+   }
+  },
+  {
+   "check": "D5_code_excludes_skipped_from_complete",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "D6_real_chain_fault_injection_partial",
+   "ok": true,
+   "detail": {
+    "generated_at": "2026-11-21T19:02:46+09:00",
+    "skipped": [
+     "track"
+    ],
+    "final": {
+     "date": "2026-11-21",
+     "digest_complete": false,
+     "partial": true,
+     "skipped_stages": [
+      "track"
+     ],
+     "summary": "<WORKSPACE>/research/.p49_pk/dryrun/state/p49_digest/summary_2026-11-21.json",
+     "closed_at": "2026-11-21T19:03:44+09:00"
+    }
+   }
+  },
+  {
+   "check": "M1_separation_checks_all_pass",
+   "ok": true,
+   "detail": {
+    "priced_counts_only_bars": true,
+    "fillable_counts_only_quotes": true,
+    "bar_change_moves_only_priced": true,
+    "quote_change_moves_only_fillable": true,
+    "no_shared_key": true,
+    "live_definitions_separated": true,
+    "live_denominators_can_differ": true
+   }
+  },
+  {
+   "check": "M2_priced_rate_recomputed",
+   "ok": true,
+   "detail": {
+    "recomputed": null,
+    "reported": null,
+    "mature": 0,
+    "n_tracking": 6
+   }
+  },
+  {
+   "check": "M3_fillable_rate_recomputed_from_quotes_only",
+   "ok": true,
+   "detail": {
+    "recomputed": {
+     "fillable": 3,
+     "denominator": 6
+    },
+    "reported": {
+     "definition": "fillable_rate = 같은 결정 회차에 실제 호가창이 결정 후 300초 이내 조회됐고, 최우선 매도호가>0 · 스프레드≤1.0%인 경보의 비율. 분모 = 그 회차에 호가 조회가 실제로 있었던 경보. 호가만 쓰고 봉 가격은 쓰지 않는다(체결 가능성).",
+     "fillable": 3,
+     "denominator": 6,
+     "rate": 0.5,
+     "excluded": {
+      "no_market_quote": 2,
+      "quote_lag": 1
+     }
+    },
+    "max_quote_lag_s": 6
+   }
+  },
+  {
+   "check": "M4_isolation_no_foreign_alerts",
+   "ok": true,
+   "detail": {
+    "db": "<WORKSPACE>/research/.p50_shadow/v16/v16_track.db",
+    "n_foreign": 0
+   }
+  },
+  {
+   "check": "R1_frozen_artifacts_unchanged",
+   "ok": true,
+   "detail": {
+    "n": 7,
+    "changed": [],
+    "missing": []
+   }
+  },
+  {
+   "check": "R2_forward_trade_files_only_written_by_scoring_action",
+   "ok": true,
+   "detail": {
+    "n": 7,
+    "changed_since_manifest": [],
+    "note": "전진검증 파일은 예약 채점 액션이 쓰는 라이브 산출물 — 이 작업의 소유가 아니고 쓰지 않음"
+   }
+  },
+  {
+   "check": "R3_no_write_connection_to_live_db",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "R4_no_code_touches_forward_trades_or_budget",
+   "ok": true,
+   "detail": {
+    "note": "p46 러너에 참조 0 · p50 는 readonly_manifest(해시 기록) 밖에서 참조 0"
+   }
+  }
+ ],
+ "artifacts": {
+  "lineage": "<WORKSPACE>/research/.p50_shadow/lineage.json",
+  "population": "<WORKSPACE>/research/.p50_shadow/v16_population.json",
+  "track": "<WORKSPACE>/research/.p50_shadow/v16_track.json",
+  "ops": "<WORKSPACE>/research/.p50_shadow/ops.json",
+  "partial": "<WORKSPACE>/research/.p50_shadow/partial_test.json"
+ }
+}

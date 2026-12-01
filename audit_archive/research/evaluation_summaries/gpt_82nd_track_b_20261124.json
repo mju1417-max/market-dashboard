@@ -1,0 +1,650 @@
+{
+ "brief": "82차 트랙B — UP 원장 보존·청산가 정체·자가발전 패치·텔레그램 message_id·04시 정정·크레딧 추적",
+ "generated_at": "2026-11-24T08:06:26+09:00",
+ "snapshot_kst": "2026-11-24 07:25~07:50",
+ "status_8stage": {
+  "up_closed_archive": [
+   "CODE_CHANGED",
+   "PRODUCTION_DEPLOYED",
+   "EXECUTION_VERIFIED"
+  ],
+  "gen3_exit_price": [
+   "HISTORICAL_EVALUATED"
+  ],
+  "auto_researcher": [
+   "CODE_CHANGED",
+   "PRODUCTION_DEPLOYED",
+   "EXECUTION_VERIFIED"
+  ],
+  "telegram_message_id": [
+   "CODE_CHANGED",
+   "PRODUCTION_DEPLOYED",
+   "EXECUTION_VERIFIED"
+  ],
+  "report_correction": [
+   "HISTORICAL_EVALUATED"
+  ],
+  "credit_outage": [
+   "DIAGNOSED"
+  ],
+  "improvement_validated": []
+ },
+ "up_ledger": {
+  "patch": "research/forward_tracker.py CLOSED_KEEP 절단 → truncate_closed() 단일화 + 아카이브",
+  "archive_path": "scheduled-actions/📊-업비트-전진검증-채점/state/forward_trades_closed_archive.jsonl",
+  "archive": {
+   "path": "scheduled-actions/📊-업비트-전진검증-채점/state/forward_trades_closed_archive.jsonl",
+   "rows": 101,
+   "unique_ids": 101,
+   "recovered_from_ledger": 96,
+   "sum_pnl_recovered": -0.397
+  },
+  "reconcile": {
+   "UPBIT_GEN3": {
+    "track": "UPBIT_GEN3",
+    "lifetime": {
+     "n_closed": 661,
+     "sum_pnl_pct": 56.6683,
+     "wins": 289,
+     "losses": 372
+    },
+    "window": {
+     "records": 600,
+     "settled": 561,
+     "settled_sum_pnl_pct": 63.723,
+     "settled_wins": 245,
+     "settled_losses": 316
+    },
+    "dropped": {
+     "settled_dropped_n": 100,
+     "settled_dropped_sum_pnl_pct": -7.0553,
+     "no_fill_dropped_n": 1
+    },
+    "migration": {
+     "at": "2026-11-24T07:30:20",
+     "reason": "CLOSED_KEEP=600 절단으로 창 밖으로 밀려난 확정 거래의 고유 ID 보존(PATCH #1)",
+     "recovered_settled_n": 95,
+     "recovered_settled_sum_pnl_pct": -0.397,
+     "recovered_no_fill_n": 1,
+     "pre_patch_unrecovered_n": 0,
+     "pre_patch_unrecovered_sum_pnl_pct": 0.0,
+     "residual_recovered_minus_derived_pct": -0.0037,
+     "source": [
+      "research/evaluation_summaries/gpt_forward_failure_learning_20261121.json",
+      "research/evaluation_summaries/gpt_unified_bundle_20261121.json"
+     ],
+     "note": "복원 행은 기록된 원장 스냅샷에서 복사했다(합성 거래행 없음)."
+    },
+    "checks": {
+     "n_closed_eq_retained_plus_dropped": true,
+     "sum_eq_retained_plus_dropped": true,
+     "exit_reasons_sum_eq_n_closed": true,
+     "record_window_not_over_cap": true,
+     "wins_losses_eq_n_closed": true,
+     "window_ids_unique": true,
+     "dropped_ids_all_archived": true
+    },
+    "ok": true,
+    "archive": {
+     "path": "<WORKSPACE>/scheduled-actions/📊-업비트-전진검증-채점/state/forward_trades_closed_archive.jsonl",
+     "rows": 101,
+     "ids": 101
+    }
+   },
+   "UP_ZVOL_GATE": {
+    "track": "UP_ZVOL_GATE",
+    "lifetime": {
+     "n_closed": 53,
+     "sum_pnl_pct": -17.9914,
+     "wins": 20,
+     "losses": 33
+    },
+    "window": {
+     "records": 53,
+     "settled": 53,
+     "settled_sum_pnl_pct": -17.977,
+     "settled_wins": 20,
+     "settled_losses": 33
+    },
+    "dropped": {
+     "settled_dropped_n": 0,
+     "settled_dropped_sum_pnl_pct": 0.0,
+     "no_fill_dropped_n": 0
+    },
+    "migration": {
+     "at": "2026-11-24T07:30:20",
+     "reason": "CLOSED_KEEP=600 절단으로 창 밖으로 밀려난 확정 거래의 고유 ID 보존(PATCH #1)",
+     "recovered_settled_n": 0,
+     "recovered_settled_sum_pnl_pct": 0,
+     "recovered_no_fill_n": 0,
+     "pre_patch_unrecovered_n": 0,
+     "pre_patch_unrecovered_sum_pnl_pct": 0.0,
+     "residual_recovered_minus_derived_pct": 0.0144,
+     "source": [
+      "research/evaluation_summaries/gpt_forward_failure_learning_20261121.json",
+      "research/evaluation_summaries/gpt_unified_bundle_20261121.json"
+     ],
+     "note": "복원 행은 기록된 원장 스냅샷에서 복사했다(합성 거래행 없음)."
+    },
+    "checks": {
+     "n_closed_eq_retained_plus_dropped": true,
+     "sum_eq_retained_plus_dropped": true,
+     "exit_reasons_sum_eq_n_closed": true,
+     "record_window_not_over_cap": true,
+     "wins_losses_eq_n_closed": true,
+     "window_ids_unique": true,
+     "dropped_ids_all_archived": true
+    },
+    "ok": true,
+    "archive": {
+     "path": "<WORKSPACE>/scheduled-actions/📊-업비트-전진검증-채점/state/forward_trades_closed_archive.jsonl",
+     "rows": 101,
+     "ids": 101
+    }
+   }
+  },
+  "migration": {
+   "at": "2026-11-24T07:30:20",
+   "reason": "CLOSED_KEEP=600 절단으로 창 밖으로 밀려난 확정 거래의 고유 ID 보존(PATCH #1)",
+   "recovered_settled_n": 95,
+   "recovered_settled_sum_pnl_pct": -0.397,
+   "recovered_no_fill_n": 1,
+   "pre_patch_unrecovered_n": 0,
+   "pre_patch_unrecovered_sum_pnl_pct": 0.0,
+   "residual_recovered_minus_derived_pct": -0.0037,
+   "source": [
+    "research/evaluation_summaries/gpt_forward_failure_learning_20261121.json",
+    "research/evaluation_summaries/gpt_unified_bundle_20261121.json"
+   ],
+   "note": "복원 행은 기록된 원장 스냅샷에서 복사했다(합성 거래행 없음)."
+  },
+  "migration_report_gen3": {
+   "track": "UPBIT_GEN3",
+   "state_file": "<WORKSPACE>/scheduled-actions/📊-업비트-전진검증-채점/state/forward_trades_gen3.json",
+   "trade_seq": 738,
+   "ids_in_state": 642,
+   "ids_missing": 96,
+   "lifetime_n_closed": 657,
+   "window_settled": 562,
+   "window_sum_pnl_pct": 61.452,
+   "dropped_settled_n_derived": 95,
+   "dropped_sum_pnl_pct_derived": -0.3933,
+   "recovered_settled_n": 95,
+   "recovered_settled_sum_pnl_pct": -0.397,
+   "recovered_no_fill_n": 1,
+   "unrecovered_ids": [],
+   "residual_recovered_minus_derived_pct": -0.0037,
+   "archive_rows_added": 96,
+   "archive_rows_total_known": 96,
+   "applied": true,
+   "backup": "<WORKSPACE>/scheduled-actions/📊-업비트-전진검증-채점/state/forward_trades_gen3.json.pre_p82_archive.bak"
+  },
+  "recovery_source": "research/evaluation_summaries/gpt_forward_failure_learning_20261121.json (ledger_16, 593행)",
+  "recovery_validation": {
+   "compared_ids": 303,
+   "identical": 303,
+   "differs": 0
+  },
+  "pre_patch_unrecovered": {
+   "n": 0,
+   "reason": "개별 ID 전부 복원 가능"
+  },
+  "tests": {
+   "passed": 14,
+   "total": 14,
+   "all_pass": true,
+   "source": "research/.p82_track_b/ft_archive_selftest.json"
+  }
+ },
+ "gen3_exit_audit": {
+  "n_settled": 657,
+  "buckets": {
+   "AT_OR_AFTER_MATURITY": {
+    "n": 135,
+    "avg_pnl_recorded": -0.381,
+    "sum_pnl_recorded": -51.498,
+    "unknown_price": 0
+   },
+   "EARLY_<=5min": {
+    "n": 293,
+    "avg_pnl_recorded": -0.023,
+    "sum_pnl_recorded": -6.72,
+    "unknown_price": 0
+   },
+   "EARLY_>5min": {
+    "n": 229,
+    "avg_pnl_recorded": 0.521,
+    "sum_pnl_recorded": 119.273,
+    "unknown_price": 0
+   }
+  },
+  "price_states": {
+   "restored_price_available": 657,
+   "price_unknown": 0,
+   "recorded_differs_from_restored": 238
+  },
+  "recompute": {
+   "sum_recorded": 61.055,
+   "avg_recorded": 0.093,
+   "sum_restored": 108.46,
+   "avg_restored": 0.165,
+   "delta_sum_pct": 47.405,
+   "mdd_recorded_pct": -161.074,
+   "mdd_restored_pct": -161.952,
+   "wins_recorded": 289,
+   "wins_restored": 288,
+   "note": "MDD = 청산 순서대로 누적한 실현 손익 곡선의 최대 낙폭(%p). 가격 미확인 건은 기록값 유지."
+  },
+  "available_at_settle": {
+   "n_checked": 562,
+   "n_agree_with_recorded": 362,
+   "sum_pnl_available_at_settle": 59.594,
+   "avg_pnl_available_at_settle": 0.091
+  },
+  "fillability": {
+   "restored_bar_volume_positive": 238,
+   "restored_bar_volume_zero_quote_only": 0,
+   "restored_bar_at_maturity_minute": 202,
+   "restored_bar_earlier_than_maturity": 36,
+   "pnl_delta_positive": 115,
+   "pnl_delta_negative": 123,
+   "n_price_changed": 238,
+   "n_pnl_changed": 238,
+   "note": "복원 봉의 volume=0 은 '체결 없는 분의 직전 호가'라 평가용으로만 쓸 수 있다(그 건은 BAR_MOCK). volume>0 이어도 사후 도달한 봉이므로 그 시각실제 체결 가능성은 별도 검증이 필요하다."
+  },
+  "policy": {
+   "GEN3": "TP/SL 50%/50%(사실상 미사용) · 120분 시간청산 전용 · 왕복 0.2%",
+   "P78": "TP 2% / SL 1.5% / 60분(별도 원장)"
+  },
+  "compared_to_report": {
+   "report_n": 570,
+   "report_early": 457,
+   "report_over5min": 189
+  }
+ },
+ "auto_researcher": {
+  "patches_applied": [
+   "watermarks: TEXT min/max + 형식 검사·캐시 + CAST 폴백",
+   "check.sh: 평가 우선 회차(34s/46s/timeout 50)"
+  ],
+  "patch_rejected": {
+   "name": "ar_watermarks_devhash.patch layer-0(행수·최대시각 단락)",
+   "reason": "행 수·최대시각이 그대로인 값 정정을 놓친다(시험 T6a). 기존 Layer-1 지문이 이미 18특징 합계로 정정을 탐지(T5b)"
+  },
+  "streak_ended": {
+   "last_completed_before": "2026-11-23 02:08",
+   "gap_rounds": 75,
+   "gap_tested0_lines": 54
+  },
+  "first_round_after": "2026-11-24 07:36:44 KST\tok\t29s\tstate\tresearch=ro\tstatus=completed new=159 panel=142348 tested=272 passed=0 frozen=0 sec=21.93 ingest=True rot=completed gen=7 shadow=0 ckpt=ok def=-\tprod=UP/rotate/ok sig=0 exp=0 settled=0 gen=7\torigin=scheduled(slot_within_180s)",
+  "rotation_status": {
+   "at": "2026-11-24 07:38:25 KST",
+   "status": "no_new_data",
+   "checkpoint_status": "ok",
+   "deferred_steps": [],
+   "budget": {
+    "total_s": 24.0,
+    "engine_s": 15.65,
+    "used_s": 19.71,
+    "remaining_s": 4.29
+   }
+  },
+  "engine": {
+   "status": "no_new_data",
+   "new_rows": 0,
+   "panel_total": 142348,
+   "tested": 0,
+   "passed": 0,
+   "sec": 17.01,
+   "sec_ingest": 5.17,
+   "sec_eval": 11.84,
+   "ingest_done": true
+  },
+  "tests": {
+   "passed": 8,
+   "total": 8,
+   "all_pass": true,
+   "source": "research/.p82_track_b/ar_watermark_selftest.json"
+  }
+ },
+ "telegram": {
+  "delivery_ledger": "scheduled-actions/📊-업비트-전진검증-채점/state/telegram_delivery.jsonl",
+  "rec_ledger_db": "scheduled-actions/📊-업비트-전진검증-채점/state/rec_ledger.db",
+  "mock_test": {
+   "passed": 10,
+   "total": 10,
+   "all_pass": true,
+   "source": "research/.p82_track_b/tg_messageid_selftest.json"
+  },
+  "link_test": {
+   "passed": 9,
+   "total": 9,
+   "all_pass": true,
+   "source": "research/.p82_track_b/rec_link_selftest.json"
+  },
+  "real_send_evidence": {
+   "count": 1,
+   "message_id": "718",
+   "server_accepted": true,
+   "terminal_received": "unmeasured",
+   "user_read": "unmeasured",
+   "refs": [
+    {
+     "rec_id": "049cde527406b6df4a98",
+     "trade_id": "UPBIT_GEN3-00727",
+     "symbol": "KRW-OPEN"
+    }
+   ],
+   "chain_verified": true
+  },
+  "periodic_report_disabled": {
+   "directive": "#15737 (30분 보고 제외)",
+   "kept": [
+    "체결·청산 속보",
+    "급등 속보",
+    "일일결산",
+    "04시 종합 보고",
+    "장애·정지 감시",
+    "아침 브리핑/06:00 검수팩",
+    "POSID 새 소식"
+   ],
+   "flag_for_manual": "--periodic",
+   "test": {
+    "passed": 8,
+    "total": 8,
+    "all_pass": true,
+    "source": "research/.p82_track_b/no_periodic_selftest.json"
+   }
+  }
+ },
+ "report_correction": {
+  "window": {
+   "since": "2026-11-23T04:00:00+09:00",
+   "until": "2026-11-24T04:00:00+09:00",
+   "basis": "04시 보고서 생성 시각(04:30 KST) 기준 24시간 창 재현",
+   "matched_report": {
+    "n": 133,
+    "ret": 5.7277,
+    "mdd": -3.6022
+   }
+  },
+  "total": {
+   "n": 133,
+   "sum_pnl_pct": 156.472,
+   "avg_pnl_pct": 1.1765,
+   "wins": 73,
+   "win_rate_pct": 54.9,
+   "note": "04시 보고의 '+1.2748%'는 GEN3 123건 평균이며 133건 전체 평균이 아니다"
+  },
+  "by_strategy": {
+   "GEN3": {
+    "n": 123,
+    "sum": 156.804,
+    "wins": 70,
+    "avg": 1.2748,
+    "win_rate_pct": 56.9
+   },
+   "ZVOL": {
+    "n": 10,
+    "sum": -0.332,
+    "wins": 3,
+    "avg": -0.0332,
+    "win_rate_pct": 30.0
+   }
+  },
+  "portfolio_3slot": {
+   "return_pct": 5.7277,
+   "mdd_pct": -3.6022,
+   "model": "3슬롯·1건당 자본 1/3·진입시각 순·청산 복리(08_std_table.capital_curve 동일)",
+   "period": [
+    "2026-11-23T04:00:00+09:00",
+    "2026-11-24T04:00:00+09:00"
+   ],
+   "strategies": [
+    "GEN3",
+    "ZVOL"
+   ]
+  },
+  "portfolio_3slot_trade_id_count": 133,
+  "mdd_gap_pp": 0.1012,
+  "mdd_note": "내 재현 −3.6022 vs 보고 3.501 — 슬롯 회수 순서 가정 차이로 추정(미확정)",
+  "p78": {
+   "window": "P78 가동(2026-11-23 22:28)~04:30 보고 시각 · UP 6건(수동 4·예약 2)",
+   "us_split": "US는 ANVS(04:14:16)·IREN(04:44:36)·CBRS·MPT·CNDT = 다음 구간",
+   "marginal_note": "예약 2건의 settled_at 은 04:04:07(보고 생성 직전 회차)",
+   "settled_before_0400": {
+    "n": 6,
+    "sum_pct": -0.9715,
+    "avg_pct": -0.1619,
+    "symbols": [
+     "KRW-ELSA",
+     "KRW-BREV",
+     "KRW-IOST",
+     "KRW-AI",
+     "KRW-PENGU",
+     "KRW-SOL"
+    ],
+    "reasons": [
+     "TP",
+     "TP",
+     "SL",
+     "SL",
+     "TIME",
+     "TIME"
+    ]
+   },
+   "by_origin": {
+    "manual_test": {
+     "n": 4,
+     "sum_pct": 0.2,
+     "avg_pct": 0.05,
+     "symbols": [
+      "KRW-ELSA",
+      "KRW-BREV",
+      "KRW-IOST",
+      "KRW-AI"
+     ],
+     "reasons": [
+      "TP",
+      "TP",
+      "SL",
+      "SL"
+     ]
+    },
+    "scheduled_auto": {
+     "n": 2,
+     "sum_pct": -1.1715,
+     "avg_pct": -0.5857,
+     "symbols": [
+      "KRW-PENGU",
+      "KRW-SOL"
+     ],
+     "reasons": [
+      "TIME",
+      "TIME"
+     ]
+    }
+   },
+   "settled_after_0400_next_window": {
+    "n": 5,
+    "sum_pct": -6.1995,
+    "avg_pct": -1.2399,
+    "symbols": [
+     "ANVS",
+     "IREN",
+     "CBRS",
+     "MPT",
+     "CNDT"
+    ],
+    "reasons": [
+     "SL",
+     "SL",
+     "SL",
+     "SESSION_END",
+     "SESSION_END"
+    ]
+   },
+   "notify_log_before_0400": {
+    "messages": 6,
+    "signal_rows": 8,
+    "expired_rows": 4,
+    "server_fail": 1,
+    "note": "04시 보고의 '알림 10건'은 이 로그로 재현되지 않음(정의 고정 필요)"
+   },
+   "anvs_iren": {
+    "excluded_from_0400": true,
+    "reason": "청산 04:14:16·04:44:36 — 04:04 이후 사건",
+    "next_window": true
+   },
+   "fill_basis": "BAR_MOCK (분봉 가정 체결)"
+  }
+ },
+ "credit_outage": {
+  "per_action": {
+   "🇺🇸-미국주식-패턴-분석": {
+    "last_before": "2026-11-24 00:54:27",
+    "first_after": "2026-11-24 04:04:30",
+    "minutes": 190
+   },
+   "📊-업비트-전진검증-채점": {
+    "last_before": "2026-11-24 00:55:26",
+    "first_after": "2026-11-24 04:00:53",
+    "minutes": 185
+   },
+   "🔬-자가발전-패턴-연구": {
+    "last_before": "2026-11-24 07:10:23",
+    "first_after": "2026-11-24 07:36:44",
+    "minutes": 26
+   },
+   "🇰🇷-한국주식-패턴-분석": {
+    "last_before": "2026-11-24 00:53:39",
+    "first_after": "2026-11-24 04:03:39",
+    "minutes": 190
+   },
+   "📈-업비트-모의투자-분석": {
+    "last_before": "2026-11-24 00:54:28",
+    "first_after": "2026-11-24 04:04:37",
+    "minutes": 190
+   },
+   "🔬-up-shadow-수신정렬-연구": {
+    "last_before": "2026-11-24 00:53:06",
+    "first_after": "2026-11-24 04:03:34",
+    "minutes": 190
+   },
+   "🏛️-우체국금융개발원-이전-감시": {
+    "last_before": "2026-11-24 00:56:05",
+    "first_after": "2026-11-24 04:00:57",
+    "minutes": 184
+   }
+  },
+  "gap_range_min": [
+   26,
+   190
+  ],
+  "verdict": {
+   "ai_calls_in_gap": 0,
+   "quota_deduction": "미확인(플랫폼 API 미제공)",
+   "quiet_check_after_exhaustion": "불가(실측 — 7개 액션 전부 실행 없음)"
+  },
+  "survival_options": [
+   {
+    "id": "A",
+    "name": "GitHub Actions cron",
+    "cost_usd": "0(공개 저장소) / 비공개는 5분 주기 8,640분·월(무료 2,000분 초과)",
+    "needs": "저장소 쓰기 + TELEGRAM_BOT_TOKEN/CHAT_ID 시크릿",
+    "note": "플랫폼 1분봉 DB를 못 쓰므로 외부 수집 필요"
+   },
+   {
+    "id": "B",
+    "name": "최저가 VPS cron",
+    "cost_usd": "월 4~6달러",
+    "needs": "SSH·(선택)도메인",
+    "note": "완전 독립·지연 없음, 데이터는 별도 저장 → 원장 합치기 필요"
+   },
+   {
+    "id": "C",
+    "name": "플랫폼 유지+백필",
+    "cost_usd": "0",
+    "needs": "없음",
+    "note": "생존 불가(3시간 공백은 영구 손실)"
+   }
+  ]
+ },
+ "usage": {
+  "period": "2026-11-24 04:00~07:50 KST",
+  "daily_reset_kst": "04:00(정욱님 규칙, 플랫폼 API 미제공)",
+  "remaining_user_reported_pct": 50,
+  "per_task_deduction": "미확인(플랫폼이 작업별 차감량을 노출하지 않음)",
+  "quiet_python_rounds": {
+   "n": 306,
+   "by_action": {
+    "🇺🇸-미국주식-패턴-분석": 49,
+    "📊-업비트-전진검증-채점": 52,
+    "🔬-자가발전-패턴-연구": 9,
+    "🇰🇷-한국주식-패턴-분석": 49,
+    "📈-업비트-모의투자-분석": 48,
+    "🔬-up-shadow-수신정렬-연구": 49,
+    "🏛️-우체국금융개발원-이전-감시": 50
+   },
+   "cost_won": 0
+  },
+  "ai_scheduled_runs": {
+   "n": 2,
+   "items": [
+    {
+     "at": "04:00",
+     "action": "🌅-매일-04시-종합-성과-리뷰-보고서"
+    },
+    {
+     "at": "08:04",
+     "action": "🇺🇸-미국주식-패턴-분석"
+    }
+   ]
+  },
+  "ai_handoffs": {
+   "n": 7,
+   "items": [
+    {
+     "at": "04:24",
+     "name": "🌅-04시-일일-종합-보고서-및-81차-통합-패키지-작성"
+    },
+    {
+     "at": "04:45",
+     "name": "🔬-자가진화-트랙3-us프리마켓-kr익일보유-p2-2건"
+    },
+    {
+     "at": "04:45",
+     "name": "🛠️-자가진화-트랙1-p0-p1-결함진단-원장개발-6건"
+    },
+    {
+     "at": "04:55",
+     "name": "🔬-자가진화-트랙2-청산-지연-슬롯-게이트-a-b-6건"
+    },
+    {
+     "at": "07:58",
+     "name": "🔬-82차-트랙c-up시간대shadow-kr1430-미포착분해"
+    },
+    {
+     "at": "08:05",
+     "name": "🛠️-82차-트랙a-us수집수정-백필-kr-db분할백업"
+    },
+    {
+     "at": "08:06",
+     "name": "🛠️-82차-트랙b-up-자가발전-tg패치-04시정정-크레딧추적"
+    }
+   ]
+  },
+  "telegram_sends_server_accepted": 2,
+  "dedupe_actions": [
+   "30분 보고 message_id: 프록시 재계산 → 원장 1회 기록",
+   "자가발전: 정상 회차 no_new_data 로 재평가 반복 제거",
+   "04시 보고: Python 집계(.daily_review_*/) 재사용 + AI 1회 검수·발송"
+  ],
+  "no_usage_watchdog_action_added": true
+ },
+ "files": {
+  "report": "research/reports/gpt_82nd_track_b_20261124.md",
+  "verify": "research/test_results/verify_p82_track_b_20261124.json",
+  "backdata": "research/evaluation_summaries/gpt_82nd_track_b_20261124.json"
+ }
+}

@@ -1,0 +1,353 @@
+{
+  "generated_kst": "2026-11-22T10:30:20.314+09:00",
+  "checks": [
+    {
+      "name": "1. 구독 의미론(증분/재구독=추가/2소켓 격리/계층2 반복)",
+      "pass": true,
+      "detail": {
+        "A_incremental_add_ok": true,
+        "A_errors": 0,
+        "A_candle_continued": true,
+        "B_resubscribe_mode": "additive",
+        "B_codes_after": [
+          "KRW-BTC",
+          "KRW-DOGE",
+          "KRW-ETH",
+          "KRW-SOL",
+          "KRW-XRP"
+        ],
+        "C_mode": "additive",
+        "D_isolated": true,
+        "D_ex_to_recv_ms": 50.3,
+        "E_churn_rounds": 3,
+        "E_tier1_errors": 0,
+        "rule": "업비트 WS 구독은 추가 전용(제거 불가) → 계층2 축소는 소켓 분리로만 가능"
+      },
+      "ms": 1
+    },
+    {
+      "name": "2. 2계층 채택 구조(계층1 무재연결·계층2 동적 교체)",
+      "pass": true,
+      "detail": {
+        "mode": "second_socket",
+        "segments": 15,
+        "tier1_connects": 15,
+        "tier1_reconnects": 0,
+        "tier2_connects": 112,
+        "tier2_adds": 351,
+        "tier2_drops": 127,
+        "note": "계층2는 버전 변경 시에만 재구독(소켓 분리), 계층1은 무재연결로 지속"
+      },
+      "ms": 4
+    },
+    {
+      "name": "3. 봉 정확도(WS vs 운영 DB 거래량·종가)",
+      "pass": true,
+      "detail": {
+        "volume_exact_share": 0.98437,
+        "close_exact_share": 0.99277,
+        "ws_lt_db_share": 0.01563,
+        "grid_true_loss_cells": 11,
+        "grid_cells": 20700,
+        "grid_true_loss_share": 0.00053,
+        "effective_coverage_excl_no_trade": 0.99841,
+        "no_trade_share": 0.66614,
+        "restart_classified": "불일치 106봉 전부 재시작 창(정상 구간 0봉) — 분석 스크립트 실측"
+      },
+      "ms": 1
+    },
+    {
+      "name": "4. 정상 구간 진성 손실 0(재시작 창 분리)",
+      "pass": true,
+      "detail": {
+        "steady_compared": 6674,
+        "steady_volume_deficit": 0,
+        "restart_window_deficit": 106,
+        "verdict": "정상(연속) 구간 진성 손실 0 — 손실은 전부 프로세스 재시작 창"
+      },
+      "ms": 962
+    },
+    {
+      "name": "5. 후보 선정 지연(구독→첫 호가·특징 계산)",
+      "pass": true,
+      "detail": {
+        "subscribe_to_first_book_ms": {
+          "n": 351,
+          "median": 701,
+          "p90": 843,
+          "max": 2399302
+        },
+        "bar_close_to_first_book_ms": {
+          "n": 351,
+          "median": 7544,
+          "p90": 71519,
+          "max": 2406307
+        },
+        "feature_compute_ms": {
+          "n": 187,
+          "median": 26.7,
+          "max": 237.2
+        },
+        "note": "구독→첫 호가가 곧 '후보 확정→실호가 가용' 지연"
+      },
+      "ms": 2
+    },
+    {
+      "name": "6. 운영 무간섭(429 증가 0·읽기 전용·REST 캔들 0)",
+      "pass": true,
+      "detail": {
+        "http_429_before_mid_after": [
+          98,
+          98,
+          98
+        ],
+        "increase": 0,
+        "collector_cycles": [
+          652,
+          662
+        ],
+        "collector_last_run": [
+          "2026-11-22T09:04:26.969951+09:00",
+          "2026-11-22T10:16:40.995483+09:00"
+        ],
+        "live_cursor_last_429_count": 0,
+        "ops_db_readonly_uri": true,
+        "forbidden_writes_in_code": [],
+        "rest_candle_calls": 0
+      },
+      "ms": 5
+    },
+    {
+      "name": "7. 예약 액션 미등록",
+      "pass": true,
+      "detail": {
+        "p55_files_under_scheduled_actions": [],
+        "verdict": "예약 등록 없음"
+      },
+      "ms": 582
+    },
+    {
+      "name": "8. 전진 원장 정합성(평가 시작 이후·양쪽 관측·순손익식)",
+      "pass": true,
+      "detail": {
+        "signals": 3,
+        "both_sides": 3,
+        "pre_freeze_backfill": 0,
+        "violations": [],
+        "aggregation": "phase='forward' & both_sides_observed=1 만 집계, bar_ref 는 참고 열(미합산)"
+      },
+      "ms": 25
+    },
+    {
+      "name": "9. 전진 집계 보고 일치·관측일수",
+      "pass": true,
+      "detail": {
+        "per_prototype": {
+          "P1_rule_struct": {
+            "signals": 1,
+            "entry_observed": 1,
+            "both_sides_trades": 1,
+            "net_pct_sum_both_sides": -1.7275
+          },
+          "P2_natural_rule_chase_demote": {
+            "signals": 2,
+            "entry_observed": 2,
+            "both_sides_trades": 2,
+            "net_pct_sum_both_sides": 1.0059
+          }
+        },
+        "ledger_both_sides": 3,
+        "report_both_sides_sum": 3,
+        "observed_days": 0.049,
+        "observed_hours": 1.176,
+        "promotion_gate": "미달 — 승격 없음(표본 0 또는 소수)"
+      },
+      "ms": 5
+    },
+    {
+      "name": "10. 폐루프 합성(신호→진입→TP/SL/만기)",
+      "pass": true,
+      "detail": {
+        "signals": 6,
+        "proto": [
+          "P1_rule_struct",
+          "P2_natural_rule_chase_demote"
+        ],
+        "entries": 6,
+        "closed_examples": [
+          [
+            "KRW-BTC",
+            "target",
+            6.0,
+            5.9,
+            1
+          ],
+          [
+            "KRW-ETH",
+            "stop",
+            -4.0,
+            -4.1,
+            1
+          ],
+          [
+            "KRW-XRP",
+            "timeout",
+            1.0,
+            0.9,
+            1
+          ],
+          [
+            "KRW-BTC",
+            "target",
+            6.0,
+            5.9,
+            1
+          ],
+          [
+            "KRW-ETH",
+            "stop",
+            -4.0,
+            -4.1,
+            1
+          ],
+          [
+            "KRW-XRP",
+            "timeout",
+            1.0,
+            0.9,
+            1
+          ]
+        ],
+        "reasons": [
+          "stop",
+          "stop",
+          "target",
+          "target",
+          "timeout",
+          "timeout"
+        ],
+        "note": "합성 봉·합성 호가로 신호→진입→TP/SL/만기 청산 전 경로를 별도 원장에서 검증"
+      },
+      "ms": 5569
+    },
+    {
+      "name": "11. 특징 정의 동치성(패치 vs 원본)",
+      "pass": true,
+      "detail": {
+        "rows": 3,
+        "max_abs_diff": {
+          "f_z_vol_5m": 0.0,
+          "f_ret_5m": 0.0,
+          "f_range_60m": 0.0,
+          "a_tv60_krw": 1.907e-06,
+          "a_obs60": 0.0,
+          "a_last_age_min": 0.0,
+          "f_atr14_pct": 0.0,
+          "f_intraday_pos": 0.0,
+          "a_prior_surge30": 0.0
+        },
+        "max_rel_diff": {
+          "f_z_vol_5m": 0.0,
+          "f_ret_5m": 0.0,
+          "f_range_60m": 0.0,
+          "a_tv60_krw": 0.0,
+          "a_obs60": 0.0,
+          "a_last_age_min": 0.0,
+          "f_atr14_pct": 0.0,
+          "f_intraday_pos": 0.0,
+          "a_prior_surge30": 0.0
+        },
+        "finite_pairs": {
+          "f_z_vol_5m": 3,
+          "f_ret_5m": 3,
+          "f_range_60m": 3,
+          "a_tv60_krw": 3,
+          "a_obs60": 3,
+          "a_last_age_min": 3,
+          "f_atr14_pct": 3,
+          "f_intraday_pos": 3,
+          "a_prior_surge30": 3
+        },
+        "nan_mismatch": 0,
+        "worst_rel": 0.0,
+        "note": "패치(MergedBars) 경로가 동결 특징 정의를 바꾸지 않음 — 동일 봉 → 동일 값"
+      },
+      "ms": 3799
+    },
+    {
+      "name": "12. 자원·디스크(실측·로테이션·보존·상한)",
+      "pass": true,
+      "detail": {
+        "mb_per_min": 0.174,
+        "gb_per_day_projected": 0.25,
+        "by_stream_mb_per_min": {
+          "candles": 0.047,
+          "book": 0.0995,
+          "trades": 0.0189,
+          "ticker_min": 0.0083,
+          "conn": 0.0001,
+          "tier2": 0.0002
+        },
+        "rotation_sec": 3600,
+        "retention_h": 72,
+        "cap_mb": 6000.0,
+        "cpu_pct_mean": 4.31,
+        "rss_mb_max": 182.44,
+        "rss_growth_from_init_mb": 133.28
+      },
+      "ms": 6
+    },
+    {
+      "name": "13. RSS 평탄(장시간 누수 없음)",
+      "pass": true,
+      "detail": {
+        "rss_first": 174.27,
+        "rss_last": 180.21,
+        "drift_mb": 5.94,
+        "samples": [
+          [
+            "2026-11-22T09:11:07+09:00",
+            174.27
+          ],
+          [
+            "2026-11-22T09:16:12+09:00",
+            175.17
+          ],
+          [
+            "2026-11-22T09:21:07+09:00",
+            175.02
+          ],
+          [
+            "2026-11-22T10:08:39+09:00",
+            180.74
+          ],
+          [
+            "2026-11-22T10:13:29+09:00",
+            181.12
+          ],
+          [
+            "2026-11-22T10:18:19+09:00",
+            180.21
+          ]
+        ],
+        "note": "초기화 이후 70분 구간에서 평탄(누수 없음)"
+      },
+      "ms": 804
+    },
+    {
+      "name": "14. 산출물 완결성",
+      "pass": true,
+      "detail": {
+        "missing": [],
+        "segments": 15,
+        "report_bytes": 19519
+      },
+      "ms": 5
+    }
+  ],
+  "passed": 14,
+  "total": 14,
+  "verdict": "ALL PASS",
+  "session": "s1",
+  "code": "research/p55_ws_2tier_forward.py"
+}

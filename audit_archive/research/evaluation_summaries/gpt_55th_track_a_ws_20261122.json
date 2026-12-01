@@ -1,0 +1,358 @@
+{
+  "task": "GPT 55차 트랙A — 2계층 WS·연속안정·전진연결",
+  "generated_kst": "2026-11-22T10:29:33+09:00",
+  "code": "research/p55_ws_2tier_forward.py",
+  "window": {
+    "start": "2026-11-22T09:11:07+09:00",
+    "end": "2026-11-22T10:21:41+09:00",
+    "wall_sec": 4234,
+    "segments": 15,
+    "process_restarts": 14,
+    "restart_gap_s": {
+      "median": 6.0,
+      "max": 28.0,
+      "total": 113.0
+    }
+  },
+  "structure": {
+    "mode": "second_socket",
+    "tier1": "candle.1m+ticker 300종목",
+    "tier2": "orderbook(30단)+trade ≤15종목",
+    "markets": 300,
+    "subscription_semantics": {
+      "incremental_add_same_socket": true,
+      "resubscribe_same_type": "additive",
+      "full_new_ticket": "additive",
+      "second_socket_isolated": true,
+      "second_socket_ex_to_recv_ms": 50.3,
+      "tier2_churn_rounds_tested": 3,
+      "conclusion": "구독은 추가 전용(제거 불가) → 계층2는 별도 소켓 분리"
+    },
+    "tier2_dynamic": {
+      "adds": 351,
+      "drops": 127,
+      "connects": 112
+    },
+    "tier1_reconnects": 0
+  },
+  "resource": {
+    "cpu_pct_of_core_mean": 4.31,
+    "rss_mb_max": 182.44,
+    "rss_mb_last": 180.21,
+    "rss_drift_mb": 133.28
+  },
+  "disk": {
+    "total_mb": 12.28,
+    "mb_per_min": 0.174,
+    "gb_per_day_projected": 0.25,
+    "by_stream_mb_per_min": {
+      "candles": 0.047,
+      "book": 0.0995,
+      "trades": 0.0189,
+      "ticker_min": 0.0083,
+      "conn": 0.0001,
+      "tier2": 0.0002
+    },
+    "rotation_sec": 3600,
+    "retention_h": 72,
+    "cap_mb": 6000.0
+  },
+  "bars": {
+    "per_bar_observed": 7333,
+    "markets_observed": 300,
+    "volume_exact_share": 0.98437,
+    "close_exact_share": 0.99277,
+    "ws_lt_db_share": 0.01563,
+    "steady_state_deficit_bars": 0,
+    "restart_window_deficit_bars": 106,
+    "grid_true_loss_cells": 11,
+    "grid_cells": 20700,
+    "grid_true_loss_share": 0.00053,
+    "effective_coverage_excl_no_trade": 0.99841,
+    "no_trade_share": 0.66614,
+    "dup_bar_updates": 0
+  },
+  "latency_ms": {
+    "close_detect": {
+      "n": 4500,
+      "median": 9090,
+      "p90": 41093,
+      "max": 2151740,
+      "mean": 17571.6
+    },
+    "subscribe_to_first_book": {
+      "n": 351,
+      "median": 701,
+      "p90": 843,
+      "max": 2399302
+    },
+    "bar_close_to_first_book": {
+      "n": 351,
+      "median": 7544,
+      "p90": 71519,
+      "max": 2406307
+    },
+    "feature_compute": {
+      "n": 187,
+      "median": 26.7,
+      "max": 237.2
+    },
+    "signal_decision": 5,
+    "entry_after_decision": [
+      802,
+      1061,
+      1561
+    ]
+  },
+  "ops_429": {
+    "before": 98,
+    "mid": 98,
+    "after": 98,
+    "last_429_count_after": 0,
+    "collector_cycles": [
+      652,
+      662
+    ],
+    "collector_last_run_before": "2026-11-22T09:04:26.969951+09:00",
+    "collector_last_run_after": "2026-11-22T10:16:40.995483+09:00",
+    "increase": 0
+  },
+  "forward": {
+    "evaluation_start": "2026-11-22T08:25:00+09:00",
+    "observation": {
+      "first_session_start": "2026-11-22T09:11:07+09:00",
+      "last_session_end": "2026-11-22T10:21:41+09:00",
+      "observed_hours": 1.176,
+      "observed_days": 0.049
+    },
+    "per_prototype": {
+      "P1_rule_struct": {
+        "name": "규칙+구조필터",
+        "signals": 1,
+        "entry_observed": 1,
+        "exit_observed": 1,
+        "both_sides_trades": 1,
+        "entry_unobserved": 0,
+        "open": 0,
+        "net_pct_sum_both_sides": -1.7275,
+        "net_pct_mean_both_sides": -1.7275,
+        "bar_ref_sum": 0
+      },
+      "P2_natural_rule_chase_demote": {
+        "name": "자연발생 규칙+추격 위험 순위 하향",
+        "signals": 2,
+        "entry_observed": 2,
+        "exit_observed": 2,
+        "both_sides_trades": 2,
+        "entry_unobserved": 0,
+        "open": 0,
+        "net_pct_sum_both_sides": 1.0059,
+        "net_pct_mean_both_sides": 0.503,
+        "bar_ref_sum": 0
+      }
+    },
+    "ledger_stats": {
+      "forward_signals": 3,
+      "pre_freeze_backfill": 0,
+      "entry_observed": 3,
+      "closed": 3,
+      "both_sides_observed": 3,
+      "quote_obs": 84330,
+      "tier2_changes": 364
+    },
+    "aggregation_rule": "phase='forward'(signal_at>=2026-11-22T08:25:00+09:00)만 집계. pre_freeze_backfill·과거 시뮬레이션·bar_ref 는 합산하지 않는다. both_sides_observed=1 은 WS ask VWAP(진입)와 bid VWAP(청산)가 모두 관측된 경우뿐",
+    "promotion_gate": {
+      "min_days": 14,
+      "min_priced_forward": 300,
+      "ci_lower_gt": 0.0,
+      "status": "미달 — 승격 없음(표본 0 또는 소수)"
+    },
+    "signals": [
+      {
+        "id": 1,
+        "proto_id": "P1_rule_struct",
+        "market": "KRW-CASHCAT",
+        "signal_at": 1795306620,
+        "decision_at": 1795306625,
+        "rule": 1.041551,
+        "chase": 0.617636,
+        "gate": 1,
+        "entry_at": 1795306625,
+        "entry_vwap": 55.3,
+        "entry_delay_ms": 802,
+        "entry_spread": 0.181,
+        "exit_at": 1795310225,
+        "exit_reason": "timeout",
+        "exit_vwap": 54.4,
+        "gross": -1.6275,
+        "net": -1.7275,
+        "signal_kst": "2026-11-22T09:17:00+09:00",
+        "entry_kst": "2026-11-22T09:17:05+09:00",
+        "exit_kst": "2026-11-22T10:17:05+09:00"
+      },
+      {
+        "id": 2,
+        "proto_id": "P2_natural_rule_chase_demote",
+        "market": "KRW-QUID",
+        "signal_at": 1795306620,
+        "decision_at": 1795306625,
+        "rule": 1.12097,
+        "chase": 0.764359,
+        "gate": 0,
+        "entry_at": 1795306626,
+        "entry_vwap": 62.08550033,
+        "entry_delay_ms": 1561,
+        "entry_spread": 0.48583,
+        "exit_at": 1795310226,
+        "exit_reason": "timeout",
+        "exit_vwap": 62.38852329,
+        "gross": 0.4881,
+        "net": 0.3881,
+        "signal_kst": "2026-11-22T09:17:00+09:00",
+        "entry_kst": "2026-11-22T09:17:06+09:00",
+        "exit_kst": "2026-11-22T10:17:06+09:00"
+      },
+      {
+        "id": 3,
+        "proto_id": "P2_natural_rule_chase_demote",
+        "market": "KRW-UP2",
+        "signal_at": 1795306740,
+        "decision_at": 1795306745,
+        "rule": 1.021259,
+        "chase": 0.76269,
+        "gate": 0,
+        "entry_at": 1795306746,
+        "entry_vwap": 63.5,
+        "entry_delay_ms": 1065,
+        "entry_spread": 0.31546,
+        "exit_at": 1795310346,
+        "exit_reason": "timeout",
+        "exit_vwap": 63.95578429,
+        "gross": 0.7178,
+        "net": 0.6178,
+        "signal_kst": "2026-11-22T09:19:00+09:00",
+        "entry_kst": "2026-11-22T09:19:06+09:00",
+        "exit_kst": "2026-11-22T10:19:06+09:00"
+      }
+    ],
+    "pre_session_replay": {
+      "P1_rule_struct": {
+        "rule_pass_events": 4,
+        "rounds_with_event": 4,
+        "markets": [
+          "KRW-IRYS",
+          "KRW-POD",
+          "KRW-PUFFER"
+        ],
+        "gate_pass_events": 4
+      },
+      "P2_natural_rule_chase_demote": {
+        "rule_pass_events": 6,
+        "rounds_with_event": 4,
+        "markets": [
+          "KRW-IRYS",
+          "KRW-POD",
+          "KRW-PUFFER"
+        ],
+        "gate_pass_events": 4
+      }
+    },
+    "known_limitation": "세그먼트 1~2에서 같은 분 P1 선택 종목의 P2 중복기록 미적용(수정됨) → P2 신호 수는 하한"
+  },
+  "compare_54_vs_55": {
+    "transport": {
+      "tier1_kbps": 42.8,
+      "tier2_kbps": 56.5,
+      "tier1_msgs_per_sec": 52.01,
+      "tier2_msgs_per_sec": 26.58,
+      "kbps_by_type": {
+        "tier1": {
+          "candle.1m": 3.63,
+          "ticker": 39.18,
+          "orderbook": 0.0,
+          "trade": 0.0
+        },
+        "tier2": {
+          "candle.1m": 0.0,
+          "ticker": 0.0,
+          "orderbook": 53.55,
+          "trade": 2.96
+        }
+      },
+      "msg_breakdown": {
+        "tier1": {
+          "candle.1m": 42791,
+          "ticker": 177433,
+          "orderbook": 0,
+          "trade": 0,
+          "error": 0
+        },
+        "tier2": {
+          "candle.1m": 0,
+          "ticker": 0,
+          "orderbook": 84165,
+          "trade": 28389,
+          "error": 0
+        }
+      }
+    },
+    "p54_one_tier_baseline": {
+      "stage302": {
+        "wall_sec": 282.09,
+        "msgs_per_sec": 177.42,
+        "kbps": 463.4,
+        "cpu_pct": 6.92,
+        "rss_mb": 48.28,
+        "book_records": 48683,
+        "msgs": {
+          "candle.1m": 1365,
+          "orderbook": 48683,
+          "trade": 0,
+          "ticker": 0,
+          "error": 0
+        },
+        "disk_mb": 17.5,
+        "disk_mb_per_min": 3.722,
+        "disk_gb_per_day": 5.36,
+        "types": [
+          "candle.1m",
+          "orderbook"
+        ]
+      },
+      "stage302b": {
+        "wall_sec": 284.12,
+        "msgs_per_sec": 161.13,
+        "kbps": 420.0,
+        "cpu_pct": 6.25,
+        "rss_mb": 47.87,
+        "book_records": 44403,
+        "msgs": {
+          "candle.1m": 1379,
+          "orderbook": 44403,
+          "trade": 0,
+          "ticker": 0,
+          "error": 0
+        },
+        "disk_mb": 15.98,
+        "disk_mb_per_min": 3.375,
+        "disk_gb_per_day": 4.86,
+        "types": [
+          "candle.1m",
+          "orderbook"
+        ]
+      }
+    }
+  },
+  "verification": {
+    "script": "research/verify_p55_track_a.py",
+    "result": "research/test_results/verify_p55_track_a_20261122.json"
+  },
+  "boundaries": {
+    "ops_files_modified": false,
+    "scheduled_action_registered": false,
+    "orders": 0,
+    "rest_candle_calls": 0,
+    "ops_db_mode": "ro",
+    "ai_calls_during_run": 0
+  }
+}

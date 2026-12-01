@@ -1,0 +1,3573 @@
+{
+ "kind": "daily_dev_backdata",
+ "task_id": "DDEV-20261127-02",
+ "generated_at_kst": "2026-11-27T08:19:20+09:00",
+ "market": "UP",
+ "prereg": {
+  "spec_id": "DDEV-20261127-02-PREREG-v1",
+  "written_at_kst": "2026-11-27T08:01:26+09:00",
+  "file": "research/.p93_watch/spec.json",
+  "rules": {
+   "spec_id": "DDEV-20261127-02-PREREG-v1",
+   "task_id": "DDEV-20261127-02",
+   "market": "UP",
+   "written_at_kst": "2026-11-27T08:01:26+09:00",
+   "written_before_eval": true,
+   "note": "결과를 보기 전에 고정한 규칙. 이 파일의 규칙을 바꾸면 spec_id 를 올리고 보고서에 변경 이력을 남긴다. 코드(p93_watch_build.py·p93_watch_eval.py)는 이 파일을 읽어서만 동작한다.",
+   "question": "초기 눌림 후보를 내부 관찰목록(watch list)에 남겨 두고 5분 회차마다 재평가하면, 후보 만료(60분 창) 때문에 놓치던 급등 사건을 더 잡는가? 그 대가로 오탐이 얼마나 늘어나는가?",
+   "data": {
+    "window_kst": [
+     "2026-11-21",
+     "2026-11-27"
+    ],
+    "dev_days": [
+     "2026-11-21",
+     "2026-11-22",
+     "2026-11-23"
+    ],
+    "test_days": [
+     "2026-11-24",
+     "2026-11-25",
+     "2026-11-26"
+    ],
+    "candidate_source": "research/.p92_rank/cand.pkl (EARLY_CAPTURE_R1 후보, 11-21~26)",
+    "events_source": "research/.p89_p1/events.pkl (+5% 급등 사건, (종목, 발생시각) 중복 제거)",
+    "confirmation_rule": "bar t 는 확인시각 C(t)=t+60+수신지연(bar_receipts) 이후에만 쓸 수 있다. 회차 R 에서는 C(t)<=R 인 봉만 사용한다. 영수증이 없는 봉은 영원히 미확인(사용 금지).",
+    "candle_cost_roundtrip_pct": 0.1999
+   },
+   "watch_entry": {
+    "who": "cand.pkl 의 후보 중 수신 영수증이 있는 것(recv_state != no_receipt, receipt_partial 아님). 각 후보 = 관찰목록 항목 1개.",
+    "start": "그 후보의 t_known(창 61봉 최대 도착지연 기준 정보 도착 시각)",
+    "ttl_min_primary": 480,
+    "ttl_min_sensitivity": 180,
+    "expiry_rule": "start + TTL 이 지나면 목록에서 제거. 만료 뒤에는 재평가하지 않는다(연장 없음).",
+    "reuse": "같은 종목의 후보 여러 개가 동시에 살아 있으면, 그 회차의 '기준가(base)'는 가장 최근에 시작한 살아있는 항목의 종가를 쓴다."
+   },
+   "reeval_round": {
+    "period_sec": 300,
+    "grid": "KST 00:00 부터 5분 경계(에포크 300초 배수). 회차 R 의 판단봉 t_last = C(t)<=R 을 만족하는 가장 늦은 봉. t_last 가 R-600 보다 오래되면 그 회차는 건너뛴다.",
+    "features": [
+     "ret5",
+     "ret15",
+     "ret60",
+     "run_vs_base",
+     "tv60",
+     "vol_accel_5m"
+    ],
+    "no_future": "ret5·ret15·ret60 의 기준봉도 모두 C(t)<=R 이어야 한다."
+   },
+   "trigger": {
+    "T1_BREAK": {
+     "ret5_min_pct": 0.5,
+     "ret15_min_pct": 0.75,
+     "run_vs_base_max_pct": 8.0,
+     "run_vs_base_min_pct": -100.0,
+     "tv60_min_krw": 10000000,
+     "price_min_krw": 10,
+     "note": "5분 +0.5% & 15분 +0.75% 동시 상승 = 급등 시작 신호. 이미 기준가 대비 +8% 넘게 오른 종목은 추격 금지."
+    },
+    "T2_BREAK_VOL": {
+     "extends": "T1_BREAK",
+     "vol_accel_5m_min": 1.5,
+     "note": "T1 + 최근 5분 거래량이 직전 60분의 5분 평균의 1.5배 이상(거래 동반)."
+    },
+    "score": "ret15 (15분 수익률, 높을수록 우선). 동점은 이른 시각 우선."
+   },
+   "alert_budget": {
+    "per_day": 20,
+    "dedupe": [
+     "같은 관찰 항목은 하루에 1번만 알린다(첫 트리거).",
+     "같은 종목은 알림 간 30분 쿨다운(30분 안 중복 알림 제거).",
+     "같은 회차에서 같은 종목은 1건."
+    ],
+    "sequential": "회차 R 마다 그 시점에 살아있는 트리거만 후보. 점수 내림차순으로 score>=theta 이고 그날 누적 <20 이면 알림. theta 는 DEV 3일에서 '하루 평균 20건'이 되도록 고정(전체 DEV 트리거 점수를 내림차순 정렬해 60번째 값). TEST 에는 그 theta 를 그대로 적용하며 다시 맞추지 않는다.",
+    "posthoc": "그날 트리거 전체를 점수순으로 정렬해 상위 20건(사후 선택 — 실시간 불가, 상한 참조용)."
+   },
+   "arms": {
+    "A_POSTHOC": "기존 방식(사후 상위 20건): timely 후보, R1_BASE 점수, 하루 20건, 30분 쿨다운 (= p92 R1_BASE)",
+    "A_SEQ": "기존 방식(실시간 순차): 후보가 도착한 회차에만 알림, score>=theta_A, 하루 20건, 30분 쿨다운",
+    "B_POSTHOC": "관찰목록 재평가(사후 상위 20건)",
+    "B_SEQ": "관찰목록 재평가(실시간 순차, theta_B 는 DEV 에서 보정)",
+    "B_POSTHOC_TTL180": "TTL 180분 민감도(사후)",
+    "B_TIMELY_ONLY": "관찰목록을 timely 후보로만 구성한 사후 비교(동일 코호트 대조)"
+   },
+   "entry_exit": {
+    "entry": "알림 회차 R 이후 첫 봉의 시가(bar_ts>=R). A_SEQ 는 후보 정보 도착 이후 첫 봉 시가 = p92 정의와 동일.",
+    "exit": "진입+120분 이하 마지막 봉 종가(진입+105분 봉이 있어야 함).",
+    "fillable": "진입 시가가 알림 시점 종가 대비 +0.5% 이내 그리고 진입 지연 <=15분"
+   },
+   "metrics": {
+    "capture": "고유 급등 사건의 진입 시각이 [onset-60분, onset+5분] 안 (p92 와 동일 정의). 알림 시각 기준 분류도 함께 낸다.",
+    "timing_buckets": [
+     "pre_onset (알림<onset)",
+     "onset_0_5min (0<=알림-onset<=5분)",
+     "post_5min (>5분)"
+    ],
+    "new_capture_339": "'60분 이전 후보만 있던 사건' 집합(사전 정의: 그날 후보가 있고, [onset-60분, onset-60초] 창에 후보가 없고, onset 이전 후보가 존재) 중 이번 팔이 새로 포착한 고유 사건 수.",
+    "added_false_alarm": "알림의 진입이 어떤 사건의 포착 창에도 들지 않는 알림(오탐). 건수·비율·평균 손익을 함께 낸다.",
+    "pnl": "체결당 평균(왕복 0.1999% 차감) + 95% 부트스트랩 CI + 후보당 손익",
+    "paired_by_day": "같은 날짜끼리 짝지어 (팔 - A_POSTHOC)의 포착 건수·합계 손익 차이와 3일/6일 평균의 95% CI"
+   },
+   "decision_gate": {
+    "shadow_connect_if": "TEST 3일에서 B_POSTHOC Recall@20 > A_POSTHOC Recall@20 이고, B_SEQ Recall@20 >= A_SEQ Recall@20 이고, 일별 짝지은 포착 건수 차이(B-A)의 95% CI 하한 >= 0 이고, 추가 오탐 알림의 평균 손익 >= A 알림 평균 손익이면 → 기존 비거래 Shadow 5분 회차에 '관찰목록 재평가'를 관찰 전용으로 연결한다.",
+    "hold_if": "위 조건 중 하나라도 미달이면 '보류'로 기록하고, 어느 조건이 미달인지 근거 수치와 함께 남긴다.",
+    "never": "실전 승격·live_enabled 변경·자동주문은 이 작업에서 하지 않는다(별도 판단)."
+   }
+  }
+ },
+ "build": {
+  "built_at_kst": "2026-11-27T08:08:17+09:00",
+  "spec_id": "DDEV-20261127-02-PREREG-v1",
+  "window": [
+   "2026-11-21",
+   "2026-11-27"
+  ],
+  "round_sec": 300,
+  "rounds": 1728,
+  "symbols_with_entries": 245,
+  "entries_observable": 12235,
+  "entries_timely": 1942,
+  "entries_ttl480": 12235,
+  "entries_ttl180": 12235,
+  "a_alerts_timely": 1942,
+  "watch_alerts_by_tone": {
+   "ttl480": 1373,
+   "ttl180": 1163,
+   "ttl480_timely": 740
+  },
+  "watch_alerts_by_tone_day": {
+   "ttl180": {
+    "2026-11-21": 325,
+    "2026-11-22": 159,
+    "2026-11-23": 239,
+    "2026-11-24": 194,
+    "2026-11-25": 105,
+    "2026-11-26": 141
+   },
+   "ttl480": {
+    "2026-11-21": 375,
+    "2026-11-22": 207,
+    "2026-11-23": 272,
+    "2026-11-24": 217,
+    "2026-11-25": 125,
+    "2026-11-26": 177
+   },
+   "ttl480_timely": {
+    "2026-11-21": 197,
+    "2026-11-22": 145,
+    "2026-11-23": 153,
+    "2026-11-24": 107,
+    "2026-11-25": 69,
+    "2026-11-26": 69
+   }
+  },
+  "trigger": {
+   "ret5_min_pct": 0.5,
+   "ret15_min_pct": 0.75,
+   "run_vs_base_max_pct": 8.0,
+   "run_vs_base_min_pct": -100.0,
+   "tv60_min_krw": 10000000,
+   "price_min_krw": 10,
+   "note": "5분 +0.5% & 15분 +0.75% 동시 상승 = 급등 시작 신호. 이미 기준가 대비 +8% 넘게 오른 종목은 추격 금지."
+  },
+  "ttl_min_primary": 480,
+  "ttl_min_sensitivity": 180,
+  "cooldown_min": 30,
+  "max_stale_sec": 600,
+  "no_future_rule": "C(t)=bar_receipts.received_at; 회차 R 은 C<=R 인 봉만 사용(기준봉 포함)"
+ },
+ "correction_ddev01": {
+  "random_fix": {
+   "task_id_corrected": "DDEV-20261127-01",
+   "correction_task": "DDEV-20261127-02 (3항)",
+   "generated_at_kst": "2026-11-27T08:03:56+09:00",
+   "cohort": "T_timely",
+   "n_candidates": 1942,
+   "unique_events": 724,
+   "days": 6,
+   "budget_per_day": 20,
+   "cooldown_min": 30,
+   "seeds": 200,
+   "issue_1_random_recall": {
+    "observed_in_91st": {
+     "report_table_recall20_pct": 1.24,
+     "json_recall_at_k_mean_K20_pct": 0.83,
+     "json_mean_over_runs_recall_pct": 1.242
+    },
+    "root_cause": "p92_rank_eval.py RANDOM 블록이 회차별 recall_at_k·auc 를 시드 루프가 끝난 뒤의 d2(마지막 시드=4)로 계산해, 다섯 회차 K 곡선이 모두 0.83%(=6/724)로 같아졌다. 회차별 실제 포착은 6·8·10·10·11건(평균 9건=1.24%)이었다.",
+    "which_was_right": "회차별 값(평균 1.24%)이 맞고, K 곡선 0.83% 는 버그 값이었다.",
+    "corrected": {
+     "recall20_pct": {
+      "n_runs": 200,
+      "mean": 1.242,
+      "median": 1.24,
+      "p2_5": 0.686,
+      "p97_5": 1.93,
+      "min": 0.55,
+      "max": 2.35
+     },
+     "recall20_from_k_curve_pct": {
+      "n_runs": 200,
+      "mean": 1.242,
+      "median": 1.24,
+      "p2_5": 0.686,
+      "p97_5": 1.93,
+      "min": 0.55,
+      "max": 2.35
+     },
+     "mean_pnl_per_fill_pct": {
+      "n_runs": 200,
+      "mean": -0.059,
+      "median": -0.107,
+      "p2_5": -0.597,
+      "p97_5": 0.826,
+      "min": -0.878,
+      "max": 1.348
+     },
+     "k20_matches_budget_capture_share_pct": 100.0
+    },
+    "per_run_examples": [
+     {
+      "seed": 0,
+      "alerts": 120,
+      "fills": 120,
+      "captured": 4,
+      "recall_pct": 0.55,
+      "recall_at_k": {
+       "K1": 0.0,
+       "K3": 0.0,
+       "K5": 0.14,
+       "K10": 0.28,
+       "K20": 0.55
+      },
+      "mean_pnl_pct": -0.0382,
+      "median_pnl_pct": -0.2637,
+      "sum_pnl_pct": -4.587,
+      "k20_equals_budget_capture": true
+     },
+     {
+      "seed": 1,
+      "alerts": 120,
+      "fills": 120,
+      "captured": 10,
+      "recall_pct": 1.38,
+      "recall_at_k": {
+       "K1": 0.14,
+       "K3": 0.14,
+       "K5": 0.14,
+       "K10": 0.69,
+       "K20": 1.38
+      },
+      "mean_pnl_pct": -0.2326,
+      "median_pnl_pct": -0.1998,
+      "sum_pnl_pct": -27.91,
+      "k20_equals_budget_capture": true
+     },
+     {
+      "seed": 2,
+      "alerts": 120,
+      "fills": 120,
+      "captured": 4,
+      "recall_pct": 0.55,
+      "recall_at_k": {
+       "K1": 0.0,
+       "K3": 0.0,
+       "K5": 0.14,
+       "K10": 0.41,
+       "K20": 0.55
+      },
+      "mean_pnl_pct": -0.3476,
+      "median_pnl_pct": -0.5424,
+      "sum_pnl_pct": -41.708,
+      "k20_equals_budget_capture": true
+     },
+     {
+      "seed": 3,
+      "alerts": 120,
+      "fills": 120,
+      "captured": 9,
+      "recall_pct": 1.24,
+      "recall_at_k": {
+       "K1": 0.0,
+       "K3": 0.0,
+       "K5": 0.0,
+       "K10": 0.41,
+       "K20": 1.24
+      },
+      "mean_pnl_pct": -0.0285,
+      "median_pnl_pct": -0.1998,
+      "sum_pnl_pct": -3.424,
+      "k20_equals_budget_capture": true
+     },
+     {
+      "seed": 4,
+      "alerts": 120,
+      "fills": 120,
+      "captured": 5,
+      "recall_pct": 0.69,
+      "recall_at_k": {
+       "K1": 0.0,
+       "K3": 0.28,
+       "K5": 0.28,
+       "K10": 0.28,
+       "K20": 0.69
+      },
+      "mean_pnl_pct": 0.0659,
+      "median_pnl_pct": -0.1998,
+      "sum_pnl_pct": 7.909,
+      "k20_equals_budget_capture": true
+     }
+    ]
+   },
+   "issue_2_fifo_ci": {
+    "statement_in_91st": "모든 팔 CI 가 0 포함",
+    "fact": "FIFO 의 95% CI 는 음수 구간에만 있다(0 미포함) — '차이 없음'이 아니라 '유의하게 나쁨'이다.",
+    "audit_all_arms": {
+     "T_timely": {
+      "R1_BASE": {
+       "ci95": [
+        -1.2466,
+        0.5485
+       ],
+       "includes_zero": true,
+       "verdict": "0 포함",
+       "n": 120,
+       "mean_pct": -0.3514
+      },
+      "FIFO": {
+       "ci95": [
+        -1.1824,
+        -0.2188
+       ],
+       "includes_zero": false,
+       "verdict": "전부 음수 — 유의하게 나쁨",
+       "n": 120,
+       "mean_pct": -0.686
+      },
+      "GAP": {
+       "ci95": [
+        -1.0918,
+        0.3656
+       ],
+       "includes_zero": true,
+       "verdict": "0 포함",
+       "n": 120,
+       "mean_pct": -0.3748
+      },
+      "GAP_RS": {
+       "ci95": [
+        -0.8981,
+        0.6705
+       ],
+       "includes_zero": true,
+       "verdict": "0 포함",
+       "n": 120,
+       "mean_pct": -0.1272
+      },
+      "LGBM": {
+       "ci95": [
+        -0.8611,
+        0.9953
+       ],
+       "includes_zero": true,
+       "verdict": "0 포함",
+       "n": 120,
+       "mean_pct": 0.0139
+      },
+      "ORACLE": {
+       "ci95": [
+        4.0066,
+        7.5671
+       ],
+       "includes_zero": false,
+       "verdict": "전부 양수",
+       "n": 120,
+       "mean_pct": 5.4325
+      },
+      "GAP_ONLY_RSSUB": {
+       "ci95": [
+        -1.0918,
+        0.3656
+       ],
+       "includes_zero": true,
+       "verdict": "0 포함",
+       "n": 120,
+       "mean_pct": -0.3748
+      }
+     },
+     "TD_timely_delayed": {
+      "R1_BASE": {
+       "ci95": [
+        -0.8308,
+        1.1788
+       ],
+       "includes_zero": true,
+       "verdict": "0 포함",
+       "n": 120,
+       "mean_pct": 0.1521
+      },
+      "FIFO": {
+       "ci95": [
+        -0.138,
+        0.5216
+       ],
+       "includes_zero": true,
+       "verdict": "0 포함",
+       "n": 120,
+       "mean_pct": 0.1836
+      },
+      "GAP": {
+       "ci95": [
+        -0.4369,
+        1.225
+       ],
+       "includes_zero": true,
+       "verdict": "0 포함",
+       "n": 120,
+       "mean_pct": 0.3789
+      },
+      "GAP_RS": {
+       "ci95": [
+        -0.8685,
+        1.0863
+       ],
+       "includes_zero": true,
+       "verdict": "0 포함",
+       "n": 120,
+       "mean_pct": 0.1117
+      },
+      "LGBM": {
+       "ci95": [
+        -0.3903,
+        0.9895
+       ],
+       "includes_zero": true,
+       "verdict": "0 포함",
+       "n": 120,
+       "mean_pct": 0.2734
+      },
+      "ORACLE": {
+       "ci95": [
+        6.1578,
+        11.5429
+       ],
+       "includes_zero": false,
+       "verdict": "전부 양수",
+       "n": 120,
+       "mean_pct": 8.4668
+      },
+      "GAP_ONLY_RSSUB": {
+       "ci95": [
+        -0.4369,
+        1.225
+       ],
+       "includes_zero": true,
+       "verdict": "0 포함",
+       "n": 120,
+       "mean_pct": 0.3789
+      }
+     },
+     "ALL_receipt_window": {
+      "R1_BASE": {
+       "ci95": [
+        -0.5588,
+        1.2045
+       ],
+       "includes_zero": true,
+       "verdict": "0 포함",
+       "n": 120,
+       "mean_pct": 0.3079
+      },
+      "FIFO": {
+       "ci95": [
+        -0.2448,
+        0.4889
+       ],
+       "includes_zero": true,
+       "verdict": "0 포함",
+       "n": 119,
+       "mean_pct": 0.0989
+      },
+      "GAP": {
+       "ci95": [
+        -0.338,
+        1.4106
+       ],
+       "includes_zero": true,
+       "verdict": "0 포함",
+       "n": 120,
+       "mean_pct": 0.5415
+      },
+      "GAP_RS": {
+       "ci95": [
+        -0.6601,
+        1.0819
+       ],
+       "includes_zero": true,
+       "verdict": "0 포함",
+       "n": 120,
+       "mean_pct": 0.2193
+      },
+      "LGBM": {
+       "ci95": [
+        0.1293,
+        1.3867
+       ],
+       "includes_zero": false,
+       "verdict": "전부 양수",
+       "n": 120,
+       "mean_pct": 0.7081
+      },
+      "ORACLE": {
+       "ci95": [
+        7.0211,
+        12.7654
+       ],
+       "includes_zero": false,
+       "verdict": "전부 양수",
+       "n": 120,
+       "mean_pct": 9.5316
+      },
+      "GAP_ONLY_RSSUB": {
+       "ci95": [
+        -0.338,
+        1.4106
+       ],
+       "includes_zero": true,
+       "verdict": "0 포함",
+       "n": 120,
+       "mean_pct": 0.5415
+      }
+     }
+    },
+    "fifo_recheck": {
+     "files_value": {
+      "n": 120,
+      "mean_pct": -0.686,
+      "ci95": [
+       -1.1824,
+       -0.2188
+      ]
+     },
+     "recomputed": {
+      "n": 120,
+      "mean_pct": -0.686,
+      "ci95": [
+       -1.1824,
+       -0.2188
+      ],
+      "includes_zero": false
+     },
+     "match": true
+    },
+    "corrected_statement": "체결당 평균 손익의 95% CI 가 0 을 포함하는 팔은 R1_BASE·GAP·GAP_RS·LGBM 이고, FIFO 는 CI 전체가 0 아래(유의하게 열등, 단 상위 1건 제외에도 음수), 무작위는 회차 평균만 있어 CI 대신 재표집 구간을 쓴다."
+   },
+   "consequences_for_91st_numbers": {
+    "note": "무작위 Recall@20 을 1.24% → 200회 평균/구간으로 바꾸면 '점수 팔이 무작위의 2.5배'라는 표현의 분모가 바뀐다. 아래 값으로 91차 표를 다시 읽어야 한다.",
+    "random_recall20_pct": {
+     "n_runs": 200,
+     "mean": 1.242,
+     "median": 1.24,
+     "p2_5": 0.686,
+     "p97_5": 1.93,
+     "min": 0.55,
+     "max": 2.35
+    },
+    "ratio_gap_rs_over_random": 2.67,
+    "ratio_r1_over_random": 2.45
+   },
+   "method": "research/p92_rank_eval.py 의 take_daily·capture·recall_at_k·stats 를 그대로 재사용(규칙 동일). 시드만 200개."
+  }
+ },
+ "evaluation": {
+  "task_id": "DDEV-20261127-02",
+  "generated_at_kst": "2026-11-27T08:10:04+09:00",
+  "spec_id": "DDEV-20261127-02-PREREG-v1",
+  "window": [
+   "2026-11-21",
+   "2026-11-27"
+  ],
+  "dev": [
+   "2026-11-21",
+   "2026-11-22",
+   "2026-11-23"
+  ],
+  "test": [
+   "2026-11-24",
+   "2026-11-25",
+   "2026-11-26"
+  ],
+  "budget_per_day": 20,
+  "cooldown_min": 30,
+  "capture_window": "진입이 onset-60분 ~ onset+5분",
+  "events": 724,
+  "subset339": 340,
+  "thresholds": {
+   "theta_A": 2.958,
+   "theta_B": 2.8571,
+   "theta_timely": 2.2876
+  },
+  "cohorts": {
+   "a_rows": 1942,
+   "watch_rows": {
+    "ttl180": 1163,
+    "ttl480": 1373,
+    "ttl480_timely": 740
+   },
+   "watch_alerts_per_day": {
+    "ttl180": 193.8,
+    "ttl480": 228.8,
+    "ttl480_timely": 123.3
+   }
+  },
+  "arms": {
+   "A_POSTHOC": {
+    "alerts": 120,
+    "alerts_per_day": 20.0,
+    "fills": 120,
+    "fill_rate_pct": 100.0,
+    "fillable_alerts_pct": 65.83,
+    "capture_by_entry": {
+     "events": 724,
+     "captured": 22,
+     "recall_pct": 3.04,
+     "lead_median_min": 40.0,
+     "lead_n": 20
+    },
+    "capture_by_alert": 20,
+    "timing_buckets": {
+     "pre_onset": 20,
+     "onset_0_5min": 2,
+     "post_5min": 0,
+     "share_pct": {
+      "pre_onset": 90.9,
+      "onset_0_5min": 9.1,
+      "post_5min": 0.0
+     }
+    },
+    "new_capture_339": 0,
+    "new_capture_339_events": [],
+    "false_alarms": {
+     "n": 97,
+     "share_pct": 80.8,
+     "mean_pnl_pct": -0.8433,
+     "fills": 97,
+     "example_idx": [
+      1567,
+      6700,
+      6701,
+      1568,
+      3628
+     ]
+    },
+    "pnl": {
+     "n": 120,
+     "wins": 51,
+     "win_rate_pct": 42.5,
+     "mean_pct": -0.3514,
+     "median_pct": -0.3749,
+     "sum_pct": -42.17,
+     "pf": 0.799,
+     "ci95": [
+      -1.1744,
+      0.5262
+     ],
+     "includes_zero": true,
+     "excl_top1": -0.5414
+    },
+    "sum_pnl_pct": -42.17,
+    "median_entry_delay_min": 5.0,
+    "median_decision_delay_sec": null,
+    "by_day": {
+     "2026-11-21": {
+      "alerts": 20,
+      "sum_pnl_pct": -77.15
+     },
+     "2026-11-22": {
+      "alerts": 20,
+      "sum_pnl_pct": -4.47
+     },
+     "2026-11-23": {
+      "alerts": 20,
+      "sum_pnl_pct": 12.73
+     },
+     "2026-11-24": {
+      "alerts": 20,
+      "sum_pnl_pct": 8.14
+     },
+     "2026-11-25": {
+      "alerts": 20,
+      "sum_pnl_pct": 0.81
+     },
+     "2026-11-26": {
+      "alerts": 20,
+      "sum_pnl_pct": 17.78
+     }
+    },
+    "per_day_hits": {
+     "2026-11-21": [
+      "KRW-META2@2026-11-21T10:51"
+     ],
+     "2026-11-22": [
+      "KRW-MMT@2026-11-22T20:22",
+      "KRW-PIEVERSE@2026-11-22T23:22",
+      "KRW-PROM@2026-11-22T21:01"
+     ],
+     "2026-11-23": [
+      "KRW-AI@2026-11-23T21:35",
+      "KRW-DRV@2026-11-23T21:43",
+      "KRW-ELSA@2026-11-23T09:08",
+      "KRW-PIEVERSE@2026-11-23T20:55",
+      "KRW-PROM@2026-11-23T01:01"
+     ],
+     "2026-11-24": [
+      "KRW-ELF@2026-11-24T18:03",
+      "KRW-ELSA@2026-11-24T16:58",
+      "KRW-KAVA@2026-11-24T16:12",
+      "KRW-ON@2026-11-24T18:14",
+      "KRW-SKY@2026-11-24T16:13",
+      "KRW-USDS@2026-11-24T15:25",
+      "KRW-WAVES@2026-11-24T18:32"
+     ],
+     "2026-11-25": [
+      "KRW-DOS@2026-11-25T06:36",
+      "KRW-EGLD@2026-11-25T10:07",
+      "KRW-ON@2026-11-25T11:01"
+     ],
+     "2026-11-26": [
+      "KRW-EGLD@2026-11-26T15:32",
+      "KRW-SYRUP@2026-11-26T16:08",
+      "KRW-USDS@2026-11-26T15:07"
+     ]
+    }
+   },
+   "A_SEQ": {
+    "alerts": 86,
+    "alerts_per_day": 14.33,
+    "fills": 86,
+    "fill_rate_pct": 100.0,
+    "fillable_alerts_pct": 63.95,
+    "capture_by_entry": {
+     "events": 724,
+     "captured": 17,
+     "recall_pct": 2.35,
+     "lead_median_min": 41.0,
+     "lead_n": 15
+    },
+    "capture_by_alert": 15,
+    "timing_buckets": {
+     "pre_onset": 15,
+     "onset_0_5min": 2,
+     "post_5min": 0,
+     "share_pct": {
+      "pre_onset": 88.2,
+      "onset_0_5min": 11.8,
+      "post_5min": 0.0
+     }
+    },
+    "new_capture_339": 0,
+    "new_capture_339_events": [],
+    "false_alarms": {
+     "n": 68,
+     "share_pct": 79.1,
+     "mean_pnl_pct": -0.9183,
+     "fills": 68,
+     "example_idx": [
+      9443,
+      9444,
+      9551,
+      1567,
+      3628
+     ]
+    },
+    "pnl": {
+     "n": 86,
+     "wins": 38,
+     "win_rate_pct": 44.19,
+     "mean_pct": -0.7015,
+     "median_pct": -0.4481,
+     "sum_pct": -60.33,
+     "pf": 0.678,
+     "ci95": [
+      -1.7187,
+      0.2571
+     ],
+     "includes_zero": true,
+     "excl_top1": -0.8832
+    },
+    "sum_pnl_pct": -60.33,
+    "median_entry_delay_min": 5.0,
+    "median_decision_delay_sec": null,
+    "by_day": {
+     "2026-11-21": {
+      "alerts": 17,
+      "sum_pnl_pct": -53.33
+     },
+     "2026-11-22": {
+      "alerts": 20,
+      "sum_pnl_pct": -22.4
+     },
+     "2026-11-23": {
+      "alerts": 20,
+      "sum_pnl_pct": -16.78
+     },
+     "2026-11-24": {
+      "alerts": 10,
+      "sum_pnl_pct": 8.44
+     },
+     "2026-11-25": {
+      "alerts": 9,
+      "sum_pnl_pct": 6.04
+     },
+     "2026-11-26": {
+      "alerts": 10,
+      "sum_pnl_pct": 17.69
+     }
+    },
+    "per_day_hits": {
+     "2026-11-21": [
+      "KRW-META2@2026-11-21T10:51"
+     ],
+     "2026-11-22": [
+      "KRW-MMT@2026-11-22T20:22",
+      "KRW-PIEVERSE@2026-11-22T23:22",
+      "KRW-PROM@2026-11-22T21:01"
+     ],
+     "2026-11-23": [
+      "KRW-AI@2026-11-23T21:35",
+      "KRW-PIEVERSE@2026-11-23T20:55",
+      "KRW-PROM@2026-11-23T01:01"
+     ],
+     "2026-11-24": [
+      "KRW-ELF@2026-11-24T18:03",
+      "KRW-ELSA@2026-11-24T16:58",
+      "KRW-KAVA@2026-11-24T16:12",
+      "KRW-SKY@2026-11-24T16:13",
+      "KRW-USDS@2026-11-24T15:25"
+     ],
+     "2026-11-25": [
+      "KRW-AI@2026-11-25T09:09",
+      "KRW-DOS@2026-11-25T06:36",
+      "KRW-ON@2026-11-25T11:01"
+     ],
+     "2026-11-26": [
+      "KRW-SYRUP@2026-11-26T16:08",
+      "KRW-USDS@2026-11-26T15:07"
+     ]
+    }
+   },
+   "B_POSTHOC": {
+    "alerts": 120,
+    "alerts_per_day": 20.0,
+    "fills": 113,
+    "fill_rate_pct": 94.2,
+    "fillable_alerts_pct": 76.67,
+    "capture_by_entry": {
+     "events": 724,
+     "captured": 15,
+     "recall_pct": 2.07,
+     "lead_median_min": 31.0,
+     "lead_n": 15
+    },
+    "capture_by_alert": 15,
+    "timing_buckets": {
+     "pre_onset": 14,
+     "onset_0_5min": 1,
+     "post_5min": 0,
+     "share_pct": {
+      "pre_onset": 93.3,
+      "onset_0_5min": 6.7,
+      "post_5min": 0.0
+     }
+    },
+    "new_capture_339": 6,
+    "new_capture_339_events": [
+     {
+      "symbol": "KRW-0G",
+      "onset": "2026-11-25T06:16"
+     },
+     {
+      "symbol": "KRW-DOS",
+      "onset": "2026-11-23T20:29"
+     },
+     {
+      "symbol": "KRW-ERA",
+      "onset": "2026-11-25T12:20"
+     },
+     {
+      "symbol": "KRW-MMT",
+      "onset": "2026-11-22T22:45"
+     },
+     {
+      "symbol": "KRW-SLX",
+      "onset": "2026-11-25T11:32"
+     },
+     {
+      "symbol": "KRW-USDS",
+      "onset": "2026-11-26T17:07"
+     }
+    ],
+    "false_alarms": {
+     "n": 105,
+     "share_pct": 87.5,
+     "mean_pnl_pct": 0.0199,
+     "fills": 99,
+     "example_idx": [
+      1220,
+      1218,
+      1272,
+      1430,
+      1228
+     ]
+    },
+    "pnl": {
+     "n": 113,
+     "wins": 38,
+     "win_rate_pct": 33.63,
+     "mean_pct": 0.3588,
+     "median_pct": -1.3739,
+     "sum_pct": 40.54,
+     "pf": 1.184,
+     "ci95": [
+      -0.7051,
+      1.5435
+     ],
+     "includes_zero": true,
+     "excl_top1": 0.1386
+    },
+    "sum_pnl_pct": 40.54,
+    "median_entry_delay_min": 0.0,
+    "median_decision_delay_sec": 76.0,
+    "by_day": {
+     "2026-11-21": {
+      "alerts": 20,
+      "sum_pnl_pct": -43.5
+     },
+     "2026-11-22": {
+      "alerts": 20,
+      "sum_pnl_pct": 42.86
+     },
+     "2026-11-23": {
+      "alerts": 20,
+      "sum_pnl_pct": -11.85
+     },
+     "2026-11-24": {
+      "alerts": 20,
+      "sum_pnl_pct": 44.09
+     },
+     "2026-11-25": {
+      "alerts": 20,
+      "sum_pnl_pct": -18.44
+     },
+     "2026-11-26": {
+      "alerts": 20,
+      "sum_pnl_pct": 27.39
+     }
+    },
+    "per_day_hits": {
+     "2026-11-21": [],
+     "2026-11-22": [
+      "KRW-MMT@2026-11-22T22:45",
+      "KRW-PIEVERSE@2026-11-22T23:22",
+      "KRW-PROM@2026-11-22T23:01"
+     ],
+     "2026-11-23": [
+      "KRW-DOS@2026-11-23T20:29",
+      "KRW-PIEVERSE@2026-11-23T12:31"
+     ],
+     "2026-11-24": [
+      "KRW-AI@2026-11-24T10:46",
+      "KRW-PIEVERSE@2026-11-24T00:55",
+      "KRW-SKY@2026-11-24T20:30"
+     ],
+     "2026-11-25": [
+      "KRW-0G@2026-11-25T06:16",
+      "KRW-DOS@2026-11-25T09:45",
+      "KRW-ERA@2026-11-25T12:20",
+      "KRW-ON@2026-11-25T11:01",
+      "KRW-SLX@2026-11-25T11:32"
+     ],
+     "2026-11-26": [
+      "KRW-SKY@2026-11-26T15:34",
+      "KRW-USDS@2026-11-26T17:07"
+     ]
+    }
+   },
+   "B_SEQ": {
+    "alerts": 90,
+    "alerts_per_day": 15.0,
+    "fills": 88,
+    "fill_rate_pct": 97.8,
+    "fillable_alerts_pct": 78.89,
+    "capture_by_entry": {
+     "events": 724,
+     "captured": 14,
+     "recall_pct": 1.93,
+     "lead_median_min": 30.0,
+     "lead_n": 14
+    },
+    "capture_by_alert": 14,
+    "timing_buckets": {
+     "pre_onset": 14,
+     "onset_0_5min": 0,
+     "post_5min": 0,
+     "share_pct": {
+      "pre_onset": 100.0,
+      "onset_0_5min": 0.0,
+      "post_5min": 0.0
+     }
+    },
+    "new_capture_339": 2,
+    "new_capture_339_events": [
+     {
+      "symbol": "KRW-DOS",
+      "onset": "2026-11-23T20:29"
+     },
+     {
+      "symbol": "KRW-USDS",
+      "onset": "2026-11-26T17:07"
+     }
+    ],
+    "false_alarms": {
+     "n": 76,
+     "share_pct": 84.4,
+     "mean_pnl_pct": -0.6168,
+     "fills": 74,
+     "example_idx": [
+      1163,
+      1218,
+      1219,
+      1220,
+      1228
+     ]
+    },
+    "pnl": {
+     "n": 88,
+     "wins": 27,
+     "win_rate_pct": 30.68,
+     "mean_pct": 0.0653,
+     "median_pct": -1.4371,
+     "sum_pct": 5.74,
+     "pf": 1.027,
+     "ci95": [
+      -1.3611,
+      1.6404
+     ],
+     "includes_zero": true,
+     "excl_top1": -0.2215
+    },
+    "sum_pnl_pct": 5.74,
+    "median_entry_delay_min": 0.0,
+    "median_decision_delay_sec": 76.0,
+    "by_day": {
+     "2026-11-21": {
+      "alerts": 20,
+      "sum_pnl_pct": -41.51
+     },
+     "2026-11-22": {
+      "alerts": 8,
+      "sum_pnl_pct": 15.01
+     },
+     "2026-11-23": {
+      "alerts": 20,
+      "sum_pnl_pct": -12.41
+     },
+     "2026-11-24": {
+      "alerts": 17,
+      "sum_pnl_pct": 51.92
+     },
+     "2026-11-25": {
+      "alerts": 7,
+      "sum_pnl_pct": -12.01
+     },
+     "2026-11-26": {
+      "alerts": 18,
+      "sum_pnl_pct": 4.75
+     }
+    },
+    "per_day_hits": {
+     "2026-11-21": [
+      "KRW-KERNEL@2026-11-21T06:44"
+     ],
+     "2026-11-22": [
+      "KRW-PIEVERSE@2026-11-22T23:22",
+      "KRW-PROM@2026-11-22T23:01"
+     ],
+     "2026-11-23": [
+      "KRW-AI@2026-11-23T11:45",
+      "KRW-DOS@2026-11-23T20:29",
+      "KRW-PIEVERSE@2026-11-23T12:31"
+     ],
+     "2026-11-24": [
+      "KRW-AI@2026-11-24T10:46",
+      "KRW-SKY@2026-11-24T20:30",
+      "KRW-USDS@2026-11-24T04:33",
+      "KRW-USDS@2026-11-24T17:33",
+      "KRW-WAVES@2026-11-24T18:32"
+     ],
+     "2026-11-25": [],
+     "2026-11-26": [
+      "KRW-EGLD@2026-11-26T10:24",
+      "KRW-SKY@2026-11-26T15:34",
+      "KRW-USDS@2026-11-26T17:07"
+     ]
+    }
+   },
+   "B_POSTHOC_TTL180": {
+    "alerts": 120,
+    "alerts_per_day": 20.0,
+    "fills": 116,
+    "fill_rate_pct": 96.7,
+    "fillable_alerts_pct": 77.5,
+    "capture_by_entry": {
+     "events": 724,
+     "captured": 17,
+     "recall_pct": 2.35,
+     "lead_median_min": 27.0,
+     "lead_n": 17
+    },
+    "capture_by_alert": 17,
+    "timing_buckets": {
+     "pre_onset": 16,
+     "onset_0_5min": 1,
+     "post_5min": 0,
+     "share_pct": {
+      "pre_onset": 94.1,
+      "onset_0_5min": 5.9,
+      "post_5min": 0.0
+     }
+    },
+    "new_capture_339": 7,
+    "new_capture_339_events": [
+     {
+      "symbol": "KRW-0G",
+      "onset": "2026-11-25T06:16"
+     },
+     {
+      "symbol": "KRW-DOS",
+      "onset": "2026-11-23T20:29"
+     },
+     {
+      "symbol": "KRW-DRV",
+      "onset": "2026-11-25T11:36"
+     },
+     {
+      "symbol": "KRW-ERA",
+      "onset": "2026-11-25T12:20"
+     },
+     {
+      "symbol": "KRW-MMT",
+      "onset": "2026-11-22T22:45"
+     },
+     {
+      "symbol": "KRW-SLX",
+      "onset": "2026-11-25T11:32"
+     },
+     {
+      "symbol": "KRW-USDS",
+      "onset": "2026-11-26T17:07"
+     }
+    ],
+    "false_alarms": {
+     "n": 103,
+     "share_pct": 85.8,
+     "mean_pnl_pct": 0.0179,
+     "fills": 100,
+     "example_idx": [
+      55,
+      53,
+      101,
+      257,
+      61
+     ]
+    },
+    "pnl": {
+     "n": 116,
+     "wins": 40,
+     "win_rate_pct": 34.48,
+     "mean_pct": 0.3862,
+     "median_pct": -1.2833,
+     "sum_pct": 44.8,
+     "pf": 1.206,
+     "ci95": [
+      -0.7455,
+      1.553
+     ],
+     "includes_zero": true,
+     "excl_top1": 0.172
+    },
+    "sum_pnl_pct": 44.8,
+    "median_entry_delay_min": 0.0,
+    "median_decision_delay_sec": 75.5,
+    "by_day": {
+     "2026-11-21": {
+      "alerts": 20,
+      "sum_pnl_pct": -43.5
+     },
+     "2026-11-22": {
+      "alerts": 20,
+      "sum_pnl_pct": 33.72
+     },
+     "2026-11-23": {
+      "alerts": 20,
+      "sum_pnl_pct": -13.33
+     },
+     "2026-11-24": {
+      "alerts": 20,
+      "sum_pnl_pct": 49.76
+     },
+     "2026-11-25": {
+      "alerts": 20,
+      "sum_pnl_pct": -12.55
+     },
+     "2026-11-26": {
+      "alerts": 20,
+      "sum_pnl_pct": 30.7
+     }
+    },
+    "per_day_hits": {
+     "2026-11-21": [],
+     "2026-11-22": [
+      "KRW-MMT@2026-11-22T22:45",
+      "KRW-PIEVERSE@2026-11-22T23:22",
+      "KRW-PROM@2026-11-22T23:01"
+     ],
+     "2026-11-23": [
+      "KRW-DOS@2026-11-23T20:29",
+      "KRW-PIEVERSE@2026-11-23T12:31"
+     ],
+     "2026-11-24": [
+      "KRW-AI@2026-11-24T10:46",
+      "KRW-PIEVERSE@2026-11-24T00:55",
+      "KRW-SKY@2026-11-24T20:30"
+     ],
+     "2026-11-25": [
+      "KRW-0G@2026-11-25T06:16",
+      "KRW-DOS@2026-11-25T09:45",
+      "KRW-DRV@2026-11-25T11:36",
+      "KRW-ERA@2026-11-25T12:20",
+      "KRW-ON@2026-11-25T11:01",
+      "KRW-SLX@2026-11-25T11:32"
+     ],
+     "2026-11-26": [
+      "KRW-SKY@2026-11-26T15:34",
+      "KRW-SYRUP@2026-11-26T16:08",
+      "KRW-USDS@2026-11-26T17:07"
+     ]
+    }
+   },
+   "B_TIMELY_POSTHOC": {
+    "alerts": 120,
+    "alerts_per_day": 20.0,
+    "fills": 116,
+    "fill_rate_pct": 96.7,
+    "fillable_alerts_pct": 80.0,
+    "capture_by_entry": {
+     "events": 724,
+     "captured": 13,
+     "recall_pct": 1.8,
+     "lead_median_min": 31.0,
+     "lead_n": 13
+    },
+    "capture_by_alert": 13,
+    "timing_buckets": {
+     "pre_onset": 13,
+     "onset_0_5min": 0,
+     "post_5min": 0,
+     "share_pct": {
+      "pre_onset": 100.0,
+      "onset_0_5min": 0.0,
+      "post_5min": 0.0
+     }
+    },
+    "new_capture_339": 4,
+    "new_capture_339_events": [
+     {
+      "symbol": "KRW-DOS",
+      "onset": "2026-11-23T22:30"
+     },
+     {
+      "symbol": "KRW-SANC",
+      "onset": "2026-11-25T08:05"
+     },
+     {
+      "symbol": "KRW-SLX",
+      "onset": "2026-11-25T11:32"
+     },
+     {
+      "symbol": "KRW-USDS",
+      "onset": "2026-11-26T17:07"
+     }
+    ],
+    "false_alarms": {
+     "n": 107,
+     "share_pct": 89.2,
+     "mean_pnl_pct": -0.5369,
+     "fills": 103,
+     "example_idx": [
+      2659,
+      2541,
+      2627,
+      2634,
+      2640
+     ]
+    },
+    "pnl": {
+     "n": 116,
+     "wins": 38,
+     "win_rate_pct": 32.76,
+     "mean_pct": -0.07,
+     "median_pct": -1.0755,
+     "sum_pct": -8.12,
+     "pf": 0.955,
+     "ci95": [
+      -0.9468,
+      0.9128
+     ],
+     "includes_zero": true,
+     "excl_top1": -0.2881
+    },
+    "sum_pnl_pct": -8.12,
+    "median_entry_delay_min": 0.0,
+    "median_decision_delay_sec": 80.0,
+    "by_day": {
+     "2026-11-21": {
+      "alerts": 20,
+      "sum_pnl_pct": -36.16
+     },
+     "2026-11-22": {
+      "alerts": 20,
+      "sum_pnl_pct": 36.15
+     },
+     "2026-11-23": {
+      "alerts": 20,
+      "sum_pnl_pct": -21.35
+     },
+     "2026-11-24": {
+      "alerts": 20,
+      "sum_pnl_pct": -1.03
+     },
+     "2026-11-25": {
+      "alerts": 20,
+      "sum_pnl_pct": 4.79
+     },
+     "2026-11-26": {
+      "alerts": 20,
+      "sum_pnl_pct": 9.48
+     }
+    },
+    "per_day_hits": {
+     "2026-11-21": [],
+     "2026-11-22": [
+      "KRW-PIEVERSE@2026-11-22T23:22",
+      "KRW-PROM@2026-11-22T23:01"
+     ],
+     "2026-11-23": [
+      "KRW-DOS@2026-11-23T22:30"
+     ],
+     "2026-11-24": [
+      "KRW-ELF@2026-11-24T18:03",
+      "KRW-MMT@2026-11-24T00:45",
+      "KRW-SKY@2026-11-24T20:30"
+     ],
+     "2026-11-25": [
+      "KRW-DOS@2026-11-25T09:45",
+      "KRW-ON@2026-11-25T11:01",
+      "KRW-SANC@2026-11-25T08:05",
+      "KRW-SLX@2026-11-25T11:32"
+     ],
+     "2026-11-26": [
+      "KRW-SKY@2026-11-26T15:34",
+      "KRW-SYRUP@2026-11-26T16:08",
+      "KRW-USDS@2026-11-26T17:07"
+     ]
+    }
+   },
+   "B_TIMELY_SEQ": {
+    "alerts": 92,
+    "alerts_per_day": 15.33,
+    "fills": 91,
+    "fill_rate_pct": 98.9,
+    "fillable_alerts_pct": 84.78,
+    "capture_by_entry": {
+     "events": 724,
+     "captured": 12,
+     "recall_pct": 1.66,
+     "lead_median_min": 28.5,
+     "lead_n": 12
+    },
+    "capture_by_alert": 12,
+    "timing_buckets": {
+     "pre_onset": 12,
+     "onset_0_5min": 0,
+     "post_5min": 0,
+     "share_pct": {
+      "pre_onset": 100.0,
+      "onset_0_5min": 0.0,
+      "post_5min": 0.0
+     }
+    },
+    "new_capture_339": 3,
+    "new_capture_339_events": [
+     {
+      "symbol": "KRW-DOS",
+      "onset": "2026-11-23T22:30"
+     },
+     {
+      "symbol": "KRW-SLX",
+      "onset": "2026-11-25T11:32"
+     },
+     {
+      "symbol": "KRW-USDS",
+      "onset": "2026-11-26T17:07"
+     }
+    ],
+    "false_alarms": {
+     "n": 80,
+     "share_pct": 87.0,
+     "mean_pnl_pct": -0.323,
+     "fills": 79,
+     "example_idx": [
+      2541,
+      2565,
+      2590,
+      2619,
+      2620
+     ]
+    },
+    "pnl": {
+     "n": 91,
+     "wins": 29,
+     "win_rate_pct": 31.87,
+     "mean_pct": 0.3328,
+     "median_pct": -1.0601,
+     "sum_pct": 30.28,
+     "pf": 1.194,
+     "ci95": [
+      -0.9741,
+      1.6361
+     ],
+     "includes_zero": true,
+     "excl_top1": -0.0108
+    },
+    "sum_pnl_pct": 30.28,
+    "median_entry_delay_min": 0.0,
+    "median_decision_delay_sec": 80.0,
+    "by_day": {
+     "2026-11-21": {
+      "alerts": 20,
+      "sum_pnl_pct": -42.73
+     },
+     "2026-11-22": {
+      "alerts": 12,
+      "sum_pnl_pct": 25.65
+     },
+     "2026-11-23": {
+      "alerts": 20,
+      "sum_pnl_pct": -12.23
+     },
+     "2026-11-24": {
+      "alerts": 16,
+      "sum_pnl_pct": 20.32
+     },
+     "2026-11-25": {
+      "alerts": 7,
+      "sum_pnl_pct": 5.87
+     },
+     "2026-11-26": {
+      "alerts": 17,
+      "sum_pnl_pct": 33.4
+     }
+    },
+    "per_day_hits": {
+     "2026-11-21": [],
+     "2026-11-22": [
+      "KRW-PIEVERSE@2026-11-22T23:22",
+      "KRW-PROM@2026-11-22T23:01"
+     ],
+     "2026-11-23": [
+      "KRW-DOS@2026-11-23T22:30"
+     ],
+     "2026-11-24": [
+      "KRW-ON@2026-11-24T18:14",
+      "KRW-SKY@2026-11-24T16:13",
+      "KRW-SKY@2026-11-24T20:30",
+      "KRW-USDS@2026-11-24T17:33",
+      "KRW-WAVES@2026-11-24T18:32"
+     ],
+     "2026-11-25": [
+      "KRW-SLX@2026-11-25T11:32"
+     ],
+     "2026-11-26": [
+      "KRW-SKY@2026-11-26T15:34",
+      "KRW-USDS@2026-11-26T15:07",
+      "KRW-USDS@2026-11-26T17:07"
+     ]
+    }
+   }
+  },
+  "split": {
+   "A_POSTHOC": {
+    "dev": {
+     "alerts": 60,
+     "alerts_per_day": 20.0,
+     "fills": 60,
+     "fill_rate_pct": 100.0,
+     "fillable_alerts_pct": 68.33,
+     "capture_by_entry": {
+      "events": 417,
+      "captured": 9,
+      "recall_pct": 2.16,
+      "lead_median_min": 32.0,
+      "lead_n": 7
+     },
+     "capture_by_alert": 9,
+     "timing_buckets": {
+      "pre_onset": 7,
+      "onset_0_5min": 2,
+      "post_5min": 0,
+      "share_pct": {
+       "pre_onset": 77.8,
+       "onset_0_5min": 22.2,
+       "post_5min": 0.0
+      }
+     },
+     "new_capture_339": 0,
+     "new_capture_339_events": [],
+     "false_alarms": {
+      "n": 50,
+      "share_pct": 83.3,
+      "mean_pnl_pct": -1.6142,
+      "fills": 50,
+      "example_idx": [
+       1567,
+       6700,
+       6701,
+       1568,
+       3628
+      ]
+     },
+     "pnl": {
+      "n": 60,
+      "wins": 22,
+      "win_rate_pct": 36.67,
+      "mean_pct": -1.1482,
+      "median_pct": -1.184,
+      "sum_pct": -68.89,
+      "pf": 0.545,
+      "ci95": [
+       -2.4392,
+       0.2403
+      ],
+      "includes_zero": true,
+      "excl_top1": -1.5448
+     },
+     "sum_pnl_pct": -68.89,
+     "median_entry_delay_min": 5.0,
+     "median_decision_delay_sec": null,
+     "by_day": {
+      "2026-11-21": {
+       "alerts": 20,
+       "sum_pnl_pct": -77.15
+      },
+      "2026-11-22": {
+       "alerts": 20,
+       "sum_pnl_pct": -4.47
+      },
+      "2026-11-23": {
+       "alerts": 20,
+       "sum_pnl_pct": 12.73
+      }
+     },
+     "per_day_hits": {
+      "2026-11-21": [
+       "KRW-META2@2026-11-21T10:51"
+      ],
+      "2026-11-22": [
+       "KRW-MMT@2026-11-22T20:22",
+       "KRW-PIEVERSE@2026-11-22T23:22",
+       "KRW-PROM@2026-11-22T21:01"
+      ],
+      "2026-11-23": [
+       "KRW-AI@2026-11-23T21:35",
+       "KRW-DRV@2026-11-23T21:43",
+       "KRW-ELSA@2026-11-23T09:08",
+       "KRW-PIEVERSE@2026-11-23T20:55",
+       "KRW-PROM@2026-11-23T01:01"
+      ]
+     }
+    },
+    "test": {
+     "alerts": 60,
+     "alerts_per_day": 20.0,
+     "fills": 60,
+     "fill_rate_pct": 100.0,
+     "fillable_alerts_pct": 63.33,
+     "capture_by_entry": {
+      "events": 307,
+      "captured": 13,
+      "recall_pct": 4.23,
+      "lead_median_min": 41.0,
+      "lead_n": 13
+     },
+     "capture_by_alert": 11,
+     "timing_buckets": {
+      "pre_onset": 13,
+      "onset_0_5min": 0,
+      "post_5min": 0,
+      "share_pct": {
+       "pre_onset": 100.0,
+       "onset_0_5min": 0.0,
+       "post_5min": 0.0
+      }
+     },
+     "new_capture_339": 0,
+     "new_capture_339_events": [],
+     "false_alarms": {
+      "n": 47,
+      "share_pct": 78.3,
+      "mean_pnl_pct": -0.0231,
+      "fills": 47,
+      "example_idx": [
+       8395,
+       10479,
+       2479,
+       11692,
+       485
+      ]
+     },
+     "pnl": {
+      "n": 60,
+      "wins": 29,
+      "win_rate_pct": 48.33,
+      "mean_pct": 0.4453,
+      "median_pct": -0.1091,
+      "sum_pct": 26.72,
+      "pf": 1.453,
+      "ci95": [
+       -0.4793,
+       1.3616
+      ],
+      "includes_zero": true,
+      "excl_top1": 0.203
+     },
+     "sum_pnl_pct": 26.72,
+     "median_entry_delay_min": 5.0,
+     "median_decision_delay_sec": null,
+     "by_day": {
+      "2026-11-24": {
+       "alerts": 20,
+       "sum_pnl_pct": 8.14
+      },
+      "2026-11-25": {
+       "alerts": 20,
+       "sum_pnl_pct": 0.81
+      },
+      "2026-11-26": {
+       "alerts": 20,
+       "sum_pnl_pct": 17.78
+      }
+     },
+     "per_day_hits": {
+      "2026-11-24": [
+       "KRW-ELF@2026-11-24T18:03",
+       "KRW-ELSA@2026-11-24T16:58",
+       "KRW-KAVA@2026-11-24T16:12",
+       "KRW-ON@2026-11-24T18:14",
+       "KRW-SKY@2026-11-24T16:13",
+       "KRW-USDS@2026-11-24T15:25",
+       "KRW-WAVES@2026-11-24T18:32"
+      ],
+      "2026-11-25": [
+       "KRW-DOS@2026-11-25T06:36",
+       "KRW-EGLD@2026-11-25T10:07",
+       "KRW-ON@2026-11-25T11:01"
+      ],
+      "2026-11-26": [
+       "KRW-EGLD@2026-11-26T15:32",
+       "KRW-SYRUP@2026-11-26T16:08",
+       "KRW-USDS@2026-11-26T15:07"
+      ]
+     }
+    }
+   },
+   "A_SEQ": {
+    "dev": {
+     "alerts": 57,
+     "alerts_per_day": 19.0,
+     "fills": 57,
+     "fill_rate_pct": 100.0,
+     "fillable_alerts_pct": 66.67,
+     "capture_by_entry": {
+      "events": 417,
+      "captured": 7,
+      "recall_pct": 1.68,
+      "lead_median_min": 37.0,
+      "lead_n": 6
+     },
+     "capture_by_alert": 6,
+     "timing_buckets": {
+      "pre_onset": 6,
+      "onset_0_5min": 1,
+      "post_5min": 0,
+      "share_pct": {
+       "pre_onset": 85.7,
+       "onset_0_5min": 14.3,
+       "post_5min": 0.0
+      }
+     },
+     "new_capture_339": 0,
+     "new_capture_339_events": [],
+     "false_alarms": {
+      "n": 49,
+      "share_pct": 86.0,
+      "mean_pnl_pct": -1.5416,
+      "fills": 49,
+      "example_idx": [
+       9443,
+       9444,
+       9551,
+       1567,
+       3628
+      ]
+     },
+     "pnl": {
+      "n": 57,
+      "wins": 21,
+      "win_rate_pct": 36.84,
+      "mean_pct": -1.6229,
+      "median_pct": -1.6121,
+      "sum_pct": -92.5,
+      "pf": 0.41,
+      "ci95": [
+       -2.8361,
+       -0.4529
+      ],
+      "includes_zero": false,
+      "excl_top1": -1.8898
+     },
+     "sum_pnl_pct": -92.5,
+     "median_entry_delay_min": 5.0,
+     "median_decision_delay_sec": null,
+     "by_day": {
+      "2026-11-21": {
+       "alerts": 17,
+       "sum_pnl_pct": -53.33
+      },
+      "2026-11-22": {
+       "alerts": 20,
+       "sum_pnl_pct": -22.4
+      },
+      "2026-11-23": {
+       "alerts": 20,
+       "sum_pnl_pct": -16.78
+      }
+     },
+     "per_day_hits": {
+      "2026-11-21": [
+       "KRW-META2@2026-11-21T10:51"
+      ],
+      "2026-11-22": [
+       "KRW-MMT@2026-11-22T20:22",
+       "KRW-PIEVERSE@2026-11-22T23:22",
+       "KRW-PROM@2026-11-22T21:01"
+      ],
+      "2026-11-23": [
+       "KRW-AI@2026-11-23T21:35",
+       "KRW-PIEVERSE@2026-11-23T20:55",
+       "KRW-PROM@2026-11-23T01:01"
+      ]
+     }
+    },
+    "test": {
+     "alerts": 29,
+     "alerts_per_day": 9.67,
+     "fills": 29,
+     "fill_rate_pct": 100.0,
+     "fillable_alerts_pct": 58.62,
+     "capture_by_entry": {
+      "events": 307,
+      "captured": 10,
+      "recall_pct": 3.26,
+      "lead_median_min": 41.0,
+      "lead_n": 9
+     },
+     "capture_by_alert": 9,
+     "timing_buckets": {
+      "pre_onset": 9,
+      "onset_0_5min": 1,
+      "post_5min": 0,
+      "share_pct": {
+       "pre_onset": 90.0,
+       "onset_0_5min": 10.0,
+       "post_5min": 0.0
+      }
+     },
+     "new_capture_339": 0,
+     "new_capture_339_events": [],
+     "false_alarms": {
+      "n": 19,
+      "share_pct": 65.5,
+      "mean_pnl_pct": 0.6889,
+      "fills": 19,
+      "example_idx": [
+       2479,
+       485,
+       8395,
+       11692,
+       10479
+      ]
+     },
+     "pnl": {
+      "n": 29,
+      "wins": 17,
+      "win_rate_pct": 58.62,
+      "mean_pct": 1.1096,
+      "median_pct": 1.1673,
+      "sum_pct": 32.18,
+      "pf": 2.046,
+      "ci95": [
+       -0.5645,
+       2.6909
+      ],
+      "includes_zero": true,
+      "excl_top1": 0.6227
+     },
+     "sum_pnl_pct": 32.18,
+     "median_entry_delay_min": 5.0,
+     "median_decision_delay_sec": null,
+     "by_day": {
+      "2026-11-24": {
+       "alerts": 10,
+       "sum_pnl_pct": 8.44
+      },
+      "2026-11-25": {
+       "alerts": 9,
+       "sum_pnl_pct": 6.04
+      },
+      "2026-11-26": {
+       "alerts": 10,
+       "sum_pnl_pct": 17.69
+      }
+     },
+     "per_day_hits": {
+      "2026-11-24": [
+       "KRW-ELF@2026-11-24T18:03",
+       "KRW-ELSA@2026-11-24T16:58",
+       "KRW-KAVA@2026-11-24T16:12",
+       "KRW-SKY@2026-11-24T16:13",
+       "KRW-USDS@2026-11-24T15:25"
+      ],
+      "2026-11-25": [
+       "KRW-AI@2026-11-25T09:09",
+       "KRW-DOS@2026-11-25T06:36",
+       "KRW-ON@2026-11-25T11:01"
+      ],
+      "2026-11-26": [
+       "KRW-SYRUP@2026-11-26T16:08",
+       "KRW-USDS@2026-11-26T15:07"
+      ]
+     }
+    }
+   },
+   "B_POSTHOC": {
+    "dev": {
+     "alerts": 60,
+     "alerts_per_day": 20.0,
+     "fills": 60,
+     "fill_rate_pct": 100.0,
+     "fillable_alerts_pct": 75.0,
+     "capture_by_entry": {
+      "events": 417,
+      "captured": 5,
+      "recall_pct": 1.2,
+      "lead_median_min": 31.0,
+      "lead_n": 5
+     },
+     "capture_by_alert": 5,
+     "timing_buckets": {
+      "pre_onset": 5,
+      "onset_0_5min": 0,
+      "post_5min": 0,
+      "share_pct": {
+       "pre_onset": 100.0,
+       "onset_0_5min": 0.0,
+       "post_5min": 0.0
+      }
+     },
+     "new_capture_339": 2,
+     "new_capture_339_events": [
+      {
+       "symbol": "KRW-DOS",
+       "onset": "2026-11-23T20:29"
+      },
+      {
+       "symbol": "KRW-MMT",
+       "onset": "2026-11-22T22:45"
+      }
+     ],
+     "false_alarms": {
+      "n": 55,
+      "share_pct": 91.7,
+      "mean_pnl_pct": -0.3432,
+      "fills": 55,
+      "example_idx": [
+       1220,
+       1218,
+       1272,
+       1430,
+       1228
+      ]
+     },
+     "pnl": {
+      "n": 60,
+      "wins": 19,
+      "win_rate_pct": 31.67,
+      "mean_pct": -0.2082,
+      "median_pct": -1.3967,
+      "sum_pct": -12.49,
+      "pf": 0.894,
+      "ci95": [
+       -1.5576,
+       1.2254
+      ],
+      "includes_zero": true,
+      "excl_top1": -0.5938
+     },
+     "sum_pnl_pct": -12.49,
+     "median_entry_delay_min": 0.0,
+     "median_decision_delay_sec": 56.5,
+     "by_day": {
+      "2026-11-21": {
+       "alerts": 20,
+       "sum_pnl_pct": -43.5
+      },
+      "2026-11-22": {
+       "alerts": 20,
+       "sum_pnl_pct": 42.86
+      },
+      "2026-11-23": {
+       "alerts": 20,
+       "sum_pnl_pct": -11.85
+      }
+     },
+     "per_day_hits": {
+      "2026-11-21": [],
+      "2026-11-22": [
+       "KRW-MMT@2026-11-22T22:45",
+       "KRW-PIEVERSE@2026-11-22T23:22",
+       "KRW-PROM@2026-11-22T23:01"
+      ],
+      "2026-11-23": [
+       "KRW-DOS@2026-11-23T20:29",
+       "KRW-PIEVERSE@2026-11-23T12:31"
+      ]
+     }
+    },
+    "test": {
+     "alerts": 60,
+     "alerts_per_day": 20.0,
+     "fills": 53,
+     "fill_rate_pct": 88.3,
+     "fillable_alerts_pct": 78.33,
+     "capture_by_entry": {
+      "events": 307,
+      "captured": 10,
+      "recall_pct": 3.26,
+      "lead_median_min": 29.5,
+      "lead_n": 10
+     },
+     "capture_by_alert": 10,
+     "timing_buckets": {
+      "pre_onset": 9,
+      "onset_0_5min": 1,
+      "post_5min": 0,
+      "share_pct": {
+       "pre_onset": 90.0,
+       "onset_0_5min": 10.0,
+       "post_5min": 0.0
+      }
+     },
+     "new_capture_339": 4,
+     "new_capture_339_events": [
+      {
+       "symbol": "KRW-0G",
+       "onset": "2026-11-25T06:16"
+      },
+      {
+       "symbol": "KRW-ERA",
+       "onset": "2026-11-25T12:20"
+      },
+      {
+       "symbol": "KRW-SLX",
+       "onset": "2026-11-25T11:32"
+      },
+      {
+       "symbol": "KRW-USDS",
+       "onset": "2026-11-26T17:07"
+      }
+     ],
+     "false_alarms": {
+      "n": 50,
+      "share_pct": 83.3,
+      "mean_pnl_pct": 0.4738,
+      "fills": 44,
+      "example_idx": [
+       2044,
+       2039,
+       2204,
+       2070,
+       2205
+      ]
+     },
+     "pnl": {
+      "n": 53,
+      "wins": 19,
+      "win_rate_pct": 35.85,
+      "mean_pct": 1.0007,
+      "median_pct": -1.345,
+      "sum_pct": 53.04,
+      "pf": 1.516,
+      "ci95": [
+       -0.8392,
+       3.0925
+      ],
+      "includes_zero": true,
+      "excl_top1": 0.5389
+     },
+     "sum_pnl_pct": 53.04,
+     "median_entry_delay_min": 0.0,
+     "median_decision_delay_sec": 78.0,
+     "by_day": {
+      "2026-11-24": {
+       "alerts": 20,
+       "sum_pnl_pct": 44.09
+      },
+      "2026-11-25": {
+       "alerts": 20,
+       "sum_pnl_pct": -18.44
+      },
+      "2026-11-26": {
+       "alerts": 20,
+       "sum_pnl_pct": 27.39
+      }
+     },
+     "per_day_hits": {
+      "2026-11-24": [
+       "KRW-AI@2026-11-24T10:46",
+       "KRW-PIEVERSE@2026-11-24T00:55",
+       "KRW-SKY@2026-11-24T20:30"
+      ],
+      "2026-11-25": [
+       "KRW-0G@2026-11-25T06:16",
+       "KRW-DOS@2026-11-25T09:45",
+       "KRW-ERA@2026-11-25T12:20",
+       "KRW-ON@2026-11-25T11:01",
+       "KRW-SLX@2026-11-25T11:32"
+      ],
+      "2026-11-26": [
+       "KRW-SKY@2026-11-26T15:34",
+       "KRW-USDS@2026-11-26T17:07"
+      ]
+     }
+    }
+   },
+   "B_SEQ": {
+    "dev": {
+     "alerts": 48,
+     "alerts_per_day": 16.0,
+     "fills": 48,
+     "fill_rate_pct": 100.0,
+     "fillable_alerts_pct": 75.0,
+     "capture_by_entry": {
+      "events": 417,
+      "captured": 6,
+      "recall_pct": 1.44,
+      "lead_median_min": 22.5,
+      "lead_n": 6
+     },
+     "capture_by_alert": 6,
+     "timing_buckets": {
+      "pre_onset": 6,
+      "onset_0_5min": 0,
+      "post_5min": 0,
+      "share_pct": {
+       "pre_onset": 100.0,
+       "onset_0_5min": 0.0,
+       "post_5min": 0.0
+      }
+     },
+     "new_capture_339": 1,
+     "new_capture_339_events": [
+      {
+       "symbol": "KRW-DOS",
+       "onset": "2026-11-23T20:29"
+      }
+     ],
+     "false_alarms": {
+      "n": 42,
+      "share_pct": 87.5,
+      "mean_pnl_pct": -1.0304,
+      "fills": 42,
+      "example_idx": [
+       1163,
+       1218,
+       1219,
+       1220,
+       1228
+      ]
+     },
+     "pnl": {
+      "n": 48,
+      "wins": 15,
+      "win_rate_pct": 31.25,
+      "mean_pct": -0.8107,
+      "median_pct": -1.2977,
+      "sum_pct": -38.92,
+      "pf": 0.634,
+      "ci95": [
+       -2.2361,
+       0.6152
+      ],
+      "includes_zero": true,
+      "excl_top1": -1.1403
+     },
+     "sum_pnl_pct": -38.92,
+     "median_entry_delay_min": 0.0,
+     "median_decision_delay_sec": 65.0,
+     "by_day": {
+      "2026-11-21": {
+       "alerts": 20,
+       "sum_pnl_pct": -41.51
+      },
+      "2026-11-22": {
+       "alerts": 8,
+       "sum_pnl_pct": 15.01
+      },
+      "2026-11-23": {
+       "alerts": 20,
+       "sum_pnl_pct": -12.41
+      }
+     },
+     "per_day_hits": {
+      "2026-11-21": [
+       "KRW-KERNEL@2026-11-21T06:44"
+      ],
+      "2026-11-22": [
+       "KRW-PIEVERSE@2026-11-22T23:22",
+       "KRW-PROM@2026-11-22T23:01"
+      ],
+      "2026-11-23": [
+       "KRW-AI@2026-11-23T11:45",
+       "KRW-DOS@2026-11-23T20:29",
+       "KRW-PIEVERSE@2026-11-23T12:31"
+      ]
+     }
+    },
+    "test": {
+     "alerts": 42,
+     "alerts_per_day": 14.0,
+     "fills": 40,
+     "fill_rate_pct": 95.2,
+     "fillable_alerts_pct": 83.33,
+     "capture_by_entry": {
+      "events": 307,
+      "captured": 8,
+      "recall_pct": 2.61,
+      "lead_median_min": 33.5,
+      "lead_n": 8
+     },
+     "capture_by_alert": 8,
+     "timing_buckets": {
+      "pre_onset": 8,
+      "onset_0_5min": 0,
+      "post_5min": 0,
+      "share_pct": {
+       "pre_onset": 100.0,
+       "onset_0_5min": 0.0,
+       "post_5min": 0.0
+      }
+     },
+     "new_capture_339": 1,
+     "new_capture_339_events": [
+      {
+       "symbol": "KRW-USDS",
+       "onset": "2026-11-26T17:07"
+      }
+     ],
+     "false_alarms": {
+      "n": 34,
+      "share_pct": 81.0,
+      "mean_pnl_pct": -0.074,
+      "fills": 32,
+      "example_idx": [
+       2039,
+       2044,
+       2070,
+       2105,
+       2118
+      ]
+     },
+     "pnl": {
+      "n": 40,
+      "wins": 12,
+      "win_rate_pct": 30.0,
+      "mean_pct": 1.1165,
+      "median_pct": -2.1467,
+      "sum_pct": 44.66,
+      "pf": 1.408,
+      "ci95": [
+       -1.6006,
+       4.1233
+      ],
+      "includes_zero": true,
+      "excl_top1": 0.5038
+     },
+     "sum_pnl_pct": 44.66,
+     "median_entry_delay_min": 0.0,
+     "median_decision_delay_sec": 77.0,
+     "by_day": {
+      "2026-11-24": {
+       "alerts": 17,
+       "sum_pnl_pct": 51.92
+      },
+      "2026-11-25": {
+       "alerts": 7,
+       "sum_pnl_pct": -12.01
+      },
+      "2026-11-26": {
+       "alerts": 18,
+       "sum_pnl_pct": 4.75
+      }
+     },
+     "per_day_hits": {
+      "2026-11-24": [
+       "KRW-AI@2026-11-24T10:46",
+       "KRW-SKY@2026-11-24T20:30",
+       "KRW-USDS@2026-11-24T04:33",
+       "KRW-USDS@2026-11-24T17:33",
+       "KRW-WAVES@2026-11-24T18:32"
+      ],
+      "2026-11-25": [],
+      "2026-11-26": [
+       "KRW-EGLD@2026-11-26T10:24",
+       "KRW-SKY@2026-11-26T15:34",
+       "KRW-USDS@2026-11-26T17:07"
+      ]
+     }
+    }
+   },
+   "B_POSTHOC_TTL180": {
+    "dev": {
+     "alerts": 60,
+     "alerts_per_day": 20.0,
+     "fills": 60,
+     "fill_rate_pct": 100.0,
+     "fillable_alerts_pct": 75.0,
+     "capture_by_entry": {
+      "events": 417,
+      "captured": 5,
+      "recall_pct": 1.2,
+      "lead_median_min": 31.0,
+      "lead_n": 5
+     },
+     "capture_by_alert": 5,
+     "timing_buckets": {
+      "pre_onset": 5,
+      "onset_0_5min": 0,
+      "post_5min": 0,
+      "share_pct": {
+       "pre_onset": 100.0,
+       "onset_0_5min": 0.0,
+       "post_5min": 0.0
+      }
+     },
+     "new_capture_339": 2,
+     "new_capture_339_events": [
+      {
+       "symbol": "KRW-DOS",
+       "onset": "2026-11-23T20:29"
+      },
+      {
+       "symbol": "KRW-MMT",
+       "onset": "2026-11-22T22:45"
+      }
+     ],
+     "false_alarms": {
+      "n": 55,
+      "share_pct": 91.7,
+      "mean_pnl_pct": -0.5363,
+      "fills": 55,
+      "example_idx": [
+       55,
+       53,
+       101,
+       257,
+       61
+      ]
+     },
+     "pnl": {
+      "n": 60,
+      "wins": 18,
+      "win_rate_pct": 30.0,
+      "mean_pct": -0.3852,
+      "median_pct": -1.4201,
+      "sum_pct": -23.11,
+      "pf": 0.81,
+      "ci95": [
+       -1.7692,
+       1.0849
+      ],
+      "includes_zero": true,
+      "excl_top1": -0.7739
+     },
+     "sum_pnl_pct": -23.11,
+     "median_entry_delay_min": 0.0,
+     "median_decision_delay_sec": 56.5,
+     "by_day": {
+      "2026-11-21": {
+       "alerts": 20,
+       "sum_pnl_pct": -43.5
+      },
+      "2026-11-22": {
+       "alerts": 20,
+       "sum_pnl_pct": 33.72
+      },
+      "2026-11-23": {
+       "alerts": 20,
+       "sum_pnl_pct": -13.33
+      }
+     },
+     "per_day_hits": {
+      "2026-11-21": [],
+      "2026-11-22": [
+       "KRW-MMT@2026-11-22T22:45",
+       "KRW-PIEVERSE@2026-11-22T23:22",
+       "KRW-PROM@2026-11-22T23:01"
+      ],
+      "2026-11-23": [
+       "KRW-DOS@2026-11-23T20:29",
+       "KRW-PIEVERSE@2026-11-23T12:31"
+      ]
+     }
+    },
+    "test": {
+     "alerts": 60,
+     "alerts_per_day": 20.0,
+     "fills": 56,
+     "fill_rate_pct": 93.3,
+     "fillable_alerts_pct": 80.0,
+     "capture_by_entry": {
+      "events": 307,
+      "captured": 12,
+      "recall_pct": 3.91,
+      "lead_median_min": 26.0,
+      "lead_n": 12
+     },
+     "capture_by_alert": 12,
+     "timing_buckets": {
+      "pre_onset": 11,
+      "onset_0_5min": 1,
+      "post_5min": 0,
+      "share_pct": {
+       "pre_onset": 91.7,
+       "onset_0_5min": 8.3,
+       "post_5min": 0.0
+      }
+     },
+     "new_capture_339": 5,
+     "new_capture_339_events": [
+      {
+       "symbol": "KRW-0G",
+       "onset": "2026-11-25T06:16"
+      },
+      {
+       "symbol": "KRW-DRV",
+       "onset": "2026-11-25T11:36"
+      },
+      {
+       "symbol": "KRW-ERA",
+       "onset": "2026-11-25T12:20"
+      },
+      {
+       "symbol": "KRW-SLX",
+       "onset": "2026-11-25T11:32"
+      },
+      {
+       "symbol": "KRW-USDS",
+       "onset": "2026-11-26T17:07"
+      }
+     ],
+     "false_alarms": {
+      "n": 48,
+      "share_pct": 80.0,
+      "mean_pnl_pct": 0.6952,
+      "fills": 45,
+      "example_idx": [
+       742,
+       737,
+       890,
+       768,
+       891
+      ]
+     },
+     "pnl": {
+      "n": 56,
+      "wins": 22,
+      "win_rate_pct": 39.29,
+      "mean_pct": 1.2127,
+      "median_pct": -1.0381,
+      "sum_pct": 67.91,
+      "pf": 1.707,
+      "ci95": [
+       -0.4626,
+       3.1355
+      ],
+      "includes_zero": true,
+      "excl_top1": 0.78
+     },
+     "sum_pnl_pct": 67.91,
+     "median_entry_delay_min": 0.0,
+     "median_decision_delay_sec": 76.5,
+     "by_day": {
+      "2026-11-24": {
+       "alerts": 20,
+       "sum_pnl_pct": 49.76
+      },
+      "2026-11-25": {
+       "alerts": 20,
+       "sum_pnl_pct": -12.55
+      },
+      "2026-11-26": {
+       "alerts": 20,
+       "sum_pnl_pct": 30.7
+      }
+     },
+     "per_day_hits": {
+      "2026-11-24": [
+       "KRW-AI@2026-11-24T10:46",
+       "KRW-PIEVERSE@2026-11-24T00:55",
+       "KRW-SKY@2026-11-24T20:30"
+      ],
+      "2026-11-25": [
+       "KRW-0G@2026-11-25T06:16",
+       "KRW-DOS@2026-11-25T09:45",
+       "KRW-DRV@2026-11-25T11:36",
+       "KRW-ERA@2026-11-25T12:20",
+       "KRW-ON@2026-11-25T11:01",
+       "KRW-SLX@2026-11-25T11:32"
+      ],
+      "2026-11-26": [
+       "KRW-SKY@2026-11-26T15:34",
+       "KRW-SYRUP@2026-11-26T16:08",
+       "KRW-USDS@2026-11-26T17:07"
+      ]
+     }
+    }
+   },
+   "B_TIMELY_POSTHOC": {
+    "dev": {
+     "alerts": 60,
+     "alerts_per_day": 20.0,
+     "fills": 60,
+     "fill_rate_pct": 100.0,
+     "fillable_alerts_pct": 83.33,
+     "capture_by_entry": {
+      "events": 417,
+      "captured": 3,
+      "recall_pct": 0.72,
+      "lead_median_min": 20.0,
+      "lead_n": 3
+     },
+     "capture_by_alert": 3,
+     "timing_buckets": {
+      "pre_onset": 3,
+      "onset_0_5min": 0,
+      "post_5min": 0,
+      "share_pct": {
+       "pre_onset": 100.0,
+       "onset_0_5min": 0.0,
+       "post_5min": 0.0
+      }
+     },
+     "new_capture_339": 1,
+     "new_capture_339_events": [
+      {
+       "symbol": "KRW-DOS",
+       "onset": "2026-11-23T22:30"
+      }
+     ],
+     "false_alarms": {
+      "n": 57,
+      "share_pct": 95.0,
+      "mean_pnl_pct": -0.6632,
+      "fills": 57,
+      "example_idx": [
+       2659,
+       2541,
+       2627,
+       2634,
+       2640
+      ]
+     },
+     "pnl": {
+      "n": 60,
+      "wins": 19,
+      "win_rate_pct": 31.67,
+      "mean_pct": -0.3561,
+      "median_pct": -1.0755,
+      "sum_pct": -21.36,
+      "pf": 0.782,
+      "ci95": [
+       -1.4326,
+       0.8948
+      ],
+      "includes_zero": true,
+      "excl_top1": -0.7442
+     },
+     "sum_pnl_pct": -21.36,
+     "median_entry_delay_min": 0.0,
+     "median_decision_delay_sec": 79.0,
+     "by_day": {
+      "2026-11-21": {
+       "alerts": 20,
+       "sum_pnl_pct": -36.16
+      },
+      "2026-11-22": {
+       "alerts": 20,
+       "sum_pnl_pct": 36.15
+      },
+      "2026-11-23": {
+       "alerts": 20,
+       "sum_pnl_pct": -21.35
+      }
+     },
+     "per_day_hits": {
+      "2026-11-21": [],
+      "2026-11-22": [
+       "KRW-PIEVERSE@2026-11-22T23:22",
+       "KRW-PROM@2026-11-22T23:01"
+      ],
+      "2026-11-23": [
+       "KRW-DOS@2026-11-23T22:30"
+      ]
+     }
+    },
+    "test": {
+     "alerts": 60,
+     "alerts_per_day": 20.0,
+     "fills": 56,
+     "fill_rate_pct": 93.3,
+     "fillable_alerts_pct": 76.67,
+     "capture_by_entry": {
+      "events": 307,
+      "captured": 10,
+      "recall_pct": 3.26,
+      "lead_median_min": 36.0,
+      "lead_n": 10
+     },
+     "capture_by_alert": 10,
+     "timing_buckets": {
+      "pre_onset": 10,
+      "onset_0_5min": 0,
+      "post_5min": 0,
+      "share_pct": {
+       "pre_onset": 100.0,
+       "onset_0_5min": 0.0,
+       "post_5min": 0.0
+      }
+     },
+     "new_capture_339": 3,
+     "new_capture_339_events": [
+      {
+       "symbol": "KRW-SANC",
+       "onset": "2026-11-25T08:05"
+      },
+      {
+       "symbol": "KRW-SLX",
+       "onset": "2026-11-25T11:32"
+      },
+      {
+       "symbol": "KRW-USDS",
+       "onset": "2026-11-26T17:07"
+      }
+     ],
+     "false_alarms": {
+      "n": 50,
+      "share_pct": 83.3,
+      "mean_pnl_pct": -0.3803,
+      "fills": 46,
+      "example_idx": [
+       3119,
+       3120,
+       3113,
+       3110,
+       3069
+      ]
+     },
+     "pnl": {
+      "n": 56,
+      "wins": 19,
+      "win_rate_pct": 33.93,
+      "mean_pct": 0.2365,
+      "median_pct": -1.0576,
+      "sum_pct": 13.25,
+      "pf": 1.162,
+      "ci95": [
+       -0.9778,
+       1.7445
+      ],
+      "includes_zero": true,
+      "excl_top1": -0.214
+     },
+     "sum_pnl_pct": 13.25,
+     "median_entry_delay_min": 0.0,
+     "median_decision_delay_sec": 80.0,
+     "by_day": {
+      "2026-11-24": {
+       "alerts": 20,
+       "sum_pnl_pct": -1.03
+      },
+      "2026-11-25": {
+       "alerts": 20,
+       "sum_pnl_pct": 4.79
+      },
+      "2026-11-26": {
+       "alerts": 20,
+       "sum_pnl_pct": 9.48
+      }
+     },
+     "per_day_hits": {
+      "2026-11-24": [
+       "KRW-ELF@2026-11-24T18:03",
+       "KRW-MMT@2026-11-24T00:45",
+       "KRW-SKY@2026-11-24T20:30"
+      ],
+      "2026-11-25": [
+       "KRW-DOS@2026-11-25T09:45",
+       "KRW-ON@2026-11-25T11:01",
+       "KRW-SANC@2026-11-25T08:05",
+       "KRW-SLX@2026-11-25T11:32"
+      ],
+      "2026-11-26": [
+       "KRW-SKY@2026-11-26T15:34",
+       "KRW-SYRUP@2026-11-26T16:08",
+       "KRW-USDS@2026-11-26T17:07"
+      ]
+     }
+    }
+   },
+   "B_TIMELY_SEQ": {
+    "dev": {
+     "alerts": 52,
+     "alerts_per_day": 17.33,
+     "fills": 52,
+     "fill_rate_pct": 100.0,
+     "fillable_alerts_pct": 86.54,
+     "capture_by_entry": {
+      "events": 417,
+      "captured": 3,
+      "recall_pct": 0.72,
+      "lead_median_min": 20.0,
+      "lead_n": 3
+     },
+     "capture_by_alert": 3,
+     "timing_buckets": {
+      "pre_onset": 3,
+      "onset_0_5min": 0,
+      "post_5min": 0,
+      "share_pct": {
+       "pre_onset": 100.0,
+       "onset_0_5min": 0.0,
+       "post_5min": 0.0
+      }
+     },
+     "new_capture_339": 1,
+     "new_capture_339_events": [
+      {
+       "symbol": "KRW-DOS",
+       "onset": "2026-11-23T22:30"
+      }
+     ],
+     "false_alarms": {
+      "n": 49,
+      "share_pct": 94.2,
+      "mean_pnl_pct": -0.9335,
+      "fills": 49,
+      "example_idx": [
+       2541,
+       2565,
+       2590,
+       2619,
+       2620
+      ]
+     },
+     "pnl": {
+      "n": 52,
+      "wins": 16,
+      "win_rate_pct": 30.77,
+      "mean_pct": -0.5636,
+      "median_pct": -1.0373,
+      "sum_pct": -29.3,
+      "pf": 0.639,
+      "ci95": [
+       -1.4915,
+       0.3288
+      ],
+      "includes_zero": true,
+      "excl_top1": -0.7235
+     },
+     "sum_pnl_pct": -29.3,
+     "median_entry_delay_min": 0.0,
+     "median_decision_delay_sec": 55.0,
+     "by_day": {
+      "2026-11-21": {
+       "alerts": 20,
+       "sum_pnl_pct": -42.73
+      },
+      "2026-11-22": {
+       "alerts": 12,
+       "sum_pnl_pct": 25.65
+      },
+      "2026-11-23": {
+       "alerts": 20,
+       "sum_pnl_pct": -12.23
+      }
+     },
+     "per_day_hits": {
+      "2026-11-21": [],
+      "2026-11-22": [
+       "KRW-PIEVERSE@2026-11-22T23:22",
+       "KRW-PROM@2026-11-22T23:01"
+      ],
+      "2026-11-23": [
+       "KRW-DOS@2026-11-23T22:30"
+      ]
+     }
+    },
+    "test": {
+     "alerts": 40,
+     "alerts_per_day": 13.33,
+     "fills": 39,
+     "fill_rate_pct": 97.5,
+     "fillable_alerts_pct": 82.5,
+     "capture_by_entry": {
+      "events": 307,
+      "captured": 9,
+      "recall_pct": 2.93,
+      "lead_median_min": 29.0,
+      "lead_n": 9
+     },
+     "capture_by_alert": 9,
+     "timing_buckets": {
+      "pre_onset": 9,
+      "onset_0_5min": 0,
+      "post_5min": 0,
+      "share_pct": {
+       "pre_onset": 100.0,
+       "onset_0_5min": 0.0,
+       "post_5min": 0.0
+      }
+     },
+     "new_capture_339": 2,
+     "new_capture_339_events": [
+      {
+       "symbol": "KRW-SLX",
+       "onset": "2026-11-25T11:32"
+      },
+      {
+       "symbol": "KRW-USDS",
+       "onset": "2026-11-26T17:07"
+      }
+     ],
+     "false_alarms": {
+      "n": 31,
+      "share_pct": 77.5,
+      "mean_pnl_pct": 0.6741,
+      "fills": 30,
+      "example_idx": [
+       3038,
+       3069,
+       3075,
+       3084,
+       3089
+      ]
+     },
+     "pnl": {
+      "n": 39,
+      "wins": 13,
+      "win_rate_pct": 33.33,
+      "mean_pct": 1.5278,
+      "median_pct": -1.1687,
+      "sum_pct": 59.59,
+      "pf": 1.791,
+      "ci95": [
+       -1.0756,
+       4.5777
+      ],
+      "includes_zero": true,
+      "excl_top1": 0.7456
+     },
+     "sum_pnl_pct": 59.59,
+     "median_entry_delay_min": 0.0,
+     "median_decision_delay_sec": 83.0,
+     "by_day": {
+      "2026-11-24": {
+       "alerts": 16,
+       "sum_pnl_pct": 20.32
+      },
+      "2026-11-25": {
+       "alerts": 7,
+       "sum_pnl_pct": 5.87
+      },
+      "2026-11-26": {
+       "alerts": 17,
+       "sum_pnl_pct": 33.4
+      }
+     },
+     "per_day_hits": {
+      "2026-11-24": [
+       "KRW-ON@2026-11-24T18:14",
+       "KRW-SKY@2026-11-24T16:13",
+       "KRW-SKY@2026-11-24T20:30",
+       "KRW-USDS@2026-11-24T17:33",
+       "KRW-WAVES@2026-11-24T18:32"
+      ],
+      "2026-11-25": [
+       "KRW-SLX@2026-11-25T11:32"
+      ],
+      "2026-11-26": [
+       "KRW-SKY@2026-11-26T15:34",
+       "KRW-USDS@2026-11-26T15:07",
+       "KRW-USDS@2026-11-26T17:07"
+      ]
+     }
+    }
+   }
+  },
+  "paired": {
+   "B_POSTHOC_minus_A_POSTHOC": {
+    "per_day": [
+     {
+      "day": "2026-11-21",
+      "captures_x": 0,
+      "captures_y": 1,
+      "diff": -1,
+      "sum_pnl_x": -43.5,
+      "sum_pnl_y": -77.15,
+      "sum_pnl_diff": 33.65
+     },
+     {
+      "day": "2026-11-22",
+      "captures_x": 3,
+      "captures_y": 3,
+      "diff": 0,
+      "sum_pnl_x": 42.86,
+      "sum_pnl_y": -4.47,
+      "sum_pnl_diff": 47.33
+     },
+     {
+      "day": "2026-11-23",
+      "captures_x": 2,
+      "captures_y": 5,
+      "diff": -3,
+      "sum_pnl_x": -11.85,
+      "sum_pnl_y": 12.73,
+      "sum_pnl_diff": -24.58
+     },
+     {
+      "day": "2026-11-24",
+      "captures_x": 3,
+      "captures_y": 7,
+      "diff": -4,
+      "sum_pnl_x": 44.09,
+      "sum_pnl_y": 8.14,
+      "sum_pnl_diff": 35.95
+     },
+     {
+      "day": "2026-11-25",
+      "captures_x": 5,
+      "captures_y": 3,
+      "diff": 2,
+      "sum_pnl_x": -18.44,
+      "sum_pnl_y": 0.81,
+      "sum_pnl_diff": -19.25
+     },
+     {
+      "day": "2026-11-26",
+      "captures_x": 2,
+      "captures_y": 3,
+      "diff": -1,
+      "sum_pnl_x": 27.39,
+      "sum_pnl_y": 17.78,
+      "sum_pnl_diff": 9.62
+     }
+    ],
+    "mean_diff": -1.167,
+    "ci95": [
+     -2.667,
+     0.333
+    ],
+    "days_positive": 1,
+    "days_negative": 4,
+    "sum_pnl_diff_mean": 13.79
+   },
+   "B_SEQ_minus_A_SEQ": {
+    "per_day": [
+     {
+      "day": "2026-11-21",
+      "captures_x": 1,
+      "captures_y": 1,
+      "diff": 0,
+      "sum_pnl_x": -41.51,
+      "sum_pnl_y": -53.33,
+      "sum_pnl_diff": 11.82
+     },
+     {
+      "day": "2026-11-22",
+      "captures_x": 2,
+      "captures_y": 3,
+      "diff": -1,
+      "sum_pnl_x": 15.01,
+      "sum_pnl_y": -22.4,
+      "sum_pnl_diff": 37.4
+     },
+     {
+      "day": "2026-11-23",
+      "captures_x": 3,
+      "captures_y": 3,
+      "diff": 0,
+      "sum_pnl_x": -12.41,
+      "sum_pnl_y": -16.78,
+      "sum_pnl_diff": 4.36
+     },
+     {
+      "day": "2026-11-24",
+      "captures_x": 5,
+      "captures_y": 5,
+      "diff": 0,
+      "sum_pnl_x": 51.92,
+      "sum_pnl_y": 8.44,
+      "sum_pnl_diff": 43.47
+     },
+     {
+      "day": "2026-11-25",
+      "captures_x": 0,
+      "captures_y": 3,
+      "diff": -3,
+      "sum_pnl_x": -12.01,
+      "sum_pnl_y": 6.04,
+      "sum_pnl_diff": -18.05
+     },
+     {
+      "day": "2026-11-26",
+      "captures_x": 3,
+      "captures_y": 2,
+      "diff": 1,
+      "sum_pnl_x": 4.75,
+      "sum_pnl_y": 17.69,
+      "sum_pnl_diff": -12.94
+     }
+    ],
+    "mean_diff": -0.5,
+    "ci95": [
+     -1.667,
+     0.333
+    ],
+    "days_positive": 1,
+    "days_negative": 2,
+    "sum_pnl_diff_mean": 11.01
+   },
+   "B_TIMELY_POSTHOC_minus_A_POSTHOC": {
+    "per_day": [
+     {
+      "day": "2026-11-21",
+      "captures_x": 0,
+      "captures_y": 1,
+      "diff": -1,
+      "sum_pnl_x": -36.16,
+      "sum_pnl_y": -77.15,
+      "sum_pnl_diff": 40.99
+     },
+     {
+      "day": "2026-11-22",
+      "captures_x": 2,
+      "captures_y": 3,
+      "diff": -1,
+      "sum_pnl_x": 36.15,
+      "sum_pnl_y": -4.47,
+      "sum_pnl_diff": 40.62
+     },
+     {
+      "day": "2026-11-23",
+      "captures_x": 1,
+      "captures_y": 5,
+      "diff": -4,
+      "sum_pnl_x": -21.35,
+      "sum_pnl_y": 12.73,
+      "sum_pnl_diff": -34.08
+     },
+     {
+      "day": "2026-11-24",
+      "captures_x": 3,
+      "captures_y": 7,
+      "diff": -4,
+      "sum_pnl_x": -1.03,
+      "sum_pnl_y": 8.14,
+      "sum_pnl_diff": -9.16
+     },
+     {
+      "day": "2026-11-25",
+      "captures_x": 4,
+      "captures_y": 3,
+      "diff": 1,
+      "sum_pnl_x": 4.79,
+      "sum_pnl_y": 0.81,
+      "sum_pnl_diff": 3.98
+     },
+     {
+      "day": "2026-11-26",
+      "captures_x": 3,
+      "captures_y": 3,
+      "diff": 0,
+      "sum_pnl_x": 9.48,
+      "sum_pnl_y": 17.78,
+      "sum_pnl_diff": -8.29
+     }
+    ],
+    "mean_diff": -1.5,
+    "ci95": [
+     -3.0,
+     0.0
+    ],
+    "days_positive": 1,
+    "days_negative": 4,
+    "sum_pnl_diff_mean": 5.68
+   }
+  },
+  "timing_audit": {
+   "B_POSTHOC": {
+    "n": 120,
+    "receipt_to_decision_sec": {
+     "median": 76.0,
+     "p90": 208.2,
+     "max": 342.0
+    },
+    "bar_delay_sec": {
+     "median": 39.0,
+     "p90": 57.0
+    },
+    "decision_to_entry_min": {
+     "median": 0.0,
+     "p90": 0.0
+    },
+    "entry_gap_pct": {
+     "median": -0.191,
+     "p90": 0.864
+    },
+    "within_5min_of_receipt_pct": 99.2
+   },
+   "B_SEQ": {
+    "n": 90,
+    "receipt_to_decision_sec": {
+     "median": 76.0,
+     "p90": 209.1,
+     "max": 342.0
+    },
+    "bar_delay_sec": {
+     "median": 35.0,
+     "p90": 57.0
+    },
+    "decision_to_entry_min": {
+     "median": 0.0,
+     "p90": 0.0
+    },
+    "entry_gap_pct": {
+     "median": -0.354,
+     "p90": 1.474
+    },
+    "within_5min_of_receipt_pct": 98.9
+   },
+   "B_TIMELY_POSTHOC": {
+    "n": 120,
+    "receipt_to_decision_sec": {
+     "median": 80.0,
+     "p90": 210.2,
+     "max": 238.0
+    },
+    "bar_delay_sec": {
+     "median": 34.5,
+     "p90": 55.0
+    },
+    "decision_to_entry_min": {
+     "median": 0.0,
+     "p90": 1.0
+    },
+    "entry_gap_pct": {
+     "median": -0.097,
+     "p90": 0.919
+    },
+    "within_5min_of_receipt_pct": 99.2
+   }
+  },
+  "gate": {
+   "checks": {
+    "test_recall_B_posthoc_gt_A_posthoc": {
+     "b": 3.26,
+     "a": 4.23,
+     "pass": false
+    },
+    "test_recall_B_seq_ge_A_seq": {
+     "b": 2.61,
+     "a": 3.26,
+     "pass": false
+    },
+    "paired_capture_diff_ci_lower_ge_0": {
+     "ci95": [
+      -2.667,
+      0.333
+     ],
+     "pass": false
+    },
+    "false_alarm_pnl_B_ge_A": {
+     "b": 0.4738,
+     "a": -0.0231,
+     "pass": true
+    }
+   },
+   "all_pass": false,
+   "decision": "HOLD",
+   "rule": "TEST 3일에서 B_POSTHOC Recall@20 > A_POSTHOC Recall@20 이고, B_SEQ Recall@20 >= A_SEQ Recall@20 이고, 일별 짝지은 포착 건수 차이(B-A)의 95% CI 하한 >= 0 이고, 추가 오탐 알림의 평균 손익 >= A 알림 평균 손익이면 → 기존 비거래 Shadow 5분 회차에 '관찰목록 재평가'를 관찰 전용으로 연결한다."
+  },
+  "notes": [
+   "A 는 p92 와 같은 진입(정보 도착 뒤 첫 봉 시가)을, B 는 회차 R 이후 첫 봉 시가를 쓴다 — B 는 5분 회차 지연을 그대로 부담한다.",
+   "B 는 후보 만료를 TTL 480분으로 늘린 대신 트리거(5분 +0.5% & 15분 +0.75%)로 '지금 시작하는가'를 본다. 후보 자체를 다시 사는 것이 아니다.",
+   "포착 정의(진입이 onset-60~+5분)는 p92 와 동일하다. 339 집합도 같은 정의로 다시 계산했다."
+  ],
+  "cross": {
+   "ceiling": {
+    "A_timely_candidates": 92,
+    "B_ttl480_triggers": 119,
+    "B_ttl180_triggers": 103,
+    "events": 724,
+    "A_ceiling_pct": 12.71,
+    "B_ceiling_pct": 16.44,
+    "ceiling_gain_events": 27,
+    "of339_reachable": {
+     "A": 2,
+     "B": 42,
+     "B_ttl180": 30,
+     "total": 340
+    }
+   },
+   "random_expectation": {
+    "A": {
+     "pool": 1942,
+     "ceiling": 92,
+     "alerts": 120,
+     "expected_captures": 5.68
+    },
+    "B": {
+     "pool": 1373,
+     "ceiling": 119,
+     "alerts": 120,
+     "expected_captures": 10.4
+    },
+    "note": "트리거/후보를 무작위로 같은 예산만큼 골랐을 때의 기대 포착 수(초기하 근사). 선택 규칙의 부가가치를 보는 기준."
+   },
+   "overlap": {
+    "both": 2,
+    "A_only": 20,
+    "B_only": 13,
+    "A_only_reachable_by_B": 14,
+    "A_only_never_triggered_by_B": 6,
+    "B_only_events": [
+     {
+      "symbol": "KRW-0G",
+      "onset": "2026-11-25T06:16",
+      "lead_min": 51.0
+     },
+     {
+      "symbol": "KRW-AI",
+      "onset": "2026-11-24T10:46",
+      "lead_min": 56.0
+     },
+     {
+      "symbol": "KRW-DOS",
+      "onset": "2026-11-23T20:29",
+      "lead_min": 39.0
+     },
+     {
+      "symbol": "KRW-DOS",
+      "onset": "2026-11-25T09:45",
+      "lead_min": 10.0
+     },
+     {
+      "symbol": "KRW-ERA",
+      "onset": "2026-11-25T12:20",
+      "lead_min": 0.0
+     },
+     {
+      "symbol": "KRW-MMT",
+      "onset": "2026-11-22T22:45",
+      "lead_min": 60.0
+     },
+     {
+      "symbol": "KRW-PIEVERSE",
+      "onset": "2026-11-23T12:31",
+      "lead_min": 16.0
+     },
+     {
+      "symbol": "KRW-PIEVERSE",
+      "onset": "2026-11-24T00:55",
+      "lead_min": 20.0
+     },
+     {
+      "symbol": "KRW-PROM",
+      "onset": "2026-11-22T23:01",
+      "lead_min": 31.0
+     },
+     {
+      "symbol": "KRW-SKY",
+      "onset": "2026-11-24T20:30",
+      "lead_min": 25.0
+     },
+     {
+      "symbol": "KRW-SKY",
+      "onset": "2026-11-26T15:34",
+      "lead_min": 34.0
+     },
+     {
+      "symbol": "KRW-SLX",
+      "onset": "2026-11-25T11:32",
+      "lead_min": 57.0
+     }
+    ]
+   },
+   "new_capture_339_detail": [
+    {
+     "symbol": "KRW-0G",
+     "onset": "2026-11-25T06:16",
+     "lead_min": 51.0,
+     "selected": true,
+     "pnl_pct": 4.3993
+    },
+    {
+     "symbol": "KRW-0G",
+     "onset": "2026-11-26T08:02",
+     "lead_min": 42.0,
+     "selected": false,
+     "pnl_pct": null
+    },
+    {
+     "symbol": "KRW-AI",
+     "onset": "2026-11-23T14:21",
+     "lead_min": 31.0,
+     "selected": false,
+     "pnl_pct": null
+    },
+    {
+     "symbol": "KRW-AXIS",
+     "onset": "2026-11-21T08:02",
+     "lead_min": 0.0,
+     "selected": false,
+     "pnl_pct": null
+    },
+    {
+     "symbol": "KRW-BABY",
+     "onset": "2026-11-22T18:07",
+     "lead_min": 22.0,
+     "selected": false,
+     "pnl_pct": null
+    },
+    {
+     "symbol": "KRW-BABY",
+     "onset": "2026-11-26T09:53",
+     "lead_min": 33.0,
+     "selected": false,
+     "pnl_pct": null
+    },
+    {
+     "symbol": "KRW-BABY",
+     "onset": "2026-11-26T11:54",
+     "lead_min": 29.0,
+     "selected": false,
+     "pnl_pct": null
+    },
+    {
+     "symbol": "KRW-BLUR",
+     "onset": "2026-11-26T09:13",
+     "lead_min": 48.0,
+     "selected": false,
+     "pnl_pct": null
+    },
+    {
+     "symbol": "KRW-BREV",
+     "onset": "2026-11-21T10:49",
+     "lead_min": 43.0,
+     "selected": false,
+     "pnl_pct": null
+    },
+    {
+     "symbol": "KRW-BREV",
+     "onset": "2026-11-23T11:44",
+     "lead_min": 54.0,
+     "selected": false,
+     "pnl_pct": null
+    },
+    {
+     "symbol": "KRW-CASHCAT",
+     "onset": "2026-11-22T18:21",
+     "lead_min": 51.0,
+     "selected": false,
+     "pnl_pct": null
+    },
+    {
+     "symbol": "KRW-CPOOL",
+     "onset": "2026-11-21T10:38",
+     "lead_min": 48.0,
+     "selected": false,
+     "pnl_pct": null
+    },
+    {
+     "symbol": "KRW-CYBER",
+     "onset": "2026-11-24T10:06",
+     "lead_min": 16.0,
+     "selected": false,
+     "pnl_pct": null
+    },
+    {
+     "symbol": "KRW-CYBER",
+     "onset": "2026-11-24T21:44",
+     "lead_min": 24.0,
+     "selected": false,
+     "pnl_pct": null
+    },
+    {
+     "symbol": "KRW-CYBER",
+     "onset": "2026-11-26T08:05",
+     "lead_min": 55.0,
+     "selected": false,
+     "pnl_pct": null
+    },
+    {
+     "symbol": "KRW-DOS",
+     "onset": "2026-11-23T20:29",
+     "lead_min": 39.0,
+     "selected": true,
+     "pnl_pct": -14.2493
+    },
+    {
+     "symbol": "KRW-DOS",
+     "onset": "2026-11-23T22:30",
+     "lead_min": 50.0,
+     "selected": false,
+     "pnl_pct": null
+    },
+    {
+     "symbol": "KRW-DOS",
+     "onset": "2026-11-24T18:49",
+     "lead_min": 24.0,
+     "selected": false,
+     "pnl_pct": null
+    },
+    {
+     "symbol": "KRW-DRV",
+     "onset": "2026-11-22T09:12",
+     "lead_min": 17.0,
+     "selected": false,
+     "pnl_pct": null
+    },
+    {
+     "symbol": "KRW-DRV",
+     "onset": "2026-11-22T18:10",
+     "lead_min": 25.0,
+     "selected": false,
+     "pnl_pct": null
+    }
+   ]
+  },
+  "examples": [
+   {
+    "symbol": "KRW-KAVA",
+    "first_receipt": "2026-11-26T17:43",
+    "decision_round": "2026-11-26T17:45",
+    "mock_alert": "2026-11-26T17:45",
+    "entry_possible": "2026-11-26T17:45",
+    "bar_delay_sec": 39.0,
+    "decision_delay_sec": 81.0,
+    "entry_gap_pct": -1.2072,
+    "pnl_pct": 0.6132
+   },
+   {
+    "symbol": "KRW-PIEVERSE",
+    "first_receipt": "2026-11-26T17:48",
+    "decision_round": "2026-11-26T17:50",
+    "mock_alert": "2026-11-26T17:50",
+    "entry_possible": "2026-11-26T17:50",
+    "bar_delay_sec": 44.0,
+    "decision_delay_sec": 76.0,
+    "entry_gap_pct": -2.423,
+    "pnl_pct": 8.3725
+   },
+   {
+    "symbol": "KRW-ELSA",
+    "first_receipt": "2026-11-26T17:58",
+    "decision_round": "2026-11-26T18:00",
+    "mock_alert": "2026-11-26T18:00",
+    "entry_possible": "2026-11-26T18:00",
+    "bar_delay_sec": 50.0,
+    "decision_delay_sec": 70.0,
+    "entry_gap_pct": 0.7812,
+    "pnl_pct": 2.1211
+   },
+   {
+    "symbol": "KRW-KAVA",
+    "first_receipt": "2026-11-26T18:33",
+    "decision_round": "2026-11-26T18:35",
+    "mock_alert": "2026-11-26T18:35",
+    "entry_possible": "2026-11-26T18:35",
+    "bar_delay_sec": 55.0,
+    "decision_delay_sec": 65.0,
+    "entry_gap_pct": -0.5952,
+    "pnl_pct": -1.1958
+   },
+   {
+    "symbol": "KRW-CYBER",
+    "first_receipt": "2026-11-26T18:49",
+    "decision_round": "2026-11-26T18:50",
+    "mock_alert": "2026-11-26T18:50",
+    "entry_possible": "2026-11-26T18:50",
+    "bar_delay_sec": 6.0,
+    "decision_delay_sec": 54.0,
+    "entry_gap_pct": -0.6098,
+    "pnl_pct": -2.0366
+   },
+   {
+    "symbol": "KRW-WAVES",
+    "first_receipt": "2026-11-26T19:44",
+    "decision_round": "2026-11-26T19:45",
+    "mock_alert": "2026-11-26T19:45",
+    "entry_possible": "2026-11-26T19:46",
+    "bar_delay_sec": 73.0,
+    "decision_delay_sec": 47.0,
+    "entry_gap_pct": -0.4049,
+    "pnl_pct": -2.2283
+   }
+  ]
+ },
+ "queue": {
+  "task": {
+   "task_id": "DDEV-20261127-02",
+   "day": "2026-11-27",
+   "market": "UP",
+   "goal": "UP 초기 눌림 후보를 내부 관찰목록에 남겨 5분 회차마다 재평가하는 방식과 기존 후보 즉시 알림 방식을 같은 예산·비용에서 비교",
+   "hypothesis_id": "H-UP-WATCH-REEVAL",
+   "data_version": "dv-20261127-p93",
+   "comparison_spec": "{\"arms\": [\"A_POSTHOC\", \"A_SEQ\", \"B_POSTHOC\", \"B_SEQ\", \"B_POSTHOC_TTL180\", \"B_TIMELY_POSTHOC\", \"B_TIMELY_SEQ\"], \"budget\": 20, \"cooldown_min\": 30, \"dev\": [\"2026-11-21\", \"2026-11-22\", \"2026-11-23\"], \"prereg\": \"DDEV-20261127-02-PREREG-v1\", \"test\": [\"2026-11-24\", \"2026-11-25\", \"2026-11-26\"], \"trigger\": \"ret5>=0.5 & ret15>=0.75 & tv60>=1e7\", \"ttl_min\": [480, 180], \"window\": [\"2026-11-21\", \"2026-11-27\"]}",
+   "dedupe_key": "5f37707e13efd039fe3a3555",
+   "status": "done",
+   "verdict": "HOLD_WATCH_REEVAL: 사전 게이트 3/4 미달(TEST 3일 Recall@20 B 3.26% < A 4.23%, 짝지은 포착 차이 CI 하한 -2.67). 관찰목록은 탐지 상한 92→119사건, 340사건 중 42 도달·신규 포착 6건, 체결당 +0.36%(A -0.35%). 병목은 예산 20건/일 — Shadow 연결 보류.",
+   "artifacts_json": "{\"report\":\"research/reports/gpt_92nd_ddev02_reeval_20261127.md\",\"backdata\":\"research/evaluation_summaries/gpt_92nd_ddev02_reeval_20261127.json\",\"eval\":\"research/.p93_watch/eval.json\",\"spec\":\"research/.p93_watch/spec.json\",\"verify\":\"research/test_results/verify_p93_ddev02_20261127.json\",\"public\":\"monitor/daily_dev_latest.json\"}",
+   "next_action": "N1 관찰목록 트리거 119사건 상한에 기존 순위(갭+상대강도·LightGBM) 적용 혼합 팔 검증(무작위 기대 10.4 vs 실제 15) · N2 회차 20분 재평가 비용 측정",
+   "retest_condition_json": "{\"rows_gte\":20000}",
+   "created_at": "2026-11-27T08:10:16+09:00",
+   "updated_at": "2026-11-27T08:18:46+09:00"
+  },
+  "steps": [
+   {
+    "step": "plan",
+    "seq": 0,
+    "status": "ok",
+    "started_at": "2026-11-27T08:10:16+09:00",
+    "finished_at": "2026-11-27T08:10:16+09:00",
+    "detail_json": "{\"hypothesis\": \"H-UP-WATCH-REEVAL\", \"data_version\": \"dv-20261127-p93\", \"comparison\": {\"arms\": [\"A_POSTHOC\", \"A_SEQ\", \"B_POSTHOC\", \"B_SEQ\", \"B_POSTHOC_TTL180\", \"B_TIMELY_POSTHOC\", \"B_TIMELY_SEQ\"], \"budget\": 20, \"cooldown_min\": 30, \"ttl_min\": [480, 180], \"trigger\": \"ret5>=0.5 & ret15>=0.75 & tv60>=1e7\", \"window\": [\"2026-11-21\", \"2026-11-27\"], \"dev\": [\"2026-11-21\", \"2026-11-22\", \"2026-11-23\"], \"test\": [\"2026-11-24\", \"2026-11-25\", \"2026-11-26\"], \"prereg\": \"DDEV-20261127-02-PREREG-v1\"}}"
+   },
+   {
+    "step": "build",
+    "seq": 1,
+    "status": "ok",
+    "started_at": "2026-11-27T08:10:18+09:00",
+    "finished_at": "2026-11-27T08:10:19+09:00",
+    "detail_json": "{\"entries\":12235,\"watch_alerts\":1373,\"a_alerts\":1942,\"spec\":\"DDEV-20261127-02-PREREG-v1\"}"
+   },
+   {
+    "step": "features",
+    "seq": 2,
+    "status": "ok",
+    "started_at": "2026-11-27T08:10:18+09:00",
+    "finished_at": "2026-11-27T08:17:26+09:00",
+    "detail_json": "{\"watch_entries\":12235,\"rounds\":1728,\"no_future\":\"C(t)<=R\"}"
+   },
+   {
+    "step": "arms",
+    "seq": 3,
+    "status": "ok",
+    "started_at": "2026-11-27T08:10:18+09:00",
+    "finished_at": "2026-11-27T08:17:26+09:00",
+    "detail_json": "{\"arms\":7,\"triggers_ttl480\":1373,\"theta_A\":2.958,\"theta_B\":2.8571}"
+   },
+   {
+    "step": "metrics",
+    "seq": 4,
+    "status": "ok",
+    "started_at": "2026-11-27T08:10:19+09:00",
+    "finished_at": "2026-11-27T08:17:27+09:00",
+    "detail_json": "{\"recall_A\":3.04,\"recall_B\":2.07,\"pnl_A\":-0.3514,\"pnl_B\":0.3588,\"new339\":6,\"false_alarms\":18}"
+   },
+   {
+    "step": "decompose",
+    "seq": 5,
+    "status": "ok",
+    "started_at": "2026-11-27T08:10:19+09:00",
+    "finished_at": "2026-11-27T08:17:27+09:00",
+    "detail_json": "{\"ceiling_A\":92,\"ceiling_B\":119,\"subset340\":340,\"reach_A\":2,\"reach_B\":42}"
+   },
+   {
+    "step": "publish",
+    "seq": 6,
+    "status": "ok",
+    "started_at": "2026-11-27T08:18:46+09:00",
+    "finished_at": "2026-11-27T08:18:46+09:00",
+    "detail_json": "{\"public\":\"monitor/daily_dev_latest.json a21e9dc\",\"monitor_latest\":\"d517839\",\"private\":\"market-research-private\",\"report\":\"research/reports/gpt_92nd_ddev02_reeval_20261127.md\",\"backdata\":\"research/evaluation_summaries/gpt_92nd_ddev02_reeval_20261127.json\"}"
+   }
+  ],
+  "retests": [
+   {
+    "retest_id": "RT-02-4564e6b7",
+    "hypothesis_id": "H-UP-WATCH-REEVAL",
+    "reason": "사전 게이트 미달(테스트 Recall@20 B<A, 짝 CI 하한<0) — 전진 표본이 쌓이면 같은 규칙으로 재판정",
+    "condition_json": "{\"min_days\":3,\"new_forward_signals_gte\":300}",
+    "status": "waiting"
+   },
+   {
+    "retest_id": "RT-02-733be5a3",
+    "hypothesis_id": "H-UP-WATCH-REEVAL-RANK",
+    "reason": "관찰목록 트리거 순위 부가가치 낮음(무작위 기대 10.4 vs 실제 15) — 기존 순위를 붙인 혼합 팔은 누적 후보 2만건 이상에서 재평가",
+    "condition_json": "{\"rows_gte\":20000}",
+    "status": "waiting"
+   }
+  ]
+ },
+ "files": {
+  "report": "research/reports/gpt_92nd_ddev02_reeval_20261127.md",
+  "prereg": "research/.p93_watch/spec.json",
+  "build_meta": "research/.p93_watch/build_meta.json",
+  "a_alerts": "research/.p93_watch/a_alerts.pkl",
+  "watch_alerts": "research/.p93_watch/watch_alerts.pkl",
+  "watch_entries": "research/.p93_watch/watch_entries.pkl",
+  "random_fix": "research/.p93_watch/random_fix.json",
+  "eval": "research/.p93_watch/eval.json",
+  "summary": "research/evaluation_summaries/daily_dev_latest.json",
+  "public_summary": "monitor/daily_dev_latest.json",
+  "report_preview": "research/.p93_watch/preview_0400.md"
+ },
+ "code": [
+  "research/p93_watch_build.py",
+  "research/p93_watch_eval.py",
+  "research/p93_random_fix.py",
+  "research/daily_dev_summary.py",
+  "research/build_92nd_ddev02_bundle.py",
+  "research/verify_p93_ddev02.py"
+ ]
+}

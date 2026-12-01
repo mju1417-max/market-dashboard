@@ -1,0 +1,140 @@
+{
+ "built_kst": "2026-11-23T04:27:53+09:00",
+ "pass": 20,
+ "total": 20,
+ "all_pass": true,
+ "scripts": [
+  "research/p66_track_b_bundle.py",
+  "research/p66_track_b_c1_portfolio.py",
+  "research/p66_track_b_tracker.py",
+  "research/p66_track_b_verify.py"
+ ],
+ "hashes": {
+  "p66_track_b_bundle.py": "378564a35be6e6287fe8d30085f8710439b52e5a07a02026ef780458f300d454",
+  "p66_track_b_c1_portfolio.py": "037b6a1df21e57d7855b846e20d81174464617862fff416cb97df99de72af633",
+  "p66_track_b_tracker.py": "7985b38b709c719fd2eb33b11ee06e9a14f294373232b5336438e7282853276b",
+  "p66_track_b_verify.py": "29f22ffaeb72fd0aa26c1772d9cd8bf64441f34ed0ba07139c3615e2df009e81"
+ },
+ "checks": [
+  {
+   "id": "V1",
+   "name": "V1 p65·p64·동결 파일 무수정",
+   "pass": true,
+   "detail": "대상 5개 · 불일치 0 []"
+  },
+  {
+   "id": "V2",
+   "name": "V2 ECE sum 정정 vs GPT 독립 재계산",
+   "pass": true,
+   "detail": "2h 0.0347 vs GPT 0.0348 · 6h 0.0531 vs GPT 0.0531 · 24h 0.0608 vs GPT 0.0607 · 72h 0.0754 vs GPT 0.0754"
+  },
+  {
+   "id": "V3",
+   "name": "V3 p65 ECE = 정정치/K (K=5)",
+   "pass": true,
+   "detail": "축소계수 4.96, 5.012, 5.023, 4.994"
+  },
+  {
+   "id": "V4",
+   "name": "V4 미래봉 손상 누수 테스트",
+   "pass": true,
+   "detail": "p66 불변 40/40 · p65방식 변화 40/40"
+  },
+  {
+   "id": "V5",
+   "name": "V5 표시 테이블에 미래결과 컬럼 0",
+   "pass": true,
+   "detail": "표시컬럼 15개 중 금지 0 · outcomes 컬럼 14개"
+  },
+  {
+   "id": "V6",
+   "name": "V6 중복 실행 — 최초 예측 불변",
+   "pass": true,
+   "detail": "hash 9c9baaef4b1b3bc0 == 9c9baaef4b1b3bc0 · conflicts 0"
+  },
+  {
+   "id": "V7",
+   "name": "V7 중단→복구 후 전체빌드 동일",
+   "pass": true,
+   "detail": "중단 887회차 → 최종 9c9baaef4b1b3bc0 == 1차 9c9baaef4b1b3bc0"
+  },
+  {
+   "id": "V8",
+   "name": "V8 최초예측 UPDATE/DELETE 차단",
+   "pass": true,
+   "detail": "{\"UPDATE_first_px\": \"BLOCKED:IMMUTABLE_FIRST_PREDICTION\", \"UPDATE_first_seen_ts\": \"BLOCKED:IMMUTABLE_FIRST_PREDICTION\", \"DELETE_root_event\": \"BLOCKED:IMMUTABLE_ROOT_DELETE\", \"DELETE_rec_view\": \"BLOCKED:IMMUTABLE_REC_DELETE\", \"UPDATE_rec_view\": \"BLOCKED:IMMUTABLE_REC_UPDATE\"}"
+  },
+  {
+   "id": "V9",
+   "name": "V9 최초 예측 100% 보존",
+   "pass": true,
+   "detail": "762/762"
+  },
+  {
+   "id": "V10",
+   "name": "V10 연구DB reset 이 누적DB 무영향",
+   "pass": true,
+   "detail": "누적 sha 833c8445cbf5e8e1 유지 · 파일삭제 False"
+  },
+  {
+   "id": "V11",
+   "name": "V11 5분 조회 5상태·카운트 일치·지연",
+   "pass": true,
+   "detail": "상태 ['DROPPED', 'HOLD', 'NEW', 'STRENGTHENED', 'WEAKENED'] · 오류 0 · 최대 258.86ms"
+  },
+  {
+   "id": "V12",
+   "name": "V12 C1 OOS 고유사건 재계산",
+   "pass": true,
+   "detail": "재계산 762 · 산출 762 · p65 원장 기준 762"
+  },
+  {
+   "id": "V12b",
+   "name": "V12 C1 RETRO 고유사건 재계산",
+   "pass": true,
+   "detail": "재계산 715 · 산출 715 · p65 원장 기준 715"
+  },
+  {
+   "id": "V13",
+   "name": "V13 포트폴리오 엔진↔사건평균 정합",
+   "pass": true,
+   "detail": "OOS/24h_close Δ0.037pp · OOS/72h_tp10sl5 Δ0.119pp · RETRO/24h_close Δ0.000pp · RETRO/72h_tp10sl5 Δ0.000pp"
+  },
+  {
+   "id": "V14",
+   "name": "V14 승격 기준 미충족(CI 하한 ≤ 0)",
+   "pass": true,
+   "detail": "CI 하한 [-0.0747, -0.0615] · 결론 재사용 OOS 에서도 CI 하한이 0 이하 → **모델 승격 주장 불가**. 독립 미래 표본 확보 전까지 모"
+  },
+  {
+   "id": "V15",
+   "name": "V15 배타 3사건 기대수익이 과대 축소",
+   "pass": true,
+   "detail": "24h old +1.32pp → new 0.05pp · 72h old +1.46pp → new 0.17pp"
+  },
+  {
+   "id": "V16",
+   "name": "V16 고유사건 재평가 < 행단위 평균",
+   "pass": true,
+   "detail": "24h_close 행 1.369 → 사건 0.6048 · 72h_tp10sl5 행 1.2491 → 사건 0.2973"
+  },
+  {
+   "id": "V17",
+   "name": "V17 보고서 핵심수치 기재",
+   "pass": true,
+   "detail": "누락 [] · 보고서 13049자 · 백데이터 키 15개"
+  },
+  {
+   "id": "V18",
+   "name": "V18 자동주문·예약·유료 호출 없음",
+   "pass": true,
+   "detail": "주문/예약/결제 패턴 [] · telegram 전송 지점 1(보고 1회만 허용)"
+  },
+  {
+   "id": "V19",
+   "name": "V19 산출물 존재",
+   "pass": true,
+   "detail": "report=19742 · backdata=68339 · ece=11331 · causal=5187 · expect=3954 · ledger=2697 · query=565 · events=7755 · portfolio=24507 · cumulative_ledger=20606976 · research_ledger=20606976 · test_ledger=20606976"
+  }
+ ]
+}

@@ -1,0 +1,224 @@
+{
+ "task": "gpt_56th_track_b_orderflow",
+ "generated_kst": "2026-11-22T12:43:23+09:00",
+ "total": 26,
+ "pass_": 26,
+ "fail": 0,
+ "passed": true,
+ "elapsed_sec": 1.0,
+ "checks": [
+  {
+   "name": "B1 보호 18파일 sha256 무변경",
+   "pass": true,
+   "detail": "18개 중 일치 18 · 불일치 0 · 소실 0",
+   "evidence": {
+    "mismatch": [],
+    "missing": []
+   }
+  },
+  {
+   "name": "B2 운영 http_429_total 증가 0",
+   "pass": true,
+   "detail": "base 98 → now 98 (Δ 0)",
+   "evidence": null
+  },
+  {
+   "name": "B3 운영 수집기 코드(.sh/.py) 무접촉",
+   "pass": true,
+   "detail": "기준 2026-11-22T12:17:24+09:00 이후 코드 변경 0건 (예약 러너가 스스로 쓰는 상태·meta 파일 67건은 정상 동작으로 제외)",
+   "evidence": {
+    "code_touched": [],
+    "state_files_touched": 67
+   }
+  },
+  {
+   "name": "B4 REST 캔들 호출 0건",
+   "pass": true,
+   "detail": "코드 캔들 URL 0건 · 수집 meta 엔드포인트 ['wss://api.upbit.com/websocket/v1']",
+   "evidence": {
+    "rst_candle_calls": 0
+   }
+  },
+  {
+   "name": "S1 제55차 후속(10:33~11:11)과 분리된 신규 시간대",
+   "pass": true,
+   "detail": "세그먼트 4개의 첫 시작 2026-11-22T12:18:26+09:00 · 벽시계 1156초(19.3분)",
+   "evidence": {
+    "segment_starts": [
+     "2026-11-22T12:18:26+09:00",
+     "2026-11-22T12:23:42+09:00",
+     "2026-11-22T12:28:32+09:00",
+     "2026-11-22T12:33:25+09:00"
+    ],
+    "prev_session_end": "2026-11-22T11:11:00+09:00"
+   }
+  },
+  {
+   "name": "S1b 유니버스 300종목(활성 KRW 전체)",
+   "pass": true,
+   "detail": "codes 300 · 15단 사다리 levels 15",
+   "evidence": null
+  },
+  {
+   "name": "S2 호가·체결 수신 규모",
+   "pass": true,
+   "detail": "호가 245,165건 · 체결 20,182건 · 재연결 0회 · 빠른수신실패 0",
+   "evidence": null
+  },
+  {
+   "name": "S2b 소켓 오류 0건",
+   "pass": true,
+   "detail": "오류 메시지 0건",
+   "evidence": null
+  },
+  {
+   "name": "D1 30초 격자·60초 라벨 생성",
+   "pass": true,
+   "detail": "30초 격자 10,785행 · 60초 라벨행 4,801행 · 종목 300",
+   "evidence": {
+    "rows": 10785,
+    "rows60": 4801
+   }
+  },
+  {
+   "name": "D2 전방 라벨 시간누출 없음",
+   "pass": true,
+   "detail": "라벨은 `_sel(t, g+h*1000)` + `j>i` 조건으로 미래 스냅샷만 사용 · 과거 특징은 `_past()`(target 이전 값)만",
+   "evidence": {
+    "structural_check": true
+   }
+  },
+  {
+   "name": "P3-1 5단 불균형 IC 재현(독립 재계산)",
+   "pass": true,
+   "detail": "보고 0.0575 vs 재계산 0.0575 (허용 0.002) · n=4,801",
+   "evidence": {
+    "reported": 0.0575,
+    "recomputed": 0.0575
+   }
+  },
+  {
+   "name": "P3-2 Q5−Q1 재계산·순수익 게이트",
+   "pass": true,
+   "detail": "보고 0.0236%p vs 재계산 0.0236%p · 비용 0.5499% → 순수익 -0.5263%p · CI 하한 -0.5399",
+   "evidence": {
+    "reported": 0.0236,
+    "recomputed": 0.0236,
+    "verdict_promotable": false
+   }
+  },
+  {
+   "name": "P3-3 비용차감 순수익 CI 하한 ≤ 0 → 승격 불가 판정 일치",
+   "pass": true,
+   "detail": "CI 하한 -0.5399 · promotable False",
+   "evidence": null
+  },
+  {
+   "name": "P2-1 체결당 평균·시도당 기대순수익 동시 보고",
+   "pass": true,
+   "detail": "MKT_180 -0.5773% / -0.4849% · MKT_300 -0.4987% / -0.3192% · LIM_BID_180 -0.2403% / -0.0913% · PULLBACK_180 -0.6602% / -0.0792%",
+   "evidence": null
+  },
+  {
+   "name": "P2-2 시도당 기대순수익 회계 검산(체결평균×체결률)",
+   "pass": true,
+   "detail": "불일치 없음",
+   "evidence": {
+    "values": {
+     "MKT_180": [
+      -0.5773,
+      -0.4849,
+      42,
+      50
+     ],
+     "MKT_300": [
+      -0.4987,
+      -0.3192,
+      32,
+      50
+     ],
+     "LIM_BID_180": [
+      -0.2403,
+      -0.0913,
+      19,
+      50
+     ],
+     "PULLBACK_180": [
+      -0.6602,
+      -0.0792,
+      6,
+      50
+     ]
+    }
+   }
+  },
+  {
+   "name": "P2-3 시장가 gross 음수 → 비용축소로 해결 불가 명시",
+   "pass": true,
+   "detail": "시장가 3분 gross 평균 -0.4773% · cost_reduction_cannot_fix True · 보고서 문구 포함",
+   "evidence": null
+  },
+  {
+   "name": "P1-1 ①~⑥ 특징 열 산출",
+   "pass": true,
+   "detail": "rows 열 ['ak15', 'ak5', 'avg60', 'big60', 'bk15', 'bk5', 'cvd180', 'cvd30', 'cvd60', 'depth', 'f180', 'f180_vs', 'f300', 'f300_vs'] 외 ofi/cvd/imb/spr/slip/ret 전부 존재",
+   "evidence": null
+  },
+  {
+   "name": "P1-2 ④ 매도호가 감소·재충전 기록(취소 단정 금지 문구 포함)",
+   "pass": true,
+   "detail": "미설명 비중 0.9910312219328892 · note=unexplained = 체결로 설명되지 않는 잔량 감소. 취소 주문으로 단정하지 않음(부분취소·이동·표시변경 포함 가능).",
+   "evidence": null
+  },
+  {
+   "name": "P1-3 ⑦ 미관측 급등·관측 실패 구분 기록",
+   "pass": true,
+   "detail": "급등 5분 0건·15분 0건·미시관측 0 · 유니버스 밖 0 · 관측실패 1종목",
+   "evidence": null
+  },
+  {
+   "name": "L1 장기 수집 디스크 산정 일관성(5일/14일)",
+   "pass": true,
+   "detail": "101,119.1B/s → 8.74GB/일(보고 8.74) · gzip 1.74GB/일 · 5일 8.71GB · 14일 24.39GB · research 현재 7.77GB",
+   "evidence": null
+  },
+  {
+   "name": "G1 승격·자동활성·주문 0건",
+   "pass": true,
+   "detail": "promotions 0 · auto_enabled False · orders 0 · 승격가능 False",
+   "evidence": null
+  },
+  {
+   "name": "G2 예약 액션 신규 등록 0건",
+   "pass": true,
+   "detail": "기준 이후 생성된 예약 액션 0건 · 예약 액션 등록·자동 주문은 이 과제 범위 밖 — 별도 승인 필요(현재 미등록).",
+   "evidence": {
+    "new_actions": []
+   }
+  },
+  {
+   "name": "O1 보고서 필수 절 존재",
+   "pass": true,
+   "detail": "gpt_56th_track_b_20261122.md 15,239자 · 절 5/5",
+   "evidence": null
+  },
+  {
+   "name": "O2 요약 JSON 필수 키",
+   "pass": true,
+   "detail": "키 ['auto_enabled', 'boundary', 'code', 'data_dir', 'generated_kst', 'hashes', 'orders_placed', 'p1', 'p2', 'p3', 'plan', 'promotions', 'report', 'session', 'task', 'verify', 'version']",
+   "evidence": null
+  },
+  {
+   "name": "O3 보고서 해시 = 요약 기록",
+   "pass": true,
+   "detail": "report 51df73bdeed83db5… · script e3cfd9b7bda65540…",
+   "evidence": null
+  },
+  {
+   "name": "T1 텔레그램 [변경적용] 발송",
+   "pass": true,
+   "detail": "sent True · reason None · at 2026-11-22T12:43:07+09:00",
+   "evidence": null
+  }
+ ]
+}

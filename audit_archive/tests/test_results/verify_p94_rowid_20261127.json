@@ -1,0 +1,106 @@
+{
+ "at": "2026-11-28T08:04:09+09:00",
+ "all_pass": true,
+ "cases": [
+  {
+   "case": "verify_counts_records_identity",
+   "ok": true,
+   "detail": {
+    "rowid": 200,
+    "count_exact": 200,
+    "equal": true,
+    "invoked_by": "test:94th",
+    "publish_path": false
+   }
+  },
+  {
+   "case": "exact_used_when_unchanged",
+   "ok": true,
+   "detail": {
+    "candle_count_method": "count_exact",
+    "candle_count_verified_at": "2026-11-28T08:04:08+09:00",
+    "candle_count_verified_invalidated": false
+   }
+  },
+  {
+   "case": "invalidate_on_row_deletion",
+   "ok": true,
+   "detail": {
+    "n": 150,
+    "method": "rowid_max",
+    "reason": "rowid_decreased",
+    "invalidated_at": "2026-11-28T08:04:08+09:00",
+    "kept_snapshot": true
+   }
+  },
+  {
+   "case": "reverify_clears_invalidation",
+   "ok": true,
+   "detail": {
+    "n": 150,
+    "method": "count_exact",
+    "previous_invalidated": true
+   }
+  },
+  {
+   "case": "invalidate_on_vacuum",
+   "ok": true,
+   "detail": {
+    "n": 140,
+    "reason": "size_decreased",
+    "size_before": 28672,
+    "size_now": 20480
+   }
+  },
+  {
+   "case": "invalidate_on_db_replacement",
+   "ok": true,
+   "detail": {
+    "n": 160,
+    "reason": "db_replaced"
+   }
+  },
+  {
+   "case": "cache_health_reports_killed_attempt",
+   "ok": true,
+   "detail": {
+    "attempt_unfinished": true,
+    "last_error": "timeout_or_killed: 마지막 갱신 시도가 끝기록 없이 멈췄다(예: timeout 18초)",
+    "last_failed_at": "2026-11-28T08:04:08+09:00",
+    "stale_age_sec": 6.866023540496826,
+    "cache_age_sec": 6.866023540496826,
+    "consecutive_failures": 0
+   }
+  },
+  {
+   "case": "cache_health_ok_after_success",
+   "ok": true,
+   "detail": {
+    "attempt_unfinished": false,
+    "last_error": null,
+    "last_ok_at": "2026-11-28T08:04:08+09:00",
+    "cache_age_sec": 0.028232574462890625
+   }
+  },
+  {
+   "case": "built_doc_contains_cache_health",
+   "ok": true,
+   "detail": {
+    "keys": [
+     "cache_state",
+     "cache_health"
+    ]
+   }
+  },
+  {
+   "case": "cache_health_reports_exception",
+   "ok": true,
+   "detail": {
+    "last_error": "TimeoutError: simulated timeout",
+    "last_failed_at": "2026-11-28T08:04:09+09:00",
+    "consecutive_failures": 1,
+    "stale_age_sec": 0.060430049896240234
+   }
+  }
+ ]
+}

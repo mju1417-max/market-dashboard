@@ -1,0 +1,122 @@
+{
+ "at": "2026-11-28T08:04:09+09:00",
+ "all_pass": true,
+ "cases": [
+  {
+   "case": "verify_records_tripwires_and_sample",
+   "ok": true,
+   "detail": {
+    "count_exact": 8000,
+    "rowid": 8000,
+    "tripwires": {
+     "page_count": 139,
+     "freelist_count": 0,
+     "page_size": 4096,
+     "file_change_counter": 4,
+     "schema_cookie": 3
+    },
+    "sample_n": 40,
+    "sample_col": "symbol"
+   }
+  },
+  {
+   "case": "append_does_not_invalidate",
+   "ok": true,
+   "detail": {
+    "n": 8015,
+    "method": "rowid_max",
+    "verified_at": "2026-11-28T08:04:09+09:00",
+    "invalidated": false,
+    "guard": null
+   }
+  },
+  {
+   "case": "invalidate_on_middle_row_delete_same_rowid_same_size",
+   "ok": true,
+   "detail": {
+    "pre": {
+     "before": {
+      "count": 8015,
+      "rowid": 8015,
+      "freelist": 0,
+      "pages": 139,
+      "size": 569344
+     },
+     "after": {
+      "count": 8014,
+      "rowid": 8015,
+      "freelist": 0,
+      "pages": 139,
+      "size": 569344
+     },
+     "same_rowid": true,
+     "same_size": true,
+     "same_freelist": true
+    },
+    "n": 8015,
+    "method": "rowid_max",
+    "reason": "sample_mismatch",
+    "guard": {
+     "method": "tripwire(freelist/page_count)+sample_fingerprint",
+     "sample_keys": 40,
+     "sample_col": "symbol",
+     "detail": {
+      "page_count": 139,
+      "freelist_count": 0,
+      "page_count_before": 139,
+      "freelist_before": 0,
+      "sample": {
+       "checked": 40,
+       "of": 40,
+       "partial": false,
+       "seconds": 0.004,
+       "mismatch": [
+        {
+         "key": "KRW-SYM003",
+         "n_before": 200,
+         "n_now": 199,
+         "sum_before": 359001194000,
+         "sum_now": 357206191000
+        }
+       ],
+       "mismatch_n": 1
+      },
+      "note": "표본 종목의 (행수·ts합)이 검증 시점과 다르다 — 중간 행 삭제"
+     },
+     "detected": "sample_mismatch"
+    }
+   }
+  },
+  {
+   "case": "reverify_after_middle_delete",
+   "ok": true,
+   "detail": {
+    "n": 8014,
+    "count_exact": 8014,
+    "method": "count_exact"
+   }
+  },
+  {
+   "case": "invalidate_on_bulk_middle_delete_freelist",
+   "ok": true,
+   "detail": {
+    "reason": "freelist_increased",
+    "freelist": 5,
+    "guard": {
+     "method": "tripwire(freelist/page_count)+sample_fingerprint",
+     "sample_keys": 40,
+     "sample_col": "symbol",
+     "detail": {
+      "page_count": 139,
+      "freelist_count": 5,
+      "page_count_before": 139,
+      "freelist_before": 0,
+      "note": "페이지가 비었다 — 묶음 중간 삭제·VACUUM 흔적",
+      "pages_freed": 5
+     },
+     "detected": "freelist_increased"
+    }
+   }
+  }
+ ]
+}

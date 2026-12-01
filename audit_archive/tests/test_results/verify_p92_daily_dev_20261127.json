@@ -1,0 +1,134 @@
+{
+ "task_id": "DDEV-20261127-01",
+ "checks": [
+  {
+   "name": "V1 후보 표 정합",
+   "ok": true,
+   "detail": {
+    "pool": 19503,
+    "rows": 19503,
+    "receipt_window": 12880,
+    "timely": 1942,
+    "state_sum": 19503
+   }
+  },
+  {
+   "name": "V2 수신 상태 정의 일관성",
+   "ok": true,
+   "detail": {
+    "timely_max": 300.0,
+    "delayed_range": [
+     301.0,
+     900.0
+    ],
+    "stale_min": 901.0,
+    "no_receipt_n": 492
+   }
+  },
+  {
+   "name": "V3 팔 산술·상위 제외",
+   "ok": true,
+   "detail": {
+    "violations": []
+   }
+  },
+  {
+   "name": "V4 Recall@K 단조성",
+   "ok": true,
+   "detail": {
+    "violations": []
+   }
+  },
+  {
+   "name": "V5 5단계 분해 합계",
+   "ok": true,
+   "detail": {
+    "unique_events": 724,
+    "violations": []
+   }
+  },
+  {
+   "name": "V6 양성거래 순위 지표",
+   "ok": true,
+   "detail": {
+    "base_rate_pct": 40.58,
+    "auc": {
+     "R1_BASE": 0.4888,
+     "FIFO": 0.5154,
+     "GAP": 0.5136,
+     "GAP_RS": 0.5058,
+     "LGBM": 0.531,
+     "ORACLE": 0.897
+    }
+   }
+  },
+  {
+   "name": "V7 대기열·중복차단·체크포인트",
+   "ok": true,
+   "detail": {
+    "task": [
+     "DDEV-20261127-01",
+     "done",
+     "INCONCLUSIVE_RANKING: 고유급등 Recall@20 GAP_RS 3.31% > R1_BASE 3.04% > GAP 2.35% > LGBM 1.80% > 무작위 1.24% > FIFO 0.69%; 비용차감 양성거래 AUC 0.489~0.531(무작위 수준), 전 팔 CI 0 포함; 병목 탐지 60.1%·수신 27.1%.",
+     "fb0438c6c3efc003da421e00"
+    ],
+    "steps_ok": 7,
+    "steps": [
+     [
+      "arms",
+      "ok"
+     ],
+     [
+      "build",
+      "ok"
+     ],
+     [
+      "decompose",
+      "ok"
+     ],
+     [
+      "features",
+      "ok"
+     ],
+     [
+      "metrics",
+      "ok"
+     ],
+     [
+      "plan",
+      "ok"
+     ],
+     [
+      "publish",
+      "ok"
+     ]
+    ],
+    "retests": 2,
+    "dedup_rerun": {
+     "dedup": true,
+     "task_id": "DDEV-20261127-01"
+    }
+   }
+  },
+  {
+   "name": "V8 스냅숏 멱등·판단시점 값",
+   "ok": true,
+   "detail": {
+    "rows": 40,
+    "duplicates": 0,
+    "exp_up_estimated_rows": 15
+   }
+  },
+  {
+   "name": "V9 요약 정합",
+   "ok": true,
+   "detail": {
+    "task_id": "DDEV-20261127-01",
+    "forward": true
+   }
+  }
+ ],
+ "passed": 9,
+ "total": 9,
+ "verdict": "ALL_PASS"
+}

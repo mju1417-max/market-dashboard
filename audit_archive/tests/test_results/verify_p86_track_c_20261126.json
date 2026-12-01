@@ -1,0 +1,537 @@
+{
+ "kind": "verify_p86_track_c_20261126",
+ "at_kst": "2026-11-26T08:31:51+09:00",
+ "total": 26,
+ "pass": 26,
+ "fail": 0,
+ "tests": [
+  {
+   "id": "V01",
+   "name": "US 분할: 라이브+아카이브 = 원본, 겹침 0",
+   "ok": true,
+   "detail": {
+    "live": 1815885,
+    "archive": 731930,
+    "source": 2547815,
+    "overlap": 0
+   }
+  },
+  {
+   "id": "V02",
+   "name": "US 분할: 합친 내용 지문 = 원본 지문",
+   "ok": true,
+   "detail": {
+    "sha": "f4e510901c77ff2f",
+    "rows": 2547815
+   }
+  },
+  {
+   "id": "V03",
+   "name": "US 분할: 종목별 최신 커서 보존(2,342종목)",
+   "ok": true,
+   "detail": {
+    "cursor_mismatch": 0,
+    "symbols": 2342
+   }
+  },
+  {
+   "id": "V04",
+   "name": "US 분할: 최초 수신 기록 보존(합집합 지문 일치·겹침 0·최초값 불일치 0)",
+   "ok": true,
+   "detail": {
+    "live": 1818912,
+    "archive": 288448,
+    "source": 2107360,
+    "first_mismatch": 0
+   }
+  },
+  {
+   "id": "V05",
+   "name": "US 분할: 스키마 동일·quick_check ok",
+   "ok": true,
+   "detail": {
+    "schema": true,
+    "tables": true,
+    "quick": true
+   }
+  },
+  {
+   "id": "V06",
+   "name": "US 분할: 스냅숏 이후 유입 700건(600 병합 + 100 재조정) 전부 최종 라이브에 존재·손실 0",
+   "ok": true,
+   "detail": {
+    "merge": 600,
+    "reconcile": 100,
+    "in_final": 700,
+    "lost": 0
+   }
+  },
+  {
+   "id": "V07",
+   "name": "US 분할: 교체 원자성(0.065초)·아카이브 경로 충돌 회피",
+   "ok": true,
+   "detail": {
+    "swap_s": 0.065,
+    "archive": "us_1m_hist_pre20261123_20261126T074648.db",
+    "collision": {
+     "first": "us_1m_hist_pre20261123_20261126T075048.db",
+     "second": "us_1m_hist_pre20261123_20261126T075048_1.db",
+     "collision_avoided": true,
+     "existing_preserved": true
+    }
+   }
+  },
+  {
+   "id": "V08",
+   "name": "US 분할: 교체 후 실패 시 백업 복원(지문 일치)",
+   "ok": true,
+   "detail": {
+    "restored": true,
+    "sha": "360607935daf15895548cfa54be748a6dbe43c558723e9dee34441e38e5363e9",
+    "quick_check": "ok",
+    "rows": 2548515,
+    "matches_cutover_state": false
+   }
+  },
+  {
+   "id": "V09",
+   "name": "US 분할: 교체 전 실패 주입 시 원본 무변경",
+   "ok": true,
+   "detail": {
+    "error": "주입: 교체 전 검증 실패",
+    "live_sha_before": "360607935daf15895548cfa54be748a6dbe43c558723e9dee34441e38e5363e9",
+    "live_sha_after": "360607935daf15895548cfa54be748a6dbe43c558723e9dee34441e38e5363e9",
+    "unchanged": true,
+    "new_live_kept_out": false
+   }
+  },
+  {
+   "id": "V10",
+   "name": "중복 실행 차단(두 번째 실행 LOCKED·해제 후 재획득)",
+   "ok": true,
+   "detail": {
+    "second_blocked": true,
+    "error": "LOCKED:{\"pid\": 4, \"at\": \"2026-11-26T07:50:54+09:00\"}",
+    "wait_s": 3.0,
+    "after_release_acquired": true
+   }
+  },
+  {
+   "id": "V11",
+   "name": "UP 분할: 키·내용·커서·영수증·스키마 검증 통과",
+   "ok": true,
+   "detail": {
+    "live": 847326,
+    "archive": 1425683,
+    "source": 2273009,
+    "content": true,
+    "cursor": 0,
+    "receipts": true
+   }
+  },
+  {
+   "id": "V12",
+   "name": "UP 분할: 유입 580건(500 병합 + 80 재조정) 전부 존재·손실 0",
+   "ok": true,
+   "detail": {
+    "merge": 500,
+    "reconcile": 80,
+    "in_final": 580,
+    "lost": 0
+   }
+  },
+  {
+   "id": "V13",
+   "name": "용량: 파일 크기 = page_count×page_size(오차 1% 이내)·freelist 0",
+   "ok": true,
+   "detail": {
+    "UP": {
+     "mib": 369.02,
+     "pages_mib": 369.02,
+     "freelist": 0
+    },
+    "US": {
+     "mib": 342.88,
+     "pages_mib": 342.88,
+     "freelist": 0
+    },
+    "KR": {
+     "mib": 263.72,
+     "pages_mib": 263.72,
+     "freelist": 0
+    }
+   }
+  },
+  {
+   "id": "V14",
+   "name": "용량: 절체 후 증가분 = 행 증가×행당 바이트(±5%)",
+   "ok": true,
+   "detail": {
+    "rows_added": 562935,
+    "bytes_added": 83271680,
+    "from_rows": 80516593,
+    "share": 96.69
+   }
+  },
+  {
+   "id": "V15",
+   "name": "용량: 3세션 보존 추정치가 실제 절체 라이브 크기와 ±10% 이내",
+   "ok": true,
+   "detail": {
+    "est_mib": 250.3,
+    "actual_cutover_live_mib": 263.46
+   }
+  },
+  {
+   "id": "V16",
+   "name": "용량: 안전 작업창 — 미국은 지금 세션 중(에프터장), 창은 세션 종료+유예 후 시작",
+   "ok": true,
+   "detail": {
+    "from_kst": "2026-11-26T10:15+09:00",
+    "to_kst": "2026-11-27T18:00+09:00",
+    "hours": 31.75,
+    "currently_in_session": true,
+    "session_kind": "after",
+    "note": "미국 세션(프리마켓 04:00 ET ~ 에프터장 종료)과 유예 15분을 피한 창. 거래소 현지 달력 기준",
+    "calendar_next4": [
+     {
+      "date_et": "2026-11-26",
+      "trading": false,
+      "early_close": false,
+      "regular_kst": [
+       "2026-11-26T23:30:00+09:00",
+       "2026-11-27T06:00:00+09:00"
+      ],
+      "premarket_open_kst": "2026-11-26T18:00+09:00",
+      "extended_close_kst": "2026-11-27T10:00:00+09:00"
+     },
+     {
+      "date_et": "2026-11-27",
+      "trading": true,
+      "early_close": true,
+      "regular_kst": [
+       "2026-11-27T23:30:00+09:00",
+       "2026-11-28T03:00:00+09:00"
+      ],
+      "premarket_open_kst": "2026-11-27T18:00+09:00",
+      "extended_close_kst": "2026-11-28T07:00:00+09:00"
+     },
+     {
+      "date_et": "2026-11-28",
+      "trading": false,
+      "early_close": false,
+      "regular_kst": [
+       "2026-11-28T23:30:00+09:00",
+       "2026-11-29T06:00:00+09:00"
+      ],
+      "premarket_open_kst": "2026-11-28T18:00+09:00",
+      "extended_close_kst": "2026-11-29T10:00:00+09:00"
+     },
+     {
+      "date_et": "2026-11-29",
+      "trading": false,
+      "early_close": false,
+      "regular_kst": [
+       "2026-11-29T23:30:00+09:00",
+       "2026-11-30T06:00:00+09:00"
+      ],
+      "premarket_open_kst": "2026-11-29T18:00+09:00",
+      "extended_close_kst": "2026-11-30T10:00:00+09:00"
+     }
+    ]
+   }
+  },
+  {
+   "id": "V17",
+   "name": "P78 Shadow 12건: 평균 -0.678%/건 재현",
+   "ok": true,
+   "detail": {
+    "n": 12,
+    "mean": -0.678,
+    "sum": -8.1365,
+    "by_reason": {
+     "SESSION_END": 3,
+     "SL": 6,
+     "TP": 3
+    }
+   }
+  },
+  {
+   "id": "V18",
+   "name": "P78 04:00 경계: 엄격 창(10건)과 배치 포함(12건) 차이 = 04:00:40 정산 2건",
+   "ok": true,
+   "detail": {
+    "strict_n": 10,
+    "strict_sum": -6.5718,
+    "batch_sum": -8.1365,
+    "delta": -1.5647
+   }
+  },
+  {
+   "id": "V19",
+   "name": "사전등록 P1/P2: 9건 평균 +2.003%/건, CI가 0 포함(표본 부족)",
+   "ok": true,
+   "detail": {
+    "n_orders": 9,
+    "mean_order": 2.0032,
+    "sum_order": 18.0285,
+    "ci95_order": [
+     -1.2432,
+     5.2495
+    ],
+    "wins": 4,
+    "losses": 5
+   }
+  },
+  {
+   "id": "V20",
+   "name": "실전 추천 발송 0건: 3중 잠금(게이트 false·승인 0·시장 3개 false) + 발송 원장 0",
+   "ok": true,
+   "detail": {
+    "markets": {
+     "UP": false,
+     "KR": false,
+     "US": false
+    },
+    "approved": [],
+    "rounds": 139,
+    "sent_sum": 0,
+    "eligible_sum": 0
+   }
+  },
+  {
+   "id": "V21",
+   "name": "판단 시점 6필드: 가격·최초수신·버전·목표는 기록, 도달 확률·도달 시간은 미측정/상수",
+   "ok": true,
+   "detail": {
+    "KR_S16": {
+     "target": [
+      38,
+      38
+     ],
+     "p_up_3": "미측정",
+     "eta": 86400.0
+    },
+    "UP_GEN3": {
+     "target": [
+      232,
+      232
+     ],
+     "p_up_3": "미측정",
+     "eta": 3600.0
+    },
+    "US_GEN16": {
+     "target": [
+      1,
+      1
+     ],
+     "p_up_3": "미측정",
+     "eta": 3600.0
+    }
+   }
+  },
+  {
+   "id": "V22",
+   "name": "실제 결과 연결: outcome 119건 실현손익·MFE 있음, 목표/손절 적중·확률은 미기록",
+   "ok": true,
+   "detail": {
+    "rows": 119,
+    "pred_prob_nonnull": 0,
+    "target_hit_nonnull": 0,
+    "stop_hit_nonnull": 0,
+    "realized_pct_nonnull": 119,
+    "mfe_nonnull": 119,
+    "settle_basis": {
+     "BAR_MOCK": 119
+    }
+   }
+  },
+  {
+   "id": "V23",
+   "name": "분모: 급등 보존 표본은 상한 절단(UP 200·US 300·KR 300), 파생 고유 사건과 불일치",
+   "ok": true,
+   "detail": {
+    "UP": {
+     "derived_events_unique30m": 73,
+     "retained_log_rows_in_window": 34,
+     "retained_events_unique30m": 26
+    },
+    "US": {
+     "derived_events_unique30m": 19,
+     "retained_log_rows_in_window": 215,
+     "retained_events_unique30m": 209
+    },
+    "KR": {
+     "derived_events_unique30m": 118,
+     "retained_log_rows_in_window": 169,
+     "retained_events_unique30m": 12
+    }
+   }
+  },
+  {
+   "id": "V24",
+   "name": "4트랙 라벨 분리: 과거재생(backfill)·신규Shadow(prospective)·기존모의(forward)·실전발송(0)",
+   "ok": true,
+   "detail": {
+    "backfill": {
+     "backfill_recent": 246,
+     "prospective_shadow": 154
+    },
+    "mock": {
+     "GEN3": 600,
+     "ZVOL": 75,
+     "GEN16": 35,
+     "WAVE": 2,
+     "KR_S16": 0,
+     "KR_VCP": 0
+    },
+    "sent": 0
+   }
+  },
+  {
+   "id": "V25",
+   "name": "등록 확인: 85차 E 액션 등록 후 자동 회차 128회·중앙 간격 5.0분·14시간 정지 1회",
+   "ok": true,
+   "detail": {
+    "rounds": 139,
+    "first": "2026-11-25T07:35:41",
+    "last": "2026-11-26T08:15:15",
+    "registered_at_utc": "2026-11-24T22:50:00.433486Z",
+    "meta_next_run_at_utc": "2026-11-25T23:20:00.433486Z"
+   }
+  },
+  {
+   "id": "V26",
+   "name": "분류 정의 합계 검증(PRE+LATE+GAP+NONE+OUT = 표본)",
+   "ok": true,
+   "detail": {
+    "P78_all44": {
+     "UP": [
+      15,
+      {
+       "PRE": 1,
+       "LATE": 3,
+       "GAP": 1,
+       "NONE": 10
+      },
+      0
+     ],
+     "US": [
+      11,
+      {
+       "PRE": 1,
+       "LATE": 0,
+       "GAP": 0,
+       "NONE": 10
+      },
+      0
+     ],
+     "KR": [
+      18,
+      {
+       "PRE": 2,
+       "LATE": 6,
+       "GAP": 0,
+       "NONE": 10
+      },
+      0
+     ]
+    },
+    "P1P2_9": {
+     "UP": [
+      9,
+      {
+       "PRE": 1,
+       "LATE": 1,
+       "GAP": 0,
+       "NONE": 7
+      },
+      0
+     ]
+    },
+    "TG_prereg3": {
+     "UP": [
+      3,
+      {
+       "PRE": 0,
+       "LATE": 0,
+       "GAP": 0,
+       "NONE": 3
+      },
+      0
+     ]
+    },
+    "TG_all4": {
+     "UP": [
+      4,
+      {
+       "PRE": 0,
+       "LATE": 0,
+       "GAP": 1,
+       "NONE": 3
+      },
+      0
+     ]
+    },
+    "GEN3_24h": {
+     "UP": [
+      219,
+      {
+       "PRE": 1,
+       "LATE": 2,
+       "GAP": 117,
+       "NONE": 99
+      },
+      0
+     ]
+    },
+    "P78_window12": {
+     "US": [
+      5,
+      {
+       "PRE": 0,
+       "LATE": 0,
+       "GAP": 0,
+       "NONE": 5
+      },
+      0
+     ],
+     "KR": [
+      7,
+      {
+       "PRE": 0,
+       "LATE": 2,
+       "GAP": 0,
+       "NONE": 5
+      },
+      0
+     ]
+    },
+    "GEN16_all": {
+     "US": [
+      25,
+      {
+       "PRE": 0,
+       "LATE": 1,
+       "GAP": 3,
+       "NONE": 0
+      },
+      21
+     ]
+    },
+    "KR_S16_signals": {
+     "KR": [
+      66,
+      {
+       "PRE": 0,
+       "LATE": 0,
+       "GAP": 66,
+       "NONE": 0
+      },
+      0
+     ]
+    }
+   }
+  }
+ ]
+}

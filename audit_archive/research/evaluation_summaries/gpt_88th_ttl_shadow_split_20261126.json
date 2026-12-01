@@ -1,0 +1,307 @@
+{
+ "schema": "gpt_88th_ttl_shadow_split/1.0",
+ "generated_at_kst": "2026-11-26T20:01:39+09:00",
+ "directive": "research/directives/gpt_88th_ttl_shadow_split_20261126.md (#18983, 2026-11-26 19:41 KST)",
+ "boundaries": {
+  "live_enabled": false,
+  "frozen_strategies_touched": 0,
+  "send_lock": "유지",
+  "budget_touched": 0,
+  "prod_code_modified": [
+   "check.sh",
+   "research/collab_ledger.py",
+   "research/daily_report_generator.py",
+   "runner/shadow_entry_gap.py",
+   "research/p88_up_split_v2.py"
+  ],
+  "backups_dir": "research/backups_89th/"
+ },
+ "ttl_cache": {
+  "ttl_sec": 1200,
+  "refresh_trigger_sec": 900,
+  "refresh_timeout_sec": 18,
+  "deviations_from_patch": [
+   {
+    "item": "--max-age 1200",
+    "applied": "trigger 900 / publish TTL 1200",
+    "reason": "갱신은 5분 회차에서만 → 트리거 1200이면 게시 나이 최대 1500초로 지시(≤1200) 위반"
+   },
+   {
+    "item": "timeout 12",
+    "applied": "timeout 18",
+    "reason": "12초는 실측 상한(4~14초)보다 짧아 19:46·19:47 두 회차가 research=124로 죽고 캐시가 1910초까지 늘었다"
+   }
+  ],
+  "heartbeat_recent": [
+   "2026-11-26 19:50:21 KST\tquiet db=replica cache=85s/ttl1200s(refresh@900s)\t14s",
+   "2026-11-26 19:55:03 KST\tquiet db=replica cache=367s/ttl1200s(refresh@900s)\t15s",
+   "2026-11-26 20:00:20 KST\tquiet db=replica cache=684s/ttl1200s(refresh@900s)\t15s",
+   "2026-11-26 20:05:07 KST\tquiet db=replica cache=14s/ttl1200s(refresh@900s)\t17s"
+  ],
+  "published_artifact_check": {
+   "url": "https://raw.githubusercontent.com/mju1417-max/market-dashboard/main/monitor/latest.json",
+   "samples": [
+    {
+     "generated_at": "2026-11-26T20:00:17+09:00",
+     "research_cache_age_sec": 684,
+     "ttl": 1200,
+     "stale": false,
+     "snapshot": "2026-11-26T19:48:53+09:00"
+    },
+    {
+     "generated_at": "2026-11-26T20:05:05+09:00",
+     "research_cache_age_sec": 15,
+     "ttl": 1200,
+     "stale": false,
+     "snapshot": "2026-11-26T20:04:50+09:00"
+    }
+   ]
+  },
+  "refresh_cost_measured_sec": [
+   2.2,
+   3.5
+  ],
+  "important_alert_delay": {
+   "telegram_step_rc_lt2_all_rounds": true,
+   "periodic_30m_last": {
+    "sent_at": "2026-11-26T19:34:13+09:00",
+    "slot": "19:33",
+    "ok": true,
+    "prior_7": "매 30분 정각+0~1분"
+   },
+   "fill_exit_alerts_since": "2026-11-26T09:45:19+09:00 (이후 신규 이벤트 0 — 이 창에서 지연 관측 불가)",
+   "periodic_30m_after_patch": {
+    "sent_at": "2026-11-26T20:03:45+09:00",
+    "slot": "20:03",
+    "ok": true,
+    "delay_sec": 45
+   }
+  },
+  "renewal_interval_sec": 957,
+  "renewal_interval_basis": {
+   "prev_generated_at": "2026-11-26T19:48:53+09:00",
+   "next_generated_at": "2026-11-26T20:04:50+09:00",
+   "within_1200": true
+  }
+ },
+ "shadow_low_turnover": {
+  "prereg": "research/.p88_track_b/shadow_prereg_UP_GEN3_LOW_TURNOVER_ONLY_R1.json",
+  "registered_at_kst": "2026-11-26T19:51:20+09:00",
+  "rules": {
+   "gap_le_pct": 0.0,
+   "turnover_max_krw": 88860000,
+   "turnover_source": "GEN3 ledger metrics.turnover_60m_krw (89차 P1 1,232건 중앙값)",
+   "missing_turnover": "진입하지 않음"
+  },
+  "arms": {
+   "A": "현행 GEN3",
+   "B_C": "ENTRY_GAP R2(취소 +0.20%)",
+   "D_GAP_LE_0": "갭≤0 단독(기준 A)",
+   "E_LOW_TURNOVER_ONLY_R1": "갭≤0 & 거래대금≤8,886만원(기준 D)"
+  },
+  "budget": "20건/일 FIFO · 30분 쿨다운 · 왕복 0.1999% · 120분 만기",
+  "slot_semantics": "D·E = B_refill (조건 탈락은 슬롯·예산 미사용, 다음 후보가 채움)",
+  "selftest": {
+   "pass": 18,
+   "total": 18,
+   "includes": "수신 영수증 미검증·갭 결측 제외(is_usable) 검사 포함"
+  },
+  "abc_unchanged_proof": "동일 상태 사본에서 구 버전(백업) runner와 신 버전 runner의 A·B·C 지표·cancelled·blocks·judgement·input 차이 0",
+  "first_cycle": {
+   "at_kst": "2026-11-26T20:00:18",
+   "input": {
+    "gen3_rows": 622,
+    "eligible_since_registered": 32,
+    "receipt_verified": 32,
+    "n_unverified": 0,
+    "store_rows": 31,
+    "usable_pool": 32,
+    "n_unmatured_stale": 0
+   },
+   "candidates": {
+    "n_pool": 1,
+    "n_pre_registration_excluded": 31,
+    "arms": {
+     "D_GAP_LE_0": {
+      "n": 0,
+      "entered": 1,
+      "blocked": {},
+      "cooldown_skipped": 0
+     },
+     "E_LOW_TURNOVER_ONLY_R1": {
+      "n": 0,
+      "entered": 0,
+      "blocked": {
+       "turnover_gt_max": 1
+      },
+      "cooldown_skipped": 0
+     }
+    },
+    "turnover_effect": {
+     "n_pairs": 0,
+     "delta_pp": null,
+     "ci95_block": [
+      null,
+      null
+     ],
+     "arm": "E_LOW_TURNOVER_ONLY_R1",
+     "base": "D_GAP_LE_0",
+     "mean_arm_pct": null,
+     "mean_base_pct": null,
+     "delta_pp_unpaired": null,
+     "n_arm": 0,
+     "n_base": 0
+    }
+   },
+   "r2": {
+    "judgement": {
+     "n_matured": 10,
+     "n_blocks": 1,
+     "days_elapsed": 1,
+     "matured_target": 200,
+     "min_blocks": 10,
+     "verdict": "running",
+     "interim_only": true,
+     "reasons": []
+    },
+    "arms": {
+     "A": {
+      "n": 10,
+      "mean_pct": 1.9016,
+      "entered": 20
+     },
+     "B": {
+      "n": 4,
+      "mean_pct": 5.761,
+      "entered": 14
+     },
+     "C": {
+      "n": 4,
+      "mean_pct": 5.761,
+      "entered": 9
+     }
+    },
+    "cycle": {
+     "registered_at": "2026-11-26T17:10:00+09:00",
+     "measurement_from": "2026-11-26T17:10:00+09:00",
+     "first_cycle_at": "2026-11-26T18:50:16",
+     "first_cycle_is_this_run": false,
+     "n_candidates": 32,
+     "n_entered": {
+      "A": 20,
+      "B": 14,
+      "C": 9
+     },
+     "n_cancelled": 18,
+     "n_matured": 10,
+     "first_eval_due_kst": "2026-11-26T19:11:00",
+     "first_eval_basis": "가장 이른 모의 진입 + 120분(현행 만기)"
+    }
+   }
+  },
+  "judgement_gate": {
+   "matured": 200,
+   "blocks": 10,
+   "primary": "CI하한>0 · PF>1.05 · 상위3 제외>0",
+   "secondary": "E는 D 대비, D는 A 대비 +0.10%p & 델타 CI하한>0",
+   "stop": "성숙 75에서 CI상한<0 또는 PF<0.85",
+   "multiple_comparison": "8개 조합 선택 임계 → 독립 Shadow로만 평가, 승격은 신규 전진 표본으로 별도 판단"
+  },
+  "check": {
+   "command": "scheduled-action check scheduled-actions/🔬-up-shadow-entry-gap-r2",
+   "outcome": "quiet",
+   "exit_code": 1,
+   "at": [
+    "2026-11-26T19:58",
+    "2026-11-26T20:00"
+   ]
+  },
+  "first_cycle_2005": {
+   "at_kst": "2026-11-26T20:05:18",
+   "n_pool": 3,
+   "excluded_pre": 31,
+   "D": {
+    "entered": 2,
+    "blocked": {
+     "gap_gt_0": 1
+    }
+   },
+   "E": {
+    "entered": 1,
+    "blocked": {
+     "turnover_gt_max": 1,
+     "gap_gt_0": 1
+    }
+   }
+  }
+ },
+ "up_split": {
+  "action_path": "scheduled-actions/🪙-업비트-db-수동분할-1회",
+  "schedule": "once 2026-11-27 03:10 KST (flexible false)",
+  "registered": false,
+  "register_command": "scheduled-action register scheduled-actions/🪙-업비트-db-수동분할-1회",
+  "blocking_input": {
+   "file": "scheduled-actions/🪙-업비트-db-수동분할-1회/state/approval.json",
+   "field": "approval_no",
+   "current": null
+  },
+  "engine_change": {
+   "file": "research/p88_up_split_v2.py",
+   "before": "Ctx 가 운영 경로를 무조건 거부 → 승인번호를 넣어도 실행 불가",
+   "after": "Ctx(state, tag, allow_prod) — --prod-approval 이 있을 때만 운영 경로 허용, 승인정보를 work state 에 기록",
+   "backup": "research/backups_89th/p88_up_split_v2.py.pre_p89_allowprod",
+   "tests": {
+    "prod_without_approval": "거부(exit 1)",
+    "sandbox_with_approval": "preflight 정상 167.816MiB/312마켓",
+    "prod_with_prep_approval": "preflight 정상 384.477MiB/2,355,048행/303마켓/quick_check ok/collector_idle true/wal_checkpointed false(수집기 쓰는 중)"
+   }
+  },
+  "db_state": {
+   "bytes": 403329024,
+   "mib": 384.645,
+   "pct_of_cap": 75.13,
+   "trigger_mib": 409.6,
+   "mib_to_trigger": 24.96,
+   "wal_bytes_now": 0,
+   "checkpoint_test": "19:53 PRAGMA wal_checkpoint(TRUNCATE) → (0,0,0), -wal 제거"
+  },
+  "procedural_guards": [
+   "승인번호 없으면 DB 무변경",
+   "회차 유휴 45초",
+   "-journal 부재",
+   "디스크 2GiB",
+   "preflight 직전 체크포인트",
+   "verify ALL_PASS 필수",
+   "swap 직전 재체크포인트·재유휴",
+   "가드 5회 실패 시 라이브 무변경 중단",
+   "inflow 병합 손실 0",
+   "합집합 불변",
+   "다음 수집 회차 확인"
+  ]
+ },
+ "report_top_89": {
+  "generator": "research/daily_report_generator.py",
+  "block": "📌 Shadow 후보 — 등록 이후 성숙 표본 (R2 · LOW_TURNOVER_ONLY_R1)",
+  "position": "맨 앞 3줄 바로 다음",
+  "backdata_key": "shadow_top_89",
+  "preview": {
+   "cmd": "python3 research/daily_report_generator.py --cutoff \"2026-11-27 04:00\" --out-md tmp/p89_preview/report.md --out-json tmp/p89_preview/report.json",
+   "ok": true,
+   "md": "tmp/p89_preview/report.md",
+   "json": "tmp/p89_preview/report.json"
+  },
+  "contains": [
+   "R2 A/B/C · D · E 성숙(n)/200·블록·건당·PF·상위3제외·판정",
+   "E−D 짝지은 델타/CI",
+   "차단 사유 건수",
+   "종목별 상승폭 추정 오차(추정=직전 청산 MFE 중앙값)",
+   "추천 자격(recommendable) 통과 수"
+  ]
+ },
+ "open_items": [
+  "분할 승인번호 필요(없으면 03:10 무변경 종료)",
+  "메인 register 필요",
+  "체결·청산 속보 지연은 신규 이벤트 회차에서만 관측 가능",
+  "D·E 표본 3건 — 판정은 며칠 뒤"
+ ]
+}

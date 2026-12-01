@@ -1,0 +1,128 @@
+{
+ "generated_kst": "2026-11-25T07:51:01.668923+09:00",
+ "n_pass": 10,
+ "n_fail": 0,
+ "n_skip": 0,
+ "tests": [
+  {
+   "test": "T01 미래봉 누수 차단",
+   "pass_": true,
+   "detail": "k=200 이후 봉을 3배/10배로 왜곡해도 k 이하 특징 동일"
+  },
+  {
+   "test": "T02 CUSUM 커널 독립 재계산",
+   "pass_": true,
+   "detail": "max|ΔS|=0.00e+00, fires 19/19"
+  },
+  {
+   "test": "T03 GEN3 벡터화 = forward_tracker 정의",
+   "pass_": true,
+   "detail": "표본 24종목, 불일치 0건",
+   "mismatch": []
+  },
+  {
+   "test": "T04 두 팔 동일 조건",
+   "pass_": true,
+   "detail": "조건 해시 f618f8f91e25fb47",
+   "cond": {
+    "budget": 15,
+    "slots": 3,
+    "cooldown": 1800,
+    "hold": 120,
+    "cost": 0.2,
+    "gap": 0.02,
+    "valid": 5
+   }
+  },
+  {
+   "test": "T05 순서 무관성",
+   "pass_": true,
+   "detail": "체결 75/75 동일=True"
+  },
+  {
+   "test": "T06 자본곡선 비레버리지",
+   "pass_": true,
+   "detail": "equity_end=25.0, return=-75.0%"
+  },
+  {
+   "test": "T07 사건 120분 중복제거",
+   "pass_": true,
+   "detail": "위반 0건 / 6872건"
+  },
+  {
+   "test": "T08 체결 갭 규칙",
+   "pass_": true,
+   "detail": [
+    {
+     "ref": 100.0,
+     "entry": 101.9,
+     "gap": 1.9,
+     "filled": true,
+     "expect": true
+    },
+    {
+     "ref": 100.0,
+     "entry": 102.1,
+     "gap": 2.1,
+     "filled": false,
+     "expect": false
+    },
+    {
+     "ref": 100.0,
+     "entry": 98.1,
+     "gap": -1.9,
+     "filled": true,
+     "expect": true
+    },
+    {
+     "ref": 100.0,
+     "entry": 97.9,
+     "gap": -2.1,
+     "filled": false,
+     "expect": false
+    },
+    {
+     "ref": 100.0,
+     "entry": 99.0,
+     "gap": -1.0,
+     "filled": true,
+     "expect": true
+    }
+   ]
+  },
+  {
+   "test": "T09 포트폴리오 엔진 손계산",
+   "pass_": true,
+   "detail": "return=-16.6667% (기대 -16.6667%)"
+  },
+  {
+   "test": "T10 MD/JSON 수치 일치",
+   "pass_": true,
+   "detail": [
+    [
+     "A_gen3",
+     "-0.045",
+     true
+    ],
+    [
+     "B_gen3_cusum",
+     "-0.387",
+     true
+    ],
+    [
+     "D_cusum_only",
+     "-0.424",
+     true
+    ],
+    [
+     "B_add_gen3+cusum",
+     "-0.368",
+     true
+    ]
+   ]
+  }
+ ],
+ "env": {
+  "numpy": "2.5.5"
+ }
+}

@@ -1,0 +1,389 @@
+{
+ "generated_kst": "2026-11-23 23:57:32",
+ "task": "P80 트랙A 회계패치·호출부정비·3시장 재산출",
+ "note": "엔진 출력을 엔진 식으로 재계산하지 않고, 합성 손계산·원장 교차·대조군으로 검증",
+ "total": 12,
+ "passed": 12,
+ "failed": 0,
+ "tests": [
+  {
+   "test": "T1",
+   "desc": "패치 전 백업 63파일 재해시 무손실 + 패치 대상(strategy/wf)만 변경·공통엔진 불변",
+   "pass_": true,
+   "evidence": {
+    "manifest": "<WORKSPACE>/research/.p78_work_v78_backup/v78_pre_p80_20261123_233307/manifest.json",
+    "n_files": 63,
+    "n_out_files": 39,
+    "total_mb": 135.7,
+    "mismatch": [],
+    "strategy_py_changed": true,
+    "wf_py_changed": true,
+    "common_py_unchanged": true
+   }
+  },
+  {
+   "test": "T2",
+   "desc": "회계 불변식: 종료자본=100+Σ(주문금액×손익률), 독립 현금재생 일치, 주문금액≤가용현금",
+   "pass_": true,
+   "evidence": {
+    "n_fills": 60,
+    "equity_impl": 99.8539,
+    "equity_hand": 99.8539,
+    "cash_replay_end": 99.8539,
+    "total_pnl_impl": -0.1461,
+    "total_pnl_hand": -0.1461,
+    "cash_never_negative": true,
+    "gates": {
+     "cooldown": 0,
+     "slot": 0,
+     "cap": 0,
+     "no_cash": 0,
+     "no_exit": 0
+    }
+   }
+  },
+  {
+   "test": "T3",
+   "desc": "진입시점 고정: 후행 거래 손익률을 바꿔도 선행 체결의 주문금액·수량 불변(구버전은 변동)",
+   "pass_": true,
+   "evidence": {
+    "n_checked": 79,
+    "max_notional_diff": 0.0,
+    "legacy_equity_moved": 16.8924,
+    "note": "구버전은 청산 시점 잔고로 주문금액을 정해 조작에 반응했다"
+   }
+  },
+  {
+   "test": "T4",
+   "desc": "1단계(회계만 교체) UP 4폴드 2,704건 거래ID·개별 손익률 100% 일치",
+   "pass_": true,
+   "evidence": {
+    "total": {
+     "n_a": 2704,
+     "n_b": 2704,
+     "n_common": 2704,
+     "n_net_diff": 0,
+     "max_net_abs_diff": 0.0,
+     "match": [
+      {
+       "fold": "F1",
+       "pct": 100.0,
+       "n": 647
+      },
+      {
+       "fold": "F2",
+       "pct": 100.0,
+       "n": 814
+      },
+      {
+       "fold": "F3",
+       "pct": 100.0,
+       "n": 653
+      },
+      {
+       "fold": "F4",
+       "pct": 100.0,
+       "n": 590
+      }
+     ]
+    },
+    "expected_filled": 2704
+   }
+  },
+  {
+   "test": "T5",
+   "desc": "2단계 분리: 미확정 3건이 슬롯을 점유해 후속 체결이 줄고 확정/미확정이 분리됨",
+   "pass_": true,
+   "evidence": {
+    "rows": [
+     {
+      "market": "UP",
+      "n_candidates": 3622,
+      "n_unres_candidates": 67,
+      "s1": {
+       "n_filled": 383,
+       "settled": 383,
+       "open": 0,
+       "end": 86.0662,
+       "rMDD": 16.3272
+      },
+      "s2": {
+       "n_filled": 378,
+       "settled": 375,
+       "open": 3,
+       "end": 86.8927,
+       "end_mtm": 85.8874,
+       "rMDD": 15.8328,
+       "mMDD": 16.6733
+      },
+      "delete": {
+       "n_filled": 375,
+       "end": 86.8927,
+       "n_dropped": 67
+      }
+     },
+     {
+      "market": "KR",
+      "n_candidates": 8480,
+      "n_unres_candidates": 1462,
+      "s1": {
+       "n_filled": 57,
+       "settled": 57,
+       "open": 0,
+       "end": 87.7147,
+       "rMDD": 12.2853
+      },
+      "s2": {
+       "n_filled": 47,
+       "settled": 44,
+       "open": 3,
+       "end": 89.2164,
+       "end_mtm": 89.2962,
+       "rMDD": 11.5967,
+       "mMDD": 11.853
+      },
+      "delete": {
+       "n_filled": 48,
+       "end": 88.8246,
+       "n_dropped": 1462
+      }
+     },
+     {
+      "market": "US",
+      "n_candidates": 10434,
+      "n_unres_candidates": 1344,
+      "s1": {
+       "n_filled": 43,
+       "settled": 43,
+       "open": 0,
+       "end": 93.5431,
+       "rMDD": 7.0978
+      },
+      "s2": {
+       "n_filled": 42,
+       "settled": 39,
+       "open": 3,
+       "end": 94.409,
+       "end_mtm": 93.5278,
+       "rMDD": 6.2037,
+       "mMDD": 7.2534
+      },
+      "delete": {
+       "n_filled": 39,
+       "end": 94.409,
+       "n_dropped": 1343
+      }
+     }
+    ],
+    "end_diff_s2_minus_s1": [
+     0.8265,
+     1.5017,
+     0.8659
+    ]
+   }
+  },
+  {
+   "test": "T6",
+   "desc": "미확정 포지션은 청산 전 슬롯·자금을 점유(행 삭제와 실제 계좌 재생이 다름)",
+   "pass_": true,
+   "evidence": {
+    "hold": {
+     "n_filled": 4,
+     "open": 1,
+     "end": 102.0089,
+     "end_mtm": 101.6756,
+     "slots_used": {
+      "cooldown": 0,
+      "slot": 0,
+      "cap": 0,
+      "no_cash": 0,
+      "no_exit": 0
+     }
+    },
+    "delete": {
+     "n_filled": 3,
+     "dropped": 1,
+     "end": 102.0089
+    },
+    "stage1": {
+     "n_filled": 4,
+     "open": 0,
+     "end": 101.6756
+    },
+    "fills_hold": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "fills_delete": [
+     "B",
+     "C",
+     "D"
+    ]
+   }
+  },
+  {
+   "test": "T7",
+   "desc": "실현 MDD와 평가손익 포함 MTM MDD를 분리 산출(보유 중 하락은 MTM에만 잡힘)",
+   "pass_": true,
+   "evidence": {
+    "realized_mdd_pct": 0.0,
+    "mtm_mdd_pct": 2.6667,
+    "equity_end": 100.3333,
+    "equity_mtm": 100.3333
+   }
+  },
+  {
+   "test": "T8",
+   "desc": "비용 1회 차감: 평균손익률=원수익-비용, 자본손익 손계산 일치, 비용 0 대조군과 차이 존재",
+   "pass_": true,
+   "evidence": {
+    "mean_net": 1.8,
+    "expected_mean": 1.8,
+    "total_pnl": 3.6544,
+    "total_pnl_hand": 3.654434,
+    "total_pnl_cost0": 4.0673,
+    "no_extra_cost_term": true
+   }
+  },
+  {
+   "test": "T9",
+   "desc": "필드명 분리: 정상 경로·호출부에 옛 이름(net_per_sent/mdd_pct) 없음, %p와 자본손익 구분",
+   "pass_": true,
+   "evidence": {
+    "banned": [
+     "net_per_sent",
+     "mdd_pct",
+     "sum_trade_nets",
+     "pnl_per_sent",
+     "pnl_per_candidate",
+     "pnl_per_filled",
+     "mean_net_per_candidate_pct"
+    ],
+    "banned_keys_in_oos_output": [],
+    "field_spec_present": true,
+    "banned_outside_legacy": [],
+    "spec_keys": [
+     "currency",
+     "n_candidates",
+     "n_virtual_sent",
+     "n_filled",
+     "n_settled",
+     "n_open_unresolved",
+     "net_sum_pct",
+     "mean_net",
+     "net_per_candidate_pct",
+     "net_per_sent_pct",
+     "net_per_filled_pct",
+     "total_pnl_capital",
+     "pnl_per_candidate_capital",
+     "pnl_per_sent_capital",
+     "pnl_per_filled_capital",
+     "equity_end_realized",
+     "equity_end_mtm",
+     "portfolio_return_pct",
+     "portfolio_return_mtm_pct",
+     "realized_mdd_pct",
+     "mtm_mdd_pct",
+     "cost_charged_once"
+    ]
+   }
+  },
+  {
+   "test": "T10",
+   "desc": "원천 DB 접속은 mode=ro + PRAGMA query_only=ON — 원본 쓰기 차단 확인",
+   "pass_": true,
+   "evidence": {
+    "UP": {
+     "query_only": 1,
+     "write_blocked": true
+    },
+    "KR": {
+     "query_only": 1,
+     "write_blocked": true
+    },
+    "US": {
+     "query_only": 1,
+     "write_blocked": true
+    }
+   }
+  },
+  {
+   "test": "T11",
+   "desc": "재산출 일관성: WF 4폴드 체결 합 2,704 유지·평균손익률 불변, 단일분할 S_PATTERN_ALL 동일",
+   "pass_": true,
+   "evidence": {
+    "wf_fills": [
+     647,
+     814,
+     653,
+     590
+    ],
+    "wf_mean_net": [
+     -0.2879,
+     -0.1778,
+     -0.3809,
+     -0.2389
+    ],
+    "single_oos_net": -0.1974,
+    "single_oos_equity": 75.2281,
+    "single_oos_rMDD": 24.7944,
+    "wf_end": [
+     53.2234,
+     61.0141,
+     43.2972,
+     61.8788
+    ],
+    "wf_rMDD": [
+     47.758,
+     39.7094,
+     57.2162,
+     39.4045
+    ]
+   }
+  },
+  {
+   "test": "T12",
+   "desc": "호출부 정비 검증: 오라클 O5가 새 필드로 7/7 PASS, WF 4폴드 재산출 성공",
+   "pass_": true,
+   "evidence": {
+    "oracle_O5": {
+     "thr": 0.7988,
+     "oos_share_above_thr": 0.195,
+     "portfolio_return_impl": 0.32498,
+     "portfolio_return_calc": 0.325,
+     "mdd_impl": 0.832496,
+     "mdd_calc": 0.8325,
+     "mean_net_impl": 0.142857,
+     "mean_net_calc": 0.1429,
+     "net_per_sent_pct_calc": 0.1429,
+     "pnl_per_sent_capital_calc": 0.046426,
+     "units": {
+      "net_per_sent_pct": "거래수익률 %p/발송",
+      "pnl_per_sent_capital": "자본손익(초기자본 100)/발송"
+     }
+    },
+    "oracle_total": "7/7",
+    "folds": [
+     {
+      "name": "F1",
+      "n": 647
+     },
+     {
+      "name": "F2",
+      "n": 814
+     },
+     {
+      "name": "F3",
+      "n": 653
+     },
+     {
+      "name": "F4",
+      "n": 590
+     }
+    ]
+   }
+  }
+ ]
+}

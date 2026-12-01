@@ -1,0 +1,487 @@
+{
+ "verified_at": "2026-11-21T16:25:02+09:00",
+ "task": "GPT 48차 트랙A — 경보 60분 추적·LGBM v16 동결·수신 지연 감소",
+ "script_sha1": "ec9597c50369859058ac44562c0fd0e45a6a5c70",
+ "artifacts": {
+  "research/.p48_shadow/p48_shadow.db": "d9f038efef76994efde3b134faa38fa75cb75312",
+  "research/.p48_shadow/lgbm_v16_frozen.pkl": "71adc85e5fedf61fc15921151c5c3424891df83b",
+  "research/.p48_shadow/lgbm_v16_frozen.json": "19f8ac2faea94be005654995b30edccab979d22a",
+  "research/.p48_shadow/protocol_p48.json": "c63355ef793391609e881863d37d919fa8e8c47c",
+  "research/.p48_shadow/track_summary.json": "efc2cb8876a24728b5b291b39bb69262ad499f11",
+  "research/.p48_shadow/backfill_summary.json": "a95fb6a5d3a35b4656c9f2ca125f103703644c27",
+  "research/.p48_shadow/v16_vs_v17.json": "b8b8accc42a76ec705e8fcf2eff577b0fa9ceeaf",
+  "research/.p48_shadow/latency.json": "57df6ab2994311769c01e72c1af7b717446cf01e",
+  "research/.p48_shadow/quotes_paired.json": "7d23d865bf832ffeb03c28904ed55b95fd96cab5",
+  "research/.p48_shadow/loadbench.json": "f81fa0fd2ca27641bb1d59959c5f89fb8259f1bf",
+  "research/evaluation_summaries/gpt_48th_track_a_20261121.json": "6a754f2885d57e2bf036216c3d325ec74593b95c",
+  "research/reports/gpt_48th_track_a_report_20261121.md": "488d26229cdf2da15d5e15dcfe9b2e0bca554d7a"
+ },
+ "passed": 36,
+ "total": 36,
+ "verdict": "ALL PASS",
+ "checks": [
+  {
+   "name": "A1_p48_alerts_ge_p46_ledger_unique",
+   "passed": true,
+   "detail": {
+    "p48": 1905,
+    "p46_rows": 1680,
+    "p46_unique_keys": 1680
+   }
+  },
+  {
+   "name": "A2_p45_rows_match_p46_p45_scope",
+   "passed": true,
+   "detail": {
+    "p48_p45": 1647,
+    "p46_p45_scope": 1647,
+    "p46_all": 1680
+   }
+  },
+  {
+   "name": "A3_runner_state_all_ingested",
+   "passed": true,
+   "detail": {
+    "state_rows": 216,
+    "state_keys_missing": 0,
+    "sample": [],
+    "collect_ts": 1795245757,
+    "note": "수집 시점(collect at_ts) 이후 회차는 다음 수집 대상이라 제외"
+   }
+  },
+  {
+   "name": "A4_alert_id_unique",
+   "passed": true,
+   "detail": {
+    "duplicate_ids": 0
+   }
+  },
+  {
+   "name": "B1_sample_label_recompute",
+   "passed": true,
+   "detail": {
+    "sampled": 40,
+    "mismatches": 0,
+    "examples": []
+   }
+  },
+  {
+   "name": "B2_priced_rates_match_summary",
+   "passed": true,
+   "detail": {
+    "mine": {
+     "n": 1905,
+     "strict": 0.5139,
+     "c10": 0.9249,
+     "any_": 0.936
+    },
+    "mine_matured": {
+     "n": 1791,
+     "strict": 0.5466,
+     "c10": 0.9838,
+     "any_": 0.9955
+    },
+    "stored": {
+     "all_strict": 0.5139,
+     "matured_c10": 0.9838,
+     "matured_any": 0.9955
+    }
+   }
+  },
+  {
+   "name": "B3_immature_only_before_window_end",
+   "passed": true,
+   "detail": {
+    "immature": 114,
+    "matured_but_marked_immature": 0
+   }
+  },
+  {
+   "name": "C1_zero_trade_reconfirmed_by_api",
+   "passed": true,
+   "detail": {
+    "sampled": 6,
+    "api_fail": 0,
+    "sample": [
+     {
+      "market": "KRW-ZAMA",
+      "bar_ts": 1795244580,
+      "at": "2026-11-21 16:03:00",
+      "api_has_bar": false
+     },
+     {
+      "market": "KRW-SPX",
+      "bar_ts": 1795234080,
+      "at": "2026-11-21 13:08:00",
+      "api_has_bar": false
+     },
+     {
+      "market": "KRW-SENT",
+      "bar_ts": 1795244640,
+      "at": "2026-11-21 16:04:00",
+      "api_has_bar": false
+     },
+     {
+      "market": "KRW-KITE",
+      "bar_ts": 1795242000,
+      "at": "2026-11-21 15:20:00",
+      "api_has_bar": false
+     },
+     {
+      "market": "KRW-JTO",
+      "bar_ts": 1795235040,
+      "at": "2026-11-21 13:24:00",
+      "api_has_bar": false
+     },
+     {
+      "market": "KRW-NEO",
+      "bar_ts": 1795244040,
+      "at": "2026-11-21 15:54:00",
+      "api_has_bar": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "C2_carry_prices_are_last_trade",
+   "passed": true,
+   "detail": {
+    "sampled": 20,
+    "errors": []
+   }
+  },
+  {
+   "name": "D1_bars_unique_per_market_minute",
+   "passed": true,
+   "detail": {
+    "duplicates": 0
+   }
+  },
+  {
+   "name": "D2_api_failures_zero",
+   "passed": true,
+   "detail": {
+    "calls": 433,
+    "ok": 433,
+    "failed": 0
+   }
+  },
+  {
+   "name": "D3_calls_not_scaled_with_alerts",
+   "passed": true,
+   "detail": {
+    "api_calls": 433,
+    "alerts": 1905,
+    "ratio": 0.227,
+    "markets_with_api_bars": 66,
+    "note": "경보 수가 아니라 종목 수가 호출 수를 정한다(종목당 1회 공유)"
+   }
+  },
+  {
+   "name": "D4_no_redundant_per_market_calls",
+   "passed": true,
+   "detail": {
+    "markets": 186,
+    "max_per_market": 5,
+    "over_6": {}
+   }
+  },
+  {
+   "name": "D5_backfill_summary_consistent",
+   "passed": true,
+   "detail": {
+    "n_markets": 200,
+    "per_symbol": 200,
+    "max_coverage": 1.0
+   }
+  },
+  {
+   "name": "E1_features_never_read_backfill_bars",
+   "passed": true,
+   "detail": {
+    "leaks": [],
+    "note": "예측 함수는 라이브 DB(candles_1m)·OOF 패널만 읽는다"
+   }
+  },
+  {
+   "name": "E2_v16_uses_16_features_without_market_med",
+   "passed": true,
+   "detail": {
+    "n_features_in": 16,
+    "features": [
+     "f_ret_5m",
+     "f_ret_15m",
+     "f_ret_30m",
+     "f_ret_60m",
+     "f_range_5m",
+     "f_range_15m",
+     "f_range_60m",
+     "f_rvol_15m",
+     "f_tv_accel",
+     "f_z_vol_5m",
+     "f_intraday_pos",
+     "f_dist_day_high",
+     "f_dist_day_low",
+     "f_atr14_pct",
+     "f_price_log10",
+     "f_log_tv_60m"
+    ],
+    "excluded": [
+     "f_market_med60"
+    ]
+   }
+  },
+  {
+   "name": "E3_v16_rejects_17_columns",
+   "passed": true,
+   "detail": {
+    "rejected": true
+   }
+  },
+  {
+   "name": "F1_artifact_sha256_64_matches",
+   "passed": true,
+   "detail": {
+    "recorded": "5ecc6d9afa97f17dbc29aa64c3ad6d380d690d1efcd21e192310f8e57028df8b",
+    "recomputed": "5ecc6d9afa97f17dbc29aa64c3ad6d380d690d1efcd21e192310f8e57028df8b",
+    "length": 64
+   }
+  },
+  {
+   "name": "F2_artifact_has_version_and_cutoff",
+   "passed": true,
+   "detail": {
+    "model_version": "p48-up-lgbm/v16-research",
+    "train_cutoff": "2026-11-19 00:30:00",
+    "params_sha256_len": 64
+   }
+  },
+  {
+   "name": "F3_artifact_deterministic",
+   "passed": true,
+   "detail": {
+    "max_abs_diff": 0.0
+   }
+  },
+  {
+   "name": "F4_v17_untouched",
+   "passed": true,
+   "detail": {
+    "now": "c1e1bec2993c284c",
+    "before": "c1e1bec2993c284c",
+    "after": "c1e1bec2993c284c"
+   }
+  },
+  {
+   "name": "F5_reproducible_vs_p47",
+   "passed": true,
+   "detail": {
+    "file": "research/.p47_shadow/ab.npz",
+    "rows": 69257,
+    "max_abs_diff": 2.9797534439879314e-08
+   }
+  },
+  {
+   "name": "G1_aligned_row_count",
+   "passed": true,
+   "detail": {
+    "mine": 1079,
+    "stored": 1079
+   }
+  },
+  {
+   "name": "G2_ap_recomputed",
+   "passed": true,
+   "detail": {
+    "ap16": 0.345,
+    "ap17": 0.3885,
+    "stored": [
+     0.345025,
+     0.388509
+    ]
+   }
+  },
+  {
+   "name": "G3_spearman_recomputed",
+   "passed": true,
+   "detail": {
+    "mine": 0.9777,
+    "stored": 0.9777081877770345
+   }
+  },
+  {
+   "name": "G4_top1_agreement_recomputed",
+   "passed": true,
+   "detail": {
+    "mine": 77,
+    "stored": 77,
+    "rounds": 93
+   }
+  },
+  {
+   "name": "H1_latency_stages_add_up",
+   "passed": true,
+   "detail": {
+    "runs": 3,
+    "detail": [
+     {
+      "run_id": "P48LIVE-20261121160455",
+      "end_to_end": 13.0,
+      "parts_ms": 5432.2,
+      "total_ms": 5439.8,
+      "sane": true
+     },
+     {
+      "run_id": "P48LIVE-20261121161003",
+      "end_to_end": 49.0,
+      "parts_ms": 40881.0,
+      "total_ms": 40891.3,
+      "sane": true
+     },
+     {
+      "run_id": "P48LIVE-20261121161457",
+      "end_to_end": 47.0,
+      "parts_ms": 38588.9,
+      "total_ms": 38596.4,
+      "sane": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "H2_quote_lag_consistent",
+   "passed": true,
+   "detail": {
+    "quoted": 45,
+    "inconsistent": 0,
+    "lag_median": 7
+   }
+  },
+  {
+   "name": "H3_paired_diff_recomputed",
+   "passed": true,
+   "detail": {
+    "pairs": 33,
+    "example": [
+     [
+      0.1309,
+      -0.1,
+      -0.2309,
+      0.2309
+     ],
+     [
+      -1.1526,
+      -1.3605,
+      -0.2079,
+      0.2105
+     ],
+     [
+      0.0566,
+      -0.1,
+      -0.1566,
+      0.1566
+     ]
+    ],
+    "entry_diff_median": 0.2105,
+    "stored_entry_diff_median": 0.2191
+   }
+  },
+  {
+   "name": "H4_paired_summary_matches",
+   "passed": true,
+   "detail": {
+    "stored": 33,
+    "recomputed": 33
+   }
+  },
+  {
+   "name": "I1_report_exists",
+   "passed": true,
+   "detail": {
+    "path": "research/reports/gpt_48th_track_a_report_20261121.md",
+    "bytes": 17521
+   }
+  },
+  {
+   "name": "I2_report_no_placeholders",
+   "passed": true,
+   "detail": {
+    "has_None": false,
+    "has_double_pct": false,
+    "has_nan_word": false
+   }
+  },
+  {
+   "name": "I3_summary_has_sections",
+   "passed": true,
+   "detail": {
+    "keys": [
+     "api_calls",
+     "artifacts",
+     "backfill",
+     "by_source",
+     "compare",
+     "generated_at",
+     "latency",
+     "loadbench",
+     "n_alerts",
+     "protocol",
+     "quotes_paired",
+     "track",
+     "v16"
+    ]
+   }
+  },
+  {
+   "name": "I4_protocol_hash_recomputes",
+   "passed": true,
+   "detail": {
+    "stored": "2ee74b480fca2c7eb6bb2aa22fbeb33a54573f3e8d2bcfa7f5d934767e23a80d"
+   }
+  },
+  {
+   "name": "I5_loadbench_has_two_paths",
+   "passed": true,
+   "detail": {
+    "windows": [
+     "17h",
+     "3h"
+    ],
+    "plan": "SCAN candles_1m",
+    "plan_pk": "SEARCH candles_1m USING INDEX sqlite_autoindex_candles_1m_1 (market=? AND ts_utc>?)"
+   }
+  },
+  {
+   "name": "I6_live_code_untouched_except_shadow_check",
+   "passed": true,
+   "detail": {
+    "touched_since_start": [],
+    "violations": [],
+    "note": "이번 작업은 수신정렬 연구 액션 check.sh 에만 호가 캡처 4줄을 추가했다"
+   }
+  }
+ ],
+ "recomputed": {
+  "aligned_rows": 1079,
+  "ap16": 0.345,
+  "ap17": 0.3885,
+  "spearman": 0.9777,
+  "top1_same": 77,
+  "rounds": 93,
+  "priced_all": {
+   "n": 1905,
+   "strict": 0.5139,
+   "c10": 0.9249,
+   "any_": 0.936
+  },
+  "priced_matured": {
+   "n": 1791,
+   "strict": 0.5466,
+   "c10": 0.9838,
+   "any_": 0.9955
+  },
+  "quote_pairs": 33,
+  "api_calls": 433,
+  "api_failed": 0
+ }
+}

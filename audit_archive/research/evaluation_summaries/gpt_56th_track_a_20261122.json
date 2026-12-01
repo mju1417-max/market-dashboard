@@ -1,0 +1,397 @@
+{
+ "schema": "p56-track-a/summary/1.0.0",
+ "at": "2026-11-22T12:33:24+09:00",
+ "task": "제56차 트랙A — P0 SAVEPOINT·실행충돌차단, P1 WS 시각정합, P4 장기운영, P5(1·2·3·7·8)",
+ "verdict": {
+  "verification": "37/37 PASS",
+  "failed": 0,
+  "report": "<WORKSPACE>/research/reports/gpt_56th_track_a_20261122.md"
+ },
+ "p5_front_page": {
+  "no1_rollback_fault_injection": {
+   "returned": 2,
+   "persisted": 2,
+   "before_fix": {
+    "returned": 2,
+    "persisted": 1
+   },
+   "harness": {
+    "total": 23,
+    "passed": 23,
+    "failed": 0,
+    "groups": {
+     "A_isolation": {
+      "total": 3,
+      "passed": 3
+     },
+     "F_invariants": {
+      "total": 11,
+      "passed": 11
+     },
+     "D_rerun": {
+      "total": 3,
+      "passed": 3
+     },
+     "B_partial": {
+      "total": 2,
+      "passed": 2
+     },
+     "C_orphan": {
+      "total": 1,
+      "passed": 1
+     },
+     "E_crash": {
+      "total": 2,
+      "passed": 2
+     },
+     "X_legacy": {
+      "total": 1,
+      "passed": 1
+     }
+    }
+   }
+  },
+  "no2_execution_duplicate_lock": {
+   "concurrency": 8,
+   "locked": {
+    "elapsed_s": 4.94,
+    "db_rows": 8,
+    "telemetry_lines": 8,
+    "logged_json": 8,
+    "corrupt": 0,
+    "overlaps": 0,
+    "leftovers": []
+   },
+   "legacy": {
+    "db_rows": 0,
+    "logged_json": 5,
+    "corrupt": 0,
+    "overlaps": 7,
+    "locked": 8
+   },
+   "check_sh_sha256": "432e9419ee3f968be1f403cae674100e3673172d8496b9fd59f6a6d9db32fa0e"
+  },
+  "no3_ws_timing": {
+   "before": {
+    "at": "2026-11-22T11:39:10+09:00",
+    "compared": 250,
+    "symbols_with_late_feature_bars": 3,
+    "symbols": [
+     "KRW-BLEND",
+     "KRW-ENS",
+     "KRW-ETC"
+    ],
+    "late_feature_refs": 75,
+    "ratio": "3/250",
+    "source": "research/.p55_diag/p55_ws_feature_bridge_v2_20261122.json (v2 원본, 재계산 아님)"
+   },
+   "after": {
+    "symbols_with_late_feature_bars": 0,
+    "symbols": [],
+    "late_feature_refs": 0,
+    "ratio": "0/250"
+   },
+   "now_rule": {
+    "symbols_with_late_feature_bars": 52,
+    "symbols": [
+     "KRW-ADA",
+     "KRW-AI",
+     "KRW-AVAX",
+     "KRW-BARD",
+     "KRW-BCH",
+     "KRW-BERA",
+     "KRW-BLEND",
+     "KRW-BLUR",
+     "KRW-BMT",
+     "KRW-BREV",
+     "KRW-BTC",
+     "KRW-CPOOL",
+     "KRW-CT",
+     "KRW-DOGE",
+     "KRW-DOS",
+     "KRW-DRV",
+     "KRW-ELSA",
+     "KRW-ENA",
+     "KRW-ENS",
+     "KRW-ENSO",
+     "KRW-ETC",
+     "KRW-ETH",
+     "KRW-FOLD",
+     "KRW-GEOD",
+     "KRW-HBAR",
+     "KRW-IN",
+     "KRW-IRYS",
+     "KRW-KAVA",
+     "KRW-LINK",
+     "KRW-META2",
+     "KRW-MMT",
+     "KRW-NEAR",
+     "KRW-ONDO",
+     "KRW-ORCA",
+     "KRW-PIEVERSE",
+     "KRW-POD",
+     "KRW-PUFFER",
+     "KRW-QUID",
+     "KRW-SANC",
+     "KRW-SOL",
+     "KRW-SUI",
+     "KRW-TRUMP",
+     "KRW-TRX",
+     "KRW-UNI",
+     "KRW-USDT",
+     "KRW-VANA",
+     "KRW-VVV",
+     "KRW-WAVES",
+     "KRW-WLD",
+     "KRW-XLM",
+     "KRW-XRP",
+     "KRW-ZKP"
+    ],
+    "late_feature_refs": 1909,
+    "ratio": "52/250",
+    "note": "같은 250건을 **지금 DB** 로 다시 계산한 값. 판단 이후 백필된 봉까지 들어와 위반 종목이 늘어난다(수정 전 규칙에는 필터가 없어 그 봉을 그대로 썼다)."
+   },
+   "feature_changed": 85,
+   "signal_changed": 25,
+   "seed": {
+    "compared": 250,
+    "max_abs_rule_diff": 0.0,
+    "intraday_feature_diffs": 0,
+    "max_intraday_feature_diff": 0.0,
+    "gate_flips": 0,
+    "note": "3시간 시드는 UTC 일 시작(09:00 KST)을 덮지 못하는 시각 이후 일내 특징(f_intraday_pos·f_dist_day_low)이 달라진다. v3 는 2일 시드로 통일한다."
+   },
+   "seed_now": {
+    "at": "2026-11-22T12:20:17+09:00",
+    "round_at": "2026-11-22T12:15:00+09:00",
+    "markets": 150,
+    "compared": 103,
+    "max_abs_rule_diff": 0.0,
+    "mean_abs_rule_diff": 0.0,
+    "intraday_feature_diffs": 27,
+    "max_intraday_feature_diff": 0.4364864864864857,
+    "gate_flips": 0,
+    "note": "UTC 일 시작(09:00 KST)을 3시간 창이 덮지 못하는 시각대의 실측 차이"
+   }
+  },
+  "no7_shadow": {
+   "new_trades": 0,
+   "entries": 0,
+   "signals": 0,
+   "quotes": {
+    "ws_orderbook_messages": 0,
+    "orderbook_snapshots": 0,
+    "live_quote_symbols": 0,
+    "exit_quote_checks": 0,
+    "note": "진입·청산 후보가 없어 5분 경로는 WS 호가를 구독하지 않았다(0건). 즉 '완전 호가 관측'은 이 경로에서 0건이며, 호가 관측은 별도 WS 2tier 연구 경로에서만 있다."
+   }
+  },
+  "no8_ops": {
+   "data_loss": {
+    "tick_gap_over_12min": 0,
+    "tick_gaps": [
+     4.38,
+     0.57,
+     5.0,
+     2.32,
+     5.44,
+     2.52,
+     1.26,
+     1.03,
+     0.17,
+     1.12,
+     1.41,
+     0.88,
+     1.44,
+     4.84,
+     4.82,
+     5.62,
+     4.78,
+     2.59,
+     2.17,
+     5.37
+    ],
+    "missing_rounds": 0,
+    "error_ticks": 0,
+    "error_examples": []
+   },
+   "ops_429": {
+    "http_429_total": 98,
+    "last_http_429_count": 0,
+    "tick_delta_sum": 0,
+    "tick_429_max": 98
+   },
+   "cpu": {
+    "prod": {
+     "n": 58,
+     "p50": 8551.0,
+     "mean": 6602.1,
+     "max_": 23492.0
+    },
+    "duty": 4.086
+   },
+   "storage": {
+    "live": 102400,
+    "mirror": 98304,
+    "archive": 122880,
+    "p56": 2092410
+   },
+   "unchanged": {
+    "frozen_param_equal": true,
+    "frozen_code_equal": true,
+    "collector_mtime": "2026-11-22T06:04:37",
+    "shadow_check_mtime": "2026-11-22T11:14:57"
+   }
+  }
+ },
+ "p0_1": {
+  "modified": "<WORKSPACE>/research/p55_prospective_shadow_runner.py",
+  "backup": "<WORKSPACE>/research/.bak_p56_pre_p0_20261122.py",
+  "savepoints": true,
+  "persisted_count_column": "ticks.exits_filled_persisted",
+  "checks": {
+   "total": 23,
+   "passed": 23,
+   "failed": 0,
+   "groups": {
+    "A_isolation": {
+     "total": 3,
+     "passed": 3
+    },
+    "F_invariants": {
+     "total": 11,
+     "passed": 11
+    },
+    "D_rerun": {
+     "total": 3,
+     "passed": 3
+    },
+    "B_partial": {
+     "total": 2,
+     "passed": 2
+    },
+    "C_orphan": {
+     "total": 1,
+     "passed": 1
+    },
+    "E_crash": {
+     "total": 2,
+     "passed": 2
+    },
+    "X_legacy": {
+     "total": 1,
+     "passed": 1
+    }
+   }
+  }
+ },
+ "p0_2": {
+  "wrapper": "<WORKSPACE>/research/p56_check_wrapper_staging.sh",
+  "stress": {
+   "total": 9,
+   "passed": 9,
+   "failed": 0,
+   "groups": {
+    "LOCKED": {
+     "total": 7,
+     "passed": 7
+    },
+    "LEGACY": {
+     "total": 1,
+     "passed": 1
+    },
+    "NO_TOUCH": {
+     "total": 1,
+     "passed": 1
+    }
+   }
+  },
+  "run_source": {
+   "recorded": 24,
+   "estimated": 34,
+   "counts": {
+    "est:scheduled": 23,
+    "est:manual_or_validation": 11,
+    "manual_check": 5,
+    "scheduled": 19
+   }
+  },
+  "applied_to_scheduled_action": false
+ },
+ "p1_ws": {
+  "script": "<WORKSPACE>/research/p56_ws_feature_v3.py",
+  "ledger": "<WORKSPACE>/research/.p56_track_a/ws_v3_ledger.db",
+  "strategy_version": "ws_300_v3",
+  "compared": 250,
+  "before": {
+   "at": "2026-11-22T11:39:10+09:00",
+   "compared": 250,
+   "symbols_with_late_feature_bars": 3,
+   "symbols": [
+    "KRW-BLEND",
+    "KRW-ENS",
+    "KRW-ETC"
+   ],
+   "late_feature_refs": 75,
+   "ratio": "3/250",
+   "source": "research/.p55_diag/p55_ws_feature_bridge_v2_20261122.json (v2 원본, 재계산 아님)"
+  },
+  "after": {
+   "symbols_with_late_feature_bars": 0,
+   "symbols": [],
+   "late_feature_refs": 0,
+   "ratio": "0/250"
+  },
+  "seed_s": 172800,
+  "incomplete_bars": 0
+ },
+ "p4": {
+  "archive": {
+   "built": true,
+   "auto_ingest": false,
+   "counts": {
+    "events": 3,
+    "event_identity": 3,
+    "event_features": 27,
+    "quote_snapshots": 64,
+    "fills": 6,
+    "rejections": 2
+   },
+   "last_ingest": "2026-11-22T10:56:23+09:00"
+  },
+  "operating_structure": "단기: 예약 분할 유지 + flock/mktemp 래퍼로 중복·충돌 제거(승인 후 check.sh 교체). 중기: 호가 연속 수집이 필요해지는 시점에 별도 상주 호스트 비용을 사용자에게 제시.",
+  "mirror": {
+   "path": "<WORKSPACE>/research/.p55_prospective/prospective_shadow.db",
+   "exists": true,
+   "bytes": 98304,
+   "mtime": "2026-11-22T11:46:47"
+  }
+ },
+ "approvals_needed": [
+  {
+   "item": "예약 check.sh → flock/mktemp 래퍼 교체",
+   "reason": "라이브 예약 파일 변경은 별도 승인 사항(지시서 명시)"
+  },
+  {
+   "item": "5분 라이브 경로의 수신기록 창을 2일로 통일",
+   "reason": "동결 실행 경로 변경"
+  },
+  {
+   "item": "동결 P1·P2 규칙 후보 0건 대응(임계·감시풀)",
+   "reason": "동결 변경, 사용자 결정 필요"
+  },
+  {
+   "item": "별도 상주 호스트 도입",
+   "reason": "월 비용 발생"
+  }
+ ],
+ "artifacts": {
+  "report": "<WORKSPACE>/research/reports/gpt_56th_track_a_20261122.md",
+  "verify": "<WORKSPACE>/research/test_results/verify_p56_track_a_20261122.json",
+  "p0": "<WORKSPACE>/research/.p56_track_a/p0_savepoint_fault_injection.json",
+  "wrapper_stress": "<WORKSPACE>/research/.p56_track_a/p0_wrapper_stress.json",
+  "ws_v3": "<WORKSPACE>/research/.p56_track_a/p1_ws_v3.json",
+  "ops": "<WORKSPACE>/research/.p56_track_a/p4_ops.json",
+  "ws_ledger": "<WORKSPACE>/research/.p56_track_a/ws_v3_ledger.db"
+ }
+}

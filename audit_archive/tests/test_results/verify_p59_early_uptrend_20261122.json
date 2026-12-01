@@ -1,0 +1,436 @@
+{
+ "built_kst": "2026-11-22T14:15:55+09:00",
+ "script": "research/verify_p59_early_uptrend.py",
+ "target": "research/p59_early_uptrend_strategy.py (GPT 59차 선행매수전략)",
+ "pass_": 69,
+ "total": 69,
+ "all_pass": true,
+ "failed": [],
+ "inputs": {
+  "ops_bars_sha256": "e8c32839b56285d026122056b1d28c7d0f1d761b3689a2c5ceaad2f28adb693a",
+  "cost_table_sha256": "af47e0862d94953861b056642cb2757f806aeeb5e21f3fac42f31c089d1d2917",
+  "boundary_base_kst": "2026-11-22T13:19:10+09:00",
+  "script_sha256": "6c824cabf27662e82e772715a5e5bb1b6afa1d941f41e4a66eef3dc18d2fee7c",
+  "verify_sha256": "e4a391b9bf6a03e24cbc4a9152d4cf76e39dcf82d33d06951e73b3be331d7202"
+ },
+ "rest_calls": 0,
+ "orders_placed": 0,
+ "promotions": 0,
+ "reservations": 0,
+ "checks": [
+  {
+   "id": "A1",
+   "desc": "시장 수 재현(302)",
+   "pass": true,
+   "detail": "(302, 302)"
+  },
+  {
+   "id": "A2",
+   "desc": "1분봉 행수 재현(1,793,598)",
+   "pass": true,
+   "detail": "(1793598, 1793598)"
+  },
+  {
+   "id": "A3-5",
+   "desc": "E5(5분+3%) 사건 수 원자료 재계산 일치",
+   "pass": true,
+   "detail": "(1206, 1206)"
+  },
+  {
+   "id": "A3-15",
+   "desc": "E15(15분+5%) 사건 수 원자료 재계산 일치",
+   "pass": true,
+   "detail": "(497, 497)"
+  },
+  {
+   "id": "A3-60",
+   "desc": "E60(60분+5%) 사건 수 원자료 재계산 일치",
+   "pass": true,
+   "detail": "(386, 386)"
+  },
+  {
+   "id": "A4",
+   "desc": "급등 에피소드 병합 재계산 일치",
+   "pass": true,
+   "detail": "(902, 902, 902)"
+  },
+  {
+   "id": "A5",
+   "desc": "surge5/pop3 에피소드 재계산 일치",
+   "pass": true,
+   "detail": "(523, 523, 379, 379)"
+  },
+  {
+   "id": "A6",
+   "desc": "에피소드 A = 가장 이른 창 시작(표본 일관성)",
+   "pass": true,
+   "detail": "[('KRW-ADA', '2026-11-15 10:43', [60]), ('KRW-AHT', '2026-11-11 17:33', [5]), ('KRW-AI', '2026-11-20 17:45', [5, 15])]"
+  },
+  {
+   "id": "A7",
+   "desc": "5분 판단 틱 수 재계산 일치(3,743)",
+   "pass": true,
+   "detail": "(3743, 3743)"
+  },
+  {
+   "id": "A8",
+   "desc": "사건행 r15 원자료 재계산 일치(표본 120 · 최대오차<1e-3)",
+   "pass": true,
+   "detail": "n=120 max=5.00e-05"
+  },
+  {
+   "id": "A9",
+   "desc": "사건행 r120 원자료 재계산 일치(표본 120 · 최대오차<1e-3)",
+   "pass": true,
+   "detail": "n=120 max=5.00e-05"
+  },
+  {
+   "id": "B0",
+   "desc": "패널 축 정합(X.shape = 302×틱×특징)",
+   "pass": true,
+   "detail": "(302, 3743)"
+  },
+  {
+   "id": "B0b",
+   "desc": "유효 셀 수 일치(1,121,402)",
+   "pass": true,
+   "detail": "1121402"
+  },
+  {
+   "id": "B1-5",
+   "desc": "item1 E5(5분+3%) 사건 수 원자료 일치",
+   "pass": true,
+   "detail": "(1206, 1206, 1206)"
+  },
+  {
+   "id": "B1-15",
+   "desc": "item1 E15(15분+5%) 사건 수 원자료 일치",
+   "pass": true,
+   "detail": "(497, 497, 497)"
+  },
+  {
+   "id": "B1-60",
+   "desc": "item1 E60(60분+5%) 사건 수 원자료 일치",
+   "pass": true,
+   "detail": "(385, 385, 386)"
+  },
+  {
+   "id": "B2",
+   "desc": "item1 E15 가격 p50(15/30/60/120분) 원자료 재계산 일치",
+   "pass": true,
+   "detail": "{'15': (0.0034, 0.0034), '30': (0.0064, 0.0064), '60': (0.0132, 0.0132), '120': (0.0253, 0.0253)}"
+  },
+  {
+   "id": "B3",
+   "desc": "item1 대조군 셀 수 재계산 일치",
+   "pass": true,
+   "detail": "(1091367, 1091367)"
+  },
+  {
+   "id": "B4",
+   "desc": "동일종목 백분위: 거래대금·고저폭이 상위(중앙≥0.9)",
+   "pass": true,
+   "detail": "{'tv60': 0.9932, 'rng60': 0.9899, 'r15': 0.7769}"
+  },
+  {
+   "id": "B5",
+   "desc": "구조 AUC 방향: fill60≥0.85 · hl30≥0.6 · disthi60≤0.30(역방향)",
+   "pass": true,
+   "detail": "{'fill60': 0.9231, 'hl30': 0.7112, 'disthi60': 0.1715}"
+  },
+  {
+   "id": "C1",
+   "desc": "기저율 재계산 일치(전체 0.99% · 유동성 1.16%)",
+   "pass": true,
+   "detail": "(0.0099, 0.0116)"
+  },
+  {
+   "id": "C2",
+   "desc": "선택 변형(E_lowonly) 점화 수 원자료 재계산 일치",
+   "pass": true,
+   "detail": "(17981, 17981)"
+  },
+  {
+   "id": "C3",
+   "desc": "선택 변형 정밀도 재계산 일치",
+   "pass": true,
+   "detail": "(0.019, 0.019)"
+  },
+  {
+   "id": "C4",
+   "desc": "3군(급등/단순소폭/비급등) 건수 재계산 일치",
+   "pass": true,
+   "detail": "({'surge': 342, 'mild': 6168, 'flat': 11471}, {'surge': 342, 'mild': 6168, 'flat': 11471})"
+  },
+  {
+   "id": "C5",
+   "desc": "surge vs mild 모형 AUC 재적합 일치(DEV/OOS)",
+   "pass": true,
+   "detail": "(0.8178, 0.8178, 0.8356, 0.8356)"
+  },
+  {
+   "id": "C6",
+   "desc": "발견 건수 재계산 일치(347)",
+   "pass": true,
+   "detail": "(347, 347)"
+  },
+  {
+   "id": "C7",
+   "desc": "매수가능 선행 중앙 재계산 일치(63분)",
+   "pass": true,
+   "detail": "(63.0, 63.0)"
+  },
+  {
+   "id": "C8",
+   "desc": "30~120분 선행 비율 재계산 일치(판단 82.13% · 진입 78.67%)",
+   "pass": true,
+   "detail": "(0.8213, 0.8213, 0.7867, 0.7867)"
+  },
+  {
+   "id": "C9",
+   "desc": "item2 gross 필드=비율(단위 결함 확인)",
+   "pass": true,
+   "detail": "fraction=-0.001202 field=-0.0012 pct=-0.120%"
+  },
+  {
+   "id": "D1",
+   "desc": "확률 모형 재학습 AUC 일치(DEV 0.864 · OOS 0.871)",
+   "pass": true,
+   "detail": "(0.8638, 0.8638, 0.8708, 0.8708)"
+  },
+  {
+   "id": "D2",
+   "desc": "DEV 문턱 재계산 일치(q0.95 = 0.0629)",
+   "pass": true,
+   "detail": "(0.062882, 0.062882)"
+  },
+  {
+   "id": "D3",
+   "desc": "대표 설정(H15_q0.95) 거래 수 재실행 일치(206)",
+   "pass": true,
+   "detail": "(206, 206)"
+  },
+  {
+   "id": "D4",
+   "desc": "대표 설정 거래당 순수익 재실행 일치",
+   "pass": true,
+   "detail": "(-0.9422, -0.9422)"
+  },
+  {
+   "id": "D5",
+   "desc": "대표 설정 시도당 순수익 재실행 일치",
+   "pass": true,
+   "detail": "(-1.0139, -1.0139)"
+  },
+  {
+   "id": "D6",
+   "desc": "대표 설정 OOS 순수익 재실행 일치",
+   "pass": true,
+   "detail": "(-0.7331, -0.7331)"
+  },
+  {
+   "id": "D7",
+   "desc": "거래당·시도당 모두 음수(비용차감)",
+   "pass": true,
+   "detail": "(-0.9422, -1.0139)"
+  },
+  {
+   "id": "D8",
+   "desc": "30개 설정 전부 음수 · OOS CI 하한 양수 0개 → 승격 불가",
+   "pass": true,
+   "detail": "(30, -0.8079, -0.5505, -0.8855, '승격 불가')"
+  },
+  {
+   "id": "D9",
+   "desc": "거래단위 비용 항등(net = gross − 종목비용) 전건 일치",
+   "pass": true,
+   "detail": "위반 0/206 · 최대오차 1.78e-15"
+  },
+  {
+   "id": "D10",
+   "desc": "자금묶임 표본 = 대표 거래 수 · 체류시간 ≤ 보유",
+   "pass": true,
+   "detail": "(206, 206, 7.1, 15)"
+  },
+  {
+   "id": "D11",
+   "desc": "oracle 에피소드 수 재계산 일치(523)",
+   "pass": true,
+   "detail": "(523, 523)"
+  },
+  {
+   "id": "D12",
+   "desc": "oracle MFE120 중앙 재계산 일치",
+   "pass": true,
+   "detail": "(8.65, 8.6486)"
+  },
+  {
+   "id": "D13",
+   "desc": "oracle +2% 도달률 재계산 일치(99.4%)",
+   "pass": true,
+   "detail": "(0.9943, 0.9943)"
+  },
+  {
+   "id": "D14",
+   "desc": "oracle +2% 목표 순수익 재계산 일치",
+   "pass": true,
+   "detail": "(1.4049, 1.4049)"
+  },
+  {
+   "id": "D15",
+   "desc": "oracle gross60 중앙 재계산 일치",
+   "pass": true,
+   "detail": "(4.08, 4.0838)"
+  },
+  {
+   "id": "D16",
+   "desc": "share_mfe_ge_cost 저장값 전부 0.0(단위 무효) · 거래단위 대체값 44.7%",
+   "pass": true,
+   "detail": "(True, 0.4466)"
+  },
+  {
+   "id": "D17",
+   "desc": "전조 전수 MFE15≥비용 비율 재계산(0 아님)",
+   "pass": true,
+   "detail": "0.1294"
+  },
+  {
+   "id": "E1",
+   "desc": "비용표 종목별 full/light 재계산 일치",
+   "pass": true,
+   "detail": "불일치 0/300"
+  },
+  {
+   "id": "E2",
+   "desc": "light = 57차 정의식(수수료 0.10% + 슬리피지)",
+   "pass": true,
+   "detail": "{'full_bps': 99.9, 'light_bps': 59.6}"
+  },
+  {
+   "id": "E3",
+   "desc": "비용은 추정치로 명시(실시간 호가 실측 아님)",
+   "pass": true,
+   "detail": "57차 WS 5단 사다리에서 1백만원 시장가 VWAP의 중간가 대비 편차(중앙값)로 산출한 **사후 적용 추정치**. 59차 표본 구간에 실시간"
+  },
+  {
+   "id": "E4",
+   "desc": "손익분기 비용 < 수수료 10bp(구조적 불가)",
+   "pass": true,
+   "detail": "4.97"
+  },
+  {
+   "id": "F1",
+   "desc": "보고서 존재·충분한 길이",
+   "pass": true,
+   "detail": "16593"
+  },
+  {
+   "id": "F2",
+   "desc": "첫 페이지 3문항(①발견률 ②매수 가능성 ③비용차감 순수익) 존재",
+   "pass": true,
+   "detail": "None"
+  },
+  {
+   "id": "F3",
+   "desc": "첫 페이지에 승격 불가 판정 명시",
+   "pass": true,
+   "detail": "None"
+  },
+  {
+   "id": "F4",
+   "desc": "비용 추정 분리 절(추정 vs 실측) 존재",
+   "pass": true,
+   "detail": "None"
+  },
+  {
+   "id": "F5",
+   "desc": "단위 결함 절(§9) 존재·대체값 기재",
+   "pass": true,
+   "detail": "None"
+  },
+  {
+   "id": "F6",
+   "desc": "백데이터 헤드라인 = item3/item2 값",
+   "pass": true,
+   "detail": "{'per_trade_net_pct': -0.9422, 'per_attempt_net_pct': -1.0139, 'discovery_rate': 0.6635, 'config': 'H15_q0.95'}"
+  },
+  {
+   "id": "F7",
+   "desc": "백데이터 verdict: 승격 불가 · 자동주문 0 · 예약 0",
+   "pass": true,
+   "detail": "{'promotion': '승격 불가', 'promote': False, 'orders_placed': 0, 'promotions': 0, 'auto_enabled': False, 'reservations': 0}"
+  },
+  {
+   "id": "F8",
+   "desc": "스크립트 sha256 기록 일치",
+   "pass": true,
+   "detail": "6c824cabf27662e8"
+  },
+  {
+   "id": "F9",
+   "desc": "데이터 결함 4건 이상 · 처리방침 기재",
+   "pass": true,
+   "detail": "5"
+  },
+  {
+   "id": "F10",
+   "desc": "백데이터에 스캐너 설계·자금묶임·확률 십분위 포함",
+   "pass": true,
+   "detail": "None"
+  },
+  {
+   "id": "G1",
+   "desc": "보호파일 21개 sha256 — 57차 기준 기록 대비 변경 0",
+   "pass": true,
+   "detail": "{'n': 21, 'changed': [], 'missing': []}"
+  },
+  {
+   "id": "G2",
+   "desc": "보호파일 실행 전/후 동일",
+   "pass": true,
+   "detail": "None"
+  },
+  {
+   "id": "G3",
+   "desc": "읽기전용 입력(ops_bars.npz·cost_table.json) 미변경",
+   "pass": true,
+   "detail": "{'research/.p57_track_b/ops_bars.npz': 'e8c32839b562', 'research/.p57_track_b/cost_table.json': 'af47e0862d94'}"
+  },
+  {
+   "id": "G4",
+   "desc": "예약 작업 목록 변화 0(새 예약 등록 없음)",
+   "pass": true,
+   "detail": "{'before': 13, 'after': 13}"
+  },
+  {
+   "id": "H1",
+   "desc": "거래소 REST·주문·소켓 호출 코드 0",
+   "pass": true,
+   "detail": "없음"
+  },
+  {
+   "id": "H2",
+   "desc": "DB 쓰기 SQL 0(1분봉은 mode=ro 읽기만)",
+   "pass": true,
+   "detail": "mode=ro"
+  },
+  {
+   "id": "H3",
+   "desc": "운영 HTTP 429 Δ0 · 요청 카운터 무증가",
+   "pass": true,
+   "detail": "(98, 98)"
+  },
+  {
+   "id": "H4",
+   "desc": "자동주문·승격 0 · 검증 스크립트도 DB 쓰기 없음",
+   "pass": true,
+   "detail": "{'auto_enabled': False, 'found': []}"
+  },
+  {
+   "id": "H5",
+   "desc": "아카이브·동결 전략 파일 무수정(보호목록에 포함)",
+   "pass": true,
+   "detail": "None"
+  }
+ ]
+}

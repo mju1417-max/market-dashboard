@@ -1,0 +1,984 @@
+{
+  "task": "54차 트랙A — 업비트 Public WebSocket 수신기 20/72/302 무간섭 검증",
+  "generated_kst": "2026-11-22T08:47:59+09:00",
+  "protocol": {
+    "endpoint": "wss://api.upbit.com/websocket/v1",
+    "library": "websockets(sync/async)",
+    "python": "research/.venv_research",
+    "order_krw": 1000000.0,
+    "fee_round_trip": 0.001
+  },
+  "probes": {
+    "spec_fields": {
+      "candle.1m": [
+        "candle_acc_trade_price",
+        "candle_acc_trade_volume",
+        "candle_date_time_kst",
+        "candle_date_time_utc",
+        "code",
+        "high_price",
+        "low_price",
+        "opening_price",
+        "stream_type",
+        "timestamp",
+        "trade_price",
+        "type"
+      ],
+      "trade": [
+        "ask_bid",
+        "best_ask_price",
+        "best_ask_size",
+        "best_bid_price",
+        "best_bid_size",
+        "change",
+        "change_price",
+        "code",
+        "prev_closing_price",
+        "sequential_id",
+        "stream_type",
+        "timestamp",
+        "trade_date",
+        "trade_price",
+        "trade_time",
+        "trade_timestamp",
+        "trade_volume",
+        "type"
+      ],
+      "ticker": [
+        "acc_ask_volume",
+        "acc_bid_volume",
+        "acc_trade_price",
+        "acc_trade_price_24h",
+        "acc_trade_volume",
+        "acc_trade_volume_24h",
+        "ask_bid",
+        "change",
+        "change_price",
+        "change_rate",
+        "code",
+        "delisting_date",
+        "high_price",
+        "highest_52_week_date",
+        "highest_52_week_price",
+        "is_trading_suspended",
+        "low_price",
+        "lowest_52_week_date",
+        "lowest_52_week_price",
+        "market_state",
+        "market_warning",
+        "opening_price",
+        "prev_closing_price",
+        "signed_change_price",
+        "signed_change_rate",
+        "stream_type",
+        "timestamp",
+        "trade_date",
+        "trade_price",
+        "trade_time",
+        "trade_timestamp",
+        "trade_volume",
+        "type"
+      ],
+      "orderbook": [
+        "code",
+        "level",
+        "orderbook_units",
+        "stream_type",
+        "timestamp",
+        "total_ask_size",
+        "total_bid_size",
+        "type"
+      ]
+    },
+    "spec_counts": {
+      "candle.1m": 3,
+      "trade": 3,
+      "ticker": 24,
+      "orderbook": 77
+    },
+    "capacity": {
+      "candle_1m_max": {
+        "codes_requested": 300,
+        "msgs": 450,
+        "error": {},
+        "info": {
+          "connect_sec": 45.486
+        },
+        "per_type": {
+          "candle.1m": {
+            "msgs": 450,
+            "distinct_codes": 300
+          }
+        },
+        "error_msgs": []
+      },
+      "orderbook_max": {
+        "codes_requested": 300,
+        "msgs": 8489,
+        "error": {},
+        "info": {
+          "connect_sec": 47.391
+        },
+        "per_type": {
+          "orderbook": {
+            "msgs": 8489,
+            "distinct_codes": 300
+          }
+        },
+        "error_msgs": []
+      },
+      "candle_plus_orderbook_max": {
+        "codes_requested": 300,
+        "msgs": 7588,
+        "error": {},
+        "info": {
+          "connect_sec": 45.492
+        },
+        "per_type": {
+          "candle.1m": {
+            "msgs": 453,
+            "distinct_codes": 300
+          },
+          "orderbook": {
+            "msgs": 7135,
+            "distinct_codes": 300
+          }
+        },
+        "error_msgs": []
+      },
+      "all_types_100": {
+        "codes_requested": 100,
+        "msgs": 3446,
+        "error": {},
+        "info": {
+          "connect_sec": 45.486
+        },
+        "per_type": {
+          "candle.1m": {
+            "msgs": 156,
+            "distinct_codes": 100
+          },
+          "trade": {
+            "msgs": 214,
+            "distinct_codes": 100
+          },
+          "ticker": {
+            "msgs": 360,
+            "distinct_codes": 100
+          },
+          "orderbook": {
+            "msgs": 2716,
+            "distinct_codes": 100
+          }
+        },
+        "error_msgs": []
+      }
+    },
+    "limits_ticker": {
+      "15": {
+        "requested": 15,
+        "distinct_codes_seen": 15,
+        "msgs": 21,
+        "error": {},
+        "info": {
+          "connect_sec": 20.512
+        },
+        "error_samples": [],
+        "missing_sample": []
+      },
+      "50": {
+        "requested": 50,
+        "distinct_codes_seen": 50,
+        "msgs": 100,
+        "error": {},
+        "info": {
+          "connect_sec": 20.485
+        },
+        "error_samples": [],
+        "missing_sample": []
+      },
+      "100": {
+        "requested": 100,
+        "distinct_codes_seen": 100,
+        "msgs": 161,
+        "error": {},
+        "info": {
+          "connect_sec": 20.535
+        },
+        "error_samples": [],
+        "missing_sample": []
+      },
+      "200": {
+        "requested": 200,
+        "distinct_codes_seen": 200,
+        "msgs": 354,
+        "error": {},
+        "info": {
+          "connect_sec": 20.523
+        },
+        "error_samples": [],
+        "missing_sample": []
+      }
+    },
+    "error_cases": {
+      "bad_market": {
+        "type": {
+          "ticker": [
+            "KRW-NOSUCHCOIN"
+          ]
+        },
+        "msgs": [],
+        "error": {},
+        "info": {
+          "connect_sec": 6.516
+        },
+        "count": 0
+      },
+      "bad_type": {
+        "type": {
+          "ticker_typo": [
+            "KRW-BTC"
+          ]
+        },
+        "msgs": [
+          {
+            "error": {
+              "name": "INVALID_PARAM",
+              "message": "ticker_typo 은 지원하지 않는 타입입니다."
+            }
+          }
+        ],
+        "error": {
+          "exception": "ConnectionClosedOK: received 1000 (OK); then sent 1000 (OK)"
+        },
+        "info": {
+          "connect_sec": 0.632
+        },
+        "count": 1
+      },
+      "empty_codes": {
+        "type": {
+          "ticker": []
+        },
+        "msgs": [
+          {
+            "error": {
+              "name": "INVALID_PARAM",
+              "message": "codes 필드가 비어 있습니다."
+            }
+          }
+        ],
+        "error": {
+          "exception": "ConnectionClosedOK: received 1000 (OK); then sent 1000 (OK)"
+        },
+        "info": {
+          "connect_sec": 0.635
+        },
+        "count": 1
+      },
+      "bad_type_name": {
+        "response": "{\"error\":{\"message\":\"nosuchtype 은 지원하지 않는 타입입니다.\",\"name\":\"INVALID_PARAM\"}}"
+      }
+    }
+  },
+  "stages": {
+    "stage20": {
+      "markets": 20,
+      "wall_sec": 150.2,
+      "window_kst": [
+        "2026-11-22T08:09:17+09:00",
+        "2026-11-22T08:11:47+09:00"
+      ],
+      "msgs_per_sec": 49.12,
+      "bytes_per_sec": 129597.3,
+      "cpu_pct_of_core": 2.38,
+      "rss_mb_max": 39.18,
+      "reconnects": 0,
+      "close_detect_ms_all": {
+        "n": 35,
+        "median": 6104,
+        "p90": 38103,
+        "p99": 55104,
+        "max": 55104,
+        "min": 1103,
+        "mean": 12819.3,
+        "share_lt_1s": 0.0,
+        "share_lt_5s": 0.3714
+      },
+      "close_detect_ms_top20": {
+        "n": 35,
+        "median": 6104,
+        "p90": 38103,
+        "p99": 55104,
+        "max": 55104,
+        "min": 1103,
+        "mean": 12819.3,
+        "share_lt_1s": 0.0,
+        "share_lt_5s": 0.3714
+      },
+      "final_state_stale_ms": {
+        "n": 25,
+        "median": 7896,
+        "p90": 19896,
+        "p99": 54896,
+        "max": 54896,
+        "min": -104,
+        "mean": 11415.3,
+        "share_lt_1s": 0.24,
+        "share_lt_5s": 0.4
+      },
+      "grid_coverage": {
+        "cells": 20,
+        "observed": 18,
+        "coverage_rate": 0.9,
+        "no_trade_cells_filled_flat": 2,
+        "true_loss_cells": 0,
+        "effective_coverage_excl_no_trade": 1.0
+      },
+      "duplicates": {
+        "candle_msgs": 344,
+        "sig_dup_updates": 0,
+        "sig_dup_rate": 0.0,
+        "orderbook_records": 7034,
+        "orderbook_dup_updates": 1,
+        "orderbook_dup_rate": 0.00014
+      },
+      "volume_fidelity": {
+        "bars_compared_steady": 38,
+        "exact_match": 27,
+        "exact_match_share": 0.71053,
+        "ws_lt_rest": 11,
+        "ws_lt_rest_share": 0.28947,
+        "median_deficit_pct": 2.879,
+        "max_deficit_pct": 55.509,
+        "subscribe_first_bars": 19,
+        "subscribe_first_bars_deficit": 0,
+        "note": "구독 첫 봉은 SNAPSHOT(중간 상태)만 도달할 수 있어 제외 집계"
+      },
+      "rest_same_window": {
+        "stage_markets_n": 50,
+        "stage_markets_median_sec": 200,
+        "stage_markets_p90_sec": 261,
+        "stage_markets_max_sec": 586,
+        "stage_markets_mean_sec": 217.0,
+        "all_markets_n": 248,
+        "all_markets_median_sec": 213,
+        "all_markets_p90_sec": 469
+      },
+      "http_429": {
+        "before": 98,
+        "mid": 98,
+        "after": 98,
+        "collector_cycles_before": 644,
+        "collector_cycles_after": 644
+      },
+      "sub_errors": []
+    },
+    "stage72": {
+      "markets": 72,
+      "wall_sec": 200.21,
+      "window_kst": [
+        "2026-11-22T08:11:52+09:00",
+        "2026-11-22T08:15:12+09:00"
+      ],
+      "msgs_per_sec": 76.4,
+      "bytes_per_sec": 204381.3,
+      "cpu_pct_of_core": 3.92,
+      "rss_mb_max": 40.67,
+      "reconnects": 0,
+      "close_detect_ms_all": {
+        "n": 104,
+        "median": 11100,
+        "p90": 46102,
+        "p99": 57101,
+        "max": 60101,
+        "min": 1101,
+        "mean": 16201.2,
+        "share_lt_1s": 0.0,
+        "share_lt_5s": 0.3462
+      },
+      "close_detect_ms_top20": {
+        "n": 58,
+        "median": 5101,
+        "p90": 35101,
+        "p99": 54101,
+        "max": 56101,
+        "min": 1101,
+        "mean": 12245.6,
+        "share_lt_1s": 0.0,
+        "share_lt_5s": 0.4483
+      },
+      "final_state_stale_ms": {
+        "n": 62,
+        "median": 6899,
+        "p90": 35899,
+        "p99": 44899,
+        "max": 46899,
+        "min": -101,
+        "mean": 13559.7,
+        "share_lt_1s": 0.1452,
+        "share_lt_5s": 0.3871
+      },
+      "grid_coverage": {
+        "cells": 144,
+        "observed": 83,
+        "coverage_rate": 0.57639,
+        "no_trade_cells_filled_flat": 61,
+        "true_loss_cells": 0,
+        "effective_coverage_excl_no_trade": 1.0
+      },
+      "duplicates": {
+        "candle_msgs": 513,
+        "sig_dup_updates": 0,
+        "sig_dup_rate": 0.0,
+        "orderbook_records": 14782,
+        "orderbook_dup_updates": 3,
+        "orderbook_dup_rate": 0.0002
+      },
+      "volume_fidelity": {
+        "bars_compared_steady": 130,
+        "exact_match": 111,
+        "exact_match_share": 0.85385,
+        "ws_lt_rest": 19,
+        "ws_lt_rest_share": 0.14615,
+        "median_deficit_pct": 90.357,
+        "max_deficit_pct": 100.0,
+        "subscribe_first_bars": 68,
+        "subscribe_first_bars_deficit": 0,
+        "note": "구독 첫 봉은 SNAPSHOT(중간 상태)만 도달할 수 있어 제외 집계"
+      },
+      "rest_same_window": {
+        "stage_markets_n": 206,
+        "stage_markets_median_sec": 142,
+        "stage_markets_p90_sec": 269,
+        "stage_markets_max_sec": 466,
+        "stage_markets_mean_sec": 147.06,
+        "all_markets_n": 398,
+        "all_markets_median_sec": 159,
+        "all_markets_p90_sec": 461
+      },
+      "http_429": {
+        "before": 98,
+        "mid": 98,
+        "after": 98,
+        "collector_cycles_before": 644,
+        "collector_cycles_after": 645
+      },
+      "sub_errors": []
+    },
+    "stage302": {
+      "markets": 300,
+      "wall_sec": 282.09,
+      "window_kst": [
+        "2026-11-22T08:21:44+09:00",
+        "2026-11-22T08:26:26+09:00"
+      ],
+      "msgs_per_sec": 177.42,
+      "bytes_per_sec": 474498.7,
+      "cpu_pct_of_core": 6.92,
+      "rss_mb_max": 48.28,
+      "reconnects": 0,
+      "close_detect_ms_all": {
+        "n": 215,
+        "median": 14104,
+        "p90": 51105,
+        "p99": 59105,
+        "max": 60104,
+        "min": 1093,
+        "mean": 20127.0,
+        "share_lt_1s": 0.0,
+        "share_lt_5s": 0.2465
+      },
+      "close_detect_ms_top20": {
+        "n": 84,
+        "median": 5105,
+        "p90": 35104,
+        "p99": 53103,
+        "max": 56104,
+        "min": 1093,
+        "mean": 11709.8,
+        "share_lt_1s": 0.0,
+        "share_lt_5s": 0.4405
+      },
+      "final_state_stale_ms": {
+        "n": 135,
+        "median": 6896,
+        "p90": 31896,
+        "p99": 47896,
+        "max": 57807,
+        "min": -534,
+        "mean": 12021.0,
+        "share_lt_1s": 0.1259,
+        "share_lt_5s": 0.4444
+      },
+      "grid_coverage": {
+        "cells": 900,
+        "observed": 234,
+        "coverage_rate": 0.26,
+        "no_trade_cells_filled_flat": 666,
+        "true_loss_cells": 0,
+        "effective_coverage_excl_no_trade": 1.0
+      },
+      "duplicates": {
+        "candle_msgs": 1365,
+        "sig_dup_updates": 0,
+        "sig_dup_rate": 0.0,
+        "orderbook_records": 48683,
+        "orderbook_dup_updates": 0,
+        "orderbook_dup_rate": 0.0
+      },
+      "volume_fidelity": {
+        "bars_compared_steady": 295,
+        "exact_match": 271,
+        "exact_match_share": 0.91864,
+        "ws_lt_rest": 24,
+        "ws_lt_rest_share": 0.08136,
+        "median_deficit_pct": 53.661,
+        "max_deficit_pct": 99.869,
+        "subscribe_first_bars": 193,
+        "subscribe_first_bars_deficit": 1,
+        "note": "구독 첫 봉은 SNAPSHOT(중간 상태)만 도달할 수 있어 제외 집계"
+      },
+      "rest_same_window": {
+        "stage_markets_n": 463,
+        "stage_markets_median_sec": 161,
+        "stage_markets_p90_sec": 378,
+        "stage_markets_max_sec": 574,
+        "stage_markets_mean_sec": 189.19,
+        "all_markets_n": 468,
+        "all_markets_median_sec": 161,
+        "all_markets_p90_sec": 378
+      },
+      "http_429": {
+        "before": 98,
+        "mid": 98,
+        "after": 98,
+        "collector_cycles_before": 646,
+        "collector_cycles_after": 647
+      },
+      "sub_errors": []
+    },
+    "stage302b": {
+      "markets": 300,
+      "wall_sec": 284.12,
+      "window_kst": [
+        "2026-11-22T08:34:00+09:00",
+        "2026-11-22T08:38:44+09:00"
+      ],
+      "msgs_per_sec": 161.13,
+      "bytes_per_sec": 430042.4,
+      "cpu_pct_of_core": 6.25,
+      "rss_mb_max": 47.87,
+      "reconnects": 0,
+      "close_detect_ms_all": {
+        "n": 215,
+        "median": 13098,
+        "p90": 50096,
+        "p99": 59105,
+        "max": 60096,
+        "min": 1096,
+        "mean": 19741.4,
+        "share_lt_1s": 0.0,
+        "share_lt_5s": 0.2605
+      },
+      "close_detect_ms_top20": {
+        "n": 84,
+        "median": 7097,
+        "p90": 39095,
+        "p99": 54097,
+        "max": 60096,
+        "min": 1096,
+        "mean": 13912.8,
+        "share_lt_1s": 0.0,
+        "share_lt_5s": 0.4167
+      },
+      "final_state_stale_ms": {
+        "n": 127,
+        "median": 7895,
+        "p90": 32903,
+        "p99": 47904,
+        "max": 49902,
+        "min": -1096,
+        "mean": 11965.8,
+        "share_lt_1s": 0.189,
+        "share_lt_5s": 0.3937
+      },
+      "grid_coverage": {
+        "cells": 900,
+        "observed": 231,
+        "coverage_rate": 0.25667,
+        "no_trade_cells_filled_flat": 669,
+        "true_loss_cells": 0,
+        "effective_coverage_excl_no_trade": 1.0
+      },
+      "duplicates": {
+        "candle_msgs": 1379,
+        "sig_dup_updates": 0,
+        "sig_dup_rate": 0.0,
+        "orderbook_records": 44403,
+        "orderbook_dup_updates": 4,
+        "orderbook_dup_rate": 9e-05
+      },
+      "volume_fidelity": {
+        "bars_compared_steady": 297,
+        "exact_match": 278,
+        "exact_match_share": 0.93603,
+        "ws_lt_rest": 19,
+        "ws_lt_rest_share": 0.06397,
+        "median_deficit_pct": 23.074,
+        "max_deficit_pct": 99.537,
+        "subscribe_first_bars": 179,
+        "subscribe_first_bars_deficit": 1,
+        "note": "구독 첫 봉은 SNAPSHOT(중간 상태)만 도달할 수 있어 제외 집계"
+      },
+      "rest_same_window": {
+        "stage_markets_n": 453,
+        "stage_markets_median_sec": 171,
+        "stage_markets_p90_sec": 348,
+        "stage_markets_max_sec": 583,
+        "stage_markets_mean_sec": 186.57,
+        "all_markets_n": 456,
+        "all_markets_median_sec": 170,
+        "all_markets_p90_sec": 348
+      },
+      "http_429": {
+        "before": 98,
+        "mid": 98,
+        "after": 98,
+        "collector_cycles_before": 647,
+        "collector_cycles_after": 648
+      },
+      "sub_errors": []
+    },
+    "stage302_chaos": {
+      "markets": 300,
+      "wall_sec": 102.09,
+      "window_kst": [
+        "2026-11-22T08:28:16+09:00",
+        "2026-11-22T08:29:58+09:00"
+      ],
+      "msgs_per_sec": 179.34,
+      "bytes_per_sec": 469224.7,
+      "cpu_pct_of_core": 6.02,
+      "rss_mb_max": 43.49,
+      "reconnects": 1,
+      "close_detect_ms_all": {
+        "n": 55,
+        "median": 23093,
+        "p90": 48104,
+        "p99": 55103,
+        "max": 56103,
+        "min": 1094,
+        "mean": 24028.8,
+        "share_lt_1s": 0.0,
+        "share_lt_5s": 0.2
+      },
+      "close_detect_ms_top20": {
+        "n": 22,
+        "median": 14095,
+        "p90": 34105,
+        "p99": 49103,
+        "max": 49103,
+        "min": 1094,
+        "mean": 15373.2,
+        "share_lt_1s": 0.0,
+        "share_lt_5s": 0.3182
+      },
+      "final_state_stale_ms": {
+        "n": 47,
+        "median": 494,
+        "p90": 505,
+        "p99": 509,
+        "max": 509,
+        "min": -59509,
+        "mean": -14855.8,
+        "share_lt_1s": 1.0,
+        "share_lt_5s": 1.0
+      },
+      "grid_coverage": {
+        "cells": 0,
+        "observed": 0,
+        "coverage_rate": null,
+        "no_trade_cells_filled_flat": 0,
+        "true_loss_cells": 0,
+        "effective_coverage_excl_no_trade": null
+      },
+      "duplicates": {
+        "candle_msgs": 946,
+        "sig_dup_updates": 294,
+        "sig_dup_rate": 0.31078,
+        "orderbook_records": 17362,
+        "orderbook_dup_updates": 236,
+        "orderbook_dup_rate": 0.01359
+      },
+      "volume_fidelity": {
+        "bars_compared_steady": 67,
+        "exact_match": 58,
+        "exact_match_share": 0.86567,
+        "ws_lt_rest": 9,
+        "ws_lt_rest_share": 0.13433,
+        "median_deficit_pct": 16.863,
+        "max_deficit_pct": 95.258,
+        "subscribe_first_bars": 128,
+        "subscribe_first_bars_deficit": 3,
+        "note": "구독 첫 봉은 SNAPSHOT(중간 상태)만 도달할 수 있어 제외 집계"
+      },
+      "rest_same_window": {
+        "stage_markets_n": 147,
+        "stage_markets_median_sec": 258,
+        "stage_markets_p90_sec": 596,
+        "stage_markets_max_sec": 606,
+        "stage_markets_mean_sec": 216.52,
+        "all_markets_n": 148,
+        "all_markets_median_sec": 258,
+        "all_markets_p90_sec": 596
+      },
+      "http_429": {
+        "before": 98,
+        "mid": 98,
+        "after": 98,
+        "collector_cycles_before": 647,
+        "collector_cycles_after": 647
+      },
+      "sub_errors": [
+        {
+          "ts_kst": "2026-11-22T08:28:58.365+09:00",
+          "kind": "connection",
+          "error": "ChaosDisconnect: forced reconnect test"
+        }
+      ]
+    },
+    "stage20_errpath": {
+      "markets": 20,
+      "wall_sec": 45.18,
+      "window_kst": [
+        "2026-11-22T08:31:13+09:00",
+        "2026-11-22T08:31:58+09:00"
+      ],
+      "msgs_per_sec": 39.89,
+      "bytes_per_sec": 103748.0,
+      "cpu_pct_of_core": 1.92,
+      "rss_mb_max": 38.33,
+      "reconnects": 1,
+      "close_detect_ms_all": {
+        "n": 5,
+        "median": 49101,
+        "p90": 51102,
+        "p99": 51102,
+        "max": 51102,
+        "min": 16092,
+        "mean": 37899.8,
+        "share_lt_1s": 0.0,
+        "share_lt_5s": 0.0
+      },
+      "close_detect_ms_top20": {
+        "n": 5,
+        "median": 49101,
+        "p90": 51102,
+        "p99": 51102,
+        "max": 51102,
+        "min": 16092,
+        "mean": 37899.8,
+        "share_lt_1s": 0.0,
+        "share_lt_5s": 0.0
+      },
+      "final_state_stale_ms": {
+        "n": 0,
+        "median": null,
+        "p90": null,
+        "p99": null,
+        "max": null,
+        "min": null,
+        "mean": null
+      },
+      "grid_coverage": {
+        "cells": 0,
+        "observed": 0,
+        "coverage_rate": null,
+        "no_trade_cells_filled_flat": 0,
+        "true_loss_cells": 0,
+        "effective_coverage_excl_no_trade": null
+      },
+      "duplicates": {
+        "candle_msgs": 122,
+        "sig_dup_updates": 0,
+        "sig_dup_rate": 0.0,
+        "orderbook_records": 1679,
+        "orderbook_dup_updates": 0,
+        "orderbook_dup_rate": 0.0
+      },
+      "volume_fidelity": {
+        "bars_compared_steady": 5,
+        "exact_match": 5,
+        "exact_match_share": 1.0,
+        "ws_lt_rest": 0,
+        "ws_lt_rest_share": 0.0,
+        "median_deficit_pct": null,
+        "max_deficit_pct": null,
+        "subscribe_first_bars": 20,
+        "subscribe_first_bars_deficit": 5,
+        "note": "구독 첫 봉은 SNAPSHOT(중간 상태)만 도달할 수 있어 제외 집계"
+      },
+      "rest_same_window": {
+        "stage_markets_n": 19,
+        "stage_markets_median_sec": 138,
+        "stage_markets_p90_sec": 139,
+        "stage_markets_max_sec": 149,
+        "stage_markets_mean_sec": 138.53,
+        "all_markets_n": 81,
+        "all_markets_median_sec": 145,
+        "all_markets_p90_sec": 480
+      },
+      "http_429": {
+        "before": 98,
+        "mid": 98,
+        "after": 98,
+        "collector_cycles_before": 647,
+        "collector_cycles_after": 647
+      },
+      "sub_errors": [
+        {
+          "ts_kst": "2026-11-22T08:31:14.111+09:00",
+          "error": {
+            "name": "INVALID_PARAM",
+            "message": "bad_type_x 은 지원하지 않는 타입입니다."
+          },
+          "action": "drop_type:bad_type_x"
+        },
+        {
+          "ts_kst": "2026-11-22T08:31:14.228+09:00",
+          "kind": "connection",
+          "error": "Resubscribe: subscription error handled"
+        }
+      ]
+    }
+  },
+  "orderbook": {
+    "stage20": {
+      "records": 7034,
+      "codes": 20,
+      "both_sides_share": 1.0,
+      "spread_bps_median": 7.852,
+      "spread_bps_p90": 26.008,
+      "buy_vwap_slip_bps_median": 0.0,
+      "buy_vwap_slip_bps_p90": 4.833,
+      "sell_vwap_slip_bps_median": 0.0,
+      "sell_vwap_slip_bps_p90": 0.0,
+      "buy_slip_gt_0_5bp_share": 0.22832,
+      "buy_unfilled_share": 0.0,
+      "sell_unfilled_share": 0.0,
+      "ex_to_recv_ms_median": 59,
+      "ex_to_recv_ms_p90": 62,
+      "fee_rt_bps": 10.0
+    },
+    "stage20_errpath": {
+      "records": 1679,
+      "codes": 20,
+      "both_sides_share": 1.0,
+      "spread_bps_median": 11.255,
+      "spread_bps_p90": 35.524,
+      "buy_vwap_slip_bps_median": 0.0,
+      "buy_vwap_slip_bps_p90": 2.146,
+      "sell_vwap_slip_bps_median": 0.0,
+      "sell_vwap_slip_bps_p90": 0.0,
+      "buy_slip_gt_0_5bp_share": 0.20012,
+      "buy_unfilled_share": 0.0,
+      "sell_unfilled_share": 0.0,
+      "ex_to_recv_ms_median": 52,
+      "ex_to_recv_ms_p90": 60,
+      "fee_rt_bps": 10.0
+    },
+    "stage302": {
+      "records": 48683,
+      "codes": 300,
+      "both_sides_share": 1.0,
+      "spread_bps_median": 29.895,
+      "spread_bps_p90": 93.458,
+      "buy_vwap_slip_bps_median": 0.0,
+      "buy_vwap_slip_bps_p90": 15.801,
+      "sell_vwap_slip_bps_median": 0.0,
+      "sell_vwap_slip_bps_p90": 0.0,
+      "buy_slip_gt_0_5bp_share": 0.28267,
+      "buy_unfilled_share": 0.0,
+      "sell_unfilled_share": 0.0,
+      "ex_to_recv_ms_median": 54,
+      "ex_to_recv_ms_p90": 62,
+      "fee_rt_bps": 10.0
+    },
+    "stage302_chaos": {
+      "records": 17362,
+      "codes": 300,
+      "both_sides_share": 1.0,
+      "spread_bps_median": 32.0,
+      "spread_bps_p90": 80.972,
+      "buy_vwap_slip_bps_median": 0.0,
+      "buy_vwap_slip_bps_p90": 10.676,
+      "sell_vwap_slip_bps_median": 0.0,
+      "sell_vwap_slip_bps_p90": 0.0,
+      "buy_slip_gt_0_5bp_share": 0.32059,
+      "buy_unfilled_share": 0.0,
+      "sell_unfilled_share": 0.0,
+      "ex_to_recv_ms_median": 54,
+      "ex_to_recv_ms_p90": 62,
+      "fee_rt_bps": 10.0
+    },
+    "stage302b": {
+      "records": 44403,
+      "codes": 300,
+      "both_sides_share": 1.0,
+      "spread_bps_median": 30.565,
+      "spread_bps_p90": 93.458,
+      "buy_vwap_slip_bps_median": 0.0,
+      "buy_vwap_slip_bps_p90": 16.17,
+      "sell_vwap_slip_bps_median": 0.0,
+      "sell_vwap_slip_bps_p90": 0.0,
+      "buy_slip_gt_0_5bp_share": 0.30219,
+      "buy_unfilled_share": 0.0,
+      "sell_unfilled_share": 0.0,
+      "ex_to_recv_ms_median": 54,
+      "ex_to_recv_ms_p90": 56,
+      "fee_rt_bps": 10.0
+    },
+    "stage72": {
+      "records": 14782,
+      "codes": 72,
+      "both_sides_share": 1.0,
+      "spread_bps_median": 15.302,
+      "spread_bps_p90": 50.804,
+      "buy_vwap_slip_bps_median": 0.0,
+      "buy_vwap_slip_bps_p90": 2.779,
+      "sell_vwap_slip_bps_median": 0.0,
+      "sell_vwap_slip_bps_p90": 0.0,
+      "buy_slip_gt_0_5bp_share": 0.17109,
+      "buy_unfilled_share": 0.0,
+      "sell_unfilled_share": 0.0,
+      "ex_to_recv_ms_median": 58,
+      "ex_to_recv_ms_p90": 61,
+      "fee_rt_bps": 10.0
+    }
+  },
+  "tests": {
+    "passed": 12,
+    "total": 12,
+    "all_pass": true
+  },
+  "verdicts": {
+    "single_connection_300_markets": true,
+    "ws_latency_median_top20_ms_stage302": 5105,
+    "rest_latency_median_sec_same_window": 161,
+    "true_data_loss_bars": 0,
+    "operational_429_delta": 0,
+    "db_writes": 0,
+    "rest_candle_calls": 0,
+    "scheduled_action_registered": false
+  },
+  "artifacts": [
+    "research/p54_ws_probe.py",
+    "research/p54_ws_receiver.py",
+    "research/verify_p54_ws.py",
+    "research/p54_ws_report.py",
+    "research/reports/gpt_54th_track_a_ws_20261122.md",
+    "research/.p54_ws/analysis.json",
+    "research/.p54_ws/book_summary.json"
+  ]
+}

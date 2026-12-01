@@ -1,0 +1,600 @@
+{
+ "version": "verify_42nd_infra/1.0.0",
+ "generated_at": "2026-11-21 09:12:13",
+ "scope": "42차 트랙1 — P0-A/P0-B(정규지표) · P0-C(US 워크포워드 Q1) · P1-A(진단) · P1-B(지문) · P1-C(시각정합)",
+ "summary": {
+  "total": 37,
+  "passed": 37,
+  "failed": 0,
+  "all_pass": true,
+  "by_group": {
+   "P0-A": {
+    "n": 5,
+    "passed": 5,
+    "failed": 0
+   },
+   "P0-B": {
+    "n": 6,
+    "passed": 6,
+    "failed": 0
+   },
+   "P0-C": {
+    "n": 10,
+    "passed": 10,
+    "failed": 0
+   },
+   "P1-A": {
+    "n": 4,
+    "passed": 4,
+    "failed": 0
+   },
+   "P1-B": {
+    "n": 6,
+    "passed": 6,
+    "failed": 0
+   },
+   "P1-C": {
+    "n": 6,
+    "passed": 6,
+    "failed": 0
+   }
+  },
+  "fails": []
+ },
+ "items": [
+  {
+   "group": "P0-A",
+   "check": "24h 집계기 실행(무과금·AI 0회)",
+   "result": "PASS",
+   "detail": "2026-11-21 09:12:12 KST"
+  },
+  {
+   "group": "P0-A",
+   "check": "42차 10개 지표가 모두 존재",
+   "result": "PASS",
+   "detail": "all present"
+  },
+  {
+   "group": "P0-A",
+   "check": "24h 미도달을 정직하게 표기",
+   "result": "PASS",
+   "detail": "24시간 미도달 — 경과 3.56시간동안의 실측만 적는다(24h 로 꾸며내지 않음)"
+  },
+  {
+   "group": "P0-A",
+   "check": "error_ratio 코드 원인 규명·수정(옛 0 vs 새 값)",
+   "result": "PASS",
+   "detail": {
+    "legacy_checkpoint_based": 0.0,
+    "fixed_run_status_based": 0.125,
+    "run_status_dist": {
+     "no_new_data": 4,
+     "partial": 3,
+     "error": 1
+    },
+    "checkpoint_dist": {
+     "ok": 4,
+     "partial_checkpoint": 4
+    }
+   }
+  },
+  {
+   "group": "P0-B",
+   "check": "run_status·checkpoint_status 를 서로 다른 모집단으로 명시",
+   "result": "PASS",
+   "detail": {
+    "run": "정규 회차 수(scheduled · UP)",
+    "ckpt": "체크포인트를 남긴 정규 회차 수"
+   }
+  },
+  {
+   "group": "P0-B",
+   "check": "부분 체크포인트 다음 정규 회차 완료율 산출",
+   "result": "PASS",
+   "detail": {
+    "n": 3,
+    "rate": 0.6667,
+    "detail": [
+     {
+      "at": "2026-11-21 06:08:03",
+      "rotation_id": "ROT_24d738a70ecf",
+      "ckpt": "partial_checkpoint",
+      "deferred": [],
+      "next_at": "2026-11-21 06:38:13",
+      "next_steps": null,
+      "not_resumed": []
+     },
+     {
+      "at": "2026-11-21 07:08:22",
+      "rotation_id": "ROT_cd24b9f1e7a3",
+      "ckpt": "partial_checkpoint",
+      "deferred": [
+       6,
+       8
+      ],
+      "next_at": "2026-11-21 07:37:54",
+      "next_steps": {
+       "6": "ok",
+       "8": "ok"
+      },
+      "not_resumed": []
+     },
+     {
+      "at": "2026-11-21 08:38:00",
+      "rotation_id": "ROT_a5772cef5137",
+      "ckpt": "partial_checkpoint",
+      "deferred": [],
+      "next_at": "2026-11-21 09:08:17",
+      "next_steps": null,
+      "not_resumed": [
+       "engine_unfinished"
+      ]
+     },
+     {
+      "at": "2026-11-21 09:08:17",
+      "rotation_id": "ROT_db74e3564f0b",
+      "ckpt": "partial_checkpoint",
+      "deferred": [
+       8
+      ],
+      "next_at": null,
+      "next_steps": null,
+      "not_resumed": [
+       8
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "group": "P0-B",
+   "check": "deferred 이어받기(회차·단계) 실측",
+   "result": "PASS",
+   "detail": {
+    "rounds": 2,
+    "steps": "2/2"
+   }
+  },
+  {
+   "group": "P0-B",
+   "check": "TTL 6h 만료 폐기·superseded 수 산출",
+   "result": "PASS",
+   "detail": {
+    "ttl": 0,
+    "superseded": {
+     "dropped": 0,
+     "runs": 0,
+     "note": "입력이 바뀌어 이전 run_key 의 pending 을 폐기한 수(superseded_by_new_input)."
+    }
+   }
+  },
+  {
+   "group": "P0-B",
+   "check": "재개 후 원장 중복 여부(고유키 기준, post-fix)",
+   "result": "PASS",
+   "detail": {
+    "candidate_trials": 0,
+    "strategy_registry": 0,
+    "rotation_failure_links": 82,
+    "research_panel": 0,
+    "rotation_runs": 0
+   }
+  },
+  {
+   "group": "P0-B",
+   "check": "legacy 중복(41차 이전 링크)을 따로 셈",
+   "result": "PASS",
+   "detail": {
+    "since": "2026-11-21 06:27:00",
+    "rows": 2,
+    "distinct": 2,
+    "dupes": 0,
+    "legacy_rows": 88,
+    "note": "legacy 는 41차 이전 회차가 rotation_id 기준 link_id 로 남긴 행이다(값은 같고 행만 많다). 중복 여부 판정은 post_fix 로 본다."
+   }
+  },
+  {
+   "group": "P0-A",
+   "check": "정규 회차 실측이 테스트 회차와 분리됨",
+   "result": "PASS",
+   "detail": {
+    "scheduled": 10,
+    "test": 1
+   }
+  },
+  {
+   "group": "P0-C",
+   "check": "워크포워드 산출물 존재",
+   "result": "PASS",
+   "detail": "2026-11-18 09:08:00"
+  },
+  {
+   "group": "P0-C",
+   "check": "42차 10개 지표가 4개 정책 모두에 존재",
+   "result": "PASS",
+   "detail": {
+    "A": [],
+    "B": [],
+    "C": [],
+    "BC": []
+   }
+  },
+  {
+   "group": "P0-C",
+   "check": "매 시점 과거 수신분만 사용(누출 0 설계 명시)",
+   "result": "PASS",
+   "detail": "미래 누출 0: 정책의 특징량·점수는 **자기 마지막 방문 시각까지**의 봉만 쓴다. 미방문 구간은 모른다. 정답 사건만 전체 봉에서 계산하고, 감지는 관측분으로만 판정한다."
+  },
+  {
+   "group": "P0-C",
+   "check": "상위 k 포함을 사전포착으로 세지 않음(감지=방문 시각)",
+   "result": "PASS",
+   "detail": "정책이 그 봉을 **실제로 fetch 한 라운드 시각**. 봉 마감 전에는 볼 수 없다(봉 마감 ≤ 방문 시각)"
+  },
+  {
+   "group": "P0-C",
+   "check": "5·10·15·30분 선행포착률 산출",
+   "result": "PASS",
+   "detail": [
+    {
+     "5m": 0.2955,
+     "10m": 0.25,
+     "15m": 0.2045,
+     "30m": 0.0
+    },
+    {
+     "5m": 0.0455,
+     "10m": 0.0227,
+     "15m": 0.0227,
+     "30m": 0.0
+    },
+    {
+     "5m": 0.3409,
+     "10m": 0.3182,
+     "15m": 0.2727,
+     "30m": 0.0
+    },
+    {
+     "5m": 0.0455,
+     "10m": 0.0227,
+     "15m": 0.0227,
+     "30m": 0.0
+    }
+   ]
+  },
+  {
+   "group": "P0-C",
+   "check": "정책별 동일 요청 예산",
+   "result": "PASS",
+   "detail": {
+    "req_per_round": 220,
+    "source": "queue_stats 실측 처리량 기반(정책별 총 요청 동일)",
+    "chart_sec": 0.108,
+    "spark_sec": 0.07
+   }
+  },
+  {
+   "group": "P0-C",
+   "check": "API 요청·바이트·실행시간 산출",
+   "result": "PASS",
+   "detail": {
+    "A": {
+     "req": 220.0,
+     "sec": 23.75
+    },
+    "B": {
+     "req": 220.0,
+     "sec": 20.91
+    },
+    "C": {
+     "req": 220.0,
+     "sec": 23.76
+    },
+    "BC": {
+     "req": 220.0,
+     "sec": 20.91
+    }
+   }
+  },
+  {
+   "group": "P0-C",
+   "check": "방문 모델을 실제 수신 기록과 대조(검증)",
+   "result": "PASS",
+   "detail": {
+    "window": [
+     "2026-11-21 04:08:07",
+     "2026-11-21 09:09:10"
+    ],
+    "research60_real_gap_median_s": 300.0,
+    "research60_sim_gap_median_s": 300.0,
+    "sim_visit_to_nearest_real_receipt": {
+     "n": 3540,
+     "median_s": 266.0,
+     "p90_s": 883
+    },
+    "note": "시뮬레이션 A 의 방문 시각과 실제 수신 묶음 시각의 차이(초). 작을수록 방문 모델이 실제 수집기와 맞다."
+   }
+  },
+  {
+   "group": "P0-C",
+   "check": "spark 감시 채널(안 B) 결과를 차트 채널과 분리 표기",
+   "result": "PASS",
+   "detail": {
+    "B": [
+     0.5227,
+     -60.0
+    ],
+    "BC": [
+     0.5227,
+     -60.0
+    ]
+   }
+  },
+  {
+   "group": "P0-C",
+   "check": "실측 vs 시뮬레이션 구분",
+   "result": "PASS",
+   "detail": "4종 큐의 방문 순서·감지·포착률은 **시뮬레이션**이다(운영 코드·예산 무변경)"
+  },
+  {
+   "group": "P1-A",
+   "check": "임시파일 실제 생성 테스트 수행(격리)",
+   "result": "PASS",
+   "detail": {
+    "tempdir_required": false,
+    "missing_tmpdir_errorcode": null,
+    "missing_tmpdir_errorname": null,
+    "memory_avoids_tempdir": true,
+    "memory_peak_kb": 17188,
+    "memory_delta_kb": 5120,
+    "note": "같은 정렬을 TMPDIR 만 바꿔 두 번 돌린다. '정상 ok · 없는 경로 실패'면 CANTOPEN 의 원인이 임시디렉터리이고, memory 모드가 그것을 피한다는 뜻이다."
+   }
+  },
+  {
+   "group": "P1-A",
+   "check": "CANTOPEN 확장 코드·연결 순서 수집",
+   "result": "PASS",
+   "detail": {
+    "errorcode": 14,
+    "errorname": "SQLITE_CANTOPEN",
+    "base": "SQLITE_CANTOPEN",
+    "extended_known": true,
+    "connect_order_present": true,
+    "connect_steps": [],
+    "contenders_has_fd_field": true,
+    "temp_probe_present": true,
+    "temp_probe_verdict": {
+     "tempdir_required": false,
+     "missing_tmpdir_errorcode": null,
+     "missing_tmpdir_errorname": null,
+     "memory_avoids_tempdir": true,
+     "memory_peak_kb": 16928,
+     "memory_delta_kb": 4864,
+     "note": "같은 정렬을 TMPDIR 만 바꿔 두 번 돌린다. '정상 ok · 없는 경로 실패'면 CANTOPEN 의 원인이 임시디렉터리이고, memory 모드가 그것을 피한다는 뜻이다."
+    },
+    "env_present": true
+   }
+  },
+  {
+   "group": "P1-A",
+   "check": "동시 프로세스·POSIX 잠금 정보 수집",
+   "result": "PASS",
+   "detail": {
+    "errorcode": 5,
+    "errorname": "SQLITE_BUSY",
+    "is_busy": true,
+    "holder_seen": false,
+    "posix_locks": true,
+    "connect_order_present": true,
+    "holder_note": "잠금 보유자가 이 프로세스 자신이면 contenders 는 자기 PID 를 제외하므로 비어 있다(POSIX 잠금으로 확인).",
+    "temp_probe_present": true
+   }
+  },
+  {
+   "group": "P1-A",
+   "check": "temp_store=MEMORY 최대 메모리 추정·OOM 위험 실측",
+   "result": "PASS",
+   "detail": {
+    "dev": 28288,
+    "all_rows": 107776,
+    "risk": "낮음",
+    "est": {
+     "formula": "MEMORY 정렬 최대 추가 RSS ≈ 측정 delta (행수에 거의 선형)",
+     "extrapolation_per_100k_rows_kb": 29665.5,
+     "worst_case_1m_rows_kb": 296655.1,
+     "mem_available_kb": 1061472,
+     "mem_total_kb": 3095028
+    }
+   }
+  },
+  {
+   "group": "P1-B",
+   "check": "운영 원장 UP 지문 기준값 존재",
+   "result": "PASS",
+   "detail": [
+    {
+     "key": "input_digest:UP:20766:20776",
+     "value": {
+      "digest": "39055fa661c3debc",
+      "run_key": "bd6a2ab415e2b70e",
+      "n_rows": 95516,
+      "at": "2026-11-21 08:08:48",
+      "algo": "rowmix64/2",
+      "basis": "lab>=0 DEV 전 행(행별 비선형 혼합 → XOR+64bit 합+행수)",
+      "input_snapshot_id": "9e0886d795dafef7",
+      "data_cutoff": 1795212120,
+      "integrity_action": "none"
+     },
+     "updated_at": "2026-11-21 08:08:48"
+    }
+   ]
+  },
+  {
+   "group": "P1-B",
+   "check": "운영 원장 KR·US 지문 유무를 사실대로 기록",
+   "result": "PASS",
+   "detail": {
+    "KR": false,
+    "US": false,
+    "note": "없으면 없는 이유(배포 이후 평가 완료 rotate 회차 없음)를 함께 적는다"
+   }
+  },
+  {
+   "group": "P1-B",
+   "check": "KR 격리: 지문 생성·새 run_key·재평가·Layer2·DEV밖 불변",
+   "result": "PASS",
+   "detail": {
+    "digest_created": true,
+    "new_run_key": true,
+    "reevaluated": true,
+    "integrity_detected": true,
+    "layer2_detected": true,
+    "out_of_dev_invariant": true,
+    "all_pass": true
+   }
+  },
+  {
+   "group": "P1-B",
+   "check": "KR DEV 변경 후 272 격자 재평가 실측",
+   "result": "PASS",
+   "detail": [
+    272,
+    272
+   ]
+  },
+  {
+   "group": "P1-B",
+   "check": "US 격리: 지문 생성·새 run_key·재평가·Layer2·DEV밖 불변",
+   "result": "PASS",
+   "detail": {
+    "digest_created": true,
+    "new_run_key": true,
+    "reevaluated": true,
+    "integrity_detected": true,
+    "layer2_detected": true,
+    "out_of_dev_invariant": true,
+    "all_pass": true
+   }
+  },
+  {
+   "group": "P1-B",
+   "check": "US DEV 변경 후 272 격자 재평가 실측",
+   "result": "PASS",
+   "detail": [
+    272,
+    null
+   ]
+  },
+  {
+   "group": "P1-C",
+   "check": "시각 분리 필드가 3시장 모두 존재",
+   "result": "PASS",
+   "detail": {
+    "upbit": [
+     "last_collect_success",
+     "last_ingest_success",
+     "last_eval_success",
+     "last_generation_rotation",
+     "last_partial_checkpoint",
+     "last_error",
+     "last_error_recovery",
+     "last_new_hypothesis_validation",
+     "no_new_data_rounds_not_counted",
+     "timestamp_semantics",
+     "last_success_meaning",
+     "last_collect_success_meaning",
+     "recovered",
+     "last_round",
+     "source",
+     "legacy_last_success"
+    ],
+    "kr": [
+     "last_collect_success",
+     "last_ingest_success",
+     "last_eval_success",
+     "last_generation_rotation",
+     "last_partial_checkpoint",
+     "last_error",
+     "last_error_recovery",
+     "last_new_hypothesis_validation",
+     "no_new_data_rounds_not_counted",
+     "timestamp_semantics",
+     "last_success_meaning",
+     "last_collect_success_meaning",
+     "last_round",
+     "source",
+     "legacy_last_success"
+    ],
+    "us": [
+     "last_collect_success",
+     "last_ingest_success",
+     "last_eval_success",
+     "last_generation_rotation",
+     "last_partial_checkpoint",
+     "last_error",
+     "last_error_recovery",
+     "last_new_hypothesis_validation",
+     "no_new_data_rounds_not_counted",
+     "timestamp_semantics",
+     "last_success_meaning",
+     "last_collect_success_meaning",
+     "last_round",
+     "source",
+     "legacy_last_success"
+    ]
+   }
+  },
+  {
+   "group": "P1-C",
+   "check": "UP 06:38 정상 회차가 last_ingest_success 에 반영(04:37 과 구분)",
+   "result": "PASS",
+   "detail": {
+    "last_ingest": "2026-11-21 08:08:50",
+    "last_generation": "2026-11-21 04:37:27",
+    "last_eval": "2026-11-21 04:37:30"
+   }
+  },
+  {
+   "group": "P1-C",
+   "check": "오류→복구 시각 분리(06:08 오류, 이후 정상)",
+   "result": "PASS",
+   "detail": {
+    "last_error": "2026-11-21 06:08:03",
+    "recovered": "2026-11-21 06:38:31"
+   }
+  },
+  {
+   "group": "P1-C",
+   "check": "no_new_data 를 새 가설 검증 성공으로 세지 않음",
+   "result": "PASS",
+   "detail": {
+    "last_new_hypothesis_validation": null,
+    "no_new_data_rounds": 38,
+    "semantics": "새 가설을 실제로 평가해 통과(passed>0)를 낸 마지막 회차. no_new_data 는 새 검증 성공이 아니다."
+   }
+  },
+  {
+   "group": "P1-C",
+   "check": "분리 필드의 의미가 코드·문서에 정의됨",
+   "result": "PASS",
+   "detail": 9
+  },
+  {
+   "group": "P1-C",
+   "check": "기존 대시보드 계약 호환(last_success 유지)",
+   "result": "PASS",
+   "detail": {
+    "last_success": "2026-11-21 04:37:27",
+    "meaning": "업비트 기준: 마지막 **새 세대 등록**(research_generations.created_at). 정규 회차가 no_new_data 로 정상 완료해도 새 세대가 없으면 전진하지 않는다."
+   }
+  }
+ ],
+ "artifacts": {
+  "rotation_metrics": "research/evaluation_summaries/p42_rotation_metrics_20261121.json",
+  "us_walkforward": "research/evaluation_summaries/p42_us_walkforward_20261121.json",
+  "sqlite_probe": "research/test_results/p42_sqlite_probe.json",
+  "fingerprint": "research/test_results/p42_fingerprint_kr_us.json"
+ },
+ "elapsed_s": 1.3,
+ "note": "PASS 는 요구 지표가 요구된 의미로 존재·계산됨을 뜻한다. 전략 성과·승격 판단은 별개다. 24시간 무인 운영은 아직 24h 미도달(실제 경과만 기록)."
+}

@@ -1,0 +1,213 @@
+{
+  "schema": "gpt_2021_audit_and_dash_fix",
+  "generated_at": "2026-11-29T21:10:00+09:00",
+  "audit_source": {
+    "label": "2026-11-29 20:21 KST GPT 독립감사 (19:53 공개 자료 기준)",
+    "audited_document": "https://mju1417-max.github.io/market-dashboard/data/status.json",
+    "audited_snapshot_generated_at": "2026-11-29T19:53:49+09:00",
+    "audited_snapshot_commit": "6fc2167"
+  },
+  "item1_bars_oscillation": {
+    "verdict": "REPAIRED_AND_VERIFIED",
+    "symptom_as_reported": "KR COUNT(*) 2.5초 타임아웃 시 절체 전 fetch_log 합계(3,585,670)로 폴백 → 5,317,725 ↔ 7,251,883 진동(하루 20회 넘게)",
+    "measured": {
+      "published_snapshots_today": 154,
+      "snapshots_with_fetch_log_fallback_kr": 33,
+      "share_of_snapshots_wrong": 0.214,
+      "wrong_value": 3585670,
+      "true_value_kr": 1691232,
+      "flip_amplitude": 1894438,
+      "big_flips_ge_100k_today": 9,
+      "fallback_runs": [
+        {"start_kst": "2026-11-29T15:03:57", "end_kst": "2026-11-29T15:09:02", "snapshots": 2},
+        {"start_kst": "2026-11-29T16:18:59", "end_kst": "2026-11-29T16:24:08", "snapshots": 2},
+        {"start_kst": "2026-11-29T17:39:18", "end_kst": "2026-11-29T18:13:51", "snapshots": 8},
+        {"start_kst": "2026-11-29T18:54:07", "end_kst": "2026-11-29T18:58:48", "snapshots": 2},
+        {"start_kst": "2026-11-29T19:33:39", "end_kst": "2026-11-29T20:48:56", "snapshots": 19}
+      ],
+      "up_total_swings": {
+        "note": "UP 은 fetch_log 폴백이 아니라 낡은 복제본(upbit_1m.replica.db)을 읽어 31,667봉 위로 튀었다가 되돌아왔다",
+        "example": "1,126,305(13:13) → 1,157,972(13:18) → 1,129,522(13:23)",
+        "replica_vs_source_at_2100": {"replica": 1154674, "source": 1173921, "delta": -19247}
+      },
+      "evidence_files": [
+        "tmp/audit2021/oscillation_20261129.json (154 공개 스냅숏 원문)",
+        "tmp/audit2021/collect_osc.py"
+      ]
+    },
+    "root_cause": {
+      "file": "research/export_dashboard_json.py",
+      "function": "_bars_count() / db_stats()",
+      "mechanism": "candles_1m = SELECT COUNT(*)(2.5초 Timer+interrupt) → 실패 시 'bars' 키 없음 → db_stats 가 SUM(fetch_log.candles_saved) 를 봉 수로 채택. candles_saved 는 절체 전 잔존 카운터라 KR 3,585,670 vs 실측 1,691,232.",
+      "trigger_cadence": "30분 봉 캐시 만료 회차마다 재측정 → KR 260MB COUNT(*) 10~26초 → 매번 interrupt. 성공한 다음 회차가 캐시를 덮어 1~2회 만에 복구 → 2·2·8·2·19회 묶음.",
+      "why_20_flips_vs_9": "감사는 폴백 '발생 횟수'를 셌고(33 스냅숏), 게시값이 실제로 뒤집힌 전이는 9회다. 진폭·원인은 동일."
+    },
+    "fix": {
+      "policy": "게시 봉 수(candles_1m)는 원천 DB 행 수만 쓴다. SUM(fetch_log.candles_saved) 는 진단 필드(candles_1m_saved)로만 남긴다.",
+      "ladder": [
+        "① 원천 DB SELECT MAX(rowid) — 행 삭제가 없으면 COUNT(*)와 같다(콜드 260MB 실측 0.01초)",
+        "② ①이 예산 초과 시 rowid > 직전rowid 증분 COUNT (rowid 범위 스캔, 실측 0.02초)",
+        "③ 직전 측정 캐시(나이·stale 표기)",
+        "④ 미측정은 null — 0이나 fetch_log 합계로 덮지 않는다"
+      ],
+      "guards": {
+        "deletion_guard": "MIN(rowid)>1 이면 MAX(rowid)를 행 수로 쓰지 않고 미측정 처리",
+        "verification_evidence": "mr_db_facts_verify.json(04:00 --verify-counts, equal=true, 원본 직접) + 파일 신원(inode/device/크기) 일치 + rowid 단조 증가 확인 시 method=source_max_rowid_verified",
+        "last_good": "method=source_* 인 값만 last-good 으로 저장/사용(오염값 3,585,670 차단)",
+        "replica": "원본 열기 실패 시 ① 직전 원본 실측 캐시(stale 표기)를 먼저 쓰고 ② 캐시가 없을 때만 복제본(method=replica_max_rowid, replica_rowid_max 기록). 복제본은 다른 파일이라 라이브 보관량이 아니다(21:00 복제본 1,154,850 vs 원본 1,174,940).",
+        "us_history": "라이브 COUNT(*) 전수 스캔(US 37초) 경로 차단 — 값이 없으면 캐시로 대체"
+      },
+      "publish_fields_added": [
+        "markets.*.candles_1m_method",
+        "markets.*.bars_source{method,file,read_mode,rowid_max,rowid_min,verified{...},forbidden_fallback}",
+        "markets.*.candles_1m_definition (원천 DB 행 수임을 명시)",
+        "totals.candles_1m_by_market / candles_1m_markets_measured / candles_1m_method_by_market"
+      ],
+      "files_changed": [
+        "research/export_dashboard_json.py (백업: research/.bak_p120_pre_barsfix_20261129.py)",
+        "research/collab_ledger.py (백업: research/.bak_p120_pre_barsfix_20261129.py) — _is_source_count() 로 MAX(rowid) 도 원천 카운트로 인정"
+      ],
+      "new_cli": {
+        "--dry-run": "status.json 을 쓰지 않고 시장별 봉 수·출처만 출력",
+        "--verify-bars": "오프라인: 게시 봉 수 vs COUNT(*) 정확 대조(PASS/FAIL, 시장당 10~37초)",
+        "--measure-window": "첫 봉 MIN(ts_utc)을 정확히 재서 캐시에 박음(시장당 3~21초)"
+      }
+    },
+    "verification": {
+      "verify_bars_standalone": {
+        "at": "2026-11-29T21:00 KST",
+        "upbit": {"published": 1173401, "count_exact": 1173401, "diff": 0, "rowid_max": 1173401, "rowid_min": 1},
+        "kr": {"published": 1691232, "count_exact": 1691232, "diff": 0, "rowid_max": 1691232, "rowid_min": 1},
+        "us": {"published": 2471241, "count_exact": 2471241, "diff": 0, "rowid_max": 2471241, "rowid_min": 1},
+        "result": "PASS"
+      },
+      "verify_bars_in_push_context": {
+        "at": "2026-11-29T21:04 KST",
+        "state_dir": "scheduled-actions/📊-업비트-전진검증-채점/state",
+        "result": "PASS (3/3, diff=0)"
+      },
+      "live_publish_after_fix": {
+        "sequence": [
+          {"generated_at": "2026-11-29T20:45:06+09:00", "upbit": 1171319, "kr": 3585670, "us": 2471241, "total": 7228230, "kr_query": "SUM(fetch_log.candles_saved)"},
+          {"generated_at": "2026-11-29T20:53:41+09:00", "upbit": 1171319, "kr": 3585670, "us": 2471241, "total": 7228230, "kr_query": "SUM(fetch_log.candles_saved)"},
+          {"generated_at": "2026-11-29T20:59:07+09:00", "upbit": 1171319, "kr": 1691232, "us": 2471241, "total": 5333792, "kr_query": "MAX(rowid)"},
+          {"generated_at": "2026-11-29T21:03:39+09:00", "upbit": 1173921, "kr": 1691232, "us": 2471241, "total": 5336394, "kr_method": "source_max_rowid_verified"},
+          {"generated_at": "2026-11-29T21:08:38+09:00", "upbit": 1174341, "kr": 1691232, "us": 2471241, "total": 5336814, "kr_method": "source_max_rowid_verified"},
+          {"generated_at": "2026-11-29T21:13:46+09:00", "upbit": 1174940, "kr": 1691232, "us": 2471241, "total": 5337413, "kr_method": "source_max_rowid_verified"},
+          {"generated_at": "2026-11-29T21:18:54+09:00", "upbit": 1175452, "kr": 1691232, "us": 2471241, "total": 5337925, "kr_method": "source_max_rowid_verified"}
+        ],
+        "candle_to_after_fix": {"upbit": "2026-11-29T21:11:00", "kr": "2026-11-27T15:44:00", "us": "2026-11-28T06:59:00"},
+        "verdict": "수정 직후 5회 연속 KR·US 고정, UP만 수집분 단조 증가(+420, +599, +512) — 진동 없음"
+      },
+      "fallback_tests": {
+        "incremental_path": "MAX(rowid) 예산 차단 시 1,691,200+32=1,691,232 (정확)",
+        "cached_path": "측정 불가 시 stale=true + cache_age 표기, fetch_log 미사용",
+        "missing_db": "candles_1m=null (0으로 덮지 않음)",
+        "polluted_last_good": "method 표시 없는 옛 last-good 은 거부"
+      },
+      "timing": {
+        "build_status_before": "50초+ (COUNT(*) 3회 타임아웃 경로)",
+        "build_status_after": "2~3초 (시장당 0.1~1.1초, 콜드 파일에서도 0.01초대 rowid 조회)"
+      }
+    },
+    "residual_limits": [
+      "MAX(rowid)=COUNT(*) 는 '행 삭제 없음' 전제다 — 04:00 --verify-counts(equal=true)와 MIN(rowid)=1 로만 보증하며, 삭제·VACUUM·교체가 보이면 미측정으로 떨어진다(그때는 --verify-bars 재확인 필요).",
+      "첫 봉 시각(candle_from)은 append-only 전제로 한 번 잰 값을 유지한다 — DB 가 교체되면 --measure-window 를 다시 돌려야 한다.",
+      "캐시가 실행 컨텍스트별(state_root)로 나뉜다 — 5분 푸시는 채점 액션 state/, 수동 실행은 research/ 를 쓴다. 실측값은 매 회차 새로 재므로 게시값은 같지만, 폴백(cached) 회차에는 두 값이 다를 수 있다.",
+      "monitor_research_20261120.py 의 research 블록은 자체 MAX(rowid)+검증 경로를 그대로 쓴다(이번 수정 범위 밖, 값은 별도 필드)."
+    ]
+  },
+  "item2_1953_up_collection_and_exits": {
+    "verdict": "42건 오류 = P119 REST 경합(429) — 데이터 유실 없음·복구 완료 / 체결강도 61% = micro 단계 자체 예산 문제(P119 무관) / 26건 청산 = GEN3 120분 만기, 진입(신호) 측 문제",
+    "up_collection_errors": {
+      "cycle_kst": "2026-11-29T19:52:16+09:00 (19:53 게시 회차)",
+      "attempted": 193,
+      "ok_with_bars": 151,
+      "errors": 42,
+      "http_429": 135,
+      "net_errors": 0,
+      "rows_new": 451,
+      "source": "scheduled-actions/📈-업비트-모의투자-분석/state/collect_metrics.jsonl"
+    },
+    "causation": {
+      "finding": "오류 건수는 http_429 와 1:1로 움직인다(429>0 인 회차에만 오류 발생, 429=0 인 회차는 전부 errors=0).",
+      "windows_with_429": [
+        {"kst": "18:32:36-18:57:33", "runs": 6, "errors": [12, 4, 23, 28, 38, 27], "http_429": [47, 18, 94, 101, 118, 112]},
+        {"kst": "19:17:17-19:52:16", "runs": 8, "errors": [40, 30, 26, 26, 30, 31, 33, 42], "http_429": [128, 123, 107, 115, 107, 103, 118, 135]}
+      ],
+      "windows_without_429": "17:02-18:27 · 19:02-19:13 · 19:57-20:47 전 회차 errors=0, http_429=0",
+      "concurrent_cause": {
+        "task": "3시장 장기 분봉·시간봉 데이/스윙 발굴(P119)",
+        "ran_kst": "18:27:52 ~ 20:34:07",
+        "rest_client": "research/.p119/collect_up.py — api.upbit.com/v1/candles/minutes/{15,60,240}, 5스레드, 8 req/s 공유 리미터, 429 시 재시도",
+        "last_collection_write": "bars.db mtime 2026-11-29 19:57",
+        "fit": "429 구간이 P119 실행창 안에 전부 들어가고, P119 의 UP REST 수집이 끝난 19:57 이후 0건으로 돌아선다."
+      },
+      "confidence": "정황 일치(강) — Upbit 429 는 같은 IP 의 초당 한도 초과 신호이고, 그 시간대에 같은 엔드포인트를 때린 다른 클라이언트는 P119 뿐이었다. 다만 P119 쪽에 초 단위 요청 로그가 남지 않아 '그 요청이 원인'까지는 확정하지 않는다.",
+      "data_loss": {
+        "net_errors": 0,
+        "max_gap_per_market_minutes": {"baseline_12_14": {"median": 19, "p90": 43, "gt30min": 67},
+                                        "window_18_20": {"median": 15, "p90": 35, "gt30min": 46},
+                                        "after_20_21": {"median": 10, "p90": 23, "gt30min": 12}},
+        "note": "429 구간의 종목별 최대 공백이 오히려 기준선보다 짧다 — 오류는 회차 내 재시도로 메워졌다."
+      },
+      "recovery": {
+        "from_kst": "2026-11-29T19:57:49",
+        "state": "attempted=234 / ok=234 / errors=0 / http_429=0 (20:47:52 까지 11회 연속)",
+        "fetch_log_now": "UP status=ok 304/304, last_fetched_at 2026-11-29T21:02:41"
+      }
+    },
+    "tick_strength_61pct": {
+      "reading": "2026-11-29 19:52:38 회차 micro=ob302/tk61/100/21.74s!budget — 호가 302마켓 정상, 체결강도 100목표 중 61건만 완료하고 21.7초 예산에서 끊김",
+      "finding": "체결강도 커버리지는 P119 와 무관한 **micro 단계 자체 예산 상한**이다.",
+      "measured_today": {
+        "runs": 203,
+        "tk_median": 98,
+        "budget_hit_runs": "102/203 (50%)",
+        "by_window": {
+          "429_A_18:32-18:58": {"n": 6, "tk_median": 93, "tk_min": 64},
+          "429_B_19:17-19:53": {"n": 8, "tk_median": 96, "tk_min": 61},
+          "baseline_17:00-18:31": {"n": 18, "tk_median": 88, "tk_min": 70},
+          "after_19:57_no429": {"n": 14, "tk_median": 79, "tk_min": 53}
+        }
+      },
+      "note": "429 가 없던 19:57 이후가 오히려 더 낮다(중앙 79, 최저 53). 오늘 최저 tk 는 19:08(48)·11:13(49)·20:58(53) 로 429 구간 밖이다."
+    },
+    "extra_liquidations_26": {
+      "audit_figure": "추가 청산 26건 · 4승 · −16.813%p",
+      "reproduced": {"closed": 26, "wins": 4, "sum_pnl_pct": -16.814, "identify": "GEN3 settled_at 18:19:27 ~ 19:33:32 (exit_ts 18:14 ~ 19:31)"},
+      "by_strategy": {"UPBIT_GEN3": 26, "UP_ZVOL_GATE": 0, "UPBIT_GEN2": 0},
+      "trade_ids": ["UPBIT_GEN3-02127", "UPBIT_GEN3-02132", "UPBIT_GEN3-02133", "UPBIT_GEN3-02134", "UPBIT_GEN3-02135", "UPBIT_GEN3-02136", "UPBIT_GEN3-02137", "UPBIT_GEN3-02138", "UPBIT_GEN3-02139", "UPBIT_GEN3-02140", "UPBIT_GEN3-02141", "UPBIT_GEN3-02142", "UPBIT_GEN3-02143", "UPBIT_GEN3-02144", "UPBIT_GEN3-02145", "UPBIT_GEN3-02146", "UPBIT_GEN3-02147", "UPBIT_GEN3-02148", "UPBIT_GEN3-02149", "UPBIT_GEN3-02150", "UPBIT_GEN3-02151", "UPBIT_GEN3-02152", "UPBIT_GEN3-02153", "UPBIT_GEN3-02154", "UPBIT_GEN3-02155", "UPBIT_GEN3-02156"],
+      "exit_side": {
+        "exit_reasons": {"120분 만기": 26},
+        "tp_sl": "tp_price/sl_price 는 ±50% 자리표시값 — 26건 모두 미도달(최고 MFE +4.00%)",
+        "hold_minutes": {"min": 110, "max": 120},
+        "price_integrity": "26건 전부 entry·exit 봉이 원천 DB 에 존재하고 청구 exit_price 가 봉 종가/시가와 정확히 일치(불일치 0)"
+      },
+      "entry_side": {
+        "entry_gap_vs_signal_close_pct": {"mean": 0.434, "median": 0.300},
+        "entry_delay_sec": {"median": 390, "p90": 900, "max": 1020},
+        "cost_pct": {"roundtrip": 0.2, "sum_over_block": 2.586},
+        "raw_price_move_sum_pct": -14.228,
+        "mfe_pct": {"mean": 1.00, "max": 4.00},
+        "mae_pct": {"mean": -1.48}
+      },
+      "cause": "청산 규칙 결함이 아니라 **진입(신호) 측**이다. 26건 모두 설계대로 120분 만기 청산됐고 가격도 원천 봉과 일치한다. 손실은 ① 진입 시점 가격이 신호봉 종가보다 중앙 +0.30%(평균 +0.43%) 위 = 초기 팝을 쫓아 삼 ② 진입 지연 중앙 6.5분·p90 15분 ③ 진입 후 상승폭(MFE 평균 1.00%)이 같은 날 나머지 GEN3(1.88%)의 절반 — 되돌림이 오지 않은 구간이었다. 비용 2.586%p 를 빼면 가격 손실 −14.228%p.",
+      "context": {
+        "gen3_today": {"closed": 265, "wins": 95, "sum_pnl_pct": -101.088, "mean_pnl_pct": -0.381},
+        "gen3_block_vs_rest": {
+          "block_26": {"win_rate": 15.4, "mean_pnl_pct": -0.647, "mfe_mean": 1.00, "mae_mean": -1.48, "entry_delay_median_s": 390, "entry_gap_median_pct": 0.300},
+          "rest_239": {"win_rate": 38.1, "mean_pnl_pct": -0.353, "mfe_mean": 1.88, "mae_mean": -1.64, "entry_delay_median_s": 360, "entry_gap_median_pct": 0.293}
+        },
+        "zvol_today": {"closed": 10, "wins": 3, "sum_pnl_pct": -7.486, "exit_reasons": {"SL": 7, "TP": 3}},
+        "gen3_cumulative": {"n_closed": 2122, "wins": 899, "sum_pnl_pct": -318.393}
+      }
+    }
+  },
+  "untouched": [
+    "실거래 연결·동결 전략·라이브 추천 발송: 무변경",
+    "🕒 KR 1시간봉 스윙 통합 Shadow: state/ 파일 무변경(읽지도 않음)",
+    "1분봉 DB 3종: mode=ro 읽기만(스키마·행 무변경). 이번 수정은 읽기 방식·표기만 바꾼다",
+    "AI 호출 0회"
+  ]
+}

@@ -1,0 +1,785 @@
+{
+ "run_at": "2026-11-23T07:54:32+09:00",
+ "task": "제67차 트랙A",
+ "items": [
+  {
+   "id": "V01",
+   "name": "패치 적용성(격리 git) · 적용본 해시 · py_compile",
+   "status": "PASS",
+   "measured": {
+    "apply_check_rc": 0,
+    "apply_rc": 0,
+    "applied_matches": true,
+    "py_compile_rc": 0,
+    "orig_sha256": "7644cecb8d42c82c2d95af9e2dd06557cc95b653bad19af15b1dd00666e2b8e7",
+    "patch_sha256": "ac942230f0d50d8951f61e0989705248c842b2b3f3addf16dcb8f3680c99964d",
+    "patch_bytes": 9604,
+    "hunks": 10,
+    "added": 86,
+    "removed": 21
+   },
+   "expect": "check/apply rc=0, 적용본==기존 패치본, py_compile 0"
+  },
+  {
+   "id": "V02",
+   "name": "롤백 경로(백업 cp · git checkout) 실측",
+   "status": "PASS",
+   "measured": {
+    "patch_rollback_verified": true,
+    "rollback_sim": {
+     "applied": true,
+     "restored_cp_matches": true,
+     "restored_git_matches": true
+    }
+   },
+   "expect": "복원 후 원본 SHA-256 일치(두 경로 모두)"
+  },
+  {
+   "id": "V03",
+   "name": "① 콜드 캐시 — 기존 상한 실패 / 패치 성공 / 값 동일",
+   "status": "PASS",
+   "measured": {
+    "old_cap1.6": {
+     "seconds": 1.631,
+     "completed": false,
+     "symbols": null
+    },
+    "old_cap180_s": 50.791,
+    "patched_first": {
+     "ok": true,
+     "symbols": 297,
+     "seconds": 1.1
+    },
+    "patched_second": {
+     "ok": true,
+     "symbols": 297,
+     "seconds": 1.391
+    },
+    "vs_reference": {
+     "keys_equal": true,
+     "n_a": 297,
+     "n_b": 297,
+     "only_a": [],
+     "only_b": [],
+     "max_abs_diff": 0.0
+    }
+   },
+   "expect": "기존 1.6초 미완료, 패치 3초 내 완료, 값 오차 0"
+  },
+  {
+   "id": "V04",
+   "name": "② WAL 쓰기 중 읽기 — mode=ro 최신 / immutable 누락",
+   "status": "PASS",
+   "measured": {
+    "mode_ro_missing": 0,
+    "immutable_missing": 906,
+    "immutable_missing_min": 3.0,
+    "patched_seed_under_write": {
+     "ok": true,
+     "symbols": 302,
+     "seconds": 2.293
+    }
+   },
+   "expect": "mode=ro 놓친 봉 0, immutable 놓친 봉 > 0"
+  },
+  {
+   "id": "V05",
+   "name": "③ 복제본 교체 — 원자 rename 무오류 / 열어 둔 연결 스냅숏 유지",
+   "status": "PASS",
+   "measured": {
+    "atomic": {
+     "reads": 20,
+     "errors": 0,
+     "counts": [
+      36120
+     ]
+    },
+    "held": {
+     "rows_before_swap": 36240,
+     "rows_after_swap": 36240,
+     "same_snapshot": true,
+     "new_connection_rows": 36120,
+     "new_sees_new_file": true
+    },
+    "in_place_bigdb": {
+     "db_bytes": 91426816,
+     "ok_reads": 0,
+     "errors": 6,
+     "error_rate_pct": 100.0,
+     "sample_errors": [
+      "DatabaseError: database disk image is malformed",
+      "DatabaseError: database disk image is malformed",
+      "DatabaseError: database disk image is malformed"
+     ]
+    },
+    "patched_scan_after_publish": {
+     "ok": 6,
+     "none": 0,
+     "err": 0,
+     "details": [
+      {
+       "symbols": 0,
+       "seconds": 1.023
+      },
+      {
+       "symbols": 0,
+       "seconds": 0.986
+      },
+      {
+       "symbols": 0,
+       "seconds": 0.99
+      },
+      {
+       "symbols": 0,
+       "seconds": 0.992
+      },
+      {
+       "symbols": 0,
+       "seconds": 1.058
+      },
+      {
+       "symbols": 0,
+       "seconds": 1.009
+      }
+     ]
+    }
+   },
+   "expect": "원자 0오류, 열어 둔 연결은 이전 스냅숏, 새 연결은 새 파일"
+  },
+  {
+   "id": "V06",
+   "name": "④ 날짜 전환 — KST 00:15~01:25 시드 공백(구조적 침묵) + 교차일 오염 없음",
+   "status": "PASS",
+   "measured": {
+    "empty_window_cases": [
+     [
+      "00:15:10",
+      "orig",
+      0
+     ],
+     [
+      "00:15:10",
+      "patched",
+      0
+     ],
+     [
+      "00:20",
+      "orig",
+      0
+     ],
+     [
+      "00:20",
+      "patched",
+      0
+     ],
+     [
+      "00:40",
+      "orig",
+      0
+     ],
+     [
+      "00:40",
+      "patched",
+      0
+     ],
+     [
+      "01:25",
+      "orig",
+      0
+     ],
+     [
+      "01:25",
+      "patched",
+      0
+     ]
+    ],
+    "first_non_empty": [
+     [
+      "01:26",
+      "orig",
+      302
+     ],
+     [
+      "01:26",
+      "patched",
+      302
+     ]
+    ],
+    "cross_day_diff": {
+     "orig": {
+      "keys_equal": true,
+      "n_a": 0,
+      "n_b": 0,
+      "only_a": [],
+      "only_b": [],
+      "max_abs_diff": 0.0
+     },
+     "patched": {
+      "keys_equal": true,
+      "n_a": 0,
+      "n_b": 0,
+      "only_a": [],
+      "only_b": [],
+      "max_abs_diff": 0.0
+     }
+    }
+   },
+   "expect": "00:15~01:25 양쪽 모두 0종목, 01:26부터 302종목, 교차일 값은 기준집계와 동일"
+  },
+  {
+   "id": "V07",
+   "name": "⑤ 진척 재개 — 실패 회차가 완료 창 저장 / 다음 회차 이어받아 최종 일치",
+   "status": "PASS",
+   "measured": {
+    "run1": {
+     "ok": false,
+     "covered_until": "2026-11-23T00:45:00",
+     "failed_calls": 2,
+     "note": "4번째 창(03:00→03:15)에서 두 번 실패"
+    },
+    "run2": {
+     "ok": true,
+     "covered_until": "2026-11-23T04:35:00"
+    },
+    "final_vs_reference": {
+     "keys_equal": true,
+     "n_a": 302,
+     "n_b": 302,
+     "only_a": [],
+     "only_b": [],
+     "max_abs_diff": 0.0
+    },
+    "old_after_failure": {
+     "seed": null,
+     "cache_saved": null
+    }
+   },
+   "expect": "1회차 실패+진척저장, 2회차 완료, 최종 값 기준집계와 동일"
+  },
+  {
+   "id": "V08",
+   "name": "⑥ 탐지 생략 vs 정상 무신호 vs 세션 게이트 분리",
+   "status": "PASS",
+   "measured": {
+    "orig": [
+     {
+      "case": "정상(시드 성공)",
+      "seed_ok": true,
+      "universe": 302,
+      "scanned": 6,
+      "new_signals": 6,
+      "truncated": true,
+      "signal_symbols": [
+       "KRW-S000",
+       "KRW-S001",
+       "KRW-S002",
+       "KRW-S003",
+       "KRW-S004"
+      ]
+     },
+     {
+      "case": "시드 실패(탐지 생략)",
+      "seed_ok": false,
+      "universe": 0,
+      "scanned": 0,
+      "new_signals": 0,
+      "reason": "당일 고/저 집계 실패(이번 실행 GEN3 탐지 생략)"
+     },
+     {
+      "case": "정상 무신호(규칙 미충족)",
+      "seed_ok": false,
+      "universe": 0,
+      "scanned": 0,
+      "new_signals": 0,
+      "truncated": false
+     },
+     {
+      "case": "세션 게이트(정상 NA)",
+      "session": {
+       "ok": false,
+       "reason": "weekend_or_closed"
+      },
+      "universe": 0,
+      "scanned": 0,
+      "new_signals": 0
+     }
+    ],
+    "patched": [
+     {
+      "case": "정상(시드 성공)",
+      "seed_ok": true,
+      "universe": 302,
+      "scanned": 6,
+      "new_signals": 6,
+      "truncated": true,
+      "signal_symbols": [
+       "KRW-S000",
+       "KRW-S001",
+       "KRW-S002",
+       "KRW-S003",
+       "KRW-S004"
+      ]
+     },
+     {
+      "case": "시드 실패(탐지 생략)",
+      "seed_ok": false,
+      "universe": 0,
+      "scanned": 0,
+      "new_signals": 0,
+      "reason": "당일 고/저 집계 실패(이번 실행 GEN3 탐지 생략)"
+     },
+     {
+      "case": "정상 무신호(규칙 미충족)",
+      "seed_ok": true,
+      "universe": 302,
+      "scanned": 302,
+      "new_signals": 0,
+      "truncated": false
+     },
+     {
+      "case": "세션 게이트(정상 NA)",
+      "session": {
+       "ok": false,
+       "reason": "weekend_or_closed"
+      },
+      "universe": 0,
+      "scanned": 0,
+      "new_signals": 0
+     }
+    ],
+    "warm_scan_rate": {
+     "db": "scheduled-actions/📈-업비트-모의투자-분석/state/upbit_1m.replica.db",
+     "runs": 12,
+     "seed_ok": 0,
+     "rate_pct": 0.0,
+     "seconds": [
+      1.608,
+      1.607,
+      1.653,
+      1.9,
+      1.632,
+      1.628,
+      1.631,
+      1.649,
+      1.631,
+      1.648,
+      1.605,
+      1.643
+     ],
+     "symbols": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "cap5_probe": [
+      {
+       "seconds": 3.528,
+       "completed": true,
+       "symbols": 297
+      },
+      {
+       "seconds": 1.258,
+       "completed": true,
+       "symbols": 297
+      },
+      {
+       "seconds": 1.296,
+       "completed": true,
+       "symbols": 297
+      }
+     ]
+    }
+   },
+   "expect": "시드 실패=scanned 0 / 정상 무신호=scanned>0·신호 0 / 게이트=둘 다 0"
+  },
+  {
+   "id": "V09",
+   "name": "⑦ 수정 전/후 신호·체결·청산 100% 동일",
+   "status": "PASS",
+   "measured": {
+    "compare": {
+     "signals_orig": 6,
+     "signals_patched": 6,
+     "signals_identical": true,
+     "closed_orig": 8,
+     "closed_patched": 8,
+     "closed_identical": true,
+     "stats_orig": {
+      "signals_detected": 14,
+      "entries": 8,
+      "no_fill": 0,
+      "n_closed": 8,
+      "wins": 0,
+      "losses": 8,
+      "sum_pnl_pct": -69.5936,
+      "recommended_n": 8,
+      "recommended_sum_pnl_pct": -69.5936,
+      "exit_reasons": {
+       "120분 만기": 8
+      }
+     },
+     "stats_patched": {
+      "signals_detected": 14,
+      "entries": 8,
+      "no_fill": 0,
+      "n_closed": 8,
+      "wins": 0,
+      "losses": 8,
+      "sum_pnl_pct": -69.5936,
+      "recommended_n": 8,
+      "recommended_sum_pnl_pct": -69.5936,
+      "exit_reasons": {
+       "120분 만기": 8
+      }
+     },
+     "run_count_equal": true
+    },
+    "identical": true
+   },
+   "expect": "신호·청산 목록 동일(표본 > 0)"
+  },
+  {
+   "id": "V10",
+   "name": "⑧ 패치 미적용 확인 + 정상 스캔 원인 구분",
+   "status": "PASS",
+   "measured": {
+    "forward_tracker": {
+     "sha256": "7644cecb8d42c82c2d95af9e2dd06557cc95b653bad19af15b1dd00666e2b8e7",
+     "mtime": "2026-11-20T22:48:27.011000+09:00",
+     "patch_applied": false
+    },
+    "last_scan": {
+     "universe": 0,
+     "scanned": 0,
+     "signal_ms": 1617,
+     "day_seed": {
+      "day_start": "2026-11-23T00:00:00",
+      "ok": false,
+      "reason": "당일 고/저 집계 실패(이번 실행 GEN3 탐지 생략)"
+     },
+     "new_signals": 0
+    },
+    "cache": {
+     "until": "2026-11-23T05:50:05",
+     "symbols": 297
+    },
+    "warm": {
+     "seconds": 1.168,
+     "completed": true,
+     "symbols": 297
+    },
+    "cold": {
+     "seconds": 30.026,
+     "completed": false,
+     "symbols": null
+    }
+   },
+   "expect": "원본 해시 7644cecb…, 패치 미적용, 웜/콜드 실측 기록"
+  },
+  {
+   "id": "V11",
+   "name": "immutable=1 감사 — mode=ro 놓친 봉 0 / immutable 누락 또는 오류",
+   "status": "PASS",
+   "measured": {
+    "mode_ro": {
+     "max_missing_rows": 0,
+     "errors": 0
+    },
+    "immutable": {
+     "max_missing_rows": 604,
+     "max_missing_minutes": 2.0,
+     "errors": 2,
+     "sample_errors": [
+      "DatabaseError: database disk image is malformed",
+      "DatabaseError: database disk image is malformed"
+     ]
+    },
+    "failure_modes": {
+     "immutable_error_rate": "2/8",
+     "note": "활성 WAL writer + 대용량(306MB)에서 immutable=1 은 ⑴ 체크포인트 이전 스냅숏(최대 체크포인트 간격만큼 오래된 봉) 또는 ⑵ 'database disk image is malformed' 로 실패한다. 소형 DB 교차실측(GEN3 FI2)에서는 0오류·3분(906봉) 지연 후 체크포인트에서 점프했다."
+    }
+   },
+   "expect": "mode=ro 0 / immutable >0 또는 오류"
+  },
+  {
+   "id": "V12",
+   "name": "대안 비교 — 샌드박스(읽기전용 dir) mode=ro 실패 / backup·replica 성공",
+   "status": "PASS",
+   "measured": {
+    "mode_ro_ro_dir": {
+     "ok": false,
+     "error": "OperationalError: attempt to write a readonly database",
+     "open_s": 0.013
+    },
+    "immutable_ro_dir": {
+     "ok": true,
+     "max_ts_kst": "2026-11-23T07:45:00",
+     "open_s": 0.001,
+     "query_s": 0.691
+    },
+    "backup": {
+     "ok": true,
+     "rows": 1879500,
+     "max_ts_kst": "2026-11-23T07:45:00",
+     "seconds": 4.2,
+     "bytes": 306274304
+    },
+    "replica": {
+     "source": "scheduled-actions/📈-업비트-모의투자-분석/state/replica_sync.log",
+     "n": 384,
+     "seconds_p50": 3.01,
+     "seconds_p90": 3.97,
+     "seconds_max": 4.86,
+     "atomic": true,
+     "note": "wal_replica.py: backup()→journal_mode=DELETE→fsync→os.replace. 독자는 이전 inode 를 계속 읽는다(FI3 실측)."
+    },
+    "latency": {
+     "mode=ro 열기(쓰기가능 dir)": 0.037,
+     "mode=ro 최신봉 1쿼리": 0.746,
+     "immutable=1 열기(읽기전용 dir)": 0.001,
+     "immutable=1": 0.001,
+     "backup() 스냅숏(287MB)": 4.2,
+     "복제본+rename(증분, 운영 로그 p50)": 3.01
+    }
+   },
+   "expect": "읽기전용 디렉터리에서 mode=ro 실패(=p1/p2 오류 재현), backup/replica 지연 기록"
+  },
+  {
+   "id": "V13",
+   "name": "check.sh 26→45초 시간예산 — 38초 초과 0건",
+   "status": "PASS",
+   "measured": {
+    "ticks": 273,
+    "ms": {
+     "min": 1246.0,
+     "p50": 8551.0,
+     "p90": 13144.0,
+     "p99": 23492.0,
+     "max": 27551.0
+    },
+    "over_26s": 2,
+    "over_26s_pct": 0.73,
+    "over_38s": 0,
+    "over_45s": 0,
+    "verdict_26s": "p99(23492ms)가 26초 상한을 넘고 04:18 실제 timeout(rc=124, 26s) 발생",
+    "verdict_45s": "최대 27.6s < 38초(runner 상한) < 45초(timeout) — 여유 17.4초"
+   },
+   "expect": "26초 초과 사례 존재(변경 근거), 38초 초과 0"
+  },
+  {
+   "id": "V14",
+   "name": "04:00~04:30 변경 파일 전수 — Shadow 러너·p1-p2 check.sh 포함",
+   "status": "PASS",
+   "measured": {
+    "n_files": 42,
+    "scheduled": [
+     {
+      "path": "scheduled-actions/🔍-제66차-통합-검토-및-착수/action.md",
+      "mtime": "2026-11-23T04:00:47+09:00",
+      "bytes": 1455,
+      "sha256": "ad84254719527568bb0533ceb5c52e5186d1f4f1fd29d7e744f2784a776c831d"
+     },
+     {
+      "path": "scheduled-actions/🔍-제66차-통합-검토-및-착수/meta.json",
+      "mtime": "2026-11-23T04:00:47+09:00",
+      "bytes": 379,
+      "sha256": "8618cd2c59ee6f639da3305681775cf77a813aa9ecdaee9dbe60463c4171eeb8"
+     },
+     {
+      "path": "scheduled-actions/🔍-제66차-통합-검토-및-착수/runs/20261122T190007Z/log.md",
+      "mtime": "2026-11-23T04:00:47+09:00",
+      "bytes": 351,
+      "sha256": "6587b24a445712e9ce9d2413072a1194984fd85afb88ef999018c42f3ec3aafb"
+     },
+     {
+      "path": "scheduled-actions/📊-업비트-전진검증-채점/state/db_snapshots/upbit_1m.snapshot.building",
+      "mtime": "2026-11-23T04:05:06+09:00",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     },
+     {
+      "path": "scheduled-actions/🔬-p1-p2-독립-shadow-전진/check.sh",
+      "mtime": "2026-11-23T04:18:53+09:00",
+      "bytes": 4414,
+      "sha256": "49119cf9da51f39484d65dd150a5623eeb7063786d4080868698be4a9252463e"
+     }
+    ],
+    "code": [
+     {
+      "path": "research/p55_prospective_shadow_runner.py",
+      "mtime": "2026-11-23T04:02:59+09:00",
+      "bytes": 135465,
+      "sha256": "2629233f768af625987f557c4c5c9367ba2ee1b1f109d8eb901e062300a13010"
+     },
+     {
+      "path": "research/p66_track_a_audit.py",
+      "mtime": "2026-11-23T04:07:24+09:00",
+      "bytes": 31140,
+      "sha256": "1db25b740997639cea26248729d9ebf648a972f576ed35a8814f07a536d79637"
+     },
+     {
+      "path": "research/p66_track_a_healthcheck.py",
+      "mtime": "2026-11-23T04:09:26+09:00",
+      "bytes": 21303,
+      "sha256": "4270b04326c0abc0058637cb88b1ee929e22ebff8ed62d6dd51c44214da97d75"
+     },
+     {
+      "path": "scheduled-actions/🔬-p1-p2-독립-shadow-전진/check.sh",
+      "mtime": "2026-11-23T04:18:53+09:00",
+      "bytes": 4414,
+      "sha256": "49119cf9da51f39484d65dd150a5623eeb7063786d4080868698be4a9252463e"
+     },
+     {
+      "path": "research/notify_p66_track_a_20261123.py",
+      "mtime": "2026-11-23T04:21:38+09:00",
+      "bytes": 5208,
+      "sha256": "3a4ef467605ef3ffcd2800f57b321e34274f71ea2237a0f8572ab4ca68f2a425"
+     },
+     {
+      "path": "research/p66_track_a_repro.py",
+      "mtime": "2026-11-23T04:22:08+09:00",
+      "bytes": 28964,
+      "sha256": "9405c80b96daaf502f14856d2c673e9ac221094c956473b8d4c86b5b41923ec8"
+     },
+     {
+      "path": "research/verify_p66_track_a_20261123.py",
+      "mtime": "2026-11-23T04:22:08+09:00",
+      "bytes": 10291,
+      "sha256": "e409e8b2c191119efd7f9c5cbd7a6f52b6a0e35d2e3d96ca15a23ef4ee747581"
+     },
+     {
+      "path": "research/p66_track_b_c1_portfolio.py",
+      "mtime": "2026-11-23T04:22:42+09:00",
+      "bytes": 21518,
+      "sha256": "037b6a1df21e57d7855b846e20d81174464617862fff416cb97df99de72af633"
+     },
+     {
+      "path": "research/p66_track_b_bundle.py",
+      "mtime": "2026-11-23T04:26:51+09:00",
+      "bytes": 7976,
+      "sha256": "378564a35be6e6287fe8d30085f8710439b52e5a07a02026ef780458f300d454"
+     },
+     {
+      "path": "research/p66_track_b_verify.py",
+      "mtime": "2026-11-23T04:27:28+09:00",
+      "bytes": 12882,
+      "sha256": "29f22ffaeb72fd0aa26c1772d9cd8bf64441f34ed0ba07139c3615e2df009e81"
+     },
+     {
+      "path": "research/p66_track_b_tracker.py",
+      "mtime": "2026-11-23T04:27:35+09:00",
+      "bytes": 59356,
+      "sha256": "7985b38b709c719fd2eb33b11ee06e9a14f294373232b5336438e7282853276b"
+     }
+    ],
+    "declaration": {
+     "제66차_보고서_선언": "운영 수집기·동결전략·D70c·예산·모의투자·실거래 코드·운영 원장 DB·scheduled-actions/*/check.sh 무변경",
+     "실제": "04:02:59 research/p55_prospective_shadow_runner.py — connect_ro 에 mode=ro&immutable=1 폴백 추가(제66차 통합검토 세션 run cht_01m82a6txcn87m6m515fz3n1kh, p1-p2 watchdog miss_run/runner_failed 경보 복구)",
+     "실제2": "04:18:53 scheduled-actions/🔬-p1-p2-독립-shadow-전진/check.sh — timeout 26→45, --max-sec 22→38(같은 세션 run cht_01m82b3jfhr0853crqwq9zqkeq, 04:18:41 rc=124 timeout 복구)",
+     "정정": "운영 수집기(UP/KR/US)·동결전략 WATCH_P61_FROZEN·D70c·예산·모의투자·실거래 코드·운영 원장 DB·다른 액션의 check.sh 는 무변경이 맞다. 그러나 **Shadow 러너 1개와 p1-p2 Shadow check.sh 1개는 04:00 이후 실제로 변경됐다**(경보 복구 목적)."
+    }
+   },
+   "expect": "두 파일이 창 안에 잡히고 SHA-256 기록"
+  },
+  {
+   "id": "V15",
+   "name": "3시장 6대 문제 실측 + healthcheck 54 정정",
+   "status": "PASS",
+   "measured": {
+    "ops_ok": true,
+    "healthcheck": {
+     "items": 54,
+     "counts": {
+      "DEGRADED": 7,
+      "PASS": 39,
+      "INFO": 5,
+      "WARN": 3
+     },
+     "sum": 54,
+     "정정": "15개 항목 / **54개 판정** (PASS 39 / WARN 3 / DEGRADED 7 / INFO 5)"
+    },
+    "p4_delta": {
+     "UP": 136463,
+     "KR": 9369,
+     "US": 0
+    },
+    "p3": {
+     "skip_total": 42,
+     "ok_total": 599
+    }
+   },
+   "expect": "6개 항목 계산, 판정 합계 54"
+  },
+  {
+   "id": "V16",
+   "name": "라이브 샘플 2회 이상(간헐성 실측)",
+   "status": "PASS",
+   "measured": {
+    "n_samples": 3,
+    "samples": [
+     {
+      "sampled_at": "2026-11-23T07:19:29+09:00",
+      "last_run_at": "2026-11-23T07:15:05",
+      "run_count": 984,
+      "seed_ok": true,
+      "seed_symbols": 297,
+      "universe": 302,
+      "scanned": 290,
+      "new_signals": 1,
+      "signal_ms": 1569,
+      "cache_until": "2026-11-23T05:50:05",
+      "state_mtime": "2026-11-23T07:15:07+09:00"
+     },
+     {
+      "sampled_at": "2026-11-23T07:35:12+09:00",
+      "last_run_at": "2026-11-23T07:35:10",
+      "run_count": 988,
+      "seed_ok": true,
+      "seed_symbols": 297,
+      "universe": 302,
+      "scanned": 14,
+      "new_signals": 6,
+      "signal_ms": 1934,
+      "cache_until": "2026-11-23T06:10:10",
+      "state_mtime": "2026-11-23T07:35:12+09:00"
+     },
+     {
+      "sampled_at": "2026-11-23T07:51:43+09:00",
+      "last_run_at": "2026-11-23T07:50:23",
+      "run_count": 991,
+      "seed_ok": false,
+      "seed_symbols": null,
+      "universe": 0,
+      "scanned": 0,
+      "new_signals": 0,
+      "signal_ms": 1638,
+      "cache_until": "2026-11-23T06:10:10",
+      "state_mtime": "2026-11-23T07:50:25+09:00"
+     }
+    ]
+   },
+   "expect": "최소 2행"
+  }
+ ],
+ "counts": {
+  "PASS": 16,
+  "FAIL": 0,
+  "total": 16
+ },
+ "all_pass": true,
+ "inputs": [
+  "research/.p67_track_a/gen3_results.json",
+  "research/.p67_track_a/sqlite_results.json",
+  "research/.p67_track_a/ops_results.json",
+  "research/.p67_track_a/live_samples.jsonl"
+ ]
+}

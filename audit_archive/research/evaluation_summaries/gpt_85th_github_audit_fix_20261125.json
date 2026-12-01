@@ -1,0 +1,408 @@
+{
+ "meta": {
+  "kind": "gpt_85th_github_audit_fix",
+  "date": "2026-11-25",
+  "generated_at_kst": "2026-11-25T10:35:00+09:00",
+  "source_instruction": "정욱님 전달 #17243 (2026-11-25 10:14 KST) — GPT 「GitHub 감사 게시본 정정 및 KR 채점 확인」1~4항",
+  "scope": [
+   "1항 04시 성과 정정·회귀시험",
+   "2항 KR 수집·채점·추천 상태 판정",
+   "3항 UP 공백 359분 0 vs 34 대조·CUSUM 3계층",
+   "4항 캐시 주석 정정·실제 자동 게시 커밋 확인"
+  ],
+  "boundaries": {
+   "new_scheduled_actions": 0,
+   "db_full_rescan": 0,
+   "collector_policy_change": 0,
+   "recommendation_policy_change": 0,
+   "live_trading_change": 0,
+   "telegram_sent": 0,
+   "ai_calls_in_publish_path": 0,
+   "tests_run_in": [
+    "임시 격리 디렉터리(tempfile) — 운영 scheduled-actions/*/state/ 쓰기 0"
+   ]
+  },
+  "files_changed": {
+   "research/github_audit_summary.py": "0fd175a73fc1b9b2",
+   "research/collab_ledger.py": "무변경(85차 2단계 결선 그대로)",
+   "scheduled-actions/📊-업비트-전진검증-채점/check.sh": "888ef65565124400",
+   "research/verify_p85_audit_fix_20261125.py": "78c3bf16a472b934",
+   "research/verify_p85_audit_p2_20261125.py": "T05·T12 두 시험을 새 요구(#17243 2항)에 맞게 수정(백업: test_results/verify_p85_audit_p2_20261125.before_fix_backup.json)",
+   "research/evaluation_summaries/gpt_85th_gap_reconcile_20261125.json": "4c325f9ecd993b7d"
+  }
+ },
+ "item1_performance_0400": {
+  "before": {
+   "n": 390,
+   "sum_pnl_pct": -16.431,
+   "mean_pnl_pct": -0.0395,
+   "problem": "n=390(전체)·sum=-16.431(전체) 옆에 GEN3 단독(381건) 평균 -0.0395 가 붙어 있었다 — 분모 불일치"
+  },
+  "after": {
+   "n": 390,
+   "sum_pnl_pct": -16.431,
+   "mean_pnl_pct": -0.042131,
+   "mean_basis": "sum/n",
+   "gen3_only": {
+    "n": 381,
+    "sum_pnl_pct": -15.046,
+    "mean_pnl_pct": -0.039491
+   },
+   "zvol_only": {
+    "n": 9,
+    "sum_pnl_pct": -1.385,
+    "mean_pnl_pct": -0.153889
+   },
+   "consistency": {
+    "n_match": true,
+    "sum_match": true,
+    "sum_abs_diff": 0.0,
+    "mean_from_sum_diff": 2.31e-07,
+    "ok": true
+   }
+  },
+  "source_anomaly": {
+   "field": "daily_review_20261125.json headline.up_confirmed_mean_pnl",
+   "value": -0.0395,
+   "truth": "GEN3 단독 381건 평균",
+   "action": "감사 게시본은 sum/n 으로 계산. 생성기 원본 필드 정정은 다음 라운드(pending_followup)",
+   "generator_untouched": true
+  },
+  "regression": [
+   "T01 실제 원장 390/-16.431/-0.042131",
+   "T01b GEN3 381 별도",
+   "T01c consistency.ok",
+   "T02 원본 평균 불일치 탐지",
+   "T03 전략별 합 불일치 시 ok=False(조용히 게시하지 않음)",
+   "T04 트랙A 없음 → sum/n + GEN3 미확인"
+  ]
+ },
+ "item2_kr": {
+  "schedule": {
+   "KR_VCP": "평일 15:45 이후 매 회차(일봉 확정 후)",
+   "KR_S16": "평일 15:46 이후 매 회차(일봉 확정 후)",
+   "intraday": "09:00~15:45 는 1분봉 수집만 — 일봉 채점 없음",
+   "source": "한국주식 check.sh 280~312행 정적 조건"
+  },
+  "collection_evidence": {
+   "heartbeat_2026-11-25": "09:04:17 tg-sent 21s · 09:09~10:14 매 회차 quiet 20~21s(실패 0)",
+   "db_latest_bar_kst": "2026-11-25T10:22:00",
+   "bars_since_open": 17934,
+   "minutes_since_open": 286,
+   "symbols_since_open": 444,
+   "session": "in_session · trading_day=true"
+  },
+  "scoring_evidence": {
+   "KR_S16_last_run_at": "2026-11-24T22:03:45+09:00",
+   "KR_VCP_last_run_at": "2026-11-24T15:59:04+09:00",
+   "meaning": "마지막 채점은 11-24 장마감 후(22:03:45 / 15:59:04). 오늘은 아직 채점 예정 시각 전이다."
+  },
+  "recommendation": {
+   "before": {
+    "state": "no_candidates",
+    "state_reason": "보낼 종목 없음"
+   },
+   "after": {
+    "state": "scoring_pending",
+    "state_reason": "채점 예정 시각(15:45) 전 — 개장 중에는 일봉 채점이 없다. 마지막 채점 44784초 전",
+    "send_locked": true,
+    "send_locked_reason": "게이트 닫힘",
+    "evaluation_fresh": false,
+    "category": "보낼 종목 없음(요약 원문은 그대로 두고 게시 상태만 정정)"
+   }
+  },
+  "state_rules": {
+   "no_candidates": "신선한 평가에서 후보 0",
+   "scoring_pending": "채점 예정 시각 전(장전·장중)",
+   "scoring_delayed": "채점 예정 시각 경과 후 신규 평가 미확인",
+   "below_threshold": "후보 있음·기준 통과 0",
+   "qualified_zero": "후보·준비 있음·전략 자격 0(게이트 차단 사유 병기)",
+   "send_locked": "게이트 닫힘 — 상태와 별도 불리언",
+   "execution_unobserved": "발송 시도 있으나 수락 기록 0",
+   "data_shortage_or_delay": "요약 파일 없음·오류",
+   "partial_scan": "부분 스캔"
+  },
+  "regression": [
+   "T05 장중·오래된 장부 → scoring_pending",
+   "T05b send_locked 별도 필드",
+   "T06 장마감 후 → scoring_delayed",
+   "T07 신선·후보 0 → no_candidates",
+   "T08 후보·준비·자격 0 → qualified_zero(+send_locked)",
+   "T09 준비 0 → below_threshold",
+   "T10 게이트 닫힘+자격 → send_locked"
+  ]
+ },
+ "item3_gap_359": {
+  "reported": {
+   "track_a_json_gap_minutes_with_any_bar": 0,
+   "track_a_report_recovered_minutes": 34,
+   "track_a_report_recovered_bars": 1992,
+   "track_a_report_symbols": "201/303",
+   "track_a_report_unqueried_minutes": 325
+  },
+  "root_cause_0": {
+   "cause": "candles_1m.ts_utc 형 불일치 — UP 은 TEXT(ISO), 비교는 epoch 정수",
+   "proof": {
+    "UP": {
+     "typeof": "text",
+     "same_query_result": 0
+    },
+    "US": {
+     "typeof": "integer",
+     "same_query_result": 360
+    },
+    "KR": {
+     "typeof": "integer",
+     "same_query_result": 0,
+     "note": "공백 구간 봉 자체가 없음(정상 장외)"
+    }
+   },
+   "sqlite_semantics": "TEXT 는 INTEGER 보다 항상 크므로 ts_utc < g1 조건이 전부 거짓 → 0행"
+  },
+  "report_34": {
+   "status": "재현 불가",
+   "reason": "현재 같은 DB에서 분 단위 봉은 공백 창 전 구간에 존재(360분). 원 조회 조건(스크립트)이 보존되지 않아 어떤 부분집합을 34분으로 셌는지 확정 불가",
+   "note": "보고서의 '325분 여전히 비어 있다'도 같은 이유로 과대 결손 표기였다"
+  },
+  "recheck": {
+   "measured_at_kst": "2026-11-25T10:23:45+09:00",
+   "window_kst": [
+    "2026-11-24T22:04:00",
+    "2026-11-25T04:03:00"
+   ],
+   "minutes_with_any_bar": 360,
+   "bars": 28011,
+   "symbols": 301,
+   "bars_per_minute_median": 73.0,
+   "baseline_bars_per_minute_median": 78.0,
+   "realtime_bars_lag_le_300s": 154,
+   "receipts_window_kst": [
+    "11-25 04:03:48",
+    "11-25 04:28:39"
+   ],
+   "capped_200_markets": 36,
+   "capped_head_missing_minutes": {
+    "median": 94.0,
+    "min": 4,
+    "max": 160
+   },
+   "special_symbols": {
+    "KRW-BTC": {
+     "bars": 200,
+     "first_kst": "2026-11-25T00:44:00",
+     "last_kst": "2026-11-25T04:03:00"
+    },
+    "KRW-ETH": {
+     "bars": 200,
+     "first_kst": "2026-11-25T00:41:00",
+     "last_kst": "2026-11-25T04:03:00"
+    },
+    "KRW-XRP": {
+     "bars": 200,
+     "first_kst": "2026-11-25T00:44:00",
+     "last_kst": "2026-11-25T04:03:00"
+    },
+    "KRW-SOL": {
+     "bars": 200,
+     "first_kst": "2026-11-25T00:37:00",
+     "last_kst": "2026-11-25T04:03:00"
+    }
+   }
+  },
+  "three_way_split": {
+   "당시_수집_공백": "359분(11-24 22:03:53~11-25 04:03:48)",
+   "사후_복구": "공백 창 360분 전부에 봉 존재(28,011봉·301종목) — 단 전량 04:03:48~04:28:39 백필(실시간 154봉뿐)",
+   "아직_조회하지_못한_구간": "200봉 API 상한에 걸린 36종목의 앞 구간(중앙 94분·최대 160분). BTC 00:44·ETH 00:41·XRP 00:44·SOL 00:37부터",
+   "제공자_미반환": "미확정 — Upbit to= 파라미터 무시로 확증 실패"
+  },
+  "cusum_ab": {
+   "strata": [
+    "historical_oos_90d(공식 1분봉 87일·fold 82일)",
+    "receipt_replay_layer2(5일·수신 영수증 재생)",
+    "live_shadow(미실행)"
+   ],
+   "historical_arms": {
+    "A_gen3": {
+     "n_sent": 1230,
+     "mean_net": -0.0448,
+     "portfolio_return_pct": -20.1
+    },
+    "B_gen3_cusum": {
+     "n_sent": 1230,
+     "mean_net": -0.3872,
+     "portfolio_return_pct": -79.28
+    },
+    "D_cusum_only": {
+     "n_sent": 1230,
+     "mean_net": -0.4244,
+     "portfolio_return_pct": -83.06
+    },
+    "B_add_gen3+cusum": {
+     "n_sent": 2460,
+     "mean_net": -0.3681,
+     "portfolio_return_pct": -94.53
+    }
+   },
+   "layer2_arms": {
+    "A_gen3": {
+     "n_sent": 63,
+     "mean_net": -0.4742
+    },
+    "B_gen3_cusum": {
+     "n_sent": 67,
+     "mean_net": -0.198
+    },
+    "D_cusum_only": {
+     "n_sent": 67,
+     "mean_net": -0.1693
+    }
+   },
+   "recv_confirm": {
+    "fills": 879,
+    "recv_ok": 583,
+    "rate": 0.663,
+    "recv_delay_med_sec": 241
+   },
+   "verdict": "두 계층 모두 비용 차감 후 음수 — 승격·신규 Shadow 없음"
+  },
+  "regression": [
+   "T11 3분류 분리 게시",
+   "T11b 0·34분 원인 표기",
+   "T12 CUSUM 3계층 구분"
+  ]
+ },
+ "item4_cache_and_publish": {
+  "cache_comment": {
+   "before": "여기서는 15분 TTL 캐시만 갱신하고",
+   "after": "여기서는 30분 TTL 캐시(--max-age 1800초)만 갱신하고 (85차 정정 #17243 4항)",
+   "actual_setting": "monitor_research_20261120.py --refresh --max-age 1800 = 30분",
+   "value_changed": false
+  },
+  "publish_before_after": {
+   "before": {
+    "commit": null,
+    "generated_at": "2026-11-25T10:20:28+09:00",
+    "doc_bytes": 70605,
+    "audit_bytes": 14133,
+    "audit_build_ms": 269,
+    "perf_keys": 12,
+    "kr_state": "no_candidates",
+    "gap": "gap_minutes_with_any_bar=0 · 대조 없음",
+    "cusum": "forward_ab 1계층"
+   },
+   "first_after": {
+    "commit": "b565cf21ea8a812ea5b9c613cb3bab5a666debdf",
+    "generated_at": "2026-11-25T10:25:28+09:00",
+    "doc_bytes": 77684,
+    "audit_bytes": 21229,
+    "audit_build_ms": 306,
+    "kr_state": "scoring_pending"
+   },
+   "final_after": {
+    "commit": "e8ac07fbc4409e307d8e05702a588ef14161671b",
+    "generated_at": "2026-11-25T10:30:41+09:00",
+    "doc_bytes": 78326,
+    "audit_bytes": 21817,
+    "audit_build_ms": 404,
+    "perf_keys": 16,
+    "kr_state": "scoring_pending",
+    "gap": "3분류+대조",
+    "cusum": "3계층"
+   }
+  },
+  "commit_urls": [
+   "https://github.com/mju1417-max/market-dashboard/commit/b565cf21ea8a812ea5b9c613cb3bab5a666debdf",
+   "https://github.com/mju1417-max/market-dashboard/commit/e8ac07fbc4409e307d8e05702a588ef14161671b"
+  ],
+  "heartbeat": [
+   "2026-11-25 10:20:30 KST\tquiet db=replica\t12s",
+   "2026-11-25 10:25:30 KST\tquiet db=replica\t28s",
+   "2026-11-25 10:30:44 KST\tquiet db=replica\t16s"
+  ],
+  "ledger_crosscheck": {
+   "n_pass": 8,
+   "n_fail": 0,
+   "checks": [
+    {
+     "check": "04시 확정 n/합계/평균 = 원장(sum/n)",
+     "ok": true,
+     "detail": "게시 n=390 sum=-16.431 mean=-0.042131 · 원장 n=390 sum=-16.431"
+    },
+    {
+     "check": "GEN3 단독 381 = 트랙A p1",
+     "ok": true,
+     "detail": "게시 381/-0.039491 · 원장 381/-0.039491"
+    },
+    {
+     "check": "전략별 합 = 전체 합",
+     "ok": true,
+     "detail": "{\"UPBIT_GEN3\": {\"n\": 381, \"sum_pnl_pct\": -15.046, \"mean_pnl_pct\": -0.039491, \"wins\": 168, \"source\": \"track_a.p1.UPBIT_GEN3.confirmed_0400\"}, \"UP_ZVOL_GATE\": {\"n\": 9, \"sum_pnl_pct\":"
+    },
+    {
+     "check": "KR 채점 시각 = KR_S16 장부 last_run_at",
+     "ok": true,
+     "detail": "게시 2026-11-24T22:03:45+09:00 · 원장 2026-11-24T22:03:45+09:00"
+    },
+    {
+     "check": "KR 추천 상태 = 요약 + 채점 예정 판정",
+     "ok": true,
+     "detail": "게시 scoring_pending(채점 예정 시각(15:45) 전 — 개장 중에는 일봉 채점이 없다. 마지막 채점 44784초 전) · 요약 category=보낼 종목 없음"
+    },
+    {
+     "check": "UP 공백 재측정 = 현재 DB",
+     "ok": true,
+     "detail": "게시 360/28011/301 · DB 360/28011/301"
+    },
+    {
+     "check": "공백 3분류 분리",
+     "ok": true,
+     "detail": "공백 359 · 200봉 상한 36종목"
+    },
+    {
+     "check": "CUSUM 3계층 = 트랙D",
+     "ok": true,
+     "detail": "게시 ['historical_oos_90d', 'receipt_replay_layer2', 'live_shadow'] · 트랙D ab 5/l2 3"
+    }
+   ],
+   "file": "research/test_results/verify_p85_audit_fix_ledger_20261125.json"
+  },
+  "github_requests_added_per_round": 0,
+  "ai_calls_added_per_round": 0
+ },
+ "tests": {
+  "new_suite": {
+   "file": "research/test_results/verify_p85_audit_fix_20261125.json",
+   "n_pass": 22,
+   "n_fail": 0,
+   "total": 22
+  },
+  "previous_suite": {
+   "file": "research/test_results/verify_p85_audit_p2_20261125.json",
+   "n_pass": 28,
+   "n_fail": 0,
+   "total": 28,
+   "changed_tests": [
+    {
+     "test": "T05",
+     "reason": "#17243 2항이 '후보 있으나 자격 0'을 send_locked 와 구분하라고 요구 — 기대 상태를 qualified_zero 로 바꾸고 send_locked 불리언을 함께 확인"
+    },
+    {
+     "test": "T12",
+     "reason": "새 필드(경과초·예정시각)가 매 회차 달라 결정성 비교에서 시각 파생 키를 제외"
+    }
+   ]
+  }
+ },
+ "limits": [
+  "트랙A 34분/1,992봉의 원 조회 조건이 없어 재현 불가 — '보고서 표기값'으로만 게시",
+  "daily_review 생성기의 up_confirmed_mean_pnl 원본 필드는 미수정(게시본에서 우회)",
+  "제공자(Upbit)가 공백 구간을 반환하는지는 to= 파라미터 무시로 미확증",
+  "CUSUM 신규 Shadow 는 미등록(두 계층 모두 음수)",
+  "대시보드 candle_to 는 30분 캐시 값이라 최대 30분 늦다(10:15 게시 09:47 vs 실 DB 10:22) — 수집 자체는 5분마다 정상"
+ ],
+ "rec_status_snapshot": {
+  "at": "2026-11-25T10:30:09",
+  "KR": "보낼 종목 없음",
+  "UP": "보낼 종목 없음"
+ }
+}

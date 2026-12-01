@@ -1,0 +1,5232 @@
+{
+ "version": "gpt_43rd_infra/1.0.0",
+ "generated_at": "2026-11-21 09:53:40 KST",
+ "title": "43차 보완: P0-A(정규지표 7항목) · P0-B(US L2 272 완주) · P0-C(9항목) · P0-D(A+Spark) · P1-A(메모리) · P1-B/C(4단계 분리·시간순 편입)",
+ "p0c_cross_check": {
+  "note": "같은 3일 창(09:48~09:43)에서 42차 평가기(q1)와 43차 평가기(q2)를 나란히 돌려 구현 차이를 통제했다. A 는 두 구현이 완전히 일치하고, C 는 누출 수정 때문에 1건 다르다.",
+  "window": {
+   "q1": "2026-11-18 09:48:00",
+   "q2": "2026-11-18 09:48:00"
+  },
+  "q1": {
+   "A": [
+    14,
+    0.3182
+   ],
+   "B": [
+    2,
+    0.0455
+   ],
+   "C": [
+    20,
+    0.4545
+   ],
+   "BC": [
+    2,
+    0.0455
+   ]
+  },
+  "q2": {
+   "A": [
+    14,
+    0.3182
+   ],
+   "B": [
+    2,
+    0.0455
+   ],
+   "C": [
+    19,
+    0.4318
+   ],
+   "D85": [
+    12,
+    0.2727
+   ],
+   "D70": [
+    12,
+    0.2727
+   ],
+   "D70b": [
+    12,
+    0.2727
+   ]
+  },
+  "A_identical": true,
+  "C_diff": -1,
+  "C_diff_cause": "q1 은 미방문 종목 점수를 0열(미래)로 clip, q2 는 −9(관측 없음) — 이 수정의 영향 1건"
+ },
+ "boundary": {
+  "prod_ledger": "scheduled-actions/🔬-자가발전-패턴-연구/state/knowledge.db — mode=ro 읽기만",
+  "isolated_dirs": [
+   "research/.p43usl2",
+   "research/.p43split",
+   "research/.p43_mem"
+  ],
+  "unchanged": [
+   "US 수집 예산 38초",
+   "Hot 상한(HOT_MAX 70)",
+   "FETCH_CAP 250",
+   "풀 1,500",
+   "회차 예산 24초",
+   "generation_rotation.py 코드",
+   "auto_researcher.py 코드"
+  ],
+  "simulation_only": [
+   "P0-C",
+   "P0-D"
+  ]
+ },
+ "p0a": {
+  "window": {
+   "since": "2026-11-21 05:38:19 KST",
+   "hours_elapsed": 4.23,
+   "hours_planned": 24.0,
+   "reached_24h": false,
+   "slot_min": 30.0,
+   "note": "24시간 미도달 — 경과 4.23시간동안의 실측만 적는다(24h 로 꾸며내지 않음)"
+  },
+  "generated_at": "2026-11-21 09:51:59 KST",
+  "version": "p41_rotation_24h/1.2.0 (43차 P0-A 7항목 보강)",
+  "round_table": {
+   "rounds": 9,
+   "expected": 9,
+   "run_status": {
+    "no_new_data": 5,
+    "partial": 3,
+    "error": 1
+   },
+   "checkpoint_status": {
+    "ok": 5,
+    "partial_checkpoint": 4
+   },
+   "first": "2026-11-21 05:38:19",
+   "last": "2026-11-21 09:38:24"
+  },
+  "recovery_vs_resume": {
+   "error_recovery": {
+    "rounds": 1,
+    "recovered": 1,
+    "rate": 1.0,
+    "detail": [
+     {
+      "at": "2026-11-21 06:08:03",
+      "rotation_id": "ROT_24d738a70ecf",
+      "run_status": "error",
+      "deferred": [],
+      "next_at": "2026-11-21 06:38:13",
+      "next_rotation_id": "ROT_1d1cfd1165ec",
+      "next_run_status": "no_new_data",
+      "recovered": true,
+      "basis": "next_run_status=no_new_data"
+     }
+    ]
+   },
+   "deferred_resume": {
+    "rounds": 2,
+    "rounds_resumed": 2,
+    "round_rate": 1.0,
+    "steps": 3,
+    "steps_resumed": 3,
+    "step_rate": 1.0,
+    "rounds_without_successor": 0,
+    "detail": [
+     {
+      "at": "2026-11-21 07:08:22",
+      "rotation_id": "ROT_cd24b9f1e7a3",
+      "run_status": "partial",
+      "deferred": [
+       6,
+       8
+      ],
+      "next_at": "2026-11-21 07:37:54",
+      "next_rotation_id": "ROT_db577e03f223",
+      "next_run_status": "no_new_data",
+      "steps": {
+       "6": "ok",
+       "8": "ok"
+      },
+      "resumed_steps": [
+       6,
+       8
+      ],
+      "not_resumed": [],
+      "resumed": true,
+      "basis": "next_steps"
+     },
+     {
+      "at": "2026-11-21 09:08:17",
+      "rotation_id": "ROT_db74e3564f0b",
+      "run_status": "partial",
+      "deferred": [
+       8
+      ],
+      "next_at": "2026-11-21 09:38:24",
+      "next_rotation_id": "ROT_0992156f3ea6",
+      "next_run_status": "no_new_data",
+      "steps": {
+       "8": "ok"
+      },
+      "resumed_steps": [
+       8
+      ],
+      "not_resumed": [],
+      "resumed": true,
+      "basis": "next_steps"
+     }
+    ]
+   },
+   "engine_carryover": {
+    "rounds": 1,
+    "reached_eval": 0,
+    "rate": 0.0,
+    "detail": [
+     {
+      "at": "2026-11-21 08:38:00",
+      "rotation_id": "ROT_a5772cef5137",
+      "run_status": "partial",
+      "deferred": [],
+      "next_at": "2026-11-21 09:08:17",
+      "next_rotation_id": "ROT_db74e3564f0b",
+      "next_run_status": "partial",
+      "reached_eval": false
+     }
+    ]
+   },
+   "normal_rounds": 5,
+   "classes": {
+    "error_recovery": "status=error 회차 → 다음 정규 회차가 **오류 없이 정상 종료**. '회복'이지 '보류 작업 재개'가 아니다.",
+    "deferred_resume": "deferred 단계가 남았고 다음 정규 회차가 **그 단계를 실제 수행**(ok/skipped_no_new_data).",
+    "engine_carryover": "엔진이 미완(budget_stop·ingest_partial)이나 deferred 가 없어 이월 단계가 없다 → 다음 회차가 적재+평가 단계에 도달했는가(재실행)."
+   },
+   "never_summed": "회복 + 재개를 더한 '복구율' 같은 지표는 만들지 않는다. 세 갈래는 모집단도 판정도 다르다. 42차 보고의 partial_next_completion_rate=2/3 은 06:08 회복과 07:08 deferred 재개를 한 분모에 섞은 값이었다(이번에 분리)."
+  },
+  "timestamps": {
+   "available": true,
+   "rotation_id": "ROT_0992156f3ea6",
+   "fields": {
+    "scheduled_slot": "2026-11-21 09:37:38",
+    "run_started_at": "2026-11-21 09:38:24",
+    "run_finished_at": "2026-11-21 09:38:39",
+    "heartbeat_logged_at": "2026-11-21 09:38:40",
+    "engine_elapsed_s": 14.88,
+    "round_elapsed_s": 15.72
+   },
+   "offsets": {
+    "start_lag_from_slot_s": 45.6,
+    "finish_minus_start_s": 15.0,
+    "heartbeat_minus_finish_s": 1.0,
+    "round_minus_engine_s": 0.84
+   },
+   "explanation": "회차 '시작'은 rotation_runs.started_at 이다. heartbeat 줄은 회차가 **끝난 뒤** 남으므로 그 시각을 시작으로 인용하면 회차 전체 소요(예: 23.23초)만큼 뒤로 밀린다. 슬롯 대비 시작 지연은 앞단 KR·US rotate(같은 30분 슬롯에서 먼저 실행)가 만든다. engine_elapsed_s 는 적재+평가 단계 소요(stages_json), round 은 회차 전체(회차 준비·보존 포함).",
+   "sources": {
+    "slot": "meta.next_run_at − 간격",
+    "started": "rotation_runs.started_at",
+    "finished": "rotation_runs.finished_at",
+    "engine": "stages_json ingest_confirm+features_eval",
+    "round": "rotation_runs.sec",
+    "heartbeat": "check_heartbeat.log 줄의 시각"
+   },
+   "reference_0908": {
+    "available": true,
+    "rotation_id": "ROT_db74e3564f0b",
+    "fields": {
+     "scheduled_slot": "2026-11-21 09:07:38",
+     "run_started_at": "2026-11-21 09:08:17",
+     "run_finished_at": "2026-11-21 09:08:40",
+     "heartbeat_logged_at": "2026-11-21 09:08:41",
+     "engine_elapsed_s": 13.95,
+     "round_elapsed_s": 23.23
+    },
+    "offsets": {
+     "start_lag_from_slot_s": 38.6,
+     "finish_minus_start_s": 23.0,
+     "heartbeat_minus_finish_s": 1.0,
+     "round_minus_engine_s": 9.28
+    },
+    "explanation": "회차 '시작'은 rotation_runs.started_at 이다. heartbeat 줄은 회차가 **끝난 뒤** 남으므로 그 시각을 시작으로 인용하면 회차 전체 소요(예: 23.23초)만큼 뒤로 밀린다. 슬롯 대비 시작 지연은 앞단 KR·US rotate(같은 30분 슬롯에서 먼저 실행)가 만든다. engine_elapsed_s 는 적재+평가 단계 소요(stages_json), round 은 회차 전체(회차 준비·보존 포함).",
+    "sources": {
+     "slot": "meta.next_run_at − 간격",
+     "started": "rotation_runs.started_at",
+     "finished": "rotation_runs.finished_at",
+     "engine": "stages_json ingest_confirm+features_eval",
+     "round": "rotation_runs.sec",
+     "heartbeat": "check_heartbeat.log 줄의 시각"
+    }
+   },
+   "discrepancy": {
+    "report_value": "09:08:41",
+    "json_value": "09:08:17",
+    "report_field": "check_heartbeat.log 줄의 시각(회차 **종료 후** 기록)",
+    "json_field": "rotation_runs.started_at(회차 **시작**)",
+    "delta_s": 24.0,
+    "cause": "서로 다른 필드를 읽었다. 09:08:41 − 09:08:17 = 회차 전체 소요(23.23초) + 하트비트 기록 지연(1초). 보고서 표는 heartbeat 시각을 '시작'으로 옮겨 적은 것이 원인이다. 이제 표기는 json(회차 시작)으로 통일하고 heartbeat 는 별도 필드로 둔다.",
+    "resolution": "집계기 표기는 rotation_runs.started_at 을 쓰고, heartbeat_logged_at·engine_elapsed_s·round_elapsed_s 를 따로 낸다."
+   }
+  },
+  "deferred_vs_pending": {
+   "rounds": [
+    {
+     "at": "2026-11-21 07:08:22",
+     "rotation_id": "ROT_cd24b9f1e7a3",
+     "run_status": "partial",
+     "deferred": [
+      6,
+      8
+     ],
+     "run_key": null,
+     "queueable_steps": [
+      6
+     ],
+     "queue_exempt_steps": [
+      8
+     ],
+     "pending_before": 0,
+     "verdict": "not_queueable_no_run_key",
+     "why": "run_key=null(엔진이 평가 전에 멈춰 입력 식별자가 없음) → 이어할 대상 자체가 없다. 이월 판정은 다음 회차의 적재+평가 재실행으로 한다(engine_carryover)."
+    },
+    {
+     "at": "2026-11-21 09:08:17",
+     "rotation_id": "ROT_db74e3564f0b",
+     "run_status": "partial",
+     "deferred": [
+      8
+     ],
+     "run_key": null,
+     "queueable_steps": [],
+     "queue_exempt_steps": [
+      8
+     ],
+     "pending_before": 0,
+     "verdict": "not_queueable_no_run_key",
+     "why": "run_key=null(엔진이 평가 전에 멈춰 입력 식별자가 없음) → 이어할 대상 자체가 없다. 이월 판정은 다음 회차의 적재+평가 재실행으로 한다(engine_carryover)."
+    }
+   ],
+   "counts": {
+    "not_queueable_no_run_key": 2
+   },
+   "pending_entries": 0,
+   "pending_steps": 0,
+   "definition": {
+    "deferred": "회차가 못 한 단계 번호(5~8)",
+    "pending": "다음 회차가 이어할 큐 항목(5~7 + run_key 필요)"
+   },
+   "reconciled": true
+  },
+  "failure_links": {
+   "total_rows": 90,
+   "distinct_pairs": 8,
+   "duplicate_rows": 82,
+   "distinct_link_ids": 90,
+   "research_dedup_rows": 8,
+   "legacy": {
+    "since": "2026-11-21 06:27:00",
+    "rows": 88,
+    "distinct_pairs": 8,
+    "duplicate_groups": 8,
+    "extra_duplicate_rows": 80
+   },
+   "post_fix": {
+    "since": "2026-11-21 06:27:00",
+    "rows": 2,
+    "duplicate_groups": 0
+   },
+   "research_query": "select count(*) from (select distinct run_key, source_bucket from rotation_failure_links) — 연구 집계는 이 **중복제거 조회**를 쓴다(legacy 행 수를 세지 않는다).",
+   "note": "legacy 행은 41차 중복제거 배포(06:27) 이전 회차가 rotation_id 기준 link_id 로 남긴 같은 값의 반복 행이다. 값이 다르거나 사건이 다른 것이 아니므로 연구 지표는 중복제거 값을 쓴다."
+  },
+  "honest_24h": {
+   "hours_elapsed": 4.23,
+   "reached_24h": false,
+   "planned": 24.0,
+   "statement": "24시간 미도달 — 이 보고는 4.23시간 실측이다"
+  },
+  "no_new_data_is_not_success": {
+   "no_new_data_rounds": 5,
+   "rounds_with_passed_gt0": 0,
+   "note": "no_new_data = 입력 동일 → 재평가 생략. 새 가설 검증 성공(passed>0)과 같은 것으로 세지 않는다."
+  },
+  "populations": {
+   "run_status": {
+    "denominator": "정규 회차 수(scheduled · UP)",
+    "n": 9,
+    "completed": 0.0,
+    "no_new_data": 0.5556,
+    "partial": 0.3333,
+    "error": 0.1111,
+    "busy_skip": 0.0,
+    "note": "no_new_data 는 새 가설 검증 성공이 아니다(입력 동일 → 재평가 생략). completed 만 '정상 완료'."
+   },
+   "checkpoint_status": {
+    "denominator": "체크포인트를 남긴 정규 회차 수",
+    "n": 9,
+    "ok": 0.5556,
+    "partial_checkpoint": 0.4444,
+    "error": 0.0,
+    "note": "checkpoint_status='error' 는 정상 완료 회차의 단계 예외에만 붙는다. 엔진 status=error 회차는 unfinished → partial_checkpoint 로 남는다(그래서 옛 error_ratio 가 0이었다)."
+   },
+   "note": "두 모집단을 합산하지 않는다(42차 P0-B 그대로 유지)."
+  },
+  "old_mixed_metric": {
+   "denominator": "다음 정규 회차가 있는 partial_checkpoint 회차",
+   "n": 4,
+   "completed": 3,
+   "rate": 0.75,
+   "note": "**혼합 금지 경고** — 이 값은 오류 회복(06:08→06:38)·deferred 재개(07:08→07:37)·엔진 재실행(08:38→09:08)을 한 분모에 섞은 42차 지표다. 판정은 metrics_43.carryover 를 쓴다.",
+   "separated": {
+    "error_recovery": "metrics_43.carryover.error_recovery",
+    "deferred_resume": "metrics_43.carryover.deferred_resume",
+    "engine_carryover": "metrics_43.carryover.engine_carryover"
+   },
+   "detail": [
+    {
+     "at": "2026-11-21 06:08:03",
+     "rotation_id": "ROT_24d738a70ecf",
+     "ckpt": "partial_checkpoint",
+     "deferred": [],
+     "next_at": "2026-11-21 06:38:13",
+     "next_steps": null,
+     "not_resumed": []
+    },
+    {
+     "at": "2026-11-21 07:08:22",
+     "rotation_id": "ROT_cd24b9f1e7a3",
+     "ckpt": "partial_checkpoint",
+     "deferred": [
+      6,
+      8
+     ],
+     "next_at": "2026-11-21 07:37:54",
+     "next_steps": {
+      "6": "ok",
+      "8": "ok"
+     },
+     "not_resumed": []
+    },
+    {
+     "at": "2026-11-21 08:38:00",
+     "rotation_id": "ROT_a5772cef5137",
+     "ckpt": "partial_checkpoint",
+     "deferred": [],
+     "next_at": "2026-11-21 09:08:17",
+     "next_steps": null,
+     "not_resumed": [
+      "engine_unfinished"
+     ]
+    },
+    {
+     "at": "2026-11-21 09:08:17",
+     "rotation_id": "ROT_db74e3564f0b",
+     "ckpt": "partial_checkpoint",
+     "deferred": [
+      8
+     ],
+     "next_at": "2026-11-21 09:38:24",
+     "next_steps": {
+      "8": "ok"
+     },
+     "not_resumed": []
+    }
+   ]
+  },
+  "rates_42": {
+   "ok_ratio": 0.5556,
+   "partial_ratio": 0.4444,
+   "error_ratio": 0.1111,
+   "error_ratio_legacy_checkpoint": 0.0,
+   "denominator_note": "ok_ratio/partial_ratio = checkpoint_status 모집단(n=9), error_ratio = run_status 모집단(n=9) — 서로 다른 모집단이다."
+  },
+  "raw_metrics_42": {
+   "scheduled_expected": 9,
+   "scheduled_started": 9,
+   "scheduled_completed_ok": 0,
+   "scheduled_no_new_data": 5,
+   "scheduled_partial": 3,
+   "scheduled_error": 1,
+   "scheduled_busy_skip": 0,
+   "checkpoint_saved": 9,
+   "deferred_resumed": 2,
+   "deferred_rounds_with_successor": 2,
+   "deferred_steps_total": 3,
+   "deferred_steps_resumed": 3,
+   "deferred_rounds": 2,
+   "deferred_dropped": 0,
+   "timeout_no_json": 0,
+   "maximum_pending_age": {
+    "now_s": 0,
+    "pending_n": 0,
+    "dropped_max_age_s": null,
+    "ttl_sec": 21600,
+    "note": "지금 대기 중인 체크포인트 잔여 작업의 최대 나이(초). 없으면 0."
+   },
+   "partial_next_completion_rate": {
+    "denominator": "다음 정규 회차가 있는 partial_checkpoint 회차",
+    "n": 4,
+    "completed": 3,
+    "rate": 0.75,
+    "note": "**혼합 금지 경고** — 이 값은 오류 회복(06:08→06:38)·deferred 재개(07:08→07:37)·엔진 재실행(08:38→09:08)을 한 분모에 섞은 42차 지표다. 판정은 metrics_43.carryover 를 쓴다.",
+    "separated": {
+     "error_recovery": "metrics_43.carryover.error_recovery",
+     "deferred_resume": "metrics_43.carryover.deferred_resume",
+     "engine_carryover": "metrics_43.carryover.engine_carryover"
+    },
+    "detail": [
+     {
+      "at": "2026-11-21 06:08:03",
+      "rotation_id": "ROT_24d738a70ecf",
+      "ckpt": "partial_checkpoint",
+      "deferred": [],
+      "next_at": "2026-11-21 06:38:13",
+      "next_steps": null,
+      "not_resumed": []
+     },
+     {
+      "at": "2026-11-21 07:08:22",
+      "rotation_id": "ROT_cd24b9f1e7a3",
+      "ckpt": "partial_checkpoint",
+      "deferred": [
+       6,
+       8
+      ],
+      "next_at": "2026-11-21 07:37:54",
+      "next_steps": {
+       "6": "ok",
+       "8": "ok"
+      },
+      "not_resumed": []
+     },
+     {
+      "at": "2026-11-21 08:38:00",
+      "rotation_id": "ROT_a5772cef5137",
+      "ckpt": "partial_checkpoint",
+      "deferred": [],
+      "next_at": "2026-11-21 09:08:17",
+      "next_steps": null,
+      "not_resumed": [
+       "engine_unfinished"
+      ]
+     },
+     {
+      "at": "2026-11-21 09:08:17",
+      "rotation_id": "ROT_db74e3564f0b",
+      "ckpt": "partial_checkpoint",
+      "deferred": [
+       8
+      ],
+      "next_at": "2026-11-21 09:38:24",
+      "next_steps": {
+       "8": "ok"
+      },
+      "not_resumed": []
+     }
+    ]
+   },
+   "ttl_expired_drops": 0,
+   "superseded": {
+    "dropped": 0,
+    "runs": 0,
+    "note": "입력이 바뀌어 이전 run_key 의 pending 을 폐기한 수(superseded_by_new_input)."
+   },
+   "ledger_duplicates": {
+    "candidate_trials": {
+     "rows": 5712,
+     "distinct": 5712,
+     "dupes": 0,
+     "key": "trial_id"
+    },
+    "strategy_registry": {
+     "rows": 816,
+     "distinct": 816,
+     "dupes": 0,
+     "key": "(rule_id,market)"
+    },
+    "rotation_failure_links": {
+     "rows": 90,
+     "distinct": 8,
+     "dupes": 82,
+     "key": "(run_key,source_bucket)",
+     "research_dedup_rows": 8,
+     "research_uses": "distinct(run_key, source_bucket)",
+     "post_fix": {
+      "since": "2026-11-21 06:27:00",
+      "rows": 2,
+      "distinct": 2,
+      "dupes": 0,
+      "legacy_rows": 88,
+      "note": "legacy 는 41차 이전 회차가 rotation_id 기준 link_id 로 남긴 행이다(값은 같고 행만 많다). 중복 여부 판정은 post_fix 로 본다."
+     }
+    },
+    "research_panel": {
+     "rows": 364276,
+     "distinct": 364276,
+     "dupes": 0,
+     "key": "(market,symbol,bar_ts)"
+    },
+    "rotation_runs": {
+     "rows": 110,
+     "distinct": 110,
+     "dupes": 0,
+     "key": "rotation_id"
+    },
+    "all_unique": false,
+    "all_unique_post_fix": true,
+    "note": "재개 회차(resume_of/resume_ledger)가 같은 run_key 로 다시 돌아도 고유키 기준 중복이 0인지 매번 이 블록으로 확인한다."
+   },
+   "populations": {
+    "run_status": {
+     "denominator": "정규 회차 수(scheduled · UP)",
+     "values": "completed | no_new_data | partial | error | busy_skip",
+     "meaning": "회차가 **무엇을 했는지**. completed=엔진이 272 격자 평가를 끝냄, no_new_data=DEV 입력이 같아 재평가하지 않음(정상 동작이지만 '새 검증 성공'은 아니다), partial=budget_stop·ingest_partial·waiting_for_days, error=예외, busy_skip=잠금 경합 회피",
+     "sums_to_one": true
+    },
+    "checkpoint_status": {
+     "denominator": "체크포인트를 남긴 정규 회차 수",
+     "values": "ok | partial_checkpoint | error",
+     "meaning": "회차의 **재개 가능 상태**. ok=모든 단계 정상·deferred 없음, partial_checkpoint=deferred 있음 또는 엔진 미완(재개 필요), error=정상 완료 회차인데 단계 하나가 예외",
+     "sums_to_one": true
+    }
+   },
+   "run_status_rates": {
+    "denominator": "정규 회차 수(scheduled · UP)",
+    "n": 9,
+    "completed": 0.0,
+    "no_new_data": 0.5556,
+    "partial": 0.3333,
+    "error": 0.1111,
+    "busy_skip": 0.0,
+    "note": "no_new_data 는 새 가설 검증 성공이 아니다(입력 동일 → 재평가 생략). completed 만 '정상 완료'."
+   },
+   "checkpoint_rates": {
+    "denominator": "체크포인트를 남긴 정규 회차 수",
+    "n": 9,
+    "ok": 0.5556,
+    "partial_checkpoint": 0.4444,
+    "error": 0.0,
+    "note": "checkpoint_status='error' 는 정상 완료 회차의 단계 예외에만 붙는다. 엔진 status=error 회차는 unfinished → partial_checkpoint 로 남는다(그래서 옛 error_ratio 가 0이었다)."
+   },
+   "deferred_detail": [
+    {
+     "at": "2026-11-21 07:08:22",
+     "rotation_id": "ROT_cd24b9f1e7a3",
+     "run_status": "partial",
+     "checkpoint_status": "partial_checkpoint",
+     "run_key": null,
+     "tested": null,
+     "next_at": "2026-11-21 07:37:54",
+     "next_rotation_id": "ROT_db577e03f223",
+     "next_tested": null,
+     "next_steps": {
+      "6": "ok",
+      "8": "ok"
+     },
+     "resumed_all": true,
+     "not_resumed": [],
+     "resume_basis": "next_steps"
+    },
+    {
+     "at": "2026-11-21 09:08:17",
+     "rotation_id": "ROT_db74e3564f0b",
+     "run_status": "partial",
+     "checkpoint_status": "partial_checkpoint",
+     "run_key": null,
+     "tested": null,
+     "next_at": "2026-11-21 09:38:24",
+     "next_rotation_id": "ROT_0992156f3ea6",
+     "next_tested": null,
+     "next_steps": {
+      "8": "ok"
+     },
+     "resumed_all": true,
+     "not_resumed": [],
+     "resume_basis": "next_steps"
+    }
+   ],
+   "partial_detail": [
+    {
+     "at": "2026-11-21 06:08:03",
+     "rotation_id": "ROT_24d738a70ecf",
+     "run_status": "error",
+     "deferred": [],
+     "next_at": "2026-11-21 06:38:13",
+     "resumed_all": true,
+     "not_resumed": [],
+     "resume_basis": "next_run_status=no_new_data"
+    },
+    {
+     "at": "2026-11-21 07:08:22",
+     "rotation_id": "ROT_cd24b9f1e7a3",
+     "run_status": "partial",
+     "deferred": [
+      6,
+      8
+     ],
+     "next_at": "2026-11-21 07:37:54",
+     "resumed_all": true,
+     "not_resumed": [],
+     "resume_basis": "next_steps"
+    },
+    {
+     "at": "2026-11-21 08:38:00",
+     "rotation_id": "ROT_a5772cef5137",
+     "run_status": "partial",
+     "deferred": [],
+     "next_at": "2026-11-21 09:08:17",
+     "resumed_all": false,
+     "not_resumed": [
+      "engine_unfinished"
+     ],
+     "resume_basis": "next_run_status=partial"
+    },
+    {
+     "at": "2026-11-21 09:08:17",
+     "rotation_id": "ROT_db74e3564f0b",
+     "run_status": "partial",
+     "deferred": [
+      8
+     ],
+     "next_at": "2026-11-21 09:38:24",
+     "resumed_all": true,
+     "not_resumed": [],
+     "resume_basis": "next_steps"
+    }
+   ]
+  }
+ },
+ "p0b": {
+  "verdict": {
+   "l2_status": "completed",
+   "l2_run_status": "completed",
+   "l2_tested": 272,
+   "l2_candidate_trials": 272,
+   "l2_run_key": "70061c0a92941471",
+   "l1_run_key": "9f7982660a177c46",
+   "new_run_key_issued": true,
+   "integrity_action": "recomputed_input_changed",
+   "layer2_detected": true,
+   "completed_272": true,
+   "attempts_used": 1,
+   "budget_used": 120.0,
+   "grids": 272,
+   "meaning": "completed + tested=272 는 합계 보존 변형이 Layer 1(합계 지문)을 통과한 뒤 Layer 2(행 단위 지문)가 입력 변경을 감지하고 272 격자를 **실제로 재평가해 끝냈다**는 뜻이다.",
+   "all_pass": true
+  },
+  "prod_reality": {
+   "market": "US",
+   "input_digest": 0,
+   "recent": [
+    {
+     "rotation_id": "ROT_61440a9cbd43",
+     "started_at": "2026-11-21 09:08:01",
+     "status": "ingest_partial",
+     "run_status": "partial",
+     "sec": 14.73,
+     "run_key": null,
+     "checkpoint": "partial_checkpoint",
+     "deferred": "[]"
+    },
+    {
+     "rotation_id": "ROT_3968e9ffd96f",
+     "started_at": "2026-11-21 08:08:15",
+     "status": "ingest_partial",
+     "run_status": "partial",
+     "sec": 12.94,
+     "run_key": null,
+     "checkpoint": "partial_checkpoint",
+     "deferred": "[]"
+    }
+   ],
+   "ingest_share": [
+    {
+     "rotation_id": "ROT_61440a9cbd43",
+     "started_at": "2026-11-21 09:08:01",
+     "sec_ingest": 11.16,
+     "sec_eval": 0.12,
+     "status": "ingest_partial",
+     "note": null
+    },
+    {
+     "rotation_id": "ROT_3968e9ffd96f",
+     "started_at": "2026-11-21 08:08:15",
+     "sec_ingest": 12.63,
+     "sec_eval": 0.08,
+     "status": "ingest_partial",
+     "note": null
+    }
+   ],
+   "scheduled_rounds_since_0630": 2,
+   "scheduled_rounds_with_digest_since_0630": 0,
+   "panel_rows": 145377
+  },
+  "setup": null,
+  "layer2_attempts": [
+   {
+    "try_no": 1,
+    "budget": 120.0,
+    "status": "completed",
+    "tested": 272,
+    "sec": 30.77
+   }
+  ],
+  "other": [
+   {
+    "step": "baseline(지문 기준값)",
+    "budget": 120.0,
+    "out": {
+     "rotation_id": "ROT_583195698a3e",
+     "market": "US",
+     "prev_gen": 1,
+     "status": "no_new_data",
+     "run_origin": "test",
+     "origin_evidence": "p43_us_l2",
+     "engine": {
+      "status": "no_new_data",
+      "new_rows": 0,
+      "panel_total": 145377,
+      "tested": 0,
+      "passed": 0,
+      "rejected": 0,
+      "frozen": [],
+      "run_key": "7d9972ed370225d3",
+      "data_sig": "7d9972ed370225d3",
+      "panel_gen": 1,
+      "split": {
+       "dev_start": "2026-11-10",
+       "dev_end": "2026-11-17",
+       "hold_start": "2026-11-18",
+       "hold_end": "2026-11-19",
+       "frozen_at": "2026-11-20 22:39:33",
+       "split_version": "split/2.0.0",
+       "dev_day_i_start": 20767,
+       "dev_day_i_end": 20774,
+       "hold_day_i_start": 20775,
+       "hold_day_i_end": 20776,
+       "split_cycle": 1
+      },
+      "cycle_due": false,
+      "sec": 14.45,
+      "sec_ingest": 7.6,
+      "sec_eval": 6.85,
+      "ingest_done": true,
+      "note": "DEV 입력 동일(102882행·내용 6d0a22925d2e7447) — 기존 run 7d9972ed370225d3 상태 completed, 재평가/중복 적재 생략"
+     },
+     "engine_status": "no_new_data",
+     "run_status": "no_new_data",
+     "new_gen": 1,
+     "prev_preserved": true,
+     "shadow": {
+      "candidates": 0,
+      "synthetic_candidates_excluded": 0,
+      "registered": 0,
+      "shadow_ids": [],
+      "skipped": [],
+      "note": "동결 후보 0건 → Shadow 등록 0건(기준 완화 금지, 정상 결과)"
+     },
+     "failure_link": {
+      "total_failures": 272,
+      "buckets": [
+       {
+        "link_id": "FL_9E77F2CB78",
+        "bucket": "precision_not_above_baseline",
+        "n": 202
+       },
+       {
+        "link_id": "FL_16D3CD30B4",
+        "bucket": "too_few_selected",
+        "n": 70
+       }
+      ],
+      "hypothesis_id": null,
+      "note": "실패 유형별 큐 기록 + 가설 연결"
+     },
+     "steps": [
+      {
+       "step_no": 1,
+       "step_name": "preserve_prev",
+       "status": "ok"
+      },
+      {
+       "step_no": 2,
+       "step_name": "new_range",
+       "status": "skipped_no_new_data"
+      },
+      {
+       "step_no": 3,
+       "step_name": "versions_hashes",
+       "status": "skipped_no_new_data"
+      },
+      {
+       "step_no": 5,
+       "step_name": "store_pass_fail",
+       "status": "skipped_no_new_data"
+      },
+      {
+       "step_no": 6,
+       "step_name": "shadow_register",
+       "status": "ok"
+      },
+      {
+       "step_no": 7,
+       "step_name": "failure_link",
+       "status": "ok"
+      }
+     ],
+     "sec": 23.78,
+     "recollection": {
+      "rotation_id": "ROT_583195698a3e",
+      "market": "US",
+      "observed_at": "2026-11-21 09:27:22",
+      "finished_at": "2026-11-21 09:27:46",
+      "observed_iso": "2026-11-21 09:27:22",
+      "available_at": "2026-11-21T08:22:00+09:00",
+      "evaluated_at": "2026-11-21 09:27:46",
+      "prev_cutoff": "2026-11-21T06:32:00+09:00",
+      "new_cutoff": "2026-11-21T08:22:00+09:00",
+      "new_rows": 0,
+      "late_sample_symbols": 0,
+      "late_rows": 0,
+      "late_rate": null,
+      "late_seconds": null,
+      "retroactive_grading": 0,
+      "note": "적재 커서 이후만 평가에 들어간다. 늦게 도착한 과거 봉은 표본 집계만 하고 채점하지 않는다.",
+      "at": "2026-11-21 09:27:46"
+     },
+     "tested": 0,
+     "passed": 0,
+     "rejected": 0,
+     "checkpoint_status": "ok",
+     "deferred_steps": [],
+     "stages": [
+      {
+       "name": "connect",
+       "status": "ok",
+       "budget_s": 2.0,
+       "elapsed_s": 0.02
+      },
+      {
+       "name": "preserve_baseline",
+       "status": "ok",
+       "budget_s": 1.0,
+       "elapsed_s": 0.01,
+       "rows": 127954,
+       "cached": true
+      },
+      {
+       "name": "ingest_confirm",
+       "status": "ok",
+       "budget_s": 113.84,
+       "elapsed_s": 7.6,
+       "engine_status": "no_new_data",
+       "new_rows": 0,
+       "ingest_done": true,
+       "resume_at": null
+      },
+      {
+       "name": "features_eval",
+       "status": "ok",
+       "budget_s": 113.84,
+       "elapsed_s": 6.85,
+       "tested": 0,
+       "passed": 0,
+       "engine_status": "no_new_data"
+      },
+      {
+       "name": "preserve",
+       "status": "ok",
+       "budget_s": 3.0,
+       "elapsed_s": 5.25,
+       "rows_before": 127954,
+       "rows_after": 127954,
+       "sample_checked": 300,
+       "sample_missing": 0,
+       "sample_changed": 0
+      },
+      {
+       "name": "shadow_register",
+       "status": "ok",
+       "budget_s": 2.0,
+       "elapsed_s": 0.13,
+       "registered": 0
+      },
+      {
+       "name": "failure_link",
+       "status": "ok",
+       "budget_s": 1.0,
+       "elapsed_s": 0.12
+      },
+      {
+       "name": "recollection",
+       "status": "ok",
+       "budget_s": 2.0,
+       "elapsed_s": 0.02
+      }
+     ],
+     "resumed": null,
+     "checkpoint_written": true,
+     "input_snapshot_id": "50bf633d5105cd04",
+     "data_cutoff": 1795216920,
+     "resume_decision": {
+      "decision": "no_pending"
+     },
+     "input_integrity": {
+      "layer1": {
+       "n_rows": 102882,
+       "content": "6d0a22925d2e7447",
+       "cached": true
+      },
+      "prev_digest": null,
+      "prev_run_key": null,
+      "action": "stored_baseline",
+      "checked": false,
+      "layer2": {
+       "n_rows": 102882,
+       "digest": "126075914de35520",
+       "sec": 3.19
+      },
+      "stored_baseline": true
+     },
+     "budget": {
+      "total_s": 120.0,
+      "engine_s": 113.84,
+      "used_s": 23.83,
+      "remaining_s": 96.17
+     },
+     "_rc": 0,
+     "_wall_s": 24.3,
+     "_stderr": ""
+    },
+    "after": {
+     "rotation": {
+      "rotation_id": "ROT_583195698a3e",
+      "started_at": "2026-11-21 09:27:22",
+      "finished_at": "2026-11-21 09:27:46",
+      "status": "no_new_data",
+      "run_status": "no_new_data",
+      "tested": 0,
+      "passed": 0,
+      "rejected": 0,
+      "run_key": "7d9972ed370225d3",
+      "checkpoint": "ok",
+      "deferred": "[]",
+      "data_cutoff": 1795216920,
+      "resume_decision": "{\"decision\": \"no_pending\"}",
+      "sec": 23.78
+     },
+     "candidate_trials_for_run_key": [
+      272,
+      272
+     ],
+     "digest": {
+      "digest": "126075914de35520",
+      "run_key": "7d9972ed370225d3",
+      "n_rows": 102882,
+      "at": "2026-11-21 09:27:37",
+      "algo": "rowmix64/2",
+      "basis": "lab>=0 DEV 전 행(행별 비선형 혼합 → XOR+64bit 합+행수)",
+      "input_snapshot_id": "50bf633d5105cd04",
+      "data_cutoff": 1795216920,
+      "integrity_action": "stored_baseline"
+     },
+     "digest_updated_at": "2026-11-21 09:27:37",
+     "research_runs": {
+      "total": 1,
+      "completed": 1,
+      "last_tested": 272,
+      "last_status": "completed"
+     },
+     "panel_rows_dev": 145377,
+     "checkpoint": {
+      "status": "no_new_data",
+      "run_key": "7d9972ed370225d3",
+      "deferred": [],
+      "pending": 0,
+      "resume_decision": {
+       "decision": "no_pending"
+      },
+      "engine_sec": 14.45
+     }
+    }
+   },
+   {
+    "step": "① DEV 1행 f0 +0.5 (Layer 1)",
+    "budget": 120.0,
+    "out": {
+     "rotation_id": "ROT_94a010f0b122",
+     "market": "US",
+     "prev_gen": 1,
+     "status": "completed",
+     "run_origin": "test",
+     "origin_evidence": "p43_us_l2",
+     "engine": {
+      "status": "completed",
+      "new_rows": 0,
+      "panel_total": 145377,
+      "tested": 272,
+      "passed": 0,
+      "rejected": 272,
+      "frozen": [],
+      "run_key": "9f7982660a177c46",
+      "data_sig": "9f7982660a177c46",
+      "panel_gen": 1,
+      "split": {
+       "dev_start": "2026-11-10",
+       "dev_end": "2026-11-17",
+       "hold_start": "2026-11-18",
+       "hold_end": "2026-11-19",
+       "frozen_at": "2026-11-20 22:39:33",
+       "split_version": "split/2.0.0",
+       "dev_day_i_start": 20767,
+       "dev_day_i_end": 20774,
+       "hold_day_i_start": 20775,
+       "hold_day_i_end": 20776,
+       "split_cycle": 1
+      },
+      "cycle_due": false,
+      "sec": 24.95,
+      "sec_ingest": 3.69,
+      "sec_eval": 21.26,
+      "ingest_done": true,
+      "note": null
+     },
+     "engine_status": "completed",
+     "run_status": "completed",
+     "new_gen": 2,
+     "prev_preserved": true,
+     "shadow": {
+      "candidates": 0,
+      "synthetic_candidates_excluded": 0,
+      "registered": 0,
+      "shadow_ids": [],
+      "skipped": [],
+      "note": "동결 후보 0건 → Shadow 등록 0건(기준 완화 금지, 정상 결과)"
+     },
+     "failure_link": {
+      "total_failures": 272,
+      "buckets": [
+       {
+        "link_id": "FL_136D1A8DE6",
+        "bucket": "precision_not_above_baseline",
+        "n": 202
+       },
+       {
+        "link_id": "FL_806474D7A0",
+        "bucket": "too_few_selected",
+        "n": 70
+       }
+      ],
+      "hypothesis_id": null,
+      "note": "실패 유형별 큐 기록 + 가설 연결"
+     },
+     "steps": [
+      {
+       "step_no": 1,
+       "step_name": "preserve_prev",
+       "status": "ok"
+      },
+      {
+       "step_no": 2,
+       "step_name": "new_range",
+       "status": "ok"
+      },
+      {
+       "step_no": 3,
+       "step_name": "versions_hashes",
+       "status": "ok"
+      },
+      {
+       "step_no": 4,
+       "step_name": "evaluate_candidates",
+       "status": "ok"
+      },
+      {
+       "step_no": 5,
+       "step_name": "store_pass_fail",
+       "status": "ok"
+      },
+      {
+       "step_no": 6,
+       "step_name": "shadow_register",
+       "status": "ok"
+      },
+      {
+       "step_no": 7,
+       "step_name": "failure_link",
+       "status": "ok"
+      }
+     ],
+     "sec": 31.09,
+     "recollection": {
+      "rotation_id": "ROT_94a010f0b122",
+      "market": "US",
+      "observed_at": "2026-11-21 09:27:48",
+      "finished_at": "2026-11-21 09:28:19",
+      "observed_iso": "2026-11-21 09:27:48",
+      "available_at": "2026-11-21T08:22:00+09:00",
+      "evaluated_at": "2026-11-21 09:28:19",
+      "prev_cutoff": "2026-11-21T08:22:00+09:00",
+      "new_cutoff": "2026-11-21T08:22:00+09:00",
+      "new_rows": 0,
+      "late_sample_symbols": 0,
+      "late_rows": 0,
+      "late_rate": null,
+      "late_seconds": null,
+      "retroactive_grading": 0,
+      "note": "적재 커서 이후만 평가에 들어간다. 늦게 도착한 과거 봉은 표본 집계만 하고 채점하지 않는다.",
+      "at": "2026-11-21 09:28:19"
+     },
+     "tested": 272,
+     "passed": 0,
+     "rejected": 272,
+     "checkpoint_status": "ok",
+     "deferred_steps": [],
+     "stages": [
+      {
+       "name": "connect",
+       "status": "ok",
+       "budget_s": 2.0,
+       "elapsed_s": 0.06
+      },
+      {
+       "name": "preserve_baseline",
+       "status": "ok",
+       "budget_s": 1.0,
+       "elapsed_s": 0.01,
+       "rows": 127954,
+       "cached": true
+      },
+      {
+       "name": "ingest_confirm",
+       "status": "ok",
+       "budget_s": 113.82,
+       "elapsed_s": 3.69,
+       "engine_status": "completed",
+       "new_rows": 0,
+       "ingest_done": true,
+       "resume_at": null
+      },
+      {
+       "name": "features_eval",
+       "status": "ok",
+       "budget_s": 113.82,
+       "elapsed_s": 21.26,
+       "tested": 272,
+       "passed": 0,
+       "engine_status": "completed"
+      },
+      {
+       "name": "preserve",
+       "status": "ok",
+       "budget_s": 3.0,
+       "elapsed_s": 4.01,
+       "rows_before": 127954,
+       "rows_after": 127954,
+       "sample_checked": 300,
+       "sample_missing": 0,
+       "sample_changed": 0
+      },
+      {
+       "name": "store_pass_fail",
+       "status": "ok",
+       "budget_s": 1.0,
+       "elapsed_s": 0.06,
+       "run_key": "9f7982660a177c46"
+      },
+      {
+       "name": "shadow_register",
+       "status": "ok",
+       "budget_s": 2.0,
+       "elapsed_s": 0.03,
+       "registered": 0
+      },
+      {
+       "name": "failure_link",
+       "status": "ok",
+       "budget_s": 1.0,
+       "elapsed_s": 0.03
+      },
+      {
+       "name": "recollection",
+       "status": "ok",
+       "budget_s": 2.0,
+       "elapsed_s": 0.04
+      }
+     ],
+     "resumed": null,
+     "checkpoint_written": true,
+     "input_snapshot_id": "b2e6063362405e68",
+     "data_cutoff": 1795216920,
+     "resume_decision": {
+      "decision": "no_pending"
+     },
+     "input_integrity": {
+      "layer1": {
+       "n_rows": 102882,
+       "content": "7418b148f7e3d703",
+       "cached": false
+      },
+      "prev_digest": "126075914de35520",
+      "prev_run_key": "7d9972ed370225d3",
+      "action": "none",
+      "checked": false
+     },
+     "budget": {
+      "total_s": 120.0,
+      "engine_s": 113.82,
+      "used_s": 31.17,
+      "remaining_s": 88.83
+     },
+     "_rc": 0,
+     "_wall_s": 31.6,
+     "_stderr": ""
+    },
+    "after": {
+     "rotation": {
+      "rotation_id": "ROT_94a010f0b122",
+      "started_at": "2026-11-21 09:27:48",
+      "finished_at": "2026-11-21 09:28:19",
+      "status": "completed",
+      "run_status": "completed",
+      "tested": 272,
+      "passed": 0,
+      "rejected": 272,
+      "run_key": "9f7982660a177c46",
+      "checkpoint": "ok",
+      "deferred": "[]",
+      "data_cutoff": 1795216920,
+      "resume_decision": "{\"decision\": \"no_pending\"}",
+      "sec": 31.09
+     },
+     "candidate_trials_for_run_key": [
+      272,
+      272
+     ],
+     "digest": {
+      "digest": "93246198256b11b8",
+      "run_key": "9f7982660a177c46",
+      "n_rows": 102882,
+      "at": "2026-11-21 09:28:13",
+      "algo": "rowmix64/2",
+      "basis": "lab>=0 DEV 전 행(행별 비선형 혼합 → XOR+64bit 합+행수)",
+      "input_snapshot_id": "b2e6063362405e68",
+      "data_cutoff": 1795216920,
+      "integrity_action": "stored_after_eval"
+     },
+     "digest_updated_at": "2026-11-21 09:28:13",
+     "research_runs": {
+      "total": 2,
+      "completed": 2,
+      "last_tested": 272,
+      "last_status": "completed"
+     },
+     "panel_rows_dev": 145377,
+     "checkpoint": {
+      "status": "completed",
+      "run_key": "9f7982660a177c46",
+      "deferred": [],
+      "pending": 0,
+      "resume_decision": {
+       "decision": "no_pending"
+      },
+      "engine_sec": 24.95
+     }
+    }
+   }
+  ],
+  "elapsed_s": 95.8
+ },
+ "p0c": {
+  "checks": {
+   "c1_hot_available": true,
+   "c2_c_no_leak": true,
+   "c3_spark_fields": true,
+   "c4_visit_receipt_table": true,
+   "c5_avc_table": true,
+   "c6_watch_separated": true,
+   "c7_false_alarm_computed": true,
+   "c8_economics": true,
+   "c9_equal_budget": true,
+   "d70_keeps_core": true,
+   "d85_cannot_keep_core": true
+  },
+  "hot": {
+   "rounds_checked": 88,
+   "rounds_skipped_no_closed_bar": 2,
+   "bar_must_close_before_round": true,
+   "staleness_s": {
+    "median": 0.0,
+    "min": 0,
+    "max": 27180
+   },
+   "fresh_rounds": {
+    "n": 59,
+    "valid_px_median": 31,
+    "staleness_median": 0,
+    "note": "정규장 중(마감 ≤ 300초) 라운드만 — 장 마감·결측 구간에서는 사용한 봉이 수천 초 전일 수 있다."
+   },
+   "valid_px": {
+    "median": 13.0,
+    "min": 0
+   },
+   "overlap_with_research60": {
+    "median": 5.0,
+    "max": 20
+   },
+   "availability": "회차 시각 R 에서 쓸 수 있는 것은 **마감된 봉**뿐이다(봉 마감 ≤ R). 사용한 봉의 staleness 는 R − 그 봉 마감이며 정규장 중에는 300초 이하고, 장 마감·데이터 결측 구간에서는 수천 초가 된다.",
+   "production_note": "운영 스크리너는 7페이지(day_gainers·most_actives·day_losers·aggressive_small_caps·small_cap_gainers)를 긁는다. 이 시뮬의 '일중 등락 상위 85'는 그 페이지들의 완전한 대체가 아니다(페이지 기반 부분집합) — 상한 가정으로 명시한다.",
+   "bound": "따라서 A 의 사전포착 수치는 'movers 풀이 일중 등락 상위와 같다'는 가정의 상한/근사다."
+  },
+  "c_score": {
+   "score_leak_violations": 0,
+   "unvisited_symbol_rounds": 16975,
+   "policy": "미방문 종목의 점수는 -9(관측 없음)로 둔다. 42차 코드는 avail<0 을 0열로 clip 해 **첫 봉(미래)** 으로 점수를 만들 수 있었다 — 이번에 제거.",
+   "verdict": "누출 0"
+  },
+  "visit_vs_receipt": {
+   "n_timely": 0,
+   "n_backfilled": 2,
+   "median_diff_s": null,
+   "rows": [
+    {
+     "id": "EV01",
+     "sym": "SLS",
+     "bar_at": "2026-11-19 00:11:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-19 00:13:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV02",
+     "sym": "SLS",
+     "bar_at": "2026-11-19 01:22:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-19 01:23:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV03",
+     "sym": "GMM",
+     "bar_at": "2026-11-19 01:30:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-19 01:33:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV04",
+     "sym": "AKAN",
+     "bar_at": "2026-11-19 01:51:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-19 01:53:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV05",
+     "sym": "AKAN",
+     "bar_at": "2026-11-19 02:32:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-19 02:33:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV06",
+     "sym": "AKAN",
+     "bar_at": "2026-11-19 03:07:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-19 03:08:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV07",
+     "sym": "AKAN",
+     "bar_at": "2026-11-19 03:53:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-19 03:53:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV08",
+     "sym": "AKAN",
+     "bar_at": "2026-11-19 04:45:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-19 04:48:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV09",
+     "sym": "AKAN",
+     "bar_at": "2026-11-19 05:25:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-19 05:28:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV10",
+     "sym": "SLS",
+     "bar_at": "2026-11-19 23:34:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-20 00:03:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV11",
+     "sym": "BRBR",
+     "bar_at": "2026-11-19 23:36:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-19 23:38:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV12",
+     "sym": "WMG",
+     "bar_at": "2026-11-19 23:36:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-20 00:18:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV13",
+     "sym": "INHD",
+     "bar_at": "2026-11-19 23:37:00",
+     "sim_A_visit_of_event_bar_at": null,
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV14",
+     "sym": "VVV",
+     "bar_at": "2026-11-19 23:43:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-19 23:43:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV15",
+     "sym": "SVRA",
+     "bar_at": "2026-11-19 23:50:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-19 23:53:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV16",
+     "sym": "INSM",
+     "bar_at": "2026-11-20 00:05:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-20 00:18:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV17",
+     "sym": "SEAT",
+     "bar_at": "2026-11-20 00:35:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-20 01:28:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV18",
+     "sym": "AKAN",
+     "bar_at": "2026-11-20 00:52:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-20 01:48:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV19",
+     "sym": "GMM",
+     "bar_at": "2026-11-20 00:58:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-20 00:58:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV20",
+     "sym": "GMM",
+     "bar_at": "2026-11-20 02:09:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-20 02:18:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV21",
+     "sym": "SEAT",
+     "bar_at": "2026-11-20 02:48:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-20 02:53:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV22",
+     "sym": "GMM",
+     "bar_at": "2026-11-20 02:53:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-20 02:53:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV23",
+     "sym": "SEAT",
+     "bar_at": "2026-11-20 04:09:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-20 04:23:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV24",
+     "sym": "AKAN",
+     "bar_at": "2026-11-20 04:19:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-20 04:43:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV25",
+     "sym": "AKAN",
+     "bar_at": "2026-11-20 05:30:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-20 06:13:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV26",
+     "sym": "GAP",
+     "bar_at": "2026-11-20 23:31:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-20 23:33:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV27",
+     "sym": "AKAN",
+     "bar_at": "2026-11-20 23:35:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-20 23:38:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV28",
+     "sym": "EVH",
+     "bar_at": "2026-11-20 23:36:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-20 23:38:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV29",
+     "sym": "NTLA",
+     "bar_at": "2026-11-20 23:36:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-20 23:38:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV30",
+     "sym": "OPEN",
+     "bar_at": "2026-11-20 23:36:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-21 00:13:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV31",
+     "sym": "POST",
+     "bar_at": "2026-11-20 23:36:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-20 23:38:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV32",
+     "sym": "UTI",
+     "bar_at": "2026-11-20 23:36:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-20 23:38:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV33",
+     "sym": "SVRA",
+     "bar_at": "2026-11-20 23:37:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-20 23:43:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV34",
+     "sym": "BLTE",
+     "bar_at": "2026-11-20 23:38:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-21 00:08:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV35",
+     "sym": "BSP",
+     "bar_at": "2026-11-20 23:38:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-21 00:13:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV36",
+     "sym": "GVA",
+     "bar_at": "2026-11-20 23:38:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-21 00:38:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV37",
+     "sym": "ABVX",
+     "bar_at": "2026-11-20 23:59:00",
+     "sim_A_visit_of_event_bar_at": null,
+     "actual_first_receipt_at": "2026-11-21 07:08:36",
+     "receipt_lag_s": 25776,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV38",
+     "sym": "INHD",
+     "bar_at": "2026-11-21 00:11:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-21 00:38:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV39",
+     "sym": "SEAT",
+     "bar_at": "2026-11-21 00:34:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-21 01:08:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV40",
+     "sym": "CAPR",
+     "bar_at": "2026-11-21 00:39:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-21 00:43:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV41",
+     "sym": "ABVX",
+     "bar_at": "2026-11-21 00:44:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-21 01:28:00",
+     "actual_first_receipt_at": "2026-11-21 07:08:36",
+     "receipt_lag_s": 23076,
+     "timely": false,
+     "diff_s": -20436
+    },
+    {
+     "id": "EV42",
+     "sym": "NUAI",
+     "bar_at": "2026-11-21 00:52:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-21 00:53:00",
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV43",
+     "sym": "GMM",
+     "bar_at": "2026-11-21 00:57:00",
+     "sim_A_visit_of_event_bar_at": null,
+     "actual_first_receipt_at": null,
+     "receipt_lag_s": null,
+     "timely": false,
+     "diff_s": null
+    },
+    {
+     "id": "EV44",
+     "sym": "GPN",
+     "bar_at": "2026-11-21 03:29:00",
+     "sim_A_visit_of_event_bar_at": "2026-11-21 03:38:00",
+     "actual_first_receipt_at": "2026-11-21 09:13:40",
+     "receipt_lag_s": 20680,
+     "timely": false,
+     "diff_s": -20140
+    }
+   ],
+   "bar_level": {
+    "n": 40000,
+    "timely_n": 3974,
+    "all_median_s": -16.0,
+    "all_p90_s": 2985,
+    "timely_median_s": 1478.0,
+    "timely_p90_s": 4759,
+    "note": "수신 기록이 있는 모든 봉(최대 4만건)에서 '시뮬 A 방문 − 실제 최초수신'. 양수 = 시뮬이 더 늦게 봤다(보수적), 음수 = 시뮬이 더 빨리 봤다(낙관)."
+   },
+   "note": "diff_s = 시뮬 A 의 사건봉 방문 − 그 봉의 실제 최초 수신. 양수면 시뮬이 실제보다 늦게 봤고, 음수면 실제보다 먼저 봤다(낙관). timely=False 는 수신이 봉 마감+1시간 뒤라는 뜻으로 **백필로 나중에 들어온 봉**이다 — 그 구간은 시뮬이 실제 수집기보다 많이 본 것이다(모델 낙관의 크기)."
+  },
+  "A_vs_C": {
+   "rows": [
+    {
+     "id": "EV01",
+     "sym": "SLS",
+     "event_at": "2026-11-19 00:11:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-19 00:13:00",
+      "lead_s": -120
+     },
+     "C": {
+      "verdict": "late",
+      "det_at": "2026-11-19 00:13:00",
+      "lead_s": -120
+     }
+    },
+    {
+     "id": "EV02",
+     "sym": "SLS",
+     "event_at": "2026-11-19 01:22:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-19 01:23:00",
+      "lead_s": -60
+     },
+     "C": {
+      "verdict": "late",
+      "det_at": "2026-11-19 01:23:00",
+      "lead_s": -60
+     }
+    },
+    {
+     "id": "EV03",
+     "sym": "GMM",
+     "event_at": "2026-11-19 01:30:00",
+     "A": {
+      "verdict": "pre",
+      "det_at": "2026-11-19 01:23:00",
+      "lead_s": 420
+     },
+     "C": {
+      "verdict": "missed",
+      "det_at": null,
+      "lead_s": null
+     }
+    },
+    {
+     "id": "EV04",
+     "sym": "AKAN",
+     "event_at": "2026-11-19 01:51:00",
+     "A": {
+      "verdict": "pre",
+      "det_at": "2026-11-19 01:38:00",
+      "lead_s": 780
+     },
+     "C": {
+      "verdict": "late",
+      "det_at": "2026-11-19 02:08:00",
+      "lead_s": -1020
+     }
+    },
+    {
+     "id": "EV05",
+     "sym": "AKAN",
+     "event_at": "2026-11-19 02:32:00",
+     "A": {
+      "verdict": "pre",
+      "det_at": "2026-11-19 02:28:00",
+      "lead_s": 240
+     },
+     "C": {
+      "verdict": "pre",
+      "det_at": "2026-11-19 02:28:00",
+      "lead_s": 240
+     }
+    },
+    {
+     "id": "EV06",
+     "sym": "AKAN",
+     "event_at": "2026-11-19 03:07:00",
+     "A": {
+      "verdict": "pre",
+      "det_at": "2026-11-19 02:38:00",
+      "lead_s": 1740
+     },
+     "C": {
+      "verdict": "pre",
+      "det_at": "2026-11-19 02:38:00",
+      "lead_s": 1740
+     }
+    },
+    {
+     "id": "EV07",
+     "sym": "AKAN",
+     "event_at": "2026-11-19 03:53:00",
+     "A": {
+      "verdict": "pre",
+      "det_at": "2026-11-19 03:28:00",
+      "lead_s": 1500
+     },
+     "C": {
+      "verdict": "pre",
+      "det_at": "2026-11-19 03:28:00",
+      "lead_s": 1500
+     }
+    },
+    {
+     "id": "EV08",
+     "sym": "AKAN",
+     "event_at": "2026-11-19 04:45:00",
+     "A": {
+      "verdict": "pre",
+      "det_at": "2026-11-19 04:28:00",
+      "lead_s": 1020
+     },
+     "C": {
+      "verdict": "pre",
+      "det_at": "2026-11-19 04:28:00",
+      "lead_s": 1020
+     }
+    },
+    {
+     "id": "EV09",
+     "sym": "AKAN",
+     "event_at": "2026-11-19 05:25:00",
+     "A": {
+      "verdict": "pre",
+      "det_at": "2026-11-19 04:58:00",
+      "lead_s": 1620
+     },
+     "C": {
+      "verdict": "pre",
+      "det_at": "2026-11-19 04:58:00",
+      "lead_s": 1620
+     }
+    },
+    {
+     "id": "EV10",
+     "sym": "SLS",
+     "event_at": "2026-11-19 23:34:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-20 00:03:00",
+      "lead_s": -1740
+     },
+     "C": {
+      "verdict": "pre",
+      "det_at": "2026-11-19 23:08:00",
+      "lead_s": 1560
+     }
+    },
+    {
+     "id": "EV11",
+     "sym": "BRBR",
+     "event_at": "2026-11-19 23:36:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-19 23:38:00",
+      "lead_s": -120
+     },
+     "C": {
+      "verdict": "missed",
+      "det_at": null,
+      "lead_s": null
+     }
+    },
+    {
+     "id": "EV12",
+     "sym": "WMG",
+     "event_at": "2026-11-19 23:36:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-20 00:18:00",
+      "lead_s": -2520
+     },
+     "C": {
+      "verdict": "late",
+      "det_at": "2026-11-19 23:38:00",
+      "lead_s": -120
+     }
+    },
+    {
+     "id": "EV13",
+     "sym": "INHD",
+     "event_at": "2026-11-19 23:37:00",
+     "A": {
+      "verdict": "missed",
+      "det_at": null,
+      "lead_s": null
+     },
+     "C": {
+      "verdict": "late",
+      "det_at": "2026-11-19 23:38:00",
+      "lead_s": -60
+     }
+    },
+    {
+     "id": "EV14",
+     "sym": "VVV",
+     "event_at": "2026-11-19 23:43:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-19 23:43:00",
+      "lead_s": 0
+     },
+     "C": {
+      "verdict": "late",
+      "det_at": "2026-11-20 00:28:00",
+      "lead_s": -2700
+     }
+    },
+    {
+     "id": "EV15",
+     "sym": "SVRA",
+     "event_at": "2026-11-19 23:50:00",
+     "A": {
+      "verdict": "pre",
+      "det_at": "2026-11-19 23:43:00",
+      "lead_s": 420
+     },
+     "C": {
+      "verdict": "late",
+      "det_at": "2026-11-20 00:08:00",
+      "lead_s": -1080
+     }
+    },
+    {
+     "id": "EV16",
+     "sym": "INSM",
+     "event_at": "2026-11-20 00:05:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-20 00:18:00",
+      "lead_s": -780
+     },
+     "C": {
+      "verdict": "missed",
+      "det_at": null,
+      "lead_s": null
+     }
+    },
+    {
+     "id": "EV17",
+     "sym": "SEAT",
+     "event_at": "2026-11-20 00:35:00",
+     "A": {
+      "verdict": "pre",
+      "det_at": "2026-11-20 00:13:00",
+      "lead_s": 1320
+     },
+     "C": {
+      "verdict": "missed",
+      "det_at": null,
+      "lead_s": null
+     }
+    },
+    {
+     "id": "EV18",
+     "sym": "AKAN",
+     "event_at": "2026-11-20 00:52:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-20 01:48:00",
+      "lead_s": -3360
+     },
+     "C": {
+      "verdict": "pre",
+      "det_at": "2026-11-20 00:48:00",
+      "lead_s": 240
+     }
+    },
+    {
+     "id": "EV19",
+     "sym": "GMM",
+     "event_at": "2026-11-20 00:58:00",
+     "A": {
+      "verdict": "pre",
+      "det_at": "2026-11-20 00:48:00",
+      "lead_s": 600
+     },
+     "C": {
+      "verdict": "pre",
+      "det_at": "2026-11-20 00:48:00",
+      "lead_s": 600
+     }
+    },
+    {
+     "id": "EV20",
+     "sym": "GMM",
+     "event_at": "2026-11-20 02:09:00",
+     "A": {
+      "verdict": "pre",
+      "det_at": "2026-11-20 01:43:00",
+      "lead_s": 1560
+     },
+     "C": {
+      "verdict": "pre",
+      "det_at": "2026-11-20 01:43:00",
+      "lead_s": 1560
+     }
+    },
+    {
+     "id": "EV21",
+     "sym": "SEAT",
+     "event_at": "2026-11-20 02:48:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-20 02:53:00",
+      "lead_s": -300
+     },
+     "C": {
+      "verdict": "pre",
+      "det_at": "2026-11-20 02:23:00",
+      "lead_s": 1500
+     }
+    },
+    {
+     "id": "EV22",
+     "sym": "GMM",
+     "event_at": "2026-11-20 02:53:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-20 02:53:00",
+      "lead_s": 0
+     },
+     "C": {
+      "verdict": "pre",
+      "det_at": "2026-11-20 02:28:00",
+      "lead_s": 1500
+     }
+    },
+    {
+     "id": "EV23",
+     "sym": "SEAT",
+     "event_at": "2026-11-20 04:09:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-20 04:23:00",
+      "lead_s": -840
+     },
+     "C": {
+      "verdict": "late",
+      "det_at": "2026-11-20 04:13:00",
+      "lead_s": -240
+     }
+    },
+    {
+     "id": "EV24",
+     "sym": "AKAN",
+     "event_at": "2026-11-20 04:19:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-20 04:43:00",
+      "lead_s": -1440
+     },
+     "C": {
+      "verdict": "pre",
+      "det_at": "2026-11-20 03:53:00",
+      "lead_s": 1560
+     }
+    },
+    {
+     "id": "EV25",
+     "sym": "AKAN",
+     "event_at": "2026-11-20 05:30:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-20 06:13:00",
+      "lead_s": -2580
+     },
+     "C": {
+      "verdict": "pre",
+      "det_at": "2026-11-20 05:08:00",
+      "lead_s": 1320
+     }
+    },
+    {
+     "id": "EV26",
+     "sym": "GAP",
+     "event_at": "2026-11-20 23:31:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-20 23:33:00",
+      "lead_s": -120
+     },
+     "C": {
+      "verdict": "missed",
+      "det_at": null,
+      "lead_s": null
+     }
+    },
+    {
+     "id": "EV27",
+     "sym": "AKAN",
+     "event_at": "2026-11-20 23:35:00",
+     "A": {
+      "verdict": "pre",
+      "det_at": "2026-11-20 23:18:00",
+      "lead_s": 1020
+     },
+     "C": {
+      "verdict": "pre",
+      "det_at": "2026-11-20 23:18:00",
+      "lead_s": 1020
+     }
+    },
+    {
+     "id": "EV28",
+     "sym": "EVH",
+     "event_at": "2026-11-20 23:36:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-20 23:38:00",
+      "lead_s": -120
+     },
+     "C": {
+      "verdict": "missed",
+      "det_at": null,
+      "lead_s": null
+     }
+    },
+    {
+     "id": "EV29",
+     "sym": "NTLA",
+     "event_at": "2026-11-20 23:36:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-20 23:38:00",
+      "lead_s": -120
+     },
+     "C": {
+      "verdict": "late",
+      "det_at": "2026-11-20 23:43:00",
+      "lead_s": -420
+     }
+    },
+    {
+     "id": "EV30",
+     "sym": "OPEN",
+     "event_at": "2026-11-20 23:36:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-21 00:13:00",
+      "lead_s": -2220
+     },
+     "C": {
+      "verdict": "late",
+      "det_at": "2026-11-20 23:38:00",
+      "lead_s": -120
+     }
+    },
+    {
+     "id": "EV31",
+     "sym": "POST",
+     "event_at": "2026-11-20 23:36:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-20 23:38:00",
+      "lead_s": -120
+     },
+     "C": {
+      "verdict": "late",
+      "det_at": "2026-11-20 23:48:00",
+      "lead_s": -720
+     }
+    },
+    {
+     "id": "EV32",
+     "sym": "UTI",
+     "event_at": "2026-11-20 23:36:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-20 23:38:00",
+      "lead_s": -120
+     },
+     "C": {
+      "verdict": "late",
+      "det_at": "2026-11-21 00:13:00",
+      "lead_s": -2220
+     }
+    },
+    {
+     "id": "EV33",
+     "sym": "SVRA",
+     "event_at": "2026-11-20 23:37:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-20 23:43:00",
+      "lead_s": -360
+     },
+     "C": {
+      "verdict": "pre",
+      "det_at": "2026-11-20 23:13:00",
+      "lead_s": 1440
+     }
+    },
+    {
+     "id": "EV34",
+     "sym": "BLTE",
+     "event_at": "2026-11-20 23:38:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-21 00:08:00",
+      "lead_s": -1800
+     },
+     "C": {
+      "verdict": "late",
+      "det_at": "2026-11-21 00:33:00",
+      "lead_s": -3300
+     }
+    },
+    {
+     "id": "EV35",
+     "sym": "BSP",
+     "event_at": "2026-11-20 23:38:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-21 00:13:00",
+      "lead_s": -2100
+     },
+     "C": {
+      "verdict": "late",
+      "det_at": "2026-11-21 00:38:00",
+      "lead_s": -3600
+     }
+    },
+    {
+     "id": "EV36",
+     "sym": "GVA",
+     "event_at": "2026-11-20 23:38:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-21 00:38:00",
+      "lead_s": -3600
+     },
+     "C": {
+      "verdict": "missed",
+      "det_at": null,
+      "lead_s": null
+     }
+    },
+    {
+     "id": "EV37",
+     "sym": "ABVX",
+     "event_at": "2026-11-20 23:59:00",
+     "A": {
+      "verdict": "missed",
+      "det_at": null,
+      "lead_s": null
+     },
+     "C": {
+      "verdict": "late",
+      "det_at": "2026-11-21 00:23:00",
+      "lead_s": -1440
+     }
+    },
+    {
+     "id": "EV38",
+     "sym": "INHD",
+     "event_at": "2026-11-21 00:11:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-21 00:38:00",
+      "lead_s": -1620
+     },
+     "C": {
+      "verdict": "pre",
+      "det_at": "2026-11-21 00:03:00",
+      "lead_s": 480
+     }
+    },
+    {
+     "id": "EV39",
+     "sym": "SEAT",
+     "event_at": "2026-11-21 00:34:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-21 01:08:00",
+      "lead_s": -2040
+     },
+     "C": {
+      "verdict": "pre",
+      "det_at": "2026-11-21 00:33:00",
+      "lead_s": 60
+     }
+    },
+    {
+     "id": "EV40",
+     "sym": "CAPR",
+     "event_at": "2026-11-21 00:39:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-21 00:43:00",
+      "lead_s": -240
+     },
+     "C": {
+      "verdict": "pre",
+      "det_at": "2026-11-21 00:38:00",
+      "lead_s": 60
+     }
+    },
+    {
+     "id": "EV41",
+     "sym": "ABVX",
+     "event_at": "2026-11-21 00:44:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-21 01:28:00",
+      "lead_s": -2640
+     },
+     "C": {
+      "verdict": "pre",
+      "det_at": "2026-11-21 00:23:00",
+      "lead_s": 1260
+     }
+    },
+    {
+     "id": "EV42",
+     "sym": "NUAI",
+     "event_at": "2026-11-21 00:52:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-21 00:53:00",
+      "lead_s": -60
+     },
+     "C": {
+      "verdict": "late",
+      "det_at": "2026-11-21 00:53:00",
+      "lead_s": -60
+     }
+    },
+    {
+     "id": "EV43",
+     "sym": "GMM",
+     "event_at": "2026-11-21 00:57:00",
+     "A": {
+      "verdict": "missed",
+      "det_at": null,
+      "lead_s": null
+     },
+     "C": {
+      "verdict": "late",
+      "det_at": "2026-11-21 00:58:00",
+      "lead_s": -60
+     }
+    },
+    {
+     "id": "EV44",
+     "sym": "GPN",
+     "event_at": "2026-11-21 03:29:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-21 03:38:00",
+      "lead_s": -540
+     },
+     "C": {
+      "verdict": "missed",
+      "det_at": null,
+      "lead_s": null
+     }
+    }
+   ],
+   "c_only": [
+    {
+     "id": "EV10",
+     "sym": "SLS",
+     "event_at": "2026-11-19 23:34:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-20 00:03:00",
+      "lead_s": -1740
+     },
+     "C": {
+      "verdict": "pre",
+      "det_at": "2026-11-19 23:08:00",
+      "lead_s": 1560
+     }
+    },
+    {
+     "id": "EV18",
+     "sym": "AKAN",
+     "event_at": "2026-11-20 00:52:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-20 01:48:00",
+      "lead_s": -3360
+     },
+     "C": {
+      "verdict": "pre",
+      "det_at": "2026-11-20 00:48:00",
+      "lead_s": 240
+     }
+    },
+    {
+     "id": "EV21",
+     "sym": "SEAT",
+     "event_at": "2026-11-20 02:48:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-20 02:53:00",
+      "lead_s": -300
+     },
+     "C": {
+      "verdict": "pre",
+      "det_at": "2026-11-20 02:23:00",
+      "lead_s": 1500
+     }
+    },
+    {
+     "id": "EV22",
+     "sym": "GMM",
+     "event_at": "2026-11-20 02:53:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-20 02:53:00",
+      "lead_s": 0
+     },
+     "C": {
+      "verdict": "pre",
+      "det_at": "2026-11-20 02:28:00",
+      "lead_s": 1500
+     }
+    },
+    {
+     "id": "EV24",
+     "sym": "AKAN",
+     "event_at": "2026-11-20 04:19:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-20 04:43:00",
+      "lead_s": -1440
+     },
+     "C": {
+      "verdict": "pre",
+      "det_at": "2026-11-20 03:53:00",
+      "lead_s": 1560
+     }
+    },
+    {
+     "id": "EV25",
+     "sym": "AKAN",
+     "event_at": "2026-11-20 05:30:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-20 06:13:00",
+      "lead_s": -2580
+     },
+     "C": {
+      "verdict": "pre",
+      "det_at": "2026-11-20 05:08:00",
+      "lead_s": 1320
+     }
+    },
+    {
+     "id": "EV33",
+     "sym": "SVRA",
+     "event_at": "2026-11-20 23:37:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-20 23:43:00",
+      "lead_s": -360
+     },
+     "C": {
+      "verdict": "pre",
+      "det_at": "2026-11-20 23:13:00",
+      "lead_s": 1440
+     }
+    },
+    {
+     "id": "EV38",
+     "sym": "INHD",
+     "event_at": "2026-11-21 00:11:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-21 00:38:00",
+      "lead_s": -1620
+     },
+     "C": {
+      "verdict": "pre",
+      "det_at": "2026-11-21 00:03:00",
+      "lead_s": 480
+     }
+    },
+    {
+     "id": "EV39",
+     "sym": "SEAT",
+     "event_at": "2026-11-21 00:34:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-21 01:08:00",
+      "lead_s": -2040
+     },
+     "C": {
+      "verdict": "pre",
+      "det_at": "2026-11-21 00:33:00",
+      "lead_s": 60
+     }
+    },
+    {
+     "id": "EV40",
+     "sym": "CAPR",
+     "event_at": "2026-11-21 00:39:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-21 00:43:00",
+      "lead_s": -240
+     },
+     "C": {
+      "verdict": "pre",
+      "det_at": "2026-11-21 00:38:00",
+      "lead_s": 60
+     }
+    },
+    {
+     "id": "EV41",
+     "sym": "ABVX",
+     "event_at": "2026-11-21 00:44:00",
+     "A": {
+      "verdict": "late",
+      "det_at": "2026-11-21 01:28:00",
+      "lead_s": -2640
+     },
+     "C": {
+      "verdict": "pre",
+      "det_at": "2026-11-21 00:23:00",
+      "lead_s": 1260
+     }
+    }
+   ],
+   "a_only": [
+    {
+     "id": "EV03",
+     "sym": "GMM",
+     "event_at": "2026-11-19 01:30:00",
+     "A": {
+      "verdict": "pre",
+      "det_at": "2026-11-19 01:23:00",
+      "lead_s": 420
+     },
+     "C": {
+      "verdict": "missed",
+      "det_at": null,
+      "lead_s": null
+     }
+    },
+    {
+     "id": "EV04",
+     "sym": "AKAN",
+     "event_at": "2026-11-19 01:51:00",
+     "A": {
+      "verdict": "pre",
+      "det_at": "2026-11-19 01:38:00",
+      "lead_s": 780
+     },
+     "C": {
+      "verdict": "late",
+      "det_at": "2026-11-19 02:08:00",
+      "lead_s": -1020
+     }
+    },
+    {
+     "id": "EV15",
+     "sym": "SVRA",
+     "event_at": "2026-11-19 23:50:00",
+     "A": {
+      "verdict": "pre",
+      "det_at": "2026-11-19 23:43:00",
+      "lead_s": 420
+     },
+     "C": {
+      "verdict": "late",
+      "det_at": "2026-11-20 00:08:00",
+      "lead_s": -1080
+     }
+    },
+    {
+     "id": "EV17",
+     "sym": "SEAT",
+     "event_at": "2026-11-20 00:35:00",
+     "A": {
+      "verdict": "pre",
+      "det_at": "2026-11-20 00:13:00",
+      "lead_s": 1320
+     },
+     "C": {
+      "verdict": "missed",
+      "det_at": null,
+      "lead_s": null
+     }
+    }
+   ],
+   "note": "'pre' = 사건 봉 마감 전에 감지. 상위 목록 포함은 감지로 세지 않는다."
+  },
+  "watch_candidates": {
+   "B": {
+    "n": 23,
+    "events": [
+     {
+      "id": "EV03",
+      "sym": "GMM",
+      "event_at": "2026-11-19 01:30:00",
+      "watch_det": "2026-11-19 01:23:00",
+      "lead_s": 420,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 03:13:00",
+      "chart_verify_lag_s": 6600
+     },
+     {
+      "id": "EV04",
+      "sym": "AKAN",
+      "event_at": "2026-11-19 01:51:00",
+      "watch_det": "2026-11-19 01:38:00",
+      "lead_s": 780,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 18:08:00",
+      "chart_verify_lag_s": 59400
+     },
+     {
+      "id": "EV05",
+      "sym": "AKAN",
+      "event_at": "2026-11-19 02:32:00",
+      "watch_det": "2026-11-19 02:28:00",
+      "lead_s": 240,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 18:08:00",
+      "chart_verify_lag_s": 56400
+     },
+     {
+      "id": "EV06",
+      "sym": "AKAN",
+      "event_at": "2026-11-19 03:07:00",
+      "watch_det": "2026-11-19 02:38:00",
+      "lead_s": 1740,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 18:08:00",
+      "chart_verify_lag_s": 55800
+     },
+     {
+      "id": "EV07",
+      "sym": "AKAN",
+      "event_at": "2026-11-19 03:53:00",
+      "watch_det": "2026-11-19 03:28:00",
+      "lead_s": 1500,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 18:08:00",
+      "chart_verify_lag_s": 52800
+     },
+     {
+      "id": "EV08",
+      "sym": "AKAN",
+      "event_at": "2026-11-19 04:45:00",
+      "watch_det": "2026-11-19 04:28:00",
+      "lead_s": 1020,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 18:08:00",
+      "chart_verify_lag_s": 49200
+     },
+     {
+      "id": "EV09",
+      "sym": "AKAN",
+      "event_at": "2026-11-19 05:25:00",
+      "watch_det": "2026-11-19 04:58:00",
+      "lead_s": 1620,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 18:08:00",
+      "chart_verify_lag_s": 47400
+     },
+     {
+      "id": "EV10",
+      "sym": "SLS",
+      "event_at": "2026-11-19 23:34:00",
+      "watch_det": "2026-11-19 23:08:00",
+      "lead_s": 1560,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 01:23:00",
+      "chart_verify_lag_s": 8100
+     },
+     {
+      "id": "EV15",
+      "sym": "SVRA",
+      "event_at": "2026-11-19 23:50:00",
+      "watch_det": "2026-11-19 23:43:00",
+      "lead_s": 420,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 01:38:00",
+      "chart_verify_lag_s": 6900
+     },
+     {
+      "id": "EV17",
+      "sym": "SEAT",
+      "event_at": "2026-11-20 00:35:00",
+      "watch_det": "2026-11-20 00:13:00",
+      "lead_s": 1320,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 01:13:00",
+      "chart_verify_lag_s": 3600
+     },
+     {
+      "id": "EV18",
+      "sym": "AKAN",
+      "event_at": "2026-11-20 00:52:00",
+      "watch_det": "2026-11-20 00:48:00",
+      "lead_s": 240,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 03:13:00",
+      "chart_verify_lag_s": 8700
+     },
+     {
+      "id": "EV19",
+      "sym": "GMM",
+      "event_at": "2026-11-20 00:58:00",
+      "watch_det": "2026-11-20 00:48:00",
+      "lead_s": 600,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 23:13:00",
+      "chart_verify_lag_s": 80700
+     },
+     {
+      "id": "EV20",
+      "sym": "GMM",
+      "event_at": "2026-11-20 02:09:00",
+      "watch_det": "2026-11-20 01:43:00",
+      "lead_s": 1560,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 23:13:00",
+      "chart_verify_lag_s": 77400
+     },
+     {
+      "id": "EV21",
+      "sym": "SEAT",
+      "event_at": "2026-11-20 02:48:00",
+      "watch_det": "2026-11-20 02:23:00",
+      "lead_s": 1500,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-21 02:43:00",
+      "chart_verify_lag_s": 87600
+     },
+     {
+      "id": "EV22",
+      "sym": "GMM",
+      "event_at": "2026-11-20 02:53:00",
+      "watch_det": "2026-11-20 02:28:00",
+      "lead_s": 1500,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 23:13:00",
+      "chart_verify_lag_s": 74700
+     },
+     {
+      "id": "EV24",
+      "sym": "AKAN",
+      "event_at": "2026-11-20 04:19:00",
+      "watch_det": "2026-11-20 03:53:00",
+      "lead_s": 1560,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 03:53:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV25",
+      "sym": "AKAN",
+      "event_at": "2026-11-20 05:30:00",
+      "watch_det": "2026-11-20 05:08:00",
+      "lead_s": 1320,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-21 04:48:00",
+      "chart_verify_lag_s": 85200
+     },
+     {
+      "id": "EV27",
+      "sym": "AKAN",
+      "event_at": "2026-11-20 23:35:00",
+      "watch_det": "2026-11-20 23:18:00",
+      "lead_s": 1020,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-21 04:48:00",
+      "chart_verify_lag_s": 19800
+     },
+     {
+      "id": "EV33",
+      "sym": "SVRA",
+      "event_at": "2026-11-20 23:37:00",
+      "watch_det": "2026-11-20 23:13:00",
+      "lead_s": 1440,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-21 03:08:00",
+      "chart_verify_lag_s": 14100
+     },
+     {
+      "id": "EV38",
+      "sym": "INHD",
+      "event_at": "2026-11-21 00:11:00",
+      "watch_det": "2026-11-21 00:03:00",
+      "lead_s": 480,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-21 00:03:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV39",
+      "sym": "SEAT",
+      "event_at": "2026-11-21 00:34:00",
+      "watch_det": "2026-11-21 00:33:00",
+      "lead_s": 60,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-21 02:43:00",
+      "chart_verify_lag_s": 7800
+     },
+     {
+      "id": "EV40",
+      "sym": "CAPR",
+      "event_at": "2026-11-21 00:39:00",
+      "watch_det": "2026-11-21 00:38:00",
+      "lead_s": 60,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-21 05:53:00",
+      "chart_verify_lag_s": 18900
+     },
+     {
+      "id": "EV41",
+      "sym": "ABVX",
+      "event_at": "2026-11-21 00:44:00",
+      "watch_det": "2026-11-21 00:18:00",
+      "lead_s": 1560,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-21 04:38:00",
+      "chart_verify_lag_s": 15600
+     }
+    ],
+    "split_note": "watch 채널은 close 만 보므로 '감시후보'다. 차트 검증(거래량·OHLC)을 통과했다는 뜻이 아니므로 chart 사전포착과 합산하지 않는다."
+   },
+   "D85": {
+    "n": 23,
+    "events": [
+     {
+      "id": "EV03",
+      "sym": "GMM",
+      "event_at": "2026-11-19 01:30:00",
+      "watch_det": "2026-11-19 01:23:00",
+      "lead_s": 420,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 01:23:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV04",
+      "sym": "AKAN",
+      "event_at": "2026-11-19 01:51:00",
+      "watch_det": "2026-11-19 01:38:00",
+      "lead_s": 780,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 01:38:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV05",
+      "sym": "AKAN",
+      "event_at": "2026-11-19 02:32:00",
+      "watch_det": "2026-11-19 02:28:00",
+      "lead_s": 240,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 02:28:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV06",
+      "sym": "AKAN",
+      "event_at": "2026-11-19 03:07:00",
+      "watch_det": "2026-11-19 02:38:00",
+      "lead_s": 1740,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 02:38:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV07",
+      "sym": "AKAN",
+      "event_at": "2026-11-19 03:53:00",
+      "watch_det": "2026-11-19 03:28:00",
+      "lead_s": 1500,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 03:28:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV08",
+      "sym": "AKAN",
+      "event_at": "2026-11-19 04:45:00",
+      "watch_det": "2026-11-19 04:28:00",
+      "lead_s": 1020,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 04:28:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV09",
+      "sym": "AKAN",
+      "event_at": "2026-11-19 05:25:00",
+      "watch_det": "2026-11-19 04:58:00",
+      "lead_s": 1620,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 04:58:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV10",
+      "sym": "SLS",
+      "event_at": "2026-11-19 23:34:00",
+      "watch_det": "2026-11-19 23:08:00",
+      "lead_s": 1560,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 09:18:00",
+      "chart_verify_lag_s": 36600
+     },
+     {
+      "id": "EV15",
+      "sym": "SVRA",
+      "event_at": "2026-11-19 23:50:00",
+      "watch_det": "2026-11-19 23:43:00",
+      "lead_s": 420,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 23:43:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV17",
+      "sym": "SEAT",
+      "event_at": "2026-11-20 00:35:00",
+      "watch_det": "2026-11-20 00:13:00",
+      "lead_s": 1320,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 00:13:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV18",
+      "sym": "AKAN",
+      "event_at": "2026-11-20 00:52:00",
+      "watch_det": "2026-11-20 00:48:00",
+      "lead_s": 240,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 09:23:00",
+      "chart_verify_lag_s": 30900
+     },
+     {
+      "id": "EV19",
+      "sym": "GMM",
+      "event_at": "2026-11-20 00:58:00",
+      "watch_det": "2026-11-20 00:48:00",
+      "lead_s": 600,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 00:48:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV20",
+      "sym": "GMM",
+      "event_at": "2026-11-20 02:09:00",
+      "watch_det": "2026-11-20 01:43:00",
+      "lead_s": 1560,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 01:43:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV21",
+      "sym": "SEAT",
+      "event_at": "2026-11-20 02:48:00",
+      "watch_det": "2026-11-20 02:23:00",
+      "lead_s": 1500,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 03:13:00",
+      "chart_verify_lag_s": 3000
+     },
+     {
+      "id": "EV22",
+      "sym": "GMM",
+      "event_at": "2026-11-20 02:53:00",
+      "watch_det": "2026-11-20 02:28:00",
+      "lead_s": 1500,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 02:53:00",
+      "chart_verify_lag_s": 1500
+     },
+     {
+      "id": "EV24",
+      "sym": "AKAN",
+      "event_at": "2026-11-20 04:19:00",
+      "watch_det": "2026-11-20 03:53:00",
+      "lead_s": 1560,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 09:23:00",
+      "chart_verify_lag_s": 19800
+     },
+     {
+      "id": "EV25",
+      "sym": "AKAN",
+      "event_at": "2026-11-20 05:30:00",
+      "watch_det": "2026-11-20 05:08:00",
+      "lead_s": 1320,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 09:23:00",
+      "chart_verify_lag_s": 15300
+     },
+     {
+      "id": "EV27",
+      "sym": "AKAN",
+      "event_at": "2026-11-20 23:35:00",
+      "watch_det": "2026-11-20 23:18:00",
+      "lead_s": 1020,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 23:18:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV33",
+      "sym": "SVRA",
+      "event_at": "2026-11-20 23:37:00",
+      "watch_det": "2026-11-20 23:13:00",
+      "lead_s": 1440,
+      "chart_verified": null,
+      "chart_verified_at": null,
+      "chart_verify_lag_s": null
+     },
+     {
+      "id": "EV38",
+      "sym": "INHD",
+      "event_at": "2026-11-21 00:11:00",
+      "watch_det": "2026-11-21 00:03:00",
+      "lead_s": 480,
+      "chart_verified": null,
+      "chart_verified_at": null,
+      "chart_verify_lag_s": null
+     },
+     {
+      "id": "EV39",
+      "sym": "SEAT",
+      "event_at": "2026-11-21 00:34:00",
+      "watch_det": "2026-11-21 00:33:00",
+      "lead_s": 60,
+      "chart_verified": null,
+      "chart_verified_at": null,
+      "chart_verify_lag_s": null
+     },
+     {
+      "id": "EV40",
+      "sym": "CAPR",
+      "event_at": "2026-11-21 00:39:00",
+      "watch_det": "2026-11-21 00:38:00",
+      "lead_s": 60,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-21 00:43:00",
+      "chart_verify_lag_s": 300
+     },
+     {
+      "id": "EV41",
+      "sym": "ABVX",
+      "event_at": "2026-11-21 00:44:00",
+      "watch_det": "2026-11-21 00:18:00",
+      "lead_s": 1560,
+      "chart_verified": null,
+      "chart_verified_at": null,
+      "chart_verify_lag_s": null
+     }
+    ],
+    "split_note": "watch 채널은 close 만 보므로 '감시후보'다. 차트 검증(거래량·OHLC)을 통과했다는 뜻이 아니므로 chart 사전포착과 합산하지 않는다."
+   },
+   "D70": {
+    "n": 23,
+    "events": [
+     {
+      "id": "EV03",
+      "sym": "GMM",
+      "event_at": "2026-11-19 01:30:00",
+      "watch_det": "2026-11-19 01:23:00",
+      "lead_s": 420,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 01:23:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV04",
+      "sym": "AKAN",
+      "event_at": "2026-11-19 01:51:00",
+      "watch_det": "2026-11-19 01:38:00",
+      "lead_s": 780,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 01:38:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV05",
+      "sym": "AKAN",
+      "event_at": "2026-11-19 02:32:00",
+      "watch_det": "2026-11-19 02:28:00",
+      "lead_s": 240,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 02:28:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV06",
+      "sym": "AKAN",
+      "event_at": "2026-11-19 03:07:00",
+      "watch_det": "2026-11-19 02:38:00",
+      "lead_s": 1740,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 02:38:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV07",
+      "sym": "AKAN",
+      "event_at": "2026-11-19 03:53:00",
+      "watch_det": "2026-11-19 03:28:00",
+      "lead_s": 1500,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 03:28:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV08",
+      "sym": "AKAN",
+      "event_at": "2026-11-19 04:45:00",
+      "watch_det": "2026-11-19 04:28:00",
+      "lead_s": 1020,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 04:28:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV09",
+      "sym": "AKAN",
+      "event_at": "2026-11-19 05:25:00",
+      "watch_det": "2026-11-19 04:58:00",
+      "lead_s": 1620,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 04:58:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV10",
+      "sym": "SLS",
+      "event_at": "2026-11-19 23:34:00",
+      "watch_det": "2026-11-19 23:08:00",
+      "lead_s": 1560,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 03:28:00",
+      "chart_verify_lag_s": 15600
+     },
+     {
+      "id": "EV15",
+      "sym": "SVRA",
+      "event_at": "2026-11-19 23:50:00",
+      "watch_det": "2026-11-19 23:43:00",
+      "lead_s": 420,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 23:43:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV17",
+      "sym": "SEAT",
+      "event_at": "2026-11-20 00:35:00",
+      "watch_det": "2026-11-20 00:13:00",
+      "lead_s": 1320,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 00:13:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV18",
+      "sym": "AKAN",
+      "event_at": "2026-11-20 00:52:00",
+      "watch_det": "2026-11-20 00:48:00",
+      "lead_s": 240,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 05:13:00",
+      "chart_verify_lag_s": 15900
+     },
+     {
+      "id": "EV19",
+      "sym": "GMM",
+      "event_at": "2026-11-20 00:58:00",
+      "watch_det": "2026-11-20 00:48:00",
+      "lead_s": 600,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 00:48:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV20",
+      "sym": "GMM",
+      "event_at": "2026-11-20 02:09:00",
+      "watch_det": "2026-11-20 01:43:00",
+      "lead_s": 1560,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 01:43:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV21",
+      "sym": "SEAT",
+      "event_at": "2026-11-20 02:48:00",
+      "watch_det": "2026-11-20 02:23:00",
+      "lead_s": 1500,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 03:13:00",
+      "chart_verify_lag_s": 3000
+     },
+     {
+      "id": "EV22",
+      "sym": "GMM",
+      "event_at": "2026-11-20 02:53:00",
+      "watch_det": "2026-11-20 02:28:00",
+      "lead_s": 1500,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 02:53:00",
+      "chart_verify_lag_s": 1500
+     },
+     {
+      "id": "EV24",
+      "sym": "AKAN",
+      "event_at": "2026-11-20 04:19:00",
+      "watch_det": "2026-11-20 03:53:00",
+      "lead_s": 1560,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 05:13:00",
+      "chart_verify_lag_s": 4800
+     },
+     {
+      "id": "EV25",
+      "sym": "AKAN",
+      "event_at": "2026-11-20 05:30:00",
+      "watch_det": "2026-11-20 05:08:00",
+      "lead_s": 1320,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 05:13:00",
+      "chart_verify_lag_s": 300
+     },
+     {
+      "id": "EV27",
+      "sym": "AKAN",
+      "event_at": "2026-11-20 23:35:00",
+      "watch_det": "2026-11-20 23:18:00",
+      "lead_s": 1020,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 23:18:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV33",
+      "sym": "SVRA",
+      "event_at": "2026-11-20 23:37:00",
+      "watch_det": "2026-11-20 23:13:00",
+      "lead_s": 1440,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-21 01:33:00",
+      "chart_verify_lag_s": 8400
+     },
+     {
+      "id": "EV38",
+      "sym": "INHD",
+      "event_at": "2026-11-21 00:11:00",
+      "watch_det": "2026-11-21 00:03:00",
+      "lead_s": 480,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-21 06:43:00",
+      "chart_verify_lag_s": 24000
+     },
+     {
+      "id": "EV39",
+      "sym": "SEAT",
+      "event_at": "2026-11-21 00:34:00",
+      "watch_det": "2026-11-21 00:33:00",
+      "lead_s": 60,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-21 01:03:00",
+      "chart_verify_lag_s": 1800
+     },
+     {
+      "id": "EV40",
+      "sym": "CAPR",
+      "event_at": "2026-11-21 00:39:00",
+      "watch_det": "2026-11-21 00:38:00",
+      "lead_s": 60,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-21 00:43:00",
+      "chart_verify_lag_s": 300
+     },
+     {
+      "id": "EV41",
+      "sym": "ABVX",
+      "event_at": "2026-11-21 00:44:00",
+      "watch_det": "2026-11-21 00:18:00",
+      "lead_s": 1560,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-21 02:58:00",
+      "chart_verify_lag_s": 9600
+     }
+    ],
+    "split_note": "watch 채널은 close 만 보므로 '감시후보'다. 차트 검증(거래량·OHLC)을 통과했다는 뜻이 아니므로 chart 사전포착과 합산하지 않는다."
+   },
+   "D70b": {
+    "n": 23,
+    "events": [
+     {
+      "id": "EV03",
+      "sym": "GMM",
+      "event_at": "2026-11-19 01:30:00",
+      "watch_det": "2026-11-19 01:23:00",
+      "lead_s": 420,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 01:23:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV04",
+      "sym": "AKAN",
+      "event_at": "2026-11-19 01:51:00",
+      "watch_det": "2026-11-19 01:38:00",
+      "lead_s": 780,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 01:38:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV05",
+      "sym": "AKAN",
+      "event_at": "2026-11-19 02:32:00",
+      "watch_det": "2026-11-19 02:28:00",
+      "lead_s": 240,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 02:28:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV06",
+      "sym": "AKAN",
+      "event_at": "2026-11-19 03:07:00",
+      "watch_det": "2026-11-19 02:38:00",
+      "lead_s": 1740,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 02:38:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV07",
+      "sym": "AKAN",
+      "event_at": "2026-11-19 03:53:00",
+      "watch_det": "2026-11-19 03:28:00",
+      "lead_s": 1500,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 03:28:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV08",
+      "sym": "AKAN",
+      "event_at": "2026-11-19 04:45:00",
+      "watch_det": "2026-11-19 04:28:00",
+      "lead_s": 1020,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 04:28:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV09",
+      "sym": "AKAN",
+      "event_at": "2026-11-19 05:25:00",
+      "watch_det": "2026-11-19 04:58:00",
+      "lead_s": 1620,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 04:58:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV10",
+      "sym": "SLS",
+      "event_at": "2026-11-19 23:34:00",
+      "watch_det": "2026-11-19 23:08:00",
+      "lead_s": 1560,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 23:53:00",
+      "chart_verify_lag_s": 2700
+     },
+     {
+      "id": "EV15",
+      "sym": "SVRA",
+      "event_at": "2026-11-19 23:50:00",
+      "watch_det": "2026-11-19 23:43:00",
+      "lead_s": 420,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-19 23:43:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV17",
+      "sym": "SEAT",
+      "event_at": "2026-11-20 00:35:00",
+      "watch_det": "2026-11-20 00:13:00",
+      "lead_s": 1320,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 00:13:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV18",
+      "sym": "AKAN",
+      "event_at": "2026-11-20 00:52:00",
+      "watch_det": "2026-11-20 00:48:00",
+      "lead_s": 240,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 02:28:00",
+      "chart_verify_lag_s": 6000
+     },
+     {
+      "id": "EV19",
+      "sym": "GMM",
+      "event_at": "2026-11-20 00:58:00",
+      "watch_det": "2026-11-20 00:48:00",
+      "lead_s": 600,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 00:48:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV20",
+      "sym": "GMM",
+      "event_at": "2026-11-20 02:09:00",
+      "watch_det": "2026-11-20 01:43:00",
+      "lead_s": 1560,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 01:43:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV21",
+      "sym": "SEAT",
+      "event_at": "2026-11-20 02:48:00",
+      "watch_det": "2026-11-20 02:23:00",
+      "lead_s": 1500,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 03:13:00",
+      "chart_verify_lag_s": 3000
+     },
+     {
+      "id": "EV22",
+      "sym": "GMM",
+      "event_at": "2026-11-20 02:53:00",
+      "watch_det": "2026-11-20 02:28:00",
+      "lead_s": 1500,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 02:53:00",
+      "chart_verify_lag_s": 1500
+     },
+     {
+      "id": "EV24",
+      "sym": "AKAN",
+      "event_at": "2026-11-20 04:19:00",
+      "watch_det": "2026-11-20 03:53:00",
+      "lead_s": 1560,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 04:38:00",
+      "chart_verify_lag_s": 2700
+     },
+     {
+      "id": "EV25",
+      "sym": "AKAN",
+      "event_at": "2026-11-20 05:30:00",
+      "watch_det": "2026-11-20 05:08:00",
+      "lead_s": 1320,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 06:48:00",
+      "chart_verify_lag_s": 6000
+     },
+     {
+      "id": "EV27",
+      "sym": "AKAN",
+      "event_at": "2026-11-20 23:35:00",
+      "watch_det": "2026-11-20 23:18:00",
+      "lead_s": 1020,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 23:18:00",
+      "chart_verify_lag_s": 0
+     },
+     {
+      "id": "EV33",
+      "sym": "SVRA",
+      "event_at": "2026-11-20 23:37:00",
+      "watch_det": "2026-11-20 23:13:00",
+      "lead_s": 1440,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-20 23:23:00",
+      "chart_verify_lag_s": 600
+     },
+     {
+      "id": "EV38",
+      "sym": "INHD",
+      "event_at": "2026-11-21 00:11:00",
+      "watch_det": "2026-11-21 00:03:00",
+      "lead_s": 480,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-21 00:48:00",
+      "chart_verify_lag_s": 2700
+     },
+     {
+      "id": "EV39",
+      "sym": "SEAT",
+      "event_at": "2026-11-21 00:34:00",
+      "watch_det": "2026-11-21 00:33:00",
+      "lead_s": 60,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-21 01:28:00",
+      "chart_verify_lag_s": 3300
+     },
+     {
+      "id": "EV40",
+      "sym": "CAPR",
+      "event_at": "2026-11-21 00:39:00",
+      "watch_det": "2026-11-21 00:38:00",
+      "lead_s": 60,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-21 00:43:00",
+      "chart_verify_lag_s": 300
+     },
+     {
+      "id": "EV41",
+      "sym": "ABVX",
+      "event_at": "2026-11-21 00:44:00",
+      "watch_det": "2026-11-21 00:18:00",
+      "lead_s": 1560,
+      "chart_verified": null,
+      "chart_verified_at": "2026-11-21 01:58:00",
+      "chart_verify_lag_s": 6000
+     }
+    ],
+    "split_note": "watch 채널은 close 만 보므로 '감시후보'다. 차트 검증(거래량·OHLC)을 통과했다는 뜻이 아니므로 chart 사전포착과 합산하지 않는다."
+   }
+  },
+  "false_alarms": {
+   "A": {
+    "chart": {
+     "kind": "chart",
+     "alarms": 272,
+     "matched": 56,
+     "false_alarms": 216,
+     "precision": 0.2059,
+     "false_examples": [
+      {
+       "at": "2026-11-18 23:38:00",
+       "sym": "CRI",
+       "bar_at": "2026-11-18 23:36:00"
+      },
+      {
+       "at": "2026-11-18 23:43:00",
+       "sym": "BORR",
+       "bar_at": "2026-11-18 23:42:00"
+      },
+      {
+       "at": "2026-11-18 23:43:00",
+       "sym": "BORR",
+       "bar_at": "2026-11-18 23:43:00"
+      },
+      {
+       "at": "2026-11-18 23:43:00",
+       "sym": "ARDT",
+       "bar_at": "2026-11-18 23:36:00"
+      },
+      {
+       "at": "2026-11-18 23:48:00",
+       "sym": "BORR",
+       "bar_at": "2026-11-18 23:44:00"
+      },
+      {
+       "at": "2026-11-18 23:53:00",
+       "sym": "BRBR",
+       "bar_at": "2026-11-18 23:51:00"
+      },
+      {
+       "at": "2026-11-19 00:13:00",
+       "sym": "BRBR",
+       "bar_at": "2026-11-19 00:12:00"
+      },
+      {
+       "at": "2026-11-19 00:13:00",
+       "sym": "SLS",
+       "bar_at": "2026-11-19 00:11:00"
+      },
+      {
+       "at": "2026-11-19 00:13:00",
+       "sym": "SLS",
+       "bar_at": "2026-11-19 00:12:00"
+      },
+      {
+       "at": "2026-11-19 00:23:00",
+       "sym": "BRBR",
+       "bar_at": "2026-11-19 00:19:00"
+      }
+     ]
+    },
+    "watch": null
+   },
+   "B": {
+    "chart": {
+     "kind": "chart",
+     "alarms": 29,
+     "matched": 5,
+     "false_alarms": 24,
+     "precision": 0.1724,
+     "false_examples": [
+      {
+       "at": "2026-11-19 03:13:00",
+       "sym": "GMM",
+       "bar_at": "2026-11-19 03:05:00"
+      },
+      {
+       "at": "2026-11-19 03:13:00",
+       "sym": "GMM",
+       "bar_at": "2026-11-19 03:06:00"
+      },
+      {
+       "at": "2026-11-19 03:13:00",
+       "sym": "GMM",
+       "bar_at": "2026-11-19 03:13:00"
+      },
+      {
+       "at": "2026-11-19 03:18:00",
+       "sym": "GMM",
+       "bar_at": "2026-11-19 03:14:00"
+      },
+      {
+       "at": "2026-11-19 05:38:00",
+       "sym": "GMM",
+       "bar_at": "2026-11-19 05:36:00"
+      },
+      {
+       "at": "2026-11-19 23:43:00",
+       "sym": "WMG",
+       "bar_at": "2026-11-19 23:36:00"
+      },
+      {
+       "at": "2026-11-19 23:43:00",
+       "sym": "WMG",
+       "bar_at": "2026-11-19 23:37:00"
+      },
+      {
+       "at": "2026-11-19 23:53:00",
+       "sym": "AESI",
+       "bar_at": "2026-11-19 23:53:00"
+      },
+      {
+       "at": "2026-11-20 02:28:00",
+       "sym": "ANT",
+       "bar_at": "2026-11-20 02:24:00"
+      },
+      {
+       "at": "2026-11-20 02:28:00",
+       "sym": "ANT",
+       "bar_at": "2026-11-20 02:25:00"
+      }
+     ]
+    },
+    "watch": {
+     "kind": "watch",
+     "alarms": 150,
+     "matched": 14,
+     "false_alarms": 136,
+     "precision": 0.0933,
+     "false_examples": [
+      {
+       "at": "2026-11-18 18:08:00",
+       "sym": "GMM",
+       "bar_at": "2026-11-18 18:08:00"
+      },
+      {
+       "at": "2026-11-18 18:58:00",
+       "sym": "AKAN",
+       "bar_at": "2026-11-18 18:58:00"
+      },
+      {
+       "at": "2026-11-18 19:03:00",
+       "sym": "GMM",
+       "bar_at": "2026-11-18 19:03:00"
+      },
+      {
+       "at": "2026-11-18 19:53:00",
+       "sym": "GMM",
+       "bar_at": "2026-11-18 19:53:00"
+      },
+      {
+       "at": "2026-11-18 20:03:00",
+       "sym": "AKAN",
+       "bar_at": "2026-11-18 20:03:00"
+      },
+      {
+       "at": "2026-11-18 20:43:00",
+       "sym": "GMM",
+       "bar_at": "2026-11-18 20:43:00"
+      },
+      {
+       "at": "2026-11-18 21:03:00",
+       "sym": "AKAN",
+       "bar_at": "2026-11-18 21:03:00"
+      },
+      {
+       "at": "2026-11-18 21:38:00",
+       "sym": "TJX",
+       "bar_at": "2026-11-18 21:38:00"
+      },
+      {
+       "at": "2026-11-18 21:43:00",
+       "sym": "GMM",
+       "bar_at": "2026-11-18 21:43:00"
+      },
+      {
+       "at": "2026-11-18 21:53:00",
+       "sym": "TXT",
+       "bar_at": "2026-11-18 21:53:00"
+      }
+     ]
+    }
+   },
+   "C": {
+    "chart": {
+     "kind": "chart",
+     "alarms": 329,
+     "matched": 80,
+     "false_alarms": 249,
+     "precision": 0.2432,
+     "false_examples": [
+      {
+       "at": "2026-11-18 23:38:00",
+       "sym": "ARDT",
+       "bar_at": "2026-11-18 23:36:00"
+      },
+      {
+       "at": "2026-11-19 00:13:00",
+       "sym": "SLS",
+       "bar_at": "2026-11-19 00:11:00"
+      },
+      {
+       "at": "2026-11-19 00:13:00",
+       "sym": "SLS",
+       "bar_at": "2026-11-19 00:12:00"
+      },
+      {
+       "at": "2026-11-19 01:23:00",
+       "sym": "SLS",
+       "bar_at": "2026-11-19 01:22:00"
+      },
+      {
+       "at": "2026-11-19 01:23:00",
+       "sym": "SLS",
+       "bar_at": "2026-11-19 01:23:00"
+      },
+      {
+       "at": "2026-11-19 01:28:00",
+       "sym": "SLS",
+       "bar_at": "2026-11-19 01:24:00"
+      },
+      {
+       "at": "2026-11-19 01:28:00",
+       "sym": "SLS",
+       "bar_at": "2026-11-19 01:25:00"
+      },
+      {
+       "at": "2026-11-19 01:28:00",
+       "sym": "SLS",
+       "bar_at": "2026-11-19 01:26:00"
+      },
+      {
+       "at": "2026-11-19 01:33:00",
+       "sym": "SLS",
+       "bar_at": "2026-11-19 01:30:00"
+      },
+      {
+       "at": "2026-11-19 01:33:00",
+       "sym": "SLS",
+       "bar_at": "2026-11-19 01:31:00"
+      }
+     ]
+    },
+    "watch": null
+   },
+   "D85": {
+    "chart": {
+     "kind": "chart",
+     "alarms": 233,
+     "matched": 53,
+     "false_alarms": 180,
+     "precision": 0.2275,
+     "false_examples": [
+      {
+       "at": "2026-11-18 23:38:00",
+       "sym": "CRI",
+       "bar_at": "2026-11-18 23:36:00"
+      },
+      {
+       "at": "2026-11-18 23:43:00",
+       "sym": "BORR",
+       "bar_at": "2026-11-18 23:42:00"
+      },
+      {
+       "at": "2026-11-18 23:43:00",
+       "sym": "BORR",
+       "bar_at": "2026-11-18 23:43:00"
+      },
+      {
+       "at": "2026-11-18 23:48:00",
+       "sym": "BORR",
+       "bar_at": "2026-11-18 23:44:00"
+      },
+      {
+       "at": "2026-11-18 23:53:00",
+       "sym": "BRBR",
+       "bar_at": "2026-11-18 23:51:00"
+      },
+      {
+       "at": "2026-11-19 00:13:00",
+       "sym": "BRBR",
+       "bar_at": "2026-11-19 00:12:00"
+      },
+      {
+       "at": "2026-11-19 00:13:00",
+       "sym": "SLS",
+       "bar_at": "2026-11-19 00:11:00"
+      },
+      {
+       "at": "2026-11-19 00:13:00",
+       "sym": "SLS",
+       "bar_at": "2026-11-19 00:12:00"
+      },
+      {
+       "at": "2026-11-19 00:23:00",
+       "sym": "BRBR",
+       "bar_at": "2026-11-19 00:19:00"
+      },
+      {
+       "at": "2026-11-19 00:23:00",
+       "sym": "BRBR",
+       "bar_at": "2026-11-19 00:20:00"
+      }
+     ]
+    },
+    "watch": {
+     "kind": "watch",
+     "alarms": 150,
+     "matched": 14,
+     "false_alarms": 136,
+     "precision": 0.0933,
+     "false_examples": [
+      {
+       "at": "2026-11-18 18:08:00",
+       "sym": "GMM",
+       "bar_at": "2026-11-18 18:08:00"
+      },
+      {
+       "at": "2026-11-18 18:58:00",
+       "sym": "AKAN",
+       "bar_at": "2026-11-18 18:58:00"
+      },
+      {
+       "at": "2026-11-18 19:03:00",
+       "sym": "GMM",
+       "bar_at": "2026-11-18 19:03:00"
+      },
+      {
+       "at": "2026-11-18 19:53:00",
+       "sym": "GMM",
+       "bar_at": "2026-11-18 19:53:00"
+      },
+      {
+       "at": "2026-11-18 20:03:00",
+       "sym": "AKAN",
+       "bar_at": "2026-11-18 20:03:00"
+      },
+      {
+       "at": "2026-11-18 20:43:00",
+       "sym": "GMM",
+       "bar_at": "2026-11-18 20:43:00"
+      },
+      {
+       "at": "2026-11-18 21:03:00",
+       "sym": "AKAN",
+       "bar_at": "2026-11-18 21:03:00"
+      },
+      {
+       "at": "2026-11-18 21:38:00",
+       "sym": "TJX",
+       "bar_at": "2026-11-18 21:38:00"
+      },
+      {
+       "at": "2026-11-18 21:43:00",
+       "sym": "GMM",
+       "bar_at": "2026-11-18 21:43:00"
+      },
+      {
+       "at": "2026-11-18 21:53:00",
+       "sym": "TXT",
+       "bar_at": "2026-11-18 21:53:00"
+      }
+     ]
+    }
+   },
+   "D70": {
+    "chart": {
+     "kind": "chart",
+     "alarms": 236,
+     "matched": 54,
+     "false_alarms": 182,
+     "precision": 0.2288,
+     "false_examples": [
+      {
+       "at": "2026-11-18 23:38:00",
+       "sym": "CRI",
+       "bar_at": "2026-11-18 23:36:00"
+      },
+      {
+       "at": "2026-11-18 23:43:00",
+       "sym": "BORR",
+       "bar_at": "2026-11-18 23:42:00"
+      },
+      {
+       "at": "2026-11-18 23:43:00",
+       "sym": "BORR",
+       "bar_at": "2026-11-18 23:43:00"
+      },
+      {
+       "at": "2026-11-18 23:48:00",
+       "sym": "BORR",
+       "bar_at": "2026-11-18 23:44:00"
+      },
+      {
+       "at": "2026-11-18 23:53:00",
+       "sym": "BRBR",
+       "bar_at": "2026-11-18 23:51:00"
+      },
+      {
+       "at": "2026-11-19 00:13:00",
+       "sym": "BRBR",
+       "bar_at": "2026-11-19 00:12:00"
+      },
+      {
+       "at": "2026-11-19 00:13:00",
+       "sym": "SLS",
+       "bar_at": "2026-11-19 00:11:00"
+      },
+      {
+       "at": "2026-11-19 00:13:00",
+       "sym": "SLS",
+       "bar_at": "2026-11-19 00:12:00"
+      },
+      {
+       "at": "2026-11-19 00:23:00",
+       "sym": "BRBR",
+       "bar_at": "2026-11-19 00:19:00"
+      },
+      {
+       "at": "2026-11-19 00:23:00",
+       "sym": "BRBR",
+       "bar_at": "2026-11-19 00:20:00"
+      }
+     ]
+    },
+    "watch": {
+     "kind": "watch",
+     "alarms": 150,
+     "matched": 14,
+     "false_alarms": 136,
+     "precision": 0.0933,
+     "false_examples": [
+      {
+       "at": "2026-11-18 18:08:00",
+       "sym": "GMM",
+       "bar_at": "2026-11-18 18:08:00"
+      },
+      {
+       "at": "2026-11-18 18:58:00",
+       "sym": "AKAN",
+       "bar_at": "2026-11-18 18:58:00"
+      },
+      {
+       "at": "2026-11-18 19:03:00",
+       "sym": "GMM",
+       "bar_at": "2026-11-18 19:03:00"
+      },
+      {
+       "at": "2026-11-18 19:53:00",
+       "sym": "GMM",
+       "bar_at": "2026-11-18 19:53:00"
+      },
+      {
+       "at": "2026-11-18 20:03:00",
+       "sym": "AKAN",
+       "bar_at": "2026-11-18 20:03:00"
+      },
+      {
+       "at": "2026-11-18 20:43:00",
+       "sym": "GMM",
+       "bar_at": "2026-11-18 20:43:00"
+      },
+      {
+       "at": "2026-11-18 21:03:00",
+       "sym": "AKAN",
+       "bar_at": "2026-11-18 21:03:00"
+      },
+      {
+       "at": "2026-11-18 21:38:00",
+       "sym": "TJX",
+       "bar_at": "2026-11-18 21:38:00"
+      },
+      {
+       "at": "2026-11-18 21:43:00",
+       "sym": "GMM",
+       "bar_at": "2026-11-18 21:43:00"
+      },
+      {
+       "at": "2026-11-18 21:53:00",
+       "sym": "TXT",
+       "bar_at": "2026-11-18 21:53:00"
+      }
+     ]
+    }
+   },
+   "D70b": {
+    "chart": {
+     "kind": "chart",
+     "alarms": 252,
+     "matched": 53,
+     "false_alarms": 199,
+     "precision": 0.2103,
+     "false_examples": [
+      {
+       "at": "2026-11-18 23:38:00",
+       "sym": "CRI",
+       "bar_at": "2026-11-18 23:36:00"
+      },
+      {
+       "at": "2026-11-18 23:43:00",
+       "sym": "BORR",
+       "bar_at": "2026-11-18 23:42:00"
+      },
+      {
+       "at": "2026-11-18 23:43:00",
+       "sym": "BORR",
+       "bar_at": "2026-11-18 23:43:00"
+      },
+      {
+       "at": "2026-11-18 23:48:00",
+       "sym": "BORR",
+       "bar_at": "2026-11-18 23:44:00"
+      },
+      {
+       "at": "2026-11-18 23:53:00",
+       "sym": "BRBR",
+       "bar_at": "2026-11-18 23:51:00"
+      },
+      {
+       "at": "2026-11-19 00:03:00",
+       "sym": "FHI",
+       "bar_at": "2026-11-18 23:51:00"
+      },
+      {
+       "at": "2026-11-19 00:13:00",
+       "sym": "BRBR",
+       "bar_at": "2026-11-19 00:12:00"
+      },
+      {
+       "at": "2026-11-19 00:13:00",
+       "sym": "SLS",
+       "bar_at": "2026-11-19 00:11:00"
+      },
+      {
+       "at": "2026-11-19 00:13:00",
+       "sym": "SLS",
+       "bar_at": "2026-11-19 00:12:00"
+      },
+      {
+       "at": "2026-11-19 00:23:00",
+       "sym": "BRBR",
+       "bar_at": "2026-11-19 00:19:00"
+      }
+     ]
+    },
+    "watch": {
+     "kind": "watch",
+     "alarms": 86,
+     "matched": 9,
+     "false_alarms": 77,
+     "precision": 0.1047,
+     "false_examples": [
+      {
+       "at": "2026-11-18 19:03:00",
+       "sym": "GMM",
+       "bar_at": "2026-11-18 19:03:00"
+      },
+      {
+       "at": "2026-11-18 19:53:00",
+       "sym": "GMM",
+       "bar_at": "2026-11-18 19:53:00"
+      },
+      {
+       "at": "2026-11-18 20:03:00",
+       "sym": "AKAN",
+       "bar_at": "2026-11-18 20:03:00"
+      },
+      {
+       "at": "2026-11-18 20:43:00",
+       "sym": "GMM",
+       "bar_at": "2026-11-18 20:43:00"
+      },
+      {
+       "at": "2026-11-18 21:03:00",
+       "sym": "AKAN",
+       "bar_at": "2026-11-18 21:03:00"
+      },
+      {
+       "at": "2026-11-18 21:43:00",
+       "sym": "GMM",
+       "bar_at": "2026-11-18 21:43:00"
+      },
+      {
+       "at": "2026-11-18 21:53:00",
+       "sym": "TXT",
+       "bar_at": "2026-11-18 21:53:00"
+      },
+      {
+       "at": "2026-11-18 22:03:00",
+       "sym": "AKAN",
+       "bar_at": "2026-11-18 22:03:00"
+      },
+      {
+       "at": "2026-11-18 23:43:00",
+       "sym": "BORR",
+       "bar_at": "2026-11-18 23:43:00"
+      },
+      {
+       "at": "2026-11-19 00:43:00",
+       "sym": "YSWY",
+       "bar_at": "2026-11-19 00:43:00"
+      }
+     ]
+    }
+   }
+  },
+  "economics": {
+   "model": "사전포착 시점의 마지막 마감봉 종가 진입, +5/15/30분 보유, 왕복비용·슬리피지 차감",
+   "measured": {
+    "available": true,
+    "n": 33,
+    "gross_slippage_pct": {
+     "median": -0.0969,
+     "mean": 0.7221,
+     "p90": 3.2857,
+     "min": -2.6163,
+     "max": 10.4645
+    },
+    "net_slippage_pct": {
+     "median": 0.003,
+     "mean": 0.8229
+    },
+    "entry_delay_s": {
+     "median": 240,
+     "p90": 780
+    },
+    "recv_lag_s": {
+     "median": 175
+    },
+    "roundtrip_cost_pct": {
+     "median": 0.2
+    },
+    "realized_pnl_pct": {
+     "n": 33,
+     "mean": -0.0129,
+     "median": -0.548
+    },
+    "source": "forward_trades_gen16.json + forward_trades_wave.json (청산 완료)",
+    "caveat": "실제 체결 원장의 신호봉 종가 대비 진입가 차이다. 슬리피지는 방향이 양(+)이면 불리, 음(−)이면 유리하게 체결된 것이다. 수수료는 원장 roundtrip_cost_pct(0.2%)를 쓴다."
+   },
+   "by_policy": {
+    "A": {
+     "n_entries": 12,
+     "entry_px": {
+      "median": 3.567,
+      "min": 1.775,
+      "max": 4.83
+     },
+     "gross_pct": {
+      "5m": 1.522,
+      "15m": 2.329,
+      "30m": 0.345
+     },
+     "net_after_cost_pct": {
+      "5m": 0.6,
+      "15m": 1.407,
+      "30m": -0.577
+     },
+     "cost_assumption": {
+      "roundtrip_cost_pct": 0.2,
+      "entry_slippage_pct": 0.7221,
+      "source": "실제 forward 원장 33건 실측(중앙 수수료 0.2%, 평균 슬리피지)"
+     }
+    },
+    "B": {
+     "n_entries": 25,
+     "entry_px": {
+      "median": 3.305,
+      "min": 1.641,
+      "max": 73.38
+     },
+     "gross_pct": {
+      "5m": 3.032,
+      "15m": 2.212,
+      "30m": 1.547
+     },
+     "net_after_cost_pct": {
+      "5m": 2.11,
+      "15m": 1.29,
+      "30m": 0.624
+     },
+     "cost_assumption": {
+      "roundtrip_cost_pct": 0.2,
+      "entry_slippage_pct": 0.7221,
+      "source": "실제 forward 원장 33건 실측(중앙 수수료 0.2%, 평균 슬리피지)"
+     }
+    },
+    "C": {
+     "n_entries": 19,
+     "entry_px": {
+      "median": 3.455,
+      "min": 1.641,
+      "max": 70.61
+     },
+     "gross_pct": {
+      "5m": 3.498,
+      "15m": 1.75,
+      "30m": 2.021
+     },
+     "net_after_cost_pct": {
+      "5m": 2.575,
+      "15m": 0.828,
+      "30m": 1.099
+     },
+     "cost_assumption": {
+      "roundtrip_cost_pct": 0.2,
+      "entry_slippage_pct": 0.7221,
+      "source": "실제 forward 원장 33건 실측(중앙 수수료 0.2%, 평균 슬리피지)"
+     }
+    },
+    "D85": {
+     "n_entries": 35,
+     "entry_px": {
+      "median": 3.455,
+      "min": 1.641,
+      "max": 73.38
+     },
+     "gross_pct": {
+      "5m": 2.324,
+      "15m": 1.955,
+      "30m": 0.936
+     },
+     "net_after_cost_pct": {
+      "5m": 1.402,
+      "15m": 1.033,
+      "30m": 0.014
+     },
+     "cost_assumption": {
+      "roundtrip_cost_pct": 0.2,
+      "entry_slippage_pct": 0.7221,
+      "source": "실제 forward 원장 33건 실측(중앙 수수료 0.2%, 평균 슬리피지)"
+     }
+    },
+    "D70": {
+     "n_entries": 36,
+     "entry_px": {
+      "median": 3.442,
+      "min": 1.641,
+      "max": 73.38
+     },
+     "gross_pct": {
+      "5m": 2.615,
+      "15m": 2.028,
+      "30m": 1.088
+     },
+     "net_after_cost_pct": {
+      "5m": 1.693,
+      "15m": 1.106,
+      "30m": 0.166
+     },
+     "cost_assumption": {
+      "roundtrip_cost_pct": 0.2,
+      "entry_slippage_pct": 0.7221,
+      "source": "실제 forward 원장 33건 실측(중앙 수수료 0.2%, 평균 슬리피지)"
+     }
+    },
+    "D70b": {
+     "n_entries": 36,
+     "entry_px": {
+      "median": 3.455,
+      "min": 1.641,
+      "max": 73.38
+     },
+     "gross_pct": {
+      "5m": 2.291,
+      "15m": 1.88,
+      "30m": 1.004
+     },
+     "net_after_cost_pct": {
+      "5m": 1.369,
+      "15m": 0.958,
+      "30m": 0.082
+     },
+     "cost_assumption": {
+      "roundtrip_cost_pct": 0.2,
+      "entry_slippage_pct": 0.7221,
+      "source": "실제 forward 원장 33건 실측(중앙 수수료 0.2%, 평균 슬리피지)"
+     }
+    }
+   }
+  },
+  "equal_budget": {
+   "A": {
+    "rounds": 864,
+    "requests": 190080,
+    "req_per_round": 220.0,
+    "seconds": 20520.9,
+    "sec_per_round": 23.75,
+    "max_round_sec": 23.75,
+    "bytes_total": 9946368000,
+    "gb_total": 9.946,
+    "gb_per_day": 3.32,
+    "within_38s_budget": true,
+    "equal_requests": 220.0
+   },
+   "B": {
+    "rounds": 864,
+    "requests": 190080,
+    "req_per_round": 220.0,
+    "seconds": 18066.2,
+    "sec_per_round": 20.91,
+    "max_round_sec": 20.91,
+    "bytes_total": 15845760000,
+    "gb_total": 15.846,
+    "gb_per_day": 5.29,
+    "within_38s_budget": true,
+    "equal_requests": 220.0
+   },
+   "C": {
+    "rounds": 864,
+    "requests": 190080,
+    "req_per_round": 220.0,
+    "seconds": 20528.6,
+    "sec_per_round": 23.76,
+    "max_round_sec": 23.76,
+    "bytes_total": 9884160000,
+    "gb_total": 9.884,
+    "gb_per_day": 3.3,
+    "within_38s_budget": true,
+    "equal_requests": 220.0
+   },
+   "D85": {
+    "rounds": 864,
+    "requests": 190080,
+    "req_per_round": 220.0,
+    "seconds": 18058.5,
+    "sec_per_round": 20.9,
+    "max_round_sec": 20.9,
+    "bytes_total": 15907968000,
+    "gb_total": 15.908,
+    "gb_per_day": 5.31,
+    "within_38s_budget": true,
+    "equal_requests": 220.0
+   },
+   "D70": {
+    "rounds": 864,
+    "requests": 190080,
+    "req_per_round": 220.0,
+    "seconds": 18058.5,
+    "sec_per_round": 20.9,
+    "max_round_sec": 20.9,
+    "bytes_total": 15907968000,
+    "gb_total": 15.908,
+    "gb_per_day": 5.31,
+    "within_38s_budget": true,
+    "equal_requests": 220.0
+   },
+   "D70b": {
+    "rounds": 864,
+    "requests": 190080,
+    "req_per_round": 220.0,
+    "seconds": 19289.7,
+    "sec_per_round": 22.33,
+    "max_round_sec": 23.75,
+    "bytes_total": 12927168000,
+    "gb_total": 12.927,
+    "gb_per_day": 4.31,
+    "within_38s_budget": true,
+    "equal_requests": 220.0
+   }
+  },
+  "spark_fields": {
+   "ok": true,
+   "bytes": 41590,
+   "top_keys": [
+    "response",
+    "symbol"
+   ],
+   "sample": {
+    "symbol": "NVDA",
+    "response_keys": [
+     "indicators",
+     "meta",
+     "timestamp"
+    ],
+    "meta_keys": [
+     "chartPreviousClose",
+     "currency",
+     "currentTradingPeriod",
+     "dataGranularity",
+     "exchangeName",
+     "exchangeTimezoneName",
+     "fiftyTwoWeekHigh",
+     "fiftyTwoWeekLow",
+     "firstTradeDate",
+     "fullExchangeName",
+     "fulldayChange",
+     "fulldayChangePercent",
+     "fulldayPrice",
+     "gmtoffset",
+     "hasPrePostMarketData",
+     "instrumentType",
+     "longName",
+     "previousClose",
+     "priceHint",
+     "range",
+     "regularMarketChangePercent",
+     "regularMarketDayHigh",
+     "regularMarketDayLow",
+     "regularMarketPrice",
+     "regularMarketTime",
+     "regularMarketVolume",
+     "scale",
+     "shortName",
+     "symbol",
+     "timezone",
+     "tradingPeriods",
+     "validRanges"
+    ],
+    "has_daily_volume_field": true,
+    "has_daily_high_low": true,
+    "timestamp_present": true,
+    "close_present": true,
+    "per_bar_keys": [
+     "indicators",
+     "meta",
+     "timestamp"
+    ],
+    "per_bar_volume_present": false,
+    "indicators_keys": [
+     "quote"
+    ],
+    "quote_keys": [
+     "close"
+    ],
+    "n_close_points": 388,
+    "per_bar_ohlc_present": false
+   },
+   "conclusion": "spark 는 **1분 close 시계열 + timestamp** 를 주고, 당일 메타(현재가·일누적 거래량·당일 고저)도 준다. 그러나 **봉별 OHLC·봉별 거래량은 없다** → 5분 수익률 규칙은 계산되지만 거래량·캔들 특징(272 격자 입력 f7·f9·f10·f11·f14·f15 등)과 candles_1m 적재는 불가하다. 42차 보고의 'close·시각만' 은 부정확했다(당일 거래량·고저 메타가 있다)."
+  }
+ },
+ "p0d": {
+  "compare": {
+   "A": {
+    "requests_per_round": 220.0,
+    "seconds_per_round": 23.75,
+    "max_round_sec": 23.75,
+    "gb_total": 9.946,
+    "research60_max_age_s": 0,
+    "research60_gate_420": true,
+    "symbol_max_gap_max_s": 5700,
+    "full_cycle_min": 95.0,
+    "pre_chart": 12,
+    "pre_chart_rate": 0.2727,
+    "pre_watch": null,
+    "pre_combined": null,
+    "within_38s": true
+   },
+   "B": {
+    "requests_per_round": 220.0,
+    "seconds_per_round": 20.91,
+    "max_round_sec": 20.91,
+    "gb_total": 15.846,
+    "research60_max_age_s": 0,
+    "research60_gate_420": true,
+    "symbol_max_gap_max_s": 160200,
+    "full_cycle_min": 1600.0,
+    "pre_chart": 2,
+    "pre_chart_rate": 0.0455,
+    "pre_watch": 23,
+    "pre_combined": 23,
+    "within_38s": true
+   },
+   "C": {
+    "requests_per_round": 220.0,
+    "seconds_per_round": 23.76,
+    "max_round_sec": 23.76,
+    "gb_total": 9.884,
+    "research60_max_age_s": 0,
+    "research60_gate_420": true,
+    "symbol_max_gap_max_s": 9600,
+    "full_cycle_min": 145.0,
+    "pre_chart": 19,
+    "pre_chart_rate": 0.4318,
+    "pre_watch": null,
+    "pre_combined": null,
+    "within_38s": true
+   },
+   "D85": {
+    "requests_per_round": 220.0,
+    "seconds_per_round": 20.9,
+    "max_round_sec": 20.9,
+    "gb_total": 15.908,
+    "research60_max_age_s": 7200,
+    "research60_gate_420": false,
+    "symbol_max_gap_max_s": 182700,
+    "full_cycle_min": 1415.0,
+    "pre_chart": 12,
+    "pre_chart_rate": 0.2727,
+    "pre_watch": 23,
+    "pre_combined": 23,
+    "within_38s": true
+   },
+   "D70": {
+    "requests_per_round": 220.0,
+    "seconds_per_round": 20.9,
+    "max_round_sec": 20.9,
+    "gb_total": 15.908,
+    "research60_max_age_s": 0,
+    "research60_gate_420": true,
+    "symbol_max_gap_max_s": 29700,
+    "full_cycle_min": 455.0,
+    "pre_chart": 13,
+    "pre_chart_rate": 0.2955,
+    "pre_watch": 23,
+    "pre_combined": 23,
+    "within_38s": true
+   },
+   "D70b": {
+    "requests_per_round": 220.0,
+    "seconds_per_round": 22.33,
+    "max_round_sec": 23.75,
+    "gb_total": 12.927,
+    "research60_max_age_s": 0,
+    "research60_gate_420": true,
+    "symbol_max_gap_max_s": 8400,
+    "full_cycle_min": 140.0,
+    "pre_chart": 13,
+    "pre_chart_rate": 0.2955,
+    "pre_watch": 23,
+    "pre_combined": 23,
+    "within_38s": true
+   }
+  },
+  "chart_verify_lag": {
+   "B": {
+    "n": 133,
+    "median_s": 18900,
+    "p90_s": 94200,
+    "max_s": 150000,
+    "within_5m": 0.1353,
+    "within_15m": 0.1504,
+    "within_30m": 0.203,
+    "unverified": 17
+   },
+   "D85": {
+    "n": 121,
+    "median_s": 0,
+    "p90_s": 30900,
+    "max_s": 93600,
+    "within_5m": 0.6198,
+    "within_15m": 0.6446,
+    "within_30m": 0.6777,
+    "unverified": 29
+   },
+   "D70": {
+    "n": 147,
+    "median_s": 0,
+    "p90_s": 22500,
+    "max_s": 28500,
+    "within_5m": 0.517,
+    "within_15m": 0.5442,
+    "within_30m": 0.5986,
+    "unverified": 3
+   },
+   "D70b": {
+    "n": 85,
+    "median_s": 0,
+    "p90_s": 5100,
+    "max_s": 7800,
+    "within_5m": 0.5882,
+    "within_15m": 0.6118,
+    "within_30m": 0.6588,
+    "unverified": 1
+   },
+   "A": {
+    "note": "watch 채널 없음 — 후보와 차트 검증이 같은 fetch 라 지연 0(대신 후보를 그 순간에만 볼 수 있다)."
+   },
+   "C": {
+    "note": "watch 채널 없음 — 동적 점수 상위가 곧 chart fetch 대상이라 지연 0."
+   }
+  },
+  "budget_sensitivity": {
+   "formula": "chart 슬롯 = 요청예산 − 스크리너 − spark콜(⌈1500/20⌉=75). A 핵심 = Hot(운영 70) + 연구60 = 130.",
+   "rows": [
+    {
+     "req_budget": 215,
+     "screener": 7,
+     "spark": 75,
+     "chart": 133,
+     "keeps_core": true,
+     "rotation_slots": 3
+    },
+    {
+     "req_budget": 220,
+     "screener": 3,
+     "spark": 75,
+     "chart": 142,
+     "keeps_core": true,
+     "rotation_slots": 12
+    },
+    {
+     "req_budget": 257,
+     "screener": 7,
+     "spark": 75,
+     "chart": 175,
+     "keeps_core": true,
+     "rotation_slots": 45
+    }
+   ],
+   "measured_production": {
+    "processed": 208,
+    "screener_pages": 7,
+    "cap": 250,
+    "note": "queue_stats.json processed 208(2026-11-21 09:13) + 스크리너 7페이지"
+   },
+   "note": "이 시뮬은 220 으로 돌렸다(42차와 동일). 운영 실측 215 로 놓으면 D70 의 순환 슬롯은 7 이다."
+  },
+  "variants": {
+   "D85": "spark 전종목 + Hot85 (chart 142 < 핵심 145)",
+   "D70": "spark 전종목 + Hot70(운영값)",
+   "D70b": "spark 격회 + Hot70 (평균 chart 179)",
+   "A": "현행 기준선",
+   "B": "spark 감시 + chart 제한",
+   "C": "동적 점수 상위"
+  }
+ },
+ "p1a": {
+  "host": {
+   "total_kb": 3095028,
+   "total_gb": 2.95,
+   "swap": "0 (swap 없음)"
+  },
+  "cgroup": {
+   "paths_checked": {
+    "v2_memory_max": {
+     "path": "/sys/fs/cgroup/memory.max",
+     "exists": false
+    },
+    "v2_memory_current": {
+     "path": "/sys/fs/cgroup/memory.current",
+     "exists": false
+    },
+    "v2_memory_peak": {
+     "path": "/sys/fs/cgroup/memory.peak",
+     "exists": false
+    },
+    "v2_memory_stat": {
+     "path": "/sys/fs/cgroup/memory.stat",
+     "exists": false
+    },
+    "v1_memory_limit": {
+     "path": "/sys/fs/cgroup/memory/memory.limit_in_bytes",
+     "exists": false
+    },
+    "v1_memory_usage": {
+     "path": "/sys/fs/cgroup/memory/memory.usage_in_bytes",
+     "exists": false
+    },
+    "v1_memory_max_usage": {
+     "path": "/sys/fs/cgroup/memory/memory.max_usage_in_bytes",
+     "exists": false
+    }
+   },
+   "found": false,
+   "self_cgroup": "0::/shell",
+   "note": "이 환경에는 /sys/fs/cgroup 이 마운트되어 있지 않다(파일 없음). 따라서 컨테이너 한도는 **파일로 확인 불가**이고, 호스트 /proc/meminfo 의 MemTotal 이 실제 상한 역할을 한다(no swap)."
+  },
+  "namespace": {
+   "visible_pids": 3,
+   "visible_cmdlines": [
+    "/bin/sh -c cd <WORKSPACE> && python3 research/p43_memory_probe.py --phase baseline --seconds 15 2>&1 | tail -2; echo; pyt",
+    "python3 research/p43_memory_probe.py --phase baseline --seconds 15",
+    "tail -2"
+   ],
+   "collector_visible": false,
+   "research_visible": true,
+   "note": "명령 실행은 각각 별도 PID 네임스페이스다. 다른 실행(수집기·병렬 서브에이전트)의 프로세스는 여기서 보이지 않으므로, 수집기 RSS 는 **호스트 /proc/meminfo 의 사용량 델타**로만 관측된다(직접 RSS 조회 불가)."
+  },
+  "baseline": {
+   "at": "2026-11-21 09:30:13",
+   "seconds": null,
+   "host_total_kb": 3095028,
+   "host_used_peak_kb": 1508896,
+   "host_used_median_kb": 1405996,
+   "host_avail_min_kb": 1586132,
+   "child_rss_peak_kb": null,
+   "research_rss_peak_kb": 16812,
+   "collector_rss_peak_kb": 0,
+   "collector_process_visible": false,
+   "samples": 38,
+   "cgroup": {
+    "paths_checked": {
+     "v2_memory_max": {
+      "path": "/sys/fs/cgroup/memory.max",
+      "exists": false
+     },
+     "v2_memory_current": {
+      "path": "/sys/fs/cgroup/memory.current",
+      "exists": false
+     },
+     "v2_memory_peak": {
+      "path": "/sys/fs/cgroup/memory.peak",
+      "exists": false
+     },
+     "v2_memory_stat": {
+      "path": "/sys/fs/cgroup/memory.stat",
+      "exists": false
+     },
+     "v1_memory_limit": {
+      "path": "/sys/fs/cgroup/memory/memory.limit_in_bytes",
+      "exists": false
+     },
+     "v1_memory_usage": {
+      "path": "/sys/fs/cgroup/memory/memory.usage_in_bytes",
+      "exists": false
+     },
+     "v1_memory_max_usage": {
+      "path": "/sys/fs/cgroup/memory/memory.max_usage_in_bytes",
+      "exists": false
+     }
+    },
+    "found": false,
+    "self_cgroup": "0::/shell",
+    "note": "이 환경에는 /sys/fs/cgroup 이 마운트되어 있지 않다(파일 없음). 따라서 컨테이너 한도는 **파일로 확인 불가**이고, 호스트 /proc/meminfo 의 MemTotal 이 실제 상한 역할을 한다(no swap)."
+   },
+   "namespace": {
+    "visible_pids": 3,
+    "visible_cmdlines": [
+     "/bin/sh -c cd <WORKSPACE> && python3 research/p43_memory_probe.py --phase baseline --seconds 15 2>&1 | tail -2; echo; pyt",
+     "python3 research/p43_memory_probe.py --phase baseline --seconds 15",
+     "tail -2"
+    ],
+    "collector_visible": false,
+    "research_visible": true,
+    "note": "명령 실행은 각각 별도 PID 네임스페이스다. 다른 실행(수집기·병렬 서브에이전트)의 프로세스는 여기서 보이지 않으므로, 수집기 RSS 는 **호스트 /proc/meminfo 의 사용량 델타**로만 관측된다(직접 RSS 조회 불가)."
+   }
+  },
+  "collector_alone": {
+   "at": "2026-11-21 09:34:15",
+   "seconds": 70.0,
+   "host_total_kb": 3095028,
+   "host_used_peak_kb": 1763912,
+   "host_used_median_kb": 1367384,
+   "host_avail_min_kb": 1331116,
+   "child_rss_peak_kb": null,
+   "research_rss_peak_kb": 17312,
+   "collector_rss_peak_kb": 0,
+   "collector_process_visible": false,
+   "samples": 175,
+   "round_in_window": null,
+   "host_delta_vs_baseline_kb": 357916,
+   "note": "수집기 프로세스는 이 PID 네임스페이스에서 보이지 않는다(collector_process_visible=false). 따라서 수집기의 몫은 호스트 사용량 델타로만 추정되며, 병렬 작업(다른 연구 태스크)이 같은 호스트를 쓰므로 **상한**이다."
+  },
+  "research_alone": {
+   "at": "2026-11-21 09:45:40",
+   "seconds": null,
+   "host_total_kb": 3095028,
+   "host_used_peak_kb": 1724312,
+   "host_used_median_kb": 1289016,
+   "host_avail_min_kb": 1370716,
+   "child_rss_peak_kb": 496388,
+   "research_rss_peak_kb": 514420,
+   "collector_rss_peak_kb": 0,
+   "collector_process_visible": false,
+   "samples": 138,
+   "host_delta_vs_baseline_kb": 318316,
+   "note": "연구 단독: 272 격자 재평가를 격리 DB 에서 실제로 돌리며 샘플링. child_rss = 그 프로세스의 피크."
+  },
+  "concurrent": {
+   "at": "2026-11-21 09:49:10",
+   "seconds": null,
+   "host_total_kb": 3095028,
+   "host_used_peak_kb": 1732644,
+   "host_used_median_kb": 1256940,
+   "host_avail_min_kb": 1362384,
+   "child_rss_peak_kb": 503100,
+   "research_rss_peak_kb": 521004,
+   "collector_rss_peak_kb": 0,
+   "collector_process_visible": false,
+   "samples": 175,
+   "round_in_window": {
+    "last_started_run_at": "2026-11-21 09:48:04",
+    "next_run_at": "2026-11-21 09:48:04",
+    "in_window": true
+   },
+   "overlap": true,
+   "host_delta_vs_baseline_kb": 326648,
+   "research_share_kb": 503100,
+   "residual_after_research_kb": -176452,
+   "note": "동시 실행: 수집기 회차(meta.last_started_run_at)가 측정 창 안에서 실제로 시작됐다. 호스트 델타는 캐시 회수 때문에 RSS 합과 1:1로 더해지지 않는다 — 그래서 **동시 실행 피크(가용 최소)** 를 판단 근거로 쓴다."
+  },
+  "verdict": {
+   "container_limit": "파일로 확인 불가 — /sys/fs/cgroup 미마운트(없음). 호스트 MemTotal 이 실효 상한(swap 없음).",
+   "current_used_gb": 1.34,
+   "research_peak_mb": 484.8,
+   "concurrent_peak_gb": 1.65,
+   "concurrent_peak_share": 0.5598,
+   "min_available_mb": 1330.5,
+   "oom_risk": "낮음 — 동시 실행 피크 1.65GB / 2.95GB, 최소 가용 1330MB",
+   "caveat": "측정 중 다른 연구 태스크(3건)가 같은 호스트에서 돌고 있었다. 호스트 델타에는 그들의 메모리가 섞인다. 수집기 프로세스는 별도 PID 네임스페이스라 직접 RSS 조회가 불가하다."
+  }
+ },
+ "p1bc": {
+  "version": "p43_split_pipeline/1.0.0",
+  "generated_at": "2026-11-21 09:36:23",
+  "market": "US",
+  "isolated": "research/.p43split/knowledge.db",
+  "grid": 272,
+  "grid_hash": "ed94ad1f9ce59c56",
+  "boundary": "운영 원장은 backup API 로 읽기만, 실험은 전부 격리 사본에서",
+  "setup": {
+   "last_day": 20777,
+   "cutoff": 1795208400,
+   "new_from": 1795194000,
+   "detached_rows": 10579,
+   "panel_rows_after": 134798,
+   "detached_span_hours": 4.0,
+   "meaning": "컷오프 이전 봉만 패널에 있고, 새로 들어온 구간은 source 에 있다(적재 전 상태)."
+  },
+  "stage1": {
+   "crash": {
+    "crashed": true,
+    "chunks": 2,
+    "inserted": 800,
+    "last_bar_ts": 1795194840,
+    "note": "2번째 청크 뒤 강제중단 시뮬레이션"
+   },
+   "resume": {
+    "crashed": false,
+    "chunks": 25,
+    "inserted": 9739,
+    "candidate_rows": 9739,
+    "panel_rows": 145337,
+    "panel_distinct": 145337,
+    "cutoff": 1795208400,
+    "checkpoint": [
+     1795208400,
+     1795208400,
+     10539,
+     27
+    ]
+   },
+   "idempotent_rerun": {
+    "crashed": false,
+    "chunks": 0,
+    "inserted": 0,
+    "candidate_rows": 0,
+    "panel_rows": 145337,
+    "panel_distinct": 145337,
+    "cutoff": 1795208400,
+    "checkpoint": [
+     1795208400,
+     1795208400,
+     10539,
+     27
+    ]
+   },
+   "idempotent": true,
+   "no_duplicates": true
+  },
+  "stage2": {
+   "rows": 10599,
+   "censored": 3740,
+   "labeled": 6859,
+   "max_labeled_bar_ts": 1795204800,
+   "max_forward_bar_ts_used": 1795208400,
+   "cutoff_respected": true,
+   "note": "라벨은 그 종목의 **컷오프 이전 봉**만으로 계산한다. 컷오프 뒤 봉이 모자라 전방 60봉을 채울 수 없으면 lab=null(censored)로 둔다 — 미래를 채워 넣지 않는다."
+  },
+  "stage3": {
+   "cutoff": 1795208400,
+   "rows": 145337,
+   "digest": "139725c7c9685dfb",
+   "grid": 272,
+   "grid_hash": "ed94ad1f9ce59c56",
+   "blocks": {
+    "DEV": 145337,
+    "VAL": 145337,
+    "OOS": 145337
+   },
+   "block_days": {
+    "DEV": [
+     20767,
+     20770
+    ],
+    "VAL": [
+     20773,
+     20773
+    ],
+    "OOS": [
+     20775,
+     20777
+    ]
+   },
+   "by_block": {
+    "DEV": {
+     "rows": 67794,
+     "cells": 272,
+     "cells_with_selection": 229,
+     "precision_mean": 0.0543,
+     "precision_max": 0.3636,
+     "base_rate": 0.0094,
+     "net_mean": -0.1199
+    },
+    "VAL": {
+     "rows": 17194,
+     "cells": 272,
+     "cells_with_selection": 216,
+     "precision_mean": 0.0048,
+     "precision_max": 0.04,
+     "base_rate": 0.0001,
+     "net_mean": -0.3461
+    },
+    "OOS": {
+     "rows": 42455,
+     "cells": 272,
+     "cells_with_selection": 227,
+     "precision_mean": 0.0073,
+     "precision_max": 0.0465,
+     "base_rate": 0.0042,
+     "net_mean": -0.5375
+    }
+   },
+   "blocks_disjoint": true,
+   "time_ordered": true
+  },
+  "stage4": {
+   "ledger": {
+    "rows": [
+     [
+      1,
+      "done",
+      9739,
+      null
+     ],
+     [
+      2,
+      "done",
+      null,
+      null
+     ],
+     [
+      3,
+      "done",
+      145337,
+      "139725c7c9685dfb"
+     ]
+    ],
+    "total": 3,
+    "distinct": 3,
+    "duplicates": 0
+   },
+   "no_duplicate_ledger_rows": true
+  },
+  "policy": {
+   "blocks": {
+    "DEV": {
+     "days": [
+      20767,
+      20770
+     ],
+     "n": 4
+    },
+    "VAL": {
+     "days": [
+      20773,
+      20773
+     ],
+     "n": 1
+    },
+    "OOS": {
+     "days": [
+      20775,
+      20777
+     ],
+     "n": 3
+    }
+   },
+   "current_split": {
+    "dev_day_i_end": "20774",
+    "dev_day_i_start": "20767",
+    "hold_day_i_end": "20776",
+    "hold_day_i_start": "20775",
+    "holdout_history": "[[\"2026-11-18\", \"2026-11-19\"]]",
+    "split_cycle": "1",
+    "split_version": "split/2.0.0"
+   },
+   "rules": [
+    "한 날(day_i)은 DEV·VAL·OOS 중 **정확히 한 블록**에만 속한다.",
+    "DEV = 확장 창(첫 날 ~ VAL 시작 전날). 오래된 표본을 버리지 않는다.",
+    "VAL = DEV 바로 뒤 최근 K일(기본 1일, 2일 이상 쌓이면 2일). 문턱·게이트 조정에만 쓰고 OOS 로 세지 않는다.",
+    "OOS = VAL 뒤에 **완결된** 날들. 각 날은 OOS 로 한 번만 평가한다(holdout_history 로 이력 관리).",
+    "경계 embargo: DEV|VAL, VAL|OOS 사이에 1일을 비운다(라벨 60분·사건 독립 30분 누출 차단).",
+    "새 날 D 가 완결되면: D > VAL끝이면 OOS 대기열로. VAL 이 밀리면 밀려난 날은 DEV 로 흡수(확장).",
+    "한 번 DEV 로 들어간 날은 다시 VAL/OOS 가 되지 않는다(미래→과거 누출 금지).",
+    "평가 결과는 (cutoff, split_cycle, run_key)로 원장에 남기고, OOS 는 주기당 1회만 소비한다."
+   ],
+   "migration_to_existing": "현재 운영은 DEV(확장) + HOLD(최근 1~2일, holdout_history 로 재사용 금지) 2블록이다. 3블록으로 가려면 HOLD 바로 앞 1일을 VAL 로 떼어내기만 하면 된다(DEV 끝 = VAL 시작−1, HOLD = OOS). split_version 을 split/3.0.0 으로 올리고, 기존 run_key·입력 지문 경로는 그대로 둔다.",
+   "new_data_policy": "새 봉이 들어와도 그 날이 **완결(익일 00:00 이후 + 라벨 전방 60봉 확보)** 되기 전에는 어떤 블록도 바꾸지 않는다. 완결된 날만 OOS 대기열에 들어가고, 그 전까지 평가는 같은 동결 스냅숏을 재사용한다.",
+   "reasons": [
+    "DEV/VAL/OOS 를 섞으면 성능 추정이 낙관적으로 오염된다(같은 날을 학습·평가에 쓰는 누출).",
+    "확장 DEV 는 표본을 늘리지만 국면 변화에 둔해진다 → VAL 을 굴려 최근 국면 성능을 따로 본다.",
+    "OOS 는 '한 번만' 써야 최종 성능 추정이 정직하다(반복 평가는 사실상 학습이 된다)."
+   ]
+  },
+  "checks": {
+   "stage1_idempotent": true,
+   "stage1_no_duplicates": true,
+   "resume_after_crash": true,
+   "stage2_cutoff_respected": true,
+   "stage2_censored_recorded": true,
+   "stage3_grid_272": true,
+   "stage3_blocks_disjoint": true,
+   "stage3_time_ordered": true,
+   "stage3_all_blocks_evaluated": true,
+   "stage4_no_duplicate_ledger": true,
+   "policy_blocks_disjoint": true
+  },
+  "elapsed_s": 35.5
+ },
+ "p0c_phase_sensitivity": {
+  "A": {
+   "values": [
+    12,
+    13,
+    12,
+    13
+   ],
+   "min": 12,
+   "max": 13,
+   "note": "라운드 시작 위상(0/+150/+300/+450초) 및 실행 시점에 따른 사전포착 건수 변동"
+  },
+  "C": {
+   "values": [
+    19,
+    19,
+    19,
+    19
+   ],
+   "min": 19,
+   "max": 19,
+   "note": "라운드 시작 위상(0/+150/+300/+450초) 및 실행 시점에 따른 사전포착 건수 변동"
+  },
+  "D70": {
+   "values": [
+    13,
+    13,
+    13,
+    12
+   ],
+   "min": 12,
+   "max": 13,
+   "note": "라운드 시작 위상(0/+150/+300/+450초) 및 실행 시점에 따른 사전포착 건수 변동"
+  }
+ },
+ "sources": {
+  "rotation": "research/evaluation_summaries/p43_rotation_metrics_20261121.json",
+  "us_l2": "research/test_results/p43_us_l2_complete.json",
+  "queue": "research/evaluation_summaries/p43_us_queue_q2_20261121.json",
+  "memory": "research/.p43_mem/state.json",
+  "split": "research/test_results/p43_split_pipeline.json"
+ }
+}

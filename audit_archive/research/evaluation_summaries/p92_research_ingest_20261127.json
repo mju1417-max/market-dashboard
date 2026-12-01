@@ -1,0 +1,288 @@
+{
+ "title": "92차 #19791 3항 — UP 연구 적재 경로 수리·예산 실측",
+ "generated_at_kst": "2026-11-27T07:52:00+09:00",
+ "scope": "scheduled-actions/🔬-자가발전-패턴-연구 · research/auto_researcher.py · research/generation_rotation.py",
+ "problem": {
+  "symptom": "11-26 21:32 워터마크 정체, 04:00 이후 회차 전부 budget_stop/timeout_guard, 신규 평가 0건",
+  "measured_causes": [
+   {
+    "item": "watermarks() exact path",
+    "cost_s": 16.02,
+    "detail": "select min(ts_utc), max(ts_utc) from candles_1m — PK(market,ts_utc)라 ts 전역 min/max가 인덱스 전체 스캔"
+   },
+   {
+    "item": "max(ts_utc) 단독",
+    "cost_s": 33.56,
+    "detail": "_ts_layout_bad 캐시 갱신용. 2.4M행"
+   },
+   {
+    "item": "전역 형식검사(count ts not glob)",
+    "cost_s": 8.1,
+    "detail": "_ts_layout_bad — ts 범위만 주면 PK 선두 컬럼이 아니라 전체 스캔"
+   },
+   {
+    "item": "read_rows 10분 청크",
+    "cost_s": 0.4,
+    "detail": "12,891행"
+   },
+   {
+    "item": "panel_rows 300종목",
+    "cost_s": 0.05,
+    "detail": "88행"
+   },
+   {
+    "item": "count(*) research_panel",
+    "cost_s": 2.32,
+    "detail": "165k행"
+   },
+   {
+    "item": "day_stats group by",
+    "cost_s": 1.01,
+    "detail": "18일"
+   }
+  ],
+  "conclusion": "적재량이 아니라 메타데이터 조회(합계 50초 이상)가 회차 예산 34초를 넘겨 적재·평가에 도달하지 못했다."
+ },
+ "change": {
+  "file": "research/auto_researcher.py",
+  "backup": "research/backups_92nd/auto_researcher.py.pre_p92_wm_20261127_0744 · upbit_check.sh → scheduled-actions/🔬-자가발전-패턴-연구/check.sh.pre_p92 예비는 research/backups_92nd에 별도 보관하지 않고 변경 전 값을 §rollback에 기록",
+  "items": [
+   {
+    "what": "watermarks() → fetch_log(마켓별 latest_kst/earliest_kst, 303행) 기반 + 마켓별 정확 대조",
+    "how": "_fast_watermarks(): 상위·하위 3개 + 회전 표본 6개 마켓은 select max(ts_utc) where market=? 로 정확 조회, 불일치는 research_meta(wm_fast:UP)에 기록",
+    "fallback": "fetch_log 없음/파싱 실패/불일치 시 기존 exact 경로"
+   },
+   {
+    "what": "_ts_layout_bad() 전역 스캔 → 마켓별 표본 검사",
+    "how": "회전 표본 6개 마켓에서만 ts_utc not glob 검사(PK seek). max(ts_utc) 호출 제거",
+    "fallback": "표본 이상 시 True → CAST 경로"
+   },
+   {
+    "what": "INGEST_CHUNK_SEC 600 → 240초",
+    "how": "AR_INGEST_CHUNK_SEC 환경변수(기본 240). 청크가 작아도 체크포인트가 4분 단위로 전진해 중간 재개가 실제로 됨",
+    "rollback": "AR_INGEST_CHUNK_SEC=600"
+   },
+   {
+    "what": "MIN_EVAL_SEC 6.0→27.0초(AR_MIN_EVAL_SEC)",
+    "how": "272 격자 평가 실측 23.3초+입력 해시 3.8초인데 6초만 남아도 시작해 회차 가드(예산+1.2초)에 SIGKILL됐다(08:09 실측 55초 timeout_guard). 남은 예산이 27초 미만이면 평가를 시작하지 않고 budget_stop으로 남긴다.",
+    "rollback": "AR_MIN_EVAL_SEC=6"
+   },
+   {
+    "what": "정상 회차 예산 재배분(ROT_BUDGET 16→30 · ROT_TOTAL 24→40 · ROT_TIMEOUT 26→44 · PROD_TIMEOUT 28→8)",
+    "how": "앞단 운영연결(production_connected)이 8~28초를 출력 없이 timeout으로 소모해 회전에 24초만 남았다. 운영연결 상한을 8초로 줄이고 회전에 40초를 줬다(최악 8+44+2=54초<60, 평가 우선 회차는 종전 46/50 유지).",
+    "rollback": "check.sh 백업 복원"
+   },
+   {
+    "what": "check.sh EVAL_ROUND 조건 단순화 + 평가 우선 회차 운영연결 생략·예산 확대",
+    "how": "직전이 budget_stop(tested=0)이면 평가 우선. 평가 우선 회차는 production_connected를 건너뛰고 ROT_BUDGET 38·ROT_TOTAL 50·ROT_TIMEOUT 56(최악 58초<60). 예전 조건은 run_key/deferred_steps를 요구해 적재만 하고 내린 회차가 평가 우선을 못 만들었다.",
+    "rollback": "check.sh 백업"
+   }
+  ],
+  "env_switches": {
+   "AR_WM_FAST": "0 이면 기존 exact 워터마크 경로",
+   "AR_INGEST_CHUNK_SEC": "청크 초(기본 240)"
+  }
+ },
+ "measure_after": {
+  "fast_watermarks_s": 0.015,
+  "watermarks_s": 0.012,
+  "layout_check_s": 0.004,
+  "exact_watermark_check": {
+   "value": [
+    1794175320,
+    1795732320
+   ],
+   "fast": [
+    1794175320,
+    1795732320
+   ],
+   "equal": true,
+   "measured_cost_s": 2.1
+  },
+  "ingest_round": {
+   "engine_sec": 23.73,
+   "sec_ingest": 0.45,
+   "sec_eval": 23.28,
+   "status": "completed",
+   "tested": 272,
+   "passed": 0,
+   "rejected": 272
+  },
+  "rotation_round": {
+   "sec": 20.06,
+   "status": "no_new_data",
+   "stages": [
+    {
+     "name": "preserve_baseline",
+     "elapsed_s": 2.02
+    },
+    {
+     "name": "features_eval",
+     "elapsed_s": 10.97
+    },
+    {
+     "name": "preserve",
+     "elapsed_s": 4.35
+    },
+    {
+     "name": "store_pass_fail",
+     "elapsed_s": 0.05
+    },
+    {
+     "name": "shadow_register",
+     "elapsed_s": 0.03
+    },
+    {
+     "name": "failure_link",
+     "elapsed_s": 0.05
+    },
+    {
+     "name": "recollection",
+     "elapsed_s": 0.03
+    }
+   ]
+  },
+  "check_sh_round": {
+   "elapsed_s": 25,
+   "status": "no_new_data",
+   "checkpoint_status": "ok",
+   "at": "2026-11-27 07:48:21 KST"
+  },
+  "check_sh_round_after_budget_fix": {
+   "elapsed_s": 17,
+   "at": "2026-11-27 08:41:06 KST",
+   "status": "no_new_data",
+   "sec_ingest": 5.0,
+   "sec_eval": 8.0,
+   "tested": 0,
+   "deferred": []
+  },
+  "engine_defer_test": {
+   "budget_s": 16,
+   "elapsed_s": 14.84,
+   "status": "budget_stop",
+   "budget_skipped_eval": true,
+   "note": "예산 부족(5.7s 남음 < 27.0s) — 평가 생략"
+  },
+  "scheduled_0838": {
+   "elapsed_s": 32,
+   "at": "2026-11-27 08:38:42 KST",
+   "status": "budget_stop",
+   "new_rows": 73,
+   "panel_total": 165173,
+   "sec": 11.19,
+   "note": "적재+입력해시 전 예산 소진 → 깨끗한 budget_stop(가드 아님). 다음 회차가 평가 이어함"
+  }
+ },
+ "watermark": {
+  "before_ep": 1795696320,
+  "before_kst": "2026-11-26 21:32:00",
+  "after_ep": 1795729320,
+  "after_kst": "2026-11-27 06:42:00",
+  "advance_min": 550,
+  "source_latest_kst_at_run": "2026-11-27 07:42:00",
+  "note": "전방 60분 라벨 확정 규칙 때문에 워터마크는 원천 최신−60분이 상한이며, 06:42는 그 상한과 일치한다(잔여 백로그 0분).",
+  "final_ep": 1795732620,
+  "final_kst": "2026-11-27 07:37:00",
+  "final_panel_total": 165183,
+  "final_note": "08:41 회차까지 워터마크 07:37·패널 165,183(+560). 원천 최신(08:40)의 라벨 확정 상한(07:40)과 3분 이내."
+ },
+ "backlog": {
+  "window_kst": [
+   "2026-11-26 21:32:00",
+   "2026-11-27 06:42:00"
+  ],
+  "minutes": 550,
+  "source_bars_in_window": 36630,
+  "source_markets": 301,
+  "contiguous_segments_gt90s": 13578,
+  "segments_ge_121_bars": 8,
+  "max_panel_rows_estimate": 600,
+  "panel_rows_inserted": 440,
+  "panel_total_before": 164623,
+  "panel_total_after": 165063,
+  "explanation": "수집기가 5분 주기로 300여 마켓을 순환하므로 한 마켓의 1분봉이 90초 이상 끊기는 일이 흔하다. 패널은 60봉 lookback+60봉 라벨이 이어지는 ≥121봉 연속 구간에서만 행을 만들므로, 9시간10분(36,630봉)의 밀린 원천 중 패널로 적재 가능한 것은 8개 구간·약 600행이었고 440행이 들어갔다."
+ },
+ "evaluation": {
+  "last_before": {
+   "run_key": "b266f34fa01f2001",
+   "at": "2026-11-26 09:08:10",
+   "watermark_kst": "2026-11-26 06:32:00",
+   "n_new_rows": 569,
+   "panel_total": 157046,
+   "tested": 272
+  },
+  "first_after": {
+   "run_key": "cda3f9a88775be4e",
+   "at": "2026-11-27 07:46:32",
+   "status": "completed",
+   "watermark_kst": "2026-11-27 06:42:00",
+   "n_new_rows": 0,
+   "panel_total": 165063,
+   "tested": 272,
+   "passed": 0,
+   "rejected": 272,
+   "split_cycle": 8,
+   "dev": "2026-11-09~2026-11-25 (155,186행)",
+   "hold": "2026-11-26"
+  },
+  "new_eval_note": "신규 평가 완료 = 272개 후보 시험 1회차(통과 0·기각 272). DEV 분할이 cycle 7→8로 롤(dev_end 11-24→11-25, HOLD 11-26)되어 재평가가 실제로 수행됐다.",
+  "sample_maturity_note": "새로 성숙한 독립 표본·후보 승격은 0건(승격 기준 성숙 200건·10블록 불변).",
+  "second_eval_note": "08:11 회차는 DEV 입력 동일(no_new_data) — 재평가 없음. 새 평가는 DEV 내용이 바뀌는 회차(다음 국면 롤 또는 신규 DEV 행)에서 수행된다."
+ },
+ "collection_health": {
+  "before": {
+   "heartbeat_elapsed_s": [
+    27,
+    30,
+    33
+   ],
+   "http_429": 0,
+   "net_errors": 0
+  },
+  "after": {
+   "heartbeat_elapsed_s": [
+    30,
+    27,
+    23
+   ],
+   "rounds": [
+    "2026-11-27 07:44:06",
+    "2026-11-27 07:49:08"
+   ],
+   "http_429": 0,
+   "net_errors": 0,
+   "priority_fetched": 72,
+   "collect_end_s": 22.9
+  },
+  "verdict": "악화 없음 — 5분 수집 회차 25~33초 유지, 429·네트워크 오류 0, 복제본 동기화 status=ok"
+ },
+ "rollback": {
+  "fast_watermark": "AR_WM_FAST=0 (research_meta wm_fast:UP 키 삭제)",
+  "chunk": "AR_INGEST_CHUNK_SEC=600",
+  "full_file": "research/backups_92nd/auto_researcher.py.pre_p92_wm_20261127_0744 복원"
+ },
+ "boundary": {
+  "live_enabled": false,
+  "approved_versions": 0,
+  "telegram_sent_by_this_work": 0,
+  "frozen_strategy_changed": 0
+ },
+ "observed_failures": [
+  {
+   "at": "2026-11-27 07:38:57",
+   "symptom": "timeout_guard 56s (워터마크 수리 전)",
+   "cause": "watermarks 16s + max 33.6s + 전역 형식검사 8.1s"
+  },
+  {
+   "at": "2026-11-27 08:09:06",
+   "symptom": "timeout_guard 55s (수리 후 첫 정규 회차)",
+   "cause": "①앞단 운영연결이 28초 소모 ②MIN_EVAL_SEC 6초라 24초 회전에서 23초 평가를 시작해 가드에 걸림"
+  },
+  {
+   "at": "2026-11-27 08:40:20",
+   "symptom": "timeout_guard 54s",
+   "cause": "내가 동시에 돌린 수동 프로파일링 회차와 원장 쓰기 잠금 경합(단독 재실행 08:41은 17s 정상) — 코드·예산 문제 아님"
+  }
+ ]
+}

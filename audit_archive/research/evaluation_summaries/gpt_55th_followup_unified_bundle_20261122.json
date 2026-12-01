@@ -1,0 +1,833 @@
+{
+  "report_id": "gpt_55th_followup_unified_20261122",
+  "generated_at_kst": "2026-11-22T11:25:00+09:00",
+  "verdict": "ALL PASS",
+  "tests_passed": 52,
+  "tests_total": 52,
+  "executive_summary": {
+    "ws_prospective_days": 0.049,
+    "ws_prospective_both_sides_trades": 3,
+    "scheduled_5m_trades": 0,
+    "causality_violations": 0,
+    "orderbook_5level_imbalance_ic": 0.057,
+    "orderbook_5level_imbalance_ci": [
+      0.03,
+      0.087
+    ],
+    "cancel_share_of_ask_reduction_pct": 98.1,
+    "best_market_3m_net_pct": -0.495,
+    "limit_050_net_pct": -0.225,
+    "background_resident_supported": false,
+    "archive_14d_ready": true,
+    "live_429_increase": 0,
+    "promotion_eligible": false
+  },
+  "track_a": {
+    "task": "55차 후속 트랙A (P0 경로통합 감사 · P1 24h 수명/중복 실행 · P4 14일 보존 아카이브 · P5 검증 인프라)",
+    "generated_at": "2026-11-22T11:00:58+09:00",
+    "verdict": {
+      "verification": "38/38 PASS",
+      "promotion": "없음(표본 0.049일)",
+      "live_trading_changed": false
+    },
+    "p0": {
+      "one_line": "두 경로는 같은 동결 원형(param_sha256 동일)을 쓰지만 **격자(300s vs 60s)·판단시각(회차+98.1s vs 봉마감+5s)·특징 창(2일 vs 3h)** 이 다르고, 최초 3건은 입력봉 지연 위반 0건·부분봉 3개로 인과성 위반 없음.",
+      "grid": {
+        "round_s_5m": 300,
+        "decision_lag_s_5m": 98.1,
+        "lookback_s_5m": 172800,
+        "round_at_mod300": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "decision_minus_round": [
+          98.0,
+          98.0,
+          98.0,
+          98.0,
+          98.0,
+          98.0,
+          98.0,
+          98.0,
+          98.0,
+          98.0,
+          98.0,
+          98.0,
+          98.0
+        ],
+        "ws_signal_mod60": [
+          0,
+          0,
+          0
+        ],
+        "ws_signal_mod300": [
+          120,
+          120,
+          240
+        ],
+        "ws_decision_minus_signal": [
+          5,
+          5,
+          5
+        ],
+        "ws_feature_window_h": 3.0,
+        "ws_feature_pass_s": "+5/+35/+70 (분 마감 후 3패스)",
+        "ws_grid_s": 60,
+        "rounds_per_hour": {
+          "scheduled_5m": 12,
+          "ws_2tier": 60,
+          "ratio": 5.0
+        },
+        "grid_consistent": true,
+        "decision_convention_gap_s": 93.1
+      },
+      "frozen": {
+        "params_equal": true,
+        "frozen_at": "2026-11-22T08:24:02+09:00"
+      },
+      "dedup": {
+        "exact": 0,
+        "canonical": 0,
+        "injected_collapsed": true
+      },
+      "performance_by_path": {
+        "scheduled_5m": {
+          "n_events": 0,
+          "n_priced": 0,
+          "net_sum_pct": null,
+          "net_mean_pct": null
+        },
+        "ws_2tier": {
+          "n_events": 3,
+          "n_priced": 3,
+          "net_sum_pct": -0.7216,
+          "net_mean_pct": -0.2405
+        },
+        "integrated_unique": 3,
+        "note": "경로별 성과는 합산하지 않는다(브리프). 통합 뷰는 중복 제거 개수만 센다."
+      },
+      "signals": {
+        "scheduled_5m": {
+          "n": 0,
+          "symbols": [],
+          "rounds": 13,
+          "result": "0건(전 회차 no_eligible_signal / rule_candidates 0)"
+        },
+        "ws_2tier": {
+          "n": 3,
+          "events": [
+            {
+              "proto": "P1_rule_struct",
+              "symbol": "KRW-CASHCAT",
+              "signal": "2026-11-22T09:17:00+09:00",
+              "decision": "2026-11-22T09:17:05+09:00",
+              "rule": 1.041551,
+              "gate": 1,
+              "net_pct": -1.7275,
+              "both": 1
+            },
+            {
+              "proto": "P2_natural_rule_chase_demote",
+              "symbol": "KRW-QUID",
+              "signal": "2026-11-22T09:17:00+09:00",
+              "decision": "2026-11-22T09:17:05+09:00",
+              "rule": 1.12097,
+              "gate": 0,
+              "net_pct": 0.3881,
+              "both": 1
+            },
+            {
+              "proto": "P2_natural_rule_chase_demote",
+              "symbol": "KRW-UP2",
+              "signal": "2026-11-22T09:19:00+09:00",
+              "decision": "2026-11-22T09:19:05+09:00",
+              "rule": 1.021259,
+              "gate": 0,
+              "net_pct": 0.6178,
+              "both": 1
+            }
+          ]
+        },
+        "overlap_window": {
+          "start": "2026-11-22T09:56:22+09:00(5분 경로 prospective_start)",
+          "end": "2026-11-22T10:52:34+09:00",
+          "scheduled_5m_signals": 0,
+          "ws_signals_in_window": 0
+        }
+      },
+      "ticks": {
+        "n_ticks": 30,
+        "first_tick": "2026-11-22T09:56:22+09:00",
+        "last_tick": "2026-11-22T10:52:34+09:00",
+        "n_rounds": 13,
+        "rounds_with_multiple_ticks": 5,
+        "max_ticks_one_round": 6,
+        "blocking_reasons": {
+          "evaluated": 13,
+          "round_already_evaluated": 17
+        },
+        "elapsed_ms": {
+          "n": 30,
+          "p50": 1765.0,
+          "p90": 13298.0,
+          "max": 23492.0
+        },
+        "signals": 0,
+        "rejections": 0,
+        "rest_calls_total": 0,
+        "causality_violations_total": 0
+      },
+      "availability": {
+        "scheduled_5m": {
+          "universe": [
+            302.0,
+            302.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            302.0,
+            0.0,
+            0.0
+          ],
+          "rows_built": [
+            64.0,
+            55.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            65.0,
+            0.0,
+            0.0
+          ],
+          "rows_ratio": [
+            0.212,
+            0.182,
+            null,
+            null,
+            null,
+            null,
+            null,
+            0.215,
+            null,
+            null
+          ],
+          "note": "5분 경로는 회차마다 302종목 중 54~65종목(18~21%)만 특징이 완성됨"
+        },
+        "ws_2tier": {
+          "universe": 300,
+          "note": "WS 경로는 분마다 last_ws_ts 갱신 종목만 평가(체크포인트 rounds_done 참조). 탈락 후보 원장이 없어 거절 사유는 원시 로그 재구성으로만 확인 가능"
+        },
+        "rejection_ledger": {
+          "scheduled_5m": 0,
+          "ws_2tier": null,
+          "note": "5분 경로만 rejections 원장 보유 — P4 아카이브에서 이 비대칭을 명시"
+        }
+      },
+      "causality": {
+        "n": 3,
+        "any_violation": false,
+        "exact_match": true,
+        "leak_free": true,
+        "per_event": [
+          {
+            "symbol": "KRW-CASHCAT",
+            "strategy": "P1_rule_struct",
+            "decision_at": "2026-11-22T09:17:05+09:00",
+            "as_of_ws_first": "2026-11-22T09:16:19+09:00",
+            "as_of_ws_complete": "2026-11-22T09:16:58+09:00",
+            "as_of_margin_s": -6.9,
+            "collector_receipt": "2026-11-22T09:21:36+09:00",
+            "late_bars": 0,
+            "inputs": {
+              "ws": 6,
+              "collector_db": 32,
+              "missing": 23
+            },
+            "partial_bars": 1,
+            "partial_worst_pct": 24.208,
+            "rule_recorded": 1.041551,
+            "rule_recorder": 1.041551,
+            "rule_oracle": 1.036848
+          },
+          {
+            "symbol": "KRW-QUID",
+            "strategy": "P2_natural_rule_chase_demote",
+            "decision_at": "2026-11-22T09:17:05+09:00",
+            "as_of_ws_first": "2026-11-22T09:16:19+09:00",
+            "as_of_ws_complete": "2026-11-22T09:16:51+09:00",
+            "as_of_margin_s": -13.9,
+            "collector_receipt": "2026-11-22T09:21:50+09:00",
+            "late_bars": 0,
+            "inputs": {
+              "ws": 6,
+              "collector_db": 32,
+              "missing": 23
+            },
+            "partial_bars": 1,
+            "partial_worst_pct": 1.877,
+            "rule_recorded": 1.12097,
+            "rule_recorder": 1.12097,
+            "rule_oracle": 1.020301
+          },
+          {
+            "symbol": "KRW-UP2",
+            "strategy": "P2_natural_rule_chase_demote",
+            "decision_at": "2026-11-22T09:19:05+09:00",
+            "as_of_ws_first": "2026-11-22T09:18:02+09:00",
+            "as_of_ws_complete": "2026-11-22T09:19:00+09:00",
+            "as_of_margin_s": -4.9,
+            "collector_receipt": "2026-11-22T09:21:55+09:00",
+            "late_bars": 0,
+            "inputs": {
+              "ws": 8,
+              "collector_db": 32,
+              "missing": 21
+            },
+            "partial_bars": 1,
+            "partial_worst_pct": 21.781,
+            "rule_recorded": 1.021259,
+            "rule_recorder": 1.021259,
+            "rule_oracle": 1.008682
+          }
+        ]
+      },
+      "window_divergence": {
+        "as_of": "2026-11-21T23:30:00+09:00",
+        "utc_day_start": "2026-11-21T09:00:00+09:00",
+        "window_3h_start": "2026-11-21T20:30:00+09:00",
+        "day_start_covered_by_3h": false,
+        "rule": "3h 창 시작(20:30)이 UTC일 시작(09:00)보다 늦어 일고/일저·일내위치가 다른 구간으로 계산됨",
+        "rows": [
+          {
+            "symbol": "KRW-BTC",
+            "rule_3h": -0.311752,
+            "rule_2d": -0.311752,
+            "gate_3h": 1,
+            "gate_2d": 1,
+            "diff": {
+              "f_dist_day_low": -0.04387451,
+              "f_intraday_pos": -0.09919635,
+              "f_atr14_pct": 0.0,
+              "f_range_60m": 0.0,
+              "f_z_vol_5m": 0.0,
+              "f_ret_5m": 0.0,
+              "a_obs60": 0.0,
+              "f_dist_day_high": 0.0
+            },
+            "changed": 0.09919635
+          },
+          {
+            "symbol": "KRW-XRP",
+            "rule_3h": -0.344742,
+            "rule_2d": -0.344742,
+            "gate_3h": 1,
+            "gate_2d": 1,
+            "diff": {
+              "f_dist_day_low": -0.03733294,
+              "f_intraday_pos": -0.06677018,
+              "f_atr14_pct": 0.0,
+              "f_range_60m": 0.0,
+              "f_z_vol_5m": 0.0,
+              "f_ret_5m": 0.0,
+              "a_obs60": 0.0,
+              "f_dist_day_high": 0.0
+            },
+            "changed": 0.06677018
+          },
+          {
+            "symbol": "KRW-ETH",
+            "rule_3h": -0.186721,
+            "rule_2d": -0.186721,
+            "gate_3h": 1,
+            "gate_2d": 1,
+            "diff": {
+              "f_dist_day_low": -0.06259116,
+              "f_intraday_pos": -0.18643115,
+              "f_atr14_pct": 0.0,
+              "f_range_60m": 0.0,
+              "f_z_vol_5m": 0.0,
+              "f_ret_5m": 0.0,
+              "a_obs60": 0.0,
+              "f_dist_day_high": 0.0
+            },
+            "changed": 0.18643115
+          },
+          {
+            "symbol": "KRW-SOL",
+            "rule_3h": -0.257467,
+            "rule_2d": -0.257467,
+            "gate_3h": 1,
+            "gate_2d": 1,
+            "diff": {
+              "f_dist_day_low": -0.04649122,
+              "f_intraday_pos": -0.10087173,
+              "f_atr14_pct": 0.0,
+              "f_range_60m": 0.0,
+              "f_z_vol_5m": 0.0,
+              "f_ret_5m": 0.0,
+              "a_obs60": 0.0,
+              "f_dist_day_high": 0.0
+            },
+            "changed": 0.10087173
+          },
+          {
+            "symbol": "KRW-USDT",
+            "rule_3h": -0.27044,
+            "rule_2d": -0.27044,
+            "gate_3h": 1,
+            "gate_2d": 1,
+            "diff": {
+              "f_dist_day_low": -0.00146092,
+              "f_intraday_pos": -0.06410256,
+              "f_atr14_pct": 0.0,
+              "f_range_60m": 0.0,
+              "f_z_vol_5m": 0.0,
+              "f_ret_5m": 0.0,
+              "a_obs60": 0.0,
+              "f_dist_day_high": 0.0
+            },
+            "changed": 0.06410256
+          },
+          {
+            "symbol": "KRW-ORCA",
+            "rule_3h": -0.829384,
+            "rule_2d": -0.829384,
+            "gate_3h": 1,
+            "gate_2d": 1,
+            "diff": {
+              "f_dist_day_low": -0.04952336,
+              "f_intraday_pos": -0.09154482,
+              "f_atr14_pct": 0.0,
+              "f_range_60m": 0.0,
+              "f_z_vol_5m": 0.0,
+              "f_ret_5m": 0.0,
+              "a_obs60": 0.0,
+              "f_dist_day_high": 0.0
+            },
+            "changed": 0.09154482
+          }
+        ],
+        "max_abs_diff": 0.18643115,
+        "gate_flips": 0
+      }
+    },
+    "p1": {
+      "scheduled_5m": {
+        "runs": [
+          {
+            "i": 1,
+            "forced_round": "2026-11-22T10:30:00+09:00",
+            "bars_at_round": 97,
+            "wall_s": 8.8,
+            "rc": 1,
+            "tail": "ons\": [], \"evidence\": {\"consecutive_errors\": 0, \"last_error\": null, \"gap_min\": 0.22, \"last_tick_age_min\": 0.15, \"runner_rc\": 0, \"ticks_seen\": 2, \"last_tick\": {\"tick_id\": \"tk-20261122T105459-289513\", \"run_at\": \"2026-11-22T10:54:59+09:00\", \"blockers\": null, \"signals\": 0}}, \"thresholds\": {\"max_gap_min\": 12.0, \"max_consecutive_errors\": 3, \"max_tick_age_min\": 12.0}, \"checked_at\": \"2026-11-22T10:55:07\"}",
+            "err": ""
+          },
+          {
+            "i": 2,
+            "forced_round": "2026-11-22T10:35:00+09:00",
+            "bars_at_round": 89,
+            "wall_s": 9.67,
+            "rc": 1,
+            "tail": "ons\": [], \"evidence\": {\"consecutive_errors\": 0, \"last_error\": null, \"gap_min\": 0.15, \"last_tick_age_min\": 0.16, \"runner_rc\": 0, \"ticks_seen\": 3, \"last_tick\": {\"tick_id\": \"tk-20261122T105508-82a6fb\", \"run_at\": \"2026-11-22T10:55:08+09:00\", \"blockers\": null, \"signals\": 0}}, \"thresholds\": {\"max_gap_min\": 12.0, \"max_consecutive_errors\": 3, \"max_tick_age_min\": 12.0}, \"checked_at\": \"2026-11-22T10:55:17\"}",
+            "err": ""
+          },
+          {
+            "i": 3,
+            "forced_round": "2026-11-22T10:40:00+09:00",
+            "bars_at_round": 89,
+            "wall_s": 9.42,
+            "rc": 1,
+            "tail": "ons\": [], \"evidence\": {\"consecutive_errors\": 0, \"last_error\": null, \"gap_min\": 0.15, \"last_tick_age_min\": 0.17, \"runner_rc\": 0, \"ticks_seen\": 4, \"last_tick\": {\"tick_id\": \"tk-20261122T105517-e4f10d\", \"run_at\": \"2026-11-22T10:55:17+09:00\", \"blockers\": null, \"signals\": 0}}, \"thresholds\": {\"max_gap_min\": 12.0, \"max_consecutive_errors\": 3, \"max_tick_age_min\": 12.0}, \"checked_at\": \"2026-11-22T10:55:26\"}",
+            "err": ""
+          }
+        ],
+        "limit_s": 60,
+        "max_wall_s": 9.67
+      },
+      "concurrent_unlocked": {
+        "wall_s": 1.1,
+        "rc": [
+          0,
+          1
+        ],
+        "forced_round": "2026-11-22T10:30:00+09:00",
+        "stderr": [
+          "",
+          "  File \"<WORKSPACE>/research/p55_prospective_shadow_runner.py\", line 307, in save\n    os.replace(tmp, p)\nFileNotFoundError: [Errno 2] No such file or directory: '<WORKSPACE>/research/.p55_followup_a/p1_test/state/last_tick.json.tmp' -> '<WORKSPACE>/research/.p55_followup_a/p1_test/state/last_tick.json'"
+        ],
+        "ticks_after": 6,
+        "rounds_after": 4,
+        "ticks_same_round": [
+          {
+            "round_at": "2026-11-22T10:30:00+09:00",
+            "n": 3
+          }
+        ]
+      },
+      "flock": {
+        "wall_s": 11.3,
+        "forced_round": "2026-11-22T10:45:00+09:00",
+        "first": "TICK_DONE rc=0",
+        "second": "LOCKED_BY_OTHER",
+        "second_blocked": true
+      },
+      "stale_pid": {
+        "took_over": true,
+        "out": "TICK_DONE rc=0",
+        "stale_log": "STALE_PID:999999",
+        "wall_s": 1.2
+      },
+      "supervisor": {
+        "source": "<WORKSPACE>/research/.p55_followup_a/p55_24h_supervisor.py",
+        "stub": {
+          "rc": 0,
+          "wall_s": 9.2,
+          "starts": 3,
+          "exits": 3,
+          "journal_lines": 10,
+          "out": "SUPERVISOR_START pid=74 out=<WORKSPACE>/research/.p55_followup_a/p1_test/sup\nCHILD_START pid=75 restart_no=0\nCHILD_EXIT rc=7\nCHILD_START pid=77 restart_no=1\nCHILD_EXIT rc=7\nCHILD_START pid=79 restart_no=2\nCHILD_EXIT rc=-15\nSUPERVISOR_END restarts=2"
+        },
+        "single_instance": {
+          "second_rc": 3,
+          "second_out": "ALREADY_RUNNING",
+          "blocked": true,
+          "first_out": " pid=81 out=<WORKSPACE>/research/.p55_followup_a/p1_test/sup1\nCHILD_START pid=82 restart_no=0\nCHILD_EXIT rc=7\nCHILD_START pid=85 restart_no=1\nCHILD_EXIT rc=7\nSTOP max_restarts\nSUPERVISOR_END restarts=1"
+        },
+        "tick_integration": {
+          "rc": 0,
+          "wall_s": 13.2,
+          "journal_lines": 11,
+          "restarts": 2,
+          "out": "\": 0, \"entries_filled\": 0, \"exits_filled\": 0, \"ws_messages\": 0, \"blocking_reason\": \"round_already_evaluated\", \"counts\": {\"rows\": 0, \"priced\": 0, \"exited\": 0, \"rejections\": 0, \"causality\": 0, \"ticks\": 11}, \"elapsed_ms\": 1773.0, \"errors\": []}\nCHILD_EXIT rc=0\nSTOP max_restarts\nSUPERVISOR_END restarts=2"
+        }
+      },
+      "resident_lifetime": {
+        "decisive": {
+          "spawned_at": "2026-11-22T10:57:43+09:00",
+          "call_end_at": "2026-11-22T10:57:48+09:00",
+          "pid": 5,
+          "planned_s": 120,
+          "observed_in_call_s": 5.0,
+          "read_at": "2026-11-22T10:58:25+09:00",
+          "beats": 3,
+          "first_beat": "2026-11-22T10:57:43+09:00",
+          "last_beat": "2026-11-22T10:57:47+09:00",
+          "ended_before_120s": false,
+          "last_beat_minus_call_end_s": -0.9,
+          "planned_beats": 60,
+          "survived_beyond_call": false,
+          "verdict": "호출 종료와 동시에 중단(상주 불가)"
+        },
+        "probe": {
+          "pid": 87,
+          "beats_total": 20,
+          "last_beat_at": "2026-11-22T10:56:19+09:00",
+          "call_end_at": "2026-11-22T10:56:19+09:00",
+          "survived_beyond_call": false,
+          "verdict": "실행(도구 호출) 종료와 함께 종료 — 상주 불가"
+        }
+      },
+      "long_run": {
+        "segments": 15,
+        "window": {
+          "start": "2026-11-22T09:11:07+09:00",
+          "end": "2026-11-22T10:21:41+09:00",
+          "minutes": 70.6
+        },
+        "restart_gaps_s": {
+          "n": 14,
+          "p50": 6.0,
+          "p90": 18.0,
+          "max": 28.0,
+          "total": 113.0
+        },
+        "ws_reconnects": {
+          "tier1_reconnect": 0,
+          "tier2_reconnect": 0,
+          "tier2_connects": 112,
+          "tier1_connects": 15
+        },
+        "tier2_resubscribes": 112,
+        "rss_mb": {
+          "first": 174.27,
+          "last": 180.21,
+          "max": 181.71
+        },
+        "cpu_pct_of_core": {
+          "mean": 4.31,
+          "max": 6.43
+        },
+        "dup_bar_updates": 0,
+        "feature_ms_median_by_segment": [
+          71.3,
+          73.4,
+          18.3,
+          39.2,
+          28.7,
+          17.9,
+          47.0,
+          26.7,
+          27.8,
+          26.9,
+          19.1,
+          21.9,
+          15.4,
+          18.1,
+          26.6
+        ],
+        "close_detect_ms": [
+          93,
+          8092,
+          7090,
+          6090,
+          6093,
+          9093,
+          7093,
+          7085,
+          8085,
+          11083,
+          10080,
+          7193,
+          9089,
+          7076,
+          8089
+        ],
+        "disk_degraded": false,
+        "ops_429": {
+          "http_429_total": 98,
+          "last_http_429_count": 0,
+          "total_cycles": 668,
+          "last_run_at": "2026-11-22T10:51:19.577830+09:00"
+        },
+        "errors": []
+      },
+      "coverage": {
+        "generated_at": "2026-11-22T11:00:09+09:00",
+        "segments": 15,
+        "window": {
+          "start": "2026-11-22T09:11:07+09:00",
+          "end": "2026-11-22T10:21:41+09:00"
+        },
+        "bars": {
+          "expected_core": 2705,
+          "ws_have_core": 2705,
+          "missing_core": 0,
+          "missing_core_examples": [],
+          "expected_edge": 2785,
+          "missing_edge": 108,
+          "note": "expected = 수집기가 기록한 봉(=거래가 있었던 분). core = 세그먼트 시작+90초 이후 ~ 종료-20초 이전"
+        },
+        "quotes": {
+          "trade_minutes_checked": 1011,
+          "minutes_without_book": 0,
+          "examples": [],
+          "max_gap_between_book_records_s": 3358,
+          "note": "tier2 종목의 체결이 있던 분에 orderbook 레코드가 하나도 없으면 누락으로 셈"
+        }
+      }
+    },
+    "p4": {
+      "db": "<WORKSPACE>/research/.p55_followup_a/archive_14d.db",
+      "counts": {
+        "events": 3,
+        "event_identity": 3,
+        "event_features": 27,
+        "quote_snapshots": 64,
+        "fills": 6,
+        "rejections": 2
+      },
+      "hashes": {
+        "events_checked": 3,
+        "mismatch": 0
+      },
+      "selftest": {
+        "injected_base": 2,
+        "injected_view": 1,
+        "update_blocked": true,
+        "delete_blocked": true,
+        "retention": {
+          "before": 6,
+          "after": 5,
+          "deleted": 1,
+          "old_15d_gone": true,
+          "mid_13d_kept": true,
+          "policy_days": 14
+        }
+      },
+      "policy": {
+        "archive_days": 14,
+        "raw_quote_retention_hours": 72,
+        "separation": "원시 호가 72h(수신기 세션 정책) vs 사건 아카이브 14일(이 DB) — 서로 다른 저장소·다른 수명"
+      }
+    },
+    "verification": {
+      "path": "<WORKSPACE>/research/test_results/verify_p55_followup_track_a_20261122.json",
+      "total": 38,
+      "passed": 38,
+      "failed": 0
+    },
+    "artifacts": {
+      "script": "<WORKSPACE>/research/p55_followup_track_a.py",
+      "verifier": "<WORKSPACE>/research/verify_p55_followup_track_a.py",
+      "p0": "<WORKSPACE>/research/.p55_followup_a/p0_path_audit.json",
+      "p1": "<WORKSPACE>/research/.p55_followup_a/p1_runtime.json",
+      "p4": "<WORKSPACE>/research/.p55_followup_a/p4_archive.json",
+      "archive": "<WORKSPACE>/research/.p55_followup_a/archive_14d.db",
+      "supervisor": "<WORKSPACE>/research/.p55_followup_a/p55_24h_supervisor.py",
+      "runbook": "<WORKSPACE>/research/.p55_followup_a/24h_runbook.md",
+      "report": "<WORKSPACE>/research/reports/gpt_55th_followup_track_a_20261122.md"
+    },
+    "needs_approval": [
+      "5분 예약 check.sh 앞단 flock 래퍼 적용(중복 tick 최대 6회/회차 제거)",
+      "WS 수신기 시드 창 확대(UTC 일 시작까지) 또는 일내 특징 미사용 게이트 동결 — 12:00 이후 경로 불일치 제거",
+      "5분 경로 예약 시작 시각을 동결 평가시작(08:25)에 맞추거나 비교표 구간 한정 표기",
+      "WS 24시간 운용 채널 결정(예약 반복 vs 외부 호스트) — 이 환경은 상주 불가 실측",
+      "14일 아카이브 적재(무과금)를 일 1회 예약으로 등록"
+    ],
+    "provenance": {
+      "runner_updates_during_audit": [
+        "research/p55_prospective_shadow_runner.py 10:29 97051B → 10:46 107415B(다른 작업)",
+        "상수·스키마 버전 불변 확인(ROUND_S=300, DECISION_LAG_S=98.1, BAR_LOOKBACK_S=2일, p55-prospective-ledger/1.0.0)"
+      ],
+      "protected_files_untouched": true,
+      "test_channel_note": "러너 path guard 때문에 실측 tick 시험은 공식 테스트 채널(--mode test, .p55_diag 하위)로 수행하고 종료 후 삭제"
+    },
+    "not_done": [
+      "두 경로 동시 관측 사건 0건(중복 제거는 주입 시험으로만 증명)",
+      "오후(12:00 이후) 실제 사건에서 3h vs 2일 발산 재확인 필요",
+      "24시간 실제 연속 측정 아님(70.6분 원자료 + 환산)"
+    ]
+  },
+  "track_b": {
+    "task": "gpt_55th_followup_track_b",
+    "version": "p55-followupB/1.0.0",
+    "generated_kst": "2026-11-22T11:23:20+09:00",
+    "scope": [
+      "P2 수급 미시구조(대조군 포함)",
+      "P3 수익으로 이어지는 진입 조건",
+      "회귀검증·보고서·텔레그램"
+    ],
+    "verdict": {
+      "P2_급등전_수급_구분": "FAIL_표본부족",
+      "P2_수급특징_단기예측력": "PARTIAL_PASS_경제성_미달",
+      "P2_매도벽_소진_재충전": "FAIL",
+      "P3_비용후_순수익_양수": "FAIL",
+      "P3_탐지와_수익의_분리": "PASS_분리측정_완료(둘 다 양수 실현 실패)",
+      "P3_신호대비_비용": "FAIL"
+    },
+    "promotion": {
+      "promoted": 0,
+      "auto_active": false,
+      "basis": "CI 하한>0 충족 변형·모델 없음. 표본 부족(P2 사건 2건 관측)으로 승격 기준 자체에 미달."
+    },
+    "headline": {
+      "ladder_imb5_ic": 0.056526254387739804,
+      "ladder_imb5_ci": [
+        0.029817199730921052,
+        0.08661361321425154
+      ],
+      "ladder_imb5_t": 4.255698909797374,
+      "ladder_imb5_auc": 0.6709325145479187,
+      "imb5_q5_minus_q1_pct": 0.03104241480535959,
+      "imb_full_ic_live": -0.0017784590031532713,
+      "p54_imb_ic": {
+        "stage302": -0.04755702060218698,
+        "stage302b": -0.006390326825012152
+      },
+      "wall_cancel_share_ask": 0.9805286445503365,
+      "wall_cancel_vs_traded_ratio": 50.35749293803193,
+      "m180_net_pct": -0.49453784292664493,
+      "m180_ci": [
+        -0.6000591781836997,
+        -0.3867882795734602
+      ],
+      "l50_net_pct": -0.2252450377387201,
+      "l50_ci": [
+        -0.4468430418779829,
+        -0.012322052609647827
+      ],
+      "l50_fill_rate": 0.1445358401880141,
+      "detect_auc_test": 0.6587301587301587,
+      "net_auc_test": 0.5845070422535211,
+      "selected_net_mean_pct": -0.2578559614853895,
+      "label_overlap_test": {
+        "both": 3,
+        "detect_only": 0,
+        "net_only": 13,
+        "neither": 71
+      },
+      "cost_rt_mean_pct": 0.39197000000000004,
+      "tightest_bucket": {
+        "bucket": "spread<=10bps",
+        "n": 186,
+        "spread_mean_pct": 0.06453279569892473,
+        "imb_top_tercile_fwd1_pct": -0.011825776129520762,
+        "imb_bot_tercile_fwd1_pct": -0.04629657589082747,
+        "signal_spread_pct": 0.03447079976130671,
+        "cost_rt_pct": 0.16453279569892473,
+        "net_after_cost_pct": -0.1763585718284455,
+        "n_positive_after_cost": false
+      }
+    },
+    "counts": {
+      "s1_rows": 1489,
+      "s1_dedup": 851,
+      "s1_fwd15": 541,
+      "tier1_5m3pct_events": 5,
+      "micro_observed_events": 2,
+      "matched_pairs": 8,
+      "ladder_rows": 4073,
+      "ladder_book_rows": 248211,
+      "wall_intervals": 226941
+    },
+    "boundary": {
+      "live_collectors": "무수정",
+      "budget": "무변경",
+      "orders": 0,
+      "auto_trade": false,
+      "writes_to": "research/.p55_followup_b/ · reports/ · evaluation_summaries/ · test_results/",
+      "new_code": [
+        "research/p55_followup_track_b.py",
+        "research/verify_p55_followup_track_b.py",
+        "research/.p55_followup_b/"
+      ]
+    },
+    "artifacts": {
+      "report": "<WORKSPACE>/research/reports/gpt_55th_followup_track_b_20261122.md",
+      "summary": "<WORKSPACE>/research/evaluation_summaries/gpt_55th_followup_track_b_20261122.json",
+      "test": "<WORKSPACE>/research/test_results/verify_p55_followup_track_b_20261122.json",
+      "rows": "<WORKSPACE>/research/.p55_followup_b/rows.jsonl",
+      "ic": "<WORKSPACE>/research/.p55_followup_b/ic.json",
+      "events": "<WORKSPACE>/research/.p55_followup_b/events.json",
+      "p3": "<WORKSPACE>/research/.p55_followup_b/p3.json",
+      "model": "<WORKSPACE>/research/.p55_followup_b/model.json",
+      "ladder": "<WORKSPACE>/research/.p55_followup_b/ladder.json",
+      "p54": "<WORKSPACE>/research/.p55_followup_b/p54.json",
+      "verdict": "<WORKSPACE>/research/.p55_followup_b/verdict.json",
+      "live_raw": "<WORKSPACE>/research/.p55_followup_b/live"
+    },
+    "caveats": [
+      "70.6분 창·tier2 순환 감시로 급등 사건 표본 2건 — P2 급등 전 수급은 확정 불가",
+      "라이브 사다리는 24분·벽시계 38분(5회 분할 수집)이며 주말 오전 저변동 구간이다",
+      "지정가 체결은 120초 내 체결 판정·180초 보유로 단순화했다",
+      "학습/검증 분할은 시간순 65/35 + 15분 embargo(지정가 모델은 embargo 후 학습 표본 부족으로 미학습)",
+      "수수료는 편도 0.05% 고정 가정(실제 등급별 차등 가능)"
+    ]
+  }
+}

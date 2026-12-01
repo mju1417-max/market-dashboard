@@ -1,0 +1,310 @@
+{
+ "generated_at": "2026-11-24 (KST)",
+ "track": "p81_track_c",
+ "n_tests": 20,
+ "n_pass": 20,
+ "n_fail": 0,
+ "result": "PASS",
+ "tests": [
+  {
+   "id": "T1",
+   "test": "feature_no_lookahead(30특징×24샘플, 원천봉 절단 재계산)",
+   "result": "PASS",
+   "detail": "checked=280 mismatches=0"
+  },
+  {
+   "id": "T2",
+   "test": "label_separation(비OK → 라벨 자격 0, OK → 자격 1)",
+   "result": "PASS",
+   "detail": [
+    [
+     "UP",
+     0,
+     0
+    ],
+    [
+     "KR",
+     0,
+     0
+    ],
+    [
+     "US",
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": "T3",
+   "test": "cost_applied_once + 원천봉 독립 재계산",
+   "result": "PASS",
+   "detail": "filled=185995 recomputed=23 mismatch=0"
+  },
+  {
+   "id": "T4",
+   "test": "variant_same_candidate_ids(H1_PULLBACK ⊂ H1WATCH, REL30 별도 집합)",
+   "result": "PASS",
+   "detail": {
+    "UP": {
+     "h1watch": 82658,
+     "rel30": 159030,
+     "confirmed": 50736,
+     "confirmed_subset": true
+    },
+    "KR": {
+     "h1watch": 26082,
+     "rel30": 45768,
+     "confirmed": 15810,
+     "confirmed_subset": true
+    },
+    "US": {
+     "h1watch": 14655,
+     "rel30": 26758,
+     "confirmed": 7645,
+     "confirmed_subset": true
+    }
+   }
+  },
+  {
+   "id": "T5",
+   "test": "alert_budget_causal(일일 상한 10·학습일 임계값)",
+   "result": "PASS",
+   "detail": {
+    "UP": {
+     "alerts": 136,
+     "max_per_day": 10,
+     "thr": 6.46,
+     "train_only_thr": true
+    },
+    "KR": {
+     "alerts": 38,
+     "max_per_day": 10,
+     "thr": 9.252,
+     "train_only_thr": true
+    },
+    "US": {
+     "alerts": 25,
+     "max_per_day": 10,
+     "thr": 7.646,
+     "train_only_thr": true
+    }
+   }
+  },
+  {
+   "id": "T6",
+   "test": "h1_alert_after_watch(확인 전 발송 0, 미확인 발송 없음)",
+   "result": "PASS",
+   "detail": "confirmed=74191 violations=0 no_alert_for_unconfirmed=True"
+  },
+  {
+   "id": "T7",
+   "test": "exit_variants_never_later(조기/동일 청산만)",
+   "result": "PASS",
+   "detail": "checked=427755 later=0"
+  },
+  {
+   "id": "T8",
+   "test": "portfolio_fixed_notional(3슬롯, 진입시점 고정 명목)",
+   "result": "PASS",
+   "detail": {
+    "UP_REL30": {
+     "n": 25,
+     "mean_net": -0.66,
+     "ret": -5.389,
+     "mdd": 6.626
+    },
+    "UP_H1_PULLBACK": {
+     "n": 23,
+     "mean_net": -0.0578,
+     "ret": -0.481,
+     "mdd": 3.99
+    },
+    "KR_REL30": {
+     "n": 6,
+     "mean_net": -0.4291,
+     "ret": -0.861,
+     "mdd": 1.273
+    },
+    "KR_H1_PULLBACK": {
+     "n": 14,
+     "mean_net": -0.2259,
+     "ret": -1.059,
+     "mdd": 2.037
+    },
+    "US_REL30": {
+     "n": 7,
+     "mean_net": -0.2,
+     "ret": -0.474,
+     "mdd": 1.13
+    },
+    "US_H1_PULLBACK": {
+     "n": 6,
+     "mean_net": 0.1531,
+     "ret": 0.297,
+     "mdd": 0.925
+    }
+   }
+  },
+  {
+   "id": "T9",
+   "test": "n1_cut_recomputed(보유중 N1 첫 봉 다음 시가)",
+   "result": "PASS",
+   "detail": "recomputed=0 mismatch=0"
+  },
+  {
+   "id": "T10",
+   "test": "cluster_ci_recomputed(거래일 부트스트랩, UP REL30 cap10)",
+   "result": "PASS",
+   "detail": {
+    "recomputed": [
+     -0.2529,
+     -0.0124
+    ],
+    "json": [
+     -0.2529,
+     -0.0124
+    ]
+   }
+  },
+  {
+   "id": "T11",
+   "test": "source_db_read_only(mode=ro + query_only)",
+   "result": "PASS",
+   "detail": [
+    [
+     "p81c_common.py",
+     true
+    ],
+    [
+     "p81c_verify.py",
+     true
+    ]
+   ]
+  },
+  {
+   "id": "T12",
+   "test": "surge_event_definition(+5%/30분, 에피소드 1건·3,600초 간격)",
+   "result": "PASS",
+   "detail": "recomputed=12 violations=0"
+  },
+  {
+   "id": "T13",
+   "test": "cutoff_respected",
+   "result": "PASS",
+   "detail": {
+    "max_ts": 1795448340,
+    "cutoff": 1795448400
+   }
+  },
+  {
+   "id": "T14",
+   "test": "model_trained_only_on_train_days(검증 라벨 교란 → 예측 불변)",
+   "result": "PASS",
+   "detail": {
+    "max_abs_delta": 0.0,
+    "train_days": 6,
+    "test_days": 4
+   }
+  },
+  {
+   "id": "T15",
+   "test": "ev_target_is_per_alert_net(unfilled=0 skip baseline)",
+   "result": "PASS",
+   "detail": {
+    "UP": {
+     "unfilled_nonzero": 0,
+     "mean_y": -0.0642
+    },
+    "KR": {
+     "unfilled_nonzero": 0,
+     "mean_y": -0.2157
+    },
+    "US": {
+     "unfilled_nonzero": 0,
+     "mean_y": -0.2332
+    }
+   }
+  },
+  {
+   "id": "T16",
+   "test": "reach_rate_on_OK_only",
+   "result": "PASS",
+   "detail": {
+    "UP": {
+     "n_ok_filled": 79634,
+     "non_finite": 0
+    },
+    "KR": {
+     "n_ok_filled": 29846,
+     "non_finite": 0
+    },
+    "US": {
+     "n_ok_filled": 29100,
+     "non_finite": 0
+    }
+   }
+  },
+  {
+   "id": "T17",
+   "test": "nr5_rule(5분 수익률<+0.2% → 그 종가, 그 외 유지)",
+   "result": "PASS",
+   "detail": "checked=716 violations=0"
+  },
+  {
+   "id": "T18",
+   "test": "portfolio_slots(3슬롯 회계 존재·체결>0)",
+   "result": "PASS",
+   "detail": {
+    "UP": {
+     "n_filled": 25,
+     "mean_net": -0.66,
+     "equity_end": 94.6107,
+     "portfolio_return_pct": -5.389,
+     "realized_mdd_pct": 6.626
+    },
+    "KR": {
+     "n_filled": 6,
+     "mean_net": -0.4291,
+     "equity_end": 99.1393,
+     "portfolio_return_pct": -0.861,
+     "realized_mdd_pct": 1.273
+    },
+    "US": {
+     "n_filled": 7,
+     "mean_net": -0.2,
+     "equity_end": 99.526,
+     "portfolio_return_pct": -0.474,
+     "realized_mdd_pct": 1.13
+    }
+   }
+  },
+  {
+   "id": "T19",
+   "test": "json_matches_parquet_recompute(REL30 cap10)",
+   "result": "PASS",
+   "detail": {
+    "UP": {
+     "recomputed": -0.1213,
+     "json": -0.1213
+    },
+    "KR": {
+     "recomputed": -0.0677,
+     "json": -0.0677
+    },
+    "US": {
+     "recomputed": -0.056,
+     "json": -0.056
+    }
+   }
+  },
+  {
+   "id": "T20",
+   "test": "artifacts_only_under_track_folder",
+   "result": "PASS",
+   "detail": {
+    "n_files": 161,
+    "outside": []
+   }
+  }
+ ]
+}

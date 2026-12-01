@@ -1,0 +1,554 @@
+{
+ "generated_at": "2026-11-21T19:10:45+09:00",
+ "protocol": "p50-track-a/1.0.0",
+ "report": "research/reports/gpt_50th_track_a_report_20261121.md",
+ "test_result": "research/test_results/verify_p50_track_a_20261121.json",
+ "p0a": {
+  "verdict": true,
+  "conclusion": "두 산출물은 학습 라벨·파라미터·폴드(3)는 같지만 입력 특징 집합이 17개 vs 16개(f_market_med60 제외)로 다르고, 동결된 LightGBM 부스터의 트리 구조 해시가 다르며(n_features_in 17 vs 16), 같은 스냅샷 예측도 동일하지 않다. v16 은 v17 을 잘라낸 것이 아니라 **다시 학습한 별도 동결 모델**이다.",
+  "reasons": [
+   "특징 수 17 vs 16 (f_market_med60 은 v16 에서 제외)",
+   "booster dump sha256 불일치 (33a324732bab vs 24375e1b1f7c)",
+   "med 벡터 길이 17 vs 16",
+   "동일 입력 예측 동일 비율 0.000% · spearman 0.9841",
+   "OOF 동일 비율 0.000% (같은 fold test 구간)"
+  ],
+  "v17": {
+   "file": "research/.p45_shadow/fold_models.pkl",
+   "sha256": "c1e1bec2993c284c6c9634512964f2cceb2ca8574658bd63bcb3a3f817f055f9",
+   "n_features": 17
+  },
+  "v16": {
+   "file": "research/.p48_shadow/lgbm_v16_frozen.pkl",
+   "sha256": "5ecc6d9afa97f17dbc29aa64c3ad6d380d690d1efcd21e192310f8e57028df8b",
+   "n_features": 16,
+   "protocol_sha256": "2ee74b480fca2c7eb6bb2aa22fbeb33a54573f3e8d2bcfa7f5d934767e23a80d"
+  },
+  "structural": {
+   "p46_n_features": 17,
+   "p48_n_features": 16,
+   "feature_set_diff": {
+    "only_p46": [
+     "f_market_med60"
+    ],
+    "only_p48": []
+   },
+   "med_len": {
+    "p46": 17,
+    "p48": 16
+   },
+   "n_features_in": {
+    "p46": 17,
+    "p48": 16
+   },
+   "booster_dump_sha256": {
+    "p46": "33a324732baba0e1d9b9e153c5714bfd22af61c02ac4c48e7f0fe7591a0023bb",
+    "p48": "24375e1b1f7c229594d12f26dc40daf2ab7b874f481dc5b10db4af9ea3a83039"
+   },
+   "booster_dump_equal": false,
+   "artifact_sha256": {
+    "p46": "c1e1bec2993c284c6c9634512964f2cceb2ca8574658bd63bcb3a3f817f055f9",
+    "p48": "5ecc6d9afa97f17dbc29aa64c3ad6d380d690d1efcd21e192310f8e57028df8b"
+   },
+   "artifact_bytes": {
+    "p46": 3144581,
+    "p48": 1050314
+   },
+   "same_params": true,
+   "same_train_fold": true,
+   "med_vector_equal": false
+  },
+  "behavioral_common_input": {
+   "n_rows": 5000,
+   "max_abs_diff": 0.5431401346385217,
+   "mean_abs_diff": 0.040089254869371885,
+   "identical_share": 0.0,
+   "spearman": 0.984082,
+   "p16_mean": 0.17256414934030004,
+   "p17_mean": 0.16493751343933807,
+   "v17_rejects_16_features": "ValueError: X has 16 features, but LGBMClassifier is expecting 17 features as input."
+  },
+  "behavioral_oof": {
+   "n_aligned": 21044,
+   "identical_share": 0.0,
+   "max_abs_diff": 0.7068782890324105,
+   "mean_abs_diff": 0.027517109100096797,
+   "spearman": 0.980249,
+   "positives": 2282,
+   "ap_v16": 0.305054,
+   "ap_v17": 0.315142
+  },
+  "population": {
+   "source": "<WORKSPACE>/scheduled-actions/🔬-up-shadow-수신정렬-연구/state/v16_signals.jsonl",
+   "n_source_rows": 6,
+   "n_population": 6,
+   "excluded": {},
+   "v17_excluded": {
+    "model_not_v16": 207
+   },
+   "p48live_excluded": {
+    "model_not_v16": 9,
+    "model_version_mismatch": 9
+   },
+   "gate_ok": true
+  },
+  "p48live_latency": {
+   "path": "research/.p48_shadow/latency_signals.jsonl",
+   "rows": 18,
+   "runs": [
+    "P48LIVE-20261121160455",
+    "P48LIVE-20261121161003",
+    "P48LIVE-20261121161457"
+   ],
+   "by_model": {
+    "lightgbm_v17": 9,
+    "lightgbm_v16": 9
+   },
+   "has_lineage_metadata": false,
+   "source_code": "p48 stage_latency: v16=pickle(V16_PATH), v17=fold_models[max] → 같은 회차에서 두 모델을 따로 점수화",
+   "note": "P48LIVE lightgbm_v16 행은 v16 산출물(16특징)에서 나온 점수지만 계보 메타데이터가 없어 새 게이트에서는 전진 표본으로 인정하지 않는다(과거 점수는 재현 불가)."
+  },
+  "v16_last": {
+   "run_id": "P46LIVE-20261121185827",
+   "decision_at": 1795255107,
+   "at": "2026-11-21T18:58:33+09:00",
+   "n_signals_live": 9,
+   "n_rows_written": 3,
+   "runner_total_s": 5.16,
+   "ok": true,
+   "model_version": "p48-up-lgbm/v16-research",
+   "model_sha256": "5ecc6d9afa97f17dbc29aa64c3ad6d380d690d1efcd21e192310f8e57028df8b",
+   "protocol_sha256": "2ee74b480fca2c7eb6bb2aa22fbeb33a54573f3e8d2bcfa7f5d934767e23a80d",
+   "feature_version": "p50-fv/16f-noxs-1",
+   "feature_schema_sha256": "3c6ffbf0c77824af2ec25d56901aec78080330b6fa47ad8a5edca19dcb65e62a",
+   "n_features": 16,
+   "n_candidates": 53,
+   "n_rows": 3,
+   "v16_ms": 23.6,
+   "predict_ms": 23.4,
+   "elapsed_s": 5.12
+  },
+  "tracking": {
+   "source": "production:state/v16_signals.jsonl",
+   "steps": {
+    "backfill": {
+     "seconds": 1.61,
+     "api_calls": 4,
+     "api_failed": 0,
+     "runtime_s": 1.6,
+     "budget": 10
+    },
+    "track": {
+     "seconds": 3.12,
+     "runtime_s": 3.1,
+     "status_mix": {
+      "immature": 6
+     }
+    }
+   },
+   "priced": {
+    "definition": "priced_rate = 진입·청산 가격이 1분봉(라이브 DB 또는 거래소 API)으로 확인된 성숙(60분 창 종료) 경보의 비율. 분모 = 추적 창이 끝난 경보. 이것은 **데이터 확인률**이며 체결 가능성을 뜻하지 않는다.",
+    "mature": 0,
+    "priced_strict": 0,
+    "priced_carry10": 0,
+    "priced_rate_strict": null,
+    "priced_rate_carry10": null,
+    "status_mix": {
+     "immature": 6
+    },
+    "net_mean_pct": null
+   },
+   "fillable": {
+    "definition": "fillable_rate = 같은 결정 회차에 실제 호가창이 결정 후 300초 이내 조회됐고, 최우선 매도호가>0 · 스프레드≤1.0%인 경보의 비율. 분모 = 그 회차에 호가 조회가 실제로 있었던 경보. 호가만 쓰고 봉 가격은 쓰지 않는다(체결 가능성).",
+    "fillable": 3,
+    "denominator": 6,
+    "rate": 0.5,
+    "excluded": {
+     "no_market_quote": 2,
+     "quote_lag": 1
+    }
+   },
+   "quote_coverage": {
+    "rounds_with_quotes": 29,
+    "quote_rows": 235,
+    "alerts_priced": 6
+   }
+  }
+ },
+ "p1": {
+  "pk_measured": {
+   "heartbeat": {
+    "before": {
+     "n": 28,
+     "p50": 18.0,
+     "p90": 48.0,
+     "max": 53,
+     "ge40": 11,
+     "mean": 25.0
+    },
+    "after": {
+     "n": 24,
+     "p50": 10.0,
+     "p90": 15.0,
+     "max": 19,
+     "ge40": 0,
+     "mean": 10.5
+    },
+    "measured_only": true,
+    "ratio": {
+     "p50": 1.8,
+     "p90": 3.2
+    },
+    "comparison": "measured_only",
+    "quiet": {
+     "before": {
+      "n": 4,
+      "p50": 1.0,
+      "p90": 1.0,
+      "max": 1,
+      "ge40": 0,
+      "mean": 0.8
+     },
+     "after": {
+      "n": 11,
+      "p50": 1.0,
+      "p90": 1.0,
+      "max": 1,
+      "ge40": 0,
+      "mean": 0.5
+     }
+    },
+    "mixed_all_runs": {
+     "before": {
+      "n": 32,
+      "p50": 11.0,
+      "p90": 48.0,
+      "max": 53,
+      "ge40": 11,
+      "mean": 22.0
+     },
+     "after": {
+      "n": 35,
+      "p50": 9.0,
+      "p90": 13.0,
+      "max": 19,
+      "ge40": 0,
+      "mean": 7.3
+     }
+    },
+    "note": "5분 러너 벽시계(초). before=14:26~16:38(교체 전 코드) / after=17:02~ (교체 후 코드). p50·p90·40초+ 는 kind=measured 회차만 계산(quiet 제외), quiet·전체혼합은 참고용으로만 남긴다."
+   },
+   "bench": {
+    "io": 3.95,
+    "warm": 3.94,
+    "concurrent": 4.63,
+    "end_to_end": 1.62,
+    "real": 4.19,
+    "read_bytes": 5.19
+   },
+   "bench_warm": {
+    "legacy": {
+     "n": 9,
+     "p50": 2.127,
+     "p90": 2.306,
+     "p99": 4.748,
+     "mean": 2.339,
+     "min": 1.611,
+     "max": 4.748,
+     "read_bytes_med": 256717024.0,
+     "read_disk_bytes_med": 0.0
+    },
+    "pk": {
+     "n": 9,
+     "p50": 0.54,
+     "p90": 0.588,
+     "p99": 0.68,
+     "mean": 0.546,
+     "min": 0.454,
+     "max": 0.68,
+     "read_bytes_med": 49479904.0,
+     "read_disk_bytes_med": 0.0
+    }
+   },
+   "bench_io": {
+    "legacy": {
+     "n": 4,
+     "p50": 2.086,
+     "p90": 2.193,
+     "p99": 2.193,
+     "mean": 2.087,
+     "min": 1.92,
+     "max": 2.193,
+     "read_bytes_med": 256717024.0,
+     "read_disk_bytes_med": 0.0
+    },
+    "pk": {
+     "n": 4,
+     "p50": 0.528,
+     "p90": 0.551,
+     "p99": 0.551,
+     "mean": 0.533,
+     "min": 0.516,
+     "max": 0.551,
+     "read_bytes_med": 49479904.0,
+     "read_disk_bytes_med": 0.0
+    }
+   },
+   "end_to_end": {
+    "legacy": {
+     "runs": [
+      {
+       "wall_s": 4.66,
+       "inner": 4.26,
+       "peak_rss_kb": 152072,
+       "rc": 0,
+       "stderr": "<WORKSPACE>/research/.bak_p46_pre_p49_20261121.py:325: RuntimeWarning: All-NaN slice encountered\n  mm = np.nanmedian(feats[\"f_ret_60m\"], axis=0)\n"
+      },
+      {
+       "wall_s": 5.85,
+       "inner": 5.48,
+       "peak_rss_kb": 151320,
+       "rc": 0,
+       "stderr": "<WORKSPACE>/research/.bak_p46_pre_p49_20261121.py:325: RuntimeWarning: All-NaN slice encountered\n  mm = np.nanmedian(feats[\"f_ret_60m\"], axis=0)\n"
+      },
+      {
+       "wall_s": 4.79,
+       "inner": 4.38,
+       "peak_rss_kb": 151772,
+       "rc": 0,
+       "stderr": "<WORKSPACE>/research/.bak_p46_pre_p49_20261121.py:325: RuntimeWarning: All-NaN slice encountered\n  mm = np.nanmedian(feats[\"f_ret_60m\"], axis=0)\n"
+      }
+     ],
+     "wall_p50": 4.79,
+     "peak_rss_kb_max": 152072
+    },
+    "pk": {
+     "runs": [
+      {
+       "wall_s": 3.13,
+       "inner": 2.77,
+       "peak_rss_kb": 152144,
+       "rc": 0,
+       "stderr": "<WORKSPACE>/research/p46_up_shadow_causality_and_models.py:461: RuntimeWarning: All-NaN slice encountered\n  mm = np.nanmedian(feats[\"f_ret_60m\"], axis=0)\n"
+      },
+      {
+       "wall_s": 3.18,
+       "inner": 2.77,
+       "peak_rss_kb": 152536,
+       "rc": 0,
+       "stderr": "<WORKSPACE>/research/p46_up_shadow_causality_and_models.py:461: RuntimeWarning: All-NaN slice encountered\n  mm = np.nanmedian(feats[\"f_ret_60m\"], axis=0)\n"
+      },
+      {
+       "wall_s": 3.15,
+       "inner": 2.77,
+       "peak_rss_kb": 151852,
+       "rc": 0,
+       "stderr": "<WORKSPACE>/research/p46_up_shadow_causality_and_models.py:461: RuntimeWarning: All-NaN slice encountered\n  mm = np.nanmedian(feats[\"f_ret_60m\"], axis=0)\n"
+      }
+     ],
+     "wall_p50": 3.15,
+     "peak_rss_kb_max": 152536
+    }
+   },
+   "live_db": {
+    "legacy": {
+     "n": 4,
+     "p50": 2.323,
+     "p90": 2.41,
+     "p99": 2.41,
+     "mean": 2.349,
+     "min": 2.308,
+     "max": 2.41,
+     "read_bytes_med": 256717025.0,
+     "read_disk_bytes_med": 0.0
+    },
+    "pk": {
+     "n": 4,
+     "p50": 0.554,
+     "p90": 0.594,
+     "p99": 0.594,
+     "mean": 0.566,
+     "min": 0.528,
+     "max": 0.594,
+     "read_bytes_med": 49479905.0,
+     "read_disk_bytes_med": 0.0
+    },
+    "busy_or_lock_errors": [],
+    "window": [
+     "2026-11-21 18:58:36",
+     "2026-11-21 18:58:48"
+    ],
+    "collector_gap_max_s_during": 2,
+    "collector_gap_p50_s_during": 1.0,
+    "collector_gap_max_s_baseline": 415,
+    "n_receipt_cycles_during": 36,
+    "note": "라이브 DB(mode=ro) 읽기만. 페이지캐시 비움 없음 → 수집기 IO 무영향"
+   }
+  },
+  "digest_partial": {
+   "generated_at": "2026-11-21T18:59:20+09:00",
+   "control": {
+    "complete": true,
+    "partial": false,
+    "summary_digest_complete": true
+   },
+   "attempts": [
+    {
+     "label": "fault_1",
+     "ok": false,
+     "complete": false,
+     "partial": false,
+     "reason": "error",
+     "skipped": [],
+     "summary_exists": false,
+     "summary_digest_complete": null,
+     "summary_partial": null,
+     "last_digest_exists": false,
+     "last_digest_complete": null,
+     "last_digest_partial": false
+    },
+    {
+     "label": "fault_2",
+     "ok": false,
+     "complete": false,
+     "partial": false,
+     "reason": "error",
+     "skipped": [],
+     "summary_exists": false,
+     "summary_digest_complete": null,
+     "summary_partial": null,
+     "last_digest_exists": false,
+     "last_digest_complete": null,
+     "last_digest_partial": false
+    },
+    {
+     "label": "fault_3",
+     "ok": true,
+     "complete": false,
+     "partial": true,
+     "reason": "stage_skipped",
+     "skipped": [
+      "track"
+     ],
+     "summary_exists": false,
+     "summary_digest_complete": null,
+     "summary_partial": null,
+     "last_digest_exists": false,
+     "last_digest_complete": null,
+     "last_digest_partial": false
+    },
+    {
+     "label": "fault_4",
+     "ok": true,
+     "complete": false,
+     "partial": true,
+     "reason": "stage_skipped",
+     "skipped": [
+      "track"
+     ],
+     "summary_exists": false,
+     "summary_digest_complete": null,
+     "summary_partial": null,
+     "last_digest_exists": false,
+     "last_digest_complete": null,
+     "last_digest_partial": false
+    }
+   ],
+   "skipped_after_3": true,
+   "complete_after_skip": false,
+   "partial_after_skip": true,
+   "final_attempt": {
+    "partial": true,
+    "complete": false,
+    "summary_digest_complete": false,
+    "summary_partial": true,
+    "summary_skipped": [
+     "track"
+    ],
+    "last_digest_complete": false,
+    "last_digest_partial": true
+   },
+   "partial_summary": true,
+   "partial_last_digest": true,
+   "final_partial": true,
+   "p49_main_rc_with_final": 0,
+   "ok": true
+  },
+  "metric_separation": {
+   "generated_at": "2026-11-21T18:59:20+09:00",
+   "definitions": {
+    "priced": "priced_rate = 진입·청산 가격이 1분봉(라이브 DB 또는 거래소 API)으로 확인된 성숙(60분 창 종료) 경보의 비율. 분모 = 추적 창이 끝난 경보. 이것은 **데이터 확인률**이며 체결 가능성을 뜻하지 않는다.",
+    "fillable": "fillable_rate = 같은 결정 회차에 실제 호가창이 결정 후 300초 이내 조회됐고, 최우선 매도호가>0 · 스프레드≤1.0%인 경보의 비율. 분모 = 그 회차에 호가 조회가 실제로 있었던 경보. 호가만 쓰고 봉 가격은 쓰지 않는다(체결 가능성)."
+   },
+   "synthetic": {
+    "priced": {
+     "mature": 4,
+     "priced_strict": 2,
+     "priced_carry10": 0,
+     "priced_rate_strict": 0.5,
+     "priced_rate_carry10": 0.5,
+     "status_mix": {
+      "priced": 2,
+      "no_data": 2
+     },
+     "net_mean_pct": 1.5
+    },
+    "fillable": {
+     "fillable": 2,
+     "denominator": 4,
+     "rate": 0.5,
+     "excluded": {
+      "no_market_quote": 2
+     }
+    },
+    "priced_after_bar_add": {
+     "mature": 5,
+     "priced_strict": 3,
+     "priced_carry10": 0,
+     "priced_rate_strict": 0.6,
+     "priced_rate_carry10": 0.6,
+     "status_mix": {
+      "priced": 3,
+      "no_data": 2
+     },
+     "net_mean_pct": 1.1667
+    },
+    "fillable_after_bar_add": {
+     "fillable": 2,
+     "denominator": 4,
+     "rate": 0.5,
+     "excluded": {
+      "no_market_quote": 2,
+      "no_quote_round": 1
+     }
+    },
+    "fillable_after_quote_add": {
+     "fillable": 3,
+     "denominator": 4,
+     "rate": 0.75,
+     "excluded": {
+      "no_market_quote": 1
+     }
+    }
+   },
+   "live": {
+    "priced_rate_carry10": null,
+    "fillable_rate": 0.6667,
+    "priced_denominator": 0,
+    "fillable_denominator": 3,
+    "sources_are_different": true
+   },
+   "checks": {
+    "priced_counts_only_bars": true,
+    "fillable_counts_only_quotes": true,
+    "bar_change_moves_only_priced": true,
+    "quote_change_moves_only_fillable": true,
+    "no_shared_key": true,
+    "live_definitions_separated": true,
+    "live_denominators_can_differ": true
+   },
+   "ok": true
+  }
+ },
+ "readonly_manifest": true
+}

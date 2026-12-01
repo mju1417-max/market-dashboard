@@ -1,0 +1,119 @@
+{
+ "at": "2026-11-28T08:21:35+09:00",
+ "all_pass": true,
+ "cases": [
+  {
+   "case": "verify_prefers_source_and_records_read_file",
+   "ok": true,
+   "detail": {
+    "verified_target": "source",
+    "verified_for_source": true,
+    "read_file": "upbit_1m.db",
+    "rowid": 1800,
+    "count_exact": 1800,
+    "equal": true,
+    "identity_matches_source": true
+   }
+  },
+  {
+   "case": "resolve_rejects_replica_larger_than_source",
+   "ok": true,
+   "detail": {
+    "used": "source",
+    "reason": "replica_larger_than_source(372736>192512+tol65536)"
+   }
+  },
+  {
+   "case": "verify_reads_live_not_old_replica",
+   "ok": true,
+   "detail": {
+    "count_exact": 1800,
+    "live": 1800,
+    "old_replica": 3600,
+    "verified_target": "source"
+   }
+  },
+  {
+   "case": "replica_proof_flags_stale_copy",
+   "ok": true,
+   "detail": {
+    "trusted": false,
+    "problems": [
+     "replica_larger_than_source(size=372736>192512+tol)"
+    ]
+   }
+  },
+  {
+   "case": "forced_stale_replica_never_published_as_live",
+   "ok": true,
+   "detail": {
+    "verified_target": "replica",
+    "verified_for_source": false,
+    "count_exact": null,
+    "refused_reason": "replica_not_fresh",
+    "identity_matches_source": false,
+    "read_file": "upbit_1m.replica.db"
+   }
+  },
+  {
+   "case": "rowid_count_refuses_replica_verified_value",
+   "ok": true,
+   "detail": {
+    "n": 1800,
+    "method": "rowid_max",
+    "invalidated": true,
+    "reason": "verified_from_replica_no_proof",
+    "target": "replica"
+   }
+  },
+  {
+   "case": "legacy_replica_record_is_invalidated",
+   "ok": true,
+   "detail": {
+    "n": 1800,
+    "method": "rowid_max",
+    "reason": "verified_from_replica_no_proof"
+   }
+  },
+  {
+   "case": "sync_stops_on_stale_replica",
+   "ok": true,
+   "detail": {
+    "status": "needs_reseed",
+    "reason": "replica_larger_than_source(372736>192512+tol65536)",
+    "replica_rows_before": 3600,
+    "replica_rows_after": 3600
+   }
+  },
+  {
+   "case": "reseed_restores_usable_replica",
+   "ok": true,
+   "detail": {
+    "status": "ok",
+    "used": "replica",
+    "reason": "ok",
+    "seed_kind": "full_backup",
+    "defects": []
+   }
+  },
+  {
+   "case": "fresh_replica_is_trusted",
+   "ok": true,
+   "detail": {
+    "verified_target": "replica",
+    "verified_for_source": true,
+    "count_exact": 1800,
+    "equal": true
+   }
+  },
+  {
+   "case": "source_replacement_rejects_replica",
+   "ok": true,
+   "detail": {
+    "used": "source",
+    "reason": "source_replaced_since_seed(inode 11873277062682695833→15841742227696936847)",
+    "manifest_at": "2026-11-28T08:21:34+09:00"
+   }
+  }
+ ]
+}

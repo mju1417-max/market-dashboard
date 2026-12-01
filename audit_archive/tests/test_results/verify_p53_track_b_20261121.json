@@ -1,0 +1,506 @@
+{
+ "generated_at": "2026-11-21T22:39:17+09:00",
+ "task": "verify_p53_track_b",
+ "summary": {
+  "total": 72,
+  "passed": 72,
+  "failed": 0,
+  "groups": 10
+ },
+ "groups": {
+  "inputs": {
+   "desc": "52차 입력 해시·프로토콜 동결·판넬 정합",
+   "ok": true,
+   "n": 5,
+   "failed": []
+  },
+  "metrics": {
+   "desc": "M1~M7·초기 실패 산술 재계산",
+   "ok": true,
+   "n": 16,
+   "failed": []
+  },
+  "c2": {
+   "desc": "후보2 기대손익 게이트 미사용·점수 무변경",
+   "ok": true,
+   "n": 5,
+   "failed": []
+  },
+  "c1": {
+   "desc": "후보1 규칙+구조필터 재계산·52차 동일",
+   "ok": true,
+   "n": 4,
+   "failed": []
+  },
+  "budget": {
+   "desc": "예산 15/일·60분 쿨다운·중복 0",
+   "ok": true,
+   "n": 3,
+   "failed": []
+  },
+  "pnl": {
+   "desc": "원천 DB 재시뮬·비용식",
+   "ok": true,
+   "n": 4,
+   "failed": []
+  },
+  "equity": {
+   "desc": "300만원·3슬롯 포트폴리오 재계산",
+   "ok": true,
+   "n": 2,
+   "failed": []
+  },
+  "gate": {
+   "desc": "승격 게이트 산술·자동활성 금지",
+   "ok": true,
+   "n": 7,
+   "failed": []
+  },
+  "boundary": {
+   "desc": "라이브 불변·DB append-only·52차 입력 불변",
+   "ok": true,
+   "n": 8,
+   "failed": []
+  },
+  "artifacts": {
+   "desc": "보고서·요약·동결·수치 일치",
+   "ok": true,
+   "n": 18,
+   "failed": []
+  }
+ },
+ "tests": [
+  {
+   "group": "inputs",
+   "name": "52nd_artifacts_hash_match",
+   "ok": true,
+   "detail": "{}"
+  },
+  {
+   "group": "inputs",
+   "name": "protocol_sha_unchanged",
+   "ok": true,
+   "detail": "3e1cd8c077954252f5d01c23500f19865bfbf89571785bad819ec85fe02b1b70 vs 3e1cd8c077954252f5d01c23500f19865bfbf89571785bad819ec85fe02b1b70"
+  },
+  {
+   "group": "inputs",
+   "name": "thresholds_not_retuned",
+   "ok": true,
+   "detail": "52차 stage2 문턱 그대로(exp_net 0.10 은 남아 있되 후보2가 쓰지 않는다)"
+  },
+  {
+   "group": "inputs",
+   "name": "panel_shape",
+   "ok": true,
+   "detail": "335829 rows, 30 features"
+  },
+  {
+   "group": "inputs",
+   "name": "oos_rows_match",
+   "ok": true,
+   "detail": "207232 vs 207232"
+  },
+  {
+   "group": "metrics",
+   "name": "no_train_eval_overlap_purged",
+   "ok": true,
+   "detail": "fold gaps(min)=[90.0, 90.0, 90.0]"
+  },
+  {
+   "group": "c2",
+   "name": "selection_recomputed:A_rule",
+   "ok": true,
+   "detail": "보고 90 vs 재계산 90 · 차이 []"
+  },
+  {
+   "group": "c1",
+   "name": "selection_recomputed:C1_rule_struct",
+   "ok": true,
+   "detail": "보고 38 vs 재계산 38 · 차이 []"
+  },
+  {
+   "group": "c2",
+   "name": "selection_recomputed:C2_lgbm_struct",
+   "ok": true,
+   "detail": "보고 120 vs 재계산 120 · 차이 []"
+  },
+  {
+   "group": "c1",
+   "name": "matches_52nd_frozen_selection",
+   "ok": true,
+   "detail": "52차 38 vs 재계산 38"
+  },
+  {
+   "group": "c1",
+   "name": "c1_stats_match_52nd",
+   "ok": true,
+   "detail": "{\"n\": 38, \"groups\": 32, \"mean\": 0.0646, \"ci95\": [-0.8546, 0.9833]}"
+  },
+  {
+   "group": "c1",
+   "name": "c1_reported_equal_recomputed",
+   "ok": true,
+   "detail": "{\"n\": 38, \"groups\": 32, \"mean\": 0.0646, \"ci95\": [-0.8546, 0.9833]}"
+  },
+  {
+   "group": "c2",
+   "name": "expnet_gate_removed",
+   "ok": true,
+   "detail": "후보2 120건 중 기대손익 문턱 미달인 행 119건(게이트를 썼다면 0이어야 함)"
+  },
+  {
+   "group": "c2",
+   "name": "c2_uses_frozen_scores_unchanged",
+   "ok": true,
+   "detail": "점수는 52차 저장 scores(npz) 그대로 — 모델 재학습 없음"
+  },
+  {
+   "group": "c2",
+   "name": "same_structural_filter_both_candidates",
+   "ok": true,
+   "detail": "선택된 전 거래가 같은 gate=True"
+  },
+  {
+   "group": "budget",
+   "name": "budget_and_cooldown:A_rule",
+   "ok": true,
+   "detail": "max/day=15 · 쿨다운위반 0 · 중복 0"
+  },
+  {
+   "group": "budget",
+   "name": "budget_and_cooldown:C1_rule_struct",
+   "ok": true,
+   "detail": "max/day=9 · 쿨다운위반 0 · 중복 0"
+  },
+  {
+   "group": "budget",
+   "name": "budget_and_cooldown:C2_lgbm_struct",
+   "ok": true,
+   "detail": "max/day=15 · 쿨다운위반 0 · 중복 0"
+  },
+  {
+   "group": "pnl",
+   "name": "trades_resimulated_25x3",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "pnl",
+   "name": "cost_formula_all_rows",
+   "ok": true,
+   "detail": "max diff 5.87e-08"
+  },
+  {
+   "group": "pnl",
+   "name": "cost_recompute_sampled",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "pnl",
+   "name": "entry_after_decision",
+   "ok": true,
+   "detail": "0 위반"
+  },
+  {
+   "group": "metrics",
+   "name": "M1_recall_recomputed",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "metrics",
+   "name": "M2_counts_match",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "metrics",
+   "name": "M3_spread_stress_recomputed",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "metrics",
+   "name": "M3_stress_formula",
+   "ok": true,
+   "detail": "×1.16 335778 / ×2.0 335778"
+  },
+  {
+   "group": "metrics",
+   "name": "M4_lag_sensitivity_recomputed_c1",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "metrics",
+   "name": "M4_cost_base_matches",
+   "ok": true,
+   "detail": "[0.0646] vs 0.0646"
+  },
+  {
+   "group": "equity",
+   "name": "portfolio_recomputed_all_arms",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "equity",
+   "name": "capital_and_slots_identical",
+   "ok": true,
+   "detail": "300만원·3슬롯·슬롯당 100만원"
+  },
+  {
+   "group": "metrics",
+   "name": "M6_gate_avoided_missed_recomputed",
+   "ok": true,
+   "detail": "{\"rejected\": 56, \"avoided\": 142.23, \"missed\": 59.03, \"missed_surge\": 18} vs {\"rejected\": 56, \"avoided_loss_pct\": 142.23, \"missed_profit_pct\": 59.03, \"missed_surges\": 18}"
+  },
+  {
+   "group": "metrics",
+   "name": "M6_gate_reject_does_not_delete_signals",
+   "ok": true,
+   "detail": "통과 34 + 대체유입 4 = 38"
+  },
+  {
+   "group": "metrics",
+   "name": "M7_split_predeclared_70_30",
+   "ok": true,
+   "detail": "split 2026-11-19T15:08:00+09:00 vs 2026-11-19T15:08:00+09:00"
+  },
+  {
+   "group": "metrics",
+   "name": "M7_c1_prospective_recomputed",
+   "ok": true,
+   "detail": "n=13 · 재계산 [-2.3007, 1.1279] vs 보고 [-2.3007, 1.1279]"
+  },
+  {
+   "group": "metrics",
+   "name": "M7_blocks_disjoint",
+   "ok": true,
+   "detail": "선별/전진 구간 교집합 0"
+  },
+  {
+   "group": "metrics",
+   "name": "M7_frozen_window_out_of_sample",
+   "ok": true,
+   "detail": "동결 v16 cut=2026-11-19 00:30:00 · window=['2026-11-19T00:30:00+09:00', '2026-11-21T21:35:00+09:00']"
+  },
+  {
+   "group": "gate",
+   "name": "candidate1_300_needs_63days",
+   "ok": true,
+   "detail": "{\"trades\": 38, \"days\": 8, \"per_day\": 4.75, \"days_to_300\": 63.2, \"days_to_300_ceil\": 64, \"note\": \"후보1 동결값(38건/8일)의 실제 빈도면 300건은 300/4.75 = 63.2일 ≈ **약 63일**(올림 64거래일)이다. 15/일 예산 상한에서 산술적으로 20일이지만, 구조게이"
+  },
+  {
+   "group": "gate",
+   "name": "c1_days_not_20",
+   "ok": true,
+   "detail": "후보1 300건 64일 (15/일 상한 가정 20일이 아니다)"
+  },
+  {
+   "group": "gate",
+   "name": "verdicts_blocked",
+   "ok": true,
+   "detail": "{\"A_rule\": \"승격 불가 — 14일, 전진 300건, CI 하한>0 미달\", \"C1_rule_struct\": \"승격 불가 — 14일, 전진 300건, CI 하한>0 미달\", \"C2_lgbm_struct\": \"승격 불가 — 14일, 전진 300건, CI 하한>0 미달\", \"D_no_trade\": \"해당 없음(비교 기준선·자본 보존)\"}"
+  },
+  {
+   "group": "gate",
+   "name": "no_auto_activation",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "gate",
+   "name": "min_requirements_kept",
+   "ok": true,
+   "detail": "14일·300건·CI 하한>0"
+  },
+  {
+   "group": "gate",
+   "name": "not_registered_as_scheduled_action",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "gate",
+   "name": "no_candidate_in_live_code",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "metrics",
+   "name": "early_block_matches_arm: C1",
+   "ok": true,
+   "detail": "n=38 · 0.0646"
+  },
+  {
+   "group": "metrics",
+   "name": "early_block_first_50_chronological: C2",
+   "ok": true,
+   "detail": "-1.8358 vs -1.8358"
+  },
+  {
+   "group": "metrics",
+   "name": "research_drop_declared",
+   "ok": true,
+   "detail": "drop=['C2_lgbm_struct'] (수익성 기준, 라이브 승격 없음)"
+  },
+  {
+   "group": "boundary",
+   "name": "live_files_unchanged",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "boundary",
+   "name": "db_append_only",
+   "ok": true,
+   "detail": "rows 1722285 -> 1722285"
+  },
+  {
+   "group": "boundary",
+   "name": "52nd_inputs_untouched",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "boundary",
+   "name": "readonly_ledgers_unchanged",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "boundary",
+   "name": "live_changes_in_my_window_zero",
+   "ok": true,
+   "detail": "first→final 불일치 0"
+  },
+  {
+   "group": "boundary",
+   "name": "changes_after_window_are_external",
+   "ok": true,
+   "detail": "[{\"file\": \"scheduled-actions/🔬-up-shadow-수신정렬-연구/check.sh\", \"mtime\": \"2026-11-21T22:29:16+09:00\", \"mentions_mine\": false}] · 파일을 쓰지 않는다는 증거는 코드에 그 경로가 없다는 것"
+  },
+  {
+   "group": "boundary",
+   "name": "post_snapshot_matches_now",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "boundary",
+   "name": "no_p53_artifacts_in_live_dirs",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "artifacts",
+   "name": "report_exists",
+   "ok": true,
+   "detail": "<WORKSPACE>/research/reports/gpt_53rd_track_b_report_20261121.md"
+  },
+  {
+   "group": "artifacts",
+   "name": "report_section:## 0. 한 줄",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "artifacts",
+   "name": "report_section:### 0.1 4팔 동일조건 비교",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "artifacts",
+   "name": "report_section:## 1. P2",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "artifacts",
+   "name": "report_section:## 2. P4",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "artifacts",
+   "name": "report_section:### M7",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "artifacts",
+   "name": "report_section:## 3. 초기",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "artifacts",
+   "name": "report_section:## 4. 승격 게이트",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "artifacts",
+   "name": "report_section:## 6. 검증",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "artifacts",
+   "name": "report_section:## 7. 재현",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "artifacts",
+   "name": "page1_is_4arm_table_before_tests",
+   "ok": true,
+   "detail": "1면에 4팔 표, 검증 PASS 수는 뒤"
+  },
+  {
+   "group": "artifacts",
+   "name": "report_states_63days",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "artifacts",
+   "name": "report_states_20_not_unconditional",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "artifacts",
+   "name": "no_pass_as_profit_claim",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "artifacts",
+   "name": "summary_matches_arms",
+   "ok": true,
+   "detail": "{\"candidate1_net_mean_pct\": 0.0646, \"candidate1_trades\": 38, \"candidate1_ci\": [-0.8546, 0.9833], \"candidate2_net_mean_pct\": -1.6943, \"candidate2_trades\": 120, \"candidate2_ci\": [-2.2092, -1.1062], \"baseline_net_mean_pct\": -0.9548, \"baseline_trades\": 90, \"candidate2_recall\": 0.0745, \"reference_52nd_c_"
+  },
+  {
+   "group": "artifacts",
+   "name": "summary_has_7_metrics",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "artifacts",
+   "name": "identity_recorded",
+   "ok": true,
+   "detail": "{\"signals_equal\": true, \"selection_equal\": true, \"ci_equal\": true}"
+  },
+  {
+   "group": "artifacts",
+   "name": "all_artifacts_present",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

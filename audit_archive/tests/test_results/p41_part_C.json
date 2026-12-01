@@ -1,0 +1,122 @@
+{
+ "engine": "verify_p41_checkpoint",
+ "at": "2026-11-21 05:43:33",
+ "part": "C",
+ "ok": false,
+ "passed": 1,
+ "total": 2,
+ "sec": 257.1,
+ "tests": [
+  {
+   "test": "C1 체크포인트 후 DEV 내용 변경 → 이전 평가와 섞지 않고 재계산",
+   "ok": true,
+   "detail": {
+    "old_key": "bd6a2ab415e2b70e",
+    "new_key": "2ef3f317d51688d5",
+    "ref_key": "2ef3f317d51688d5",
+    "status": "completed",
+    "tested": 272,
+    "ref_tested": 272,
+    "pending_before": [
+     "bd6a2ab415e2b70e"
+    ],
+    "pending_after": [],
+    "digest_match": true,
+    "reference_digest": "37758de0a712bbde",
+    "resumed_digest": "37758de0a712bbde",
+    "superseded": [
+     {
+      "run_key": "bd6a2ab415e2b70e",
+      "reason": "superseded_by_new_input",
+      "at": "2026-11-21 05:41:15",
+      "rotation_id": "ROT_c5fb2fcaed2a"
+     }
+    ],
+    "checkpoint_resume": {
+     "decision": "no_pending"
+    },
+    "integrity": "none"
+   }
+  },
+  {
+   "test": "C2 데이터 끝만 전진(DEV 내용 동일) → 같은 입력으로 재개·평가값 혼합 없음",
+   "ok": false,
+   "detail": {
+    "decision": {
+     "decision": "no_pending",
+     "reason": "run_key_absent"
+    },
+    "tested": 0,
+    "ref_tested": 272,
+    "added_bars": 70,
+    "data_cutoff_before": 1795203360,
+    "data_cutoff_after": 1795207560,
+    "data_cutoff_advanced": true,
+    "checkpoint_cutoff": 1795207560,
+    "status": "ingest_partial",
+    "steps": [
+     {
+      "step_no": 1,
+      "step_name": "preserve_prev",
+      "status": "ok"
+     },
+     {
+      "step_no": 2,
+      "step_name": "new_range",
+      "status": "skipped"
+     },
+     {
+      "step_no": 3,
+      "step_name": "versions_hashes",
+      "status": "skipped"
+     },
+     {
+      "step_no": 4,
+      "step_name": "evaluate_candidates",
+      "status": "skipped"
+     },
+     {
+      "step_no": 5,
+      "step_name": "store_pass_fail",
+      "status": "skipped"
+     },
+     {
+      "step_no": 6,
+      "step_name": "shadow_register",
+      "status": "ok"
+     },
+     {
+      "step_no": 7,
+      "step_name": "failure_link",
+      "status": "ok"
+     }
+    ]
+   }
+  }
+ ],
+ "detail": {
+  "C": {
+   "ref_key": "2ef3f317d51688d5",
+   "ref_digest": "37758de0a712bbde",
+   "ref_tested": 272,
+   "tamper": {
+    "symbol": "KRW-BTC",
+    "bar_ts": 1794178920,
+    "f0_before": 0.002423010766506195,
+    "f0_after": 0.2324230107665062
+   },
+   "c1": {
+    "old_key": "bd6a2ab415e2b70e",
+    "new_key": "2ef3f317d51688d5",
+    "pending_after": []
+   },
+   "c2": {
+    "added_bars": 70,
+    "cut_before": 1795203360,
+    "cut_after": 1795207560,
+    "decision": "no_pending"
+   }
+  }
+ },
+ "note": "격리 사본(tmp/p41_verify)·SIGKILL 장애주입. 운영 원장은 읽기전용 스냅숏으로만 사용."
+}

@@ -1,0 +1,5062 @@
+{
+ "meta": {
+  "report": "research/reports/gpt_77th_track_a_20261123.md",
+  "title": "제77차 트랙A — 급등 사건 분모 통일 · Recall@K 재검증 · p_watch 횡단면 감사 · P70 라이브 재활용 감사",
+  "created_kst": "2026-11-23T20:50:01+09:00",
+  "scope": [
+   "3-A 급등 사건 분모 통일",
+   "3-B Recall@K 재검증",
+   "3-C p_watch 횡단면 특징 감사",
+   "6항 P70 라이브 재활용 확인"
+  ],
+  "boundary": {
+   "operational_files_modified": 0,
+   "trading": false,
+   "orders": false,
+   "reservations": 0,
+   "db_access": "mode=ro + PRAGMA query_only=ON",
+   "write_paths": [
+    "<WORKSPACE>/research/.p77_track_a/",
+    "<WORKSPACE>/research/evaluation_summaries/gpt_77th_track_a_20261123.json",
+    "<WORKSPACE>/research/test_results/verify_p77_track_a_20261123.json"
+   ],
+   "untouched": [
+    "production_connected.py",
+    "research_universe.py",
+    "scheduled-actions/",
+    "knowledge.db 운영 테이블",
+    "동결 전략(P1/P2·GEN2/GEN3/ZVOL·KR_S16/KR_VCP·US_GEN16/US_WAVE_RANK)",
+    "예산"
+   ]
+  },
+  "source_sha256": {
+   "gen3_ledger_snapshot": "357cf4980293f64deecc92374db0043015415ff44c126580fdcf407f9af957f3",
+   "gen3_ledger_last_run_at": "2026-11-23T20:20:07",
+   "frozen_watch_p61": "a337387448fd8b86d782b9eaaaee1b179f22a418e59556ee51aceed71f3a7b43",
+   "surges_UP_parquet": "e9002f088d8ece64d3917eb56d0d910952107a43326f06533e589b2dadfaa54a",
+   "alerts_v16_csv": "ae0a3f910e0d5813398bd30b9cae99b42e0b58b7f61b4a2ee7d94f000f2b9b1e",
+   "alerts_live3_csv": "3afd26af33422e3b56962ce2fa2e46cebdf0dde352783f7d8b222150c3cfd0aa"
+  },
+  "scripts": {
+   "s01_denominator.py": "18df05a504d7544e",
+   "s02_recall.py": "ede4f726facc5ee1",
+   "s03_pwatch.py": "7004cab2bbd26a06",
+   "s04_p70_live.py": "c364359b3efc2506",
+   "s05_verify.py": "4b8ca2bfd2c02f61",
+   "s06_build_json.py": "11d2b89abab82b00"
+  }
+ },
+ "section_3A_denominator": {
+  "generated_kst": "2026-11-23T20:34:15+09:00",
+  "boundary": {
+   "read_only_sources": [
+    "<WORKSPACE>/research/.p75_analysis/out/surges_*.parquet",
+    "scheduled-actions/*/state/forward_trades_*.json"
+   ],
+   "writes": "<WORKSPACE>/research/.p77_track_a",
+   "trading": false,
+   "orders": false
+  },
+  "reproduction_519_573": {
+   "p75_08_groups": {
+    "cover_epoch": 1794999299,
+    "cover_kst": "2026-11-18 19:54:59",
+    "signal_source": "UP 7원장 전체 신호(실제로는 GEN2/GEN3/ZVOL)",
+    "n_events": 519,
+    "captured": 12,
+    "missed": 507,
+    "miss_rate": 0.9769
+   },
+   "p75_13_missed": {
+    "cover_epoch": 1794960000,
+    "cover_kst": "2026-11-18 09:00:00",
+    "signal_source": "UPBIT_GEN3 단일",
+    "n_events": 573,
+    "captured": 9,
+    "missed": 564,
+    "miss_rate": 0.9843
+   },
+   "decomp_g3_lo8": {
+    "cover_epoch": 1794999299,
+    "cover_kst": "2026-11-18 19:54:59",
+    "signal_source": "UPBIT_GEN3 단일",
+    "n_events": 519,
+    "captured": 9,
+    "missed": 510,
+    "miss_rate": 0.9827
+   },
+   "decomp_all_lo13": {
+    "cover_epoch": 1794960000,
+    "cover_kst": "2026-11-18 09:00:00",
+    "signal_source": "UP 3원장 전체",
+    "n_events": 573,
+    "captured": 12,
+    "missed": 561,
+    "miss_rate": 0.9791
+   }
+  },
+  "reproduction_US_269": {
+   "cover_epoch": 1794951687,
+   "cover_kst": "2026-11-18 06:41:27",
+   "n_events": 269,
+   "captured": 2,
+   "missed": 267,
+   "miss_rate": 0.9926
+  },
+  "cover_origin": {
+   "p75_08_cover_epoch": 1794999299,
+   "p75_08_cover_kst": "2026-11-18 19:54:59",
+   "gen2_forward_started_at": "2026-11-18T10:54:59",
+   "note": "p75_08 은 COVER['UP']='2026-11-18T10:54:59'(GEN2 원장 forward_started_at)를 np.datetime64 로 파싱해 UTC 로 해석 → 실제 KST 19:54:59. p75_13 은 1794960000 = KST 09:00.",
+   "p75_13_cover_epoch": 1794960000,
+   "p75_13_cover_kst": "2026-11-18 09:00:00"
+  },
+  "up_first_signal_kst": "2026-11-18 17:34:00",
+  "us_first_signal_kst": "2026-11-18 00:45:00",
+  "kr_forward_start_kst": "2026-11-18 19:37:16",
+  "unified": {
+   "UP": {
+    "market": "UP",
+    "window_start_epoch": 1794990840,
+    "window_start_kst": "2026-11-18 17:34:00",
+    "window_end_kst": "2026-11-23 18:56:00",
+    "symbols_with_events": 116,
+    "n_events": 534,
+    "event_id_unique": true,
+    "alert_source": "UPBIT_GEN3",
+    "alert_note": "실제 운용 중인 단일 전략. GEN2/ZVOL 신호는 별도 민감도로 분리.",
+    "n_alert_signals": 566,
+    "captured": 9,
+    "captured_definition": "-15분~+5분 신호 존재",
+    "miss_rate": 0.983146,
+    "captured_strict_5to60": 22,
+    "miss_rate_strict": 0.958801,
+    "pattern_mix_all": {
+     "①이미 급등중(모멘텀)": {
+      "n": 25,
+      "share": 0.0468,
+      "median_gain30": 0.059
+     },
+     "②완만한 상승": {
+      "n": 57,
+      "share": 0.1067,
+      "median_gain30": 0.059
+     },
+     "③눌림/하락 후 반등": {
+      "n": 182,
+      "share": 0.3408,
+      "median_gain30": 0.056
+     },
+     "④횡보(조용한 바닥)": {
+      "n": 270,
+      "share": 0.5056,
+      "median_gain30": 0.056
+     }
+    },
+    "pattern_mix_captured": {
+     "③눌림/하락 후 반등": {
+      "n": 8,
+      "share": 0.8889,
+      "median_gain30": 0.054
+     },
+     "④횡보(조용한 바닥)": {
+      "n": 1,
+      "share": 0.1111,
+      "median_gain30": 0.064
+     }
+    },
+    "pattern_mix_missed": {
+     "①이미 급등중(모멘텀)": {
+      "n": 25,
+      "share": 0.0476,
+      "median_gain30": 0.059
+     },
+     "②완만한 상승": {
+      "n": 57,
+      "share": 0.1086,
+      "median_gain30": 0.059
+     },
+     "③눌림/하락 후 반등": {
+      "n": 174,
+      "share": 0.3314,
+      "median_gain30": 0.056
+     },
+     "④횡보(조용한 바닥)": {
+      "n": 269,
+      "share": 0.5124,
+      "median_gain30": 0.056
+     }
+    },
+    "captured_vs_missed": {
+     "ret_5": {
+      "captured": -1.6949,
+      "missed": -0.2899
+     },
+     "ret_15": {
+      "captured": -2.6786,
+      "missed": -0.3448
+     },
+     "ret_60": {
+      "captured": -4.386,
+      "missed": 0.2762
+     },
+     "volx_5": {
+      "captured": 2.0605,
+      "missed": 0.814
+     },
+     "upper_wick_5": {
+      "captured": 88.8889,
+      "missed": 75.0
+     },
+     "turnover_60": {
+      "captured": 425257680.2027,
+      "missed": 534414830.948
+     },
+     "rng_comp": {
+      "captured": 0.2857,
+      "missed": 0.25
+     },
+     "dist_hi60": {
+      "captured": -5.2174,
+      "missed": -2.5801
+     }
+    }
+   },
+   "KR": {
+    "market": "KR",
+    "window_start_epoch": 1794998236,
+    "window_start_kst": "2026-11-18 19:37:16",
+    "window_end_kst": "2026-11-23 14:59:00",
+    "symbols_with_events": 295,
+    "n_events": 561,
+    "event_id_unique": true,
+    "alert_source": "없음",
+    "alert_note": "KR_S16/VCP 는 신호 시각 원장이 없어(대기 28·보유 2) 포착률 산출 불가.",
+    "n_alert_signals": 0,
+    "captured": null,
+    "captured_definition": "산출 불가(수신 원장 없음)",
+    "miss_rate": null,
+    "captured_strict_5to60": null,
+    "miss_rate_strict": null,
+    "pattern_mix_all": {
+     "NA": {
+      "n": 3,
+      "share": 0.0053,
+      "median_gain30": 0.104
+     },
+     "①이미 급등중(모멘텀)": {
+      "n": 92,
+      "share": 0.164,
+      "median_gain30": 0.069
+     },
+     "②완만한 상승": {
+      "n": 34,
+      "share": 0.0606,
+      "median_gain30": 0.062
+     },
+     "③눌림/하락 후 반등": {
+      "n": 230,
+      "share": 0.41,
+      "median_gain30": 0.057
+     },
+     "④횡보(조용한 바닥)": {
+      "n": 202,
+      "share": 0.3601,
+      "median_gain30": 0.055
+     }
+    },
+    "pattern_mix_captured": null,
+    "pattern_mix_missed": null,
+    "captured_vs_missed": null
+   },
+   "US": {
+    "market": "US",
+    "window_start_epoch": 1794930300,
+    "window_start_kst": "2026-11-18 00:45:00",
+    "window_end_kst": "2026-11-21 05:57:00",
+    "symbols_with_events": 188,
+    "n_events": 324,
+    "event_id_unique": true,
+    "alert_source": "US_GEN16 + US_WAVE_RANK",
+    "alert_note": "미국은 GEN16 34 + WAVE 2 신호. 수신 영수증은 없음(원장 시각만).",
+    "n_alert_signals": 38,
+    "captured": 2,
+    "captured_definition": "-15분~+5분 신호 존재",
+    "miss_rate": 0.993827,
+    "captured_strict_5to60": 4,
+    "miss_rate_strict": 0.987654,
+    "pattern_mix_all": {
+     "①이미 급등중(모멘텀)": {
+      "n": 23,
+      "share": 0.071,
+      "median_gain30": 0.075
+     },
+     "②완만한 상승": {
+      "n": 27,
+      "share": 0.0833,
+      "median_gain30": 0.06
+     },
+     "③눌림/하락 후 반등": {
+      "n": 160,
+      "share": 0.4938,
+      "median_gain30": 0.055
+     },
+     "④횡보(조용한 바닥)": {
+      "n": 114,
+      "share": 0.3519,
+      "median_gain30": 0.055
+     }
+    },
+    "pattern_mix_captured": {
+     "②완만한 상승": {
+      "n": 2,
+      "share": 1.0,
+      "median_gain30": 0.102
+     }
+    },
+    "pattern_mix_missed": {
+     "①이미 급등중(모멘텀)": {
+      "n": 23,
+      "share": 0.0714,
+      "median_gain30": 0.075
+     },
+     "②완만한 상승": {
+      "n": 25,
+      "share": 0.0776,
+      "median_gain30": 0.058
+     },
+     "③눌림/하락 후 반등": {
+      "n": 160,
+      "share": 0.4969,
+      "median_gain30": 0.055
+     },
+     "④횡보(조용한 바닥)": {
+      "n": 114,
+      "share": 0.354,
+      "median_gain30": 0.055
+     }
+    },
+    "captured_vs_missed": {
+     "ret_5": {
+      "captured": 1.3583,
+      "missed": -0.7343
+     },
+     "ret_15": {
+      "captured": 3.5749,
+      "missed": -0.9799
+     },
+     "ret_60": {
+      "captured": 12.9067,
+      "missed": -1.4186
+     },
+     "volx_5": {
+      "captured": 0.5998,
+      "missed": 1.4338
+     },
+     "upper_wick_5": {
+      "captured": 21.7865,
+      "missed": 83.8359
+     },
+     "turnover_60": {
+      "captured": 8182777.6596,
+      "missed": 13236426.8732
+     },
+     "rng_comp": {
+      "captured": 0.2108,
+      "missed": 0.335
+     },
+     "dist_hi60": {
+      "captured": -9.4871,
+      "missed": -4.1465
+     }
+    }
+   }
+  },
+  "unified_sensitivity_UP_all_strategies": {
+   "n_events": 534,
+   "captured": 12,
+   "miss_rate": 0.977528,
+   "captured_strict_5to60": 38,
+   "miss_rate_strict": 0.928839
+  },
+  "reconciliation_db_span": {
+   "UP": {
+    "n_events_full_span": 1242,
+    "n_events_in_cover": 534,
+    "note": "C-1 표는 전체 구간, C-3/D 는 전진 원장 가동 구간"
+   },
+   "KR": {
+    "n_events_full_span": 2066,
+    "n_events_in_cover": 561,
+    "note": "C-1 표는 전체 구간, C-3/D 는 전진 원장 가동 구간"
+   },
+   "US": {
+    "n_events_full_span": 985,
+    "n_events_in_cover": 324,
+    "note": "C-1 표는 전체 구간, C-3/D 는 전진 원장 가동 구간"
+   }
+  }
+ },
+ "section_3B_recall": {
+  "generated_kst": "2026-11-23T20:44:32+09:00",
+  "evidence_status": "PROSPECTIVE_RECEIPT_FILTERED(P75 alerts csv: receipt<=decision 전건 확인)",
+  "alert_windows": {
+   "v16": {
+    "first_kst": "2026-11-21 18:53:46",
+    "last_kst": "2026-11-23 19:33:00",
+    "n_unique_alerts": 1506,
+    "hours": 48.65
+   },
+   "live3": {
+    "first_kst": "2026-11-23 06:53:36",
+    "last_kst": "2026-11-23 19:33:00",
+    "n_unique_alerts": 1056,
+    "hours": 12.66
+   },
+   "3model": {
+    "first_kst": "2026-11-23 06:53:36",
+    "last_kst": "2026-11-23 19:33:00",
+    "n_unique_alerts": 1056,
+    "hours": 12.66
+   }
+  },
+  "common_window": {
+   "first_kst": "2026-11-23 06:53:36",
+   "last_kst": "2026-11-23 19:33:00",
+   "hours": 12.66
+  },
+  "event_definitions": {
+   "E1": "P75 2b: 앵커봉 종가 대비 (t,t+30분] 고가 +5%, 창내 봉≥5, 거래대금≥1백만원, 종목별 60분 쿨다운",
+   "E2": "p76 event_recall: 직전 30봉 최저가 대비 고가 +5%, 60분 쿨다운"
+  },
+  "n_events": {
+   "E1_total": 1242,
+   "E2_bars_csv": 110
+  },
+  "lead_rule": "사건 앵커 -60분 ~ -5분 사이 신호만 사전포착으로 인정(중복 사건 1건)",
+  "denominator_audit": {
+   "E1": {
+    "full_bars_span": 1242,
+    "v16_window": 147,
+    "live3_window": 45,
+    "common_window": 45,
+    "p75_07_lefttrunc_live3": 10,
+    "p75_07_lefttrunc_v16": 147
+   },
+   "E2": {
+    "full_bars_span": 110,
+    "v16_window": 109,
+    "live3_window": 34,
+    "common_window": 34,
+    "p75_07_lefttrunc_live3": 11,
+    "p75_07_lefttrunc_v16": 109
+   }
+  },
+  "fair_common_window": {
+   "E1": {
+    "v16": {
+     "n_alerts_in_window": 408,
+     "arms": [
+      {
+       "K": 3,
+       "mode": "daily",
+       "n_selected": 3,
+       "n_events": 45,
+       "captured": 0,
+       "recall": 0.0,
+       "precision": 0.0,
+       "lead_min_median": null,
+       "n_matched_alerts": 0
+      },
+      {
+       "K": 5,
+       "mode": "daily",
+       "n_selected": 5,
+       "n_events": 45,
+       "captured": 0,
+       "recall": 0.0,
+       "precision": 0.0,
+       "lead_min_median": null,
+       "n_matched_alerts": 0
+      },
+      {
+       "K": 15,
+       "mode": "daily",
+       "n_selected": 15,
+       "n_events": 45,
+       "captured": 0,
+       "recall": 0.0,
+       "precision": 0.0,
+       "lead_min_median": null,
+       "n_matched_alerts": 0
+      },
+      {
+       "K": 30,
+       "mode": "daily",
+       "n_selected": 30,
+       "n_events": 45,
+       "captured": 0,
+       "recall": 0.0,
+       "precision": 0.0,
+       "lead_min_median": null,
+       "n_matched_alerts": 0
+      },
+      {
+       "K": 3,
+       "mode": "round",
+       "n_selected": 408,
+       "n_events": 45,
+       "captured": 4,
+       "recall": 0.088889,
+       "precision": 0.009804,
+       "lead_min_median": 24.93,
+       "n_matched_alerts": 4
+      },
+      {
+       "K": 30,
+       "mode": "round",
+       "n_selected": 408,
+       "n_events": 45,
+       "captured": 4,
+       "recall": 0.088889,
+       "precision": 0.009804,
+       "lead_min_median": 24.93,
+       "n_matched_alerts": 4
+      },
+      {
+       "K": null,
+       "mode": "all",
+       "n_selected": 408,
+       "n_events": 45,
+       "captured": 4,
+       "recall": 0.088889,
+       "precision": 0.009804,
+       "lead_min_median": 24.93,
+       "n_matched_alerts": 4
+      }
+     ]
+    },
+    "3model": {
+     "n_alerts_in_window": 1056,
+     "arms": [
+      {
+       "K": 3,
+       "mode": "daily",
+       "n_selected": 3,
+       "n_events": 45,
+       "captured": 0,
+       "recall": 0.0,
+       "precision": 0.0,
+       "lead_min_median": null,
+       "n_matched_alerts": 0
+      },
+      {
+       "K": 5,
+       "mode": "daily",
+       "n_selected": 5,
+       "n_events": 45,
+       "captured": 0,
+       "recall": 0.0,
+       "precision": 0.0,
+       "lead_min_median": null,
+       "n_matched_alerts": 0
+      },
+      {
+       "K": 15,
+       "mode": "daily",
+       "n_selected": 15,
+       "n_events": 45,
+       "captured": 1,
+       "recall": 0.022222,
+       "precision": 0.066667,
+       "lead_min_median": 23.43,
+       "n_matched_alerts": 1
+      },
+      {
+       "K": 30,
+       "mode": "daily",
+       "n_selected": 30,
+       "n_events": 45,
+       "captured": 1,
+       "recall": 0.022222,
+       "precision": 0.033333,
+       "lead_min_median": 23.43,
+       "n_matched_alerts": 1
+      },
+      {
+       "K": 3,
+       "mode": "round",
+       "n_selected": 411,
+       "n_events": 45,
+       "captured": 6,
+       "recall": 0.133333,
+       "precision": 0.014599,
+       "lead_min_median": 24.37,
+       "n_matched_alerts": 6
+      },
+      {
+       "K": 30,
+       "mode": "round",
+       "n_selected": 1056,
+       "n_events": 45,
+       "captured": 21,
+       "recall": 0.466667,
+       "precision": 0.019886,
+       "lead_min_median": 19.45,
+       "n_matched_alerts": 21
+      },
+      {
+       "K": null,
+       "mode": "all",
+       "n_selected": 1056,
+       "n_events": 45,
+       "captured": 21,
+       "recall": 0.466667,
+       "precision": 0.019886,
+       "lead_min_median": 19.45,
+       "n_matched_alerts": 21
+      }
+     ]
+    }
+   },
+   "E2": {
+    "v16": {
+     "n_alerts_in_window": 408,
+     "arms": [
+      {
+       "K": 3,
+       "mode": "daily",
+       "n_selected": 3,
+       "n_events": 34,
+       "captured": 0,
+       "recall": 0.0,
+       "precision": 0.0,
+       "lead_min_median": null,
+       "n_matched_alerts": 0
+      },
+      {
+       "K": 5,
+       "mode": "daily",
+       "n_selected": 5,
+       "n_events": 34,
+       "captured": 0,
+       "recall": 0.0,
+       "precision": 0.0,
+       "lead_min_median": null,
+       "n_matched_alerts": 0
+      },
+      {
+       "K": 15,
+       "mode": "daily",
+       "n_selected": 15,
+       "n_events": 34,
+       "captured": 0,
+       "recall": 0.0,
+       "precision": 0.0,
+       "lead_min_median": null,
+       "n_matched_alerts": 0
+      },
+      {
+       "K": 30,
+       "mode": "daily",
+       "n_selected": 30,
+       "n_events": 34,
+       "captured": 0,
+       "recall": 0.0,
+       "precision": 0.0,
+       "lead_min_median": null,
+       "n_matched_alerts": 0
+      },
+      {
+       "K": 3,
+       "mode": "round",
+       "n_selected": 408,
+       "n_events": 34,
+       "captured": 2,
+       "recall": 0.058824,
+       "precision": 0.004902,
+       "lead_min_median": 6.47,
+       "n_matched_alerts": 2
+      },
+      {
+       "K": 30,
+       "mode": "round",
+       "n_selected": 408,
+       "n_events": 34,
+       "captured": 2,
+       "recall": 0.058824,
+       "precision": 0.004902,
+       "lead_min_median": 6.47,
+       "n_matched_alerts": 2
+      },
+      {
+       "K": null,
+       "mode": "all",
+       "n_selected": 408,
+       "n_events": 34,
+       "captured": 2,
+       "recall": 0.058824,
+       "precision": 0.004902,
+       "lead_min_median": 6.47,
+       "n_matched_alerts": 2
+      }
+     ]
+    },
+    "3model": {
+     "n_alerts_in_window": 1056,
+     "arms": [
+      {
+       "K": 3,
+       "mode": "daily",
+       "n_selected": 3,
+       "n_events": 34,
+       "captured": 1,
+       "recall": 0.029412,
+       "precision": 0.333333,
+       "lead_min_median": 17.63,
+       "n_matched_alerts": 1
+      },
+      {
+       "K": 5,
+       "mode": "daily",
+       "n_selected": 5,
+       "n_events": 34,
+       "captured": 1,
+       "recall": 0.029412,
+       "precision": 0.2,
+       "lead_min_median": 17.63,
+       "n_matched_alerts": 1
+      },
+      {
+       "K": 15,
+       "mode": "daily",
+       "n_selected": 15,
+       "n_events": 34,
+       "captured": 3,
+       "recall": 0.088235,
+       "precision": 0.2,
+       "lead_min_median": 19.0,
+       "n_matched_alerts": 3
+      },
+      {
+       "K": 30,
+       "mode": "daily",
+       "n_selected": 30,
+       "n_events": 34,
+       "captured": 4,
+       "recall": 0.117647,
+       "precision": 0.133333,
+       "lead_min_median": 26.21,
+       "n_matched_alerts": 4
+      },
+      {
+       "K": 3,
+       "mode": "round",
+       "n_selected": 411,
+       "n_events": 34,
+       "captured": 6,
+       "recall": 0.176471,
+       "precision": 0.014599,
+       "lead_min_median": 24.96,
+       "n_matched_alerts": 6
+      },
+      {
+       "K": 30,
+       "mode": "round",
+       "n_selected": 1056,
+       "n_events": 34,
+       "captured": 21,
+       "recall": 0.617647,
+       "precision": 0.019886,
+       "lead_min_median": 19.0,
+       "n_matched_alerts": 21
+      },
+      {
+       "K": null,
+       "mode": "all",
+       "n_selected": 1056,
+       "n_events": 34,
+       "captured": 21,
+       "recall": 0.617647,
+       "precision": 0.019886,
+       "lead_min_median": 19.0,
+       "n_matched_alerts": 21
+      }
+     ]
+    }
+   }
+  },
+  "own_window_note": "관측 구간이 다르므로 직접 비교 금지(참고용). 공정 비교는 fair_common_window.",
+  "own_window": {
+   "E1": {
+    "v16": {
+     "arm": [
+      {
+       "K": 3,
+       "mode": "daily",
+       "n_selected": 9,
+       "n_events": 147,
+       "captured": 0,
+       "recall": 0.0,
+       "precision": 0.0,
+       "lead_min_median": null,
+       "n_matched_alerts": 0
+      },
+      {
+       "K": 5,
+       "mode": "daily",
+       "n_selected": 15,
+       "n_events": 147,
+       "captured": 0,
+       "recall": 0.0,
+       "precision": 0.0,
+       "lead_min_median": null,
+       "n_matched_alerts": 0
+      },
+      {
+       "K": 15,
+       "mode": "daily",
+       "n_selected": 45,
+       "n_events": 147,
+       "captured": 3,
+       "recall": 0.020408,
+       "precision": 0.066667,
+       "lead_min_median": 43.2,
+       "n_matched_alerts": 3
+      },
+      {
+       "K": 30,
+       "mode": "daily",
+       "n_selected": 90,
+       "n_events": 147,
+       "captured": 6,
+       "recall": 0.040816,
+       "precision": 0.066667,
+       "lead_min_median": 44.46,
+       "n_matched_alerts": 6
+      }
+     ],
+     "n_events": 147
+    },
+    "3model": {
+     "arm": [
+      {
+       "K": 3,
+       "mode": "daily",
+       "n_selected": 3,
+       "n_events": 45,
+       "captured": 0,
+       "recall": 0.0,
+       "precision": 0.0,
+       "lead_min_median": null,
+       "n_matched_alerts": 0
+      },
+      {
+       "K": 5,
+       "mode": "daily",
+       "n_selected": 5,
+       "n_events": 45,
+       "captured": 0,
+       "recall": 0.0,
+       "precision": 0.0,
+       "lead_min_median": null,
+       "n_matched_alerts": 0
+      },
+      {
+       "K": 15,
+       "mode": "daily",
+       "n_selected": 15,
+       "n_events": 45,
+       "captured": 1,
+       "recall": 0.022222,
+       "precision": 0.066667,
+       "lead_min_median": 23.43,
+       "n_matched_alerts": 1
+      },
+      {
+       "K": 30,
+       "mode": "daily",
+       "n_selected": 30,
+       "n_events": 45,
+       "captured": 1,
+       "recall": 0.022222,
+       "precision": 0.033333,
+       "lead_min_median": 23.43,
+       "n_matched_alerts": 1
+      }
+     ],
+     "n_events": 45
+    }
+   },
+   "E2": {
+    "v16": {
+     "arm": [
+      {
+       "K": 3,
+       "mode": "daily",
+       "n_selected": 9,
+       "n_events": 109,
+       "captured": 0,
+       "recall": 0.0,
+       "precision": 0.0,
+       "lead_min_median": null,
+       "n_matched_alerts": 0
+      },
+      {
+       "K": 5,
+       "mode": "daily",
+       "n_selected": 15,
+       "n_events": 109,
+       "captured": 0,
+       "recall": 0.0,
+       "precision": 0.0,
+       "lead_min_median": null,
+       "n_matched_alerts": 0
+      },
+      {
+       "K": 15,
+       "mode": "daily",
+       "n_selected": 45,
+       "n_events": 109,
+       "captured": 0,
+       "recall": 0.0,
+       "precision": 0.0,
+       "lead_min_median": null,
+       "n_matched_alerts": 0
+      },
+      {
+       "K": 30,
+       "mode": "daily",
+       "n_selected": 90,
+       "n_events": 109,
+       "captured": 2,
+       "recall": 0.018349,
+       "precision": 0.022222,
+       "lead_min_median": 18.56,
+       "n_matched_alerts": 2
+      }
+     ],
+     "n_events": 109
+    },
+    "3model": {
+     "arm": [
+      {
+       "K": 3,
+       "mode": "daily",
+       "n_selected": 3,
+       "n_events": 34,
+       "captured": 1,
+       "recall": 0.029412,
+       "precision": 0.333333,
+       "lead_min_median": 17.63,
+       "n_matched_alerts": 1
+      },
+      {
+       "K": 5,
+       "mode": "daily",
+       "n_selected": 5,
+       "n_events": 34,
+       "captured": 1,
+       "recall": 0.029412,
+       "precision": 0.2,
+       "lead_min_median": 17.63,
+       "n_matched_alerts": 1
+      },
+      {
+       "K": 15,
+       "mode": "daily",
+       "n_selected": 15,
+       "n_events": 34,
+       "captured": 3,
+       "recall": 0.088235,
+       "precision": 0.2,
+       "lead_min_median": 19.0,
+       "n_matched_alerts": 3
+      },
+      {
+       "K": 30,
+       "mode": "daily",
+       "n_selected": 30,
+       "n_events": 34,
+       "captured": 4,
+       "recall": 0.117647,
+       "precision": 0.133333,
+       "lead_min_median": 26.21,
+       "n_matched_alerts": 4
+      }
+     ],
+     "n_events": 34
+    }
+   }
+  },
+  "relation_4_110_and_11": {
+   "numerator_4": "E2(110건 전체, 2일 bars CSV) 목록에서 3모델 일별 K=30 으로 사전포착된 고유 사건 수",
+   "denominator_110": "E2 정의 · bars CSV 전체 구간(2026-11-21 09:00~11-23 11:00 UTC) 사건 수",
+   "ratio_4_over_110": 0.036364,
+   "denominator_11": "p75_07 recall_summary 의 live3 좌절단 분모 — 첫 알림을 1795413216(=11-23 05:53:36Z)으로 하드코딩",
+   "hardcoded_first_alert_epoch": 1795413216,
+   "true_first_live3_alert_epoch": 1795384416,
+   "hardcode_offset_hours": 8.0,
+   "events_dropped_by_hardcode": 23,
+   "captured_in_live3_window": 4,
+   "ratio_4_over_11": 0.363636,
+   "note": "보고서 C-2 표의 'Recall 3.6% + 사건 11건'은 4/110 과 4/11 을 섞은 것이다. 4/11=36.4% 로 10배 차이가 나며, 11 자체도 첫 알림 시각 하드코딩 오류로 줄어든 값이다."
+  },
+  "three_model_per_model_common_window": {
+   "rule": {
+    "n_alerts": 331,
+    "arms": [
+     {
+      "K": 3,
+      "mode": "daily",
+      "n_selected": 3,
+      "n_events": 34,
+      "captured": 3,
+      "recall": 0.088235,
+      "precision": 1.0,
+      "lead_min_median": 19.0,
+      "n_matched_alerts": 3
+     },
+     {
+      "K": 5,
+      "mode": "daily",
+      "n_selected": 5,
+      "n_events": 34,
+      "captured": 4,
+      "recall": 0.117647,
+      "precision": 0.8,
+      "lead_min_median": 26.21,
+      "n_matched_alerts": 4
+     },
+     {
+      "K": 15,
+      "mode": "daily",
+      "n_selected": 15,
+      "n_events": 34,
+      "captured": 5,
+      "recall": 0.147059,
+      "precision": 0.333333,
+      "lead_min_median": 33.43,
+      "n_matched_alerts": 5
+     },
+     {
+      "K": 30,
+      "mode": "daily",
+      "n_selected": 30,
+      "n_events": 34,
+      "captured": 6,
+      "recall": 0.176471,
+      "precision": 0.2,
+      "lead_min_median": 26.21,
+      "n_matched_alerts": 6
+     },
+     {
+      "K": 3,
+      "mode": "round",
+      "n_selected": 331,
+      "n_events": 34,
+      "captured": 16,
+      "recall": 0.470588,
+      "precision": 0.048338,
+      "lead_min_median": 31.81,
+      "n_matched_alerts": 16
+     }
+    ]
+   },
+   "logistic": {
+    "n_alerts": 321,
+    "arms": [
+     {
+      "K": 3,
+      "mode": "daily",
+      "n_selected": 3,
+      "n_events": 34,
+      "captured": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "lead_min_median": null,
+      "n_matched_alerts": 0
+     },
+     {
+      "K": 5,
+      "mode": "daily",
+      "n_selected": 5,
+      "n_events": 34,
+      "captured": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "lead_min_median": null,
+      "n_matched_alerts": 0
+     },
+     {
+      "K": 15,
+      "mode": "daily",
+      "n_selected": 15,
+      "n_events": 34,
+      "captured": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "lead_min_median": null,
+      "n_matched_alerts": 0
+     },
+     {
+      "K": 30,
+      "mode": "daily",
+      "n_selected": 30,
+      "n_events": 34,
+      "captured": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "lead_min_median": null,
+      "n_matched_alerts": 0
+     },
+     {
+      "K": 3,
+      "mode": "round",
+      "n_selected": 321,
+      "n_events": 34,
+      "captured": 7,
+      "recall": 0.205882,
+      "precision": 0.021807,
+      "lead_min_median": 18.5,
+      "n_matched_alerts": 7
+     }
+    ]
+   },
+   "lightgbm": {
+    "n_alerts": 404,
+    "arms": [
+     {
+      "K": 3,
+      "mode": "daily",
+      "n_selected": 3,
+      "n_events": 34,
+      "captured": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "lead_min_median": null,
+      "n_matched_alerts": 0
+     },
+     {
+      "K": 5,
+      "mode": "daily",
+      "n_selected": 5,
+      "n_events": 34,
+      "captured": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "lead_min_median": null,
+      "n_matched_alerts": 0
+     },
+     {
+      "K": 15,
+      "mode": "daily",
+      "n_selected": 15,
+      "n_events": 34,
+      "captured": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "lead_min_median": null,
+      "n_matched_alerts": 0
+     },
+     {
+      "K": 30,
+      "mode": "daily",
+      "n_selected": 30,
+      "n_events": 34,
+      "captured": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "lead_min_median": null,
+      "n_matched_alerts": 0
+     },
+     {
+      "K": 3,
+      "mode": "round",
+      "n_selected": 404,
+      "n_events": 34,
+      "captured": 3,
+      "recall": 0.088235,
+      "precision": 0.007426,
+      "lead_min_median": 7.42,
+      "n_matched_alerts": 3
+     }
+    ]
+   }
+  },
+  "timing_table": [
+   {
+    "event_def": "E1(P75 30분 창)",
+    "alert_source": "v16",
+    "symbol": "KRW-AI",
+    "baseline_time_kst": "2026-11-23 14:50:00",
+    "baseline_price": 21.9,
+    "event_start_kst": "2026-11-23 14:50:00",
+    "target_reach_kst": "2026-11-23 15:20:00",
+    "minutes_to_target": 30.0,
+    "first_received_kst": "2026-11-23 14:16:56",
+    "decision_kst": "2026-11-23 14:18:41",
+    "entry_kst": "2026-11-23 14:19:00",
+    "entry_price": 21.8,
+    "ledger_entry_kst": null,
+    "lead_min": 31.32,
+    "rise_pct": 5.936,
+    "score": 0.6703
+   },
+   {
+    "event_def": "E1(P75 30분 창)",
+    "alert_source": "v16",
+    "symbol": "KRW-BERA",
+    "baseline_time_kst": "2026-11-23 11:08:00",
+    "baseline_price": 109.0,
+    "event_start_kst": "2026-11-23 11:08:00",
+    "target_reach_kst": "2026-11-23 11:27:00",
+    "minutes_to_target": 19.0,
+    "first_received_kst": "2026-11-23 10:42:04",
+    "decision_kst": "2026-11-23 10:43:27",
+    "entry_kst": "2026-11-23 10:45:00",
+    "entry_price": 109.0,
+    "ledger_entry_kst": null,
+    "lead_min": 24.55,
+    "rise_pct": 5.505,
+    "score": 0.8054
+   },
+   {
+    "event_def": "E1(P75 30분 창)",
+    "alert_source": "v16",
+    "symbol": "KRW-CPOOL",
+    "baseline_time_kst": "2026-11-23 08:39:00",
+    "baseline_price": 31.3,
+    "event_start_kst": "2026-11-23 08:39:00",
+    "target_reach_kst": "2026-11-23 09:00:00",
+    "minutes_to_target": 21.0,
+    "first_received_kst": "2026-11-23 08:11:51",
+    "decision_kst": "2026-11-23 08:13:42",
+    "entry_kst": "2026-11-23 08:15:00",
+    "entry_price": 31.4,
+    "ledger_entry_kst": null,
+    "lead_min": 25.3,
+    "rise_pct": 7.987,
+    "score": 0.7231
+   },
+   {
+    "event_def": "E1(P75 30분 창)",
+    "alert_source": "v16",
+    "symbol": "KRW-PUFFER",
+    "baseline_time_kst": "2026-11-23 18:46:00",
+    "baseline_price": 30.1,
+    "event_start_kst": "2026-11-23 18:46:00",
+    "target_reach_kst": "2026-11-23 19:10:00",
+    "minutes_to_target": 24.0,
+    "first_received_kst": "2026-11-23 18:37:03",
+    "decision_kst": "2026-11-23 18:38:37",
+    "entry_kst": "2026-11-23 18:40:00",
+    "entry_price": 30.4,
+    "ledger_entry_kst": null,
+    "lead_min": 7.38,
+    "rise_pct": 5.316,
+    "score": 0.8994
+   },
+   {
+    "event_def": "E1(P75 30분 창)",
+    "alert_source": "3model",
+    "symbol": "KRW-AI",
+    "baseline_time_kst": "2026-11-23 12:02:00",
+    "baseline_price": 20.7,
+    "event_start_kst": "2026-11-23 12:02:00",
+    "target_reach_kst": "2026-11-23 12:32:00",
+    "minutes_to_target": 30.0,
+    "first_received_kst": "2026-11-23 11:02:17",
+    "decision_kst": "2026-11-23 11:03:33",
+    "entry_kst": "2026-11-23 11:04:00",
+    "entry_price": 21.4,
+    "ledger_entry_kst": null,
+    "lead_min": 58.45,
+    "rise_pct": 5.797,
+    "score": 0.27
+   },
+   {
+    "event_def": "E1(P75 30분 창)",
+    "alert_source": "3model",
+    "symbol": "KRW-BREV",
+    "baseline_time_kst": "2026-11-23 11:12:00",
+    "baseline_price": 90.0,
+    "event_start_kst": "2026-11-23 11:12:00",
+    "target_reach_kst": "2026-11-23 11:23:00",
+    "minutes_to_target": 11.0,
+    "first_received_kst": "2026-11-23 10:57:14",
+    "decision_kst": "2026-11-23 10:58:21",
+    "entry_kst": "2026-11-23 10:59:00",
+    "entry_price": 89.0,
+    "ledger_entry_kst": null,
+    "lead_min": 13.65,
+    "rise_pct": 5.333,
+    "score": 0.0747
+   },
+   {
+    "event_def": "E1(P75 30분 창)",
+    "alert_source": "3model",
+    "symbol": "KRW-BREV",
+    "baseline_time_kst": "2026-11-23 12:15:00",
+    "baseline_price": 93.5,
+    "event_start_kst": "2026-11-23 12:15:00",
+    "target_reach_kst": "2026-11-23 12:26:00",
+    "minutes_to_target": 11.0,
+    "first_received_kst": "2026-11-23 12:06:45",
+    "decision_kst": "2026-11-23 12:08:29",
+    "entry_kst": "2026-11-23 12:09:00",
+    "entry_price": 96.1,
+    "ledger_entry_kst": null,
+    "lead_min": 6.52,
+    "rise_pct": 5.561,
+    "score": 0.3087
+   },
+   {
+    "event_def": "E1(P75 30분 창)",
+    "alert_source": "3model",
+    "symbol": "KRW-BREV",
+    "baseline_time_kst": "2026-11-23 18:13:00",
+    "baseline_price": 92.8,
+    "event_start_kst": "2026-11-23 18:13:00",
+    "target_reach_kst": "2026-11-23 18:30:00",
+    "minutes_to_target": 17.0,
+    "first_received_kst": "2026-11-23 17:37:02",
+    "decision_kst": "2026-11-23 17:38:42",
+    "entry_kst": "2026-11-23 17:39:00",
+    "entry_price": 93.1,
+    "ledger_entry_kst": null,
+    "lead_min": 34.3,
+    "rise_pct": 5.065,
+    "score": 0.4306
+   },
+   {
+    "event_def": "E1(P75 30분 창)",
+    "alert_source": "3model",
+    "symbol": "KRW-CARDS",
+    "baseline_time_kst": "2026-11-23 08:32:00",
+    "baseline_price": 215.0,
+    "event_start_kst": "2026-11-23 08:32:00",
+    "target_reach_kst": "2026-11-23 09:02:00",
+    "minutes_to_target": 30.0,
+    "first_received_kst": "2026-11-23 08:11:50",
+    "decision_kst": "2026-11-23 08:13:42",
+    "entry_kst": "2026-11-23 08:17:00",
+    "entry_price": 216.0,
+    "ledger_entry_kst": null,
+    "lead_min": 18.3,
+    "rise_pct": 9.767,
+    "score": 0.5199
+   },
+   {
+    "event_def": "E1(P75 30분 창)",
+    "alert_source": "3model",
+    "symbol": "KRW-ELSA",
+    "baseline_time_kst": "2026-11-23 10:43:00",
+    "baseline_price": 116.0,
+    "event_start_kst": "2026-11-23 10:43:00",
+    "target_reach_kst": "2026-11-23 10:59:00",
+    "minutes_to_target": 16.0,
+    "first_received_kst": "2026-11-23 10:11:41",
+    "decision_kst": "2026-11-23 10:13:27",
+    "entry_kst": "2026-11-23 10:14:00",
+    "entry_price": 117.0,
+    "ledger_entry_kst": null,
+    "lead_min": 29.55,
+    "rise_pct": 6.034,
+    "score": 0.8547
+   },
+   {
+    "event_def": "E1(P75 30분 창)",
+    "alert_source": "3model",
+    "symbol": "KRW-ELSA",
+    "baseline_time_kst": "2026-11-23 11:43:00",
+    "baseline_price": 121.0,
+    "event_start_kst": "2026-11-23 11:43:00",
+    "target_reach_kst": "2026-11-23 12:12:00",
+    "minutes_to_target": 29.0,
+    "first_received_kst": "2026-11-23 11:31:34",
+    "decision_kst": "2026-11-23 11:33:50",
+    "entry_kst": "2026-11-23 11:34:00",
+    "entry_price": 120.0,
+    "ledger_entry_kst": null,
+    "lead_min": 9.17,
+    "rise_pct": 5.785,
+    "score": 0.3681
+   },
+   {
+    "event_def": "E1(P75 30분 창)",
+    "alert_source": "3model",
+    "symbol": "KRW-ELSA",
+    "baseline_time_kst": "2026-11-23 12:52:00",
+    "baseline_price": 131.0,
+    "event_start_kst": "2026-11-23 12:52:00",
+    "target_reach_kst": "2026-11-23 13:15:00",
+    "minutes_to_target": 23.0,
+    "first_received_kst": "2026-11-23 12:41:43",
+    "decision_kst": "2026-11-23 12:43:21",
+    "entry_kst": "2026-11-23 12:44:00",
+    "entry_price": 134.0,
+    "ledger_entry_kst": null,
+    "lead_min": 8.65,
+    "rise_pct": 6.107,
+    "score": 0.0641
+   },
+   {
+    "event_def": "E1(P75 30분 창)",
+    "alert_source": "3model",
+    "symbol": "KRW-ELSA",
+    "baseline_time_kst": "2026-11-23 14:03:00",
+    "baseline_price": 134.0,
+    "event_start_kst": "2026-11-23 14:03:00",
+    "target_reach_kst": "2026-11-23 14:28:00",
+    "minutes_to_target": 25.0,
+    "first_received_kst": "2026-11-23 13:41:36",
+    "decision_kst": "2026-11-23 13:43:33",
+    "entry_kst": "2026-11-23 13:44:00",
+    "entry_price": 141.0,
+    "ledger_entry_kst": null,
+    "lead_min": 19.45,
+    "rise_pct": 5.224,
+    "score": 0.1848
+   },
+   {
+    "event_def": "E1(P75 30분 창)",
+    "alert_source": "3model",
+    "symbol": "KRW-ELSA",
+    "baseline_time_kst": "2026-11-23 16:54:00",
+    "baseline_price": 136.0,
+    "event_start_kst": "2026-11-23 16:54:00",
+    "target_reach_kst": "2026-11-23 17:24:00",
+    "minutes_to_target": 30.0,
+    "first_received_kst": "2026-11-23 16:16:46",
+    "decision_kst": "2026-11-23 16:18:34",
+    "entry_kst": "2026-11-23 16:19:00",
+    "entry_price": 139.0,
+    "ledger_entry_kst": null,
+    "lead_min": 35.43,
+    "rise_pct": 5.147,
+    "score": 0.2525
+   },
+   {
+    "event_def": "E1(P75 30분 창)",
+    "alert_source": "3model",
+    "symbol": "KRW-ENSO",
+    "baseline_time_kst": "2026-11-23 08:33:00",
+    "baseline_price": 644.0,
+    "event_start_kst": "2026-11-23 08:33:00",
+    "target_reach_kst": "2026-11-23 09:03:00",
+    "minutes_to_target": 30.0,
+    "first_received_kst": "2026-11-23 07:46:04",
+    "decision_kst": "2026-11-23 07:48:30",
+    "entry_kst": "2026-11-23 07:49:00",
+    "entry_price": 643.0,
+    "ledger_entry_kst": null,
+    "lead_min": 44.5,
+    "rise_pct": 6.988,
+    "score": 0.1554
+   },
+   {
+    "event_def": "E1(P75 30분 창)",
+    "alert_source": "3model",
+    "symbol": "KRW-META2",
+    "baseline_time_kst": "2026-11-23 08:34:00",
+    "baseline_price": 4389.0,
+    "event_start_kst": "2026-11-23 08:34:00",
+    "target_reach_kst": "2026-11-23 09:04:00",
+    "minutes_to_target": 30.0,
+    "first_received_kst": "2026-11-23 07:46:10",
+    "decision_kst": "2026-11-23 07:48:30",
+    "entry_kst": "2026-11-23 07:50:00",
+    "entry_price": 4440.0,
+    "ledger_entry_kst": null,
+    "lead_min": 45.5,
+    "rise_pct": 5.947,
+    "score": 0.5609
+   },
+   {
+    "event_def": "E1(P75 30분 창)",
+    "alert_source": "3model",
+    "symbol": "KRW-PIEVERSE",
+    "baseline_time_kst": "2026-11-23 12:44:00",
+    "baseline_price": 4697.0,
+    "event_start_kst": "2026-11-23 12:44:00",
+    "target_reach_kst": "2026-11-23 13:12:00",
+    "minutes_to_target": 28.0,
+    "first_received_kst": "2026-11-23 12:11:29",
+    "decision_kst": "2026-11-23 12:13:50",
+    "entry_kst": "2026-11-23 12:14:00",
+    "entry_price": 4876.0,
+    "ledger_entry_kst": null,
+    "lead_min": 30.17,
+    "rise_pct": 7.515,
+    "score": 0.322
+   },
+   {
+    "event_def": "E1(P75 30분 창)",
+    "alert_source": "3model",
+    "symbol": "KRW-PIEVERSE",
+    "baseline_time_kst": "2026-11-23 13:51:00",
+    "baseline_price": 5015.0,
+    "event_start_kst": "2026-11-23 13:51:00",
+    "target_reach_kst": "2026-11-23 14:19:00",
+    "minutes_to_target": 28.0,
+    "first_received_kst": "2026-11-23 13:16:51",
+    "decision_kst": "2026-11-23 13:18:31",
+    "entry_kst": "2026-11-23 13:19:00",
+    "entry_price": 4968.0,
+    "ledger_entry_kst": null,
+    "lead_min": 32.48,
+    "rise_pct": 5.284,
+    "score": 0.6452
+   },
+   {
+    "event_def": "E1(P75 30분 창)",
+    "alert_source": "3model",
+    "symbol": "KRW-PIEVERSE",
+    "baseline_time_kst": "2026-11-23 15:23:00",
+    "baseline_price": 5210.0,
+    "event_start_kst": "2026-11-23 15:23:00",
+    "target_reach_kst": "2026-11-23 15:43:00",
+    "minutes_to_target": 20.0,
+    "first_received_kst": "2026-11-23 15:06:31",
+    "decision_kst": "2026-11-23 15:08:28",
+    "entry_kst": "2026-11-23 15:09:00",
+    "entry_price": 5260.0,
+    "ledger_entry_kst": null,
+    "lead_min": 14.53,
+    "rise_pct": 5.374,
+    "score": 0.6805
+   },
+   {
+    "event_def": "E1(P75 30분 창)",
+    "alert_source": "3model",
+    "symbol": "KRW-SANC",
+    "baseline_time_kst": "2026-11-23 12:31:00",
+    "baseline_price": 79.7,
+    "event_start_kst": "2026-11-23 12:31:00",
+    "target_reach_kst": "2026-11-23 12:52:00",
+    "minutes_to_target": 21.0,
+    "first_received_kst": "2026-11-23 12:06:43",
+    "decision_kst": "2026-11-23 12:08:29",
+    "entry_kst": "2026-11-23 12:09:00",
+    "entry_price": 83.2,
+    "ledger_entry_kst": null,
+    "lead_min": 22.52,
+    "rise_pct": 6.148,
+    "score": 0.3066
+   },
+   {
+    "event_def": "E1(P75 30분 창)",
+    "alert_source": "3model",
+    "symbol": "KRW-SANC",
+    "baseline_time_kst": "2026-11-23 16:42:00",
+    "baseline_price": 83.7,
+    "event_start_kst": "2026-11-23 16:42:00",
+    "target_reach_kst": "2026-11-23 16:55:00",
+    "minutes_to_target": 13.0,
+    "first_received_kst": "2026-11-23 16:16:47",
+    "decision_kst": "2026-11-23 16:18:34",
+    "entry_kst": "2026-11-23 16:19:00",
+    "entry_price": 82.8,
+    "ledger_entry_kst": null,
+    "lead_min": 23.43,
+    "rise_pct": 5.376,
+    "score": 0.9352
+   },
+   {
+    "event_def": "E1(P75 30분 창)",
+    "alert_source": "3model",
+    "symbol": "KRW-UP2",
+    "baseline_time_kst": "2026-11-23 09:04:00",
+    "baseline_price": 61.8,
+    "event_start_kst": "2026-11-23 09:04:00",
+    "target_reach_kst": "2026-11-23 09:14:00",
+    "minutes_to_target": 10.0,
+    "first_received_kst": "2026-11-23 08:51:18",
+    "decision_kst": "2026-11-23 08:53:33",
+    "entry_kst": "2026-11-23 08:54:00",
+    "entry_price": 62.5,
+    "ledger_entry_kst": null,
+    "lead_min": 10.45,
+    "rise_pct": 5.016,
+    "score": 0.5903
+   },
+   {
+    "event_def": "E2(p76 직전30봉 저점)",
+    "alert_source": "v16",
+    "symbol": "KRW-PIEVERSE",
+    "baseline_time_kst": "2026-11-23 15:11:00",
+    "baseline_price": 5165.0,
+    "event_start_kst": "2026-11-23 15:41:00",
+    "target_reach_kst": "2026-11-23 15:41:00",
+    "minutes_to_target": 0.0,
+    "first_received_kst": "2026-11-23 15:31:45",
+    "decision_kst": "2026-11-23 15:33:35",
+    "entry_kst": "2026-11-23 15:34:00",
+    "entry_price": 5370.0,
+    "ledger_entry_kst": null,
+    "lead_min": 7.42,
+    "rise_pct": 5.3243,
+    "score": 0.6294
+   },
+   {
+    "event_def": "E2(p76 직전30봉 저점)",
+    "alert_source": "v16",
+    "symbol": "KRW-PUFFER",
+    "baseline_time_kst": "2026-11-23 18:59:00",
+    "baseline_price": 30.5,
+    "event_start_kst": "2026-11-23 19:29:00",
+    "target_reach_kst": "2026-11-23 19:29:00",
+    "minutes_to_target": 0.0,
+    "first_received_kst": "2026-11-23 19:18:29",
+    "decision_kst": "2026-11-23 19:23:28",
+    "entry_kst": "2026-11-23 19:24:00",
+    "entry_price": 31.7,
+    "ledger_entry_kst": null,
+    "lead_min": 5.53,
+    "rise_pct": 5.5738,
+    "score": 0.6072
+   },
+   {
+    "event_def": "E2(p76 직전30봉 저점)",
+    "alert_source": "3model",
+    "symbol": "KRW-UP2",
+    "baseline_time_kst": "2026-11-23 08:44:00",
+    "baseline_price": 61.6,
+    "event_start_kst": "2026-11-23 09:14:00",
+    "target_reach_kst": "2026-11-23 09:14:00",
+    "minutes_to_target": 0.0,
+    "first_received_kst": "2026-11-23 08:51:18",
+    "decision_kst": "2026-11-23 08:53:33",
+    "entry_kst": "2026-11-23 08:54:00",
+    "entry_price": 62.5,
+    "ledger_entry_kst": null,
+    "lead_min": 20.45,
+    "rise_pct": 5.3571,
+    "score": 0.5903
+   },
+   {
+    "event_def": "E2(p76 직전30봉 저점)",
+    "alert_source": "3model",
+    "symbol": "KRW-DRV",
+    "baseline_time_kst": "2026-11-23 08:59:00",
+    "baseline_price": 498.0,
+    "event_start_kst": "2026-11-23 09:29:00",
+    "target_reach_kst": "2026-11-23 09:29:00",
+    "minutes_to_target": 0.0,
+    "first_received_kst": "2026-11-23 08:56:22",
+    "decision_kst": "2026-11-23 08:58:48",
+    "entry_kst": "2026-11-23 08:59:00",
+    "entry_price": 502.0,
+    "ledger_entry_kst": null,
+    "lead_min": 30.2,
+    "rise_pct": 6.2249,
+    "score": 0.1992
+   },
+   {
+    "event_def": "E2(p76 직전30봉 저점)",
+    "alert_source": "3model",
+    "symbol": "KRW-BMT",
+    "baseline_time_kst": "2026-11-23 09:53:00",
+    "baseline_price": 28.2,
+    "event_start_kst": "2026-11-23 10:23:00",
+    "target_reach_kst": "2026-11-23 10:23:00",
+    "minutes_to_target": 0.0,
+    "first_received_kst": "2026-11-23 10:02:25",
+    "decision_kst": "2026-11-23 10:04:00",
+    "entry_kst": "2026-11-23 10:05:00",
+    "entry_price": 29.1,
+    "ledger_entry_kst": null,
+    "lead_min": 19.0,
+    "rise_pct": 5.3191,
+    "score": 0.9344
+   },
+   {
+    "event_def": "E2(p76 직전30봉 저점)",
+    "alert_source": "3model",
+    "symbol": "KRW-ELSA",
+    "baseline_time_kst": "2026-11-23 10:42:00",
+    "baseline_price": 115.0,
+    "event_start_kst": "2026-11-23 11:12:00",
+    "target_reach_kst": "2026-11-23 11:12:00",
+    "minutes_to_target": 0.0,
+    "first_received_kst": "2026-11-23 11:02:17",
+    "decision_kst": "2026-11-23 11:03:33",
+    "entry_kst": "2026-11-23 11:04:00",
+    "entry_price": 122.0,
+    "ledger_entry_kst": null,
+    "lead_min": 8.45,
+    "rise_pct": 6.087,
+    "score": 0.488
+   },
+   {
+    "event_def": "E2(p76 직전30봉 저점)",
+    "alert_source": "3model",
+    "symbol": "KRW-BREV",
+    "baseline_time_kst": "2026-11-23 10:47:00",
+    "baseline_price": 87.6,
+    "event_start_kst": "2026-11-23 11:17:00",
+    "target_reach_kst": "2026-11-23 11:17:00",
+    "minutes_to_target": 0.0,
+    "first_received_kst": "2026-11-23 10:57:14",
+    "decision_kst": "2026-11-23 10:58:21",
+    "entry_kst": "2026-11-23 10:59:00",
+    "entry_price": 89.0,
+    "ledger_entry_kst": null,
+    "lead_min": 18.65,
+    "rise_pct": 5.0228,
+    "score": 0.0747
+   },
+   {
+    "event_def": "E2(p76 직전30봉 저점)",
+    "alert_source": "3model",
+    "symbol": "KRW-SANC",
+    "baseline_time_kst": "2026-11-23 10:59:00",
+    "baseline_price": 78.0,
+    "event_start_kst": "2026-11-23 11:29:00",
+    "target_reach_kst": "2026-11-23 11:29:00",
+    "minutes_to_target": 0.0,
+    "first_received_kst": "2026-11-23 11:12:02",
+    "decision_kst": "2026-11-23 11:13:47",
+    "entry_kst": "2026-11-23 11:14:00",
+    "entry_price": 83.6,
+    "ledger_entry_kst": null,
+    "lead_min": 15.22,
+    "rise_pct": 8.3333,
+    "score": 0.319
+   },
+   {
+    "event_def": "E2(p76 직전30봉 저점)",
+    "alert_source": "3model",
+    "symbol": "KRW-ELSA",
+    "baseline_time_kst": "2026-11-23 11:42:00",
+    "baseline_price": 119.0,
+    "event_start_kst": "2026-11-23 12:12:00",
+    "target_reach_kst": "2026-11-23 12:12:00",
+    "minutes_to_target": 0.0,
+    "first_received_kst": "2026-11-23 11:36:46",
+    "decision_kst": "2026-11-23 11:38:34",
+    "entry_kst": "2026-11-23 11:39:00",
+    "entry_price": 122.0,
+    "ledger_entry_kst": null,
+    "lead_min": 33.43,
+    "rise_pct": 7.563,
+    "score": 0.3691
+   },
+   {
+    "event_def": "E2(p76 직전30봉 저점)",
+    "alert_source": "3model",
+    "symbol": "KRW-BREV",
+    "baseline_time_kst": "2026-11-23 11:48:00",
+    "baseline_price": 91.6,
+    "event_start_kst": "2026-11-23 12:18:00",
+    "target_reach_kst": "2026-11-23 12:18:00",
+    "minutes_to_target": 0.0,
+    "first_received_kst": "2026-11-23 12:06:45",
+    "decision_kst": "2026-11-23 12:08:29",
+    "entry_kst": "2026-11-23 12:09:00",
+    "entry_price": 96.1,
+    "ledger_entry_kst": null,
+    "lead_min": 9.52,
+    "rise_pct": 6.0044,
+    "score": 0.3087
+   },
+   {
+    "event_def": "E2(p76 직전30봉 저점)",
+    "alert_source": "3model",
+    "symbol": "KRW-BERA",
+    "baseline_time_kst": "2026-11-23 11:58:00",
+    "baseline_price": 113.0,
+    "event_start_kst": "2026-11-23 12:28:00",
+    "target_reach_kst": "2026-11-23 12:28:00",
+    "minutes_to_target": 0.0,
+    "first_received_kst": "2026-11-23 12:06:45",
+    "decision_kst": "2026-11-23 12:08:29",
+    "entry_kst": "2026-11-23 12:09:00",
+    "entry_price": 117.0,
+    "ledger_entry_kst": null,
+    "lead_min": 19.52,
+    "rise_pct": 5.3097,
+    "score": 0.285
+   },
+   {
+    "event_def": "E2(p76 직전30봉 저점)",
+    "alert_source": "3model",
+    "symbol": "KRW-SANC",
+    "baseline_time_kst": "2026-11-23 12:22:00",
+    "baseline_price": 79.0,
+    "event_start_kst": "2026-11-23 12:52:00",
+    "target_reach_kst": "2026-11-23 12:52:00",
+    "minutes_to_target": 0.0,
+    "first_received_kst": "2026-11-23 12:06:43",
+    "decision_kst": "2026-11-23 12:08:29",
+    "entry_kst": "2026-11-23 12:09:00",
+    "entry_price": 83.2,
+    "ledger_entry_kst": null,
+    "lead_min": 43.52,
+    "rise_pct": 6.0759,
+    "score": 0.3066
+   },
+   {
+    "event_def": "E2(p76 직전30봉 저점)",
+    "alert_source": "3model",
+    "symbol": "KRW-PIEVERSE",
+    "baseline_time_kst": "2026-11-23 12:40:00",
+    "baseline_price": 4671.0,
+    "event_start_kst": "2026-11-23 13:10:00",
+    "target_reach_kst": "2026-11-23 13:10:00",
+    "minutes_to_target": 0.0,
+    "first_received_kst": "2026-11-23 12:11:29",
+    "decision_kst": "2026-11-23 12:13:50",
+    "entry_kst": "2026-11-23 12:14:00",
+    "entry_price": 4876.0,
+    "ledger_entry_kst": null,
+    "lead_min": 56.17,
+    "rise_pct": 5.1167,
+    "score": 0.322
+   },
+   {
+    "event_def": "E2(p76 직전30봉 저점)",
+    "alert_source": "3model",
+    "symbol": "KRW-ELSA",
+    "baseline_time_kst": "2026-11-23 12:42:00",
+    "baseline_price": 130.0,
+    "event_start_kst": "2026-11-23 13:12:00",
+    "target_reach_kst": "2026-11-23 13:12:00",
+    "minutes_to_target": 0.0,
+    "first_received_kst": "2026-11-23 13:01:44",
+    "decision_kst": "2026-11-23 13:03:38",
+    "entry_kst": "2026-11-23 13:04:00",
+    "entry_price": 136.0,
+    "ledger_entry_kst": null,
+    "lead_min": 8.37,
+    "rise_pct": 5.3846,
+    "score": 0.2237
+   },
+   {
+    "event_def": "E2(p76 직전30봉 저점)",
+    "alert_source": "3model",
+    "symbol": "KRW-ELSA",
+    "baseline_time_kst": "2026-11-23 13:53:00",
+    "baseline_price": 133.0,
+    "event_start_kst": "2026-11-23 14:23:00",
+    "target_reach_kst": "2026-11-23 14:23:00",
+    "minutes_to_target": 0.0,
+    "first_received_kst": "2026-11-23 13:41:36",
+    "decision_kst": "2026-11-23 13:43:33",
+    "entry_kst": "2026-11-23 13:44:00",
+    "entry_price": 141.0,
+    "ledger_entry_kst": null,
+    "lead_min": 39.45,
+    "rise_pct": 5.2632,
+    "score": 0.1848
+   },
+   {
+    "event_def": "E2(p76 직전30봉 저점)",
+    "alert_source": "3model",
+    "symbol": "KRW-SANC",
+    "baseline_time_kst": "2026-11-23 16:22:00",
+    "baseline_price": 81.4,
+    "event_start_kst": "2026-11-23 16:52:00",
+    "target_reach_kst": "2026-11-23 16:52:00",
+    "minutes_to_target": 0.0,
+    "first_received_kst": "2026-11-23 16:16:47",
+    "decision_kst": "2026-11-23 16:18:34",
+    "entry_kst": "2026-11-23 16:19:00",
+    "entry_price": 82.8,
+    "ledger_entry_kst": null,
+    "lead_min": 33.43,
+    "rise_pct": 6.0197,
+    "score": 0.9352
+   },
+   {
+    "event_def": "E2(p76 직전30봉 저점)",
+    "alert_source": "3model",
+    "symbol": "KRW-SANC",
+    "baseline_time_kst": "2026-11-23 17:22:00",
+    "baseline_price": 81.9,
+    "event_start_kst": "2026-11-23 17:52:00",
+    "target_reach_kst": "2026-11-23 17:52:00",
+    "minutes_to_target": 0.0,
+    "first_received_kst": "2026-11-23 16:56:52",
+    "decision_kst": "2026-11-23 16:58:43",
+    "entry_kst": "2026-11-23 16:59:00",
+    "entry_price": 86.8,
+    "ledger_entry_kst": null,
+    "lead_min": 53.28,
+    "rise_pct": 5.1282,
+    "score": 0.5629
+   },
+   {
+    "event_def": "E2(p76 직전30봉 저점)",
+    "alert_source": "3model",
+    "symbol": "KRW-ELSA",
+    "baseline_time_kst": "2026-11-23 17:52:00",
+    "baseline_price": 140.0,
+    "event_start_kst": "2026-11-23 18:22:00",
+    "target_reach_kst": "2026-11-23 18:22:00",
+    "minutes_to_target": 0.0,
+    "first_received_kst": "2026-11-23 18:07:14",
+    "decision_kst": "2026-11-23 18:08:20",
+    "entry_kst": "2026-11-23 18:09:00",
+    "entry_price": 144.0,
+    "ledger_entry_kst": null,
+    "lead_min": 13.67,
+    "rise_pct": 5.0,
+    "score": 0.3208
+   },
+   {
+    "event_def": "E2(p76 직전30봉 저점)",
+    "alert_source": "3model",
+    "symbol": "KRW-BREV",
+    "baseline_time_kst": "2026-11-23 18:00:00",
+    "baseline_price": 92.7,
+    "event_start_kst": "2026-11-23 18:30:00",
+    "target_reach_kst": "2026-11-23 18:30:00",
+    "minutes_to_target": 0.0,
+    "first_received_kst": "2026-11-23 17:37:02",
+    "decision_kst": "2026-11-23 17:38:42",
+    "entry_kst": "2026-11-23 17:39:00",
+    "entry_price": 93.1,
+    "ledger_entry_kst": null,
+    "lead_min": 51.3,
+    "rise_pct": 5.178,
+    "score": 0.4306
+   },
+   {
+    "event_def": "E2(p76 직전30봉 저점)",
+    "alert_source": "3model",
+    "symbol": "KRW-MMT",
+    "baseline_time_kst": "2026-11-23 18:49:00",
+    "baseline_price": 290.0,
+    "event_start_kst": "2026-11-23 19:19:00",
+    "target_reach_kst": "2026-11-23 19:19:00",
+    "minutes_to_target": 0.0,
+    "first_received_kst": "2026-11-23 19:08:27",
+    "decision_kst": "2026-11-23 19:13:17",
+    "entry_kst": "2026-11-23 19:14:00",
+    "entry_price": 312.0,
+    "ledger_entry_kst": null,
+    "lead_min": 5.72,
+    "rise_pct": 6.8966,
+    "score": 0.5857
+   },
+   {
+    "event_def": "E2(p76 직전30봉 저점)",
+    "alert_source": "3model",
+    "symbol": "KRW-PROM",
+    "baseline_time_kst": "2026-11-23 18:56:00",
+    "baseline_price": 6055.0,
+    "event_start_kst": "2026-11-23 19:26:00",
+    "target_reach_kst": "2026-11-23 19:26:00",
+    "minutes_to_target": 0.0,
+    "first_received_kst": "2026-11-23 19:13:24",
+    "decision_kst": "2026-11-23 19:18:20",
+    "entry_kst": "2026-11-23 19:19:00",
+    "entry_price": 6905.0,
+    "ledger_entry_kst": null,
+    "lead_min": 7.67,
+    "rise_pct": 19.488,
+    "score": 0.4188
+   }
+  ],
+  "timing_note": "기준선=직전 30봉 최저가, 사건 시작=그 최저가 대비 +5%를 처음 넘긴 봉, 목표 도달=같은 봉(정의상 일치), 최초 수신·판단은 알림 원장, 진입은 GEN3 전진 원장의 실제 체결 시각"
+ },
+ "section_3C_pwatch": {
+  "generated_kst": "2026-11-23T20:44:36+09:00",
+  "ledger_snapshot": {
+   "file": "<WORKSPACE>/research/.p77_track_a/snapshots/forward_trades_gen3_20261123T202103.json",
+   "sha256": "357cf4980293f64deecc92374db0043015415ff44c126580fdcf407f9af957f3",
+   "last_run_at": "2026-11-23T20:20:07",
+   "n_closed": 548,
+   "n_used": 521
+  },
+  "inputs_sha256": {
+   "frozen": "a337387448fd8b86d782b9eaaaee1b179f22a418e59556ee51aceed71f3a7b43",
+   "p75_pwatch": "281423621492dab7fe07096a9abf430f6c259720920393380bd49303ecf3941d",
+   "up_db_stat": 1795434254.081
+  },
+  "p75_gen3_pwatch_rows": 592,
+  "p75_columns": [
+   "r5",
+   "r15",
+   "r30",
+   "r60",
+   "tvx",
+   "ltv60",
+   "fill60",
+   "volx",
+   "rng15",
+   "rng30",
+   "rng60",
+   "comp",
+   "hl15",
+   "hl30",
+   "disthi60",
+   "disthi120",
+   "ma_ratio",
+   "ma20slope15",
+   "brk30",
+   "supdist30",
+   "vol60",
+   "market",
+   "tick",
+   "rs_pct15",
+   "rs_pct30",
+   "rs_pct60",
+   "p_watch"
+  ],
+  "model_score_validation": {
+   "n_pairs": 1163,
+   "n_nonfinite": 3454,
+   "mae": 0.0027583587,
+   "rmse": 0.0085580703,
+   "max_abs": 0.1954872304,
+   "spearman": 0.97676257,
+   "note": "동결 패널(watch_pred.p_surge)과 이 스크립트의 재계산 p_watch 비교(게이트 통과 셀)"
+  },
+  "feature_reproduction_mae_vs_panel": {
+   "r5": 0.0,
+   "r15": 0.0,
+   "r30": 0.0,
+   "r60": 0.0,
+   "tvx": 2e-08,
+   "ltv60": 3.7e-07,
+   "fill60": 1e-08,
+   "rs_pct15": 0.08096355,
+   "rs_pct30": 0.06574872,
+   "rs_pct60": 0.05076512,
+   "volx": 2e-08,
+   "rng15": 0.0,
+   "rng30": 0.0,
+   "rng60": 0.0,
+   "comp": 0.0,
+   "hl15": 0.0,
+   "hl30": 0.0,
+   "disthi60": 0.0,
+   "disthi120": 0.0,
+   "ma_ratio": 0.0,
+   "ma20slope15": 0.0,
+   "brk30": 0.0,
+   "supdist30": 0.0,
+   "vol60": 0.0
+  },
+  "model_code_parity_on_panel_features": {
+   "per_block": {
+    "W1": {
+     "n": 2783,
+     "mae": 1.7357792438053034e-08,
+     "max_abs": 9.629237676112012e-07
+    },
+    "W2": {
+     "n": 3091,
+     "mae": 2.0768918646679697e-08,
+     "max_abs": 2.313247294827292e-07
+    },
+    "W3": {
+     "n": 2317,
+     "mae": 2.8633686334672464e-08,
+     "max_abs": 1.5217108620402264e-06
+    },
+    "OOS": {
+     "n": 6449,
+     "mae": 8.450380953530156e-09,
+     "max_abs": 3.327589931378938e-07
+    }
+   },
+   "note": "패널 특징 24개를 그대로 넣고 블록별 동결 모델로 계산한 값 vs watch_pred.p_surge. 동일 코드 경로면 1e-8 수준이어야 한다."
+  },
+  "peers_vs_true_cross_section": {
+   "n": 515,
+   "mae": 0.008342,
+   "rmse": 0.018033,
+   "max_abs": 0.12051,
+   "corr_pearson": 0.985365,
+   "spearman": 0.977482,
+   "n_pass_current": 27,
+   "n_pass_true": 21,
+   "n_same_pass": 507
+  },
+  "peer_count": {
+   "current_peers": {
+    "min": 1,
+    "median": 3.0,
+    "max": 24,
+    "total_symbols_mean": 4.28
+   },
+   "true_cross_section": {
+    "min": 300,
+    "median": 300.0,
+    "max": 300,
+    "total_symbols_mean": 300.0
+   },
+   "n_ticks": 475,
+   "n_ticks_main": 196,
+   "n_ticks_all": 475,
+   "missing_rate_true": {
+    "r5": 0.0,
+    "r15": 0.0,
+    "r30": 0.0,
+    "r60": 0.0,
+    "tvx": 0.0343,
+    "ltv60": 0.0,
+    "fill60": 0.0,
+    "rs_pct15": 0.0,
+    "rs_pct30": 0.0,
+    "rs_pct60": 0.0,
+    "volx": 0.069,
+    "rng15": 0.0,
+    "rng30": 0.0,
+    "rng60": 0.0,
+    "comp": 0.0252,
+    "hl15": 0.0,
+    "hl30": 0.0,
+    "disthi60": 0.0,
+    "disthi120": 0.0,
+    "ma_ratio": 0.0,
+    "ma20slope15": 0.0,
+    "brk30": 0.0,
+    "supdist30": 0.0,
+    "vol60": 0.0
+   },
+   "features_24": [
+    "r5",
+    "r15",
+    "r30",
+    "r60",
+    "tvx",
+    "ltv60",
+    "fill60",
+    "rs_pct15",
+    "rs_pct30",
+    "rs_pct60",
+    "volx",
+    "rng15",
+    "rng30",
+    "rng60",
+    "comp",
+    "hl15",
+    "hl30",
+    "disthi60",
+    "disthi120",
+    "ma_ratio",
+    "ma20slope15",
+    "brk30",
+    "supdist30",
+    "vol60"
+   ],
+   "per_tick": [
+    {
+     "tick_utc": 1794990600,
+     "tick_kst": "2026-11-18 17:30",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0267
+    },
+    {
+     "tick_utc": 1794990900,
+     "tick_kst": "2026-11-18 17:35",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0267
+    },
+    {
+     "tick_utc": 1794992100,
+     "tick_kst": "2026-11-18 17:55",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.08
+    },
+    {
+     "tick_utc": 1794994200,
+     "tick_kst": "2026-11-18 18:30",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.08
+    },
+    {
+     "tick_utc": 1794996000,
+     "tick_kst": "2026-11-18 19:00",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.05
+    },
+    {
+     "tick_utc": 1794997200,
+     "tick_kst": "2026-11-18 19:20",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.06
+    },
+    {
+     "tick_utc": 1794997800,
+     "tick_kst": "2026-11-18 19:30",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0533
+    },
+    {
+     "tick_utc": 1794999900,
+     "tick_kst": "2026-11-18 20:05",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0567
+    },
+    {
+     "tick_utc": 1795001700,
+     "tick_kst": "2026-11-18 20:35",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0633
+    },
+    {
+     "tick_utc": 1795002000,
+     "tick_kst": "2026-11-18 20:40",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.07
+    },
+    {
+     "tick_utc": 1795003500,
+     "tick_kst": "2026-11-18 21:05",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0567
+    },
+    {
+     "tick_utc": 1795005300,
+     "tick_kst": "2026-11-18 21:35",
+     "n_eval_symbols": 3,
+     "peer_count_current": 3,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0533
+    },
+    {
+     "tick_utc": 1795005900,
+     "tick_kst": "2026-11-18 21:45",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0367
+    },
+    {
+     "tick_utc": 1795006200,
+     "tick_kst": "2026-11-18 21:50",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0333
+    },
+    {
+     "tick_utc": 1795007100,
+     "tick_kst": "2026-11-18 22:05",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.03
+    },
+    {
+     "tick_utc": 1795008900,
+     "tick_kst": "2026-11-18 22:35",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.05
+    },
+    {
+     "tick_utc": 1795009200,
+     "tick_kst": "2026-11-18 22:40",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0533
+    },
+    {
+     "tick_utc": 1795009500,
+     "tick_kst": "2026-11-18 22:45",
+     "n_eval_symbols": 3,
+     "peer_count_current": 3,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0567
+    },
+    {
+     "tick_utc": 1795010400,
+     "tick_kst": "2026-11-18 23:00",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0367
+    },
+    {
+     "tick_utc": 1795010700,
+     "tick_kst": "2026-11-18 23:05",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.04
+    },
+    {
+     "tick_utc": 1795031400,
+     "tick_kst": "2026-11-19 04:50",
+     "n_eval_symbols": 3,
+     "peer_count_current": 3,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.1633
+    },
+    {
+     "tick_utc": 1795031700,
+     "tick_kst": "2026-11-19 04:55",
+     "n_eval_symbols": 6,
+     "peer_count_current": 6,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.1667
+    },
+    {
+     "tick_utc": 1795034400,
+     "tick_kst": "2026-11-19 05:40",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.1367
+    },
+    {
+     "tick_utc": 1795034700,
+     "tick_kst": "2026-11-19 05:45",
+     "n_eval_symbols": 3,
+     "peer_count_current": 3,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.16
+    },
+    {
+     "tick_utc": 1795037400,
+     "tick_kst": "2026-11-19 06:30",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.1633
+    },
+    {
+     "tick_utc": 1795037700,
+     "tick_kst": "2026-11-19 06:35",
+     "n_eval_symbols": 3,
+     "peer_count_current": 3,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.1633
+    },
+    {
+     "tick_utc": 1795038000,
+     "tick_kst": "2026-11-19 06:40",
+     "n_eval_symbols": 6,
+     "peer_count_current": 6,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.15
+    },
+    {
+     "tick_utc": 1795039500,
+     "tick_kst": "2026-11-19 07:05",
+     "n_eval_symbols": 3,
+     "peer_count_current": 3,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.12
+    },
+    {
+     "tick_utc": 1795040100,
+     "tick_kst": "2026-11-19 07:15",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.1033
+    },
+    {
+     "tick_utc": 1795041300,
+     "tick_kst": "2026-11-19 07:35",
+     "n_eval_symbols": 4,
+     "peer_count_current": 4,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.12
+    },
+    {
+     "tick_utc": 1795041900,
+     "tick_kst": "2026-11-19 07:45",
+     "n_eval_symbols": 8,
+     "peer_count_current": 8,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.1033
+    },
+    {
+     "tick_utc": 1795042200,
+     "tick_kst": "2026-11-19 07:50",
+     "n_eval_symbols": 16,
+     "peer_count_current": 16,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0467
+    },
+    {
+     "tick_utc": 1795042500,
+     "tick_kst": "2026-11-19 07:55",
+     "n_eval_symbols": 12,
+     "peer_count_current": 12,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0467
+    },
+    {
+     "tick_utc": 1795042800,
+     "tick_kst": "2026-11-19 08:00",
+     "n_eval_symbols": 7,
+     "peer_count_current": 7,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0433
+    },
+    {
+     "tick_utc": 1795045200,
+     "tick_kst": "2026-11-19 08:40",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0167
+    },
+    {
+     "tick_utc": 1795046700,
+     "tick_kst": "2026-11-19 09:05",
+     "n_eval_symbols": 3,
+     "peer_count_current": 3,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0233
+    },
+    {
+     "tick_utc": 1795047000,
+     "tick_kst": "2026-11-19 09:10",
+     "n_eval_symbols": 8,
+     "peer_count_current": 8,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0233
+    },
+    {
+     "tick_utc": 1795047300,
+     "tick_kst": "2026-11-19 09:15",
+     "n_eval_symbols": 10,
+     "peer_count_current": 10,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0267
+    },
+    {
+     "tick_utc": 1795047600,
+     "tick_kst": "2026-11-19 09:20",
+     "n_eval_symbols": 10,
+     "peer_count_current": 10,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0233
+    },
+    {
+     "tick_utc": 1795048200,
+     "tick_kst": "2026-11-19 09:30",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0233
+    },
+    {
+     "tick_utc": 1795048500,
+     "tick_kst": "2026-11-19 09:35",
+     "n_eval_symbols": 4,
+     "peer_count_current": 4,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0233
+    },
+    {
+     "tick_utc": 1795048800,
+     "tick_kst": "2026-11-19 09:40",
+     "n_eval_symbols": 4,
+     "peer_count_current": 4,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0333
+    },
+    {
+     "tick_utc": 1795049100,
+     "tick_kst": "2026-11-19 09:45",
+     "n_eval_symbols": 3,
+     "peer_count_current": 3,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0333
+    },
+    {
+     "tick_utc": 1795049400,
+     "tick_kst": "2026-11-19 09:50",
+     "n_eval_symbols": 4,
+     "peer_count_current": 4,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0333
+    },
+    {
+     "tick_utc": 1795049700,
+     "tick_kst": "2026-11-19 09:55",
+     "n_eval_symbols": 4,
+     "peer_count_current": 4,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.03
+    },
+    {
+     "tick_utc": 1795114200,
+     "tick_kst": "2026-11-20 03:50",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.14
+    },
+    {
+     "tick_utc": 1795114800,
+     "tick_kst": "2026-11-20 04:00",
+     "n_eval_symbols": 5,
+     "peer_count_current": 5,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.1533
+    },
+    {
+     "tick_utc": 1795116000,
+     "tick_kst": "2026-11-20 04:20",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.1833
+    },
+    {
+     "tick_utc": 1795116300,
+     "tick_kst": "2026-11-20 04:25",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.1867
+    },
+    {
+     "tick_utc": 1795116900,
+     "tick_kst": "2026-11-20 04:35",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.2
+    },
+    {
+     "tick_utc": 1795117200,
+     "tick_kst": "2026-11-20 04:40",
+     "n_eval_symbols": 4,
+     "peer_count_current": 4,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.1967
+    },
+    {
+     "tick_utc": 1795117500,
+     "tick_kst": "2026-11-20 04:45",
+     "n_eval_symbols": 4,
+     "peer_count_current": 4,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.2067
+    },
+    {
+     "tick_utc": 1795118100,
+     "tick_kst": "2026-11-20 04:55",
+     "n_eval_symbols": 3,
+     "peer_count_current": 3,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.2167
+    },
+    {
+     "tick_utc": 1795122900,
+     "tick_kst": "2026-11-20 06:15",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.1033
+    },
+    {
+     "tick_utc": 1795123200,
+     "tick_kst": "2026-11-20 06:20",
+     "n_eval_symbols": 4,
+     "peer_count_current": 4,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0833
+    },
+    {
+     "tick_utc": 1795123500,
+     "tick_kst": "2026-11-20 06:25",
+     "n_eval_symbols": 6,
+     "peer_count_current": 6,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0833
+    },
+    {
+     "tick_utc": 1795123800,
+     "tick_kst": "2026-11-20 06:30",
+     "n_eval_symbols": 7,
+     "peer_count_current": 7,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0867
+    },
+    {
+     "tick_utc": 1795124100,
+     "tick_kst": "2026-11-20 06:35",
+     "n_eval_symbols": 5,
+     "peer_count_current": 5,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.08
+    },
+    {
+     "tick_utc": 1795124400,
+     "tick_kst": "2026-11-20 06:40",
+     "n_eval_symbols": 4,
+     "peer_count_current": 4,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.08
+    },
+    {
+     "tick_utc": 1795124700,
+     "tick_kst": "2026-11-20 06:45",
+     "n_eval_symbols": 9,
+     "peer_count_current": 9,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.07
+    },
+    {
+     "tick_utc": 1795125000,
+     "tick_kst": "2026-11-20 06:50",
+     "n_eval_symbols": 11,
+     "peer_count_current": 11,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0667
+    },
+    {
+     "tick_utc": 1795125300,
+     "tick_kst": "2026-11-20 06:55",
+     "n_eval_symbols": 10,
+     "peer_count_current": 10,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.06
+    },
+    {
+     "tick_utc": 1795128000,
+     "tick_kst": "2026-11-20 07:40",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0467
+    },
+    {
+     "tick_utc": 1795129200,
+     "tick_kst": "2026-11-20 08:00",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0567
+    },
+    {
+     "tick_utc": 1795129500,
+     "tick_kst": "2026-11-20 08:05",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.06
+    },
+    {
+     "tick_utc": 1795130100,
+     "tick_kst": "2026-11-20 08:15",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0633
+    },
+    {
+     "tick_utc": 1795131000,
+     "tick_kst": "2026-11-20 08:30",
+     "n_eval_symbols": 4,
+     "peer_count_current": 4,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0733
+    },
+    {
+     "tick_utc": 1795131300,
+     "tick_kst": "2026-11-20 08:35",
+     "n_eval_symbols": 7,
+     "peer_count_current": 7,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0667
+    },
+    {
+     "tick_utc": 1795131600,
+     "tick_kst": "2026-11-20 08:40",
+     "n_eval_symbols": 6,
+     "peer_count_current": 6,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0667
+    },
+    {
+     "tick_utc": 1795132200,
+     "tick_kst": "2026-11-20 08:50",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0667
+    },
+    {
+     "tick_utc": 1795133400,
+     "tick_kst": "2026-11-20 09:10",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0467
+    },
+    {
+     "tick_utc": 1795133700,
+     "tick_kst": "2026-11-20 09:15",
+     "n_eval_symbols": 3,
+     "peer_count_current": 3,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.04
+    },
+    {
+     "tick_utc": 1795134000,
+     "tick_kst": "2026-11-20 09:20",
+     "n_eval_symbols": 5,
+     "peer_count_current": 5,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.04
+    },
+    {
+     "tick_utc": 1795134300,
+     "tick_kst": "2026-11-20 09:25",
+     "n_eval_symbols": 4,
+     "peer_count_current": 4,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.04
+    },
+    {
+     "tick_utc": 1795134600,
+     "tick_kst": "2026-11-20 09:30",
+     "n_eval_symbols": 9,
+     "peer_count_current": 9,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0367
+    },
+    {
+     "tick_utc": 1795134900,
+     "tick_kst": "2026-11-20 09:35",
+     "n_eval_symbols": 10,
+     "peer_count_current": 10,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0333
+    },
+    {
+     "tick_utc": 1795135200,
+     "tick_kst": "2026-11-20 09:40",
+     "n_eval_symbols": 3,
+     "peer_count_current": 3,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.03
+    },
+    {
+     "tick_utc": 1795135500,
+     "tick_kst": "2026-11-20 09:45",
+     "n_eval_symbols": 3,
+     "peer_count_current": 3,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0367
+    },
+    {
+     "tick_utc": 1795135800,
+     "tick_kst": "2026-11-20 09:50",
+     "n_eval_symbols": 7,
+     "peer_count_current": 7,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.03
+    },
+    {
+     "tick_utc": 1795141800,
+     "tick_kst": "2026-11-20 11:30",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0167
+    },
+    {
+     "tick_utc": 1795142100,
+     "tick_kst": "2026-11-20 11:35",
+     "n_eval_symbols": 4,
+     "peer_count_current": 4,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0167
+    },
+    {
+     "tick_utc": 1795142400,
+     "tick_kst": "2026-11-20 11:40",
+     "n_eval_symbols": 7,
+     "peer_count_current": 7,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0167
+    },
+    {
+     "tick_utc": 1795142700,
+     "tick_kst": "2026-11-20 11:45",
+     "n_eval_symbols": 11,
+     "peer_count_current": 11,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0167
+    },
+    {
+     "tick_utc": 1795143000,
+     "tick_kst": "2026-11-20 11:50",
+     "n_eval_symbols": 9,
+     "peer_count_current": 9,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0167
+    },
+    {
+     "tick_utc": 1795143300,
+     "tick_kst": "2026-11-20 11:55",
+     "n_eval_symbols": 3,
+     "peer_count_current": 3,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0267
+    },
+    {
+     "tick_utc": 1795143600,
+     "tick_kst": "2026-11-20 12:00",
+     "n_eval_symbols": 3,
+     "peer_count_current": 3,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0267
+    },
+    {
+     "tick_utc": 1795143900,
+     "tick_kst": "2026-11-20 12:05",
+     "n_eval_symbols": 7,
+     "peer_count_current": 7,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0267
+    },
+    {
+     "tick_utc": 1795144200,
+     "tick_kst": "2026-11-20 12:10",
+     "n_eval_symbols": 13,
+     "peer_count_current": 13,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0233
+    },
+    {
+     "tick_utc": 1795144500,
+     "tick_kst": "2026-11-20 12:15",
+     "n_eval_symbols": 10,
+     "peer_count_current": 10,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0233
+    },
+    {
+     "tick_utc": 1795146900,
+     "tick_kst": "2026-11-20 12:55",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0167
+    },
+    {
+     "tick_utc": 1795147200,
+     "tick_kst": "2026-11-20 13:00",
+     "n_eval_symbols": 13,
+     "peer_count_current": 13,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0233
+    },
+    {
+     "tick_utc": 1795147500,
+     "tick_kst": "2026-11-20 13:05",
+     "n_eval_symbols": 15,
+     "peer_count_current": 15,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.03
+    },
+    {
+     "tick_utc": 1795147800,
+     "tick_kst": "2026-11-20 13:10",
+     "n_eval_symbols": 6,
+     "peer_count_current": 6,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0333
+    },
+    {
+     "tick_utc": 1795148100,
+     "tick_kst": "2026-11-20 13:15",
+     "n_eval_symbols": 3,
+     "peer_count_current": 3,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0333
+    },
+    {
+     "tick_utc": 1795148400,
+     "tick_kst": "2026-11-20 13:20",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0333
+    },
+    {
+     "tick_utc": 1795148700,
+     "tick_kst": "2026-11-20 13:25",
+     "n_eval_symbols": 6,
+     "peer_count_current": 6,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.03
+    },
+    {
+     "tick_utc": 1795149900,
+     "tick_kst": "2026-11-20 13:45",
+     "n_eval_symbols": 3,
+     "peer_count_current": 3,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0267
+    },
+    {
+     "tick_utc": 1795150200,
+     "tick_kst": "2026-11-20 13:50",
+     "n_eval_symbols": 6,
+     "peer_count_current": 6,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0367
+    },
+    {
+     "tick_utc": 1795150500,
+     "tick_kst": "2026-11-20 13:55",
+     "n_eval_symbols": 9,
+     "peer_count_current": 9,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.03
+    },
+    {
+     "tick_utc": 1795150800,
+     "tick_kst": "2026-11-20 14:00",
+     "n_eval_symbols": 10,
+     "peer_count_current": 10,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0267
+    },
+    {
+     "tick_utc": 1795151100,
+     "tick_kst": "2026-11-20 14:05",
+     "n_eval_symbols": 6,
+     "peer_count_current": 6,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.02
+    },
+    {
+     "tick_utc": 1795151400,
+     "tick_kst": "2026-11-20 14:10",
+     "n_eval_symbols": 7,
+     "peer_count_current": 7,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.02
+    },
+    {
+     "tick_utc": 1795151700,
+     "tick_kst": "2026-11-20 14:15",
+     "n_eval_symbols": 9,
+     "peer_count_current": 9,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.02
+    },
+    {
+     "tick_utc": 1795153800,
+     "tick_kst": "2026-11-20 14:50",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0133
+    },
+    {
+     "tick_utc": 1795154100,
+     "tick_kst": "2026-11-20 14:55",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0133
+    },
+    {
+     "tick_utc": 1795154400,
+     "tick_kst": "2026-11-20 15:00",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.02
+    },
+    {
+     "tick_utc": 1795156500,
+     "tick_kst": "2026-11-20 15:35",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0733
+    },
+    {
+     "tick_utc": 1795158000,
+     "tick_kst": "2026-11-20 16:00",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0733
+    },
+    {
+     "tick_utc": 1795158300,
+     "tick_kst": "2026-11-20 16:05",
+     "n_eval_symbols": 5,
+     "peer_count_current": 5,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.08
+    },
+    {
+     "tick_utc": 1795158600,
+     "tick_kst": "2026-11-20 16:10",
+     "n_eval_symbols": 7,
+     "peer_count_current": 7,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0867
+    },
+    {
+     "tick_utc": 1795158900,
+     "tick_kst": "2026-11-20 16:15",
+     "n_eval_symbols": 4,
+     "peer_count_current": 4,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.09
+    },
+    {
+     "tick_utc": 1795159500,
+     "tick_kst": "2026-11-20 16:25",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0867
+    },
+    {
+     "tick_utc": 1795161000,
+     "tick_kst": "2026-11-20 16:50",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0933
+    },
+    {
+     "tick_utc": 1795161300,
+     "tick_kst": "2026-11-20 16:55",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0967
+    },
+    {
+     "tick_utc": 1795161600,
+     "tick_kst": "2026-11-20 17:00",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0933
+    },
+    {
+     "tick_utc": 1795163700,
+     "tick_kst": "2026-11-20 17:35",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0367
+    },
+    {
+     "tick_utc": 1795164000,
+     "tick_kst": "2026-11-20 17:40",
+     "n_eval_symbols": 6,
+     "peer_count_current": 6,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0367
+    },
+    {
+     "tick_utc": 1795171200,
+     "tick_kst": "2026-11-20 19:40",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.05
+    },
+    {
+     "tick_utc": 1795172100,
+     "tick_kst": "2026-11-20 19:55",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0433
+    },
+    {
+     "tick_utc": 1795173300,
+     "tick_kst": "2026-11-20 20:15",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0533
+    },
+    {
+     "tick_utc": 1795173600,
+     "tick_kst": "2026-11-20 20:20",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0567
+    },
+    {
+     "tick_utc": 1795173900,
+     "tick_kst": "2026-11-20 20:25",
+     "n_eval_symbols": 3,
+     "peer_count_current": 3,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.06
+    },
+    {
+     "tick_utc": 1795174200,
+     "tick_kst": "2026-11-20 20:30",
+     "n_eval_symbols": 3,
+     "peer_count_current": 3,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0533
+    },
+    {
+     "tick_utc": 1795175100,
+     "tick_kst": "2026-11-20 20:45",
+     "n_eval_symbols": 9,
+     "peer_count_current": 9,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0467
+    },
+    {
+     "tick_utc": 1795175400,
+     "tick_kst": "2026-11-20 20:50",
+     "n_eval_symbols": 14,
+     "peer_count_current": 14,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0267
+    },
+    {
+     "tick_utc": 1795175700,
+     "tick_kst": "2026-11-20 20:55",
+     "n_eval_symbols": 15,
+     "peer_count_current": 15,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0233
+    },
+    {
+     "tick_utc": 1795177800,
+     "tick_kst": "2026-11-20 21:30",
+     "n_eval_symbols": 4,
+     "peer_count_current": 4,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0167
+    },
+    {
+     "tick_utc": 1795179600,
+     "tick_kst": "2026-11-20 22:00",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0467
+    },
+    {
+     "tick_utc": 1795182000,
+     "tick_kst": "2026-11-20 22:40",
+     "n_eval_symbols": 3,
+     "peer_count_current": 3,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.04
+    },
+    {
+     "tick_utc": 1795182300,
+     "tick_kst": "2026-11-20 22:45",
+     "n_eval_symbols": 5,
+     "peer_count_current": 5,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.04
+    },
+    {
+     "tick_utc": 1795183200,
+     "tick_kst": "2026-11-20 23:00",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.03
+    },
+    {
+     "tick_utc": 1795183800,
+     "tick_kst": "2026-11-20 23:10",
+     "n_eval_symbols": 3,
+     "peer_count_current": 3,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0333
+    },
+    {
+     "tick_utc": 1795190400,
+     "tick_kst": "2026-11-21 01:00",
+     "n_eval_symbols": 11,
+     "peer_count_current": 11,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0
+    },
+    {
+     "tick_utc": 1795190700,
+     "tick_kst": "2026-11-21 01:05",
+     "n_eval_symbols": 24,
+     "peer_count_current": 24,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0
+    },
+    {
+     "tick_utc": 1795191000,
+     "tick_kst": "2026-11-21 01:10",
+     "n_eval_symbols": 18,
+     "peer_count_current": 18,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0
+    },
+    {
+     "tick_utc": 1795191300,
+     "tick_kst": "2026-11-21 01:15",
+     "n_eval_symbols": 11,
+     "peer_count_current": 11,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0
+    },
+    {
+     "tick_utc": 1795201500,
+     "tick_kst": "2026-11-21 04:05",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.05
+    },
+    {
+     "tick_utc": 1795201800,
+     "tick_kst": "2026-11-21 04:10",
+     "n_eval_symbols": 6,
+     "peer_count_current": 6,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0567
+    },
+    {
+     "tick_utc": 1795204200,
+     "tick_kst": "2026-11-21 04:50",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.03
+    },
+    {
+     "tick_utc": 1795204500,
+     "tick_kst": "2026-11-21 04:55",
+     "n_eval_symbols": 6,
+     "peer_count_current": 6,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.03
+    },
+    {
+     "tick_utc": 1795219800,
+     "tick_kst": "2026-11-21 09:10",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0167
+    },
+    {
+     "tick_utc": 1795220100,
+     "tick_kst": "2026-11-21 09:15",
+     "n_eval_symbols": 6,
+     "peer_count_current": 6,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0067
+    },
+    {
+     "tick_utc": 1795224900,
+     "tick_kst": "2026-11-21 10:35",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.02
+    },
+    {
+     "tick_utc": 1795225200,
+     "tick_kst": "2026-11-21 10:40",
+     "n_eval_symbols": 6,
+     "peer_count_current": 6,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.02
+    },
+    {
+     "tick_utc": 1795226100,
+     "tick_kst": "2026-11-21 10:55",
+     "n_eval_symbols": 6,
+     "peer_count_current": 6,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0267
+    },
+    {
+     "tick_utc": 1795234500,
+     "tick_kst": "2026-11-21 13:15",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0
+    },
+    {
+     "tick_utc": 1795234800,
+     "tick_kst": "2026-11-21 13:20",
+     "n_eval_symbols": 6,
+     "peer_count_current": 6,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0
+    },
+    {
+     "tick_utc": 1795236600,
+     "tick_kst": "2026-11-21 13:50",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0
+    },
+    {
+     "tick_utc": 1795236900,
+     "tick_kst": "2026-11-21 13:55",
+     "n_eval_symbols": 4,
+     "peer_count_current": 4,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0
+    },
+    {
+     "tick_utc": 1795237200,
+     "tick_kst": "2026-11-21 14:00",
+     "n_eval_symbols": 5,
+     "peer_count_current": 5,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0
+    },
+    {
+     "tick_utc": 1795253400,
+     "tick_kst": "2026-11-21 18:30",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0233
+    },
+    {
+     "tick_utc": 1795276800,
+     "tick_kst": "2026-11-22 01:00",
+     "n_eval_symbols": 3,
+     "peer_count_current": 3,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0433
+    },
+    {
+     "tick_utc": 1795277100,
+     "tick_kst": "2026-11-22 01:05",
+     "n_eval_symbols": 14,
+     "peer_count_current": 14,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.05
+    },
+    {
+     "tick_utc": 1795277400,
+     "tick_kst": "2026-11-22 01:10",
+     "n_eval_symbols": 14,
+     "peer_count_current": 14,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0533
+    },
+    {
+     "tick_utc": 1795279200,
+     "tick_kst": "2026-11-22 01:40",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0733
+    },
+    {
+     "tick_utc": 1795279500,
+     "tick_kst": "2026-11-22 01:45",
+     "n_eval_symbols": 5,
+     "peer_count_current": 5,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0733
+    },
+    {
+     "tick_utc": 1795282200,
+     "tick_kst": "2026-11-22 02:30",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.1633
+    },
+    {
+     "tick_utc": 1795282500,
+     "tick_kst": "2026-11-22 02:35",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.1633
+    },
+    {
+     "tick_utc": 1795292700,
+     "tick_kst": "2026-11-22 05:25",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.2567
+    },
+    {
+     "tick_utc": 1795355400,
+     "tick_kst": "2026-11-22 22:50",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0433
+    },
+    {
+     "tick_utc": 1795355700,
+     "tick_kst": "2026-11-22 22:55",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0467
+    },
+    {
+     "tick_utc": 1795356000,
+     "tick_kst": "2026-11-22 23:00",
+     "n_eval_symbols": 5,
+     "peer_count_current": 5,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0467
+    },
+    {
+     "tick_utc": 1795363200,
+     "tick_kst": "2026-11-23 01:00",
+     "n_eval_symbols": 4,
+     "peer_count_current": 4,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.1067
+    },
+    {
+     "tick_utc": 1795363500,
+     "tick_kst": "2026-11-23 01:05",
+     "n_eval_symbols": 5,
+     "peer_count_current": 5,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.1033
+    },
+    {
+     "tick_utc": 1795373400,
+     "tick_kst": "2026-11-23 03:50",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.1733
+    },
+    {
+     "tick_utc": 1795373700,
+     "tick_kst": "2026-11-23 03:55",
+     "n_eval_symbols": 4,
+     "peer_count_current": 4,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.18
+    },
+    {
+     "tick_utc": 1795374600,
+     "tick_kst": "2026-11-23 04:10",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.24
+    },
+    {
+     "tick_utc": 1795378500,
+     "tick_kst": "2026-11-23 05:15",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.2767
+    },
+    {
+     "tick_utc": 1795378800,
+     "tick_kst": "2026-11-23 05:20",
+     "n_eval_symbols": 3,
+     "peer_count_current": 3,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.3033
+    },
+    {
+     "tick_utc": 1795379100,
+     "tick_kst": "2026-11-23 05:25",
+     "n_eval_symbols": 4,
+     "peer_count_current": 4,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.2867
+    },
+    {
+     "tick_utc": 1795379400,
+     "tick_kst": "2026-11-23 05:30",
+     "n_eval_symbols": 3,
+     "peer_count_current": 3,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.2767
+    },
+    {
+     "tick_utc": 1795379700,
+     "tick_kst": "2026-11-23 05:35",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.2733
+    },
+    {
+     "tick_utc": 1795384800,
+     "tick_kst": "2026-11-23 07:00",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.14
+    },
+    {
+     "tick_utc": 1795385100,
+     "tick_kst": "2026-11-23 07:05",
+     "n_eval_symbols": 3,
+     "peer_count_current": 3,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.1433
+    },
+    {
+     "tick_utc": 1795385400,
+     "tick_kst": "2026-11-23 07:10",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.1367
+    },
+    {
+     "tick_utc": 1795386000,
+     "tick_kst": "2026-11-23 07:20",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.1067
+    },
+    {
+     "tick_utc": 1795386300,
+     "tick_kst": "2026-11-23 07:25",
+     "n_eval_symbols": 3,
+     "peer_count_current": 3,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0767
+    },
+    {
+     "tick_utc": 1795386600,
+     "tick_kst": "2026-11-23 07:30",
+     "n_eval_symbols": 4,
+     "peer_count_current": 4,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.07
+    },
+    {
+     "tick_utc": 1795391100,
+     "tick_kst": "2026-11-23 08:45",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.08
+    },
+    {
+     "tick_utc": 1795393500,
+     "tick_kst": "2026-11-23 09:25",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0467
+    },
+    {
+     "tick_utc": 1795393800,
+     "tick_kst": "2026-11-23 09:30",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0433
+    },
+    {
+     "tick_utc": 1795394100,
+     "tick_kst": "2026-11-23 09:35",
+     "n_eval_symbols": 5,
+     "peer_count_current": 5,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.05
+    },
+    {
+     "tick_utc": 1795405200,
+     "tick_kst": "2026-11-23 12:40",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.02
+    },
+    {
+     "tick_utc": 1795406700,
+     "tick_kst": "2026-11-23 13:05",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0267
+    },
+    {
+     "tick_utc": 1795418700,
+     "tick_kst": "2026-11-23 16:25",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0867
+    },
+    {
+     "tick_utc": 1795419000,
+     "tick_kst": "2026-11-23 16:30",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0967
+    },
+    {
+     "tick_utc": 1795419300,
+     "tick_kst": "2026-11-23 16:35",
+     "n_eval_symbols": 3,
+     "peer_count_current": 3,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0833
+    },
+    {
+     "tick_utc": 1795419600,
+     "tick_kst": "2026-11-23 16:40",
+     "n_eval_symbols": 6,
+     "peer_count_current": 6,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.08
+    },
+    {
+     "tick_utc": 1795419900,
+     "tick_kst": "2026-11-23 16:45",
+     "n_eval_symbols": 5,
+     "peer_count_current": 5,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0833
+    },
+    {
+     "tick_utc": 1795420500,
+     "tick_kst": "2026-11-23 16:55",
+     "n_eval_symbols": 4,
+     "peer_count_current": 4,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0733
+    },
+    {
+     "tick_utc": 1795421100,
+     "tick_kst": "2026-11-23 17:05",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.07
+    },
+    {
+     "tick_utc": 1795422000,
+     "tick_kst": "2026-11-23 17:20",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0567
+    },
+    {
+     "tick_utc": 1795422300,
+     "tick_kst": "2026-11-23 17:25",
+     "n_eval_symbols": 5,
+     "peer_count_current": 5,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.06
+    },
+    {
+     "tick_utc": 1795422900,
+     "tick_kst": "2026-11-23 17:35",
+     "n_eval_symbols": 1,
+     "peer_count_current": 1,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0833
+    },
+    {
+     "tick_utc": 1795423200,
+     "tick_kst": "2026-11-23 17:40",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.0867
+    },
+    {
+     "tick_utc": 1795423500,
+     "tick_kst": "2026-11-23 17:45",
+     "n_eval_symbols": 2,
+     "peer_count_current": 2,
+     "peer_count_302": 300,
+     "missing_rate_max": 0.09
+    }
+   ],
+   "implementation_bug": "p76_pwatch50_shadow.py 는 peers = 해당 틱에 등장한 GEN3 평가대상 종목만 사용. 302종목 횡단면이 아니며, peer_count 가 1~수 개로 붕괴해 rs_pct15/30/60 이 사실상 '거래들 사이의 순위'가 된다."
+  },
+  "frozen_gate_audit": {
+   "gate": {
+    "liq_min_krw": 1000000,
+    "fill60_min": 0.5,
+    "tvx_min": 1.2,
+    "r5_max_30m": 0.03
+   },
+   "n": 521,
+   "n_pass": 135,
+   "pass_rate": 0.2591,
+   "note": "동결 WATCH 모델은 이 게이트를 통과한 셀에서만 정의된다. GEN3 신호를 게이트 밖에서 채점하면 모델 사용 조건 위반."
+  },
+  "watch_eval": {
+   "n_trades": 521,
+   "n_scored_true": 521,
+   "n_missing_current": 6,
+   "n_missing_true": 0,
+   "original": {
+    "arm": "p_current>=0.1022 (기존 구현 27건)",
+    "stats": {
+     "n": 27,
+     "mean": -0.2344,
+     "median": -1.033,
+     "sum": -6.328,
+     "win": 0.3333,
+     "ci95": [
+      -2.269,
+      2.6249
+     ],
+     "mdd": -38.806,
+     "mean_full": -1.0344
+    },
+    "symbols": [
+     "KRW-BLUR",
+     "KRW-BMT",
+     "KRW-BREV",
+     "KRW-CASHCAT",
+     "KRW-CYBER",
+     "KRW-DOS",
+     "KRW-MEGA",
+     "KRW-META2",
+     "KRW-MMT",
+     "KRW-NCT",
+     "KRW-PIEVERSE",
+     "KRW-PROM",
+     "KRW-PUFFER",
+     "KRW-QUID",
+     "KRW-ZKC",
+     "KRW-ZKP"
+    ]
+   },
+   "corrected": {
+    "arm": "p_true(302종목 횡단면, 같은 틱)>=0.1022",
+    "stats": {
+     "n": 21,
+     "mean": 0.0124,
+     "median": -1.033,
+     "sum": 0.261,
+     "win": 0.381,
+     "ci95": [
+      -2.4896,
+      3.6878
+     ],
+     "mdd": -32.882,
+     "mean_full": -0.7876
+    },
+    "symbols": [
+     "KRW-BLUR",
+     "KRW-BREV",
+     "KRW-CASHCAT",
+     "KRW-CYBER",
+     "KRW-DOS",
+     "KRW-MEGA",
+     "KRW-META2",
+     "KRW-MMT",
+     "KRW-NCT",
+     "KRW-PIEVERSE",
+     "KRW-PROM",
+     "KRW-PUFFER",
+     "KRW-QUID",
+     "KRW-ZKC",
+     "KRW-ZKP"
+    ],
+    "n_agree_with_original": 20
+   },
+   "corrected_asof": {
+    "arm": "p_asof(신호봉 마감 후 첫 틱, 인과)>=0.1022",
+    "stats": {
+     "n": 21,
+     "mean": 0.2648,
+     "median": -1.159,
+     "sum": 5.56,
+     "win": 0.3333,
+     "ci95": [
+      -1.948,
+      3.6367
+     ],
+     "mdd": -26.043,
+     "mean_full": -0.5352
+    },
+    "symbols": [
+     "KRW-BLUR",
+     "KRW-CYBER",
+     "KRW-DOS",
+     "KRW-IRYS",
+     "KRW-MEGA",
+     "KRW-META2",
+     "KRW-MMT",
+     "KRW-NCT",
+     "KRW-PIEVERSE",
+     "KRW-PROM",
+     "KRW-PUFFER",
+     "KRW-QUID",
+     "KRW-ZKC",
+     "KRW-ZKP"
+    ]
+   },
+   "corrected_panel_align": {
+    "arm": "p_true(302 횡단면, 패널 정렬 i-1, 같은 틱)>=0.1022",
+    "stats": {
+     "n": 21,
+     "mean": 0.033,
+     "median": -0.682,
+     "sum": 0.693,
+     "win": 0.381,
+     "ci95": [
+      -2.4375,
+      3.591
+     ],
+     "mdd": -31.849,
+     "mean_full": -0.767
+    },
+    "symbols": [
+     "KRW-BLUR",
+     "KRW-CASHCAT",
+     "KRW-CYBER",
+     "KRW-DOS",
+     "KRW-DRV",
+     "KRW-MEGA",
+     "KRW-META2",
+     "KRW-MMT",
+     "KRW-NCT",
+     "KRW-PIEVERSE",
+     "KRW-PROM",
+     "KRW-PUFFER",
+     "KRW-QUID",
+     "KRW-ZKC",
+     "KRW-ZKP"
+    ]
+   },
+   "baseline_all": {
+    "n": 521,
+    "mean": -0.1321,
+    "median": -0.2,
+    "sum": -68.82,
+    "win": 0.4434,
+    "ci95": [
+     -0.3484,
+     0.0884
+    ],
+    "mdd": -161.074,
+    "mean_full": -0.9321
+   },
+   "verdict": null
+  },
+  "immutable_shadow": {
+   "definition": "신호 시점에 계산 가능한 p_watch(과거 데이터만) — 이후 데이터가 바뀌어도 값이 변하지 않음",
+   "n": 521,
+   "items": [
+    {
+     "signal_time": "2026-11-18 17:35:00",
+     "symbol": "KRW-MPLX",
+     "p_watch_signal_time": 0.017860033121857296,
+     "pass_watch": 0,
+     "entry_time": "2026-11-18T17:37:00",
+     "exit_time": "2026-11-18T19:37:00",
+     "realized_pnl_pct": -0.918,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-18 17:34:00",
+     "symbol": "KRW-NCT",
+     "p_watch_signal_time": 0.1224476772305927,
+     "pass_watch": 1,
+     "entry_time": "2026-11-18T17:37:00",
+     "exit_time": "2026-11-18T19:37:00",
+     "realized_pnl_pct": 1.683,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-18 17:59:00",
+     "symbol": "KRW-UP2",
+     "p_watch_signal_time": 0.0394556715718143,
+     "pass_watch": 0,
+     "entry_time": "2026-11-18T18:10:00",
+     "exit_time": "2026-11-18T20:09:00",
+     "realized_pnl_pct": -3.443,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-18 18:33:00",
+     "symbol": "KRW-CARDS",
+     "p_watch_signal_time": 0.002794522255992382,
+     "pass_watch": 0,
+     "entry_time": "2026-11-18T18:45:00",
+     "exit_time": "2026-11-18T20:40:00",
+     "realized_pnl_pct": -2.458,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-18 19:03:00",
+     "symbol": "KRW-ICP",
+     "p_watch_signal_time": 0.001991666875993349,
+     "pass_watch": 0,
+     "entry_time": "2026-11-18T19:07:00",
+     "exit_time": "2026-11-18T21:07:00",
+     "realized_pnl_pct": 0.062,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-18 19:21:00",
+     "symbol": "KRW-POKT",
+     "p_watch_signal_time": 0.007325084758634104,
+     "pass_watch": 0,
+     "entry_time": "2026-11-18T19:36:00",
+     "exit_time": "2026-11-18T21:36:00",
+     "realized_pnl_pct": 0.7,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-18 19:33:00",
+     "symbol": "KRW-NCT",
+     "p_watch_signal_time": 0.06063431536832346,
+     "pass_watch": 0,
+     "entry_time": "2026-11-18T19:41:00",
+     "exit_time": "2026-11-18T21:41:00",
+     "realized_pnl_pct": 1.648,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-18 20:09:00",
+     "symbol": "KRW-UP2",
+     "p_watch_signal_time": 0.06260430467427323,
+     "pass_watch": 0,
+     "entry_time": "2026-11-18T20:11:00",
+     "exit_time": "2026-11-18T22:11:00",
+     "realized_pnl_pct": 0.258,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-18 20:38:00",
+     "symbol": "KRW-BREV",
+     "p_watch_signal_time": 0.04465154412703707,
+     "pass_watch": 0,
+     "entry_time": "2026-11-18T20:41:00",
+     "exit_time": "2026-11-18T22:41:00",
+     "realized_pnl_pct": -1.823,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-18 20:43:00",
+     "symbol": "KRW-LINEA",
+     "p_watch_signal_time": 0.004998502265146001,
+     "pass_watch": 0,
+     "entry_time": "2026-11-18T20:54:00",
+     "exit_time": "2026-11-18T22:32:00",
+     "realized_pnl_pct": 0.192,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-18 21:09:00",
+     "symbol": "KRW-AXIS",
+     "p_watch_signal_time": 0.02741253503463434,
+     "pass_watch": 0,
+     "entry_time": "2026-11-18T21:15:00",
+     "exit_time": "2026-11-18T23:15:00",
+     "realized_pnl_pct": -1.025,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-18 21:38:00",
+     "symbol": "KRW-KMNO",
+     "p_watch_signal_time": 0.0012538944430579414,
+     "pass_watch": 0,
+     "entry_time": "2026-11-18T21:40:00",
+     "exit_time": "2026-11-18T23:39:00",
+     "realized_pnl_pct": -1.36,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-18 21:36:00",
+     "symbol": "KRW-IMX",
+     "p_watch_signal_time": 0.001291169374638669,
+     "pass_watch": 0,
+     "entry_time": "2026-11-18T21:40:00",
+     "exit_time": "2026-11-18T23:40:00",
+     "realized_pnl_pct": -0.962,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-18 21:35:00",
+     "symbol": "KRW-QKC",
+     "p_watch_signal_time": 0.0016633259214752514,
+     "pass_watch": 0,
+     "entry_time": "2026-11-18T21:55:00",
+     "exit_time": "2026-11-18T23:55:00",
+     "realized_pnl_pct": -1.689,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-18 21:53:00",
+     "symbol": "KRW-BARD",
+     "p_watch_signal_time": 0.01646085235716809,
+     "pass_watch": 0,
+     "entry_time": "2026-11-18T21:59:00",
+     "exit_time": "2026-11-18T23:59:00",
+     "realized_pnl_pct": -1.031,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-18 21:48:00",
+     "symbol": "KRW-CASHCAT",
+     "p_watch_signal_time": 0.015907328695833244,
+     "pass_watch": 0,
+     "entry_time": "2026-11-18T22:00:00",
+     "exit_time": "2026-11-19T00:00:00",
+     "realized_pnl_pct": -2.377,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-18 22:05:00",
+     "symbol": "KRW-SKR",
+     "p_watch_signal_time": 0.018669105461111737,
+     "pass_watch": 0,
+     "entry_time": "2026-11-18T22:15:00",
+     "exit_time": "2026-11-19T00:15:00",
+     "realized_pnl_pct": 2.871,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-18 22:35:00",
+     "symbol": "KRW-DATA",
+     "p_watch_signal_time": 0.004345900527838586,
+     "pass_watch": 0,
+     "entry_time": "2026-11-18T22:42:00",
+     "exit_time": "2026-11-19T00:42:00",
+     "realized_pnl_pct": -2.614,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-18 22:43:00",
+     "symbol": "KRW-BREV",
+     "p_watch_signal_time": 0.09180930038155485,
+     "pass_watch": 0,
+     "entry_time": "2026-11-18T22:45:00",
+     "exit_time": "2026-11-19T00:45:00",
+     "realized_pnl_pct": -2.695,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-18 22:48:00",
+     "symbol": "KRW-ORBS",
+     "p_watch_signal_time": 0.022287913350293946,
+     "pass_watch": 0,
+     "entry_time": "2026-11-18T22:51:00",
+     "exit_time": "2026-11-19T00:51:00",
+     "realized_pnl_pct": -2.756,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-18 22:45:00",
+     "symbol": "KRW-OPG",
+     "p_watch_signal_time": 0.0018318168472622042,
+     "pass_watch": 0,
+     "entry_time": "2026-11-18T22:52:00",
+     "exit_time": "2026-11-19T00:50:00",
+     "realized_pnl_pct": -3.419,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-18 23:05:00",
+     "symbol": "KRW-NCT",
+     "p_watch_signal_time": 0.02402311496677541,
+     "pass_watch": 0,
+     "entry_time": "2026-11-18T23:12:00",
+     "exit_time": "2026-11-19T01:12:00",
+     "realized_pnl_pct": 6.269,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-18 23:01:00",
+     "symbol": "KRW-CARDS",
+     "p_watch_signal_time": 0.003012503205924778,
+     "pass_watch": 0,
+     "entry_time": "2026-11-18T23:10:00",
+     "exit_time": "2026-11-19T01:10:00",
+     "realized_pnl_pct": -1.592,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 04:53:00",
+     "symbol": "KRW-ERA",
+     "p_watch_signal_time": 0.009122391003642266,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T05:02:00",
+     "exit_time": "2026-11-19T07:02:00",
+     "realized_pnl_pct": -1.15,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 04:57:00",
+     "symbol": "KRW-CFG",
+     "p_watch_signal_time": 0.002386931794284388,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T05:02:00",
+     "exit_time": "2026-11-19T07:02:00",
+     "realized_pnl_pct": -4.007,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 04:57:00",
+     "symbol": "KRW-RE",
+     "p_watch_signal_time": 0.00217840775934487,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T05:01:00",
+     "exit_time": "2026-11-19T06:57:00",
+     "realized_pnl_pct": 0.113,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 04:55:00",
+     "symbol": "KRW-PUMP",
+     "p_watch_signal_time": 0.002642786004247512,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T05:02:00",
+     "exit_time": "2026-11-19T07:02:00",
+     "realized_pnl_pct": -0.487,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 04:52:00",
+     "symbol": "KRW-SAHARA",
+     "p_watch_signal_time": 0.0016794693981122943,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T05:05:00",
+     "exit_time": "2026-11-19T06:58:00",
+     "realized_pnl_pct": -0.2,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 04:54:00",
+     "symbol": "KRW-ATH",
+     "p_watch_signal_time": 0.0023463351798303877,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T05:06:00",
+     "exit_time": "2026-11-19T07:06:00",
+     "realized_pnl_pct": 0.359,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 05:47:00",
+     "symbol": "KRW-O",
+     "p_watch_signal_time": 0.005336577510338705,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T05:54:00",
+     "exit_time": "2026-11-19T07:47:00",
+     "realized_pnl_pct": 0.348,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 05:48:00",
+     "symbol": "KRW-WET",
+     "p_watch_signal_time": 0.0023926639446155873,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T05:53:00",
+     "exit_time": "2026-11-19T07:51:00",
+     "realized_pnl_pct": -0.743,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 05:42:00",
+     "symbol": "KRW-ZK",
+     "p_watch_signal_time": 0.0027137391081522117,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T05:53:00",
+     "exit_time": "2026-11-19T07:51:00",
+     "realized_pnl_pct": -1.141,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 06:37:00",
+     "symbol": "KRW-MON",
+     "p_watch_signal_time": 0.0020371718184161126,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T06:43:00",
+     "exit_time": "2026-11-19T08:34:00",
+     "realized_pnl_pct": -0.714,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 06:34:00",
+     "symbol": "KRW-SYRUP",
+     "p_watch_signal_time": 0.004087636772778279,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T06:43:00",
+     "exit_time": "2026-11-19T08:41:00",
+     "realized_pnl_pct": 2.139,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 06:31:00",
+     "symbol": "KRW-WAVES",
+     "p_watch_signal_time": 0.007285649438268316,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T06:45:00",
+     "exit_time": "2026-11-19T08:43:00",
+     "realized_pnl_pct": -0.2,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 06:43:00",
+     "symbol": "KRW-BREV",
+     "p_watch_signal_time": 0.02962255349120221,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T06:51:00",
+     "exit_time": "2026-11-19T08:48:00",
+     "realized_pnl_pct": -1.951,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 06:43:00",
+     "symbol": "KRW-CAP",
+     "p_watch_signal_time": 0.006043251759949156,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T06:51:00",
+     "exit_time": "2026-11-19T08:48:00",
+     "realized_pnl_pct": -0.956,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 06:42:00",
+     "symbol": "KRW-META2",
+     "p_watch_signal_time": 0.007844007928380126,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T06:51:00",
+     "exit_time": "2026-11-19T08:48:00",
+     "realized_pnl_pct": 5.109,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 06:43:00",
+     "symbol": "KRW-BARD",
+     "p_watch_signal_time": 0.0052662845522096526,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T06:52:00",
+     "exit_time": "2026-11-19T08:52:00",
+     "realized_pnl_pct": -0.2,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 06:43:00",
+     "symbol": "KRW-2Z",
+     "p_watch_signal_time": 0.001621047739681046,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T06:56:00",
+     "exit_time": "2026-11-19T08:52:00",
+     "realized_pnl_pct": 0.668,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 07:08:00",
+     "symbol": "KRW-CFG",
+     "p_watch_signal_time": 0.011503528291123201,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T07:11:00",
+     "exit_time": "2026-11-19T09:08:00",
+     "realized_pnl_pct": -6.052,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 07:08:00",
+     "symbol": "KRW-ERA",
+     "p_watch_signal_time": 0.008621308994649832,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T07:11:00",
+     "exit_time": "2026-11-19T09:07:00",
+     "realized_pnl_pct": 1.081,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 07:06:00",
+     "symbol": "KRW-BERA",
+     "p_watch_signal_time": 0.0041949940217563715,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T07:11:00",
+     "exit_time": "2026-11-19T09:08:00",
+     "realized_pnl_pct": -0.2,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 07:18:00",
+     "symbol": "KRW-BMT",
+     "p_watch_signal_time": 0.004773761817199483,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T07:25:00",
+     "exit_time": "2026-11-19T09:23:00",
+     "realized_pnl_pct": -0.2,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 07:15:00",
+     "symbol": "KRW-SKR",
+     "p_watch_signal_time": 0.004329911992390691,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T07:25:00",
+     "exit_time": "2026-11-19T09:21:00",
+     "realized_pnl_pct": 0.568,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 07:38:00",
+     "symbol": "KRW-ZKC",
+     "p_watch_signal_time": 0.06589121283961535,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T07:42:00",
+     "exit_time": "2026-11-19T09:42:00",
+     "realized_pnl_pct": 1.011,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 07:38:00",
+     "symbol": "KRW-ZKP",
+     "p_watch_signal_time": 0.023470030941108184,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T07:42:00",
+     "exit_time": "2026-11-19T09:42:00",
+     "realized_pnl_pct": -1.075,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 07:36:00",
+     "symbol": "KRW-PENGU",
+     "p_watch_signal_time": 0.0033776531983589274,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T07:42:00",
+     "exit_time": "2026-11-19T09:42:00",
+     "realized_pnl_pct": 0.743,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 07:37:00",
+     "symbol": "KRW-0G",
+     "p_watch_signal_time": 0.002374634783002708,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T07:44:00",
+     "exit_time": "2026-11-19T09:43:00",
+     "realized_pnl_pct": 0.38,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 07:48:00",
+     "symbol": "KRW-POKT",
+     "p_watch_signal_time": 0.004515574901902483,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T07:52:00",
+     "exit_time": "2026-11-19T09:52:00",
+     "realized_pnl_pct": 0.325,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 07:48:00",
+     "symbol": "KRW-APT",
+     "p_watch_signal_time": 0.005882471085859367,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T07:52:00",
+     "exit_time": "2026-11-19T09:52:00",
+     "realized_pnl_pct": 1.706,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 07:48:00",
+     "symbol": "KRW-TRUMP",
+     "p_watch_signal_time": 0.005531644348903525,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T07:52:00",
+     "exit_time": "2026-11-19T09:51:00",
+     "realized_pnl_pct": 1.372,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 07:48:00",
+     "symbol": "KRW-BIRB",
+     "p_watch_signal_time": 0.00933658519833972,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T07:52:00",
+     "exit_time": "2026-11-19T09:52:00",
+     "realized_pnl_pct": 4.72,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 07:48:00",
+     "symbol": "KRW-FIL",
+     "p_watch_signal_time": 0.021054352671232,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T07:52:00",
+     "exit_time": "2026-11-19T09:50:00",
+     "realized_pnl_pct": 0.712,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 07:53:00",
+     "symbol": "KRW-MMT",
+     "p_watch_signal_time": 0.028584271036062415,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T07:58:00",
+     "exit_time": "2026-11-19T09:58:00",
+     "realized_pnl_pct": -6.749,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 07:49:00",
+     "symbol": "KRW-ZK",
+     "p_watch_signal_time": 0.00534594471180235,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T07:58:00",
+     "exit_time": "2026-11-19T09:58:00",
+     "realized_pnl_pct": -0.2,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 07:53:00",
+     "symbol": "KRW-ELSA",
+     "p_watch_signal_time": 0.0026890808030670755,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T07:58:00",
+     "exit_time": "2026-11-19T09:58:00",
+     "realized_pnl_pct": 2.84,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 07:48:00",
+     "symbol": "KRW-POWR",
+     "p_watch_signal_time": 0.0023120142539628454,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T08:00:00",
+     "exit_time": "2026-11-19T09:42:00",
+     "realized_pnl_pct": 2.125,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 07:53:00",
+     "symbol": "KRW-BABY",
+     "p_watch_signal_time": 0.0038198957440070125,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T08:02:00",
+     "exit_time": "2026-11-19T09:51:00",
+     "realized_pnl_pct": 1.582,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    },
+    {
+     "signal_time": "2026-11-19 07:53:00",
+     "symbol": "KRW-CP",
+     "p_watch_signal_time": 0.006881146298567263,
+     "pass_watch": 0,
+     "entry_time": "2026-11-19T08:00:00",
+     "exit_time": "2026-11-19T09:57:00",
+     "realized_pnl_pct": 2.88,
+     "note": "p_watch는 신호봉까지의 데이터만 사용(불변). pnl은 청산 후 확정값(사후)."
+    }
+   ],
+   "ex_post_note": "기존 27건 WATCH 평가는 이미 청산된 거래의 실현 pnl 로 평균을 낸 '사후 재채점'이다. 미래 Shadow 는 신호 시점 점수와 그 이후 실현을 분리 기록해야 한다."
+  }
+ },
+ "section_6_p70_live": {
+  "generated_kst": "2026-11-23T20:34:08+09:00",
+  "ledger": {
+   "file": "<WORKSPACE>/research/.p70_track_b/p70_multimarket_ledger.db",
+   "size_mb": 7.1,
+   "sha256_head": null,
+   "journal_mode": "wal",
+   "n_predictions": 1127,
+   "n_outcomes": 299,
+   "n_ticks": 59,
+   "n_receipts": 6372,
+   "span_kst": [
+    "2026-11-23 12:56:44",
+    "2026-11-23 16:57:23"
+   ],
+   "span_hours": 4.01,
+   "by_market": [
+    {
+     "market": "KR",
+     "n": 129,
+     "symbols": 76
+    },
+    {
+     "market": "UP",
+     "n": 998,
+     "symbols": 249
+    }
+   ],
+   "receipt_proven": [
+    {
+     "proven": 1,
+     "n": 1127
+    }
+   ],
+   "record_type": [
+    {
+     "t": "LIVE_PROSPECTIVE_SHADOW",
+     "n": 1127
+    }
+   ],
+   "source": [
+    {
+     "s": "p69_live_import",
+     "n": 315
+    },
+    {
+     "s": "p70_live_fast",
+     "n": 812
+    }
+   ],
+   "minutes_present": [
+    {
+     "minutes": 1,
+     "n": 165
+    },
+    {
+     "minutes": 2,
+     "n": 198
+    },
+    {
+     "minutes": 3,
+     "n": 187
+    },
+    {
+     "minutes": 4,
+     "n": 161
+    },
+    {
+     "minutes": 5,
+     "n": 416
+    }
+   ],
+   "status_by_horizon": [
+    {
+     "horizon": "24h",
+     "status": "NOT_MATURED",
+     "n": 1122
+    },
+    {
+     "horizon": "24h",
+     "status": "NO_DATA",
+     "n": 5
+    },
+    {
+     "horizon": "2h",
+     "status": "CONFIRMED",
+     "n": 299
+    },
+    {
+     "horizon": "2h",
+     "status": "DATA_STALE",
+     "n": 2
+    },
+    {
+     "horizon": "2h",
+     "status": "NOT_MATURED",
+     "n": 807
+    },
+    {
+     "horizon": "2h",
+     "status": "NO_DATA",
+     "n": 5
+    },
+    {
+     "horizon": "2h",
+     "status": "NO_FILL",
+     "n": 14
+    },
+    {
+     "horizon": "6h",
+     "status": "NOT_MATURED",
+     "n": 1122
+    },
+    {
+     "horizon": "6h",
+     "status": "NO_DATA",
+     "n": 5
+    },
+    {
+     "horizon": "72h",
+     "status": "NOT_MATURED",
+     "n": 1122
+    },
+    {
+     "horizon": "72h",
+     "status": "NO_DATA",
+     "n": 5
+    }
+   ],
+   "outcomes_by_horizon": [
+    {
+     "horizon": "2h",
+     "n": 299,
+     "avg_net_pct": -0.5816,
+     "hit5": 9,
+     "hit10": 0,
+     "hit20": 0
+    }
+   ],
+   "tsl_touch": [
+    {
+     "horizon": "2h",
+     "touch_class": "NEITHER",
+     "n": 288
+    },
+    {
+     "horizon": "2h",
+     "touch_class": "SL_FIRST",
+     "n": 2
+    },
+    {
+     "horizon": "2h",
+     "touch_class": "TP_FIRST",
+     "n": 9
+    }
+   ]
+  },
+  "horizon_state": {
+   "confirmed": [
+    "2h"
+   ],
+   "unconfirmed": [
+    "6h",
+    "24h",
+    "72h"
+   ],
+   "note": "6h·24h·72h 는 전건 NOT_MATURED(또는 NO_DATA) — 확정 성과로 보고 금지"
+  },
+  "resource_recorded": {
+   "n_ticks_measured": 11,
+   "total_ms": {
+    "p50": 4270.0,
+    "p95": 7580.9,
+    "max": 8543.0
+   },
+   "rss_mb": {
+    "p50": 179.3,
+    "max": 211.6
+   },
+   "by_market": [
+    {
+     "market": "KR",
+     "n": 19,
+     "avg_ms": 1002.0,
+     "max_rss": 202.6
+    },
+    {
+     "market": "UP",
+     "n": 21,
+     "avg_ms": 5168.3,
+     "max_rss": 176.8
+    },
+    {
+     "market": "US",
+     "n": 19,
+     "avg_ms": 873.6,
+     "max_rss": 211.6
+    }
+   ]
+  },
+  "resource_recorded_breakdown": {
+   "note": "UP 회차가 가장 무겁다(적재·갱신·특징·예측). KR/US 는 1~2초대.",
+   "up_example": [
+    [
+     232.3,
+     1064.3,
+     269.5,
+     13137.7,
+     0.9,
+     14703.8,
+     164.9
+    ],
+    [
+     202.5,
+     1578.8,
+     362.6,
+     6399.2,
+     0.7,
+     8543.0,
+     163.9
+    ],
+    [
+     211.0,
+     623.3,
+     307.1,
+     6922.6,
+     0.7,
+     8064.0,
+     165.2
+    ]
+   ]
+  },
+  "state_dirs": {
+   "UP": {
+    "mb": 67.1
+   },
+   "KR": {
+    "mb": 27.6
+   },
+   "US": {
+    "mb": 26.4
+   },
+   "total_mb": 128.3
+  },
+  "lock": {
+   "path": "<WORKSPACE>/research/.p70_track_b/live.lock",
+   "exists": true,
+   "note": "fcntl 배타 flock — 회차 중복 실행 방지. 남아 있어도 잠금 자체는 프로세스 종료 시 해제"
+  },
+  "registered_schedule": {
+   "n_actions": 0,
+   "note": "scheduled-actions/ 에 p70 라이브 러너를 부르는 액션이 없다 → GPT 지적대로 미등록(중단) 상태"
+  },
+  "code": {
+   "p70_track_b_live_fast.py": {
+    "sha256": "9efec69d0f535b1a",
+    "mtime": "2026-11-23T16:50:24+09:00"
+   },
+   "p70_track_b_confirm.py": {
+    "sha256": "79f7fa251d5e0995",
+    "mtime": "2026-11-23T16:54:19+09:00"
+   },
+   "p70_track_b_state.py": {
+    "sha256": "004b0e9dc7c7c6fa",
+    "mtime": "2026-11-23T16:55:41+09:00"
+   }
+  },
+  "readonly_load_probe": {
+   "symbols": 302,
+   "bars_read": 72480,
+   "symbols_with_120bars": 302,
+   "elapsed_s": 1.82,
+   "max_rss_mb": 35.9,
+   "method": "upbit_1m.db mode=ro, 종목별 최근 240봉 SELECT (라이브 러너의 backfill 24봉보다 10배 무거운 조건)"
+  },
+  "accrual": {
+   "predictions_per_hour": 281.0,
+   "estimated_per_day": 6745,
+   "note": "4시간 1,127건 기준. 6h/24h/72h 확정은 각 예측의 결정시각+horizon 이후 confirm 실행에서만 계산된다."
+  },
+  "isolation_design": {
+   "non_trading": true,
+   "orders": false,
+   "writes": [
+    "<WORKSPACE>/research/.p70_track_b/p70_multimarket_ledger.db (append-only)",
+    "<WORKSPACE>/research/.p70_track_b/state/*(원시 5분 격자 캐시)",
+    "<WORKSPACE>/research/.p70_track_b/ticks.jsonl"
+   ],
+   "reads": [
+    "<WORKSPACE>/scheduled-actions/*/state/*_1m.db (mode=ro)",
+    "research/.p68/p69 모델·규칙(읽기 전용)"
+   ],
+   "conflict_controls": [
+    "fcntl 배타 flock(live.lock) — 회차 중복 실행 차단",
+    "원천 1분봉 DB는 mode=ro + query_only — 수집기 쓰기와 물리적 충돌 없음(WAL 읽기)",
+    "모의매매·전진검증 원장에 쓰지 않음(별도 DB)",
+    "회차당 실측 p50 4.3s/p95 7.6s, RSS p50 179MB/최대 212MB — 수집기 주기(5분) 안에서 완결",
+    "상태 캐시는 backfill 24봉(2시간)만 덮어쓰기 — 하루 누적 쓰기 ~수 MB"
+   ],
+   "recommended_cadence": {
+    "live_fast": "5분",
+    "confirm": "10~15분",
+    "reason": "live_fast p95 7.6s 로 5분 주기 여유, confirm 은 2h/6h/24h/72h 준비분만 처리"
+   },
+   "risks": [
+    "UP 회차 t_pred_ms 2.7s 가 전체의 절반 — 302종목 × 모델 4계열 예측. 5분 주기에서 CPU 경합 가능(수집기 5분 주기와 겹칠 때)",
+    "minutes_present<5 가 711/1127(63%) — 봉 5개 완결 검증 실패분은 예측 보류로 표본 손실",
+    "KR 은 유니버스 150종목 파일 기준, 미국 프리마켓은 미포함(session 23:30~06:00) — 확장시간 비교는 별도 모델 필요"
+   ]
+  },
+  "reuse_verdict": {
+   "reusable": true,
+   "what_to_keep": [
+    "p70_track_b_live_fast.py(증분 5분 예측)",
+    "p70_track_b_confirm.py(6상태 확정)",
+    "p70_track_b_state.py(원시 격자 캐시)",
+    "기존 1,127건 원장(append-only, 보존)"
+   ],
+   "what_to_separate": [
+    "6h/24h/72h 는 CONFIRMED 전까지 성과 아님",
+    "미국 프리미엄(확장시간) 모델은 별도 유니버스·판단시점으로 분리"
+   ],
+   "next_action": "예약 등록은 사용자 승인 후. 본 작업에서는 등록하지 않음(읽기 전용 감사)."
+  },
+  "elapsed_s": 1.99
+ },
+ "code_change_log": {
+  "operational_files_modified": 0,
+  "new_files": {
+   "s01_denominator.py": {
+    "sha256": "18df05a504d7544e",
+    "mtime_kst": "2026-11-23T20:34:15+09:00",
+    "executed": true,
+    "version": "p77-track-a-v1"
+   },
+   "s02_recall.py": {
+    "sha256": "ede4f726facc5ee1",
+    "mtime_kst": "2026-11-23T20:44:29+09:00",
+    "executed": true,
+    "version": "p77-track-a-v1"
+   },
+   "s03_pwatch.py": {
+    "sha256": "7004cab2bbd26a06",
+    "mtime_kst": "2026-11-23T20:44:35+09:00",
+    "executed": true,
+    "version": "p77-track-a-v1"
+   },
+   "s04_p70_live.py": {
+    "sha256": "c364359b3efc2506",
+    "mtime_kst": "2026-11-23T20:34:06+09:00",
+    "executed": true,
+    "version": "p77-track-a-v1"
+   }
+  },
+  "note": "운영 코드(production_connected.py, research_universe.py, scheduled-actions/, knowledge.db) 수정 0. 신규 분석 스크립트 4개는 research/.p77_track_a/ 에만 생성."
+ },
+ "execution_log": {
+  "s01_denominator.py": "exit 0, 519/573/269 완전 재현, UP 534건·미포착 98.3%, KR 561건, US 324건",
+  "s02_recall.py": "exit 0, 110건 재현, 4/110=3.64% vs 4/11=36.4%, 공통구간 12.66h 비교",
+  "s03_pwatch.py": "exit 0, 521거래 재채점, peer 2 vs 300, 원27건 -0.2344% → 21건 +0.0330%",
+  "s04_p70_live.py": "exit 0, 1,127건·2h만 확정, p50 4.3s/RSS 179MB, 예약 미등록 확인"
+ },
+ "before_after": {
+  "three_A": {
+   "before": {
+    "three_groups.UP": 519,
+    "missing_structure": 573,
+    "captured": 12,
+    "miss_rate": 0.977
+   },
+   "after": {
+    "UP_unified_events": 534,
+    "captured_GEN3": 9,
+    "miss_rate": 0.9831,
+    "captured_strict_5to60": 22,
+    "miss_rate_strict": 0.9588
+   },
+   "cause": "cover 시작시각(19:54:59 KST vs 09:00 KST) + 신호원(GEN3 vs 3전략) 불일치",
+   "verdict": "HISTORICAL_EVALUATED"
+  },
+  "three_B": {
+   "before": {
+    "3model_K30": "4/110=3.64%",
+    "events_label": 11
+   },
+   "after": {
+    "3model_K30_E2": "4/34=11.8% (공통 12.7h 구간)",
+    "3model_K30_E1": "1/45=2.2%",
+    "v16_K30_E2": "0/34=0%",
+    "4/110": 0.036364,
+    "4/11": 0.363636
+   },
+   "cause": "분모 110(2일)·11(하드코딩 좌절단 8h 오차)·34(실제 관측구간) 혼용",
+   "verdict": "HISTORICAL_EVALUATED"
+  },
+  "three_C": {
+   "before": {
+    "arm": "p_watch>=0.1022, peers=GEN3 등장종목",
+    "n": 27,
+    "mean_pct": -0.2344,
+    "peer_median": 2,
+    "win": 0.3333
+   },
+   "after": {
+    "arm": "p_watch>=0.1022, 302종목 횡단면(같은 정렬)",
+    "n": 21,
+    "mean_pct": 0.0124,
+    "mean_pct_panel_align": 0.033,
+    "mean_pct_asof": 0.2648,
+    "peer_median": 300,
+    "win": 0.381,
+    "full_cost_mean_pct": -0.7876,
+    "changed_decisions": 8
+   },
+   "cause": "rs_pct15/30/60 이 302종목 횡단면이 아니라 '그 틱의 GEN3 등장 종목' 사이 순위였음",
+   "verdict": "REJECTED(개선 입증 아님)"
+  },
+  "six": {
+   "before": {
+    "p70_registered": false,
+    "predictions": 1127,
+    "confirmed": "2h 299건"
+   },
+   "after": {
+    "reusable": true,
+    "cadence": "live_fast 5분/confirm 10~15분",
+    "resource": "p95 7.6s·RSS 212MB",
+    "6h_24h_72h": "전건 미확정"
+   },
+   "cause": "예약 미등록으로 정지, 원장·코드는 그대로 보존",
+   "verdict": "FORWARD_EVALUATING(신규 실행 없음)"
+  }
+ },
+ "six_stage_verdicts": {
+  "CODE_CHANGED": "PASS(분석 코드만: research/.p77_track_a/s01~s04, 운영 코드 0건)",
+  "EXECUTION_VERIFIED": "PASS(4개 스크립트 exit 0, V1~V5 교차검증)",
+  "HISTORICAL_EVALUATED": "PASS(과거 1분봉·전진원장 521거래·사건 1,242건 재계산)",
+  "FORWARD_EVALUATING": "N/A(이번 작업은 읽기 전용 감사·재계산. 신규 전진 Shadow 등록하지 않음)",
+  "IMPROVEMENT_VALIDATED": "FAIL(p_watch 21건 +0.033%/건, CI[-2.44,+3.59] 0 포함, 1.0% 비용 -0.767%)",
+  "REJECTED": "p_watch50 진입필터 — 개선 근거 없음(기존 판정 유지)"
+ },
+ "verification": {
+  "V1_event_source_recompute": {
+   "symbols_checked": 20,
+   "matched": 17,
+   "matched_after_snapshot_rule": 20,
+   "mismatched": [],
+   "post_snapshot_only": [
+    {
+     "symbol": "KRW-EGLD",
+     "extra": [
+      "UP|KRW-EGLD|1795431180"
+     ]
+    },
+    {
+     "symbol": "KRW-ELSA",
+     "extra": [
+      "UP|KRW-ELSA|1795430580"
+     ]
+    },
+    {
+     "symbol": "KRW-PIEVERSE",
+     "extra": [
+      "UP|KRW-PIEVERSE|1795432860"
+     ]
+    }
+   ],
+   "parquet_built_epoch": 1795430428,
+   "note": "1분봉 DB에서 같은 규칙으로 다시 만든 사건 집합 == 보고서 사건 집합. 불일치분은 전부 parquet 산출(19:40) 이후 새로 발생한 사건이다."
+  },
+  "V2_event_recall_module": {
+   "exit_code": 0,
+   "n_events": 110,
+   "captured": 6,
+   "recall": 0.054545,
+   "selected": 411,
+   "stdout": "{\"n_events\": 110, \"unique_events_captured\": 6, \"recall_at_k\": 0.054545, \"n_alerts_verified\": 411}",
+   "note": "p76 모듈 그대로: 110건·6건(round top-3). 보고서 4/110 은 일별 K=30 규칙"
+  },
+  "V3_pwatch_independent_recompute": {
+   "n": 40,
+   "max_abs": 0.034874,
+   "median_abs": 0.000184,
+   "note": "패널 X(동결 특징)로 계산한 FINAL 점수 vs s03 p_asof. 차이는 rs_pct 정의차에서 옴"
+  },
+  "V4_boundary": {
+   "scripts_mode_ro": {
+    "s01_denominator.py": {
+     "mode_ro": 0,
+     "query_only": 0,
+     "writes_outside": null
+    },
+    "s02_recall.py": {
+     "mode_ro": 1,
+     "query_only": 0,
+     "writes_outside": null
+    },
+    "s03_pwatch.py": {
+     "mode_ro": 2,
+     "query_only": 2,
+     "writes_outside": null
+    },
+    "s04_p70_live.py": {
+     "mode_ro": 5,
+     "query_only": 2,
+     "writes_outside": null
+    },
+    "s05_verify.py": {
+     "mode_ro": 3,
+     "query_only": 4,
+     "writes_outside": null
+    },
+    "s06_build_json.py": {
+     "mode_ro": 1,
+     "query_only": 1,
+     "writes_outside": null
+    }
+   },
+   "n_changed_after_start": 165,
+   "changed_samples": [
+    "<WORKSPACE>/research/.p70_track_b",
+    "<WORKSPACE>/research/.p77_track_b",
+    "<WORKSPACE>/research/.p77_track_b/__pycache__",
+    "<WORKSPACE>/research/.p77_track_b/out",
+    "<WORKSPACE>/research/.p77_track_b/out/logs",
+    "<WORKSPACE>/research/evaluation_summaries",
+    "<WORKSPACE>/research/reports",
+    "<WORKSPACE>/research/test_results",
+    "<WORKSPACE>/scheduled-actions/heartbeat",
+    "<WORKSPACE>/scheduled-actions/🇰🇷-한국주식-패턴-분석",
+    "<WORKSPACE>/scheduled-actions/🇰🇷-한국주식-패턴-분석/state",
+    "<WORKSPACE>/scheduled-actions/🇺🇸-미국주식-패턴-분석"
+   ],
+   "changed_explanation": "scheduled-actions/*/state/* 는 각자의 예약 액션이 계속 쓰는 라이브 파일이다(GEN3 원장 last_run_at 20:20 확인). 본 작업은 이들을 읽기만 했다.",
+   "our_writes_only": [
+    "__pycache__",
+    "events_unified.parquet",
+    "s01_denominator.json",
+    "s01_denominator.py",
+    "s02.log",
+    "s02_recall.json",
+    "s02_recall.py",
+    "s03.log",
+    "s03_pwatch.json",
+    "s03_pwatch.py",
+    "s04_p70_live.json",
+    "s04_p70_live.py",
+    "s05.log",
+    "s05_verify.py",
+    "s06_build_json.py",
+    "snapshots"
+   ]
+  },
+  "V5_report_json_consistency": {
+   "519": true,
+   "573": true,
+   "269": true,
+   "UP_unified": 534,
+   "UP_captured": 9,
+   "110": true,
+   "11_hardcode": true,
+   "110_vs_11": true,
+   "peer_cur_median": 3.0,
+   "peer_true": 300.0,
+   "orig_27_minus": true,
+   "corrected_n": 21,
+   "1107": true
+  }
+ }
+}

@@ -1,0 +1,626 @@
+{
+ "report_kst": "2026-11-22T16:46:25+09:00",
+ "instruction": "#12155 track A (items 1-4)",
+ "script": "research/p61_track_a_audit.py",
+ "constraints": {
+  "auto_orders": 0,
+  "reservations": 0,
+  "rest_calls": 0,
+  "promotion": false,
+  "protected_files_modified": 0,
+  "readonly_p60_p59_p57": true
+ },
+ "item1_causality": {
+  "violation_functions": [
+   "simulate_one"
+  ],
+  "violation_lines": [
+   1205,
+   1245,
+   1246,
+   1247,
+   1254,
+   1255,
+   1256
+  ],
+  "candidate_selection_future_refs": 0,
+  "entry_feature_leak": [],
+  "oos_policies": {
+   "A_future": {
+    "n_trades": 13,
+    "net_total_pct": -34.8071,
+    "blocked": {},
+    "diff_vs_p60": {
+     "n_trades": 0,
+     "net_total_pct": 0.0,
+     "trade_set_identical": true,
+     "n_blocked_any": 0
+    }
+   },
+   "none": {
+    "n_trades": 13,
+    "net_total_pct": -34.8071,
+    "blocked": {},
+    "diff_vs_p60": {
+     "n_trades": 0,
+     "net_total_pct": 0.0,
+     "trade_set_identical": true,
+     "n_blocked_any": 0
+    }
+   },
+   "causal": {
+    "n_trades": 13,
+    "net_total_pct": -34.8071,
+    "blocked": {},
+    "diff_vs_p60": {
+     "n_trades": 0,
+     "net_total_pct": 0.0,
+     "trade_set_identical": true,
+     "n_blocked_any": 0
+    }
+   },
+   "causal120": {
+    "n_trades": 13,
+    "net_total_pct": -34.8071,
+    "blocked": {},
+    "diff_vs_p60": {
+     "n_trades": 0,
+     "net_total_pct": 0.0,
+     "trade_set_identical": true,
+     "n_blocked_any": 0
+    }
+   }
+  },
+  "always_oos": {
+   "A_future": {
+    "n_trades": 58,
+    "net_total_pct": -143.0489,
+    "blocked": {
+     "budget": 24,
+     "episode": 2
+    }
+   },
+   "none": {
+    "n_trades": 58,
+    "net_total_pct": -139.1462,
+    "blocked": {
+     "budget": 26
+    }
+   },
+   "causal": {
+    "n_trades": 58,
+    "net_total_pct": -131.0144,
+    "blocked": {
+     "budget": 23,
+     "sym_open": 1,
+     "sym_cooldown": 2
+    }
+   }
+  },
+  "why_zero": {
+   "oos_attempts": 75,
+   "same_symbol_attempts_within_60min": 0,
+   "attempt_pairs_sharing_future_episode": 2,
+   "sharing_pairs_detail": [
+    {
+     "mk": "KRW-MMT",
+     "prev_t": "2026-11-18 11:25",
+     "prev_mode": "pullback",
+     "prev_filled": false,
+     "now_t": "2026-11-18 12:30",
+     "now_mode": "pullback",
+     "gap_min": 65,
+     "A_offset_min": 14
+    },
+    {
+     "mk": "KRW-MMT",
+     "prev_t": "2026-11-18 11:25",
+     "prev_mode": "pullback",
+     "prev_filled": false,
+     "now_t": "2026-11-18 12:30",
+     "now_mode": "pullback",
+     "gap_min": 65,
+     "A_offset_min": 41
+    }
+   ],
+   "reason": "임계 통과 신호가 OOS 4.38일에 75건(하루 17건)뿐이고, 같은 종목 60분 내 재시도가 0쌍이다. 미래 에피소드를 공유하는 시도쌍은 2쌍뿐인데, 60차 코드는 **체결까지 간 주문만** 에피소드에 등록하므로 앞선 주문이 미체결이면 뒤 주문은 차단되지 않는다(그리고 그 뒤 주문도 미체결). 결과적으로 차단 0건.",
+   "mechanism": "used_epi 등록은 체결·예산·슬롯 통과 뒤(L1254~1256)에만 일어나므로, 미체결 주문은 에피소드를 점유하지 않는다."
+  },
+  "reproduction": {
+   "W3": {
+    "p60": {
+     "n_trades": 3,
+     "n_attempts": 9,
+     "n_no_trade": 110,
+     "net_total_pct": -8.1763
+    },
+    "p61_A_future": {
+     "n_trades": 3,
+     "n_attempts": 9,
+     "n_no_trade": 110,
+     "net_total_pct": -8.1763
+    },
+    "match": true
+   },
+   "OOS": {
+    "p60": {
+     "n_trades": 13,
+     "n_attempts": 75,
+     "n_no_trade": 351,
+     "net_total_pct": -34.807
+    },
+    "p61_A_future": {
+     "n_trades": 13,
+     "n_attempts": 75,
+     "n_no_trade": 351,
+     "net_total_pct": -34.8071
+    },
+    "match": true
+   }
+  },
+  "verdict": {
+   "violation": "simulate_one L1242~1256: 미래 급등 시작시각 A로 '같은 에피소드' 판정 후 재진입 차단",
+   "economic_effect_oos": "0건 차단 · 거래 집합 동일 · 합계 순수익 차 0.0000%p",
+   "causal_replacement": "같은 종목 보유 중 금지 + 청산 후 60분 쿨다운(당시 상태만) → 동일 결과",
+   "conclusion": "인과 위반은 실재하나 이번 표본에서는 경제적 효과 0 — 코드는 교체 대상, 수치는 불변"
+  }
+ },
+ "item2_ledger": {
+  "identity": {
+   "watch_candidates": 364,
+   "below_threshold": 289,
+   "attempts": 75,
+   "unfilled_orders": 62,
+   "filled": 13,
+   "no_trade": 351
+  },
+  "identity_checks": {
+   "candidates_eq_below_plus_attempts": true,
+   "attempts_eq_filled_plus_unfilled": true,
+   "no_trade_eq_below_plus_unfilled": true
+  },
+  "orders_by_mode": {
+   "pullback": {
+    "attempts": 71,
+    "filled": 9
+   },
+   "limit05": {
+    "attempts": 1,
+    "filled": 1
+   },
+   "market": {
+    "attempts": 3,
+    "filled": 3
+   }
+  },
+  "denominators": {
+   "signal_364": {
+    "n": 364,
+    "net_total_pct": -34.8071,
+    "net_per_signal_pct": -0.0956
+   },
+   "order_75": {
+    "n": 75,
+    "net_total_pct": -34.8071,
+    "net_per_order_pct": -0.4641,
+    "note": "미체결 62건은 실현 손0(기회손익 미포함) — 혼합 아님, 실현만"
+   },
+   "fill_13": {
+    "n": 13,
+    "net_total_pct": -34.8071,
+    "net_per_fill_pct": -2.6775,
+    "gross_per_fill_pct": -1.5848,
+    "cost_per_fill_pct": 1.0927,
+    "net_ci95": [
+     -4.564,
+     -0.9525
+    ],
+    "hit_ge0": 0.1538
+   }
+  },
+  "equity_300man": {
+   "p60_basis": {
+    "n_trades": 13,
+    "start_krw": 3000000,
+    "end_krw": 2651930.0,
+    "pnl_krw": -348070.0,
+    "cum_return_pct_of_capital": -11.6023,
+    "cum_return_pct_of_notional": -34.807,
+    "mdd_krw": -371978.0,
+    "mdd_pct_of_capital": -12.3993,
+    "price_basis": "p60",
+    "kind": "full",
+    "mtm_mdd_krw": -475619.4,
+    "mtm_mdd_pct_of_capital": -15.854,
+    "mtm_worst": {
+     "t": 1795259400,
+     "kst": "2026-11-21 20:10",
+     "dd_krw": -475619.4
+    },
+    "slot_utilization": 0.0449
+   },
+   "fill_basis": {
+    "n_trades": 13,
+    "start_krw": 3000000,
+    "end_krw": 2968200.0,
+    "pnl_krw": -31800.0,
+    "cum_return_pct_of_capital": -1.06,
+    "cum_return_pct_of_notional": -3.18,
+    "mdd_krw": -75616.0,
+    "mdd_pct_of_capital": -2.5205,
+    "price_basis": "fill",
+    "kind": "full",
+    "mtm_mdd_krw": -212399.67,
+    "mtm_mdd_pct_of_capital": -7.08,
+    "mtm_worst": {
+     "t": 1795259400,
+     "kst": "2026-11-21 20:10",
+     "dd_krw": -212399.67
+    },
+    "slot_utilization": 0.0449,
+    "net_fill_ci95": [
+     -1.5368,
+     0.8703
+    ],
+    "net_fill_mean_pct": -0.2446
+   },
+   "fill_basis_light_cost": {
+    "n_trades": 13,
+    "start_krw": 3000000,
+    "end_krw": 3025960.0,
+    "pnl_krw": 25960.0,
+    "cum_return_pct_of_capital": 0.8653,
+    "cum_return_pct_of_notional": 2.596,
+    "mdd_krw": -53100.0,
+    "mdd_pct_of_capital": -1.77,
+    "price_basis": "fill",
+    "kind": "light",
+    "mtm_mdd_krw": -197908.62,
+    "mtm_mdd_pct_of_capital": -6.597,
+    "mtm_worst": {
+     "t": 1795150740,
+     "kst": "2026-11-20 13:59",
+     "dd_krw": -197908.62
+    },
+    "slot_utilization": 0.0449
+   },
+   "always_p60_basis": {
+    "n_trades": 58,
+    "start_krw": 3000000,
+    "end_krw": 1569512.0,
+    "pnl_krw": -1430488.0,
+    "cum_return_pct_of_capital": -47.6829,
+    "cum_return_pct_of_notional": -143.0488,
+    "mdd_krw": -1444089.0,
+    "mdd_pct_of_capital": -48.1363,
+    "price_basis": "p60",
+    "kind": "full",
+    "mtm_mdd_krw": -1539691.86,
+    "mtm_mdd_pct_of_capital": -51.3231,
+    "mtm_worst": {
+     "t": 1795233240,
+     "kst": "2026-11-21 12:54",
+     "dd_krw": -1539691.86
+    },
+    "slot_utilization": 0.203
+   },
+   "always_fill_basis": {
+    "n_trades": 58,
+    "start_krw": 3000000,
+    "end_krw": 2301285.0,
+    "pnl_krw": -698715.0,
+    "cum_return_pct_of_capital": -23.2905,
+    "cum_return_pct_of_notional": -69.8715,
+    "mdd_krw": -717478.0,
+    "mdd_pct_of_capital": -23.9159,
+    "price_basis": "fill",
+    "kind": "full",
+    "mtm_mdd_krw": -807918.86,
+    "mtm_mdd_pct_of_capital": -26.9306,
+    "mtm_worst": {
+     "t": 1795233240,
+     "kst": "2026-11-21 12:54",
+     "dd_krw": -807918.86
+    },
+    "slot_utilization": 0.203
+   }
+  },
+  "repricing": {
+   "note": "60차는 지정가·눌림 체결에도 't+5분 시가' 기준 손익표를 적용했다. 그러면 체결 전의 하락 구간(시가→체결가)을 손실로 계산하게 되어, 실제로 보유하지 않은 가격 이동이 손익에 들어간다. 체결가·체결분 기준으로 다시 계산하면 그 구간이 빠지고, 목표/손절 레벨도 낮아진 진입가에 맞춰진다(청산 평가는 체결 다음 분부터 = 보수적).",
+   "gross_mean_p60_pct": -1.5848,
+   "gross_mean_fill_pct": 0.8481,
+   "delta_pp": 2.4329,
+   "delta_by_mode": {
+    "market": {
+     "n": 3,
+     "mean_delta_pp": 0.0
+    },
+    "limit05": {
+     "n": 1,
+     "mean_delta_pp": 0.5162
+    },
+    "pullback": {
+     "n": 9,
+     "mean_delta_pp": 3.4568
+    }
+   },
+   "rebuild_note": "delta = (체결가 기준 gross) - (시가 기준 gross). 눌림·지정가에서 크고 시장가에서 0(같은 진입가) — 시장가 3건 평균 차이는 0에 가깝다."
+  }
+ },
+ "item3_cost": {
+  "p57_note": "슬리피지는 오늘 WS 5단 사다리에서 1백만원 시장가로 실제 소진한 VWAP의 중간가 대비 편차(중앙값)다. 스프레드·호가충격이 이미 포함되어 있어 따로 더하지 않는다.",
+  "p57_formula": "net% = gross% - 0.10 - (buy_slip_bps + sell_slip_bps)/100",
+  "slip_over_spread_ratio_median": 0.5199,
+  "double_count_bps": 40.3,
+  "same_trades": {
+   "n": 13,
+   "total_full_pct": -34.807,
+   "total_base_pct": -29.031,
+   "total_conservative_plus_20bp_pct": -37.407,
+   "delta_base_minus_full_pp": 0.4443
+  },
+  "rerun": {
+   "pipeline_repro_max_diff": 5.2e-08,
+   "full_causal": {
+    "thr": 0.2,
+    "oos": {
+     "policy": "causal",
+     "thr": 0.2,
+     "n_rows": 364,
+     "n_attempts": 75,
+     "n_unfilled": 62,
+     "n_no_trade": 351,
+     "n_below_thr": 289,
+     "n_trades": 13,
+     "net_total_pct": -34.8071,
+     "net_mean_pct": -2.6775,
+     "net_ci95": [
+      -4.564,
+      -0.9525
+     ],
+     "gross_mean_pct": -1.5848,
+     "hit_ge0": 0.1538,
+     "blocked": {},
+     "by_mode": {
+      "market|tp2": {
+       "n": 3,
+       "net_mean_pct": -1.4883,
+       "gross_mean_pct": -0.6253
+      },
+      "limit05|time30": {
+       "n": 1,
+       "net_mean_pct": 2.0511,
+       "gross_mean_pct": 2.7211
+      },
+      "pullback|time60": {
+       "n": 4,
+       "net_mean_pct": -4.1248,
+       "gross_mean_pct": -3.1596
+      },
+      "pullback|tp1": {
+       "n": 4,
+       "net_mean_pct": -3.0564,
+       "gross_mean_pct": -1.5314
+      },
+      "pullback|tp2": {
+       "n": 1,
+       "net_mean_pct": -3.6684,
+       "gross_mean_pct": -2.6834
+      }
+     }
+    },
+    "equity_fill": {
+     "n_trades": 13,
+     "start_krw": 3000000,
+     "end_krw": 2968200.0,
+     "pnl_krw": -31800.0,
+     "cum_return_pct_of_capital": -1.06,
+     "cum_return_pct_of_notional": -3.18,
+     "mdd_krw": -75616.0,
+     "mdd_pct_of_capital": -2.5205,
+     "price_basis": "fill",
+     "kind": "full",
+     "mtm_mdd_krw": -212399.67,
+     "mtm_mdd_pct_of_capital": -7.08,
+     "mtm_worst": {
+      "t": 1795259400,
+      "kst": "2026-11-21 20:10",
+      "dd_krw": -212399.67
+     },
+     "slot_utilization": 0.0449
+    }
+   },
+   "base_causal": {
+    "thr": 0.2,
+    "oos": {
+     "policy": "causal",
+     "thr": 0.2,
+     "n_rows": 364,
+     "n_attempts": 86,
+     "n_unfilled": 69,
+     "n_no_trade": 347,
+     "n_below_thr": 278,
+     "n_trades": 17,
+     "net_total_pct": -35.6938,
+     "net_mean_pct": -2.0996,
+     "net_ci95": [
+      -3.6178,
+      -0.697
+     ],
+     "gross_mean_pct": -1.4492,
+     "hit_ge0": 0.4118,
+     "blocked": {},
+     "by_mode": {
+      "market|time30": {
+       "n": 1,
+       "net_mean_pct": 0.418,
+       "gross_mean_pct": 0.751
+      },
+      "market|tp2": {
+       "n": 6,
+       "net_mean_pct": -1.7538,
+       "gross_mean_pct": -1.1103
+      },
+      "limit05|time30": {
+       "n": 1,
+       "net_mean_pct": 2.2831,
+       "gross_mean_pct": 2.7211
+      },
+      "pullback|time60": {
+       "n": 4,
+       "net_mean_pct": -3.7358,
+       "gross_mean_pct": -3.1596
+      },
+      "pullback|tp1": {
+       "n": 4,
+       "net_mean_pct": -2.4114,
+       "gross_mean_pct": -1.5314
+      },
+      "pullback|tp2": {
+       "n": 1,
+       "net_mean_pct": -3.2834,
+       "gross_mean_pct": -2.6834
+      }
+     }
+    },
+    "equity_fill": {
+     "n_trades": 17,
+     "start_krw": 3000000,
+     "end_krw": 2959333.0,
+     "pnl_krw": -40667.0,
+     "cum_return_pct_of_capital": -1.3556,
+     "cum_return_pct_of_notional": -4.0667,
+     "mdd_krw": -83324.0,
+     "mdd_pct_of_capital": -2.7775,
+     "price_basis": "fill",
+     "kind": "light",
+     "mtm_mdd_krw": -244960.97,
+     "mtm_mdd_pct_of_capital": -8.1654,
+     "mtm_worst": {
+      "t": 1795066800,
+      "kst": "2026-11-19 14:40",
+      "dd_krw": -244960.97
+     },
+     "slot_utilization": 0.0559
+    },
+    "overlap_vs_full": {
+     "both": 13,
+     "only_full_causal": 0,
+     "only_base_cost": 4
+    }
+   }
+  }
+ },
+ "item4_watch": {
+  "frozen": "research/.p61_track_a/frozen_watch_p61.json",
+  "reproduce": {
+   "p_max_abs_diff": 2.8e-08,
+   "anchor_mismatch": 0,
+   "selection_mismatch": 0,
+   "n_sel_ref": 888,
+   "n_anchor": 18337,
+   "thr_final": 0.077441,
+   "thr_train": 0.092589,
+   "q_star": 0.95
+  },
+  "per_block_p": {
+   "W1": {
+    "n": 10396,
+    "max_abs_diff": 2.4e-08,
+    "n_anchor_rows": 2783
+   },
+   "W2": {
+    "n": 11400,
+    "max_abs_diff": 1.4e-08,
+    "n_anchor_rows": 3091
+   },
+   "W3": {
+    "n": 8631,
+    "max_abs_diff": 2.8e-08,
+    "n_anchor_rows": 2317
+   },
+   "OOS": {
+    "n": 24218,
+    "max_abs_diff": 2.1e-08,
+    "n_anchor_rows": 6449
+   }
+  },
+  "scan": {
+   "n_ticks_scored": 3743,
+   "anchor_cells_scored": 18337,
+   "scan_seconds": 0.025,
+   "sec_per_tick": 7e-06,
+   "budget_sec_per_tick": 300,
+   "within_budget": true,
+   "max_candidates_per_tick": 5
+  },
+  "precision_recall": {
+   "n_oos_candidates": 364,
+   "n_oos_episodes": 235,
+   "hits_precision": 84,
+   "hits_recall": 84,
+   "precision": 0.2308,
+   "recall_unique": 0.3574,
+   "p60_reported": {
+    "precision": 0.2308,
+    "recall_unique": 0.3574
+   }
+  },
+  "decomposition": {
+   "n_candidates_oos": 364,
+   "overlap_both": 58,
+   "surge_only": 26,
+   "mfe_only": 51,
+   "mfe_only_breakdown": {
+    "touch_within_30min": 20,
+    "episode_started_before_t": 14,
+    "episode_within_30min_after_t": 0,
+    "no_episode_spike": 17,
+    "no_touch_float_boundary": 0
+   },
+   "identity": {
+    "A_eq_both_plus_surge_only": true,
+    "mfe_eq_both_plus_mfe_only": true,
+    "mfe_only_eq_breakdown": true,
+    "gap_pp": 6.8681,
+    "gap_rows": 25,
+    "gap_explained": "MFE 기준이 +51행(30분 내 터치 20 · 이미 급등 중 14 · 30분 내 시작 0 · 스파이크 17 · 경계 0) · 사건 기준이 +26행(A는 창 안이나 진입가 대비 +5% 미달)"
+   },
+   "lead_variants": {
+    "lead>=0min": {
+     "n": 103,
+     "precision": 0.283
+    },
+    "lead>=15min": {
+     "n": 95,
+     "precision": 0.261
+    },
+    "lead>=30min": {
+     "n": 84,
+     "precision": 0.2308
+    }
+   },
+   "mfe_lead30_precision": {
+    "n": 89,
+    "rate": 0.2445
+   }
+  },
+  "feature_causality_sample": {
+   "n": 120,
+   "max_abs_err": {
+    "r5": 9e-08,
+    "r15": 8.7e-08,
+    "r30": 7.5e-08,
+    "r60": 9e-08
+   },
+   "note": "r5·r15·r30·r60을 1분 종가에서 독립 재계산해 패널 특징과 대조"
+  }
+ },
+ "verdict": {
+  "watch": "유지(동결·재생·재검산 통과)",
+  "entry": "재설계 + 판정 보류(표본 13건)",
+  "causality": "위반 1건 — 인과적 규칙 교체, 운용 문턱 효과 0",
+  "accounting": "원장 항등식 100% · 가격기준 정정(시가→체결가)",
+  "cost": "스프레드 이중계상 0.40%p 정정"
+ }
+}

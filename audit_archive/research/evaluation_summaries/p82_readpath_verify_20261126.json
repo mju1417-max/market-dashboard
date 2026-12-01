@@ -1,0 +1,116 @@
+{
+  "at": "2026-11-26 07:46:25",
+  "checks": [
+    {
+      "check": "① 정상: 원본 mode=ro",
+      "ok": true,
+      "mode": "source_ro",
+      "tries": 1,
+      "watermark": 1795646580,
+      "age_s": 198,
+      "sec": 0.08
+    },
+    {
+      "check": "② 원본 실패 → 복제본 폴백",
+      "ok": true,
+      "mode": "replica_ro",
+      "fallback": true,
+      "tries": null,
+      "replica_age_s": 65.0,
+      "verified": "manifest_ok+gate_open",
+      "immutable": false,
+      "btc_rows": 23719,
+      "attempts": [
+        {
+          "route": "source_ro",
+          "try_no": 1,
+          "type": "OperationalError",
+          "msg": "unable to open database file",
+          "code": null,
+          "name": null
+        },
+        {
+          "route": "source_ro",
+          "try_no": 2,
+          "type": "OperationalError",
+          "msg": "unable to open database file",
+          "code": null,
+          "name": null
+        }
+      ],
+      "sec": 0.36
+    },
+    {
+      "check": "③ 복제본 불가 → 완결 스냅숏(+TTL 재사용)",
+      "ok": true,
+      "first_mode": "snapshot_backup",
+      "first_sec": 0.67,
+      "snapshot_sec": 0.239,
+      "rows": 4000,
+      "second_mode": "snapshot_cached",
+      "second_sec": 0.36,
+      "verified": "complete+ttl"
+    },
+    {
+      "check": "③-b 예산 부족 시 생성 포기",
+      "ok": true,
+      "reason": "snapshot_skipped:estimate=18.4s>budget=6.0s"
+    },
+    {
+      "check": "④ 전 경로 실패 → DBReadError",
+      "ok": true,
+      "attempts": 4,
+      "first_route": "source_ro",
+      "code": 14,
+      "errname": "SQLITE_CANTOPEN",
+      "db_exists": false,
+      "dir_writable": true,
+      "tmp_writable": true
+    },
+    {
+      "check": "⑤ 이월 1·2회 quiet / 3회 경보",
+      "ok": true,
+      "rounds": [
+        {
+          "consec": 1,
+          "alarm": false,
+          "status": "DB_READ_DEFERRED",
+          "resume": {
+            "cursor": 1795445280,
+            "next_index": 101
+          }
+        },
+        {
+          "consec": 2,
+          "alarm": false,
+          "status": "DB_READ_DEFERRED",
+          "resume": {
+            "cursor": 1795445280,
+            "next_index": 101
+          }
+        },
+        {
+          "consec": 3,
+          "alarm": true,
+          "status": "DB_READ_DEFERRED",
+          "resume": {
+            "cursor": 1795445280,
+            "next_index": 101
+          }
+        }
+      ],
+      "ledger": [
+        3,
+        3,
+        "forced:unable to open database file",
+        "source_ro"
+      ]
+    },
+    {
+      "check": "⑥ 라이브 DB immutable 금지",
+      "ok": true
+    }
+  ],
+  "passed": 7,
+  "total": 7
+}

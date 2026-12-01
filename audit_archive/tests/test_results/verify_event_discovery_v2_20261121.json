@@ -1,0 +1,181 @@
+{
+ "generated_at": "2026-11-21T10:04:55+09:00",
+ "script": "research/verify_event_discovery_20261121.py",
+ "target": "P0-1~4 · P1 (eventdisc-p0fix/2.0.0)",
+ "total": 18,
+ "passed": 18,
+ "failed": 0,
+ "verdict": "ALL PASS",
+ "tests": [
+  {
+   "id": "p01-mh",
+   "name": "MH OR/RBG CI 재계산 1:1 일치",
+   "detail": {
+    "tables_checked": 36,
+    "mismatches": []
+   },
+   "pass": true
+  },
+  {
+   "id": "p01-adj",
+   "name": "adj_lift=관측/기대 이고 그 역수가 표준화 위험비(방향 규명)",
+   "detail": {
+    "mismatches": [],
+    "identity": "adj = O/E, 1/adj = RR_std"
+   },
+   "pass": true
+  },
+  {
+   "id": "p02-pop",
+   "name": "모집단 단계별 합계 일치(모든 시장·창)",
+   "detail": {
+    "bad": []
+   },
+   "pass": true
+  },
+  {
+   "id": "p02-verdict",
+   "name": "사전 등록 판정 규칙과 재계산 판정 일치",
+   "detail": {
+    "bad": []
+   },
+   "pass": true
+  },
+  {
+   "id": "p03-ts",
+   "name": "8종 시각 분리·순서 정합(문턱돌파 > 봉 종료, decision ≥ close)",
+   "detail": {
+    "bad": []
+   },
+   "pass": true
+  },
+  {
+   "id": "p03-asof",
+   "name": "breadth5_asof ≤ oracle(실측 구간)",
+   "detail": {
+    "UP": {
+     "ratio": 0.5857,
+     "oracle": 251,
+     "asof": 147,
+     "minutes": 350
+    },
+    "KR": {
+     "available": false,
+     "reason": "bar_receipts 가 비어 있음 — 수집기가 수신시각을 기록하지 않아 과거 구간 asof 재계산 불가"
+    },
+    "US": {
+     "ratio": 0.1895,
+     "oracle": 612,
+     "asof": 116,
+     "minutes": 378
+    }
+   },
+   "pass": true
+  },
+  {
+   "id": "p03-leak",
+   "name": "특징 누수 차단(원시 봉만으로 독립 재계산 일치)",
+   "detail": {
+    "cells_checked": 72,
+    "bad": []
+   },
+   "pass": true
+  },
+  {
+   "id": "p04-count",
+   "name": "양/음 합계·기저율·산출물 경로",
+   "detail": {
+    "bad": []
+   },
+   "pass": true
+  },
+  {
+   "id": "p04-label",
+   "name": "라벨·진입 무결성(진입=다음 봉 시가, lab5=W분 내 고가 +5%)",
+   "detail": {
+    "rows_checked": 120,
+    "bad": []
+   },
+   "pass": true
+  },
+  {
+   "id": "p04-tp-sl",
+   "name": "TP/SL 선후관계 일관(first=1 ⇒ t_tp ≤ t_sl)",
+   "detail": {
+    "bad": []
+   },
+   "pass": true
+  },
+  {
+   "id": "p04-surv",
+   "name": "특징 생존 목록이 계산 행의 부분집합",
+   "detail": {
+    "bad": []
+   },
+   "pass": true
+  },
+  {
+   "id": "p1-ci",
+   "name": "층화 AUC 부트스트랩 CI가 점추정 포함 · 전체창 점추정=1차 보고값(±0.02, 층 경계 정의차)",
+   "detail": {
+    "cases": 27,
+    "bad": []
+   },
+   "pass": true
+  },
+  {
+   "id": "p1-econ",
+   "name": "비용=2×(수수료+슬리피지) · 순손익=gross−cost · 신호수 재계산 일치",
+   "detail": {
+    "bad": []
+   },
+   "pass": true
+  },
+  {
+   "id": "ro-static",
+   "name": "모든 DB 연결 mode=ro · 쓰기 SQL 없음",
+   "detail": {
+    "rw_mode": [],
+    "write_sql": [],
+    "ro_connects": 1
+   },
+   "pass": true
+  },
+  {
+   "id": "ro-runtime",
+   "name": "mode=ro 연결에서 쓰기 시도가 실제로 거부됨",
+   "detail": {
+    "bad": []
+   },
+   "pass": true
+  },
+  {
+   "id": "write-scope",
+   "name": "쓰기 경로가 하위 산출물 디렉터리로 제한(SCR 내부·evaluation_summaries·reports·test_results)",
+   "detail": {
+    "write_lines": 10,
+    "unexpected": []
+   },
+   "pass": true
+  },
+  {
+   "id": "report-json",
+   "name": "보고서 본문에 백데이터 핵심 수치가 그대로 존재",
+   "detail": {
+    "missing": [],
+    "checked": 9
+   },
+   "pass": true
+  },
+  {
+   "id": "artifact-hash",
+   "name": "분석 스크립트 해시 기록",
+   "detail": {
+    "script_md5": "200f6f10002ae4928abac162efc0fe5b",
+    "report_bytes": 32211,
+    "backdata_bytes": 698392
+   },
+   "pass": true
+  }
+ ]
+}

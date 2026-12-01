@@ -1,0 +1,823 @@
+{
+ "generated_at": "2026-11-22T09:48:42+09:00",
+ "task": "p55_track_b",
+ "task_version": "p55-trackB/1.0.0",
+ "total": 79,
+ "passed": 79,
+ "failed": 0,
+ "all_pass": true,
+ "groups": [
+  {
+   "group": "inputs",
+   "desc": "판넬 335,829행 × 30특징 · 302종목 · 1분봉 1,716,905봉 · 사건 268건 · X3 14특징 · 52차 판넬 해시가 경계 스냅샷과 동일(작업 중 불변) · 54차 입력(X3·추격모델) 불변 · 목표 42개 프로필 목록·순서 일치",
+   "ok": true,
+   "n": 6
+  },
+  {
+   "group": "split",
+   "desc": "FIT/VAL/OOS 시간 분리(겹침 0) · VAL 종료 후 OOS 시작 embargo ≥ 245분 · OOS 시작 = 2026-11-14T08:05 · OOS 는 선택에 쓰이지 않는다(후보 항목에 oos_* 필드 없음)",
+   "ok": true,
+   "n": 4
+  },
+  {
+   "group": "paths",
+   "desc": "표본 240행×6목표 gross 재현(독립 루프 구현) · 보유시간 재현(±1분) · 청산사유(TP/SL/시간/트레일) 일치 · 진입이 결정시각 이후(과거가격 선취 0) · 진입가 = 결정 이후 첫 봉 종가(표본)",
+   "ok": true,
+   "n": 5
+  },
+  {
+   "group": "cost",
+   "desc": "net = gross − 0.10 − spread − impact 재계산",
+   "ok": true,
+   "n": 1
+  },
+  {
+   "group": "targets",
+   "desc": "목표 42개 = TP/SL 25 + 단기 14 + 트레일 3 · 모든 목표의 OOS 비용차감 순손익 평균 < 0 · 비용차감 후 OOS 무조건 평균 재계산(TP5/SL3) · OOS MFE 중앙 재계산 · 사건 탐지 유지: OOS 규칙 플래그 수 일치 · OOS 평가가능 사건 수 일치",
+   "ok": true,
+   "n": 6
+  },
+  {
+   "group": "select",
+   "desc": "후보 100 = 10목표×5분위×2게이트 · 선택 규칙 재현(VAL 40건 이상 · CI 하한 최대) · 게이트 거부 판정 = (선택 후보 CI 하한 ≤ 0) · 선택 후보는 학습구간(VAL)에서만 평가됨(val_n·val_mean·val_ci) · 선택 후보 VAL 통과 건수 재현",
+   "ok": true,
+   "n": 5
+  },
+  {
+   "group": "freeze",
+   "desc": "동결 파라미터 SHA-256 재계산 · 동결 평가시작 = OOS 시작 · 모델 덤프 존재(재현용)",
+   "ok": true,
+   "n": 3
+  },
+  {
+   "group": "arms",
+   "desc": "P1 규칙+구조필터 선택 재현 · P2 자연규칙+추격감점 선택 재현 · M3 신규모델 = 0건 (게이트 미검증 → 거래 거부) · B0 무거래 = 0% · 0건 · P1_rule_struct 평균·CI(일 블록) 재계산 · P1_rule_struct 포트폴리오 수익·MDD 재계산 · P2_natural_rule_chase_demote 평균·CI(일 블록) 재계산 · P2_natural_rule_chase_demote 포트폴리오 수익·MDD 재계산 · D2_diag_mechanical_gate 평균·CI(일 블록) 재계산 · D2_diag_mechanical_gate 포트폴리오 수익·MDD 재계산 · D3_diag_same_rows_tp5sl3 평균·CI(일 블록) 재계산 · D3_diag_same_rows_tp5sl3 포트폴리오 수익·MDD 재계산 · P1_rule_struct 급등 사건 포착 수 재계산 · P2_natural_rule_chase_demote 급등 사건 포착 수 재계산",
+   "ok": true,
+   "n": 14
+  },
+  {
+   "group": "budget",
+   "desc": "P1 하루 15건 상한·종목 60분 쿨다운 · P2 하루 15건 상한·종목 60분 쿨다운",
+   "ok": true,
+   "n": 2
+  },
+  {
+   "group": "ledger",
+   "desc": "팔별 원장 건수가 산출물과 동일 · 표본 36거래 gross/net 재계산 · 표본 청산사유 일치",
+   "ok": true,
+   "n": 3
+  },
+  {
+   "group": "verdict",
+   "desc": "승격 기준 14일·300건·CI 하한>0 명시 · 데이터 12.6일 < 14일 · OOS 최대 거래 < 300 · 승격 0건 · 자동활성 없음 · 최선 팔 CI 하한 ≤ 0 (엣지 미확인) · 판정 문구에 미달/불가 명시 · 과거 OOS·실시간 전진 합산 금지 명시",
+   "ok": true,
+   "n": 6
+  },
+  {
+   "group": "boundary",
+   "desc": "코드는 scheduled-actions·라이브 DB 를 읽기 전용으로만 참조 · 작업 중 라이브 파일 불변(시작 스냅샷 vs 종료 스냅샷) · 종료 이후 변경은 외부 파이프라인(내 코드는 라이브 경로에 쓰기 없음) · upbit_1m.db append-only(행 증가·표본봉 불변) · 52차·54차 입력 불변(작업 후) · forward_trades*.json 변경은 외부(내 코드에 해당 경로 쓰기 없음) · 경계 요약 ok(작업 중) · 예약·주문 등록 파일 없음(이 작업 산출물에 action.md 없음) · 신규 코드가 격리 경로에만 있음",
+   "ok": true,
+   "n": 9
+  },
+  {
+   "group": "artifacts",
+   "desc": "보고서에 '사건 탐지' 포함 · 보고서에 'TP/SL' 포함 · 보고서에 '10~15분' 포함 · 보고서에 'MFE' 포함 · 보고서에 '트레일링' 포함 · 보고서에 '동일자본' 포함 · 보고서에 '무거래' 포함 · 보고서에 '미달' 포함 · 보고서에 '승격' 포함 · 보고서에 '95% CI' 포함 · 보고서에 '비용 스트레스' 포함 · 요약 JSON 항목 4·5·6 포함 · 요약의 P1 손익이 팔 산출물과 일치 · 요약에 승격 없음·무변경 표기 · 목표가 낮아져도 성공 아님 원칙 명시",
+   "ok": true,
+   "n": 15
+  }
+ ],
+ "checks": [
+  {
+   "group": "inputs",
+   "desc": "판넬 335,829행 × 30특징 · 302종목",
+   "ok": true,
+   "detail": {
+    "shape": [
+     335829,
+     30
+    ],
+    "markets": 302
+   },
+   "n": 1
+  },
+  {
+   "group": "inputs",
+   "desc": "1분봉 1,716,905봉 · 사건 268건",
+   "ok": true,
+   "detail": {
+    "bars": 1716905,
+    "events": 268
+   },
+   "n": 1
+  },
+  {
+   "group": "inputs",
+   "desc": "X3 14특징",
+   "ok": true,
+   "detail": [
+    335829,
+    14
+   ],
+   "n": 1
+  },
+  {
+   "group": "inputs",
+   "desc": "52차 판넬 해시가 경계 스냅샷과 동일(작업 중 불변)",
+   "ok": true,
+   "detail": "c6b48d0a70866f65",
+   "n": 1
+  },
+  {
+   "group": "inputs",
+   "desc": "54차 입력(X3·추격모델) 불변",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "inputs",
+   "desc": "목표 42개 프로필 목록·순서 일치",
+   "ok": true,
+   "detail": 42,
+   "n": 1
+  },
+  {
+   "group": "split",
+   "desc": "FIT/VAL/OOS 시간 분리(겹침 0)",
+   "ok": true,
+   "detail": {
+    "fit": 78111,
+    "val": 48096,
+    "oos": 207232,
+    "gap": 2390
+   },
+   "n": 1
+  },
+  {
+   "group": "split",
+   "desc": "VAL 종료 후 OOS 시작 embargo ≥ 245분",
+   "ok": true,
+   "detail": 245.0,
+   "n": 1
+  },
+  {
+   "group": "split",
+   "desc": "OOS 시작 = 2026-11-14T08:05",
+   "ok": true,
+   "detail": "2026-11-14T08:05:00+09:00",
+   "n": 1
+  },
+  {
+   "group": "split",
+   "desc": "OOS 는 선택에 쓰이지 않는다(후보 항목에 oos_* 필드 없음)",
+   "ok": true,
+   "detail": [
+    "gate_abs",
+    "model_max_val",
+    "profile",
+    "q",
+    "thr",
+    "val_ci",
+    "val_mean",
+    "val_n"
+   ],
+   "n": 1
+  },
+  {
+   "group": "paths",
+   "desc": "표본 240행×6목표 gross 재현(독립 루프 구현)",
+   "ok": true,
+   "detail": 2.3e-07,
+   "n": 1
+  },
+  {
+   "group": "paths",
+   "desc": "보유시간 재현(±1분)",
+   "ok": true,
+   "detail": 0,
+   "n": 1
+  },
+  {
+   "group": "paths",
+   "desc": "청산사유(TP/SL/시간/트레일) 일치",
+   "ok": true,
+   "detail": 0,
+   "n": 1
+  },
+  {
+   "group": "paths",
+   "desc": "진입이 결정시각 이후(과거가격 선취 0)",
+   "ok": true,
+   "detail": 0,
+   "n": 1
+  },
+  {
+   "group": "paths",
+   "desc": "진입가 = 결정 이후 첫 봉 종가(표본)",
+   "ok": true,
+   "detail": {
+    "note": "sim_row 가 같은 규칙으로 재계산했고 gross 가 일치하므로 성립",
+    "n": 240
+   },
+   "n": 1
+  },
+  {
+   "group": "cost",
+   "desc": "net = gross − 0.10 − spread − impact 재계산",
+   "ok": true,
+   "detail": 0.0,
+   "n": 1
+  },
+  {
+   "group": "targets",
+   "desc": "목표 42개 = TP/SL 25 + 단기 14 + 트레일 3",
+   "ok": true,
+   "detail": {
+    "all": 42,
+    "a": 25,
+    "b": 14,
+    "c": 3
+   },
+   "n": 1
+  },
+  {
+   "group": "targets",
+   "desc": "모든 목표의 OOS 비용차감 순손익 평균 < 0",
+   "ok": true,
+   "detail": {
+    "n": 42,
+    "max": -0.4064
+   },
+   "n": 1
+  },
+  {
+   "group": "targets",
+   "desc": "비용차감 후 OOS 무조건 평균 재계산(TP5/SL3)",
+   "ok": true,
+   "detail": -0.4779,
+   "n": 1
+  },
+  {
+   "group": "targets",
+   "desc": "OOS MFE 중앙 재계산",
+   "ok": true,
+   "detail": 0.639,
+   "n": 1
+  },
+  {
+   "group": "targets",
+   "desc": "사건 탐지 유지: OOS 규칙 플래그 수 일치",
+   "ok": true,
+   "detail": 104,
+   "n": 1
+  },
+  {
+   "group": "targets",
+   "desc": "OOS 평가가능 사건 수 일치",
+   "ok": true,
+   "detail": 189,
+   "n": 1
+  },
+  {
+   "group": "select",
+   "desc": "후보 100 = 10목표×5분위×2게이트",
+   "ok": true,
+   "detail": 100,
+   "n": 1
+  },
+  {
+   "group": "select",
+   "desc": "선택 규칙 재현(VAL 40건 이상 · CI 하한 최대)",
+   "ok": true,
+   "detail": [
+    "trail_g0.5_d0.5_h60",
+    0.005
+   ],
+   "n": 1
+  },
+  {
+   "group": "select",
+   "desc": "게이트 거부 판정 = (선택 후보 CI 하한 ≤ 0)",
+   "ok": true,
+   "detail": [
+    -0.0207,
+    0.2985
+   ],
+   "n": 1
+  },
+  {
+   "group": "select",
+   "desc": "선택 후보는 학습구간(VAL)에서만 평가됨(val_n·val_mean·val_ci)",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "select",
+   "desc": "선택 후보 VAL 통과 건수 재현",
+   "ok": true,
+   "detail": {
+    "recalc": 201,
+    "rec": 201
+   },
+   "n": 1
+  },
+  {
+   "group": "freeze",
+   "desc": "동결 파라미터 SHA-256 재계산",
+   "ok": true,
+   "detail": "3764ae7f30b4ef77",
+   "n": 1
+  },
+  {
+   "group": "freeze",
+   "desc": "동결 평가시작 = OOS 시작",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "freeze",
+   "desc": "모델 덤프 존재(재현용)",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "arms",
+   "desc": "P1 규칙+구조필터 선택 재현",
+   "ok": true,
+   "detail": {
+    "recalc": 38,
+    "rec": 38
+   },
+   "n": 1
+  },
+  {
+   "group": "arms",
+   "desc": "P2 자연규칙+추격감점 선택 재현",
+   "ok": true,
+   "detail": {
+    "recalc": 88,
+    "rec": 88
+   },
+   "n": 1
+  },
+  {
+   "group": "budget",
+   "desc": "P1 하루 15건 상한·종목 60분 쿨다운",
+   "ok": true,
+   "detail": {
+    "max_per_day": 9,
+    "cooldown_ok": true
+   },
+   "n": 1
+  },
+  {
+   "group": "budget",
+   "desc": "P2 하루 15건 상한·종목 60분 쿨다운",
+   "ok": true,
+   "detail": {
+    "max_per_day": 15,
+    "cooldown_ok": true
+   },
+   "n": 1
+  },
+  {
+   "group": "arms",
+   "desc": "M3 신규모델 = 0건 (게이트 미검증 → 거래 거부)",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "arms",
+   "desc": "B0 무거래 = 0% · 0건",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "ledger",
+   "desc": "팔별 원장 건수가 산출물과 동일",
+   "ok": true,
+   "detail": {
+    "P1_rule_struct": 38,
+    "P2_natural_rule_chase_demote": 88,
+    "D2_diag_mechanical_gate": 120,
+    "D3_diag_same_rows_tp5sl3": 120
+   },
+   "n": 1
+  },
+  {
+   "group": "ledger",
+   "desc": "표본 36거래 gross/net 재계산",
+   "ok": true,
+   "detail": 7.5e-05,
+   "n": 1
+  },
+  {
+   "group": "ledger",
+   "desc": "표본 청산사유 일치",
+   "ok": true,
+   "detail": 0,
+   "n": 1
+  },
+  {
+   "group": "arms",
+   "desc": "P1_rule_struct 평균·CI(일 블록) 재계산",
+   "ok": true,
+   "detail": {
+    "recalc": [
+     -0.6728,
+     0.8296
+    ],
+    "rec": [
+     -0.6728,
+     0.8296
+    ],
+    "n": 38
+   },
+   "n": 1
+  },
+  {
+   "group": "arms",
+   "desc": "P1_rule_struct 포트폴리오 수익·MDD 재계산",
+   "ok": true,
+   "detail": {
+    "recalc": {
+     "entered": 38,
+     "skipped": 0,
+     "pnl_krw": 24551.8,
+     "return_pct": 0.8184,
+     "mdd_pct": -4.9662
+    },
+    "rec": {
+     "return_pct": 0.8184,
+     "mdd_pct": -4.9662
+    }
+   },
+   "n": 1
+  },
+  {
+   "group": "arms",
+   "desc": "P2_natural_rule_chase_demote 평균·CI(일 블록) 재계산",
+   "ok": true,
+   "detail": {
+    "recalc": [
+     -1.5549,
+     -0.2727
+    ],
+    "rec": [
+     -1.5549,
+     -0.2727
+    ],
+    "n": 88
+   },
+   "n": 1
+  },
+  {
+   "group": "arms",
+   "desc": "P2_natural_rule_chase_demote 포트폴리오 수익·MDD 재계산",
+   "ok": true,
+   "detail": {
+    "recalc": {
+     "entered": 86,
+     "skipped": 2,
+     "pnl_krw": -683846.63,
+     "return_pct": -22.7949,
+     "mdd_pct": -24.0134
+    },
+    "rec": {
+     "return_pct": -22.7949,
+     "mdd_pct": -24.0134
+    }
+   },
+   "n": 1
+  },
+  {
+   "group": "arms",
+   "desc": "D2_diag_mechanical_gate 평균·CI(일 블록) 재계산",
+   "ok": true,
+   "detail": {
+    "recalc": [
+     -0.2043,
+     0.1009
+    ],
+    "rec": [
+     -0.2043,
+     0.1009
+    ],
+    "n": 120
+   },
+   "n": 1
+  },
+  {
+   "group": "arms",
+   "desc": "D2_diag_mechanical_gate 포트폴리오 수익·MDD 재계산",
+   "ok": true,
+   "detail": {
+    "recalc": {
+     "entered": 118,
+     "skipped": 2,
+     "pnl_krw": -59187.32,
+     "return_pct": -1.9729,
+     "mdd_pct": -4.1709
+    },
+    "rec": {
+     "return_pct": -1.9729,
+     "mdd_pct": -4.1709
+    }
+   },
+   "n": 1
+  },
+  {
+   "group": "arms",
+   "desc": "D3_diag_same_rows_tp5sl3 평균·CI(일 블록) 재계산",
+   "ok": true,
+   "detail": {
+    "recalc": [
+     -0.5568,
+     0.3964
+    ],
+    "rec": [
+     -0.5568,
+     0.3964
+    ],
+    "n": 120
+   },
+   "n": 1
+  },
+  {
+   "group": "arms",
+   "desc": "D3_diag_same_rows_tp5sl3 포트폴리오 수익·MDD 재계산",
+   "ok": true,
+   "detail": {
+    "recalc": {
+     "entered": 109,
+     "skipped": 11,
+     "pnl_krw": -83950.92,
+     "return_pct": -2.7984,
+     "mdd_pct": -8.3265
+    },
+    "rec": {
+     "return_pct": -2.7984,
+     "mdd_pct": -8.3265
+    }
+   },
+   "n": 1
+  },
+  {
+   "group": "arms",
+   "desc": "P1_rule_struct 급등 사건 포착 수 재계산",
+   "ok": true,
+   "detail": {
+    "recalc": 7,
+    "rec": 7
+   },
+   "n": 1
+  },
+  {
+   "group": "arms",
+   "desc": "P2_natural_rule_chase_demote 급등 사건 포착 수 재계산",
+   "ok": true,
+   "detail": {
+    "recalc": 19,
+    "rec": 19
+   },
+   "n": 1
+  },
+  {
+   "group": "verdict",
+   "desc": "승격 기준 14일·300건·CI 하한>0 명시",
+   "ok": true,
+   "detail": {
+    "min_days": 14,
+    "min_priced_forward": 300,
+    "ci_lower_gt": 0.0
+   },
+   "n": 1
+  },
+  {
+   "group": "verdict",
+   "desc": "데이터 12.6일 < 14일 · OOS 최대 거래 < 300",
+   "ok": true,
+   "detail": {
+    "span": 12.56,
+    "max_trades": 113
+   },
+   "n": 1
+  },
+  {
+   "group": "verdict",
+   "desc": "승격 0건 · 자동활성 없음",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "verdict",
+   "desc": "최선 팔 CI 하한 ≤ 0 (엣지 미확인)",
+   "ok": true,
+   "detail": -0.6728,
+   "n": 1
+  },
+  {
+   "group": "verdict",
+   "desc": "판정 문구에 미달/불가 명시",
+   "ok": true,
+   "detail": "승격 기준(14일·300건·CI 하한>0) 중 14일·300건은 데이터 범위상 불가, CI 하한>0 은 어떤 팔도 미달 — 승격 0건, 자동활성",
+   "n": 1
+  },
+  {
+   "group": "verdict",
+   "desc": "과거 OOS·실시간 전진 합산 금지 명시",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "boundary",
+   "desc": "코드는 scheduled-actions·라이브 DB 를 읽기 전용으로만 참조",
+   "ok": true,
+   "detail": {
+    "sched_lines": 8
+   },
+   "n": 1
+  },
+  {
+   "group": "boundary",
+   "desc": "작업 중 라이브 파일 불변(시작 스냅샷 vs 종료 스냅샷)",
+   "ok": true,
+   "detail": [],
+   "n": 1
+  },
+  {
+   "group": "boundary",
+   "desc": "종료 이후 변경은 외부 파이프라인(내 코드는 라이브 경로에 쓰기 없음)",
+   "ok": true,
+   "detail": [],
+   "n": 1
+  },
+  {
+   "group": "boundary",
+   "desc": "upbit_1m.db append-only(행 증가·표본봉 불변)",
+   "ok": true,
+   "detail": {
+    "rows_first": 1768632,
+    "rows_now": 1773207,
+    "changed_bars": 0
+   },
+   "n": 1
+  },
+  {
+   "group": "boundary",
+   "desc": "52차·54차 입력 불변(작업 후)",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "boundary",
+   "desc": "forward_trades*.json 변경은 외부(내 코드에 해당 경로 쓰기 없음)",
+   "ok": true,
+   "detail": {
+    "n_watched": 10,
+    "externally_updated": [
+     "forward_trades_wave.json",
+     "forward_trades_gen16.json",
+     "forward_trades_gen2.json",
+     "forward_trades_zvol.json",
+     "forward_trades_gen3.json"
+    ]
+   },
+   "n": 1
+  },
+  {
+   "group": "boundary",
+   "desc": "경계 요약 ok(작업 중)",
+   "ok": true,
+   "detail": [],
+   "n": 1
+  },
+  {
+   "group": "boundary",
+   "desc": "예약·주문 등록 파일 없음(이 작업 산출물에 action.md 없음)",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "boundary",
+   "desc": "신규 코드가 격리 경로에만 있음",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "artifacts",
+   "desc": "보고서에 '사건 탐지' 포함",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "artifacts",
+   "desc": "보고서에 'TP/SL' 포함",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "artifacts",
+   "desc": "보고서에 '10~15분' 포함",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "artifacts",
+   "desc": "보고서에 'MFE' 포함",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "artifacts",
+   "desc": "보고서에 '트레일링' 포함",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "artifacts",
+   "desc": "보고서에 '동일자본' 포함",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "artifacts",
+   "desc": "보고서에 '무거래' 포함",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "artifacts",
+   "desc": "보고서에 '미달' 포함",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "artifacts",
+   "desc": "보고서에 '승격' 포함",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "artifacts",
+   "desc": "보고서에 '95% CI' 포함",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "artifacts",
+   "desc": "보고서에 '비용 스트레스' 포함",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "artifacts",
+   "desc": "요약 JSON 항목 4·5·6 포함",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "artifacts",
+   "desc": "요약의 P1 손익이 팔 산출물과 일치",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  },
+  {
+   "group": "artifacts",
+   "desc": "요약에 승격 없음·무변경 표기",
+   "ok": true,
+   "detail": "과거 OOS 백테스트(실시간 전진 아님) · 승격 0건 · 운영 무수정",
+   "n": 1
+  },
+  {
+   "group": "artifacts",
+   "desc": "목표가 낮아져도 성공 아님 원칙 명시",
+   "ok": true,
+   "detail": null,
+   "n": 1
+  }
+ ]
+}

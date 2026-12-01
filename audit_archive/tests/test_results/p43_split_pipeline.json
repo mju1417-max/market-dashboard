@@ -1,0 +1,218 @@
+{
+ "version": "p43_split_pipeline/1.0.0",
+ "generated_at": "2026-11-21 09:36:23",
+ "market": "US",
+ "isolated": "research/.p43split/knowledge.db",
+ "grid": 272,
+ "grid_hash": "ed94ad1f9ce59c56",
+ "boundary": "운영 원장은 backup API 로 읽기만, 실험은 전부 격리 사본에서",
+ "setup": {
+  "last_day": 20777,
+  "cutoff": 1795208400,
+  "new_from": 1795194000,
+  "detached_rows": 10579,
+  "panel_rows_after": 134798,
+  "detached_span_hours": 4.0,
+  "meaning": "컷오프 이전 봉만 패널에 있고, 새로 들어온 구간은 source 에 있다(적재 전 상태)."
+ },
+ "stage1": {
+  "crash": {
+   "crashed": true,
+   "chunks": 2,
+   "inserted": 800,
+   "last_bar_ts": 1795194840,
+   "note": "2번째 청크 뒤 강제중단 시뮬레이션"
+  },
+  "resume": {
+   "crashed": false,
+   "chunks": 25,
+   "inserted": 9739,
+   "candidate_rows": 9739,
+   "panel_rows": 145337,
+   "panel_distinct": 145337,
+   "cutoff": 1795208400,
+   "checkpoint": [
+    1795208400,
+    1795208400,
+    10539,
+    27
+   ]
+  },
+  "idempotent_rerun": {
+   "crashed": false,
+   "chunks": 0,
+   "inserted": 0,
+   "candidate_rows": 0,
+   "panel_rows": 145337,
+   "panel_distinct": 145337,
+   "cutoff": 1795208400,
+   "checkpoint": [
+    1795208400,
+    1795208400,
+    10539,
+    27
+   ]
+  },
+  "idempotent": true,
+  "no_duplicates": true
+ },
+ "stage2": {
+  "rows": 10599,
+  "censored": 3740,
+  "labeled": 6859,
+  "max_labeled_bar_ts": 1795204800,
+  "max_forward_bar_ts_used": 1795208400,
+  "cutoff_respected": true,
+  "note": "라벨은 그 종목의 **컷오프 이전 봉**만으로 계산한다. 컷오프 뒤 봉이 모자라 전방 60봉을 채울 수 없으면 lab=null(censored)로 둔다 — 미래를 채워 넣지 않는다."
+ },
+ "stage3": {
+  "cutoff": 1795208400,
+  "rows": 145337,
+  "digest": "139725c7c9685dfb",
+  "grid": 272,
+  "grid_hash": "ed94ad1f9ce59c56",
+  "blocks": {
+   "DEV": 145337,
+   "VAL": 145337,
+   "OOS": 145337
+  },
+  "block_days": {
+   "DEV": [
+    20767,
+    20770
+   ],
+   "VAL": [
+    20773,
+    20773
+   ],
+   "OOS": [
+    20775,
+    20777
+   ]
+  },
+  "by_block": {
+   "DEV": {
+    "rows": 67794,
+    "cells": 272,
+    "cells_with_selection": 229,
+    "precision_mean": 0.0543,
+    "precision_max": 0.3636,
+    "base_rate": 0.0094,
+    "net_mean": -0.1199
+   },
+   "VAL": {
+    "rows": 17194,
+    "cells": 272,
+    "cells_with_selection": 216,
+    "precision_mean": 0.0048,
+    "precision_max": 0.04,
+    "base_rate": 0.0001,
+    "net_mean": -0.3461
+   },
+   "OOS": {
+    "rows": 42455,
+    "cells": 272,
+    "cells_with_selection": 227,
+    "precision_mean": 0.0073,
+    "precision_max": 0.0465,
+    "base_rate": 0.0042,
+    "net_mean": -0.5375
+   }
+  },
+  "blocks_disjoint": true,
+  "time_ordered": true
+ },
+ "stage4": {
+  "ledger": {
+   "rows": [
+    [
+     1,
+     "done",
+     9739,
+     null
+    ],
+    [
+     2,
+     "done",
+     null,
+     null
+    ],
+    [
+     3,
+     "done",
+     145337,
+     "139725c7c9685dfb"
+    ]
+   ],
+   "total": 3,
+   "distinct": 3,
+   "duplicates": 0
+  },
+  "no_duplicate_ledger_rows": true
+ },
+ "policy": {
+  "blocks": {
+   "DEV": {
+    "days": [
+     20767,
+     20770
+    ],
+    "n": 4
+   },
+   "VAL": {
+    "days": [
+     20773,
+     20773
+    ],
+    "n": 1
+   },
+   "OOS": {
+    "days": [
+     20775,
+     20777
+    ],
+    "n": 3
+   }
+  },
+  "current_split": {
+   "dev_day_i_end": "20774",
+   "dev_day_i_start": "20767",
+   "hold_day_i_end": "20776",
+   "hold_day_i_start": "20775",
+   "holdout_history": "[[\"2026-11-18\", \"2026-11-19\"]]",
+   "split_cycle": "1",
+   "split_version": "split/2.0.0"
+  },
+  "rules": [
+   "한 날(day_i)은 DEV·VAL·OOS 중 **정확히 한 블록**에만 속한다.",
+   "DEV = 확장 창(첫 날 ~ VAL 시작 전날). 오래된 표본을 버리지 않는다.",
+   "VAL = DEV 바로 뒤 최근 K일(기본 1일, 2일 이상 쌓이면 2일). 문턱·게이트 조정에만 쓰고 OOS 로 세지 않는다.",
+   "OOS = VAL 뒤에 **완결된** 날들. 각 날은 OOS 로 한 번만 평가한다(holdout_history 로 이력 관리).",
+   "경계 embargo: DEV|VAL, VAL|OOS 사이에 1일을 비운다(라벨 60분·사건 독립 30분 누출 차단).",
+   "새 날 D 가 완결되면: D > VAL끝이면 OOS 대기열로. VAL 이 밀리면 밀려난 날은 DEV 로 흡수(확장).",
+   "한 번 DEV 로 들어간 날은 다시 VAL/OOS 가 되지 않는다(미래→과거 누출 금지).",
+   "평가 결과는 (cutoff, split_cycle, run_key)로 원장에 남기고, OOS 는 주기당 1회만 소비한다."
+  ],
+  "migration_to_existing": "현재 운영은 DEV(확장) + HOLD(최근 1~2일, holdout_history 로 재사용 금지) 2블록이다. 3블록으로 가려면 HOLD 바로 앞 1일을 VAL 로 떼어내기만 하면 된다(DEV 끝 = VAL 시작−1, HOLD = OOS). split_version 을 split/3.0.0 으로 올리고, 기존 run_key·입력 지문 경로는 그대로 둔다.",
+  "new_data_policy": "새 봉이 들어와도 그 날이 **완결(익일 00:00 이후 + 라벨 전방 60봉 확보)** 되기 전에는 어떤 블록도 바꾸지 않는다. 완결된 날만 OOS 대기열에 들어가고, 그 전까지 평가는 같은 동결 스냅숏을 재사용한다.",
+  "reasons": [
+   "DEV/VAL/OOS 를 섞으면 성능 추정이 낙관적으로 오염된다(같은 날을 학습·평가에 쓰는 누출).",
+   "확장 DEV 는 표본을 늘리지만 국면 변화에 둔해진다 → VAL 을 굴려 최근 국면 성능을 따로 본다.",
+   "OOS 는 '한 번만' 써야 최종 성능 추정이 정직하다(반복 평가는 사실상 학습이 된다)."
+  ]
+ },
+ "checks": {
+  "stage1_idempotent": true,
+  "stage1_no_duplicates": true,
+  "resume_after_crash": true,
+  "stage2_cutoff_respected": true,
+  "stage2_censored_recorded": true,
+  "stage3_grid_272": true,
+  "stage3_blocks_disjoint": true,
+  "stage3_time_ordered": true,
+  "stage3_all_blocks_evaluated": true,
+  "stage4_no_duplicate_ledger": true,
+  "policy_blocks_disjoint": true
+ },
+ "elapsed_s": 35.5
+}

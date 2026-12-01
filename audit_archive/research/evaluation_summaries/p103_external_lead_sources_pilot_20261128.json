@@ -1,0 +1,1354 @@
+{
+ "meta": {
+  "pilot": "P103 외부 선행 정보원 타당성 파일럿",
+  "generated_kst": "2026-11-28T15:40:00+09:00",
+  "window": "2026-11-25T06:01:00+00:00 ~ 2026-11-28T06:01:00+00:00",
+  "days": 3.0,
+  "n_symbols": 58,
+  "sandbox_egress": "AWS EC2 us-west-2 (Oregon, US) 44.250.37.162 — 한국 아님",
+  "scope": "읽기 전용·외부 시세 조회만. 기존 운영 파이프라인·DB·원장·예약 무변경",
+  "scripts": [
+   "collect_crypto2.py",
+   "snapshot_ob.py",
+   "analyze.py",
+   "analyze2.py",
+   "analyze3.py",
+   "analyze4.py",
+   "live_capture2.py",
+   "analyze_live2.py",
+   "premium_test.py",
+   "taker.py"
+  ]
+ },
+ "access": {
+  "api.upbit.com": {
+   "ok": true,
+   "note": "/v1/market/all,/ticker,/orderbook,/candles/minutes/1,/trades/ticks 모두 200"
+  },
+  "api.binance.com": {
+   "ok": false,
+   "http": 451,
+   "note": "미국 IP 지역차단"
+  },
+  "data-api.binance.vision": {
+   "ok": true,
+   "note": "/api/v3/klines,depth,aggTrades,ticker/24hr,time 모두 200 (REST 신규연결 0.40~0.41초)"
+  },
+  "fapi.binance.com": {
+   "ok": false,
+   "http": 451,
+   "note": "선물 펀딩비·미결제약정·계정비율 접근 불가"
+  },
+  "ws_upbit": {
+   "ok": true,
+   "url": "wss://api.upbit.com/websocket/v1",
+   "note": "type=trade 정상. 'format':'SIMPLE'은 무응답(회피)"
+  },
+  "ws_binance": {
+   "ok": true,
+   "url": "wss://data-stream.binance.vision/stream",
+   "note": "@trade 정상"
+  },
+  "krx": {
+   "ok": false,
+   "http": 403,
+   "note": "data.krx.co.kr getJsonData 403(해외 IP 차단), kind.krx.co.kr 403, www.krx.co.kr 200"
+  },
+  "naver": {
+   "ok": true,
+   "note": "m.stock.naver.com api, api.stock.naver.com chart, polling.finance.naver.com 정상 / Daum 403"
+  },
+  "yahoo": {
+   "ok": true,
+   "note": "query1 chart 200(브라우저 UA 필요, 기본 UA는 429) / v7 quote 401 / options 401"
+  },
+  "nasdaq_api": {
+   "ok": true,
+   "note": "api.nasdaq.com/api/quote/{sym}/info,chart 200(지연)"
+  },
+  "stooq": {
+   "ok": false,
+   "note": "JS 챌린지"
+  }
+ },
+ "latency_ms": {
+  "rest_new_conn": {
+   "upbit_ticker_p50": 380.9,
+   "upbit_candle_p50": 367.8,
+   "upbit_orderbook_all": 1110.0,
+   "binance_ticker_p50": 408.1,
+   "binance_kline_p50": 402.6,
+   "binance_depth_p50": 404.4
+  },
+  "rest_keepalive_note": "운영 check.sh 실측 keep-alive 0.13초(신규 0.63초)",
+  "ws_recv_minus_exchange": {
+   "binance_p50": 38.0,
+   "binance_p90": 41.0,
+   "upbit_p50": 116.0,
+   "upbit_p90": 136.0,
+   "note": "로컬시계-거래소 이벤트시각. 두 값의 차이(78ms)가 시계오차 상쇄된 상대 지연"
+  },
+  "clock_note": "로컬-바이낸스 서버시각 1회 측정 543ms(왕복 포함) → 시계 오차 수백 ms 가능, 절대값 아닌 상대값으로 해석"
+ },
+ "lead_lag_1m": {
+  "corr_lag": {
+   "-3": -0.0028,
+   "-2": -0.0,
+   "-1": 0.0164,
+   "0": 0.3947,
+   "1": 0.0382,
+   "2": -0.0091,
+   "3": 0.0164,
+   "4": -0.0022,
+   "5": -0.0058,
+   "6": 0.0009,
+   "7": 0.0023,
+   "8": 0.0111,
+   "9": 0.0059,
+   "10": 0.0056,
+   "11": 0.0002,
+   "12": -0.0003,
+   "13": 0.0021,
+   "14": 0.0011,
+   "15": -0.0009
+  },
+  "corr_lag0_per_symbol_median": 0.544,
+  "beta_bn_to_up_median": 0.728,
+  "regression_per_symbol_median": {
+   "bn_lag0": {
+    "median": 0.738,
+    "mean": 0.6515,
+    "p25": 0.6308,
+    "p75": 0.7998,
+    "share_pos": 98.3
+   },
+   "bn_lag1": {
+    "median": 0.1525,
+    "mean": 0.1253,
+    "p25": 0.085,
+    "p75": 0.2162,
+    "share_pos": 87.9
+   },
+   "bn_lag2": {
+    "median": 0.006,
+    "mean": 0.0072,
+    "p25": -0.005,
+    "p75": 0.0323,
+    "share_pos": 58.6
+   },
+   "up_lag0": {
+    "median": 0.512,
+    "mean": 0.4445,
+    "p25": 0.2238,
+    "p75": 0.6638,
+    "share_pos": 98.3
+   },
+   "up_lag1": {
+    "median": 0.064,
+    "mean": 0.0637,
+    "p25": 0.0312,
+    "p75": 0.095,
+    "share_pos": 93.1
+   }
+  },
+  "bn_lag1_t_stat": 6.89,
+  "up_lag1_t_stat": 10.25,
+  "transmission_3min": {
+   "bn_shock_1pct": {
+    "n": 2117,
+    "median": 0.886,
+    "mean": 0.803,
+    "p25": 0.617,
+    "p75": 1.055
+   },
+   "bn_shock_2pct": {
+    "n": 388,
+    "median": 0.906,
+    "mean": 0.815
+   },
+   "note": "업비트 3분 수익률 / 바이낸스 3분 수익률. 같은 3분 창 안에서 이미 89% 전이"
+  },
+  "next_minute_gap_ratio_median": 0.0,
+  "interpretation": "동시(같은 분) 전이 0.74, 다음 분 전이 0.15, 2분 뒤 0.006. 방향은 바이낸스→업비트(역방향 0.064). 그러나 잔여 전이는 15bp 수준"
+ },
+ "shock_study_baseline_adjusted": {
+  "bn_up_0.005": {
+   "n": 4238,
+   "t+1": {
+    "gross_pct": 0.0119,
+    "excess_vs_base_pct": 0.0124,
+    "median_pct": 0.0,
+    "n": 4238,
+    "t_stat": 1.49
+   },
+   "t+2": {
+    "gross_pct": 0.0145,
+    "excess_vs_base_pct": 0.0155,
+    "median_pct": 0.0,
+    "n": 4238,
+    "t_stat": 1.28
+   },
+   "t+3": {
+    "gross_pct": 0.0156,
+    "excess_vs_base_pct": 0.0171,
+    "median_pct": 0.0,
+    "n": 4238,
+    "t_stat": 1.14
+   },
+   "t+5": {
+    "gross_pct": 0.007,
+    "excess_vs_base_pct": 0.0096,
+    "median_pct": 0.0,
+    "n": 4238,
+    "t_stat": 0.44
+   },
+   "t+10": {
+    "gross_pct": 0.0062,
+    "excess_vs_base_pct": 0.0118,
+    "median_pct": 0.0,
+    "n": 4238,
+    "t_stat": 0.27
+   },
+   "t+15": {
+    "gross_pct": 0.0167,
+    "excess_vs_base_pct": 0.0253,
+    "median_pct": 0.0,
+    "n": 4238,
+    "t_stat": 0.62
+   },
+   "t+30": {
+    "gross_pct": 0.0289,
+    "excess_vs_base_pct": 0.0404,
+    "median_pct": 0.0,
+    "n": 4238,
+    "t_stat": 0.82
+   },
+   "t+60": {
+    "gross_pct": 0.1019,
+    "excess_vs_base_pct": 0.0987,
+    "median_pct": 0.077,
+    "n": 4238,
+    "t_stat": 2.06
+   }
+  },
+  "bn_up_0.01": {
+   "n": 1094,
+   "t+1": {
+    "gross_pct": -0.02,
+    "excess_vs_base_pct": -0.0194,
+    "median_pct": 0.0,
+    "n": 1094,
+    "t_stat": -0.9
+   },
+   "t+2": {
+    "gross_pct": -0.059,
+    "excess_vs_base_pct": -0.0579,
+    "median_pct": 0.0,
+    "n": 1094,
+    "t_stat": -1.9
+   },
+   "t+3": {
+    "gross_pct": -0.0628,
+    "excess_vs_base_pct": -0.0612,
+    "median_pct": 0.0,
+    "n": 1094,
+    "t_stat": -1.55
+   },
+   "t+5": {
+    "gross_pct": -0.1135,
+    "excess_vs_base_pct": -0.1108,
+    "median_pct": 0.0,
+    "n": 1094,
+    "t_stat": -2.35
+   },
+   "t+10": {
+    "gross_pct": -0.0802,
+    "excess_vs_base_pct": -0.0745,
+    "median_pct": 0.0,
+    "n": 1094,
+    "t_stat": -1.24
+   },
+   "t+15": {
+    "gross_pct": -0.1051,
+    "excess_vs_base_pct": -0.0965,
+    "median_pct": 0.0,
+    "n": 1094,
+    "t_stat": -1.43
+   },
+   "t+30": {
+    "gross_pct": -0.1238,
+    "excess_vs_base_pct": -0.1123,
+    "median_pct": 0.0,
+    "n": 1094,
+    "t_stat": -1.39
+   },
+   "t+60": {
+    "gross_pct": -0.1068,
+    "excess_vs_base_pct": -0.11,
+    "median_pct": 0.0,
+    "n": 1094,
+    "t_stat": -0.85
+   }
+  },
+  "bn_up_0.02": {
+   "n": 193,
+   "t+1": {
+    "gross_pct": -0.2181,
+    "excess_vs_base_pct": -0.2176,
+    "median_pct": 0.0,
+    "n": 193,
+    "t_stat": -2.13
+   },
+   "t+2": {
+    "gross_pct": -0.2151,
+    "excess_vs_base_pct": -0.214,
+    "median_pct": -0.1768,
+    "n": 193,
+    "t_stat": -1.46
+   },
+   "t+3": {
+    "gross_pct": -0.1717,
+    "excess_vs_base_pct": -0.1701,
+    "median_pct": -0.1255,
+    "n": 193,
+    "t_stat": -0.96
+   },
+   "t+5": {
+    "gross_pct": -0.4326,
+    "excess_vs_base_pct": -0.43,
+    "median_pct": -0.354,
+    "n": 193,
+    "t_stat": -2.03
+   },
+   "t+10": {
+    "gross_pct": -0.4019,
+    "excess_vs_base_pct": -0.3963,
+    "median_pct": -0.4301,
+    "n": 193,
+    "t_stat": -1.44
+   },
+   "t+15": {
+    "gross_pct": -0.588,
+    "excess_vs_base_pct": -0.5794,
+    "median_pct": -0.2714,
+    "n": 193,
+    "t_stat": -2.06
+   },
+   "t+30": {
+    "gross_pct": -0.9718,
+    "excess_vs_base_pct": -0.9603,
+    "median_pct": -0.5464,
+    "n": 193,
+    "t_stat": -2.85
+   },
+   "t+60": {
+    "gross_pct": -1.5795,
+    "excess_vs_base_pct": -1.5827,
+    "median_pct": -1.373,
+    "n": 193,
+    "t_stat": -3.59
+   }
+  },
+  "bn_dn_0.01": {
+   "n": 960,
+   "t+1": {
+    "gross_pct": -0.0086,
+    "excess_vs_base_pct": -0.0081,
+    "n": 960
+   },
+   "t+2": {
+    "gross_pct": -0.0066,
+    "excess_vs_base_pct": -0.0055,
+    "n": 960
+   },
+   "t+3": {
+    "gross_pct": 0.0225,
+    "excess_vs_base_pct": 0.0241,
+    "n": 960
+   },
+   "t+5": {
+    "gross_pct": 0.0063,
+    "excess_vs_base_pct": 0.0089,
+    "n": 960
+   },
+   "t+10": {
+    "gross_pct": -0.008,
+    "excess_vs_base_pct": -0.0024,
+    "n": 960
+   },
+   "t+15": {
+    "gross_pct": -0.0892,
+    "excess_vs_base_pct": -0.0805,
+    "n": 960
+   },
+   "t+30": {
+    "gross_pct": -0.2002,
+    "excess_vs_base_pct": -0.1887,
+    "n": 960
+   },
+   "t+60": {
+    "gross_pct": -0.2759,
+    "excess_vs_base_pct": -0.2791,
+    "n": 960
+   }
+  },
+  "bn_dn_0.02": {
+   "n": 183,
+   "t+1": {
+    "gross_pct": -0.0676,
+    "excess_vs_base_pct": -0.0671,
+    "n": 183
+   },
+   "t+2": {
+    "gross_pct": -0.0853,
+    "excess_vs_base_pct": -0.0842,
+    "n": 183
+   },
+   "t+3": {
+    "gross_pct": 0.027,
+    "excess_vs_base_pct": 0.0286,
+    "n": 183
+   },
+   "t+5": {
+    "gross_pct": -0.016,
+    "excess_vs_base_pct": -0.0134,
+    "n": 183
+   },
+   "t+10": {
+    "gross_pct": -0.2596,
+    "excess_vs_base_pct": -0.254,
+    "n": 183
+   },
+   "t+15": {
+    "gross_pct": -0.5335,
+    "excess_vs_base_pct": -0.5249,
+    "n": 183
+   },
+   "t+30": {
+    "gross_pct": -0.8406,
+    "excess_vs_base_pct": -0.8291,
+    "n": 183
+   },
+   "t+60": {
+    "gross_pct": -1.4361,
+    "excess_vs_base_pct": -1.4393,
+    "n": 183
+   }
+  },
+  "up_up_0.01": {
+   "n": 2066,
+   "t+1": {
+    "gross_pct": 0.015,
+    "excess_vs_base_pct": 0.0155,
+    "n": 2066
+   },
+   "t+2": {
+    "gross_pct": 0.0113,
+    "excess_vs_base_pct": 0.0124,
+    "n": 2066
+   },
+   "t+3": {
+    "gross_pct": 0.009,
+    "excess_vs_base_pct": 0.0105,
+    "n": 2066
+   },
+   "t+5": {
+    "gross_pct": -0.0056,
+    "excess_vs_base_pct": -0.003,
+    "n": 2066
+   },
+   "t+10": {
+    "gross_pct": 0.0032,
+    "excess_vs_base_pct": 0.0089,
+    "n": 2066
+   },
+   "t+15": {
+    "gross_pct": 0.0063,
+    "excess_vs_base_pct": 0.0149,
+    "n": 2066
+   },
+   "t+30": {
+    "gross_pct": 0.0367,
+    "excess_vs_base_pct": 0.0482,
+    "n": 2066
+   },
+   "t+60": {
+    "gross_pct": 0.094,
+    "excess_vs_base_pct": 0.0908,
+    "n": 2066
+   }
+  },
+  "up_up_0.02": {
+   "n": 467,
+   "t+1": {
+    "gross_pct": -0.0319,
+    "excess_vs_base_pct": -0.0314,
+    "n": 467
+   },
+   "t+2": {
+    "gross_pct": -0.0243,
+    "excess_vs_base_pct": -0.0233,
+    "n": 467
+   },
+   "t+3": {
+    "gross_pct": -0.0263,
+    "excess_vs_base_pct": -0.0247,
+    "n": 467
+   },
+   "t+5": {
+    "gross_pct": -0.014,
+    "excess_vs_base_pct": -0.0114,
+    "n": 467
+   },
+   "t+10": {
+    "gross_pct": -0.1432,
+    "excess_vs_base_pct": -0.1376,
+    "n": 467
+   },
+   "t+15": {
+    "gross_pct": -0.1422,
+    "excess_vs_base_pct": -0.1336,
+    "n": 467
+   },
+   "t+30": {
+    "gross_pct": -0.186,
+    "excess_vs_base_pct": -0.1745,
+    "n": 467
+   },
+   "t+60": {
+    "gross_pct": -0.3968,
+    "excess_vs_base_pct": -0.4,
+    "n": 467
+   }
+  },
+  "premium_cond_0.01": {
+   "prem_z<-1": {
+    "n": 156,
+    "mean_t5_pct": -0.0441
+   },
+   "|z|<=1": {
+    "n": 813,
+    "mean_t5_pct": -0.0269
+   },
+   "prem_z>1": {
+    "n": 125,
+    "mean_t5_pct": -0.7634
+   }
+  }
+ },
+ "baseline_fwd_pct": {
+  "1": -0.0005152608688814625,
+  "2": -0.001064251876162142,
+  "3": -0.0015621963416106754,
+  "5": -0.0026226120005136823,
+  "10": -0.005645245754978067,
+  "15": -0.008609928856522352,
+  "30": -0.011487189729357097,
+  "60": 0.0032057529180144284
+ },
+ "unpriced_shock": {
+  "bn1m_0.7_up0.15": {
+   "n": 368,
+   "t+1": {
+    "mean_pct": 0.0034,
+    "median_pct": 0.0,
+    "hit_gt0": 21.5,
+    "hit_gt_0.3": 19.6,
+    "t_stat": 0.07,
+    "net_after_34bp": -0.3366
+   },
+   "t+2": {
+    "mean_pct": -0.0665,
+    "median_pct": 0.0,
+    "hit_gt0": 30.7,
+    "hit_gt_0.3": 29.6,
+    "t_stat": -1.0,
+    "net_after_34bp": -0.4065
+   },
+   "t+3": {
+    "mean_pct": -0.1015,
+    "median_pct": 0.0,
+    "hit_gt0": 35.1,
+    "hit_gt_0.3": 33.2,
+    "t_stat": -1.29,
+    "net_after_34bp": -0.4415
+   },
+   "t+5": {
+    "mean_pct": -0.1481,
+    "median_pct": 0.0,
+    "hit_gt0": 39.1,
+    "hit_gt_0.3": 37.5,
+    "t_stat": -1.59,
+    "net_after_34bp": -0.4881
+   },
+   "t+10": {
+    "mean_pct": -0.1954,
+    "median_pct": 0.0,
+    "hit_gt0": 39.7,
+    "hit_gt_0.3": 38.6,
+    "t_stat": -1.81,
+    "net_after_34bp": -0.5354
+   },
+   "t+30": {
+    "mean_pct": -0.4231,
+    "median_pct": 0.0,
+    "hit_gt0": 43.2,
+    "hit_gt_0.3": 42.9,
+    "t_stat": -2.58,
+    "net_after_34bp": -0.7631
+   },
+   "median_bn_move_pct": 0.792
+  },
+  "bn1m_1.0_up0.2": {
+   "n": 86,
+   "t+1": {
+    "mean_pct": -0.1642,
+    "median_pct": 0.0,
+    "hit_gt0": 25.6,
+    "hit_gt_0.3": 20.9,
+    "t_stat": -1.08,
+    "net_after_34bp": -0.5042
+   },
+   "t+2": {
+    "mean_pct": -0.3851,
+    "median_pct": 0.0,
+    "hit_gt0": 27.9,
+    "hit_gt_0.3": 23.3,
+    "t_stat": -1.74,
+    "net_after_34bp": -0.7251
+   },
+   "t+3": {
+    "mean_pct": -0.4054,
+    "median_pct": 0.0,
+    "hit_gt0": 34.9,
+    "hit_gt_0.3": 32.6,
+    "t_stat": -1.58,
+    "net_after_34bp": -0.7454
+   },
+   "t+5": {
+    "mean_pct": -0.6225,
+    "median_pct": 0.0,
+    "hit_gt0": 33.7,
+    "hit_gt_0.3": 30.2,
+    "t_stat": -1.91,
+    "net_after_34bp": -0.9625
+   },
+   "t+10": {
+    "mean_pct": -0.569,
+    "median_pct": 0.0,
+    "hit_gt0": 45.3,
+    "hit_gt_0.3": 40.7,
+    "t_stat": -1.53,
+    "net_after_34bp": -0.909
+   },
+   "t+30": {
+    "mean_pct": -1.4235,
+    "median_pct": -0.4754,
+    "hit_gt0": 40.7,
+    "hit_gt_0.3": 39.5,
+    "t_stat": -2.62,
+    "net_after_34bp": -1.7635
+   },
+   "median_bn_move_pct": 1.504
+  },
+  "bn3m_1.5_up0.5": {
+   "n": 87,
+   "t+1": {
+    "mean_pct": -0.2684,
+    "median_pct": 0.0,
+    "hit_gt0": 23.0,
+    "hit_gt_0.3": 18.4,
+    "t_stat": -1.52,
+    "net_after_34bp": -0.6084
+   },
+   "t+2": {
+    "mean_pct": -0.2655,
+    "median_pct": 0.0,
+    "hit_gt0": 34.5,
+    "hit_gt_0.3": 31.0,
+    "t_stat": -1.3,
+    "net_after_34bp": -0.6055
+   },
+   "t+3": {
+    "mean_pct": -0.2912,
+    "median_pct": 0.0,
+    "hit_gt0": 42.5,
+    "hit_gt_0.3": 39.1,
+    "t_stat": -1.24,
+    "net_after_34bp": -0.6312
+   },
+   "t+5": {
+    "mean_pct": -0.3922,
+    "median_pct": 0.0,
+    "hit_gt0": 41.4,
+    "hit_gt_0.3": 41.4,
+    "t_stat": -1.33,
+    "net_after_34bp": -0.7322
+   },
+   "t+10": {
+    "mean_pct": -0.6611,
+    "median_pct": -0.3241,
+    "hit_gt0": 39.1,
+    "hit_gt_0.3": 37.9,
+    "t_stat": -2.15,
+    "net_after_34bp": -1.0011
+   },
+   "t+30": {
+    "mean_pct": -1.5747,
+    "median_pct": -0.8547,
+    "hit_gt0": 32.2,
+    "hit_gt_0.3": 31.0,
+    "t_stat": -3.16,
+    "net_after_34bp": -1.9147
+   },
+   "median_bn_move_pct": 1.587
+  },
+  "bn1m_0.5_up0.1": {
+   "n": 668,
+   "t+1": {
+    "mean_pct": -0.0027,
+    "median_pct": 0.0,
+    "hit_gt0": 19.0,
+    "hit_gt_0.3": 16.2,
+    "t_stat": -0.1,
+    "net_after_34bp": -0.3427
+   },
+   "t+2": {
+    "mean_pct": -0.0501,
+    "median_pct": 0.0,
+    "hit_gt0": 29.5,
+    "hit_gt_0.3": 26.8,
+    "t_stat": -1.26,
+    "net_after_34bp": -0.3901
+   },
+   "t+3": {
+    "mean_pct": -0.0836,
+    "median_pct": 0.0,
+    "hit_gt0": 32.3,
+    "hit_gt_0.3": 29.6,
+    "t_stat": -1.71,
+    "net_after_34bp": -0.4236
+   },
+   "t+5": {
+    "mean_pct": -0.0929,
+    "median_pct": 0.0,
+    "hit_gt0": 38.8,
+    "hit_gt_0.3": 36.1,
+    "t_stat": -1.64,
+    "net_after_34bp": -0.4329
+   },
+   "t+10": {
+    "mean_pct": -0.1372,
+    "median_pct": 0.0,
+    "hit_gt0": 38.3,
+    "hit_gt_0.3": 36.5,
+    "t_stat": -2.02,
+    "net_after_34bp": -0.4772
+   },
+   "t+30": {
+    "mean_pct": -0.2739,
+    "median_pct": 0.0,
+    "hit_gt0": 42.1,
+    "hit_gt_0.3": 41.0,
+    "t_stat": -2.59,
+    "net_after_34bp": -0.6139
+   },
+   "median_bn_move_pct": 0.728
+  }
+ },
+ "market_neutral": {
+  "market_neutral_bn_up_1pct": {
+   "n": 770,
+   "t+1": {
+    "mean_rel_pct": -0.0025,
+    "n": 727,
+    "t": -0.61
+   },
+   "t+2": {
+    "mean_rel_pct": -0.0403,
+    "n": 691,
+    "t": -1.3
+   },
+   "t+3": {
+    "mean_rel_pct": -0.0496,
+    "n": 689,
+    "t": -1.07
+   },
+   "t+5": {
+    "mean_rel_pct": -0.1197,
+    "n": 680,
+    "t": -2.0
+   },
+   "t+10": {
+    "mean_rel_pct": -0.1451,
+    "n": 673,
+    "t": -1.73
+   },
+   "t+30": {
+    "mean_rel_pct": -0.4313,
+    "n": 665,
+    "t": -3.31
+   }
+  },
+  "market_neutral_bn_up_2pct": {
+   "n": 164,
+   "t+1": {
+    "mean_rel_pct": 0.0011,
+    "n": 163,
+    "t": 0.15
+   },
+   "t+2": {
+    "mean_rel_pct": -0.0356,
+    "n": 161,
+    "t": -0.37
+   },
+   "t+3": {
+    "mean_rel_pct": -0.036,
+    "n": 163,
+    "t": -0.3
+   },
+   "t+5": {
+    "mean_rel_pct": -0.3193,
+    "n": 160,
+    "t": -1.71
+   },
+   "t+10": {
+    "mean_rel_pct": -0.4653,
+    "n": 162,
+    "t": -1.9
+   },
+   "t+30": {
+    "mean_rel_pct": -1.3674,
+    "n": 160,
+    "t": -3.79
+   }
+  },
+  "market_neutral_bn_dn_1pct": {
+   "n": 775,
+   "t+1": {
+    "mean_rel_pct": -0.0022,
+    "n": 732,
+    "t": -0.57
+   },
+   "t+2": {
+    "mean_rel_pct": 0.0072,
+    "n": 702,
+    "t": 0.27
+   },
+   "t+3": {
+    "mean_rel_pct": 0.0264,
+    "n": 688,
+    "t": 0.74
+   },
+   "t+5": {
+    "mean_rel_pct": -0.0256,
+    "n": 696,
+    "t": -0.54
+   },
+   "t+10": {
+    "mean_rel_pct": -0.0786,
+    "n": 675,
+    "t": -1.04
+   },
+   "t+30": {
+    "mean_rel_pct": -0.487,
+    "n": 665,
+    "t": -3.83
+   }
+  }
+ },
+ "live_tick": {
+  "captures": 2,
+  "duration_s": 470,
+  "n_records": 41415,
+  "n_bn_events": 1207,
+  "recv_minus_exch_ms": {
+   "bn_p50": 38.0,
+   "bn_p90": 41.0,
+   "up_p50": 116.0,
+   "up_p90": 136.0,
+   "note": "로컬시계-거래소이벤트시각. 두 값의 차이는 시계오차가 상쇄된 상대 지연"
+  },
+  "reflected_fraction_of_bn_move": {
+   "first_refl": {
+    "n": 1207,
+    "p25": 0.0,
+    "median": 0.0,
+    "p75": -0.0,
+    "mean": 0.015,
+    "share_ge_0.8": 5.9
+   },
+   "1s": {
+    "n": 1204,
+    "p25": 0.0,
+    "median": 0.0,
+    "p75": 0.0,
+    "mean": 0.018,
+    "share_ge_0.8": 8.3
+   },
+   "3s": {
+    "n": 1204,
+    "p25": -0.634,
+    "median": 0.0,
+    "p75": 0.638,
+    "mean": 0.033,
+    "share_ge_0.8": 11.0
+   },
+   "10s": {
+    "n": 1205,
+    "p25": -0.699,
+    "median": 0.0,
+    "p75": 0.722,
+    "mean": 0.045,
+    "share_ge_0.8": 23.0
+   },
+   "30s": {
+    "n": 1207,
+    "p25": -1.282,
+    "median": 0.0,
+    "p75": 1.369,
+    "mean": 0.095,
+    "share_ge_0.8": 29.6
+   },
+   "60s": {
+    "n": 1207,
+    "p25": -1.376,
+    "median": 0.0,
+    "p75": 1.408,
+    "mean": 0.042,
+    "share_ge_0.8": 31.2
+   }
+  },
+  "first_gap_s": {
+   "n": 1207,
+   "p25": 0.066,
+   "median": 0.23,
+   "p75": 0.7,
+   "mean": 0.762,
+   "share_ge_0.8": 22.7
+  },
+  "ws_throughput": {
+   "upbit_trade_all302": "30.0 msg/s · 13.3 KB/s",
+   "upbit_orderbook_all302": "248.3 msg/s · 669.1 KB/s",
+   "upbit_trade_top50": "10.6 msg/s · 4.7 KB/s"
+  },
+  "note": "업비트 체결 빈도가 낮아(BTC 0.66건/초, ETH 0.35건/초) 체결단위 도달시간은 잡음이 큼. 첫 체결 도달 중앙 0.23초, 반영비율 중앙 0(이미 이동한 경우 22.7%)"
+ },
+ "cost": {
+  "up_p25": 15.7,
+  "up_median": 25.4,
+  "up_p75": 45.9,
+  "up_p90": 66.9,
+  "bn_median": 8.2,
+  "bn_p75": 16.9,
+  "n": 60,
+  "fx_ecb": 1334.9,
+  "usdtkrw_median": 1357.0,
+  "top30": {
+   "up_median": 24.0,
+   "bn_median": 5.5,
+   "n": 30
+  },
+  "roundtrip_pct": 0.34,
+  "roundtrip_formula": "업비트 스프레드 중앙 24bp + 수수료 0.05%×2 = 0.34%"
+ },
+ "premium": {
+  "ecb_usdkrw": 1334.9,
+  "usdtkrw_market_median": 1357.0,
+  "usdt_premium_pct": 1.66,
+  "ecb_based_premium_pct": {
+   "median": 1.648,
+   "p10": 1.62,
+   "p90": 21.309,
+   "max": 101.944,
+   "max_symbol": "KRW-SKY"
+  },
+  "coin_specific_premium_pct": {
+   "median": -0.0008,
+   "p90": 21.8535
+  },
+  "dp1h_fwd60": {
+   "q0": {
+    "n": 14174,
+    "mean_fwd60_pct": 0.0558
+   },
+   "q1": {
+    "n": 21260,
+    "mean_fwd60_pct": 0.186
+   },
+   "q2": {
+    "n": 35433,
+    "mean_fwd60_pct": 0.0813
+   },
+   "q3": {
+    "n": 35434,
+    "mean_fwd60_pct": 0.0393
+   },
+   "q4": {
+    "n": 21260,
+    "mean_fwd60_pct": -0.0505
+   }
+  },
+  "corr_dp_fwd": -0.0939,
+  "rolling_z_test": {
+   "win_min": 360,
+   "n_events": 744,
+   "z<=-1.5": {
+    "t+5": {
+     "n": 327,
+     "mean_pct": 0.15,
+     "median_pct": 0.0,
+     "hit_pos": 46.8,
+     "sd": 0.76
+    },
+    "t+15": {
+     "n": 327,
+     "mean_pct": 0.303,
+     "median_pct": 0.0,
+     "hit_pos": 49.5,
+     "sd": 2.69
+    },
+    "t+30": {
+     "n": 327,
+     "mean_pct": 0.286,
+     "median_pct": 0.0,
+     "hit_pos": 49.8,
+     "sd": 2.87
+    },
+    "t+60": {
+     "n": 327,
+     "mean_pct": 0.427,
+     "median_pct": 0.251,
+     "hit_pos": 55.4,
+     "sd": 3.11
+    },
+    "t+120": {
+     "n": 327,
+     "mean_pct": 0.374,
+     "median_pct": 0.19,
+     "hit_pos": 52.0,
+     "sd": 3.36
+    }
+   },
+   "z>=1.5": {
+    "t+5": {
+     "n": 417,
+     "mean_pct": -0.09,
+     "median_pct": 0.0,
+     "hit_pos": 36.9,
+     "sd": 1.14
+    },
+    "t+15": {
+     "n": 417,
+     "mean_pct": -0.124,
+     "median_pct": 0.0,
+     "hit_pos": 40.5,
+     "sd": 1.52
+    },
+    "t+30": {
+     "n": 417,
+     "mean_pct": -0.155,
+     "median_pct": 0.0,
+     "hit_pos": 46.0,
+     "sd": 1.64
+    },
+    "t+60": {
+     "n": 417,
+     "mean_pct": -0.13,
+     "median_pct": 0.0,
+     "hit_pos": 44.8,
+     "sd": 2.24
+    },
+    "t+120": {
+     "n": 417,
+     "mean_pct": 0.013,
+     "median_pct": 0.071,
+     "hit_pos": 50.4,
+     "sd": 3.36
+    }
+   },
+   "z<=-2": {
+    "t+5": {
+     "n": 51,
+     "mean_pct": 0.153,
+     "median_pct": 0.0,
+     "hit_pos": 41.2,
+     "sd": 0.51
+    },
+    "t+15": {
+     "n": 51,
+     "mean_pct": 0.216,
+     "median_pct": 0.0,
+     "hit_pos": 43.1,
+     "sd": 1.03
+    },
+    "t+30": {
+     "n": 51,
+     "mean_pct": 0.141,
+     "median_pct": 0.157,
+     "hit_pos": 51.0,
+     "sd": 1.51
+    },
+    "t+60": {
+     "n": 51,
+     "mean_pct": 0.379,
+     "median_pct": 0.253,
+     "hit_pos": 54.9,
+     "sd": 1.58
+    },
+    "t+120": {
+     "n": 51,
+     "mean_pct": 0.184,
+     "median_pct": 0.0,
+     "hit_pos": 47.1,
+     "sd": 3.26
+    }
+   },
+   "z>=2": {
+    "t+5": {
+     "n": 203,
+     "mean_pct": -0.087,
+     "median_pct": 0.0,
+     "hit_pos": 40.9,
+     "sd": 1.42
+    },
+    "t+15": {
+     "n": 203,
+     "mean_pct": -0.111,
+     "median_pct": 0.0,
+     "hit_pos": 39.4,
+     "sd": 1.79
+    },
+    "t+30": {
+     "n": 203,
+     "mean_pct": -0.113,
+     "median_pct": 0.0,
+     "hit_pos": 46.3,
+     "sd": 1.73
+    },
+    "t+60": {
+     "n": 203,
+     "mean_pct": -0.161,
+     "median_pct": -0.043,
+     "hit_pos": 43.3,
+     "sd": 2.25
+    },
+    "t+120": {
+     "n": 203,
+     "mean_pct": -0.057,
+     "median_pct": 0.08,
+     "hit_pos": 50.2,
+     "sd": 3.18
+    }
+   },
+   "low_premium_by_past60": {
+    "past_low": {
+     "n": 108,
+     "t+60": {
+      "n": 108,
+      "mean_pct": 0.237,
+      "median_pct": 0.322,
+      "hit_pos": 52.8,
+      "sd": 2.35
+     },
+     "t+15": {
+      "n": 108,
+      "mean_pct": 0.161,
+      "median_pct": 0.267,
+      "hit_pos": 55.6,
+      "sd": 1.47
+     }
+    },
+    "past_mid": {
+     "n": 111,
+     "t+60": {
+      "n": 111,
+      "mean_pct": 0.187,
+      "median_pct": 0.11,
+      "hit_pos": 52.3,
+      "sd": 1.38
+     },
+     "t+15": {
+      "n": 111,
+      "mean_pct": 0.184,
+      "median_pct": 0.0,
+      "hit_pos": 43.2,
+      "sd": 1.66
+     }
+    },
+    "past_high": {
+     "n": 108,
+     "t+60": {
+      "n": 108,
+      "mean_pct": 0.863,
+      "median_pct": 0.428,
+      "hit_pos": 61.1,
+      "sd": 4.65
+     },
+     "t+15": {
+      "n": 108,
+      "mean_pct": 0.569,
+      "median_pct": 0.034,
+      "hit_pos": 50.0,
+      "sd": 4.11
+     }
+    }
+   },
+   "control_drop2pct": {
+    "t+15": {
+     "n": 390,
+     "mean_pct": 0.004,
+     "median_pct": 0.0,
+     "hit_pos": 49.7,
+     "sd": 1.45
+    },
+    "t+60": {
+     "n": 390,
+     "mean_pct": 0.311,
+     "median_pct": 0.331,
+     "hit_pos": 53.8,
+     "sd": 2.67
+    }
+   }
+  }
+ },
+ "taker_imbalance": {
+  "corr_z_tbr_fwd1m": 0.0599,
+  "corr_fwd3m": 0.0381,
+  "corr_fwd5m": 0.0273,
+  "z_gt_1.5_t1_pct": 0.0219,
+  "z_lt_-1.5_t1_pct": -0.016,
+  "n_events": 2709
+ },
+ "micro_feasibility": {
+  "current_5m": {
+   "run_elapsed_ms_median": 14010,
+   "max": 17610,
+   "runs": 227,
+   "markets_orderbook": 302,
+   "tick_symbols": 100,
+   "tick_fail_total": 9,
+   "budget_hit_runs": 2,
+   "bucket_gaps_gt_330s": 46,
+   "max_gap_s": 960,
+   "max_gap": "11-28 08:25→08:41",
+   "gap_0900": "11-28 09:00→09:11(660초)",
+   "rows_per_day_est": 66000,
+   "db_bytes_per_row": 46,
+   "db_size_now": "3.08MB(67,044행·5분 302마켓)"
+  },
+  "api_load": {
+   "orderbook_all_markets": {
+    "time_s": 1.11,
+    "size_mb": 0.82,
+    "calls": 1
+   },
+   "orderbook_30chunk_median_s": 0.6,
+   "ticks_100_symbols_sequential_s": 50,
+   "ticks_rate_safe_rps": 5,
+   "ticks_429_at": "6동시/100건 버스트",
+   "ws_trade_all": {
+    "msg_s": 30.0,
+    "kb_s": 13.3
+   },
+   "ws_orderbook_all": {
+    "msg_s": 248.3,
+    "kb_s": 669.1
+   }
+  },
+  "projection": {
+   "1min_rows_per_day": 434880,
+   "1min_mib_per_day": 19.1,
+   "30s_rows_per_day": 869760,
+   "30s_mib_per_day": 38.2,
+   "512mib_full_at_1min_days": 27
+  },
+  "verdict": "orderbook 1회/분은 가볍고(1.1초), 체결은 REST 100종목 순차 50초로 60초 상한에서 1분 주기 불가. WS(전 마켓 trade 30msg/s)로 대체하면 1분 창 전체 수집 가능하나 60초 단명 프로세스라 상주 불가. 09:00 리셋 공백 11분은 스케줄 구조 문제."
+ },
+ "kr_sources": {
+  "ok": [
+   {
+    "src": "api.stock.naver.com/chart/domestic/item/{code}/minute",
+    "data": "1분 OHLCV",
+    "measured": "1일 97.9KB·0.97초"
+   },
+   {
+    "src": "m.stock.naver.com/api/stock/{code}/trend",
+    "data": "투자자별 매매동향(일별·T+1): 외국인/기관/개인 순매수·외국인 보유율",
+    "measured": "0.5초·3.5KB"
+   }
+  ],
+  "blocked": [
+   {
+    "what": "장중 외국인·기관 잠정 순매수",
+    "why": "네이버 404(전용 API 없음), KRX 403(해외 IP)"
+   },
+   {
+    "what": "프로그램 매매(장중)",
+    "why": "data.krx.co.kr 403, kind.krx.co.kr 403"
+   },
+   {
+    "what": "호가잔량/호가",
+    "why": "네이버 실시간 폴링 API는 현재가만, orderbook 엔드포인트 404, Daum 403"
+   }
+  ],
+  "verdict": "1분봉 밖 '수급'은 무료·해외IP 환경에서 장중 확보 불가. 일별 투자자 매매동향만 가능(다음날 확정)."
+ },
+ "us_sources": {
+  "ok": [
+   {
+    "src": "query1.finance.yahoo.com/v8/finance/chart/{sym}?interval=1m&includePrePost=true",
+    "data": "1분봉+프리마켓/애프터, 7일 5,486봉 349KB·0.17초, 20종목 5.3초 0실패, 전 종목 프리마켓 봉 포함"
+   },
+   {
+    "src": "Yahoo ES=F/NQ=F/^VIX/KRW=X",
+    "data": "지수선물·VIX·환율 1분봉 200"
+   },
+   {
+    "src": "api.nasdaq.com/api/quote/{sym}/info,chart",
+    "data": "지연 시세·개요 200"
+   }
+  ],
+  "blocked": [
+   {
+    "what": "옵션 체인",
+    "why": "Yahoo v7 options 401"
+   },
+   {
+    "what": "실시간 여부",
+    "why": "휴장일이라 지연·실시간 구분 미확인"
+   }
+  ],
+  "verdict": "프리마켓 1분봉·선물·VIX까지 무료 확보 가능. 옵션은 미확보."
+ },
+ "verdict": {
+  "q1_binance_leads_upbit": "선행은 있으나 실측 1분 이내로 소멸. 같은 3분 창 전이 0.89, 다음 분 잔여 15bp, 왕복비용 34bp → 비용 차감 후 음수. '미반영 급변'은 오히려 역행(30분 -0.42%).",
+  "q2_dense_collection": "1분 스냅숏은 API상 가능(호가 1.1초/회), 그러나 60초 예산·5분 스케줄·09:00 리셋 11분 공백 때문에 무결점 1분은 불가. 30초는 REST 불가, WS 상주 필요.",
+  "q3_kr_us": "KR 수급(장중) 불가·일별만 가능. US는 프리마켓 1분·선물·VIX 확보(옵션 제외).",
+  "candidates": [
+   {
+    "id": "P103-A",
+    "name": "바이낸스 동시상승 확인 필터",
+    "evidence": "업비트 1분 +1% 급등 중 바이낸스 동시 +0.5%인 경우 t+60 -0.44% vs 미동반 -0.66%, 60분 내 +5% 도달 26.2% vs 20.6%(1.27배)",
+    "status": "전진검증 후보(단독 매매 불가, 기존 신호 필터)"
+   },
+   {
+    "id": "P103-B",
+    "name": "김프 롤링 z 회피/진입",
+    "evidence": "z≤-1.5 → t+60 +0.43%(중앙 +0.25%, 승률 55.4%, n=327), 대조군 낙폭반등 +0.31%",
+    "status": "HOLD(비용 후 CI 하한 음수)"
+   },
+   {
+    "id": "P103-C",
+    "name": "바이낸스 급등 추격 금지",
+    "evidence": "BN 3분 +2% → 업비트 t+60 -1.58%(t=-3.59)",
+    "status": "리스크 규칙으로 채택 후보"
+   }
+  ],
+  "rejected": [
+   "바이낸스→업비트 시차 매매(비용 후 음수)",
+   "테이커 매수불균형 단독 매매(+2bp)",
+   "KR 장중 수급 무료 소스"
+  ]
+ }
+}

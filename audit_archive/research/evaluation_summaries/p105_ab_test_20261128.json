@@ -1,0 +1,549 @@
+{
+ "window": {
+  "lo": 1795857571.981339,
+  "hi": 1795857990.0417416
+ },
+ "schema": "p105_ab_test/1",
+ "at": "2026-11-28T18:26:30+09:00",
+ "policy": {
+  "arm_A": "check.sh 현행(순차 0.143s 페이스, 16s+28s, 우선 96→순환)",
+  "arm_B": "up_parallel_collect(워커 3, 7.5rps 공용 file 버킷, 16.0→32.0s)",
+  "window": {
+   "lo": 1795857571.981339,
+   "hi": 1795857990.0417416
+  }
+ },
+ "rounds": [
+  {
+   "round": 1,
+   "prod_wait": {
+    "new_heartbeat": false,
+    "waited_s": 0.0,
+    "gap_s": 45.0,
+    "note": "already_fresh"
+   },
+   "started": "2026-11-28T18:19:33+09:00",
+   "job": {
+    "markets": 302,
+    "priority": 96,
+    "needed": null
+   },
+   "arms": {
+    "A": {
+     "arm": "A_serial",
+     "elapsed_s": 28.05,
+     "unique": 172,
+     "priority_fetched": 96,
+     "batch_processed": 76,
+     "dedup_skipped": 44,
+     "errors": 0,
+     "next_idx": 149,
+     "http_429": 0,
+     "status_counts": {
+      "200": 172
+     },
+     "api_requests": 172,
+     "rows_new": 439,
+     "receipts_new": 439,
+     "new_bar_markets": 136,
+     "dup_ignored": 3238,
+     "count_avg": 21.7,
+     "full_refetch": 0,
+     "not_visited": 130
+    },
+    "B": {
+     "schema": "up_parallel_collect/1",
+     "ok": true,
+     "phase": "continue",
+     "workers": 3,
+     "rps": 7.5,
+     "rate_scope": "file",
+     "rate_resets": 0,
+     "markets_total": 302,
+     "priority_targets": 96,
+     "ft_n": 176,
+     "volume_floor_n": 24,
+     "attempted": 242,
+     "ok_n": 242,
+     "ok_with_bars": 242,
+     "ok_no_bar": 0,
+     "errors": 0,
+     "err_by_type": {},
+     "not_visited": 60,
+     "skipped_deadline": 0,
+     "http_429": 0,
+     "http_status_counts": {
+      "200": 242
+     },
+     "net_errors": 0,
+     "rows_new": 182,
+     "rows_dup_ignored": 3315,
+     "receipts_new": 182,
+     "receipt_lag_p50_s": 32,
+     "receipt_lag_p90_s": 74,
+     "receipt_lag_max_s": 77,
+     "revisit_p50_s": 107,
+     "revisit_p90_s": 377,
+     "revisit_max_s": 379,
+     "needed_n": 117,
+     "needed_attempted": 117,
+     "elapsed_s": 33.08,
+     "collect_end_s": 32.59,
+     "budget_s": 16.0,
+     "max_s": 32.0,
+     "count_avg": 14.9,
+     "full_refetch": 0,
+     "errors_sample": [],
+     "db": {
+      "candles_1m": 1073381,
+      "symbols": 304,
+      "fetch_rows": 304,
+      "fetch_ok": 304,
+      "last_fetched_at": "2026-11-28T18:20:34.877593+09:00",
+      "first_candle_kst": "2026-11-09T07:02:00",
+      "last_candle_kst": "2026-11-28T18:19:00",
+      "errors": 0
+     },
+     "order_plan": {
+      "prio_needed": 61,
+      "vol24_needed": 3,
+      "needed_others": 53,
+      "lru_quiet": 185
+     },
+     "state_flushed": 242,
+     "ok_with_new_bars": 132,
+     "api_requests": 242,
+     "slowest_req_s": 0.41,
+     "avg_req_s": 0.141,
+     "revisit_samples": 156,
+     "priority_attempted": 86,
+     "volume_floor_attempted": 24,
+     "timing": {
+      "db_open_s": 0.03,
+      "plan_s": 0.09,
+      "collect_s": 32.59,
+      "post_s": 0.06
+     },
+     "arm": "B_parallel"
+    }
+   },
+   "window": {
+    "lo": 1795857573.7751298,
+    "hi": 1795857635.4666839
+   },
+   "coverage_A": {
+    "symbols_with_receipts": 136,
+    "nonprio_revisit_p50_s": null,
+    "nonprio_revisit_p90_s": null,
+    "nonprio_revisit_max_s": null,
+    "nonprio_revisit_n": 0,
+    "bar_interval_p50_s": 60,
+    "bar_interval_p90_s": 300
+   },
+   "coverage_B": {
+    "symbols_with_receipts": 132,
+    "nonprio_revisit_p50_s": null,
+    "nonprio_revisit_p90_s": null,
+    "nonprio_revisit_max_s": null,
+    "nonprio_revisit_n": 0,
+    "bar_interval_p50_s": 60,
+    "bar_interval_p90_s": 60
+   }
+  },
+  {
+   "round": 2,
+   "prod_wait": {
+    "new_heartbeat": false,
+    "waited_s": 6.0,
+    "note": "max_wait"
+   },
+   "started": "2026-11-28T18:21:44+09:00",
+   "job": {
+    "markets": 302,
+    "priority": 96,
+    "needed": null
+   },
+   "arms": {
+    "B": {
+     "schema": "up_parallel_collect/1",
+     "ok": true,
+     "phase": "continue",
+     "workers": 3,
+     "rps": 7.5,
+     "rate_scope": "file",
+     "rate_resets": 0,
+     "markets_total": 302,
+     "priority_targets": 96,
+     "ft_n": 176,
+     "volume_floor_n": 24,
+     "attempted": 242,
+     "ok_n": 242,
+     "ok_with_bars": 242,
+     "ok_no_bar": 0,
+     "errors": 0,
+     "err_by_type": {},
+     "not_visited": 60,
+     "skipped_deadline": 0,
+     "http_429": 0,
+     "http_status_counts": {
+      "200": 242
+     },
+     "net_errors": 0,
+     "rows_new": 111,
+     "rows_dup_ignored": 2485,
+     "receipts_new": 111,
+     "receipt_lag_p50_s": 52,
+     "receipt_lag_p90_s": 60,
+     "receipt_lag_max_s": 120,
+     "revisit_p50_s": 116,
+     "revisit_p90_s": 190,
+     "revisit_max_s": 192,
+     "needed_n": 125,
+     "needed_attempted": 125,
+     "elapsed_s": 33.21,
+     "collect_end_s": 32.53,
+     "budget_s": 16.0,
+     "max_s": 32.0,
+     "count_avg": 13.3,
+     "full_refetch": 1,
+     "errors_sample": [],
+     "db": {
+      "candles_1m": 1073492,
+      "symbols": 304,
+      "fetch_rows": 304,
+      "fetch_ok": 304,
+      "last_fetched_at": "2026-11-28T18:22:17.325979+09:00",
+      "first_candle_kst": "2026-11-09T07:02:00",
+      "last_candle_kst": "2026-11-28T18:21:00",
+      "errors": 0
+     },
+     "order_plan": {
+      "prio_needed": 60,
+      "vol24_needed": 3,
+      "needed_others": 62,
+      "lru_quiet": 177
+     },
+     "state_flushed": 242,
+     "ok_with_new_bars": 105,
+     "api_requests": 242,
+     "slowest_req_s": 0.39,
+     "avg_req_s": 0.137,
+     "revisit_samples": 160,
+     "priority_attempted": 82,
+     "volume_floor_attempted": 24,
+     "timing": {
+      "db_open_s": 0.03,
+      "plan_s": 0.05,
+      "collect_s": 32.53,
+      "post_s": 0.08
+     },
+     "arm": "B_parallel"
+    },
+    "A": {
+     "arm": "A_serial",
+     "elapsed_s": 28.59,
+     "unique": 114,
+     "priority_fetched": 96,
+     "batch_processed": 18,
+     "dedup_skipped": 13,
+     "errors": 0,
+     "next_idx": 180,
+     "http_429": 0,
+     "status_counts": {
+      "200": 114
+     },
+     "api_requests": 114,
+     "rows_new": 147,
+     "receipts_new": 147,
+     "new_bar_markets": 80,
+     "dup_ignored": 1210,
+     "count_avg": 12.7,
+     "full_refetch": 0,
+     "not_visited": 188
+    }
+   },
+   "window": {
+    "lo": 1795857704.6969678,
+    "hi": 1795857767.1687453
+   },
+   "coverage_A": {
+    "symbols_with_receipts": 80,
+    "nonprio_revisit_p50_s": null,
+    "nonprio_revisit_p90_s": null,
+    "nonprio_revisit_max_s": null,
+    "nonprio_revisit_n": 0,
+    "bar_interval_p50_s": 60,
+    "bar_interval_p90_s": 300
+   },
+   "coverage_B": {
+    "symbols_with_receipts": 105,
+    "nonprio_revisit_p50_s": null,
+    "nonprio_revisit_p90_s": null,
+    "nonprio_revisit_max_s": null,
+    "nonprio_revisit_n": 0,
+    "bar_interval_p50_s": 60,
+    "bar_interval_p90_s": 120
+   }
+  },
+  {
+   "round": 3,
+   "prod_wait": {
+    "new_heartbeat": true,
+    "waited_s": 3.0
+   },
+   "started": "2026-11-28T18:23:53+09:00",
+   "job": {
+    "markets": 302,
+    "priority": 96,
+    "needed": null
+   },
+   "arms": {
+    "A": {
+     "arm": "A_serial",
+     "elapsed_s": 28.35,
+     "unique": 108,
+     "priority_fetched": 96,
+     "batch_processed": 12,
+     "dedup_skipped": 2,
+     "errors": 0,
+     "next_idx": 194,
+     "http_429": 0,
+     "status_counts": {
+      "200": 108
+     },
+     "api_requests": 108,
+     "rows_new": 149,
+     "receipts_new": 149,
+     "new_bar_markets": 74,
+     "dup_ignored": 1055,
+     "count_avg": 11.7,
+     "full_refetch": 0,
+     "not_visited": 194
+    },
+    "B": {
+     "schema": "up_parallel_collect/1",
+     "ok": true,
+     "phase": "continue",
+     "workers": 3,
+     "rps": 7.5,
+     "rate_scope": "file",
+     "rate_resets": 0,
+     "markets_total": 302,
+     "priority_targets": 96,
+     "ft_n": 176,
+     "volume_floor_n": 24,
+     "attempted": 242,
+     "ok_n": 242,
+     "ok_with_bars": 242,
+     "ok_no_bar": 0,
+     "errors": 0,
+     "err_by_type": {},
+     "not_visited": 60,
+     "skipped_deadline": 0,
+     "http_429": 0,
+     "http_status_counts": {
+      "200": 242
+     },
+     "net_errors": 0,
+     "rows_new": 256,
+     "rows_dup_ignored": 3194,
+     "receipts_new": 256,
+     "receipt_lag_p50_s": 89,
+     "receipt_lag_p90_s": 152,
+     "receipt_lag_max_s": 160,
+     "revisit_p50_s": 169,
+     "revisit_p90_s": 255,
+     "revisit_max_s": 260,
+     "needed_n": 148,
+     "needed_attempted": 148,
+     "elapsed_s": 32.9,
+     "collect_end_s": 32.53,
+     "budget_s": 16.0,
+     "max_s": 32.0,
+     "count_avg": 14.8,
+     "full_refetch": 1,
+     "errors_sample": [],
+     "db": {
+      "candles_1m": 1073748,
+      "symbols": 304,
+      "fetch_rows": 304,
+      "fetch_ok": 304,
+      "last_fetched_at": "2026-11-28T18:24:54.672222+09:00",
+      "first_candle_kst": "2026-11-09T07:02:00",
+      "last_candle_kst": "2026-11-28T18:23:00",
+      "errors": 0
+     },
+     "order_plan": {
+      "prio_needed": 67,
+      "vol24_needed": 3,
+      "needed_others": 78,
+      "lru_quiet": 154
+     },
+     "state_flushed": 242,
+     "ok_with_new_bars": 151,
+     "api_requests": 242,
+     "slowest_req_s": 0.4,
+     "avg_req_s": 0.139,
+     "revisit_samples": 157,
+     "priority_attempted": 85,
+     "volume_floor_attempted": 24,
+     "timing": {
+      "db_open_s": 0.03,
+      "plan_s": 0.05,
+      "collect_s": 32.53,
+      "post_s": 0.03
+     },
+     "arm": "B_parallel"
+    }
+   },
+   "window": {
+    "lo": 1795857833.5371065,
+    "hi": 1795857895.0736248
+   },
+   "coverage_A": {
+    "symbols_with_receipts": 74,
+    "nonprio_revisit_p50_s": null,
+    "nonprio_revisit_p90_s": null,
+    "nonprio_revisit_max_s": null,
+    "nonprio_revisit_n": 0,
+    "bar_interval_p50_s": 60,
+    "bar_interval_p90_s": 180
+   },
+   "coverage_B": {
+    "symbols_with_receipts": 151,
+    "nonprio_revisit_p50_s": null,
+    "nonprio_revisit_p90_s": null,
+    "nonprio_revisit_max_s": null,
+    "nonprio_revisit_n": 0,
+    "bar_interval_p50_s": 60,
+    "bar_interval_p90_s": 120
+   }
+  }
+ ],
+ "duplicates_A": {
+  "candles_1m": {
+   "pk": "market, ts_utc",
+   "pk_unique_declared": true,
+   "unique_indexes": [
+    "sqlite_autoindex_candles_1m_1"
+   ],
+   "dup_keys_possible": false
+  },
+  "bar_receipts": {
+   "pk": "market, bar_ts",
+   "pk_unique_declared": true,
+   "unique_indexes": [
+    "sqlite_autoindex_bar_receipts_1"
+   ],
+   "dup_keys_possible": false
+  },
+  "dup_candle_keys": 0,
+  "dup_receipt_keys": 0
+ },
+ "duplicates_B": {
+  "candles_1m": {
+   "pk": "market, ts_utc",
+   "pk_unique_declared": true,
+   "unique_indexes": [
+    "sqlite_autoindex_candles_1m_1"
+   ],
+   "dup_keys_possible": false
+  },
+  "bar_receipts": {
+   "pk": "market, bar_ts",
+   "pk_unique_declared": true,
+   "unique_indexes": [
+    "sqlite_autoindex_bar_receipts_1"
+   ],
+   "dup_keys_possible": false
+  },
+  "dup_candle_keys": 0,
+  "dup_receipt_keys": 0
+ },
+ "coverage_window_A": {
+  "symbols_with_receipts": 174,
+  "nonprio_revisit_p50_s": null,
+  "nonprio_revisit_p90_s": null,
+  "nonprio_revisit_max_s": null,
+  "nonprio_revisit_n": 0,
+  "bar_interval_p50_s": 60,
+  "bar_interval_p90_s": 240
+ },
+ "coverage_window_B": {
+  "symbols_with_receipts": 206,
+  "nonprio_revisit_p50_s": 159,
+  "nonprio_revisit_p90_s": 261,
+  "nonprio_revisit_max_s": 263,
+  "nonprio_revisit_n": 80,
+  "bar_interval_p50_s": 60,
+  "bar_interval_p90_s": 120
+ },
+ "dbs": {
+  "A": "<WORKSPACE>/.p105_test/A/state/upbit_1m.db",
+  "B": "<WORKSPACE>/.p105_test/B/state/upbit_1m.db"
+ },
+ "truth_sweep": {
+  "markets": 302,
+  "fetch_failed": 0,
+  "api": {
+   "requests": 302,
+   "status_counts": {
+    "200": 302
+   },
+   "http_429": 0,
+   "net_errors": 0,
+   "last_status": "200",
+   "slowest_req_s": 0.53,
+   "avg_req_s": 0.141
+  },
+  "since_kst": "2026-11-28 18:19",
+  "truth_bars_in_window": 17992,
+  "A": {
+   "active_minutes": 5,
+   "missing_bars": 164,
+   "markets_with_missing": 134,
+   "top": {
+    "KRW-ELF": 3,
+    "KRW-PONS": 3,
+    "KRW-PUFFER": 3,
+    "KRW-USDT": 3,
+    "KRW-XAUT": 3,
+    "KRW-ZETA": 3,
+    "KRW-ADA": 2,
+    "KRW-AWE": 2
+   }
+  },
+  "B": {
+   "active_minutes": 4,
+   "missing_bars": 3,
+   "markets_with_missing": 3,
+   "top": {
+    "KRW-BSB": 1,
+    "KRW-OP": 1,
+    "KRW-RENDER": 1
+   }
+  }
+ },
+ "loss_check_after_last_visit": {
+  "A": {
+   "bars_checkable": 194,
+   "missing_bars": 36,
+   "markets_missing": 36,
+   "top": {
+    "KRW-BIGTIME": 1,
+    "KRW-BTC": 1,
+    "KRW-CFG": 1,
+    "KRW-CHIP": 1,
+    "KRW-CTC": 1
+   },
+   "markets_seen": 174
+  },
+  "B": {
+   "bars_checkable": 361,
+   "missing_bars": 0,
+   "markets_missing": 0,
+   "top": {},
+   "markets_seen": 206
+  }
+ }
+}

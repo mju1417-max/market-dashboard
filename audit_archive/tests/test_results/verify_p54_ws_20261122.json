@@ -1,0 +1,308 @@
+{
+  "generated_kst": "2026-11-22T08:48:02+09:00",
+  "total": 12,
+  "passed": 12,
+  "failed": 0,
+  "all_pass": true,
+  "results": [
+    {
+      "name": "1. WS 스펙 실측: candle.1m/trade/ticker/orderbook 필드",
+      "pass": true,
+      "detail": {
+        "missing_fields": {},
+        "orderbook_levels": 30,
+        "msg_counts": {
+          "candle.1m": 3,
+          "trade": 3,
+          "ticker": 24,
+          "orderbook": 77
+        }
+      },
+      "ms": 3
+    },
+    {
+      "name": "2. 단일 연결 300종목(candle.1m+orderbook) 수용",
+      "pass": true,
+      "detail": {
+        "candle_plus_orderbook": {
+          "candle.1m": {
+            "msgs": 453,
+            "distinct_codes": 300
+          },
+          "orderbook": {
+            "msgs": 7135,
+            "distinct_codes": 300
+          }
+        },
+        "krw_markets": 300
+      },
+      "ms": 1
+    },
+    {
+      "name": "3. 봉 단위 중복 제거 로직(합성 4회 동일 → dup 3)",
+      "pass": true,
+      "detail": {
+        "dup_counted": 3,
+        "distinct_bars": 1,
+        "updates": 5
+      },
+      "ms": 37
+    },
+    {
+      "name": "4. 무거래 봉 처리: 그리드 커버리지·진성 손실 0",
+      "pass": true,
+      "detail": {
+        "grid": {
+          "stage20": {
+            "cells": 20,
+            "observed": 18,
+            "no_trade_filled": 2,
+            "true_loss": 0,
+            "effective_coverage_excl_no_trade": 1.0
+          },
+          "stage302": {
+            "cells": 900,
+            "observed": 234,
+            "no_trade_filled": 666,
+            "true_loss": 0,
+            "effective_coverage_excl_no_trade": 1.0
+          },
+          "stage302b": {
+            "cells": 900,
+            "observed": 231,
+            "no_trade_filled": 669,
+            "true_loss": 0,
+            "effective_coverage_excl_no_trade": 1.0
+          },
+          "stage72": {
+            "cells": 144,
+            "observed": 83,
+            "no_trade_filled": 61,
+            "true_loss": 0,
+            "effective_coverage_excl_no_trade": 1.0
+          }
+        },
+        "db_zero_volume_rows": 0
+      },
+      "ms": 3
+    },
+    {
+      "name": "5. 자동 재연결: 강제 절단 후 1회 재연결·수신 지속",
+      "pass": true,
+      "detail": {
+        "reconnects": 1,
+        "connects": 2,
+        "downtime_sec": 2.88,
+        "candle_msgs_after": 946
+      },
+      "ms": 4
+    },
+    {
+      "name": "6. 구독 오류 처리: INVALID_PARAM → 타입 제거·재구독",
+      "pass": true,
+      "detail": {
+        "actions": [
+          "drop_type:bad_type_x"
+        ],
+        "types_final": [
+          "candle.1m",
+          "orderbook"
+        ],
+        "connects": 2,
+        "resubscribe_seen": true,
+        "candle_msgs": 122
+      },
+      "ms": 4
+    },
+    {
+      "name": "7. 100만원 VWAP·미체결·수수료 계산",
+      "pass": true,
+      "detail": {
+        "deep": {
+          "vwap": 100.0,
+          "filled_qty": 10000.0,
+          "filled_krw": 1000000.0,
+          "unfilled_krw": 0.0,
+          "fill_ratio": 1.0,
+          "levels_used": 1,
+          "slip_bps": 0.0,
+          "fee_krw": 500.0,
+          "fee_rt_bps": 10.0,
+          "best": 100.0
+        },
+        "thin_buy": {
+          "vwap": 1033.33333333,
+          "filled_qty": 300.0,
+          "filled_krw": 310000.0,
+          "unfilled_krw": 690000.0,
+          "fill_ratio": 0.31,
+          "levels_used": 2,
+          "slip_bps": 333.333,
+          "fee_krw": 155.0,
+          "fee_rt_bps": 10.0,
+          "best": 1000.0
+        },
+        "thin_sell": {
+          "vwap": 985.0,
+          "filled_qty": 20.0,
+          "filled_krw": 19700.0,
+          "unfilled_krw": 980300.0,
+          "fill_ratio": 0.0197,
+          "levels_used": 2,
+          "slip_bps": -50.505,
+          "fee_krw": 9.85,
+          "fee_rt_bps": 10.0,
+          "best": 990.0
+        }
+      },
+      "ms": 0
+    },
+    {
+      "name": "8. 진입/청산 양쪽 호가 캡처율",
+      "pass": true,
+      "detail": {
+        "stage20": {
+          "both_sides_share": 1.0,
+          "unfilled": 0.0,
+          "slip_p90": 4.833,
+          "spread_med": 7.852
+        },
+        "stage20_errpath": {
+          "both_sides_share": 1.0,
+          "unfilled": 0.0,
+          "slip_p90": 2.146,
+          "spread_med": 11.255
+        },
+        "stage302": {
+          "both_sides_share": 1.0,
+          "unfilled": 0.0,
+          "slip_p90": 15.801,
+          "spread_med": 29.895
+        },
+        "stage302_chaos": {
+          "both_sides_share": 1.0,
+          "unfilled": 0.0,
+          "slip_p90": 10.676,
+          "spread_med": 32.0
+        },
+        "stage302b": {
+          "both_sides_share": 1.0,
+          "unfilled": 0.0,
+          "slip_p90": 16.17,
+          "spread_med": 30.565
+        },
+        "stage72": {
+          "both_sides_share": 1.0,
+          "unfilled": 0.0,
+          "slip_p90": 2.779,
+          "spread_med": 15.302
+        }
+      },
+      "ms": 1
+    },
+    {
+      "name": "9. 운영 무간섭(예약 정의·DB 쓰기·REST 캔들 미호출)",
+      "pass": true,
+      "detail": {
+        "scheduled_action_definition_touched": [],
+        "scheduled_actions_write_lines": [],
+        "rest_candle_calls_in_new_code": false,
+        "db_readonly_only": true,
+        "db_write_sql_present": false,
+        "scheduled_action_count": 12,
+        "new_scheduled_action": false
+      },
+      "ms": 8
+    },
+    {
+      "name": "10. 운영 429 증가 0건(전/중/후 스냅샷)",
+      "pass": true,
+      "detail": {
+        "stages": {
+          "stage20": {
+            "before": 98,
+            "mid": 98,
+            "after": 98,
+            "cycles": [
+              644,
+              644
+            ]
+          },
+          "stage20_errpath": {
+            "before": 98,
+            "mid": 98,
+            "after": 98,
+            "cycles": [
+              647,
+              647
+            ]
+          },
+          "stage302": {
+            "before": 98,
+            "mid": 98,
+            "after": 98,
+            "cycles": [
+              646,
+              647
+            ]
+          },
+          "stage302_chaos": {
+            "before": 98,
+            "mid": 98,
+            "after": 98,
+            "cycles": [
+              647,
+              647
+            ]
+          },
+          "stage302b": {
+            "before": 98,
+            "mid": 98,
+            "after": 98,
+            "cycles": [
+              647,
+              648
+            ]
+          },
+          "stage72": {
+            "before": 98,
+            "mid": 98,
+            "after": 98,
+            "cycles": [
+              644,
+              645
+            ]
+          }
+        },
+        "cursor_now_429_total": 98,
+        "cursor_http_requests_total": 127480
+      },
+      "ms": 3
+    },
+    {
+      "name": "11. 산출물 존재",
+      "pass": true,
+      "detail": {
+        "missing": [],
+        "report_bytes": 17530
+      },
+      "ms": 0
+    },
+    {
+      "name": "12. 단계 통계 정합성",
+      "pass": true,
+      "detail": {
+        "inconsistent": [],
+        "stages": [
+          "stage20",
+          "stage20_errpath",
+          "stage302",
+          "stage302_chaos",
+          "stage302b",
+          "stage72"
+        ]
+      },
+      "ms": 2
+    }
+  ]
+}

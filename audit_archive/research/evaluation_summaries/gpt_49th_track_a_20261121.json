@@ -1,0 +1,316 @@
+{
+ "generated_at": "2026-11-21T17:10:41+09:00",
+ "protocol": "p49-track-a/1.0.0",
+ "report": "<WORKSPACE>/research/reports/gpt_49th_track_a_report_20261121.md",
+ "test_result": "<WORKSPACE>/research/test_results/verify_p49_track_a_20261121.json",
+ "p0_1": {
+  "schema": {
+   "db": "<WORKSPACE>/scheduled-actions/📈-업비트-모의투자-분석/state/upbit_1m.db",
+   "db_size_mb": 267.9,
+   "journal_mode": "wal",
+   "page_size": 4096,
+   "ddl": "CREATE TABLE candles_1m (\n            market TEXT NOT NULL,\n            ts_utc TEXT NOT NULL,\n            ts_kst TEXT NOT NULL,\n            open REAL NOT NULL,\n            high REAL NOT NULL,\n            low REAL NOT NULL,\n            close REAL NOT NULL,\n            volume REAL NOT NULL,\n            trade_price REAL NOT NULL,\n            PRIMARY KEY (market, ts_utc)\n        )",
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_candles_1m_1",
+     "sql": null
+    }
+   ],
+   "n_rows": 1690288,
+   "n_markets": 302,
+   "min_ts": "2026-11-08T22:02:00",
+   "max_ts": "2026-11-21T08:03:00",
+   "ts_len_ok": true,
+   "n_receipts": 101922
+  },
+  "equivalent": true,
+  "cases": 2,
+  "ratio": {
+   "io": 3.83,
+   "warm": 4.21,
+   "concurrent": 4.63,
+   "end_to_end": 1.53,
+   "real": 3.8,
+   "read_bytes": 6.33
+  },
+  "warm": {
+   "legacy": {
+    "n": 9,
+    "p50": 2.108,
+    "p90": 2.274,
+    "p99": 2.31,
+    "mean": 2.147,
+    "min": 1.961,
+    "max": 2.31,
+    "read_bytes_med": 243192032.0,
+    "read_disk_bytes_med": 0.0
+   },
+   "pk": {
+    "n": 9,
+    "p50": 0.501,
+    "p90": 0.524,
+    "p99": 0.66,
+    "mean": 0.52,
+    "min": 0.457,
+    "max": 0.66,
+    "read_bytes_med": 38416608.0,
+    "read_disk_bytes_med": 0.0
+   }
+  },
+  "io": {
+   "legacy": {
+    "n": 4,
+    "p50": 1.454,
+    "p90": 2.055,
+    "p99": 2.055,
+    "mean": 1.733,
+    "min": 1.402,
+    "max": 2.055,
+    "read_bytes_med": 243192032.0,
+    "read_disk_bytes_med": 0.0
+   },
+   "pk": {
+    "n": 4,
+    "p50": 0.38,
+    "p90": 0.496,
+    "p99": 0.496,
+    "mean": 0.417,
+    "min": 0.354,
+    "max": 0.496,
+    "read_bytes_med": 38416608.0,
+    "read_disk_bytes_med": 0.0
+   }
+  },
+  "concurrent": {
+   "legacy": {
+    "n": 7,
+    "p50": 2.171,
+    "p90": 2.308,
+    "p99": 2.371,
+    "mean": 2.193,
+    "min": 2.086,
+    "max": 2.371,
+    "read_bytes_med": 243204321.0,
+    "read_disk_bytes_med": 0.0
+   },
+   "pk": {
+    "n": 6,
+    "p50": 0.469,
+    "p90": 0.49,
+    "p99": 0.505,
+    "mean": 0.474,
+    "min": 0.433,
+    "max": 0.505,
+    "read_bytes_med": 39006433.0,
+    "read_disk_bytes_med": 0.0
+   },
+   "writer_out": "writes=49 busy=0",
+   "busy_or_lock_errors": [],
+   "note": "수집기와 같은 INSERT OR REPLACE 쓰기 프로세스를 동시에 돌린 조건"
+  },
+  "live_db": {
+   "legacy": {
+    "n": 4,
+    "p50": 2.023,
+    "p90": 2.661,
+    "p99": 2.661,
+    "mean": 2.215,
+    "min": 1.973,
+    "max": 2.661,
+    "read_bytes_med": 243192016.5,
+    "read_disk_bytes_med": 0.0
+   },
+   "pk": {
+    "n": 4,
+    "p50": 0.532,
+    "p90": 1.508,
+    "p99": 1.508,
+    "mean": 0.783,
+    "min": 0.52,
+    "max": 1.508,
+    "read_bytes_med": 38416593.0,
+    "read_disk_bytes_med": 0.0
+   },
+   "busy_or_lock_errors": [],
+   "window": [
+    "2026-11-21 16:53:29",
+    "2026-11-21 16:53:41"
+   ],
+   "collector_gap_max_s_during": 1,
+   "collector_gap_p50_s_during": 1.0,
+   "collector_gap_max_s_baseline": 313,
+   "n_receipt_cycles_during": 38,
+   "note": "라이브 DB(mode=ro) 읽기만. 페이지캐시 비움 없음 → 수집기 IO 무영향"
+  },
+  "end_to_end": {
+   "legacy": {
+    "runs": [
+     {
+      "wall_s": 7.34,
+      "inner": 6.82,
+      "peak_rss_kb": 150408,
+      "rc": 0,
+      "stderr": "<WORKSPACE>/research/.bak_p46_pre_p49_20261121.py:325: RuntimeWarning: All-NaN slice encountered\n  mm = np.nanmedian(feats[\"f_ret_60m\"], axis=0)\n"
+     },
+     {
+      "wall_s": 4.92,
+      "inner": 4.42,
+      "peak_rss_kb": 150260,
+      "rc": 0,
+      "stderr": "<WORKSPACE>/research/.bak_p46_pre_p49_20261121.py:325: RuntimeWarning: All-NaN slice encountered\n  mm = np.nanmedian(feats[\"f_ret_60m\"], axis=0)\n"
+     },
+     {
+      "wall_s": 5.04,
+      "inner": 4.59,
+      "peak_rss_kb": 150420,
+      "rc": 0,
+      "stderr": "<WORKSPACE>/research/.bak_p46_pre_p49_20261121.py:325: RuntimeWarning: All-NaN slice encountered\n  mm = np.nanmedian(feats[\"f_ret_60m\"], axis=0)\n"
+     }
+    ],
+    "wall_p50": 5.04,
+    "peak_rss_kb_max": 150420
+   },
+   "pk": {
+    "runs": [
+     {
+      "wall_s": 3.5,
+      "inner": 3.01,
+      "peak_rss_kb": 150188,
+      "rc": 0,
+      "stderr": "<WORKSPACE>/research/p46_up_shadow_causality_and_models.py:342: RuntimeWarning: All-NaN slice encountered\n  mm = np.nanmedian(feats[\"f_ret_60m\"], axis=0)\n"
+     },
+     {
+      "wall_s": 3.2,
+      "inner": 2.71,
+      "peak_rss_kb": 150376,
+      "rc": 0,
+      "stderr": "<WORKSPACE>/research/p46_up_shadow_causality_and_models.py:342: RuntimeWarning: All-NaN slice encountered\n  mm = np.nanmedian(feats[\"f_ret_60m\"], axis=0)\n"
+     },
+     {
+      "wall_s": 3.3,
+      "inner": 2.83,
+      "peak_rss_kb": 150396,
+      "rc": 0,
+      "stderr": "<WORKSPACE>/research/p46_up_shadow_causality_and_models.py:342: RuntimeWarning: All-NaN slice encountered\n  mm = np.nanmedian(feats[\"f_ret_60m\"], axis=0)\n"
+     }
+    ],
+    "wall_p50": 3.3,
+    "peak_rss_kb_max": 150396
+   }
+  },
+  "heartbeat": {
+   "before": {
+    "n": 32,
+    "p50": 11.0,
+    "p90": 48.0,
+    "max": 53,
+    "ge40": 11
+   },
+   "after": {
+    "n": 14,
+    "p50": 1.0,
+    "p90": 9.0,
+    "max": 9,
+    "ge40": 0
+   },
+   "note": "5분 러너 벽시계(초). before=14:32~16:38(교체 전 코드) / after=17:02~ (교체 후 코드)"
+  }
+ },
+ "p0_2": {
+  "chain": [
+   "collect",
+   "prune",
+   "backfill",
+   "track",
+   "quotes_paired",
+   "report"
+  ],
+  "api_cap": 400,
+  "per_run_api_cap": 40,
+  "retention_h": 48,
+  "dryrun_ok": true,
+  "stage_times": {
+   "collect": 0.49,
+   "prune": 0.15,
+   "backfill": 19.53,
+   "track": 3.29,
+   "quotes_paired": 1.48,
+   "report": 0.06
+  },
+  "idempotent": {
+   "tracking_rows_identical": true,
+   "n_rows": 249,
+   "api_calls_1": 40,
+   "api_calls_2": 40,
+   "api_delta": 0,
+   "api_calls_total": 40,
+   "runs_to_stable": 1
+  },
+  "budget_split": {
+   "run": {
+    "ok": true,
+    "complete": false,
+    "reason": "budget",
+    "next_stage": "track"
+   },
+   "done": [
+    "collect",
+    "prune",
+    "backfill"
+   ]
+  },
+  "fault_injection": {
+   "first": {
+    "ok": false,
+    "complete": false,
+    "reason": "error",
+    "stage": "track",
+    "fail_streak": 1
+   },
+   "attempts": [
+    {
+     "ok": false,
+     "complete": false,
+     "reason": "error"
+    },
+    {
+     "ok": false,
+     "complete": false,
+     "reason": "error"
+    },
+    {
+     "ok": true,
+     "complete": true,
+     "reason": null
+    },
+    {
+     "ok": true,
+     "complete": true,
+     "reason": null
+    }
+   ],
+   "skipped_after_3": true,
+   "complete_after_skip": true,
+   "errors_recorded": 3
+  },
+  "after_full": {
+   "alerts": 249,
+   "tracking": 249,
+   "history": 0,
+   "bars": 0,
+   "zero": 1335,
+   "api": 40,
+   "status": {
+    "carried_stale": 1,
+    "immature": 66,
+    "no_data": 71,
+    "priced": 73,
+    "priced_carry": 38
+   },
+   "sources": {
+    "p48_live": 18,
+    "shadow": 231
+   }
+  }
+ }
+}

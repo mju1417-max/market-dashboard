@@ -1,0 +1,177 @@
+{
+ "engine": "verify_p41_fingerprint",
+ "at": "2026-11-21 06:16:46",
+ "part": "fp_base,fp1,fp2,fp3",
+ "ok": true,
+ "passed": 4,
+ "total": 4,
+ "sec": 45.8,
+ "tests": [
+  {
+   "test": "P1-B 기준 사본·지문 준비",
+   "ok": true,
+   "detail": {
+    "dev": [
+     20766,
+     20776
+    ],
+    "layer1": "b7ff76c202592cc3",
+    "layer2": "39055fa661c3debc",
+    "n_rows": 95516,
+    "fp_sha": "b958e6d77c77"
+   }
+  },
+  {
+   "test": "P1-B1 최신 300행 밖 과거 행 수정 탐지",
+   "ok": true,
+   "detail": {
+    "tamper": {
+     "symbol": "KRW-BTC",
+     "bar_ts": 1794178920,
+     "f0_before": 0.002423010766506195,
+     "f0_after": 0.5024230107665062
+    },
+    "fingerprint_changed": true,
+    "layer1_changed": true,
+    "layer1_cached": false,
+    "layer2_changed": true,
+    "layer2_digest": "c9479765ddc3c23c",
+    "layer1": "d13381d65a0ef994"
+   }
+  },
+  {
+   "test": "P1-B2 같은 행 수 행 교체 탐지",
+   "ok": true,
+   "detail": {
+    "tamper": {
+     "a": [
+      "KRW-BTC",
+      1795100340
+     ],
+     "b": [
+      "KRW-ETH",
+      1795100340
+     ],
+     "swapped": true,
+     "values_changed": true,
+     "a_vals": [
+      -0.002923467895016074,
+      -0.006128797307610512,
+      -0.004770782310515642
+     ],
+     "b_vals": [
+      -0.00041101520764641464,
+      -0.004909983836114407,
+      -0.005316973198205233
+     ]
+    },
+    "fingerprint_changed": false,
+    "layer1_changed": false,
+    "layer1_cached": true,
+    "layer2_changed": true,
+    "layer2_digest": "69d22d1bfc0422a4",
+    "layer1": "b7ff76c202592cc3"
+   }
+  },
+  {
+   "test": "P1-B3 총합은 같고 개별 값이 다른 수정 탐지(Layer1 한계 → Layer2)",
+   "ok": true,
+   "detail": {
+    "tamper": {
+     "a": [
+      "KRW-BTC",
+      1794178920
+     ],
+     "b": [
+      "KRW-DOGE",
+      1794178920
+     ],
+     "delta": 0.125
+    },
+    "fingerprint_changed": false,
+    "layer1_changed": false,
+    "layer1_cached": true,
+    "layer2_changed": true,
+    "layer2_digest": "5d10976a7f4b07d4",
+    "layer1": "b7ff76c202592cc3"
+   }
+  }
+ ],
+ "detail": {
+  "fp_base": {
+   "dev": [
+    20766,
+    20776
+   ],
+   "fp_raw": "95516|1795100340|171418716559200|6824|-27708.231|-4.096|-4.426|14.008|142.708|69.64|2730.691|40489.083|143799.682|18843.792|90673.124|45725.515|-1538.617|2092267.5|3080.941|34065.301|8026.44|3.286|-8.111",
+   "fp_sha": "b958e6d77c77",
+   "layer1": "b7ff76c202592cc3",
+   "layer1_cached": true,
+   "layer2": "39055fa661c3debc",
+   "n_rows": 95516
+  },
+  "fp1": {
+   "tamper": {
+    "symbol": "KRW-BTC",
+    "bar_ts": 1794178920,
+    "f0_before": 0.002423010766506195,
+    "f0_after": 0.5024230107665062
+   },
+   "fingerprint_changed": true,
+   "layer1_changed": true,
+   "layer1_cached": false,
+   "layer2_changed": true,
+   "layer2_digest": "c9479765ddc3c23c",
+   "layer1": "d13381d65a0ef994"
+  },
+  "fp2": {
+   "tamper": {
+    "a": [
+     "KRW-BTC",
+     1795100340
+    ],
+    "b": [
+     "KRW-ETH",
+     1795100340
+    ],
+    "swapped": true,
+    "values_changed": true,
+    "a_vals": [
+     -0.002923467895016074,
+     -0.006128797307610512,
+     -0.004770782310515642
+    ],
+    "b_vals": [
+     -0.00041101520764641464,
+     -0.004909983836114407,
+     -0.005316973198205233
+    ]
+   },
+   "fingerprint_changed": false,
+   "layer1_changed": false,
+   "layer1_cached": true,
+   "layer2_changed": true,
+   "layer2_digest": "69d22d1bfc0422a4",
+   "layer1": "b7ff76c202592cc3"
+  },
+  "fp3": {
+   "tamper": {
+    "a": [
+     "KRW-BTC",
+     1794178920
+    ],
+    "b": [
+     "KRW-DOGE",
+     1794178920
+    ],
+    "delta": 0.125
+   },
+   "fingerprint_changed": false,
+   "layer1_changed": false,
+   "layer1_cached": true,
+   "layer2_changed": true,
+   "layer2_digest": "5d10976a7f4b07d4",
+   "layer1": "b7ff76c202592cc3"
+  }
+ }
+}

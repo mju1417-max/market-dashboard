@@ -1,0 +1,677 @@
+{
+ "report": "research/reports/gpt_65th_track_a_20261122.md",
+ "build_kst": "2026-11-22T22:38:38+09:00",
+ "instruction": "GPT 제65차 통합 연구·개발 의견(#12612) 트랙A = 항목 1, 4, 5, 6·7 일부",
+ "data": {
+  "long_bars": 13638640,
+  "symbols": 300,
+  "days": 90,
+  "period": "20260824-20261121 (UTC)",
+  "splits": {
+   "DEV": [
+    "20260824",
+    "20261006"
+   ],
+   "VAL": [
+    "20261008",
+    "20261023"
+   ],
+   "OOS": [
+    "20261025",
+    "20261108"
+   ],
+   "RETRO": [
+    "20261109",
+    "20261121"
+   ]
+  },
+  "purge_min": 4320,
+  "cost_base_bps": 63.248,
+  "cost_stress_bps": 66.427,
+  "receipt_rows": 256878,
+  "receipt_stats": {
+   "n": 256878,
+   "p50_s": 194.0,
+   "p90_s": 553.0,
+   "share_gt_60s": 0.8542,
+   "share_gt_300s": 0.2259
+  },
+  "delay_base_s": 194,
+  "oos_note": "OOS(1025-1108)는 64차에서 사용됨 → 승격 판정에 쓰지 않음(재사용)"
+ },
+ "causal_fix": {
+  "before": {
+   "rows": 1311293,
+   "dev_rows": 693310,
+   "event5_120_auc_val": 0.8264,
+   "event5_120_auc_oos": 0.8528,
+   "profit_auc_oos": 0.5384,
+   "base_event5_oos": 0.0717,
+   "net21_oos_mean_pct": -0.5498,
+   "top10_event_net21_pct": -0.7432,
+   "S4_share": 0.2,
+   "S4_net21_split_wide": -0.6228,
+   "S4_net21_causal": -0.627
+  },
+  "after_d0": {
+   "rows": 1731121,
+   "dev_rows": 915033,
+   "event5_120_auc_oos": 0.85,
+   "profit_auc_oos": 0.5346,
+   "net21_oos_mean_pct": -0.5539
+  },
+  "after_d194": {
+   "rows": 1759711,
+   "dev_rows": 928654,
+   "event5_120_auc_oos": 0.8501,
+   "event5_120_auc_val": 0.8143,
+   "profit_auc_oos": 0.5368,
+   "base_event5_oos": 0.0598,
+   "net21_oos_mean_pct": -0.5553,
+   "top10_event_net21_pct": -0.7284,
+   "S4_share": 0.2001,
+   "S4_share_causal": 0.1105,
+   "S4_net21_split_wide": {
+    "n": 5427,
+    "net21_mean": -0.6163,
+    "event5_rate": 0.0466
+   },
+   "S4_net21_causal": {
+    "n": 3838,
+    "net21_mean": -0.6267,
+    "event5_rate": 0.05
+   },
+   "S5_net21_split_wide": {
+    "n": 1970,
+    "net21_mean": -0.6871,
+    "event5_rate": 0.0711
+   },
+   "S5_net21_causal": {
+    "n": 1308,
+    "net21_mean": -0.6841,
+    "event5_rate": 0.0772
+   },
+   "q20_split_wide": 0.0004,
+   "q20_causal_range": [
+    0.0004,
+    0.0004
+   ]
+  },
+  "after_d300": {
+   "rows": 1730779,
+   "event5_120_auc_oos": 0.8472,
+   "profit_auc_oos": 0.5377,
+   "net21_oos_mean_pct": -0.5537
+  },
+  "has_next_effect": {
+   "rows_total": 1759711,
+   "share_has_next_false": 0.2859,
+   "share_gap0": 0.7194,
+   "share_gap1": 0.1298,
+   "share_gap_gt1": 0.1508,
+   "event5_120_has_next_true": 0.0603,
+   "event5_120_has_next_false": 0.0237,
+   "net21_has_next_true": -0.5594,
+   "net21_has_next_false": -0.5965,
+   "n_has_next_false": 503039
+  },
+  "conclusion": "교정 후 후보 34% 확대·저변동 국면 비중 20.0→11.1%로 정의 변경. 성능은 유지(0.8528→0.8501), 비용후 기대값은 여전히 음수(-0.5498→-0.5553%). 64차 결론 유지."
+ },
+ "models": {
+  "version": "p65_multiH_lgbm_v1",
+  "n_models": 32,
+  "delay_base_s": 194,
+  "hit_auc_oos": {
+   "5%_120m": 0.8482,
+   "10%_120m": 0.8876,
+   "20%_120m": 0.8915,
+   "5%_360m": 0.7902,
+   "10%_360m": 0.84,
+   "20%_360m": 0.8528,
+   "5%_1440m": 0.712,
+   "10%_1440m": 0.7614,
+   "20%_1440m": 0.7851,
+   "5%_4320m": 0.6446,
+   "10%_4320m": 0.6779,
+   "20%_4320m": 0.691
+  },
+  "hit_auc_val": {
+   "5%_120m": 0.8137,
+   "10%_120m": 0.8479,
+   "20%_120m": 0.8403,
+   "5%_360m": 0.749,
+   "10%_360m": 0.8021,
+   "20%_360m": 0.8163,
+   "5%_1440m": 0.7035,
+   "10%_1440m": 0.7364,
+   "20%_1440m": 0.7618,
+   "5%_4320m": 0.6683,
+   "10%_4320m": 0.689,
+   "20%_4320m": 0.7169
+  },
+  "down_first_auc_oos": {
+   "120m": 0.81,
+   "360m": 0.7162,
+   "1440m": 0.6105,
+   "4320m": 0.5575
+  },
+  "reg_mae_oos_pct_point": {
+   "mfe120": 1.2762,
+   "mae120": 0.9908,
+   "r120": 1.4923,
+   "mfe360": 2.2107,
+   "mae360": 1.6123,
+   "r360": 2.3873,
+   "mfe1440": 4.3682,
+   "mae1440": 2.9475,
+   "r1440": 4.4977,
+   "mfe4320": 7.7028,
+   "mae4320": 4.3047,
+   "r4320": 7.0907
+  },
+  "time_resid_q_min": {
+   "t5_120": [
+    -39.5174,
+    -23.1321,
+    -0.8532,
+    23.4845,
+    41.1278
+   ],
+   "t5_360": [
+    -114.8597,
+    -71.4558,
+    -8.6919,
+    65.7378,
+    124.1964
+   ],
+   "t5_1440": [
+    -483.0329,
+    -329.6858,
+    -116.8366,
+    209.3772,
+    534.5053
+   ],
+   "t5_4320": [
+    -1239.7451,
+    -930.8467,
+    -429.6372,
+    491.3855,
+    1662.5077
+   ]
+  },
+  "score_threshold": 0.5975,
+  "score_threshold_source": "VAL p95 of p(hit5_1440)"
+ },
+ "ledger": {
+  "path": "research/.p65_track_a/recommendation_ledger.db",
+  "tables": 7,
+  "rounds": 1440,
+  "span": [
+   "2026-11-17T09:00:00+09:00",
+   "2026-11-22T08:55:00+09:00"
+  ],
+  "recs_by_status": {
+   "DROPPED": 1205,
+   "HOLD": 6997,
+   "NEW": 1205,
+   "STRENGTHENED": 143,
+   "WEAKENED": 86
+  },
+  "root_events": 1205,
+  "markets_recommended": 58,
+  "predictions": 33724,
+  "outcomes": 33724,
+  "drop_tracking": {
+   "CONFIRMED_72H": 364,
+   "PENDING_72H": 841
+  },
+  "receive_at_source": {
+   "ASSUMED_194S": 25060,
+   "OBSERVED": 8664
+  },
+  "calib_status": {
+   "RESEARCH_UNCALIBRATED": 33724
+  },
+  "retention": [
+   [
+    "72h",
+    865,
+    6507,
+    22636
+   ],
+   [
+    "7d",
+    1440,
+    9636,
+    33724
+   ],
+   [
+    "30d",
+    1440,
+    9636,
+    33724
+   ],
+   [
+    "90d",
+    1440,
+    9636,
+    33724
+   ],
+   [
+    "all",
+    1440,
+    9636,
+    33724
+   ]
+  ]
+ },
+ "replay": {
+  "ticks": 1440,
+  "rows": 142903,
+  "markets": 236,
+  "tick_start_kst": "2026-11-17T09:00:00+09:00",
+  "tick_end_kst": "2026-11-22T08:55:00+09:00",
+  "observed_share": 0.2569,
+  "elapsed_s": 21.6
+ },
+ "horizons": {
+  "120": {
+   "n": 8431,
+   "confirmed": 8357,
+   "pending": 74,
+   "rec_hit5_rate": 0.2773,
+   "rec_hit10_rate": 0.1016,
+   "rec_hit20_rate": 0.0239,
+   "down_first_rate": 0.4278,
+   "tp5_first_rate": 0.2253,
+   "actual_mfe_pct_q": {
+    "p5": 0.1059,
+    "p25": 1.0811,
+    "p50": 2.5496,
+    "p75": 5.4217,
+    "p95": 15.0
+   },
+   "actual_mae_pct_q": {
+    "p5": -11.1858,
+    "p25": -5.4167,
+    "p50": -2.8486,
+    "p75": -1.2739,
+    "p95": -0.2549
+   },
+   "actual_end_ret_pct_mean": -0.3282,
+   "net_fixed_hold_pct_mean": -0.9607,
+   "net_tp5sl3_pct_mean": -0.6269,
+   "net_tp5sl3_median": -1.4946,
+   "forecast_err_mfe_pct_point_mae": 3.3626,
+   "forecast_err_end_pct_point_mae": 3.7963,
+   "forecast_err_time_min_mae": 25.5865,
+   "pred_prob_mean": 0.2431,
+   "brier_mean": 0.1897,
+   "t_hit5_min_q": {
+    "p5": 5.0,
+    "p25": 19.0,
+    "p50": 43.0,
+    "p75": 75.0,
+    "p95": 110.2
+   },
+   "conf_score_mean": 89.5381
+  },
+  "360": {
+   "n": 8431,
+   "confirmed": 8100,
+   "pending": 331,
+   "rec_hit5_rate": 0.4809,
+   "rec_hit10_rate": 0.2332,
+   "rec_hit20_rate": 0.0578,
+   "down_first_rate": 0.54,
+   "tp5_first_rate": 0.3457,
+   "actual_mfe_pct_q": {
+    "p5": 0.2924,
+    "p25": 1.9661,
+    "p50": 4.7317,
+    "p75": 9.5794,
+    "p95": 20.7792
+   },
+   "actual_mae_pct_q": {
+    "p5": -16.5565,
+    "p25": -9.0909,
+    "p50": -5.2174,
+    "p75": -2.3103,
+    "p95": -0.4628
+   },
+   "actual_end_ret_pct_mean": -0.9867,
+   "net_fixed_hold_pct_mean": -1.6192,
+   "net_tp5sl3_pct_mean": -0.4572,
+   "net_tp5sl3_median": -3.6325,
+   "forecast_err_mfe_pct_point_mae": 5.9586,
+   "forecast_err_end_pct_point_mae": 6.5716,
+   "forecast_err_time_min_mae": 73.192,
+   "pred_prob_mean": 0.4277,
+   "brier_mean": 0.2447,
+   "t_hit5_min_q": {
+    "p5": 7.0,
+    "p25": 35.0,
+    "p50": 89.0,
+    "p75": 189.0,
+    "p95": 321.0
+   },
+   "conf_score_mean": 88.3533
+  },
+  "1440": {
+   "n": 8431,
+   "confirmed": 6720,
+   "pending": 1711,
+   "rec_hit5_rate": 0.7298,
+   "rec_hit10_rate": 0.465,
+   "rec_hit20_rate": 0.1836,
+   "down_first_rate": 0.5899,
+   "tp5_first_rate": 0.4089,
+   "actual_mfe_pct_q": {
+    "p5": 0.7575,
+    "p25": 4.6025,
+    "p50": 9.3502,
+    "p75": 17.0876,
+    "p95": 46.9198
+   },
+   "actual_mae_pct_q": {
+    "p5": -26.0563,
+    "p25": -16.5472,
+    "p50": -11.0155,
+    "p75": -7.0116,
+    "p95": -1.8154
+   },
+   "actual_end_ret_pct_mean": -3.1988,
+   "net_fixed_hold_pct_mean": -3.8313,
+   "net_tp5sl3_pct_mean": -0.3572,
+   "net_tp5sl3_median": -3.6325,
+   "forecast_err_mfe_pct_point_mae": 11.6617,
+   "forecast_err_end_pct_point_mae": 11.4787,
+   "forecast_err_time_min_mae": 254.3677,
+   "pred_prob_mean": 0.669,
+   "brier_mean": 0.1975,
+   "t_hit5_min_q": {
+    "p5": 9.0,
+    "p25": 53.0,
+    "p50": 171.0,
+    "p75": 436.25,
+    "p95": 1075.85
+   },
+   "conf_score_mean": 87.8
+  },
+  "4320": {
+   "n": 8431,
+   "confirmed": 2785,
+   "pending": 5646,
+   "rec_hit5_rate": 0.8147,
+   "rec_hit10_rate": 0.5953,
+   "rec_hit20_rate": 0.3361,
+   "down_first_rate": 0.5659,
+   "tp5_first_rate": 0.4341,
+   "actual_mfe_pct_q": {
+    "p5": 1.1649,
+    "p25": 6.9767,
+    "p50": 12.3695,
+    "p75": 26.5487,
+    "p95": 116.4489
+   },
+   "actual_mae_pct_q": {
+    "p5": -36.3448,
+    "p25": -23.4604,
+    "p50": -16.4882,
+    "p75": -10.9312,
+    "p95": -2.6942
+   },
+   "actual_end_ret_pct_mean": -5.4789,
+   "net_fixed_hold_pct_mean": -6.1114,
+   "net_tp5sl3_pct_mean": -0.1596,
+   "net_tp5sl3_median": -3.6325,
+   "forecast_err_mfe_pct_point_mae": 22.4556,
+   "forecast_err_end_pct_point_mae": 18.3389,
+   "forecast_err_time_min_mae": 431.4526,
+   "pred_prob_mean": 0.7393,
+   "brier_mean": 0.155,
+   "t_hit5_min_q": {
+    "p5": 8.4,
+    "p25": 51.0,
+    "p50": 188.0,
+    "p75": 441.0,
+    "p95": 1138.0
+   },
+   "conf_score_mean": 82.2377
+  }
+ },
+ "coverage": {
+  "rates": {
+   "120": {
+    "universe_ticks": 432000,
+    "universe_hit5_rate": 0.0231,
+    "rec_hit5_rate": 0.2753,
+    "lift": 11.9046
+   },
+   "360": {
+    "universe_ticks": 432000,
+    "universe_hit5_rate": 0.0748,
+    "rec_hit5_rate": 0.4645,
+    "lift": 6.207
+   },
+   "1440": {
+    "universe_ticks": 432000,
+    "universe_hit5_rate": 0.2084,
+    "rec_hit5_rate": 0.6597,
+    "lift": 3.166
+   },
+   "4320": {
+    "universe_ticks": 432000,
+    "universe_hit5_rate": 0.2807,
+    "rec_hit5_rate": 0.6825,
+    "lift": 2.4315
+   }
+  },
+  "recall": {
+   "120": {
+    "events": 9990,
+    "pre_covered_30min": 3013,
+    "recall_30min": 0.3016
+   },
+   "360": {
+    "events": 32327,
+    "pre_covered_30min": 5354,
+    "recall_30min": 0.1656
+   },
+   "1440": {
+    "events": 90017,
+    "pre_covered_30min": 7912,
+    "recall_30min": 0.0879
+   },
+   "4320": {
+    "events": 121256,
+    "pre_covered_30min": 8218,
+    "recall_30min": 0.0678
+   }
+  },
+  "note": "universe=재생 구간 전 종목·전 틱(체결 가능), recall=이벤트 직전 30분 내 추천 존재 비율"
+ },
+ "recommendation_calibration": {
+  "120": {
+   "bins": [
+    {
+     "bin": 0,
+     "n": 1672,
+     "pred": 0.0638,
+     "obs": 0.1256,
+     "overconf": -0.0618
+    },
+    {
+     "bin": 1,
+     "n": 1671,
+     "pred": 0.1496,
+     "obs": 0.2286,
+     "overconf": -0.0791
+    },
+    {
+     "bin": 2,
+     "n": 1671,
+     "pred": 0.234,
+     "obs": 0.2501,
+     "overconf": -0.0162
+    },
+    {
+     "bin": 3,
+     "n": 1671,
+     "pred": 0.3183,
+     "obs": 0.3166,
+     "overconf": 0.0017
+    },
+    {
+     "bin": 4,
+     "n": 1672,
+     "pred": 0.4499,
+     "obs": 0.4653,
+     "overconf": -0.0154
+    }
+   ],
+   "ece": 0.007
+  },
+  "360": {
+   "bins": [
+    {
+     "bin": 0,
+     "n": 1620,
+     "pred": 0.2401,
+     "obs": 0.3543,
+     "overconf": -0.1142
+    },
+    {
+     "bin": 1,
+     "n": 1620,
+     "pred": 0.3597,
+     "obs": 0.4302,
+     "overconf": -0.0705
+    },
+    {
+     "bin": 2,
+     "n": 1596,
+     "pred": 0.4405,
+     "obs": 0.4781,
+     "overconf": -0.0376
+    },
+    {
+     "bin": 3,
+     "n": 1644,
+     "pred": 0.5042,
+     "obs": 0.5298,
+     "overconf": -0.0256
+    },
+    {
+     "bin": 4,
+     "n": 1620,
+     "pred": 0.5933,
+     "obs": 0.6111,
+     "overconf": -0.0178
+    }
+   ],
+   "ece": 0.0106
+  },
+  "1440": {
+   "bins": [
+    {
+     "bin": 0,
+     "n": 1344,
+     "pred": 0.6092,
+     "obs": 0.6399,
+     "overconf": -0.0307
+    },
+    {
+     "bin": 1,
+     "n": 1344,
+     "pred": 0.6353,
+     "obs": 0.6845,
+     "overconf": -0.0492
+    },
+    {
+     "bin": 2,
+     "n": 1344,
+     "pred": 0.6638,
+     "obs": 0.7232,
+     "overconf": -0.0595
+    },
+    {
+     "bin": 3,
+     "n": 1344,
+     "pred": 0.695,
+     "obs": 0.7969,
+     "overconf": -0.1018
+    },
+    {
+     "bin": 4,
+     "n": 1344,
+     "pred": 0.7418,
+     "obs": 0.8043,
+     "overconf": -0.0625
+    }
+   ],
+   "ece": 0.0121
+  },
+  "4320": {
+   "bins": [
+    {
+     "bin": 0,
+     "n": 557,
+     "pred": 0.6767,
+     "obs": 0.7971,
+     "overconf": -0.1204
+    },
+    {
+     "bin": 1,
+     "n": 557,
+     "pred": 0.7164,
+     "obs": 0.7217,
+     "overconf": -0.0053
+    },
+    {
+     "bin": 2,
+     "n": 557,
+     "pred": 0.7393,
+     "obs": 0.7504,
+     "overconf": -0.0111
+    },
+    {
+     "bin": 3,
+     "n": 557,
+     "pred": 0.763,
+     "obs": 0.8779,
+     "overconf": -0.1149
+    },
+    {
+     "bin": 4,
+     "n": 557,
+     "pred": 0.8011,
+     "obs": 0.9264,
+     "overconf": -0.1253
+    }
+   ],
+   "ece": 0.0151
+  }
+ },
+ "implementation_scope": {
+  "구현": [
+   "5분 주기 전종목 평가 파이프라인(일반 Python, AI 호출 0)",
+   "다중기간(2h/6h/24h/72h)×3목표(+5/10/20%) 확률·상승폭·도달시간·하락위험·비용후 수익 표시",
+   "SQLite 원장(rounds/root_events/recommendations/predictions/outcomes/drop_tracking/retention)",
+   "연속 추천 root_event_id 연결 + 회차별 예측 별도 저장",
+   "NEW/HOLD/STRENGTHENED/WEAKENED/DROPPED 상태 및 추천 후 현재/최고/최저 상승률·목표도달",
+   "DROPPED·목표도달 후 최초 포착+72h까지 추적(PENDING_72H vs CONFIRMED_72H)",
+   "최근 5일 순차 5분 재생 검증(실측 receive_at 일부 사용)",
+   "RESEARCH_UNCALIBRATED 표기 및 보정표 근거 기록"
+  ],
+  "미완료": [
+   "5분 상시 예약 실행 미등록(이번 회차는 재생 검증만)",
+   "실시간 수집기 연결·무인 갱신 미구현(재생은 90일 공식 데이터 기반)",
+   "72h 결과가 확정되지 않은 예측의 전향 평가 대기(원장에 PENDING으로 보존)",
+   "30d/90d 보존 창은 스키마·조회만 구현(재생 5일이라 데이터 없음)",
+   "확률 보정은 전향 검증 전이라 RESEARCH_UNCALIBRATED(확정 확률 아님)"
+  ],
+  "운영 경계": "자동주문 0 · 신규 예약 0 · 운영 DB mode=ro 읽기만 · 기존 수집기/동결전략/예산/모의투자 코드 무수정"
+ },
+ "verification": "research/test_results/verify_p65_track_a_20261122.json"
+}

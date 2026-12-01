@@ -1,0 +1,167 @@
+{
+ "round": "P77 트랙B 독립 검증",
+ "generated_at": "2026-11-23 20:58:03 KST",
+ "script": "research/.p77_track_b/p77b_verify.py",
+ "version": "p77b-v1.0",
+ "checks": [
+  {
+   "check": "V1_readonly_boundary",
+   "status": "PASS",
+   "detail": {
+    "scripts": [
+     "p77b_analyze.py",
+     "p77b_build_bundle.py",
+     "p77b_common.py",
+     "p77b_ledger.py",
+     "p77b_scan.py",
+     "p77b_strategy.py",
+     "p77b_us_premarket.py",
+     "p77b_us_session.py",
+     "p77b_verify.py",
+     "p77b_why.py"
+    ],
+    "violations": [],
+    "prod_files": [
+     "production_connected.py",
+     "research_universe.py"
+    ],
+    "prod_hash": "359d9e5e4b1f3a49"
+   }
+  },
+  {
+   "check": "V2V3_feature_label_recompute",
+   "status": "PASS",
+   "detail": {
+    "signals_checked": 48,
+    "mismatches": [],
+    "n_mismatch": 0
+   }
+  },
+  {
+   "check": "V4_baseline_independent",
+   "status": "PASS",
+   "detail": {
+    "sample_symbols": 120,
+    "n": 374988,
+    "p_independent": 0.2066,
+    "p_scan": 0.210092,
+    "tolerance": 0.05,
+    "note": "40종목 부분표본 → 표본오차 허용(±5%p)"
+   }
+  },
+  {
+   "check": "V5_cost_arithmetic",
+   "status": "PASS",
+   "detail": {
+    "errors": [],
+    "rule": "net = raw - roundtrip_cost"
+   }
+  },
+  {
+   "check": "V6_train_oos_split",
+   "status": "PASS",
+   "detail": {
+    "UP_full": {
+     "split_ts": 1795014000,
+     "train_max": 1795009860,
+     "oos_min": 1795028520,
+     "ok": true
+    },
+    "KR_full": {
+     "split_ts": 1795014000,
+     "train_max": 1794978960,
+     "oos_min": 1795064400,
+     "ok": true
+    },
+    "US_regular": {
+     "split_ts": 1794978000,
+     "train_max": 1794945540,
+     "oos_min": 1795026600,
+     "ok": true
+    },
+    "US_extended": {
+     "split_ts": 1794978000,
+     "train_max": 1794945540,
+     "oos_min": 1795015800,
+     "ok": true
+    }
+   }
+  },
+  {
+   "check": "V7_portfolio_resim",
+   "status": "PASS",
+   "detail": {
+    "independent_n": 94,
+    "ledger_n": 94,
+    "independent_total": 15.7596,
+    "ledger_total": 15.76
+   }
+  },
+  {
+   "check": "V8_ledger_completeness",
+   "status": "PASS",
+   "detail": {
+    "experiments": 86,
+    "missing": [],
+    "verdicts": {
+     "REJECTED": 70,
+     "FORWARD_EVALUATING": 16,
+     "IMPROVEMENT_VALIDATED": 0
+    }
+   }
+  },
+  {
+   "check": "V9_no_duplicate_signals",
+   "status": "PASS",
+   "detail": {
+    "UP_full": {
+     "rows": 17285,
+     "unique": 17285,
+     "ok": true
+    },
+    "KR_full": {
+     "rows": 6728,
+     "unique": 6728,
+     "ok": true
+    },
+    "US_regular": {
+     "rows": 7420,
+     "unique": 7420,
+     "ok": true
+    },
+    "US_extended": {
+     "rows": 11276,
+     "unique": 11276,
+     "ok": true
+    }
+   }
+  },
+  {
+   "check": "V10_premarket_zero_volume",
+   "status": "PASS",
+   "detail": {
+    "premarket_bars": 315292,
+    "premarket_zero_volume": 315292,
+    "share": 1.0,
+    "regular_bars": 4703832,
+    "regular_zero_volume": 32602,
+    "share_regular": 0.006931
+   }
+  }
+ ],
+ "passed": 9,
+ "failed": 0,
+ "total": 9,
+ "boundary": {
+  "production_files_changed": 0,
+  "reservations_changed": 0,
+  "live_orders": 0,
+  "db_access": "mode=ro + PRAGMA query_only=ON",
+  "note": "산출 스크립트는 research/.p77_track_b/ 밖의 파일을 쓰지 않는다."
+ },
+ "artifacts": [
+  "<WORKSPACE>/research/reports/gpt_77th_track_b_20261123.md",
+  "<WORKSPACE>/research/evaluation_summaries/gpt_77th_track_b_20261123.json",
+  "<WORKSPACE>/research/.p77_track_b/strategy_ledger.json"
+ ]
+}

@@ -1,0 +1,317 @@
+{
+ "title": "제80차 트랙B 독립 검증(분 중간 만기 경계·재시도/만료 알림·원장 연속성)",
+ "generated_at": "2026-11-23 23:50:36",
+ "runner": "<WORKSPACE>/scheduled-actions/🔬-p78-shadow-전진/runner/p79_shadow.py",
+ "runner_sha256": "51ff63f08848da2487cdd0d9f172e20724ad8374b70652c7590c39b2ab97defb",
+ "policy": {
+  "name": "P80-BOUNDARY-V1",
+  "doc": "만기(진입+7200초)가 1분봉 내부를 가르면 그 봉은 '경계 봉'이며 틱 자료 없이는 봉 내부 순서를 알 수 없다. ①TP·SL 동시 접촉→SL(보수) ②SL만 접촉→SL(보수) ③TP만 접촉→TP 확정 불가, 경계 직전 봉 종가로 확정(TP 손익은 net_alt_pct 참고) ④아무 접촉 없음→경계 직전 봉 종가로 만기 확정. 경계 봉이 아직 완성되지 않았으면 확정하지 않고 OPEN 유지(boundary_bar_incomplete). 진입 시각이 분에 정렬된 경우 만기도 분에 정렬되므로 경계 봉이 생기지 않는다.",
+  "fill_basis": "BAR_MOCK"
+ },
+ "constants": {
+  "MAX_HOLD_SEC": 7200,
+  "TP_PCT": 2.0,
+  "SL_PCT": 1.5,
+  "ENTRY_VALID_SEC": 300,
+  "BOUNDARY_POLICY": "P80-BOUNDARY-V1"
+ },
+ "telegram_note": "모든 발송 시험은 sender stub 으로 수행 — 실제 사용자 텔레그램 발송 0건",
+ "total": 16,
+ "passed": 16,
+ "failed": 0,
+ "all_pass": true,
+ "results": [
+  {
+   "id": "T1a",
+   "name": "지시서 사례(43초 진입→7,243초 만기, 7,260초 봉에서만 목표가 관측)",
+   "expectation": "BOUNDARY_AMBIGUOUS, TP 확정 금지, 경계 직전 종가(100.2) 확정, net_alt=+2.00%",
+   "got": {
+    "status": "SETTLED",
+    "reason": "BOUNDARY_AMBIGUOUS",
+    "exit_ts": 1795447243,
+    "exit_px": 100.2,
+    "net_pct": 0.20000000000000018,
+    "net_alt": 2.0000000000000018,
+    "boundary": 1,
+    "note": "boundary_tp_only_prev_close_conservative",
+    "obs_bars": 120
+   },
+   "evidence": {
+    "entry_ts": 1795440043,
+    "deadline": 1795447243,
+    "boundary_bar_ts": 1795447200,
+    "boundary_bar_high": 102.5,
+    "prev_close": 100.2
+   },
+   "pass": true
+  },
+  {
+   "id": "T1b",
+   "name": "경계 봉에서 TP·SL 동시 접촉",
+   "expectation": "SL 보수 확정 + net_alt=TP",
+   "got": {
+    "reason": "BOUNDARY_AMBIGUOUS",
+    "exit_px": 98.5,
+    "net_pct": -1.5000000000000013,
+    "net_alt": 2.0000000000000018,
+    "note": "boundary_tp_sl_same_bar_sl_conservative"
+   },
+   "evidence": null,
+   "pass": true
+  },
+  {
+   "id": "T1c",
+   "name": "경계 봉에서 SL 만 접촉",
+   "expectation": "BOUNDARY_AMBIGUOUS · SL 확정",
+   "got": {
+    "reason": "BOUNDARY_AMBIGUOUS",
+    "exit_px": 98.5,
+    "net_pct": -1.5000000000000013,
+    "note": "boundary_sl_only_sl_conservative"
+   },
+   "evidence": null,
+   "pass": true
+  },
+  {
+   "id": "T1d",
+   "name": "경계 봉 무접촉",
+   "expectation": "TIME · 경계 직전 종가 · boundary=1",
+   "got": {
+    "reason": "TIME",
+    "exit_px": 100.2,
+    "net_pct": 0.20000000000000018,
+    "boundary": 1,
+    "note": "boundary_no_touch_prev_close"
+   },
+   "evidence": null,
+   "pass": true
+  },
+  {
+   "id": "T1e",
+   "name": "만기 직전 완결 봉에서 TP",
+   "expectation": "TP 정상 확정(boundary=0)",
+   "got": {
+    "reason": "TP",
+    "exit_ts": 1795447200,
+    "exit_px": 102.0,
+    "net_pct": 2.0000000000000018
+   },
+   "evidence": null,
+   "pass": true
+  },
+  {
+   "id": "T1f",
+   "name": "경계 봉 미완성 시점",
+   "expectation": "OPEN(boundary_bar_incomplete) — 조기 확정 금지",
+   "got": {
+    "status": "OPEN",
+    "note": "boundary_bar_incomplete",
+    "obs_bars": 119
+   },
+   "evidence": null,
+   "pass": true
+  },
+  {
+   "id": "T1g",
+   "name": "분 정렬 진입(T0) → 만기 T0+7200",
+   "expectation": "경계 봉 미발생 · TIME 종가 확정",
+   "got": {
+    "reason": "TIME",
+    "exit_ts": 1795447200,
+    "exit_px": 100.2,
+    "boundary": null
+   },
+   "evidence": null,
+   "pass": true
+  },
+  {
+   "id": "T1h",
+   "name": "일반 봉 동일봉 TP·SL",
+   "expectation": "AMBIGUOUS_ORDER · SL 보수(기존 계약 유지)",
+   "got": {
+    "reason": "AMBIGUOUS_ORDER",
+    "exit_px": 98.5,
+    "net_pct": -1.5000000000000013,
+    "net_alt": 2.0000000000000018
+   },
+   "evidence": null,
+   "pass": true
+  },
+  {
+   "id": "T1i",
+   "name": "세션 종료 정산",
+   "expectation": "SESSION_END · 마지막 완결 봉 종가",
+   "got": {
+    "reason": "SESSION_END",
+    "exit_ts": 1795440300,
+    "exit_px": 100.2
+   },
+   "evidence": null,
+   "pass": true
+  },
+  {
+   "id": "T2a",
+   "name": "신규 신호 1건 → 발송 실패 회차",
+   "expectation": "signals 1건(PENDING_ENTRY, fill_basis=BAR_MOCK) · notified 1건 sent_at NULL · attempts 1 · 전송시도 1",
+   "got": {
+    "signals": [
+     [
+      "P78_UP_PATTERN_LRQ80_V1|UP|KRW-TSTQUEUE|1795448340",
+      "PENDING_ENTRY",
+      "OK",
+      "BAR_MOCK"
+     ]
+    ],
+    "notified": [
+     [
+      "P78_UP_PATTERN_LRQ80_V1|UP|KRW-TSTQUEUE|1795448340",
+      "signal",
+      null,
+      1
+     ]
+    ],
+    "sends": 1
+   },
+   "evidence": {
+    "signal_id": "P78_UP_PATTERN_LRQ80_V1|UP|KRW-TSTQUEUE|1795448340",
+    "first_body": "<b>[전진검증 중 · 실험 후보 (비거래)]</b>\nP78 Shadow(동결 3버전) 자동 tick · 2026-11-24 00:40 KST\n\n<b>신규 예측 1건</b>(모의 진입 대기)\n· UP KRW-TSTQUEUE P1_QUIET_BOTTOM p=0.990≥0.220 · 확정 00:40:00 · 수신 00:39:02 · 지연 0초\n\n⚠ 체결기준: 분봉 기반 모의체결 · 실제 호가/체결 대응가격 미확인\n⚠ 실전 매수 추천 아님 · 실주문·실거래 0 · 동결 후 전진 관측 중\n과거 검증 평균 순손익 음수 · 이 알림은 AI 호출 없는 자동 직송입니다."
+   },
+   "pass": true
+  },
+  {
+   "id": "T2b",
+   "name": "신규 0건 회차 → 미발송 기존 ID 재시도 → 성공 1회",
+   "expectation": "전송시도 2회 · 신규 신호 0건 · sent_at 기록 · attempts 2 · notify_log api_ok=1",
+   "got": {
+    "sends": 2,
+    "signals": 1,
+    "tick_new_signals": 0,
+    "notified": [
+     [
+      "P78_UP_PATTERN_LRQ80_V1|UP|KRW-TSTQUEUE|1795448340",
+      "2026-11-23 23:50:29",
+      2
+     ]
+    ],
+    "notify_log": [
+     1,
+     1,
+     0,
+     0,
+     "P78_UP_PATTERN_LRQ80_V1|UP|KRW-TSTQUEUE|1795448340"
+    ]
+   },
+   "evidence": {
+    "second_body": "<b>[전진검증 중 · 실험 후보 (비거래)]</b>\nP78 Shadow(동결 3버전) 자동 tick · 2026-11-24 00:45 KST\n\n<b>신규 예측 1건</b>(모의 진입 대기)\n· UP KRW-TSTQUEUE P1_QUIET_BOTTOM p=0.990≥0.220 · 확정 00:40:00 · 수신 00:39:02 · 지연 0초\n\n⚠ 체결기준: 분봉 기반 모의체결 · 실제 호가/체결 대응가격 미확인\n⚠ 실전 매수 추천 아님 · 실주문·실거래 0 · 동결 후 전진 관측 중\n과거 검증 평균 순손익 음수 · 이 알림은 AI 호출 없는 자동 직송입니다."
+   },
+   "pass": true
+  },
+  {
+   "id": "T2c",
+   "name": "재발송 없음(중복 가드) + 대기 신호 만료 알림",
+   "expectation": "같은 신호 알림 성공 1회만 · 세 번째 회차는 만료 알림 1건(n_signals=0)",
+   "got": {
+    "sends": 3,
+    "notify_log": [
+     [
+      0,
+      1,
+      0,
+      "P78_UP_PATTERN_LRQ80_V1|UP|KRW-TSTQUEUE|1795448340"
+     ],
+     [
+      1,
+      1,
+      0,
+      "P78_UP_PATTERN_LRQ80_V1|UP|KRW-TSTQUEUE|1795448340"
+     ],
+     [
+      1,
+      0,
+      1,
+      "expired:P78_UP_PATTERN_LRQ80_V1|UP|KRW-TSTQUEUE|1795448340"
+     ]
+    ],
+    "signal_status": "EXPIRED_NO_FILL"
+   },
+   "evidence": null,
+   "pass": true
+  },
+  {
+   "id": "T3a",
+   "name": "만료된 매수 신호 알림",
+   "expectation": "EXPIRED_NO_FILL + 만료 알림 1건(만료 섹션 포함)",
+   "got": {
+    "status": [
+     "EXPIRED_NO_FILL",
+     "no_observable_price_in_validity"
+    ],
+    "notified": [
+     [
+      "expired:P78_UP_PATTERN_LRQ80_V1|UP|KRW-EXPTEST|1795440600",
+      "expired",
+      "2026-11-23 23:50:29"
+     ]
+    ],
+    "notify_log": [
+     1,
+     1
+    ]
+   },
+   "evidence": {
+    "body": "<b>[전진검증 중 · 실험 후보 (비거래)]</b>\nP78 Shadow(동결 3버전) 자동 tick · 2026-11-23 22:37 KST\n\n<b>만료 1건</b>(유효시간 300초 내 관측 체결가 없음 · 미체결 종료)\n· UP KRW-EXPTEST EXPIRED_NO_FILL · 신호 종가 30.5 · 판단 22:31:02 · 대기 300초 초과\n\n⚠ 체결기준: 분봉 기반 모의체결 · 실제 호가/체결 대응가격 미확인\n⚠ 실전 매수 추천 아님 · 실주문·실거래 0 · 동결 후 전진 관측 중\n과거 검증 평균 순손익 음수 · 이 알림은 AI 호출 없는 자동 직송입니다."
+   },
+   "pass": true
+  },
+  {
+   "id": "T3b",
+   "name": "만료 알림 중복 가드",
+   "expectation": "다음 회차 재발송 0",
+   "got": {
+    "sends": 1
+   },
+   "evidence": null,
+   "pass": true
+  },
+  {
+   "id": "T4",
+   "name": "운영 원장 사본에서 실제 1회 실행",
+   "expectation": "tick +1 · 기존 신호/청산 보존 · 중복 sig 0 · 마이그레이션 적용",
+   "got": {
+    "before": {
+     "signals": 32,
+     "exits": 4,
+     "ticks": 60,
+     "ids": 32
+    },
+    "after": {
+     "signals": 126,
+     "exits": 4,
+     "ticks": 61
+    },
+    "duplicates": [],
+    "elapsed_sec": 5.7,
+    "last_tick": [
+     "tk-UP-1795445430-21",
+     300,
+     "OPEN_24H",
+     ""
+    ]
+   },
+   "evidence": null,
+   "pass": true
+  },
+  {
+   "id": "T5",
+   "name": "휴장(KR) 시장 시간을 스캔 시장으로 회수",
+   "expectation": "UP 예산 ≥ 9.5초(기존 6.84초) · KR ≤ 3.5초 · 3시장 모두 회차 기록",
+   "got": {
+    "UP": 10.28,
+    "KR": 2.94,
+    "US": 38.0
+   },
+   "evidence": null,
+   "pass": true
+  }
+ ]
+}

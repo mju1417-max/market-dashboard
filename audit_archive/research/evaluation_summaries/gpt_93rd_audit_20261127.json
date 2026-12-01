@@ -1,0 +1,923 @@
+{
+ "task": "93차 — 연구 캐시 정체·장부 불일치 규명 및 수리",
+ "directive": "research/directives/gpt_93rd_audit_cache_and_ledger_20261127.md",
+ "generated_at_kst": "2026-11-27T11:05:00+09:00",
+ "boundaries": {
+  "live_enabled": false,
+  "real_orders": 0,
+  "telegram_sent": 0,
+  "frozen_strategy_changes": 0,
+  "db_access": "mode=ro (query_only=1)",
+  "code_changes": 2,
+  "backups": [
+   "research/.bak_mr_pre_p93_20261127.py",
+   "research/.bak_collab_pre_p93_20261127.py"
+  ]
+ },
+ "item1_cache_stall": {
+  "producer": "research/monitor_research_20261120.py",
+  "invoker": "scheduled-actions/📊-업비트-전진검증-채점/check.sh ⓪ (TTL 1200s · 트리거 900s · timeout 18s)",
+  "publisher": "research/push_dashboard_api.py → MR.load_cached() (재계산 없음) → research/collab_ledger.push_latest",
+  "timeline": [
+   {
+    "at": "09:00:20",
+    "event": "research 캐시 생성 성공(마지막 성공)",
+    "cache_age_s": 0
+   },
+   {
+    "at": "09:15:09",
+    "event": "cache=886s — 트리거(900s) 미도달, 갱신 시도 없음",
+    "cache_age_s": 886
+   },
+   {
+    "at": "09:20:50",
+    "event": "첫 갱신 실패 rc=124(timeout 18s)",
+    "cache_age_s": 1227
+   },
+   {
+    "at": "09:45:45",
+    "event": "게시 시점 cache=2,722s (감사 지적값과 일치)",
+    "cache_age_s": 2722
+   },
+   {
+    "at": "10:50:40",
+    "event": "마지막 실패 회차",
+    "cache_age_s": 6617
+   },
+   {
+    "at": "10:55:31",
+    "event": "수리 후 첫 정규 회차 성공 cache=18s (research=124 없음)",
+    "cache_age_s": 18
+   }
+  ],
+  "root_cause": {
+   "summary": "research 문서 재생성이 18초 예산을 넘겼다",
+   "measured_2026_11_27_10_28": {
+    "build_total_s": 45.27,
+    "db_facts_kr_s": 27.26,
+    "db_facts_us_s": 17.35,
+    "count_star_up_s": 53.18,
+    "count_star_kr_s": "1.9~26.4",
+    "count_star_us_s": "6.9~25.3",
+    "minmax_ts_kr_cold_s": 19.33,
+    "minmax_ts_us_cold_s": 6.39
+   },
+   "why": [
+    "SELECT COUNT(*) FROM candles_1m 이 1분봉 DB(300~420MB) 전체 스캔 — 콜드 캐시에서 UP 53초",
+    "SELECT MIN(ts_utc),MAX(ts_utc) 도 ts_utc 단독 인덱스가 없어 전 구간 스캔 — 콜드에서 KR 19~26초",
+    "check.sh ⓪은 timeout 18초로 감싸므로 rc=124 → 캐시 mtime 그대로 → 게시물은 09:00:20 문서를 계속 실음"
+   ],
+   "why_monitor_advanced": "monitor/latest.json 은 매 5분 회차가 살아있는 원장(forward_trades_*.json·status.json)으로 새로 만들고 research 블록만 캐시를 읽는다 — 그래서 09:45:42 모니터는 갱신되고 research 만 09:00:20 에 멈췄다"
+  },
+  "fix": [
+   {
+    "file": "research/monitor_research_20261120.py",
+    "change": "db_facts: COUNT(*) → MAX(rowid)(O(1)) + --verify-counts 일치확인 파일(mr_db_facts_verify.json)",
+    "line": "_rowid_count()"
+   },
+   {
+    "file": "research/monitor_research_20261120.py",
+    "change": "db_facts: MIN/MAX(ts_utc) → TTL 900s 캐시 + 3초 예산 + stale 폴백(mr_candle_window.json)",
+    "line": "_candle_window()"
+   },
+   {
+    "file": "research/monitor_research_20261120.py",
+    "change": "시장 블록에 candle_count_provenance(측정 방식·확인 시각·나이) 추가",
+    "line": "_cc_prov()"
+   },
+   {
+    "file": "research/collab_ledger.py",
+    "change": "totals 승리 수 출처 분리(forward_wins=research 합계, forward_wins_from_tracks=실시간, delta.wins)",
+    "line": "build_latest()"
+   }
+  ],
+  "count_equality_check": {
+   "at": "2026-11-27T10:52:19~10:53:14",
+   "upbit": {
+    "max_rowid": 2426281,
+    "count_star": 2426281,
+    "equal": true,
+    "count_seconds": 53.18
+   },
+   "kr": {
+    "max_rowid": 3117414,
+    "count_star": 3117414,
+    "equal": true,
+    "count_seconds": 1.9
+   },
+   "us": {
+    "max_rowid": 1996960,
+    "count_star": 1996960,
+    "equal": true,
+    "count_seconds": 6.92
+   }
+  },
+  "verification": {
+   "refresh_warm_seconds": [
+    0.506,
+    0.759,
+    1.9
+   ],
+   "refresh_cold_worst_seconds": 4.664,
+   "repeated_runs_stable": 3,
+   "scheduled_round": "2026-11-27 10:55:31 KST cache=18s research=124 없음",
+   "published": {
+    "generated_at": "2026-11-27T10:55:28+09:00",
+    "research_generated_at": "2026-11-27T10:54:56+09:00",
+    "research_cache_age_sec": 32
+   },
+   "published_1100": {
+    "commit": "e2aec19e0",
+    "generated_at": "2026-11-27T11:00:20+09:00",
+    "research_generated_at": "2026-11-27T10:57:39+09:00",
+    "research_cache_age_sec": 161,
+    "forward_wins_research": 671,
+    "forward_wins_from_tracks": 671,
+    "forward_research_delta": {
+     "signals": 1,
+     "closed": 0,
+     "wins": 0
+    },
+    "candle_count_provenance_seen": {
+     "upbit": "collector_stats_sum_saved / collector_stats",
+     "kr": "rowid_max / cached",
+     "us": "count_exact / cached"
+    }
+   },
+   "failed_rounds_consecutive": {
+    "from": "2026-11-27 09:20:50",
+    "to": "2026-11-27 10:50:40",
+    "count": 19
+   },
+   "sporadic_failures_before": {
+    "times": [
+     "04:56:12",
+     "05:15:37",
+     "05:22:19",
+     "05:57:15",
+     "06:21:02",
+     "07:01:00"
+    ],
+    "note": "예산이 원래 경계선이었고 개장 후 영구 실패로 전환"
+   },
+   "round_elapsed_s": {
+    "before": "36~39s",
+    "after": "17s (11:00:22)"
+   },
+   "scheduled_round_full_new_code": {
+    "at": "2026-11-27 11:15:26 KST",
+    "heartbeat": "cache=18s, research=124 없음",
+    "round_elapsed_s": 30,
+    "published": {
+     "generated_at": "2026-11-27T11:15:23+09:00",
+     "research_generated_at": "2026-11-27T11:14:56+09:00",
+     "research_cache_age_sec": 27,
+     "commit": "b7e35337c"
+    }
+   },
+   "known_limit": {
+    "candle_window": "페이지 캐시가 빈 회차에는 MIN/MAX 가 3초 예산에서 끊겨 candle_window_method=stale_cache 로 떨어진다(11:15 회차 KR 나이 1,079초·US 1,072초 = 약 18분). data_cutoff 는 TTL(900초)을 넘길 수 있고 나이·방식이 함께 게시된다. 연속 실패하면 더 낡는다 — candle_count 는 rowid 라 영향 없음"
+   }
+  }
+ },
+ "item2_ledger": {
+  "cut": {
+   "research": "2026-11-27T09:00:20",
+   "live": "2026-11-27T09:45:42"
+  },
+  "compare": {
+   "live_094542": {
+    "upbit": {
+     "signals": 1597,
+     "entries": 1515,
+     "closed": 1483,
+     "wins": 642,
+     "open": 32,
+     "no_fill": 81,
+     "pending": 1,
+     "tracks": [
+      {
+       "track": "UP_ZVOL_GATE",
+       "signals": 86,
+       "entries": 85,
+       "no_fill": 1,
+       "pending": 0,
+       "closed": 84,
+       "wins": 34,
+       "open": 1,
+       "last_run_at": "2026-11-27T09:45:24"
+      },
+      {
+       "track": "UPBIT_GEN3",
+       "signals": 1511,
+       "entries": 1430,
+       "no_fill": 80,
+       "pending": 1,
+       "closed": 1399,
+       "wins": 608,
+       "open": 31,
+       "last_run_at": "2026-11-27T09:45:30"
+      },
+      {
+       "track": "UPBIT_GEN2",
+       "signals": 0,
+       "entries": 0,
+       "no_fill": 0,
+       "pending": 0,
+       "closed": 0,
+       "wins": 0,
+       "open": 0,
+       "last_run_at": "2026-11-27T09:45:28"
+      }
+     ]
+    },
+    "kr": {
+     "signals": 426,
+     "entries": 12,
+     "closed": 0,
+     "wins": 0,
+     "open": 12,
+     "no_fill": 404,
+     "pending": 28,
+     "tracks": [
+      {
+       "track": "KR_VCP",
+       "signals": 3,
+       "entries": 3,
+       "no_fill": 0,
+       "pending": 0,
+       "closed": 0,
+       "wins": 0,
+       "open": 3,
+       "last_run_at": "2026-11-26T15:59:16"
+      },
+      {
+       "track": "KR_S16",
+       "signals": 423,
+       "entries": 9,
+       "no_fill": 404,
+       "pending": 28,
+       "closed": 0,
+       "wins": 0,
+       "open": 9,
+       "last_run_at": "2026-11-26T22:49:07"
+      }
+     ]
+    },
+    "us": {
+     "signals": 37,
+     "entries": 34,
+     "closed": 34,
+     "wins": 14,
+     "open": 0,
+     "no_fill": 3,
+     "pending": 0,
+     "tracks": [
+      {
+       "track": "US_WAVE_RANK",
+       "signals": 2,
+       "entries": 2,
+       "no_fill": 0,
+       "pending": 0,
+       "closed": 2,
+       "wins": 1,
+       "open": 0,
+       "last_run_at": "2026-11-27T09:43:39"
+      },
+      {
+       "track": "US_GEN16",
+       "signals": 35,
+       "entries": 32,
+       "no_fill": 3,
+       "pending": 0,
+       "closed": 32,
+       "wins": 13,
+       "open": 0,
+       "last_run_at": "2026-11-27T09:43:40"
+      }
+     ]
+    }
+   },
+   "research_090020": {
+    "upbit": {
+     "signals": 1578,
+     "entries": 1496,
+     "closed": 1473,
+     "wins": 639,
+     "open": 23
+    },
+    "kr": {
+     "signals": 426,
+     "entries": 12,
+     "closed": 0,
+     "wins": 0,
+     "open": 12
+    },
+    "us": {
+     "signals": 37,
+     "entries": 34,
+     "closed": 34,
+     "wins": 14,
+     "open": 0
+    }
+   },
+   "delta": {
+    "upbit": {
+     "signals": 19,
+     "entries": 19,
+     "closed": 10,
+     "wins": 3,
+     "open": 9
+    },
+    "kr": {
+     "signals": 0,
+     "entries": 0,
+     "closed": 0,
+     "wins": 0,
+     "open": 0
+    },
+    "us": {
+     "signals": 0,
+     "entries": 0,
+     "closed": 0,
+     "wins": 0,
+     "open": 0
+    }
+   }
+  },
+  "signals_19": [
+   {
+    "id": "UPBIT_GEN3-01499",
+    "track": "UPBIT_GEN3",
+    "symbol": "KRW-DOOD",
+    "bucket": "open",
+    "decision_at": "2026-11-27T09:00:28",
+    "signal_bar_ts": "2026-11-27T08:46:00",
+    "status": "open",
+    "pnl_pct": null
+   },
+   {
+    "id": "UPBIT_GEN3-01500",
+    "track": "UPBIT_GEN3",
+    "symbol": "KRW-2Z",
+    "bucket": "open",
+    "decision_at": "2026-11-27T09:05:04",
+    "signal_bar_ts": "2026-11-27T09:02:00",
+    "status": "open",
+    "pnl_pct": null
+   },
+   {
+    "id": "UPBIT_GEN3-01501",
+    "track": "UPBIT_GEN3",
+    "symbol": "KRW-TOKAMAK",
+    "bucket": "open",
+    "decision_at": "2026-11-27T09:05:04",
+    "signal_bar_ts": "2026-11-27T09:00:00",
+    "status": "open",
+    "pnl_pct": null
+   },
+   {
+    "id": "UPBIT_GEN3-01502",
+    "track": "UPBIT_GEN3",
+    "symbol": "KRW-CP",
+    "bucket": "open",
+    "decision_at": "2026-11-27T09:09:53",
+    "signal_bar_ts": "2026-11-27T09:06:00",
+    "status": "open",
+    "pnl_pct": null
+   },
+   {
+    "id": "UPBIT_GEN3-01503",
+    "track": "UPBIT_GEN3",
+    "symbol": "KRW-CTC",
+    "bucket": "open",
+    "decision_at": "2026-11-27T09:09:53",
+    "signal_bar_ts": "2026-11-27T09:04:00",
+    "status": "open",
+    "pnl_pct": null
+   },
+   {
+    "id": "UPBIT_GEN3-01504",
+    "track": "UPBIT_GEN3",
+    "symbol": "KRW-MMT",
+    "bucket": "open",
+    "decision_at": "2026-11-27T09:09:53",
+    "signal_bar_ts": "2026-11-27T09:07:00",
+    "status": "open",
+    "pnl_pct": null
+   },
+   {
+    "id": "UPBIT_GEN3-01505",
+    "track": "UPBIT_GEN3",
+    "symbol": "KRW-ELF",
+    "bucket": "open",
+    "decision_at": "2026-11-27T09:14:59",
+    "signal_bar_ts": "2026-11-27T09:12:00",
+    "status": "open",
+    "pnl_pct": null
+   },
+   {
+    "id": "UPBIT_GEN3-01506",
+    "track": "UPBIT_GEN3",
+    "symbol": "KRW-TFUEL",
+    "bucket": "open",
+    "decision_at": "2026-11-27T09:14:59",
+    "signal_bar_ts": "2026-11-27T09:12:00",
+    "status": "open",
+    "pnl_pct": null
+   },
+   {
+    "id": "UPBIT_GEN3-01507",
+    "track": "UPBIT_GEN3",
+    "symbol": "KRW-PUFFER",
+    "bucket": "open",
+    "decision_at": "2026-11-27T09:30:20",
+    "signal_bar_ts": "2026-11-27T09:20:00",
+    "status": "open",
+    "pnl_pct": null
+   },
+   {
+    "id": "UPBIT_GEN3-01508",
+    "track": "UPBIT_GEN3",
+    "symbol": "KRW-SANC",
+    "bucket": "open",
+    "decision_at": "2026-11-27T09:30:20",
+    "signal_bar_ts": "2026-11-27T09:27:00",
+    "status": "open",
+    "pnl_pct": null
+   },
+   {
+    "id": "UPBIT_GEN3-01509",
+    "track": "UPBIT_GEN3",
+    "symbol": "KRW-UP2",
+    "bucket": "open",
+    "decision_at": "2026-11-27T09:30:20",
+    "signal_bar_ts": "2026-11-27T09:27:00",
+    "status": "open",
+    "pnl_pct": null
+   },
+   {
+    "id": "UPBIT_GEN3-01510",
+    "track": "UPBIT_GEN3",
+    "symbol": "KRW-MOVE",
+    "bucket": "open",
+    "decision_at": "2026-11-27T09:35:13",
+    "signal_bar_ts": "2026-11-27T09:32:00",
+    "status": "open",
+    "pnl_pct": null
+   },
+   {
+    "id": "UPBIT_GEN3-01511",
+    "track": "UPBIT_GEN3",
+    "symbol": "KRW-FOLD",
+    "bucket": "open",
+    "decision_at": "2026-11-27T09:45:30",
+    "signal_bar_ts": "2026-11-27T09:32:00",
+    "status": "open",
+    "pnl_pct": null
+   },
+   {
+    "id": "UP_ZVOL_GATE-00081",
+    "track": "UP_ZVOL_GATE",
+    "symbol": "KRW-USDS",
+    "bucket": "closed",
+    "decision_at": "2026-11-27T09:04:58",
+    "signal_bar_ts": "2026-11-27T09:01:00",
+    "status": "closed",
+    "pnl_pct": -3.145
+   },
+   {
+    "id": "UP_ZVOL_GATE-00082",
+    "track": "UP_ZVOL_GATE",
+    "symbol": "KRW-EGLD",
+    "bucket": "closed",
+    "decision_at": "2026-11-27T09:04:58",
+    "signal_bar_ts": "2026-11-27T09:00:00",
+    "status": "closed",
+    "pnl_pct": 4.843
+   },
+   {
+    "id": "UP_ZVOL_GATE-00083",
+    "track": "UP_ZVOL_GATE",
+    "symbol": "KRW-PIEVERSE",
+    "bucket": "closed",
+    "decision_at": "2026-11-27T09:09:47",
+    "signal_bar_ts": "2026-11-27T09:05:00",
+    "status": "closed",
+    "pnl_pct": -0.489
+   },
+   {
+    "id": "UP_ZVOL_GATE-00084",
+    "track": "UP_ZVOL_GATE",
+    "symbol": "KRW-ME",
+    "bucket": "closed",
+    "decision_at": "2026-11-27T09:14:53",
+    "signal_bar_ts": "2026-11-27T09:12:00",
+    "status": "closed",
+    "pnl_pct": -3.145
+   },
+   {
+    "id": "UP_ZVOL_GATE-00085",
+    "track": "UP_ZVOL_GATE",
+    "symbol": "KRW-SLX",
+    "bucket": "closed",
+    "decision_at": "2026-11-27T09:14:53",
+    "signal_bar_ts": "2026-11-27T09:10:00",
+    "status": "closed",
+    "pnl_pct": 4.843
+   },
+   {
+    "id": "UP_ZVOL_GATE-00086",
+    "track": "UP_ZVOL_GATE",
+    "symbol": "KRW-EGLD",
+    "bucket": "closed",
+    "decision_at": "2026-11-27T09:35:07",
+    "signal_bar_ts": "2026-11-27T09:32:00",
+    "status": "closed",
+    "pnl_pct": -3.145
+   }
+  ],
+  "closed_10": [
+   {
+    "id": "UPBIT_GEN3-01474",
+    "track": "UPBIT_GEN3",
+    "symbol": "KRW-PIEVERSE",
+    "settled_at": "2026-11-27T09:09:53",
+    "exit_ts": "2026-11-27T09:06:00",
+    "exit_reason": "120분 만기",
+    "pnl_pct": -0.009,
+    "win": false
+   },
+   {
+    "id": "UP_ZVOL_GATE-00081",
+    "track": "UP_ZVOL_GATE",
+    "symbol": "KRW-USDS",
+    "settled_at": "2026-11-27T09:14:53",
+    "exit_ts": "2026-11-27T09:11:00",
+    "exit_reason": "SL",
+    "pnl_pct": -3.145,
+    "win": false
+   },
+   {
+    "id": "UP_ZVOL_GATE-00082",
+    "track": "UP_ZVOL_GATE",
+    "symbol": "KRW-EGLD",
+    "settled_at": "2026-11-27T09:14:53",
+    "exit_ts": "2026-11-27T09:08:00",
+    "exit_reason": "TP",
+    "pnl_pct": 4.843,
+    "win": true
+   },
+   {
+    "id": "UPBIT_GEN3-01475",
+    "track": "UPBIT_GEN3",
+    "symbol": "KRW-TIA",
+    "settled_at": "2026-11-27T09:14:59",
+    "exit_ts": "2026-11-27T09:10:00",
+    "exit_reason": "120분 만기",
+    "pnl_pct": -0.418,
+    "win": false
+   },
+   {
+    "id": "UP_ZVOL_GATE-00084",
+    "track": "UP_ZVOL_GATE",
+    "symbol": "KRW-ME",
+    "settled_at": "2026-11-27T09:25:27",
+    "exit_ts": "2026-11-27T09:17:00",
+    "exit_reason": "SL",
+    "pnl_pct": -3.145,
+    "win": false
+   },
+   {
+    "id": "UPBIT_GEN3-01476",
+    "track": "UPBIT_GEN3",
+    "symbol": "KRW-SEI",
+    "settled_at": "2026-11-27T09:25:32",
+    "exit_ts": "2026-11-27T09:21:00",
+    "exit_reason": "120분 만기",
+    "pnl_pct": -2.443,
+    "win": false
+   },
+   {
+    "id": "UP_ZVOL_GATE-00085",
+    "track": "UP_ZVOL_GATE",
+    "symbol": "KRW-SLX",
+    "settled_at": "2026-11-27T09:30:15",
+    "exit_ts": "2026-11-27T09:17:00",
+    "exit_reason": "TP",
+    "pnl_pct": 4.843,
+    "win": true
+   },
+   {
+    "id": "UPBIT_GEN3-01478",
+    "track": "UPBIT_GEN3",
+    "symbol": "KRW-ENA",
+    "settled_at": "2026-11-27T09:35:13",
+    "exit_ts": "2026-11-27T09:31:00",
+    "exit_reason": "120분 만기",
+    "pnl_pct": -0.928,
+    "win": false
+   },
+   {
+    "id": "UPBIT_GEN3-01477",
+    "track": "UPBIT_GEN3",
+    "symbol": "KRW-CAP",
+    "settled_at": "2026-11-27T09:40:39",
+    "exit_ts": "2026-11-27T09:35:00",
+    "exit_reason": "120분 만기",
+    "pnl_pct": 0.599,
+    "win": true
+   },
+   {
+    "id": "UP_ZVOL_GATE-00086",
+    "track": "UP_ZVOL_GATE",
+    "symbol": "KRW-EGLD",
+    "settled_at": "2026-11-27T09:45:24",
+    "exit_ts": "2026-11-27T09:40:00",
+    "exit_reason": "SL",
+    "pnl_pct": -3.145,
+    "win": false
+   }
+  ],
+  "closed_10_wins": 3,
+  "closed_10_sum_pnl_pct": -2.948,
+  "conclusion": {
+   "signals": "19건 전부 UP 신규 신호(GEN3-01499~01511 13건 · ZVOL-00081~00086 6건), decision_at 09:00:28~09:45:30 — 순수 캐시 시차, 구조적 누락 0",
+   "closed": "10건 전부 UP 청산(GEN3 5 · ZVOL 5), settled_at 09:09:53~09:45:24, 승리 3건(+0.599/+4.843/+4.843)",
+   "wins_656": "감사 전제 오류. research 승리 653 vs 실시간 656(+3). 게시물의 656 은 signals·closed 만 캐시로 덮고 wins 는 status.json 실시간 값을 남긴 혼합 출처 때문(수리 완료)"
+  },
+  "up_82": {
+   "signals": 1578,
+   "entries": 1496,
+   "diff": 82,
+   "decomposition": {
+    "no_fill": 81,
+    "pending": 1
+   },
+   "by_track_094542": {
+    "UPBIT_GEN3": {
+     "signals": 1511,
+     "entries": 1430,
+     "diff": 81,
+     "no_fill": 80,
+     "pending": 1
+    },
+    "UP_ZVOL_GATE": {
+     "signals": 86,
+     "entries": 85,
+     "diff": 1,
+     "no_fill": 1,
+     "pending": 0
+    }
+   },
+   "no_fill_reason": {
+    "code_paths": [
+     "decision_at 이 없어 체결 시점을 정할 수 없음",
+     "확정 후 900초(PENDING_MAX_SEC) 안에 체결할 새 봉이 없음"
+    ],
+    "retained_records": 18,
+    "retained_reason": "확정 후 900초 안에 체결할 새 봉이 없음",
+    "dropped_without_reason": 63,
+    "note": "no_fill_dropped_n=63 — stats 에는 건수만 남고 사유는 보존되지 않는다(개선 권고)"
+   }
+  },
+  "side_finding": {
+   "kr_s16": "signals 423 − entries 9 = 414 인데 no_fill 404 + pending 목록 28 = 432 (18건 차이) — 카운터/목록 정합성 확인 필요(이번 범위 밖, 수정 안 함)"
+  },
+  "fix_verified": {
+   "input": "09:45 게시 스냅숏 재구성",
+   "result": {
+    "forward_signals": 2041,
+    "forward_closed": 1507,
+    "forward_wins": 653,
+    "forward_wins_from_tracks": 656,
+    "forward_research_delta": {
+     "signals": 19,
+     "closed": 10,
+     "wins": 3
+    }
+   },
+   "published_1100": {
+    "forward_wins": 671,
+    "forward_wins_research": 671,
+    "forward_wins_from_tracks": 671,
+    "forward_tracks_wins_sum": 671
+   }
+  }
+ },
+ "item3_db_counts": {
+  "audit_2_5s": {
+   "mechanism": "export_dashboard_json._bars_count 의 Timer(2.5s)+progress_handler(2.5s) 보호 — 설계된 예산",
+   "published_0945": {
+    "upbit": "interrupted 2.54s",
+    "kr": "interrupted 2.55s",
+    "us": "interrupted 2.54s"
+   },
+   "verdict": "DB 장애 아님. 30분 캐시(candle_bars_cache.json)와 fetch_log 합계가 별도로 게시된다"
+  },
+  "actual_unique_rows_2026_11_27_1052_1053": {
+   "upbit": 2426281,
+   "kr": 3117414,
+   "us": 1996960
+  },
+  "fetch_log_sum_vs_unique": {
+   "upbit_live_sum_0945": 2335654,
+   "kr_live_sum_0945": 2751309,
+   "us_live_sum": 1996960,
+   "note": "수집 로그 합계와 고유 행 수는 정의가 다르다 — UP +3.6~3.9%, KR +13%"
+  },
+  "kr_errors": {
+   "per_round": 2,
+   "cause": "Yahoo 404 — 상장폐지·티커변경 종목이 유니버스에 남아 매 회차 재시도",
+   "symbols_today": [
+    "377460.KQ 큐에이드",
+    "265690.KS ACE 러시아MSCI(합성)"
+   ],
+   "older_rows": [
+    "214610.KQ 롤링스톤",
+    "121800.KQ 비덴트",
+    "066410.KQ 버킷스튜디오"
+   ],
+   "published_errors": {
+    "09:05": 1,
+    "09:25": 2,
+    "09:45": 2,
+    "10:30": 2
+   }
+  },
+  "analyzed_symbols_2026_11_27_1042": {
+   "UP": {
+    "target": 303,
+    "completed": 301,
+    "pct": 99.3,
+    "unprocessed": 2
+   },
+   "KR": {
+    "target": 3216,
+    "completed": 1612,
+    "pct": 50.1,
+    "visited_today": 1870,
+    "unprocessed": 1604,
+    "excluded": 1179
+   },
+   "US": {
+    "target": 1400,
+    "completed": 1397,
+    "pct": 99.8,
+    "note": "휴장 — 마지막 거래일(11-26) 기준"
+   }
+  }
+ },
+ "item4_research_internal": {
+  "entry_gap_r2": {
+   "runs_total": 146,
+   "runs_since_0900": 22,
+   "last_run": "2026-11-27T10:45:26",
+   "arms": {
+    "A": {
+     "n": 40,
+     "mean_pct": 0.5471,
+     "win_rate": 45.0
+    },
+    "B": {
+     "n": 33,
+     "mean_pct": 0.7839,
+     "win_rate": 63.64
+    },
+    "C": {
+     "n": 17,
+     "mean_pct": 1.431
+    }
+   },
+   "store_rows_since_0900": 20,
+   "cancelled_since_0900": 10
+  },
+  "early_capture_r1": {
+   "runs_since_0900": 22,
+   "store_rows_since_0900": 10,
+   "entries": 33,
+   "matured": 13
+  },
+  "gap_le_0_D": {
+   "n_matured": 26,
+   "mean_pct": 0.3777,
+   "blocks_today": 11,
+   "verdict": "running",
+   "matured_target": 200
+  },
+  "low_turnover_E": {
+   "n_matured": 15,
+   "mean_pct": 0.4012,
+   "blocks_today": 7,
+   "verdict": "running"
+  },
+  "p91_up_dipresume_r1": {
+   "registered_at": "2026-11-27T07:57:25",
+   "signals": 9,
+   "closed": 1,
+   "closed_net_pct": 3.2144,
+   "symbol_closed": "KRW-USDS",
+   "status": "전진검증 중·비거래"
+  },
+  "knowledge_rotation": {
+   "runs_today": [
+    {
+     "at": "09:08:22",
+     "status": "budget_stop",
+     "partial": true
+    },
+    {
+     "at": "09:38:06",
+     "status": "no_new_data"
+    },
+    {
+     "at": "10:07:55",
+     "status": "budget_stop",
+     "partial": true
+    },
+    {
+     "at": "10:38:21",
+     "status": "no_new_data"
+    }
+   ],
+   "tested": 0,
+   "passed": 0,
+   "candidate_trials": 8160,
+   "last_candidate_trial": "2026-11-27 07:46:44"
+  },
+  "prod_signals": {
+   "UP": {
+    "n": 75,
+    "last_event": "2026-11-23T01:02"
+   },
+   "KR": {
+    "n": 13,
+    "prospective": 3,
+    "last_event": "2026-11-25T09:48"
+   },
+   "US": {
+    "n": 35,
+    "last_event": "2026-11-20T23:53"
+   },
+   "new_since_0900": 0,
+   "verdict": "공개 집계 3건(적중1/오탐2)은 캐시 정체가 아니라 신규 사전등록 신호 0건 때문"
+  },
+  "ddev": {
+   "tasks_today": 3,
+   "verdicts": [
+    "INCONCLUSIVE_RANKING",
+    "HOLD_WATCH_REEVAL",
+    "DIAGNOSTIC_ONLY_NO_ADOPT"
+   ],
+   "retests_waiting": 10,
+   "snapshot_rounds": 38,
+   "last_round": "2026-11-27T10:43:24",
+   "candidates_per_round": "22~29",
+   "eligible_per_round": "8~10"
+  },
+  "p78_shadow": {
+   "ticks_since_0900": {
+    "UP": 22,
+    "KR": 22,
+    "US": 22
+   },
+   "new_exits_since_0900": 0,
+   "settled_total": 49,
+   "net_after_cost_sum_pct": -32.586
+  },
+  "time_gate_shadow": {
+   "ticks_since_0900": 24,
+   "blocks_since_0900": 23,
+   "orders": {
+    "A": 9,
+    "B": 8
+   },
+   "net_sum_pct": -13.8308
+  },
+  "p1p2_shadow": {
+   "ticks_total": 1126,
+   "ledger_entries": 10,
+   "last_ledger": "2026-11-26T09:16:38",
+   "latest_round": "2026-11-27T10:50",
+   "latest_candidates": 0,
+   "latest_signals": 0
+  }
+ },
+ "files": {
+  "report": "research/reports/gpt_93rd_audit_20261127.md",
+  "backdata": "research/evaluation_summaries/gpt_93rd_audit_20261127.json",
+  "backups": [
+   "research/.bak_mr_pre_p93_20261127.py",
+   "research/.bak_collab_pre_p93_20261127.py"
+  ],
+  "new_state": [
+   "scheduled-actions/📊-업비트-전진검증-채점/state/mr_db_facts_verify.json",
+   "scheduled-actions/📊-업비트-전진검증-채점/state/mr_candle_window.json"
+  ],
+  "test_evidence": [
+   "heartbeat 10:55:31 / 11:00:22 / 11:05:09 / 11:10:04 / 11:15:26",
+   "publish commits: e2aec19e0(11:00) b7e35337c(11:15)",
+   "reports: research/reports/gpt_93rd_audit_20261127.md"
+  ]
+ }
+}

@@ -1,0 +1,769 @@
+{
+ "generated_at": "2026-11-29",
+ "task": "P112 p108 watch·전체종목 돈버는 공식 심층 발굴",
+ "sources": {
+  "bars": "scheduled-actions/📈-업비트-모의투자-분석/state/upbit_1m.db (mode=ro)",
+  "p108": "scheduled-actions/🔬-자가발전-패턴-연구/state/p108_engine.db (mode=ro)",
+  "micro": "scheduled-actions/📈-업비트-모의투자-분석/state/upbit_micro.db (mode=ro)"
+ },
+ "split": {
+  "dev": [
+   "2026-11-21",
+   "2026-11-22",
+   "2026-11-23",
+   "2026-11-24"
+  ],
+  "oos": [
+   "2026-11-25",
+   "2026-11-26",
+   "2026-11-27",
+   "2026-11-28",
+   "2026-11-29"
+  ]
+ },
+ "data_audit": {
+  "rows": 1137331,
+  "markets": 304,
+  "kst_min": "2026-11-16T13:15:00",
+  "kst_max": "2026-11-29T14:56:00",
+  "per_day": [
+   {
+    "d": "2026-11-16",
+    "n": 2,
+    "m": 2
+   },
+   {
+    "d": "2026-11-21",
+    "n": 166387,
+    "m": 300
+   },
+   {
+    "d": "2026-11-22",
+    "n": 120131,
+    "m": 300
+   },
+   {
+    "d": "2026-11-23",
+    "n": 129867,
+    "m": 300
+   },
+   {
+    "d": "2026-11-24",
+    "n": 147663,
+    "m": 301
+   },
+   {
+    "d": "2026-11-25",
+    "n": 103080,
+    "m": 301
+   },
+   {
+    "d": "2026-11-26",
+    "n": 143791,
+    "m": 301
+   },
+   {
+    "d": "2026-11-27",
+    "n": 134691,
+    "m": 302
+   },
+   {
+    "d": "2026-11-28",
+    "n": 122502,
+    "m": 302
+   },
+   {
+    "d": "2026-11-29",
+    "n": 69217,
+    "m": 302
+   }
+  ],
+  "note": "11-16은 2행만 존재. 실질 수집 구간은 11-21~11-29 9일."
+ },
+ "dataset": {
+  "decisions": 80453,
+  "symbols": 67,
+  "segments": 213,
+  "min_bars_contiguous": 182,
+  "rows_by_day": {
+   "2026-11-21": 11434,
+   "2026-11-22": 10552,
+   "2026-11-23": 10401,
+   "2026-11-24": 11606,
+   "2026-11-25": 4384,
+   "2026-11-26": 10606,
+   "2026-11-27": 10606,
+   "2026-11-28": 7086,
+   "2026-11-29": 3778
+  }
+ },
+ "event_stats": {
+  "base_ev60_5pct": 0.1472,
+  "base_ev30_5pct": 0.0929,
+  "mean_ret60": -0.165,
+  "mean_fmax60": 2.43,
+  "mean_fmin60": -2.2,
+  "tp5_before_sl3_rate": 0.1573,
+  "tp5_before_sl3_given_ev": 0.8257,
+  "breakeven_p_tp5sl3": {
+   "0.0": 0.375,
+   "0.326": 0.4158,
+   "0.506": 0.4383
+  },
+  "breakeven_p_tp3sl3": {
+   "0.0": 0.5,
+   "0.326": 0.5543,
+   "0.506": 0.5843
+  },
+  "episodes": 188,
+  "episode_symbols": 55,
+  "episodes_per_day": 20.9
+ },
+ "feature_auc": [
+  {
+   "feature": "sd1m60",
+   "auc_dev": 0.888,
+   "auc_oos": 0.845,
+   "edge": 0.345
+  },
+  {
+   "feature": "range60",
+   "auc_dev": 0.882,
+   "auc_oos": 0.836,
+   "edge": 0.33599999999999997
+  },
+  {
+   "feature": "rebound_low60",
+   "auc_dev": 0.844,
+   "auc_oos": 0.803,
+   "edge": 0.30300000000000005
+  },
+  {
+   "feature": "dist_high60",
+   "auc_dev": 0.192,
+   "auc_oos": 0.209,
+   "edge": 0.29100000000000004
+  },
+  {
+   "feature": "up_frac",
+   "auc_dev": 0.645,
+   "auc_oos": 0.663,
+   "edge": 0.16300000000000003
+  },
+  {
+   "feature": "ret_from_open",
+   "auc_dev": 0.709,
+   "auc_oos": 0.632,
+   "edge": 0.132
+  },
+  {
+   "feature": "log_tv60",
+   "auc_dev": 0.56,
+   "auc_oos": 0.588,
+   "edge": 0.08799999999999997
+  },
+  {
+   "feature": "log_tv5",
+   "auc_dev": 0.561,
+   "auc_oos": 0.573,
+   "edge": 0.07299999999999995
+  },
+  {
+   "feature": "tod_sin",
+   "auc_dev": 0.413,
+   "auc_oos": 0.446,
+   "edge": 0.05399999999999999
+  },
+  {
+   "feature": "consec_up",
+   "auc_dev": 0.537,
+   "auc_oos": 0.539,
+   "edge": 0.039000000000000035
+  },
+  {
+   "feature": "tod_cos",
+   "auc_dev": 0.539,
+   "auc_oos": 0.467,
+   "edge": 0.032999999999999974
+  },
+  {
+   "feature": "cs_rank60",
+   "auc_dev": 0.559,
+   "auc_oos": 0.478,
+   "edge": 0.02200000000000002
+  }
+ ],
+ "unconditional_exit": {
+  "best": {
+   "spec": "TP6/SL1/120",
+   "net": -0.473
+  },
+  "note": "모든 청산 규격이 비용 0.506 차감 후 -0.47~-0.9. 비용만큼만 손실 = 가격 과정이 마팅게일."
+ },
+ "cost": {
+  "band_used_pct": [
+   0.326,
+   0.506
+  ],
+  "fallback_pct": 0.6,
+  "basis": "왕복 = 실측 스프레드 + 수수료 0.10%. 0.326%는 p110이 p108 표본에서 실측한 평균값, 0.506%는 마이크로 없는 표본 포함 보수값.",
+  "spread_bp10_symbol_median_pct": {
+   "all_302": 4.08,
+   "dataset_67": 3.55,
+   "KRW-BTC": 0.37,
+   "KRW-XRP": 0.88
+  },
+  "note": "spread_bp10은 10단 호가 깊이 기준(최우선 호가 아님) → 시장가 대량주문 비용의 상한. 최우선 호가 1틱 스프레드는 이 DB로 측정 불가. 결론은 가장 유리한 0.326%에서도 동일.",
+  "dilemma": {
+   "corr_cost_vs_eventrate": 0.39,
+   "cheap_symbols": [
+    "KRW-BTC",
+    "KRW-ETH",
+    "KRW-NEAR",
+    "KRW-SOL",
+    "KRW-USDT",
+    "KRW-XRP"
+   ],
+   "cheap_rows": 40548,
+   "cheap_event_rows": 239,
+   "cheap_event_rate": 0.0059,
+   "expensive_event_rate": 0.2908
+  }
+ },
+ "p108": {
+  "trials": 2595,
+  "watch_rows": 60,
+  "watch_candidates": 18,
+  "promotions": 0,
+  "samples": {
+   "rows": 76716,
+   "symbols": 74,
+   "day_min": "2026-11-21",
+   "day_max": "2026-11-29"
+  },
+  "candidates": [
+   {
+    "cand": "74bbecbed5b9bdd7",
+    "name": "저고점-3.6%&15분+1.2%",
+    "n_sig": 3213,
+    "TP5SL3_60_mean": -0.757,
+    "TP5SL3_60_win": 0.345,
+    "ev60": 0.426,
+    "tp_rate": 0.3,
+    "sl_rate": 0.587,
+    "H60_mean": -1.777,
+    "H60_win": 0.323,
+    "TP4N_120_mean": -1.231,
+    "TP4N_120_win": 0.608,
+    "TP2N_60_mean": -0.728,
+    "TP2N_60_win": 0.733,
+    "tp5sl3_last3": -0.741,
+    "tp4n120_last3": -1.419
+   },
+   {
+    "cand": "5a122b1408ea0a33",
+    "name": "저고점-3.6%&60분+1%",
+    "n_sig": 5103,
+    "TP5SL3_60_mean": -0.357,
+    "TP5SL3_60_win": 0.394,
+    "ev60": 0.442,
+    "tp_rate": 0.339,
+    "sl_rate": 0.53,
+    "H60_mean": -1.139,
+    "H60_win": 0.371,
+    "TP4N_120_mean": -0.872,
+    "TP4N_120_win": 0.625,
+    "TP2N_60_mean": -0.385,
+    "TP2N_60_win": 0.75,
+    "tp5sl3_last3": -0.897,
+    "tp4n120_last3": -1.254
+   },
+   {
+    "cand": "415b15bf8d34c102",
+    "name": "60분+3.2%&직전15분+1.2%",
+    "n_sig": 4655,
+    "TP5SL3_60_mean": -0.431,
+    "TP5SL3_60_win": 0.378,
+    "ev60": 0.437,
+    "tp_rate": 0.323,
+    "sl_rate": 0.523,
+    "H60_mean": -0.56,
+    "H60_win": 0.382,
+    "TP4N_120_mean": -0.387,
+    "TP4N_120_win": 0.622,
+    "TP2N_60_mean": -0.206,
+    "TP2N_60_win": 0.735,
+    "tp5sl3_last3": -0.956,
+    "tp4n120_last3": -0.633
+   },
+   {
+    "cand": "ca691a1d8d227cac",
+    "name": "60분+3.2%&5분+0.69%",
+    "n_sig": 3937,
+    "TP5SL3_60_mean": -0.549,
+    "TP5SL3_60_win": 0.37,
+    "ev60": 0.429,
+    "tp_rate": 0.314,
+    "sl_rate": 0.553,
+    "H60_mean": -1.227,
+    "H60_win": 0.355,
+    "TP4N_120_mean": -0.857,
+    "TP4N_120_win": 0.614,
+    "TP2N_60_mean": -0.517,
+    "TP2N_60_win": 0.729,
+    "tp5sl3_last3": -1.024,
+    "tp4n120_last3": -1.219
+   },
+   {
+    "cand": "eeff079baf81e62a",
+    "name": "60분+3.2%&1분합5+0.68%",
+    "n_sig": 3962,
+    "TP5SL3_60_mean": -0.553,
+    "TP5SL3_60_win": 0.369,
+    "ev60": 0.429,
+    "tp_rate": 0.314,
+    "sl_rate": 0.554,
+    "H60_mean": -1.252,
+    "H60_win": 0.353,
+    "TP4N_120_mean": -0.862,
+    "TP4N_120_win": 0.613,
+    "TP2N_60_mean": -0.518,
+    "TP2N_60_win": 0.729,
+    "tp5sl3_last3": -1.033,
+    "tp4n120_last3": -1.223
+   },
+   {
+    "cand": "8ccd0ffb3059f205",
+    "name": "당일+5.4%&60분+6.5%",
+    "n_sig": 3554,
+    "TP5SL3_60_mean": -0.713,
+    "TP5SL3_60_win": 0.353,
+    "ev60": 0.491,
+    "tp_rate": 0.324,
+    "sl_rate": 0.621,
+    "H60_mean": -1.435,
+    "H60_win": 0.358,
+    "TP4N_120_mean": -0.823,
+    "TP4N_120_win": 0.645,
+    "TP2N_60_mean": -0.474,
+    "TP2N_60_win": 0.775,
+    "tp5sl3_last3": -1.302,
+    "tp4n120_last3": -1.887
+   },
+   {
+    "cand": "7853ae5a3a4cbab0",
+    "name": "저고점-2.2%&30분+4.1%",
+    "n_sig": 2183,
+    "TP5SL3_60_mean": -0.85,
+    "TP5SL3_60_win": 0.328,
+    "ev60": 0.47,
+    "tp_rate": 0.316,
+    "sl_rate": 0.637,
+    "H60_mean": -1.388,
+    "H60_win": 0.314,
+    "TP4N_120_mean": -1.053,
+    "TP4N_120_win": 0.651,
+    "TP2N_60_mean": -0.484,
+    "TP2N_60_win": 0.766,
+    "tp5sl3_last3": -1.014,
+    "tp4n120_last3": -1.873
+   },
+   {
+    "cand": "9c8d0f0b21d24cfb",
+    "name": "저고점-2.2%&60분+3.2%",
+    "n_sig": 4858,
+    "TP5SL3_60_mean": -0.485,
+    "TP5SL3_60_win": 0.38,
+    "ev60": 0.45,
+    "tp_rate": 0.333,
+    "sl_rate": 0.563,
+    "H60_mean": -1.052,
+    "H60_win": 0.371,
+    "TP4N_120_mean": -0.822,
+    "TP4N_120_win": 0.632,
+    "TP2N_60_mean": -0.389,
+    "TP2N_60_win": 0.756,
+    "tp5sl3_last3": -1.092,
+    "tp4n120_last3": -1.215
+   },
+   {
+    "cand": "be0c3fc3f7918202",
+    "name": "저고점-2.2%&60분+1%&15분+1.2%",
+    "n_sig": 2451,
+    "TP5SL3_60_mean": -0.693,
+    "TP5SL3_60_win": 0.347,
+    "ev60": 0.445,
+    "tp_rate": 0.32,
+    "sl_rate": 0.594,
+    "H60_mean": -1.681,
+    "H60_win": 0.312,
+    "TP4N_120_mean": -1.305,
+    "TP4N_120_win": 0.608,
+    "TP2N_60_mean": -0.722,
+    "TP2N_60_win": 0.731,
+    "tp5sl3_last3": -1.12,
+    "tp4n120_last3": -1.67
+   },
+   {
+    "cand": "85cf60c56503ed51",
+    "name": "저고점-1.2%&60분+1%&15분+1.2%",
+    "n_sig": 3904,
+    "TP5SL3_60_mean": -0.526,
+    "TP5SL3_60_win": 0.371,
+    "ev60": 0.439,
+    "tp_rate": 0.323,
+    "sl_rate": 0.556,
+    "H60_mean": -1.218,
+    "H60_win": 0.353,
+    "TP4N_120_mean": -0.792,
+    "TP4N_120_win": 0.63,
+    "TP2N_60_mean": -0.571,
+    "TP2N_60_win": 0.73,
+    "tp5sl3_last3": -1.023,
+    "tp4n120_last3": -1.169
+   },
+   {
+    "cand": "3d2eeb9258182f5b",
+    "name": "60분+6.6%&TV점유3%",
+    "n_sig": 3748,
+    "TP5SL3_60_mean": -0.704,
+    "TP5SL3_60_win": 0.355,
+    "ev60": 0.481,
+    "tp_rate": 0.326,
+    "sl_rate": 0.62,
+    "H60_mean": -1.103,
+    "H60_win": 0.362,
+    "TP4N_120_mean": -0.81,
+    "TP4N_120_win": 0.648,
+    "TP2N_60_mean": -0.515,
+    "TP2N_60_win": 0.767,
+    "tp5sl3_last3": -1.077,
+    "tp4n120_last3": -1.456
+   },
+   {
+    "cand": "9e16c93c716584d3",
+    "name": "60분+6.6%&1분+8.3%",
+    "n_sig": 8,
+    "TP5SL3_60_mean": -0.506,
+    "TP5SL3_60_win": 0.375,
+    "ev60": 0.5,
+    "tp_rate": 0.375,
+    "sl_rate": 0.625,
+    "H60_mean": -3.953,
+    "H60_win": 0.375,
+    "TP4N_120_mean": -7.919,
+    "TP4N_120_win": 0.5,
+    "TP2N_60_mean": -2.372,
+    "TP2N_60_win": 0.75,
+    "tp5sl3_last3": -3.506,
+    "tp4n120_last3": -16.928
+   },
+   {
+    "cand": "a6a674de6426cd53",
+    "name": "60분+3.2%&TV점유3%",
+    "n_sig": 8031,
+    "TP5SL3_60_mean": -0.44,
+    "TP5SL3_60_win": 0.379,
+    "ev60": 0.41,
+    "tp_rate": 0.309,
+    "sl_rate": 0.512,
+    "H60_mean": -0.841,
+    "H60_win": 0.373,
+    "TP4N_120_mean": -0.582,
+    "TP4N_120_win": 0.61,
+    "TP2N_60_mean": -0.347,
+    "TP2N_60_win": 0.717,
+    "tp5sl3_last3": -0.895,
+    "tp4n120_last3": -0.821
+   },
+   {
+    "cand": "83b3a5d4443f3c1b",
+    "name": "60분+3.2%&15분+0.3%",
+    "n_sig": 5892,
+    "TP5SL3_60_mean": -0.489,
+    "TP5SL3_60_win": 0.375,
+    "ev60": 0.409,
+    "tp_rate": 0.307,
+    "sl_rate": 0.529,
+    "H60_mean": -1.065,
+    "H60_win": 0.36,
+    "TP4N_120_mean": -0.775,
+    "TP4N_120_win": 0.603,
+    "TP2N_60_mean": -0.439,
+    "TP2N_60_win": 0.716,
+    "tp5sl3_last3": -0.959,
+    "tp4n120_last3": -1.132
+   },
+   {
+    "cand": "988887d42f1dd9cd",
+    "name": "저고점-2.2%&60분+1%&5분+0.7%",
+    "n_sig": 2124,
+    "TP5SL3_60_mean": -0.601,
+    "TP5SL3_60_win": 0.364,
+    "ev60": 0.444,
+    "tp_rate": 0.324,
+    "sl_rate": 0.58,
+    "H60_mean": -1.689,
+    "H60_win": 0.337,
+    "TP4N_120_mean": -1.404,
+    "TP4N_120_win": 0.606,
+    "TP2N_60_mean": -0.671,
+    "TP2N_60_win": 0.74,
+    "tp5sl3_last3": -1.147,
+    "tp4n120_last3": -1.8
+   },
+   {
+    "cand": "eca3fd1b7ff99274",
+    "name": "60분+3.2%&5분+0.7%",
+    "n_sig": 3841,
+    "TP5SL3_60_mean": -0.554,
+    "TP5SL3_60_win": 0.369,
+    "ev60": 0.433,
+    "tp_rate": 0.316,
+    "sl_rate": 0.557,
+    "H60_mean": -1.231,
+    "H60_win": 0.354,
+    "TP4N_120_mean": -0.836,
+    "TP4N_120_win": 0.618,
+    "TP2N_60_mean": -0.511,
+    "TP2N_60_win": 0.732,
+    "tp5sl3_last3": -1.004,
+    "tp4n120_last3": -1.2
+   },
+   {
+    "cand": "eb01c96596f062a3",
+    "name": "60분+3.2%&1분합5+0.7%",
+    "n_sig": 3878,
+    "TP5SL3_60_mean": -0.556,
+    "TP5SL3_60_win": 0.369,
+    "ev60": 0.433,
+    "tp_rate": 0.316,
+    "sl_rate": 0.557,
+    "H60_mean": -1.254,
+    "H60_win": 0.353,
+    "TP4N_120_mean": -0.845,
+    "TP4N_120_win": 0.617,
+    "TP2N_60_mean": -0.509,
+    "TP2N_60_win": 0.732,
+    "tp5sl3_last3": -1.022,
+    "tp4n120_last3": -1.217
+   },
+   {
+    "cand": "e00a8f3a7f69b376",
+    "name": "60분+3.2%&직전15분+1.2%",
+    "n_sig": 4572,
+    "TP5SL3_60_mean": -0.417,
+    "TP5SL3_60_win": 0.379,
+    "ev60": 0.441,
+    "tp_rate": 0.326,
+    "sl_rate": 0.523,
+    "H60_mean": -0.528,
+    "H60_win": 0.384,
+    "TP4N_120_mean": -0.354,
+    "TP4N_120_win": 0.625,
+    "TP2N_60_mean": -0.185,
+    "TP2N_60_win": 0.739,
+    "tp5sl3_last3": -0.936,
+    "tp4n120_last3": -0.608
+   }
+  ],
+  "exit_specs_tested": 229
+ },
+ "search": {
+  "single_rules_tested": 538,
+  "pair_rules_tested": 854,
+  "bucket_exit_combos": 69966,
+  "dev_top_evaluated_on_oos": 45,
+  "dev_oos_sign_agreement": 0.2,
+  "oos_positive_share": 0.133,
+  "exit_specs": 234
+ },
+ "candidates": [
+  {
+   "n": 89,
+   "mean_net": 0.7408,
+   "median_net": 3.494,
+   "win": 0.6629,
+   "n_days": 9,
+   "n_pos_days": 7,
+   "days": {
+    "2026-11-21": 0.8848,
+    "2026-11-22": 0.9869,
+    "2026-11-23": -0.2792,
+    "2026-11-24": 2.2731,
+    "2026-11-25": 1.944,
+    "2026-11-26": 0.8887,
+    "2026-11-27": -0.7691,
+    "2026-11-28": 0.0265,
+    "2026-11-29": 0.8315
+   },
+   "ci_lo": 0.1475,
+   "ci_hi": 1.3366,
+   "top3_excl_mean": 0.6447,
+   "top5_excl_mean": 0.5769,
+   "best_day_excl_mean": 0.7095,
+   "episodes": 66,
+   "ep_mean": 0.714,
+   "ep_ci_lo": -0.267,
+   "ep_ci_hi": 1.595,
+   "rule": "rebound_low60>=2.793 & tv5_share>=0.165",
+   "spec": "TP4/SL없음/시간120분",
+   "cost": 0.506,
+   "population_net": -0.476,
+   "top5day_excl_mean": -0.048
+  },
+  {
+   "n": 57,
+   "mean_net": 1.1851,
+   "median_net": 3.494,
+   "win": 0.7368,
+   "n_days": 7,
+   "n_pos_days": 6,
+   "days": {
+    "2026-11-21": 2.6645,
+    "2026-11-22": 2.5908,
+    "2026-11-23": -3.2237,
+    "2026-11-24": 3.494,
+    "2026-11-26": 1.8292,
+    "2026-11-27": 0.7924,
+    "2026-11-28": 0.3699
+   },
+   "ci_lo": -0.7124,
+   "ci_hi": 2.6077,
+   "top3_excl_mean": 1.0568,
+   "top5_excl_mean": 0.9631,
+   "best_day_excl_mean": 1.1439,
+   "episodes": 34,
+   "ep_mean": 0.934,
+   "ep_ci_lo": -0.36,
+   "ep_ci_hi": 2.072,
+   "rule": "tod_sin<=-0.814 & range60>=6.501",
+   "spec": "TP4/SL없음/시간120분",
+   "cost": 0.506,
+   "population_net": 0.3,
+   "top5day_excl_mean": -1.786
+  }
+ ],
+ "model_ceiling": [
+  {
+   "target": "H60",
+   "dev_top1pct": -0.57,
+   "dev_n_top1pct": 43993,
+   "dev_top2pct": -0.57,
+   "dev_n_top2pct": 43993,
+   "dev_top5pct": -0.57,
+   "dev_n_top5pct": 43993,
+   "dev_top9pct": -0.57,
+   "dev_n_top9pct": 43993,
+   "oos_top1pct": -1.939,
+   "oos_n_top1pct": 365,
+   "oos_top2pct": -0.887,
+   "oos_n_top2pct": 730,
+   "oos_top5pct": -0.687,
+   "oos_n_top5pct": 1823,
+   "oos_top9pct": -0.663,
+   "oos_n_top9pct": 3646,
+   "auc_ev60_oos": 0.8001,
+   "oos_top5pct_ev60_rate": 0.399,
+   "oos_base_ev60": 0.152
+  },
+  {
+   "target": "TP5SL3_60",
+   "dev_top1pct": -0.496,
+   "dev_n_top1pct": 43993,
+   "dev_top2pct": -0.496,
+   "dev_n_top2pct": 43993,
+   "dev_top5pct": -0.496,
+   "dev_n_top5pct": 43993,
+   "dev_top9pct": -0.496,
+   "dev_n_top9pct": 43993,
+   "oos_top1pct": -0.931,
+   "oos_n_top1pct": 365,
+   "oos_top2pct": -0.898,
+   "oos_n_top2pct": 730,
+   "oos_top5pct": -0.817,
+   "oos_n_top5pct": 1823,
+   "oos_top9pct": -0.603,
+   "oos_n_top9pct": 3646,
+   "auc_ev60_oos": 0.8001,
+   "oos_top5pct_ev60_rate": 0.399,
+   "oos_base_ev60": 0.152
+  },
+  {
+   "target": "TP5SL1.5_120",
+   "dev_top1pct": -0.463,
+   "dev_n_top1pct": 43993,
+   "dev_top2pct": -0.463,
+   "dev_n_top2pct": 43993,
+   "dev_top5pct": -0.463,
+   "dev_n_top5pct": 43993,
+   "dev_top9pct": -0.463,
+   "dev_n_top9pct": 43993,
+   "oos_top1pct": -0.928,
+   "oos_n_top1pct": 365,
+   "oos_top2pct": -0.95,
+   "oos_n_top2pct": 730,
+   "oos_top5pct": -0.847,
+   "oos_n_top5pct": 1823,
+   "oos_top9pct": -0.606,
+   "oos_n_top9pct": 3646,
+   "auc_ev60_oos": 0.8001,
+   "oos_top5pct_ev60_rate": 0.399,
+   "oos_base_ev60": 0.152
+  },
+  {
+   "target": "TP3TR3_120",
+   "dev_top1pct": -0.56,
+   "dev_n_top1pct": 43993,
+   "dev_top2pct": -0.56,
+   "dev_n_top2pct": 43993,
+   "dev_top5pct": -0.56,
+   "dev_n_top5pct": 43993,
+   "dev_top9pct": -0.56,
+   "dev_n_top9pct": 43993,
+   "oos_top1pct": -1.527,
+   "oos_n_top1pct": 365,
+   "oos_top2pct": -1.358,
+   "oos_n_top2pct": 730,
+   "oos_top5pct": -1.091,
+   "oos_n_top5pct": 1823,
+   "oos_top9pct": -0.773,
+   "oos_n_top9pct": 3646,
+   "auc_ev60_oos": 0.8001,
+   "oos_top5pct_ev60_rate": 0.399,
+   "oos_base_ev60": 0.152
+  }
+ ],
+ "invariance": {
+  "feature_future_perturbation": "PASS (8종목 15,018판단, 차이 0)",
+  "exit_after_exit_perturbation": "PASS (200건, 위반 0)",
+  "entry_delay_cost_pct": {
+   "t+2": -0.01,
+   "t+3": -0.019,
+   "t+4": -0.049
+  }
+ },
+ "long_hold": {
+  "hold240": {
+   "n": 61320,
+   "mean_raw": -0.564,
+   "all_fifo_net": -0.809,
+   "mom_fifo_net": -2.149
+  },
+  "hold480": {
+   "n": 39943,
+   "mean_raw": -0.425,
+   "all_fifo_net": -0.914,
+   "mom_fifo_net": -3.119
+  }
+ },
+ "verdict": {
+  "formula_found": false,
+  "reason": "급등 예측(AUC 0.80)은 되지만, 선택된 표본의 비용차감 EV가 0 이하이고 dev→OOS 부호 일치율 20%. 에피소드 단위 CI까지 적용하면 어떤 후보도 하한 > 0 을 통과하지 못함.",
+  "improvements": [
+   "청산 틀: TP5/SL3/60 → TP4~6 + 손절없음 + 120분 시간청산 (후보 18개 gross 평균 -0.06% → 최선 +0.41%)",
+   "비용: 0.506 → 0.326 이하(메이커 진입) 시 18개 중 2개 양전",
+   "수집: 연속 1분 커버리지 46% → 300종목 동시 평가 불가, 수집 구조 개선 필요"
+  ]
+ }
+}

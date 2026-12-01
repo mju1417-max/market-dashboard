@@ -1,0 +1,367 @@
+{
+ "meta": {
+  "round": "P81 통합 (2026-11-24)",
+  "generated_kst": "2026-11-24 04:45 KST",
+  "directive": "research/directives/gpt_81st_directive_20261124.md",
+  "verification": {
+   "a": "20/20",
+   "b": "61/61",
+   "c": "20/20",
+   "total": "101/101",
+   "result": "PASS"
+  },
+  "boundary": {
+   "read_only": true,
+   "telegram": 0,
+   "prod_files_touched": 0,
+   "live_trading": false
+  }
+ },
+ "tracks": {
+  "A": {
+   "report": "<WORKSPACE>/research/reports/gpt_81st_track_a_20261124.md",
+   "backdata": "<WORKSPACE>/research/evaluation_summaries/gpt_81st_track_a_20261124.json",
+   "verify": "<WORKSPACE>/research/test_results/verify_p81_track_a_20261124.json",
+   "backdata_keys": [
+    "generated_kst",
+    "task",
+    "ledger",
+    "rounds",
+    "us_defect_before_fix",
+    "us_after_fix",
+    "funnel",
+    "funnel_marks",
+    "up_delay",
+    "origin_balance",
+    "signals_summary",
+    "verify"
+   ],
+   "key_findings": [
+    "US 개장 후 18회차 연속 평가 0봉(원인: now-26h 조회창 + 최소이력 240봉)",
+    "수리 후 147→591종목·147→444봉 평가, 소급 재현 개장 5분 584종목",
+    "UP 12회차 평가 0봉(스캔 시간 소진 6.84초 < 후보조회 4.8~11.7초), 밀린 봉 12,107개",
+    "유효시간 리셋 결함 차단: signal_expire=bar_confirm+300, 178건 LATE_RECOVERY",
+    "기원 3종 고정·청산 승계, 시작잔액 3,000,000 → 2,000,990 (차이 0원)"
+   ]
+  },
+  "B": {
+   "report": "<WORKSPACE>/research/reports/gpt_81st_track_b_20261124.md",
+   "backdata": "<WORKSPACE>/research/evaluation_summaries/gpt_81st_track_b_20261124.json",
+   "verify": "<WORKSPACE>/research/test_results/verify_p81_track_b_20261124.json",
+   "backdata_keys": [
+    "report",
+    "directive",
+    "generated",
+    "boundary",
+    "deliverable_B",
+    "deliverable_D_04h",
+    "verification",
+    "findings"
+   ],
+   "key_findings": [
+    "① 명칭 정정: 제외 거래 순손실 회피 합계 ÷ 유지 체결 수 (UP +0.0988%p)",
+    "② UP +0.0240 / KR -0.0167 / US -0.0421 %p",
+    "④ 알림당: UP +0.0093 / KR -0.0073 / US -0.0099",
+    "⑤ 3슬롯: UP -79.98→-75.75%, KR -12.60→-9.26%, US -11.53→-9.08%",
+    "US 6,815→6,688: 추가 48·삭제 0·값변경 0·규칙 0, 잔차 127 당시 관측 여부 미확인",
+    "04시 드라이런 51/51·spec_ok=True, 원장 불일치 -19건/+14.975%p 적발"
+   ]
+  },
+  "C": {
+   "report": "<WORKSPACE>/research/reports/gpt_81st_track_c_20261124.md",
+   "backdata": "<WORKSPACE>/research/evaluation_summaries/gpt_81st_track_c_20261124.json",
+   "verify": "<WORKSPACE>/research/test_results/verify_p81_track_c_20261124.json",
+   "backdata_keys": [
+    "track",
+    "title",
+    "created_kst",
+    "cutoff_ts",
+    "scope",
+    "protocol",
+    "markets",
+    "baseline_preserved",
+    "verification",
+    "artifacts",
+    "reproduction",
+    "boundaries"
+   ],
+   "key_findings": [
+    "H1_PULLBACK 알림당 -0.009%(CI -0.103~+0.095), 3슬롯 -0.5% (기준선 -0.220/-12.8%)",
+    "CHASE(상한 해제) -0.266% → 추격 금지 확정",
+    "가설2 EV_ALL -0.025%, P(+2%) 순위 정밀도 60.6%이나 체결당 -0.922%",
+    "가설3 N1: US +0.027%p(CI 0.003~0.030)만, 5NR은 UP/KR 악화",
+    "폴드 부호 반전 F1 -0.045·F2 -0.146·F3 -0.009, 비용2배 -0.040",
+    "Shadow 승격 조건 6개 충족 후보 0건"
+   ]
+  }
+ },
+ "cross_checks": [
+  {
+   "item": "LATE 178건 vs H1 148건",
+   "result": "모순 없음(다른 원장)"
+  },
+  {
+   "item": "①과 H1 알림당",
+   "result": "분모 다름, 같은 표 혼합 금지"
+  },
+  {
+   "item": "B 3슬롯 -75.75% vs 04시 +0.40%",
+   "result": "대상·기간 다름(61일 OOS vs 5일 전진)"
+  },
+  {
+   "item": "US 591종목 vs 수집 공백",
+   "result": "시점 차이(01:02 vs 01:00~04:00)"
+  }
+ ],
+ "stage_judgement": {
+  "P81-ACTIONABLE-V1": "SHADOW_REGISTERED·FORWARD_RUNNING",
+  "H1_PULLBACK": "HISTORICAL_EVALUATED",
+  "REL30": "HISTORICAL_EVALUATED",
+  "EV_ALL": "HISTORICAL_EVALUATED",
+  "N1": "HISTORICAL_EVALUATED",
+  "5NR": "REJECTED",
+  "CHASE": "REJECTED",
+  "US_P2_TOPK": "판정불가(표본 4일)",
+  "04h_form": "IMPROVEMENT_VALIDATED(형식)"
+ },
+ "limits": [
+  "US 잔차 127건 복원 불가",
+  "KR·US 4거래일 표본",
+  "텔레그램 3단 확인 불가",
+  "체결 가정 낙관(스프레드 미반영)",
+  "실시간 평가 MDD 미측정",
+  "UP stats vs 레코드 불일치"
+ ],
+ "files": [
+  {
+   "path": "research/reports/gpt_81st_track_a_20261124.md",
+   "bytes": 24880,
+   "sha256": "c9a076e24a83d9cd2040d542729baee6dbf30b1afd6f08242092d15cf473979d"
+  },
+  {
+   "path": "research/reports/gpt_81st_track_b_20261124.md",
+   "bytes": 22564,
+   "sha256": "bd8fd494c2960babf1130c36f1bfdfa5c84f4f59b3418e2f110f200f88955a07"
+  },
+  {
+   "path": "research/reports/gpt_81st_track_c_20261124.md",
+   "bytes": 24678,
+   "sha256": "b720f97c03aef383f5bf1aba4a821c3ecb4268320e38e019ac4fdcbd51508e3d"
+  },
+  {
+   "path": "research/evaluation_summaries/gpt_81st_track_a_20261124.json",
+   "bytes": 49964,
+   "sha256": "3fcf7487b0224b6dfe7c5e3f0d1a2f49b6fe8a051ea48bfeadcc683fc05c161d"
+  },
+  {
+   "path": "research/evaluation_summaries/gpt_81st_track_b_20261124.json",
+   "bytes": 28031,
+   "sha256": "9ca8b68ffa368ab082622b6bddde3f92b4963615d4dfe54900d9f525a13ac07a"
+  },
+  {
+   "path": "research/evaluation_summaries/gpt_81st_track_c_20261124.json",
+   "bytes": 139804,
+   "sha256": "72540a922e950ff78c172dffb7a520fe18a83175a79869ceff94aa74fad865a6"
+  },
+  {
+   "path": "research/test_results/verify_p81_track_a_20261124.json",
+   "bytes": 25717,
+   "sha256": "7e6bc8ab0432754bdeb2dad36bc63aab2b026a64018d7eceaf895c543ab5e00b"
+  },
+  {
+   "path": "research/test_results/verify_p81_track_b_20261124.json",
+   "bytes": 13846,
+   "sha256": "e993dab0eb8e91063fe65caab85122c8960ca112f2b2f2fd7ad64bf7645e0178"
+  },
+  {
+   "path": "research/test_results/verify_p81_track_c_20261124.json",
+   "bytes": 5846,
+   "sha256": "87b75fe7b571c76e67367458e3a52cad9baf37cf2266ce66c3c6a359a4c0a7d8"
+  },
+  {
+   "path": "research/.p81_track_a/tests/p81_backdata.py",
+   "bytes": 8543,
+   "sha256": "09a84e49d778f89921a5d40731c8a49dae731a0c5b3ba4e3deb0f586adbc00bb"
+  },
+  {
+   "path": "research/.p81_track_a/tests/p81_feature_map.py",
+   "bytes": 5925,
+   "sha256": "c38a5adc0b7b53bb8c2f26850bbcd28ab04eadab72b5b7b250b3da2ade238226"
+  },
+  {
+   "path": "research/.p81_track_a/tests/p81_funnel.py",
+   "bytes": 6396,
+   "sha256": "8b71d89382f404f9d4f97842fb77a71d9dfc07899b1c392d82a864bc1076733a"
+  },
+  {
+   "path": "research/.p81_track_a/tests/p81_origin_balance.py",
+   "bytes": 9904,
+   "sha256": "148f3f2420ce221931e51ddb9a115250e32024185b30e4cd6aee24dc7126ba70"
+  },
+  {
+   "path": "research/.p81_track_a/tests/p81_tests.py",
+   "bytes": 33472,
+   "sha256": "e519892848ce7f33760df6e70373332a1cbcd0ef878f00905b682dd75595e6b9"
+  },
+  {
+   "path": "research/.p81_track_a/tests/p81_up_audit.py",
+   "bytes": 9744,
+   "sha256": "b3105f0ea2e7dcd3e2853f30500da01c92cad6dd8975ae9ee1afe8498f5ba803"
+  },
+  {
+   "path": "research/.p81_track_a/tests/p81_verify.py",
+   "bytes": 9341,
+   "sha256": "1b7bcfd38a3ad009d44ea28cf360028e843233e43362bf73a83183318a3cafc6"
+  },
+  {
+   "path": "research/.p81_track_a/runner/p78_common.py",
+   "bytes": 33955,
+   "sha256": "399db97a4a0660dec451ec01d0d55a7581b23bc6772083b6b2e51d1b64afb551"
+  },
+  {
+   "path": "research/.p81_track_a/runner/p79_feat.py",
+   "bytes": 8418,
+   "sha256": "729c36b08d86855433127f035c2f80b317c3d2af19c772ce473137be27557ba7"
+  },
+  {
+   "path": "research/.p81_track_a/runner/p79_shadow.py",
+   "bytes": 75753,
+   "sha256": "666238dcb7c2b0506bd4c0890ef575b71e2a3f0807a82e6e9d9a3bd13928384e"
+  },
+  {
+   "path": "research/.p81_track_b/p81b_bundle.py",
+   "bytes": 5623,
+   "sha256": "528c4a5688f0d1c15c26e4f44b3cc9fa1cb19928dd20e0fce5f4a0a01377aeb0"
+  },
+  {
+   "path": "research/.p81_track_b/p81b_core.py",
+   "bytes": 19437,
+   "sha256": "0088d1e629da1f2db08d56d99bc6273c39a7505360b75d6883c02bd58ac2e6d0"
+  },
+  {
+   "path": "research/.p81_track_b/p81b_denominator.py",
+   "bytes": 17318,
+   "sha256": "083d17de0c6e6681f895bfcd99eaf4fe626f983de4cf04d35796302b3e284060"
+  },
+  {
+   "path": "research/.p81_track_b/p81b_dryrun.py",
+   "bytes": 17658,
+   "sha256": "aad089a567a3420ab40b698cef0c091a7b5e858d1bf0fd9088e1d9c76eb95df1"
+  },
+  {
+   "path": "research/.p81_track_b/p81b_lib.py",
+   "bytes": 4524,
+   "sha256": "07caab773fdbdb749b9d99317d1384cb097d7f30860804718d45940e9c5ec419"
+  },
+  {
+   "path": "research/.p81_track_b/p81b_us_scan.py",
+   "bytes": 3479,
+   "sha256": "76246eb2410be873a9300145529698dcbd8553ee5c34216cd738412f77993583"
+  },
+  {
+   "path": "research/.p81_track_b/p81b_us_snapshot.py",
+   "bytes": 11215,
+   "sha256": "bea923726c939bfd5361df6ed8f44b2aef1ad0729c91bbed2e4661c70b29229c"
+  },
+  {
+   "path": "research/.p81_track_b/p81b_verify.py",
+   "bytes": 12242,
+   "sha256": "3d6ed58f412cbf2a9d8706e8b28e5b10a562e6e44e1f3411168205b48e8d3892"
+  },
+  {
+   "path": "research/.p81_track_c/p81c_bundle.py",
+   "bytes": 4626,
+   "sha256": "1aef1b7ebdd9b08cc8264d2df32cf0b14fadafda6bc3b49bd8eb99e8cf60d1a3"
+  },
+  {
+   "path": "research/.p81_track_c/p81c_common.py",
+   "bytes": 8588,
+   "sha256": "fedb2788389e25e5fee05c2395ca48a3ccceb9f08f2a5aaa150131566db3929f"
+  },
+  {
+   "path": "research/.p81_track_c/p81c_core.py",
+   "bytes": 15321,
+   "sha256": "41f4baad29ae70464968a3794bfa4170e7c7fdef19c6d3ca719c170bbe2a81cb"
+  },
+  {
+   "path": "research/.p81_track_c/p81c_eval.py",
+   "bytes": 30053,
+   "sha256": "c1f94bf97ef5fcc41027e14f9b3be78f8cd31d396c35241a098fc9959bfabbd7"
+  },
+  {
+   "path": "research/.p81_track_c/p81c_protocol.py",
+   "bytes": 4669,
+   "sha256": "160f096d50d0db263b0e66ae3f772a6f1ab034a342f0de44e0f7be5cffc92f4e"
+  },
+  {
+   "path": "research/.p81_track_c/p81c_scan.py",
+   "bytes": 10083,
+   "sha256": "994fb3f5d6045b711806eca19d285f2676d8d0d6b80846fd02e9f3935abfa6b7"
+  },
+  {
+   "path": "research/.p81_track_c/p81c_scope.py",
+   "bytes": 2435,
+   "sha256": "05090d94434b44e830dc592cfeac00e223db7918fb721be315bbe384890d50cd"
+  },
+  {
+   "path": "research/.p81_track_c/p81c_stability.py",
+   "bytes": 5818,
+   "sha256": "f0d68b3ac686e4254bd856d497e9761db0ccd33c163c1bd7dfcd814854d14e9a"
+  },
+  {
+   "path": "research/.p81_track_c/p81c_verify.py",
+   "bytes": 22255,
+   "sha256": "381e420bc7a47f66ebd67d6de993536ed261d2ada5ac592e7c2d9f1678aa93ec"
+  },
+  {
+   "path": "research/reports/gpt_81st_unified_report_20261124.md",
+   "bytes": 21677,
+   "sha256": "e63f3b1064630924fde716f2132313c3b2567a9e45e845326736294a856d4826"
+  },
+  {
+   "path": "research/directives/gpt_81st_directive_20261124.md",
+   "bytes": 5571,
+   "sha256": "36e02946ae0d1a7d37308ecc8a2e3949e99743ba44cb0306dc717c36f6fed87c"
+  },
+  {
+   "path": "research/.p81_track_b/us_snapshot_manifest.json",
+   "bytes": 7679,
+   "sha256": "dcdcf1ea10f36b762b30dc580246b6cbb2bacb21764e8bc6b470f8edd982a8c7"
+  },
+  {
+   "path": "research/.p81_track_b/dryrun_04h_data.json",
+   "bytes": 10734,
+   "sha256": "4dc9c806eb915b99d45d3ab2b188694207cbd2bc76cdda30eb255a8ffcf2dbab"
+  },
+  {
+   "path": "research/.p81_track_b/dryrun_04h_report.md",
+   "bytes": 6204,
+   "sha256": "213807fba371e2dc215d3ae8159623388959af5b1f11d383fca69d5d54da5115"
+  },
+  {
+   "path": "research/.p81_track_c/out/protocol_UP.json",
+   "bytes": 3852,
+   "sha256": "2f2005f48efa909cbcd97493a8f0fcf0c3586e7312a9faa2cf97b9271fe8ed60"
+  }
+ ],
+ "excluded": [
+  {
+   "path": "research/.p81_track_b/us_frozen_20261124.db",
+   "bytes": 536870912,
+   "sha256": "f747df81fa678fa6a49c21087c06973ab384eb473eacf34e49de98fa992e6aa2",
+   "reason": "size"
+  }
+ ],
+ "excluded_parquet": {
+  "pattern": "research/.p81_track_c/out/cand_*.parquet",
+  "count": 120,
+  "total_mb": 108.5
+ },
+ "zip": {
+  "path": "research/.p81_unified/p81_independent_audit_package_20261124.zip",
+  "bytes": 247010,
+  "sha256": "a2354d16e662a8eb155de31042794f96689e023e9fd5cb64873df62314913093",
+  "manifest": "MANIFEST_SHA256.txt",
+  "n_files": 44
+ }
+}

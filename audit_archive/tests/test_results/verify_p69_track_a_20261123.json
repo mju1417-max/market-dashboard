@@ -1,0 +1,1353 @@
+{
+ "generated_at": "2026-11-23T13:48:32+09:00",
+ "task": "제69차 트랙A 회귀검증",
+ "total": 20,
+ "passed": 20,
+ "failed": 0,
+ "verdict": "PASS",
+ "items": [
+  {
+   "id": "V01",
+   "name": "1항. `progress` 콜백 return 1 중단 가정 독립 재현",
+   "status": "PASS",
+   "measured": {
+    "python": "3.12.16",
+    "sqlite": "3.46.1",
+    "db_rows": 400000,
+    "return_value_ignored": [
+     "return_1_always",
+     "return_2_always",
+     "return_true_always"
+    ],
+    "return_1_aborts": false,
+    "exception_aborts": true,
+    "cases": [
+     [
+      "no_callback_value_0",
+      400000,
+      null
+     ],
+     [
+      "return_1_always",
+      400000,
+      null
+     ],
+     [
+      "return_2_always",
+      400000,
+      null
+     ],
+     [
+      "return_true_always",
+      400000,
+      null
+     ],
+     [
+      "return_1_after_0.5s",
+      400000,
+      null
+     ],
+     [
+      "raise_after_0.5s",
+      "read_error:OperationalError",
+      "TimeoutError: deadline_from_callback"
+     ]
+    ]
+   },
+   "expect": "별도 DB(40만행)에서 반환값 1/2/True 는 무시되고 전량 복사, 예외만 중단",
+   "basis": "GPT 지적(1항 첫 문단)"
+  },
+  {
+   "id": "V02",
+   "name": "1항. 콜백 예외로 강제 중단하도록 교정·tmp 정리 보장",
+   "status": "PASS",
+   "measured": {
+    "patch_sha256": "4827c727fd6b61410278236560487bccaa7971be10c0baca3baee6bce1b76e93",
+    "fixed_sha256": "4ccfc2fec6ca72a8a5efd116c95e81d0e05e11f2e1e75c074e35e061a9a43003",
+    "hunks": 7,
+    "added": 502,
+    "removed": 36,
+    "return1_abort_left": false,
+    "py_compile_rc": 0,
+    "changed_parts": [
+     "snapshot_abort_by_exception",
+     "per_symbol_receipt_coverage",
+     "source_accept_per_symbol",
+     "blocking_reason_split",
+     "tick_coverage_universe",
+     "universe_loader"
+    ]
+   },
+   "expect": "SnapshotTimeout 예외로 중단 + finally 에서 .building/-wal/-shm/-journal 제거",
+   "basis": ""
+  },
+  {
+   "id": "V03",
+   "name": "1항. 실제 15초 상한에서 강제 중단 로그(짧은 상한·실제 상한 둘 다)",
+   "status": "PASS",
+   "measured": {
+    "cases": [
+     {
+      "case": "short_1s",
+      "budget_s": 1.0,
+      "elapsed_s": 1.457,
+      "exception": "SnapshotTimeout: snapshot_deadline_exceeded(call=75, 1.07s>1.00s)",
+      "residue": [],
+      "dst_exists": false,
+      "aborted_within_budget": true
+     },
+     {
+      "case": "real_15s",
+      "budget_s": 15.0,
+      "elapsed_s": 16.838,
+      "exception": "SnapshotTimeout: snapshot_deadline_exceeded(call=11, 16.74s>15.00s)",
+      "residue": [],
+      "dst_exists": false,
+      "aborted_within_budget": true
+     }
+    ],
+    "generous": {
+     "completed": true,
+     "sec": 4.566,
+     "promoted": "<WORKSPACE>/research/.p69_track_a/budget/snap_generous/source.snapshot.db",
+     "integrity": "ok",
+     "bytes": 292646912,
+     "residue": []
+    },
+    "starvation": {
+     "completed": false,
+     "error": "SnapshotTimeout: snapshot_deadline_exceeded(call=153, 30.07s>30.00s)",
+     "elapsed": 30.32,
+     "residue": []
+    }
+   },
+   "expect": "상한 도달 시 SnapshotTimeout, 승격 0, 잔여 0",
+   "basis": ""
+  },
+  {
+   "id": "V04",
+   "name": "1항. 장애 3종(쓰기 경합·장시간 잠금·SIGKILL) + 임시파일 잔여 0·무결성",
+   "status": "PASS",
+   "measured": {
+    "contention": {
+     "continuous": {
+      "label": "continuous",
+      "writer_interval_s": 0.2,
+      "budget_s": 20.0,
+      "completed": false,
+      "error": "SnapshotTimeout: snapshot_deadline_exceeded(call=66, 20.44s>20.00s)",
+      "elapsed": 20.51,
+      "residue": [],
+      "residue_zero": true,
+      "promoted_after_failure": false,
+      "writer": {
+       "rows": 7248,
+       "commits": 24,
+       "errors": []
+      }
+     },
+     "gentle": {
+      "label": "gentle",
+      "writer_interval_s": 3.0,
+      "budget_s": 120.0,
+      "completed": false,
+      "error": "SnapshotTimeout: snapshot_deadline_exceeded(call=341, 120.64s>120.00s)",
+      "elapsed": 121.02,
+      "residue": [],
+      "residue_zero": true,
+      "promoted_after_failure": false,
+      "writer": {
+       "rows": 11174,
+       "commits": 37,
+       "errors": []
+      }
+     },
+     "source_integrity": "ok"
+    },
+    "lock": {
+     "read_ro": {
+      "ok": false,
+      "error": "OperationalError: database is locked",
+      "elapsed_s": 2.005
+     },
+     "snapshot": {
+      "completed": false,
+      "error": "SnapshotTimeout: snapshot_deadline_exceeded(call=1, 3.01s>2.00s)",
+      "elapsed_s": 3.035,
+      "residue": []
+     },
+     "ladder_opened": false,
+     "ladder_elapsed_s": 29.017,
+     "after_release": {
+      "opened": true,
+      "mode": "ro",
+      "coverage": 1.0
+     },
+     "residue": []
+    },
+    "sigkill": {
+     "kills": [
+      {
+       "delay_s": 0.8,
+       "was_alive": true,
+       "rc": -9,
+       "stdout": "",
+       "stderr": "",
+       "residue": [
+        "source.snapshot.building",
+        "source.snapshot.building-journal"
+       ],
+       "dst_exists": false,
+       "dst_integrity": null,
+       "dst_bytes": null
+      },
+      {
+       "delay_s": 1.5,
+       "was_alive": true,
+       "rc": -9,
+       "stdout": "",
+       "stderr": "",
+       "residue": [
+        "source.snapshot.building",
+        "source.snapshot.building-journal"
+       ],
+       "dst_exists": false,
+       "dst_integrity": null,
+       "dst_bytes": null
+      },
+      {
+       "delay_s": 2.5,
+       "was_alive": true,
+       "rc": -9,
+       "stdout": "",
+       "stderr": "",
+       "residue": [
+        "source.snapshot.building",
+        "source.snapshot.building-journal"
+       ],
+       "dst_exists": false,
+       "dst_integrity": null,
+       "dst_bytes": null
+      }
+     ],
+     "recovery": {
+      "completed": true,
+      "sec": 17.895,
+      "integrity": "ok",
+      "bytes": 292364288,
+      "residue_after": []
+     },
+     "no_partial_promotion": true
+    }
+   },
+   "expect": "경합: 연속 writer 면 수렴 못해 상한에서 fail-closed(승격 0·잔여 0) / 잠금: 읽기·스냅숏 실패 → DBReadError, 해제 후 복구 / SIGKILL: 부분 승격 0, 다음 회차가 잔여 청소 후 완료",
+   "basis": ""
+  },
+  {
+   "id": "V05",
+   "name": "1항. 302종목별 판단봉+`bar_receipts` 영수증 동시 검사(MAX 단독 증명 금지)",
+   "status": "PASS",
+   "measured": {
+    "universe": 302,
+    "orig": {
+     "need_bar": "2026-11-23T13:20:00",
+     "bars": 121,
+     "both": 121,
+     "ratio": 1.0,
+     "ok": true,
+     "sec": 1.494
+    },
+    "replica": {
+     "bars": 121,
+     "both": 0,
+     "ratio": 0.0,
+     "ok": false,
+     "reason": "receipts_cover_low(0.000 < 0.50, 0/121)",
+     "max_receipt_bar": "2026-11-21T04:12:00+09:00"
+    },
+    "query_cost_s": {
+     "bars_at_need": 0.958,
+     "receipts_at_need": 0.018,
+     "bars": 121,
+     "receipts": 121
+    },
+    "synthetic_one_missing": {
+     "dropped_symbol": "KRW-AGLD",
+     "max_alone_says_fresh": true,
+     "detected": true
+    },
+    "synthetic_20_behind": {
+     "top_max_says_fresh": true,
+     "bars_at_need": 282,
+     "stale_symbols": 20
+    }
+   },
+   "expect": "원본 1.000 / 복제본 0.000, 1종목 결손·20종목 지연을 종목 단위로 검출",
+   "basis": ""
+  },
+  {
+   "id": "V06",
+   "name": "1항. 실패 시 오래된 값으로 예측하지 않음(fail-closed) — 사유 분리",
+   "status": "PASS",
+   "measured": {
+    "cases": {
+     "empty_db": "DBReadError: no_consistent_source:need=2026-11-23T13:36:29+09:00:attempts=[{'rou",
+     "old_db": "DBReadError: no_consistent_source:need=2026-11-23T13:34:29+09:00:attempts=[{'rou",
+     "old_db_matching_need": true,
+     "tick_with_missing_db": "data_unavailable:db_read_failed",
+     "replica_only": "data_incomplete:receipts_missing"
+    },
+    "replica_coverage": {
+     "need_bar": "2026-11-23T13:29:00",
+     "ok": false,
+     "reason": "receipts_cover_low(0.000 < 0.50, 0/69)",
+     "bars": 69,
+     "receipts": 0,
+     "both": 0,
+     "bar_no_receipt": 69,
+     "receipt_no_bar": 0,
+     "missing": 233,
+     "ratio": 0.0,
+     "late_receipts": 0,
+     "stale_symbols": 184,
+     "max_bar_kst": null,
+     "max_receipt_bar": "2026-11-21T04:12:00+09:00",
+     "samples": {
+      "bar_no_receipt": [
+       "KRW-2Z",
+       "KRW-A",
+       "KRW-AAVE",
+       "KRW-ADA",
+       "KRW-AGLD",
+       "KRW-AI",
+       "KRW-APT",
+       "KRW-ATOM",
+       "KRW-AXIS",
+       "KRW-B3",
+       "KRW-BERA",
+       "KRW-BIRB"
+      ],
+      "receipt_no_bar": [],
+      "missing": [
+       "KRW-0G",
+       "KRW-1INCH",
+       "KRW-AERO",
+       "KRW-AHT",
+       "KRW-AKT",
+       "KRW-ALGO",
+       "KRW-ALT",
+       "KRW-ANIME",
+       "KRW-ANKR",
+       "KRW-API3",
+       "KRW-ARB",
+       "KRW-ARDR"
+      ],
+      "late": [],
+      "most_behind": [
+       {
+        "symbol": "KRW-ZIL",
+        "lag_s": 605640
+       },
+       {
+        "symbol": "KRW-SOPH",
+        "lag_s": 600240
+       },
+       {
+        "symbol": "KRW-RLUSD",
+        "lag_s": 17520
+       },
+       {
+        "symbol": "KRW-USDS",
+        "lag_s": 15240
+       },
+       {
+        "symbol": "KRW-USDG",
+        "lag_s": 11820
+       },
+       {
+        "symbol": "KRW-EURC",
+        "lag_s": 10980
+       },
+       {
+        "symbol": "KRW-USDE",
+        "lag_s": 10080
+       },
+       {
+        "symbol": "KRW-PYUSD",
+        "lag_s": 5040
+       },
+       {
+        "symbol": "KRW-TOKAMAK",
+        "lag_s": 4080
+       },
+       {
+        "symbol": "KRW-OPEN",
+        "lag_s": 3900
+       },
+       {
+        "symbol": "KRW-CBK",
+        "lag_s": 3540
+       },
+       {
+        "symbol": "KRW-HUNT",
+        "lag_s": 3480
+       }
+      ]
+     },
+     "deep": {
+      "symbols_with_bar_last": 302,
+      "behind": 184,
+      "lag_p50_s": 300,
+      "lag_max_s": 605640,
+      "sec": 0.842
+     },
+     "sec": 2.204
+    }
+   },
+   "expect": "빈 DB/오래된 DB/복제본만 → 명시 차단, 요구 봉이 있으면 개방",
+   "basis": ""
+  },
+  {
+   "id": "V07",
+   "name": "1항. 기존 35개 회귀시험 재실시 — 테스트 단위 동일 + 신호·체결·청산 불변",
+   "status": "PASS",
+   "measured": {
+    "regression": {
+     "orig_pass": 35,
+     "fixed_pass": 35,
+     "differing": [],
+     "orig_sec": 2.8,
+     "fixed_sec": 8.6
+    },
+    "ledger": {
+     "counts_equal": true,
+     "orig_counts": {
+      "ledger": 5,
+      "rejections": 1,
+      "exit_fills": 5,
+      "rounds": 0,
+      "ticks": 0
+     },
+     "fixed_counts": {
+      "ledger": 5,
+      "rejections": 1,
+      "exit_fills": 5,
+      "rounds": 0,
+      "ticks": 0
+     },
+     "exits_equal": true,
+     "fills_equal": true
+    },
+    "tick": {
+     "forced": "2026-11-22T23:05:00",
+     "identical": true,
+     "orig_diag": [
+      302,
+      101,
+      67,
+      1,
+      1,
+      0,
+      0,
+      0
+     ],
+     "fixed_diag": [
+      302,
+      101,
+      67,
+      1,
+      1,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "expect": "35/35 = 35/35, 원장 counts/exits/fills 동일, 강제회차 tick 진단·신호 동일",
+   "basis": ""
+  },
+  {
+   "id": "V08",
+   "name": "1항. 실데이터 장애주입(슬라이스) — 정상/오래됨/복제본/부분결손",
+   "status": "PASS",
+   "measured": {
+    "slice": {
+     "path": "<WORKSPACE>/research/.p69_track_a/fault/slice.db",
+     "cut_kst": "2026-11-23T05:35:00",
+     "bars": 43972,
+     "receipts": 43972,
+     "max_ts": "2026-11-23T13:35:00"
+    },
+    "baseline": [
+     302,
+     64,
+     51,
+     0,
+     null,
+     "[]"
+    ],
+    "stale": "data_stale:decision_bar_not_in_collector_db",
+    "replica": "data_incomplete:receipts_missing",
+    "partial": {
+     "dropped": 16,
+     "coverage": {
+      "bars": 64,
+      "both": 48,
+      "ratio": 0.75,
+      "ok": true,
+      "bar_no_receipt": 16,
+      "reason": "receipts_cover_partial(0.750)",
+      "samples": [
+       "KRW-AI",
+       "KRW-BTC",
+       "KRW-CP",
+       "KRW-DOGE",
+       "KRW-DRV",
+       "KRW-ELSA"
+      ]
+     },
+     "gate": {
+      "dropped": {
+       "symbol": "KRW-DRV",
+       "ok": false,
+       "receipts_missing": 182,
+       "first_received_at": null
+      },
+      "kept": {
+       "symbol": "KRW-BREV",
+       "ok": false,
+       "receipts_missing": 180,
+       "first_received_at": "2026-11-23T13:36:44+09:00"
+      }
+     }
+    }
+   },
+   "expect": "정상 평가 / 오래됨=stale / 복제본=영수증 결손 / 부분결손=비율 기록+종목 게이트 차단",
+   "basis": ""
+  },
+  {
+   "id": "V09",
+   "name": "1항·7. 실제 원본 `git apply --check` + 원본/패치 SHA + 롤백 검증",
+   "status": "PASS",
+   "measured": {
+    "orig_sha256": "2629233f768af625987f557c4c5c9367ba2ee1b1f109d8eb901e062300a13010",
+    "applied_sha256": "4ccfc2fec6ca72a8a5efd116c95e81d0e05e11f2e1e75c074e35e061a9a43003",
+    "patch_sha256": "4827c727fd6b61410278236560487bccaa7971be10c0baca3baee6bce1b76e93",
+    "workspace_apply_check_rc": 0,
+    "applied_py_compile_rc": 0,
+    "rollback_git": true,
+    "rollback_cp": true,
+    "orig_unchanged": true
+   },
+   "expect": "적용 시험 0, 적용본=수정안 SHA, 롤백 2경로 원본 SHA 복원, 원본 무변경",
+   "basis": ""
+  },
+  {
+   "id": "V10",
+   "name": "1항. 중단·복구(SIGKILL 3회) — 원장 무결성·중복 tick 0",
+   "status": "PASS",
+   "measured": {
+    "kills": [
+     {
+      "delay_s": 1.0,
+      "was_alive": true,
+      "rc": -9,
+      "integrity": "ok",
+      "ledger_rows": 0,
+      "tick_rows": 0,
+      "snap_residue": []
+     },
+     {
+      "delay_s": 2.0,
+      "was_alive": true,
+      "rc": -9,
+      "integrity": "ok",
+      "ledger_rows": 0,
+      "tick_rows": 0,
+      "snap_residue": []
+     },
+     {
+      "delay_s": 3.0,
+      "was_alive": true,
+      "rc": -9,
+      "integrity": "ok",
+      "ledger_rows": 0,
+      "tick_rows": 0,
+      "snap_residue": []
+     }
+    ],
+    "recovery_rc": 0,
+    "integrity": "ok",
+    "ticks": 1,
+    "duplicate_tick_ids": 0
+   },
+   "expect": "3회 kill 후 integrity ok, 복구 tick 성공, 중복 tick_id 0",
+   "basis": ""
+  },
+  {
+   "id": "V11",
+   "name": "2항. GEN3 사전 패키지 — SHA·apply --check·백업/롤백·12회 스캔률 추적·3분류",
+   "status": "PASS",
+   "measured": {
+    "before": {
+     "orig": "7644cecb8d42c82c2d95af9e2dd06557cc95b653bad19af15b1dd00666e2b8e7",
+     "orig_bytes": 172280,
+     "orig_mtime": "2026-11-20T22:48:27+09:00",
+     "patch": "ac942230f0d50d8951f61e0989705248c842b2b3f3addf16dcb8f3680c99964d",
+     "patch_bytes": 9604,
+     "patched_ref": "792c0d3ee07964f7f2eca7bc7d3063fbdf3a70c7e8aab093df668b92a3faee25",
+     "state": "scheduled-actions/📊-업비트-전진검증-채점/state/forward_trades_gen3.json"
+    },
+    "applied_sha256": "792c0d3ee07964f7f2eca7bc7d3063fbdf3a70c7e8aab093df668b92a3faee25",
+    "applied_matches_patched_ref": true,
+    "workspace_apply_check_rc": 0,
+    "rollback_git": true,
+    "rollback_backup": true,
+    "orig_unchanged": true,
+    "scripts": {
+     "apply": "research/.p69_track_a/gen3/apply_gen3.sh",
+     "rollback": "research/.p69_track_a/gen3/rollback_gen3.sh",
+     "tracker": "research/.p69_track_a/gen3/track_gen3_scans.py"
+    },
+    "tracker_run": {
+     "rc": 2,
+     "stdout": "run_count=1059 seed_ok=False universe=0 scanned=0 (0.0%) class=seed_fail\nverdict=DEFECT observations=1/12 ratio_avg=0.000 defect=1\n! 관측 부족 1/12 — 아직 판정 유보\n",
+     "stderr": ""
+    },
+    "scan_protocol": {
+     "min_observations": 12,
+     "scan_rate_target": ">=0.90",
+     "classes": [
+      "ok_signal",
+      "no_signal(정상 무신호)",
+      "partial(부분 스캔)",
+      "seed_fail(시드 실패)"
+     ],
+     "stop_on": [
+      "신호·체결·청산 예상치 못한 변경",
+      "시드 연속 실패",
+      "스캔률 90% 미달 지속"
+     ]
+    },
+    "classify": {
+     "ok_signal": "ok_signal",
+     "no_signal": "no_signal",
+     "partial": "partial",
+     "seed_fail": "seed_fail"
+    },
+    "synth_triggers": {
+     "seed_fail_streak": 2,
+     "partial_lt05_streak": 3,
+     "scan_ms_gt5000_streak": 3
+    }
+   },
+   "expect": "패치 9,604B·적용본 792c0d3e, 12회·90% 프로토콜, 정상 무신호/부분/시드실패 분류 및 중지 트리거 동작",
+   "basis": ""
+  },
+  {
+   "id": "V12",
+   "name": "4항. UP prod 연결 준비 — 상태 백업·diff·격리 시험·원복·24h 추적기",
+   "status": "PASS",
+   "measured": {
+    "plan_path": {
+     "expected": "scheduled-actions/🔬-자가발전-패턴-연구/state/prod_state.json",
+     "exists": false,
+     "actual": "scheduled-actions/🔬-자가발전-패턴-연구/state/knowledge.db"
+    },
+    "db": {
+     "path": "scheduled-actions/🔬-자가발전-패턴-연구/state/knowledge.db",
+     "bytes": 192794624,
+     "sha256": "281a388a67a72a1dbc6c6264b1338e045509c855bd6f491c922790cd20f90320",
+     "mtime": "2026-11-23T13:38:26+09:00"
+    },
+    "has_row": false,
+    "effective_default": "[\"KR\",\"US\"]",
+    "sandbox": {
+     "applied": [
+      {
+       "market": "GLOBAL",
+       "key": "market_cursor",
+       "value": "US"
+      },
+      {
+       "market": "GLOBAL",
+       "key": "prod_markets",
+       "value": "[\"UP\",\"KR\",\"US\"]"
+      }
+     ],
+     "rollback": [
+      {
+       "market": "GLOBAL",
+       "key": "market_cursor",
+       "value": "US"
+      }
+     ],
+     "rows_after": {
+      "n": 17,
+      "before": 17
+     },
+     "apply_ok": true,
+     "rollback_ok": true
+    },
+    "tracker": {
+     "prod_markets": null,
+     "markets_seen": [
+      "KR",
+      "US"
+     ],
+     "up_runs": 0,
+     "stage_lag": {
+      "UP": {
+       "last_scan_at": "2026-11-20T22:51:21+09:00",
+       "age_h": 62.83
+      },
+      "KR": {
+       "last_scan_at": "2026-11-23T07:38:04+09:00",
+       "age_h": 6.05
+      },
+      "US": {
+       "last_scan_at": "2026-11-23T08:08:18+09:00",
+       "age_h": 5.55
+      }
+     },
+     "runs": {
+      "KR|rotate": {
+       "runs": 4,
+       "sec_p50": 10.09,
+       "sec_max": 12.92,
+       "status": {
+        "error": 1,
+        "ok": 3
+       },
+       "last_at": "2026-11-23T13:38:05+09:00"
+      },
+      "KR|shadow_evaluate": {
+       "runs": 4,
+       "sec_p50": 0.08,
+       "sec_max": 0.09,
+       "status": {
+        "ok": 4
+       },
+       "last_at": "2026-11-23T09:38:20+09:00"
+      },
+      "KR|shadow_scan": {
+       "runs": 3,
+       "sec_p50": 1.71,
+       "sec_max": 2.13,
+       "status": {
+        "ok": 3
+       },
+       "last_at": "2026-11-23T07:38:04+09:00"
+      },
+      "KR|shadow_settle": {
+       "runs": 4,
+       "sec_p50": 0.07,
+       "sec_max": 0.09,
+       "status": {
+        "ok": 4
+       },
+       "last_at": "2026-11-23T08:38:04+09:00"
+      },
+      "KR|shadow_sync": {
+       "runs": 3,
+       "sec_p50": 0.05,
+       "sec_max": 0.12,
+       "status": {
+        "ok": 3
+       },
+       "last_at": "2026-11-23T06:38:04+09:00"
+      },
+      "US|rotate": {
+       "runs": 4,
+       "sec_p50": 16.56,
+       "sec_max": 23.22,
+       "status": {
+        "ok": 4
+       },
+       "last_at": "2026-11-23T06:09:00+09:00"
+      },
+      "US|shadow_evaluate": {
+       "runs": 4,
+       "sec_p50": 0.07,
+       "sec_max": 0.08,
+       "status": {
+        "ok": 4
+       },
+       "last_at": "2026-11-23T10:08:01+09:00"
+      },
+      "US|shadow_scan": {
+       "runs": 3,
+       "sec_p50": 14.03,
+       "sec_max": 18.51,
+       "status": {
+        "ok": 3
+       },
+       "last_at": "2026-11-23T08:08:18+09:00"
+      },
+      "US|shadow_settle": {
+       "runs": 3,
+       "sec_p50": 0.08,
+       "sec_max": 0.11,
+       "status": {
+        "ok": 3
+       },
+       "last_at": "2026-11-23T09:07:53+09:00"
+      },
+      "US|shadow_sync": {
+       "runs": 3,
+       "sec_p50": 0.19,
+       "sec_max": 0.2,
+       "status": {
+        "ok": 3
+       },
+       "last_at": "2026-11-23T07:08:05+09:00"
+      }
+     },
+     "rotation": {
+      "budget_stop": 15,
+      "completed": 1,
+      "ingest_partial": 1,
+      "no_new_data": 10
+     },
+     "shadow_evaluations": {
+      "rows": 0,
+      "sample": []
+     }
+    },
+    "files": [
+     "research/.p69_track_a/up/apply_up_prod.sql",
+     "research/.p69_track_a/up/rollback_up_prod.sql",
+     "research/.p69_track_a/up/backup_prod_state.sh",
+     "research/.p69_track_a/up/track_up_prod.py"
+    ],
+    "boundary": {
+     "auto_promotion_not_allowed": true,
+     "allowed": "기존 등록 모델의 연구용 전진평가만",
+     "code_check": "production_connected.py 의 stage_shadow_evaluate 가 prod_shadow.status 만 갱신하고 shadow_evaluations 에 행을 남기지 않는 결함은 지시 4항의 '평가 이력 저장' 요구와 함께 고칠 항목(제68차 보고 6항 #3과 동일)"
+    }
+   },
+   "expect": "GLOBAL/prod_markets 행 없음(코드 기본값 KR·US), 적용·원복 SQL 격리 시험 통과, 추적기 baseline 확보",
+   "basis": ""
+  },
+  {
+   "id": "V13",
+   "name": "5항. 경량/정밀 분리 — 경량은 수 초 이내, 정밀은 별도 모드",
+   "status": "PASS",
+   "measured": {
+    "light": {
+     "verdict": "DEGRADED",
+     "counts": {
+      "PASS": 9,
+      "DEGRADED": 1
+     },
+     "elapsed_s": 0.046,
+     "db_queries": 0,
+     "items": 10
+    },
+    "bench_light": {
+     "p50": 0.048,
+     "p95": 0.067,
+     "p99": 0.067,
+     "max": 0.067,
+     "n": 20
+    },
+    "bench_precise": {
+     "p50": 14.253,
+     "p95": 14.253,
+     "p99": 14.253,
+     "max": 14.253,
+     "n": 1
+    },
+    "precise_timeout_s": 150.0,
+    "separate_ok": true
+   },
+   "expect": "경량 0.05초(파일만) vs 정밀 12.7~15.3초(p66 15항목 위임)",
+   "basis": ""
+  },
+  {
+   "id": "V14",
+   "name": "5항. 평시·고부하 p50/p95/p99 + 읽기 전용 쿼리 최대 소요",
+   "status": "PASS",
+   "measured": {
+    "normal": {
+     "light_s": [
+      0.055,
+      0.064,
+      0.046,
+      0.04,
+      0.038,
+      0.037,
+      0.045,
+      0.051,
+      0.049,
+      0.048,
+      0.039,
+      0.05,
+      0.055,
+      0.042,
+      0.056,
+      0.067,
+      0.054,
+      0.048,
+      0.044,
+      0.046
+     ],
+     "precise_s": [
+      14.253
+     ],
+     "light": {
+      "p50": 0.048,
+      "p95": 0.067,
+      "p99": 0.067,
+      "max": 0.067,
+      "n": 20
+     },
+     "precise": {
+      "p50": 14.253,
+      "p95": 14.253,
+      "p99": 14.253,
+      "max": 14.253,
+      "n": 1
+     }
+    },
+    "under_load": {
+     "light_s": [
+      0.043,
+      0.857,
+      0.041,
+      0.042,
+      0.046,
+      0.038,
+      0.038,
+      0.915,
+      0.054,
+      0.068
+     ],
+     "precise_s": [
+      15.269,
+      12.666
+     ],
+     "light": {
+      "p50": 0.044,
+      "max": 0.915,
+      "n": 10
+     },
+     "precise": {
+      "p50": 13.968,
+      "max": 15.269,
+      "n": 2
+     },
+     "load_generators": 2,
+     "load_seconds": 30.0,
+     "load_io_db": "scheduled-actions/📈-업비트-모의투자-분석/state/upbit_1m.db"
+    },
+    "max_readonly_query_s": {
+     "count_candles": 1.097,
+     "max_ts": 0.574,
+     "groupby_market": 0.005
+    }
+   },
+   "expect": "고부하(2 프로세스 I/O+CPU 30초) 중 경량 p50·max, 정밀 2회, 최대 쿼리 소요 기록",
+   "basis": ""
+  },
+  {
+   "id": "V15",
+   "name": "5항. 감시·부하 중 수집기 회차 영향(회차 소요·간격)",
+   "status": "PASS",
+   "measured": {
+    "windows": {
+     "heavy": [
+      "2026-11-23T13:05:00",
+      "2026-11-23T13:35:00"
+     ],
+     "bench": [
+      "2026-11-23T13:50:00",
+      "2026-11-23T14:05:00"
+     ],
+     "quiet": [
+      "2026-11-23T11:30:00",
+      "2026-11-23T12:20:00"
+     ]
+    },
+    "up_collect": {
+     "heavy": {
+      "runs": 6,
+      "sec_p50": 45.0,
+      "sec_max": 57.0,
+      "gap_max_min": 5.8,
+      "expected_gap_min": 5.0
+     },
+     "bench": {
+      "runs": 0,
+      "sec_p50": null,
+      "sec_max": null,
+      "gap_max_min": null,
+      "expected_gap_min": 5.0
+     },
+     "quiet": {
+      "runs": 10,
+      "sec_p50": 45.5,
+      "sec_max": 50.0,
+      "gap_max_min": 6.0,
+      "expected_gap_min": 5.0
+     }
+    },
+    "up_forward": {
+     "heavy": {
+      "runs": 6,
+      "sec_p50": 19.0,
+      "sec_max": 37.0,
+      "gap_max_min": 5.6,
+      "expected_gap_min": 5.0
+     },
+     "bench": {
+      "runs": 0,
+      "sec_p50": null,
+      "sec_max": null,
+      "gap_max_min": null,
+      "expected_gap_min": 5.0
+     },
+     "quiet": {
+      "runs": 10,
+      "sec_p50": 17.0,
+      "sec_max": 33.0,
+      "gap_max_min": 5.4,
+      "expected_gap_min": 5.0
+     }
+    },
+    "note": "heavy 구간은 이번 작업의 대용량 복사·스냅숏·kill 시험 시간대다. 감시 자체(경량 0.05초·정밀 14초)의 영향은 bench 구간 회차 소요로 본다."
+   },
+   "expect": "heavy 구간 회차 소요 p50/max vs quiet 구간, 간격 최대치(5분 주기 대비)",
+   "basis": ""
+  },
+  {
+   "id": "V16",
+   "name": "5항. 90분 전체 정지 시 독립 외부 감시 가능 여부(예약 밖 경로)",
+   "status": "PASS",
+   "measured": {
+    "url": "https://mju1417-max.github.io/market-dashboard/data/status.json",
+    "fetched": true,
+    "generated_at": "2026-11-23T13:39:55+09:00",
+    "age_min": 4.73,
+    "verdict": "OK",
+    "simulated_90min": {
+     "generated_at": "2026-11-23T12:14:39+09:00",
+     "age_min": 90.0,
+     "verdict": "STALE_ALERT"
+    },
+    "elapsed_s": 0.14,
+    "independence": {
+     "requires_platform": false,
+     "requires_scheduled_action": false,
+     "transport": "HTTPS GET (공개 GitHub Pages)",
+     "registration": "미등록 — 외부 무료 cron 등록은 승인 필요"
+    }
+   },
+   "expect": "공개 대시보드 JSON 을 HTTPS 로 읽어 신선도 판정(현재 OK, 90분 시뮬 STALE_ALERT) — 등록은 승인 필요",
+   "basis": ""
+  },
+  {
+   "id": "V17",
+   "name": "5항. 장애 알림·중복 억제(60분)·승격(3회)·복구(2회 PASS)",
+   "status": "PASS",
+   "measured": {
+    "checks": {
+     "first": true,
+     "dedup_10m": true,
+     "resend_61m": true,
+     "promote": true,
+     "recovery_after_2pass": true,
+     "no_repeat_after_recovery": true
+    },
+    "rules": {
+     "dedup_min": 60,
+     "promote_after": 3,
+     "recover_after": 2,
+     "warn": "일일 요약만",
+     "storage": "state/last_alert.json"
+    },
+    "log": [
+     {
+      "case": "첫 DEGRADED",
+      "at_min": 0,
+      "sent": [
+       [
+        "degraded",
+        "HC03|UP"
+       ]
+      ]
+     },
+     {
+      "case": "10분 뒤 같은 DEGRADED(억제 기대)",
+      "at_min": 10,
+      "sent": []
+     },
+     {
+      "case": "61분 뒤 같은 DEGRADED(재발송 기대)",
+      "at_min": 61,
+      "sent": [
+       [
+        "degraded",
+        "HC03|UP"
+       ],
+       [
+        "persist",
+        "HC03|UP"
+       ]
+      ]
+     },
+     {
+      "case": "지속 1회차",
+      "at_min": 62,
+      "sent": []
+     },
+     {
+      "case": "지속 2회차",
+      "at_min": 63,
+      "sent": []
+     },
+     {
+      "case": "지속 3회차(승격 기대)",
+      "at_min": 64,
+      "sent": [
+       [
+        "persist",
+        "HC03|UP"
+       ]
+      ]
+     },
+     {
+      "case": "PASS 1회(복구 아직)",
+      "at_min": 70,
+      "sent": []
+     },
+     {
+      "case": "PASS 2회(복구 알림 기대)",
+      "at_min": 72,
+      "sent": [
+       [
+        "recovery",
+        "HC03|UP"
+       ]
+      ]
+     },
+     {
+      "case": "PASS 3회(반복 없음 기대)",
+      "at_min": 90,
+      "sent": []
+     }
+    ]
+   },
+   "expect": "합성 시퀀스로 6개 규칙 전부 확인(실제 발송 없음)",
+   "basis": ""
+  },
+  {
+   "id": "V18",
+   "name": "6항. 완료 기준 5개(1·2·3·6·7) 항목별 근거 연결",
+   "status": "PASS",
+   "measured": {
+    "1 SQLite 백업 중단 결함 독립 재현 및 수정": "V01,V02,V03",
+    "2 GEN3 패치 실제 적용 전 검증": "V11",
+    "3 UP 자가발전 연결 준비 및 영향 확인": "V12,V15",
+    "6 건강점검 부하·오탐·독립 장애 감시 검증": "V13,V14,V16,V17",
+    "7 수정 전후 SHA·코드 diff·실행 로그·원장 증거": "V09,V11,V19"
+   },
+   "expect": "각 완료 기준이 PASS 항목으로 닫힘",
+   "basis": ""
+  },
+  {
+   "id": "V19",
+   "name": "7항. 산출물 존재·SHA-256 매니페스트",
+   "status": "PASS",
+   "measured": {
+    "research/p69_track_a_sqlite.py": {
+     "bytes": 80582,
+     "sha256": "7aa16245012ddac4fdfc0e136ac314238683d5dfab1e4052d9994a263b4d99a9"
+    },
+    "research/p69_track_a_gen3.py": {
+     "bytes": 19250,
+     "sha256": "844de6f6a768c26e14bfaf4a25fe3611d74ce4ac04b956593449d1f196a2b6d0"
+    },
+    "research/p69_track_a_up.py": {
+     "bytes": 15889,
+     "sha256": "9c27e2c12933a526a85889db1ac8d5cedeba21e2e7a7845d011f3ab3d13a3582"
+    },
+    "research/p69_track_a_healthcheck.py": {
+     "bytes": 24907,
+     "sha256": "b7c93b4ce195776f8d1683bc04c74d749389c9d6a7e661aad0441ce24adfd96f"
+    },
+    "research/verify_p69_track_a_20261123.py": {
+     "bytes": 20184,
+     "sha256": "bfacf37cdc7f4679550c9be4dcd4c626360b910480598e233de8c1f9ce585021"
+    },
+    "research/.p69_track_a/p69_sqlite_safe_ro.patch": {
+     "bytes": 31638,
+     "sha256": "4827c727fd6b61410278236560487bccaa7971be10c0baca3baee6bce1b76e93"
+    },
+    "research/.p69_track_a/p55_runner_fixed_p69.py": {
+     "bytes": 160111,
+     "sha256": "4ccfc2fec6ca72a8a5efd116c95e81d0e05e11f2e1e75c074e35e061a9a43003"
+    },
+    "research/.p69_track_a/snapshot_abort.log": {
+     "bytes": 1858,
+     "sha256": "03f9c3afa48c329182e4e316e737474334af5258d8e8368fbaf6f0901e18c317"
+    },
+    "research/.p69_track_a/gen3/apply_gen3.sh": {
+     "bytes": 1344,
+     "sha256": "ec6fd9c2e140563435dad8c2b420a882301d5def3b1377f99f9cd73b5d73bc59"
+    },
+    "research/.p69_track_a/gen3/rollback_gen3.sh": {
+     "bytes": 776,
+     "sha256": "b69fa28016c80b5b036f74db02b1f3128c70dfb91c7ab704882671070a8da3e6"
+    },
+    "research/.p69_track_a/gen3/track_gen3_scans.py": {
+     "bytes": 6076,
+     "sha256": "5e819b2238e47e0acfe51cdc2925a65f4c547ad321026388b3e6441a859e043b"
+    },
+    "research/.p69_track_a/up/apply_up_prod.sql": {
+     "bytes": 440,
+     "sha256": "6100f65b0cf0ea0cdabbae74c3680d2f49aaeefbfe9d309b81af5cfce271a919"
+    },
+    "research/.p69_track_a/up/rollback_up_prod.sql": {
+     "bytes": 178,
+     "sha256": "ec22853e44a1e8c699a8bd2e5736043f243b226a68a84c3d4db8bacf45fc7293"
+    },
+    "research/.p69_track_a/up/backup_prod_state.sh": {
+     "bytes": 968,
+     "sha256": "7cfa6ca75e8fbf977a39a323412e0e65d9e58bc73f1526b3d520c73fc19420d9"
+    },
+    "research/.p69_track_a/up/track_up_prod.py": {
+     "bytes": 5631,
+     "sha256": "99fdf8f9e8f2768486ccd30b714a203de1ad9aa5d5394b8ff7d7e8bac6aa793e"
+    },
+    "research/build_p69_track_a_bundle.py": {
+     "bytes": 8809,
+     "sha256": "bc21dd996e0f738684e5d7796140d4ceb0d1274b02dc4c2806ec6ed13c7603a1"
+    },
+    "research/reports/gpt_69th_track_a_20261123.md": {
+     "bytes": 28598,
+     "sha256": "2fb3e18640e241b88ccbc0221d5f0bc36b1213336c5618abdcf33103f5670d7b"
+    },
+    "research/.p69_track_a/sqlite_results.json": {
+     "bytes": 28933,
+     "sha256": "115291296f9bfae3f497072420c326b71232bb1ff3ca91ea60afab29888186b0"
+    },
+    "research/.p69_track_a/gen3/gen3_results.json": {
+     "bytes": 4225,
+     "sha256": "47146feff7a4c8021f5b114c53451d03bd03c02811f26939cd9afbb114addac6"
+    },
+    "research/.p69_track_a/up/up_results.json": {
+     "bytes": 8119,
+     "sha256": "57b726fd33be85d9c2ec638b215c3be1943c660d9598f58e5e9b52f926f8cb4f"
+    },
+    "research/.p69_track_a/hc/healthcheck_results.json": {
+     "bytes": 7786,
+     "sha256": "8662bd54195b98fb33cd683d2b84c3b7a1d727536c2a72b0590e3e13b96f812d"
+    }
+   },
+   "expect": "18개 파일 전부 존재",
+   "basis": ""
+  },
+  {
+   "id": "V20",
+   "name": "경계. 운영 원본·예약·상태 무변경(패치 미적용·UP 상태 무변경)",
+   "status": "PASS",
+   "measured": {
+    "forward_tracker_sha256": "7644cecb8d42c82c2d95af9e2dd06557cc95b653bad19af15b1dd00666e2b8e7",
+    "forward_tracker_expected": "7644cecb8d42c82c2d95af9e2dd06557cc95b653bad19af15b1dd00666e2b8e7",
+    "runner_sha256": "2629233f768af625987f557c4c5c9367ba2ee1b1f109d8eb901e062300a13010",
+    "runner_expected": "2629233f768af625987f557c4c5c9367ba2ee1b1f109d8eb901e062300a13010",
+    "gen3_patch_installed": false,
+    "up_prod_markets_row": false
+   },
+   "expect": "forward_tracker 7644cecb·runner 2629233f 유지, GEN3 미적용, prod_markets 행 없음",
+   "basis": ""
+  }
+ ],
+ "manifest": {
+  "research/p69_track_a_sqlite.py": {
+   "bytes": 80582,
+   "sha256": "7aa16245012ddac4fdfc0e136ac314238683d5dfab1e4052d9994a263b4d99a9"
+  },
+  "research/p69_track_a_gen3.py": {
+   "bytes": 19250,
+   "sha256": "844de6f6a768c26e14bfaf4a25fe3611d74ce4ac04b956593449d1f196a2b6d0"
+  },
+  "research/p69_track_a_up.py": {
+   "bytes": 15889,
+   "sha256": "9c27e2c12933a526a85889db1ac8d5cedeba21e2e7a7845d011f3ab3d13a3582"
+  },
+  "research/p69_track_a_healthcheck.py": {
+   "bytes": 24907,
+   "sha256": "b7c93b4ce195776f8d1683bc04c74d749389c9d6a7e661aad0441ce24adfd96f"
+  },
+  "research/verify_p69_track_a_20261123.py": {
+   "bytes": 20184,
+   "sha256": "bfacf37cdc7f4679550c9be4dcd4c626360b910480598e233de8c1f9ce585021"
+  },
+  "research/.p69_track_a/p69_sqlite_safe_ro.patch": {
+   "bytes": 31638,
+   "sha256": "4827c727fd6b61410278236560487bccaa7971be10c0baca3baee6bce1b76e93"
+  },
+  "research/.p69_track_a/p55_runner_fixed_p69.py": {
+   "bytes": 160111,
+   "sha256": "4ccfc2fec6ca72a8a5efd116c95e81d0e05e11f2e1e75c074e35e061a9a43003"
+  },
+  "research/.p69_track_a/snapshot_abort.log": {
+   "bytes": 1858,
+   "sha256": "03f9c3afa48c329182e4e316e737474334af5258d8e8368fbaf6f0901e18c317"
+  },
+  "research/.p69_track_a/gen3/apply_gen3.sh": {
+   "bytes": 1344,
+   "sha256": "ec6fd9c2e140563435dad8c2b420a882301d5def3b1377f99f9cd73b5d73bc59"
+  },
+  "research/.p69_track_a/gen3/rollback_gen3.sh": {
+   "bytes": 776,
+   "sha256": "b69fa28016c80b5b036f74db02b1f3128c70dfb91c7ab704882671070a8da3e6"
+  },
+  "research/.p69_track_a/gen3/track_gen3_scans.py": {
+   "bytes": 6076,
+   "sha256": "5e819b2238e47e0acfe51cdc2925a65f4c547ad321026388b3e6441a859e043b"
+  },
+  "research/.p69_track_a/up/apply_up_prod.sql": {
+   "bytes": 440,
+   "sha256": "6100f65b0cf0ea0cdabbae74c3680d2f49aaeefbfe9d309b81af5cfce271a919"
+  },
+  "research/.p69_track_a/up/rollback_up_prod.sql": {
+   "bytes": 178,
+   "sha256": "ec22853e44a1e8c699a8bd2e5736043f243b226a68a84c3d4db8bacf45fc7293"
+  },
+  "research/.p69_track_a/up/backup_prod_state.sh": {
+   "bytes": 968,
+   "sha256": "7cfa6ca75e8fbf977a39a323412e0e65d9e58bc73f1526b3d520c73fc19420d9"
+  },
+  "research/.p69_track_a/up/track_up_prod.py": {
+   "bytes": 5631,
+   "sha256": "99fdf8f9e8f2768486ccd30b714a203de1ad9aa5d5394b8ff7d7e8bac6aa793e"
+  },
+  "research/build_p69_track_a_bundle.py": {
+   "bytes": 8809,
+   "sha256": "bc21dd996e0f738684e5d7796140d4ceb0d1274b02dc4c2806ec6ed13c7603a1"
+  },
+  "research/reports/gpt_69th_track_a_20261123.md": {
+   "bytes": 28598,
+   "sha256": "2fb3e18640e241b88ccbc0221d5f0bc36b1213336c5618abdcf33103f5670d7b"
+  },
+  "research/.p69_track_a/sqlite_results.json": {
+   "bytes": 28933,
+   "sha256": "115291296f9bfae3f497072420c326b71232bb1ff3ca91ea60afab29888186b0"
+  },
+  "research/.p69_track_a/gen3/gen3_results.json": {
+   "bytes": 4225,
+   "sha256": "47146feff7a4c8021f5b114c53451d03bd03c02811f26939cd9afbb114addac6"
+  },
+  "research/.p69_track_a/up/up_results.json": {
+   "bytes": 8119,
+   "sha256": "57b726fd33be85d9c2ec638b215c3be1943c660d9598f58e5e9b52f926f8cb4f"
+  },
+  "research/.p69_track_a/hc/healthcheck_results.json": {
+   "bytes": 7786,
+   "sha256": "8662bd54195b98fb33cd683d2b84c3b7a1d727536c2a72b0590e3e13b96f812d"
+  }
+ }
+}

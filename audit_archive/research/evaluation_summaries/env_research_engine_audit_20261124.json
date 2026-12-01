@@ -1,0 +1,825 @@
+{
+ "meta": {
+  "title": "환경·연구엔진 확장성 정밀조사 (12항목)",
+  "generated_at_kst": "2026-11-24 10:24:23",
+  "scope": "읽기 전용 환경 조사 + research/.env_probe 격리 설치·실행 시험. 운영 코드·데이터·예약·DB 무변경",
+  "probe_dir": "research/.env_probe",
+  "evidence_files": [
+   ".env_probe/*_result.json",
+   ".env_probe/dryrun_light_sizes.json",
+   "scheduled-actions/*/state/check_heartbeat.log",
+   "scheduled-actions/🔬-자가발전-패턴-연구/state/rotation_checkpoint.json",
+   "scheduled-actions/🔬-자가발전-패턴-연구/state/knowledge.db(ro)"
+  ]
+ },
+ "environment": {
+  "python": "3.12.16 (GCC 14.2.0 build)",
+  "pip": "25.0.1",
+  "os_glibc": "2.41",
+  "cpu": {
+   "model": "Intel Xeon Platinum 8488C @2.4GHz",
+   "vcores": 2,
+   "flags_sample": "avx2, avx512f, avx512_bf16, vaes, sha_ni"
+  },
+  "ram_mb_total": 2510.44921875,
+  "ram_available_mb_observed": [
+   1251,
+   1379
+  ],
+  "swap_mb": 0,
+  "cgroup_files": "/sys/fs/cgroup 비어 있음(memory.max 없음) → 메모리 한도는 rlimit으로만 강제",
+  "rlimits": {
+   "RLIMIT_CPU_s": 300,
+   "RLIMIT_DATA_bytes": 2147483648,
+   "RLIMIT_AS": "unlimited",
+   "RLIMIT_FSIZE_bytes": 536870912,
+   "RLIMIT_NPROC": 256,
+   "RLIMIT_NOFILE": [
+    1024,
+    4096
+   ],
+   "RLIMIT_STACK_bytes": 8388608
+  },
+  "disk": {
+   "workspace_mount": "virtiofs (rw, <WORKSPACE>)",
+   "workspace_used_gb": 34,
+   "usr_overlay_gb": [
+    2.0,
+    1.7
+   ],
+   "tmp_tmpfs_mb": 128,
+   "dev_shm_mb": 64,
+   "workspace_statfs": "가짜 값(9.2EB) → 실제 한도는 호스트 디스크, 단일 파일 512MiB 제한이 실질 상한",
+   "etc_ro": "권한 거부(Permission denied)",
+   "dev_shm_writable": true
+  },
+  "single_file_limit_test": {
+   "limit_bytes": 536870912,
+   "python_errno": 27,
+   "python_stop_mb": 536.9,
+   "dd_truncated_at_mb": 512
+  },
+  "write_throughput_mb_s": 436,
+  "compilers": {
+   "gcc": "none",
+   "g++": "none",
+   "make": "none",
+   "cmake": "none",
+   "node": "none",
+   "go": "none",
+   "rustc": "none",
+   "java": "none",
+   "julia": "none",
+   "R": "none"
+  },
+  "missing_stdlib_pkgs": [
+   "setuptools",
+   "pkg_resources",
+   "wheel",
+   "tkinter"
+  ],
+  "missing_cli": [
+   "ps",
+   "awk",
+   "free",
+   "which"
+  ],
+  "present_cli": [
+   "tar",
+   "dd",
+   "timeout",
+   "setsid",
+   "nohup",
+   "nice",
+   "ionice",
+   "taskset",
+   "kill"
+  ]
+ },
+ "packages": {
+  "installed_count": 64,
+  "installed_all": [
+   {
+    "name": "ImageIO",
+    "version": "2.38.1"
+   },
+   {
+    "name": "PyYAML",
+    "version": "6.0.3"
+   },
+   {
+    "name": "beautifulsoup4",
+    "version": "4.15.0"
+   },
+   {
+    "name": "certifi",
+    "version": "2026.10.23"
+   },
+   {
+    "name": "cffi",
+    "version": "2.1.1"
+   },
+   {
+    "name": "charset-normalizer",
+    "version": "3.5.2"
+   },
+   {
+    "name": "cloudpickle",
+    "version": "3.1.3"
+   },
+   {
+    "name": "contourpy",
+    "version": "1.4.0"
+   },
+   {
+    "name": "cryptography",
+    "version": "50.0.2"
+   },
+   {
+    "name": "curl_cffi",
+    "version": "0.17.0"
+   },
+   {
+    "name": "cycler",
+    "version": "0.12.1"
+   },
+   {
+    "name": "et_xmlfile",
+    "version": "2.0.0"
+   },
+   {
+    "name": "flatbuffers",
+    "version": "25.12.19"
+   },
+   {
+    "name": "fonttools",
+    "version": "4.68.0"
+   },
+   {
+    "name": "idna",
+    "version": "3.20"
+   },
+   {
+    "name": "imageio-ffmpeg",
+    "version": "0.8.0"
+   },
+   {
+    "name": "joblib",
+    "version": "1.6.0"
+   },
+   {
+    "name": "kiwisolver",
+    "version": "1.5.1"
+   },
+   {
+    "name": "korean_lunar_calendar",
+    "version": "0.4.0"
+   },
+   {
+    "name": "lxml",
+    "version": "6.1.3"
+   },
+   {
+    "name": "matplotlib",
+    "version": "3.11.2"
+   },
+   {
+    "name": "narwhals",
+    "version": "2.29.0"
+   },
+   {
+    "name": "networkx",
+    "version": "3.7"
+   },
+   {
+    "name": "numpy",
+    "version": "2.5.4"
+   },
+   {
+    "name": "onnxruntime",
+    "version": "1.31.1"
+   },
+   {
+    "name": "opencv-python-headless",
+    "version": "5.0.0.93"
+   },
+   {
+    "name": "openpyxl",
+    "version": "3.1.5"
+   },
+   {
+    "name": "packaging",
+    "version": "26.3"
+   },
+   {
+    "name": "pandas",
+    "version": "3.1.1"
+   },
+   {
+    "name": "peewee",
+    "version": "4.5.3"
+   },
+   {
+    "name": "pillow",
+    "version": "13.0.0"
+   },
+   {
+    "name": "pip",
+    "version": "25.0.1"
+   },
+   {
+    "name": "platformdirs",
+    "version": "4.14.7"
+   },
+   {
+    "name": "polars",
+    "version": "2.1.0"
+   },
+   {
+    "name": "polars-runtime-32",
+    "version": "2.1.0"
+   },
+   {
+    "name": "protobuf",
+    "version": "7.36.2"
+   },
+   {
+    "name": "psutil",
+    "version": "7.2.2"
+   },
+   {
+    "name": "pycparser",
+    "version": "3.12"
+   },
+   {
+    "name": "pycryptodome",
+    "version": "4.2.0"
+   },
+   {
+    "name": "pymupdf",
+    "version": "2.1"
+   },
+   {
+    "name": "pymupdf4llm",
+    "version": "2.1"
+   },
+   {
+    "name": "pymupdf_layout",
+    "version": "2.1"
+   },
+   {
+    "name": "pyparsing",
+    "version": "3.3.3"
+   },
+   {
+    "name": "pypdf",
+    "version": "6.21.4"
+   },
+   {
+    "name": "pypdfium2",
+    "version": "5.14.0"
+   },
+   {
+    "name": "python-dateutil",
+    "version": "4.0.0"
+   },
+   {
+    "name": "python-docx",
+    "version": "1.2.0"
+   },
+   {
+    "name": "python-pptx",
+    "version": "1.0.2"
+   },
+   {
+    "name": "pytz",
+    "version": "2026.6"
+   },
+   {
+    "name": "reportlab",
+    "version": "5.1.0"
+   },
+   {
+    "name": "requests",
+    "version": "2.34.2"
+   },
+   {
+    "name": "scikit-learn",
+    "version": "1.9.1"
+   },
+   {
+    "name": "scipy",
+    "version": "1.18.1"
+   },
+   {
+    "name": "soupsieve",
+    "version": "4.1.1"
+   },
+   {
+    "name": "tabulate",
+    "version": "0.10.0"
+   },
+   {
+    "name": "threadpoolctl",
+    "version": "3.8.0"
+   },
+   {
+    "name": "typing_extensions",
+    "version": "4.16.0"
+   },
+   {
+    "name": "tzdata",
+    "version": "2026.6"
+   },
+   {
+    "name": "urllib3",
+    "version": "2.8.0"
+   },
+   {
+    "name": "websockets",
+    "version": "17.4"
+   },
+   {
+    "name": "xlrd",
+    "version": "2.0.2"
+   },
+   {
+    "name": "xlsxwriter",
+    "version": "3.3.1"
+   },
+   {
+    "name": "yfinance",
+    "version": "1.8.0"
+   },
+   {
+    "name": "zxing-cpp",
+    "version": "3.1.1"
+   }
+  ],
+  "user_site": "<WORKSPACE>/.local/lib/python3.12/site-packages (ENABLE_USER_SITE=True, HOME=<WORKSPACE>)",
+  "system_site": "/usr/local/lib/python3.12/site-packages (읽기전용, 쓰기 시도 시 errno 30)",
+  "no_externally_managed_marker": true,
+  "pip_default_behaviour": "일반 `pip install`은 시스템 경로가 RO이므로 자동으로 user-site(<WORKSPACE>/.local)에 설치됨(시험: gplearn 설치 위치 확인 후 제거)"
+ },
+ "targets15": {
+  "polars": {
+   "preinstalled": "2.1.0",
+   "wheel": "polars-2.1.0-py3-none-any.whl + polars-runtime-32",
+   "wheel_mb": 0.9,
+   "installed_probe": true,
+   "run_ok": true,
+   "bench": {
+    "read_parquet_lazy_groupby_2.03M_s": 1.227,
+    "window_MA60_3sym_s": 0.284,
+    "materialize_py_rows_2.03M_s": 1.918,
+    "rss_mb": 1104
+   }
+  },
+  "duckdb": {
+   "preinstalled": null,
+   "wheel": "duckdb-2.0.1-cp312-abi3-manylinux_2_27_x86_64.whl",
+   "wheel_mb": 24.9,
+   "installed_probe": true,
+   "run_ok": true,
+   "bench": {
+    "read_parquet_groupby_2.03M_s": 0.117,
+    "window_MA60_3sym_s": 0.098,
+    "sqlite_scanner_install_s": 0.53,
+    "sqlite_direct_query_s": 1.223
+   }
+  },
+  "pyarrow": {
+   "preinstalled": null,
+   "wheel": "pyarrow-26.0.1-cp312-cp312-manylinux_2_28_x86_64.whl",
+   "wheel_mb": 55.0,
+   "installed_probe": true,
+   "run_ok": true,
+   "bench": {
+    "read_parquet_2.03M_s": 0.972,
+    "rss_mb": 406,
+    "sqlite_to_parquet_export_s": 12.067
+   }
+  },
+  "optuna": {
+   "preinstalled": null,
+   "wheel": "optuna-5.1.0-py3-none-any.whl",
+   "wheel_mb": 0.44,
+   "installed_probe": true,
+   "run_ok": true,
+   "bench": {
+    "tpe_100_trials_s": 0.15,
+    "random_100_trials_s": 0.02,
+    "tpe_best": 0.052591,
+    "random_best": 1.096785
+   }
+  },
+  "lightgbm": {
+   "preinstalled": null,
+   "wheel": "lightgbm-4.7.0-py3-none-manylinux_2_27_x86_64.whl",
+   "wheel_mb": 3.5,
+   "installed_probe": true,
+   "run_ok": "after libgomp fix",
+   "issue": "import 실패: OSError libgomp.so.1 부재 → scikit_learn.libs의 libgomp-*.so.1.0.0을 libgomp.so.1로 복사 후 LD_LIBRARY_PATH 지정하면 정상",
+   "bench": {
+    "train_100_rounds_rows": 17392,
+    "train_s": 0.39,
+    "pred_rows": 4349,
+    "pred_s": 0.005,
+    "rss_mb": 345
+   }
+  },
+  "xgboost": {
+   "preinstalled": null,
+   "wheel": "xgboost-3.4.1-py3-none-manylinux_2_28_x86_64.whl",
+   "wheel_mb": 57.6,
+   "requires_python": ">=3.12",
+   "extra_dep": "nvidia-nccl-cu13 206.6MB(Linux 조건부, GPU 없음)",
+   "installed_probe": false,
+   "run_ok": "미시험"
+  },
+  "catboost": {
+   "preinstalled": null,
+   "wheel": "catboost-1.2.10-cp312-cp312-manylinux2014_x86_64.whl",
+   "wheel_mb": 97.1,
+   "installed_probe": false,
+   "run_ok": "미시험",
+   "deps": "graphviz, plotly, matplotlib, six"
+  },
+  "tsfresh": {
+   "preinstalled": null,
+   "wheel": "tsfresh-0.21.2-py2.py3-none-any.whl",
+   "wheel_mb": 0.097,
+   "installed_probe": "partial",
+   "run_ok": false,
+   "issue": "statsmodels 미설치(설치 시도 45s+ 지연) → import 실패. 의존성 해석은 성공(38개/183.6MB)"
+  },
+  "featuretools": {
+   "preinstalled": null,
+   "wheel": "featuretools-1.31.0-py3-none-any.whl",
+   "wheel_mb": 0.588,
+   "installed_probe": true,
+   "run_ok": false,
+   "issue": "setuptools/pkg_resources 부재 → import 실패"
+  },
+  "river": {
+   "preinstalled": null,
+   "wheel": "river-0.27.0-cp311-abi3-manylinux_2_28_x86_64.whl",
+   "wheel_mb": 2.8,
+   "installed_probe": true,
+   "run_ok": true,
+   "bench": {
+    "online_lr_rows": 21740,
+    "sec": 0.21,
+    "accuracy": 0.5637
+   }
+  },
+  "autogluon": {
+   "preinstalled": null,
+   "wheel": "autogluon-1.6.3-py3-none-any.whl",
+   "wheel_mb": 0.005,
+   "installed_probe": false,
+   "run_ok": "부분만 현실적",
+   "issue": "메타패키지가 timeseries/multimodal 경유 torch 539MB+transformers를 끌어옴 → 전체 설치 비현실적. autogluon.tabular+autogluon.core만 쓰는 축소 구성은 검토 가능"
+  },
+  "qlib": {
+   "preinstalled": null,
+   "wheel": "PyPI의 `qlib`은 2018년 무관 패키지(0.0.2.dev20)",
+   "correct_package": "pyqlib 0.9.7 cp312 manylinux2014_x86_64 1.4MB",
+   "installed_probe": false,
+   "run_ok": "미시험",
+   "deps": "mlflow 12.6MB, redis, pymongo, dill, fire, ruamel.yaml, python-redis-lock"
+  },
+  "nautilustrader": {
+   "preinstalled": null,
+   "wheel": "PyPI 이름 `nautilustrader`는 404, 실제 패키지명 `nautilus_trader`",
+   "correct_wheel": "nautilus_trader-1.231.0-cp312-cp312-manylinux_2_35_x86_64.whl 189.0MB",
+   "compat": "glibc 2.41 ≥ 요구 2.35, Python 3.12 ✓",
+   "installed_probe": false,
+   "run_ok": "미시험"
+  },
+  "numba": {
+   "preinstalled": null,
+   "wheel": "numba-0.68.1-cp312-...-manylinux_2_27 + llvmlite 0.50.0(59.7MB)",
+   "wheel_mb": 3.9,
+   "installed_probe": true,
+   "run_ok": true,
+   "bench": {
+    "jit_compile_s": 1.41,
+    "rolling_mean_21741_rows_s": 0.0007,
+    "polars_rolling_s": 0.0029,
+    "speedup": 3.82,
+    "max_abs_diff": 0.0
+   }
+  },
+  "gplearn": {
+   "preinstalled": null,
+   "wheel": "gplearn-0.4.3-py3-none-any.whl",
+   "wheel_mb": 0.04,
+   "installed_probe": true,
+   "run_ok": true,
+   "bench": {
+    "fit_s": 0.82,
+    "population": 300,
+    "generations": 6,
+    "rows": 200,
+    "recovered": "add(X1, mul(X0, X0))"
+   }
+  },
+  "pysr": {
+   "preinstalled": null,
+   "wheel": "pysr-2.7.3-py3-none-any.whl + juliacall",
+   "wheel_mb": 0.159,
+   "installed_probe": "partial",
+   "run_ok": false,
+   "issue": "juliacall<0.9.37 핀 충돌(설치된 0.9.37) + Julia 런타임/패키지가 메모리 한도에서 bad_alloc"
+  }
+ },
+ "benchmarks": {
+  "source_db": {
+   "path": "scheduled-actions/📈-업비트-모의투자-분석/state/upbit_1m.db",
+   "rows": 2036138,
+   "mb": 338.0,
+   "table": "candles_1m"
+  },
+  "sqlite_native_groupby_s": 4.755,
+  "parquet_export": {
+   "rows": 2036138,
+   "sqlite_native_groupby_sec": 4.755,
+   "sqlite_native_groups": 5091,
+   "export_sec": 12.067,
+   "export_rows": 2036138,
+   "parquet_parts": 11,
+   "parquet_mb": 51.5,
+   "sqlite_mb": 338.0,
+   "ratio": 0.152,
+   "maxrss_mb": 648.1
+  },
+  "engine_read_groupby": {
+   "polars": {
+    "scan_parquet lazy groupby (full 2.03M)": {
+     "sec": 1.227,
+     "rows": 5091,
+     "maxrss_mb": 148.8
+    },
+    "window MA60/HH60 on 3 symbols": {
+     "sec": 0.284,
+     "rows": 64940,
+     "maxrss_mb": 169.6
+    },
+    "read_parquet full -> python rows": {
+     "sec": 1.918,
+     "rows": 2036138,
+     "maxrss_mb": 1103.7
+    }
+   },
+   "duckdb": {
+    "read_parquet groupby (full)": {
+     "sec": 0.117,
+     "rows": 5091,
+     "maxrss_mb": 111.8
+    },
+    "window MA60/HH60 on 3 symbols": {
+     "sec": 0.098,
+     "rows": 64940,
+     "maxrss_mb": 128.4
+    },
+    "sqlite_scanner": {
+     "install_sec": 0.53,
+     "query_sec": 1.223,
+     "rows": 5091,
+     "ok": true
+    }
+   },
+   "pandas": {
+    "read_parquet full": {
+     "sec": 0.603,
+     "rows": 2036138,
+     "maxrss_mb": 516.0
+    },
+    "pandas groupby (full)": {
+     "sec": 0.222,
+     "rows": 5091,
+     "maxrss_mb": 621.5
+    }
+   },
+   "pyarrow": {
+    "read_parquet full -> Arrow Table": {
+     "sec": 0.972,
+     "rows": 2036138,
+     "maxrss_mb": 406.0
+    }
+   }
+  },
+  "ml": {
+   "numba": {
+    "rows": 21741,
+    "compile_sec": 1.41,
+    "run_sec": 0.0007,
+    "polars_rolling_sec": 0.0029,
+    "speedup_vs_polars": 3.82,
+    "max_abs_diff": 0.0
+   },
+   "optuna": {
+    "tpe_100_sec": 0.15,
+    "random_100_sec": 0.02,
+    "tpe_best": 0.052591,
+    "random_best": 1.096785,
+    "tpe_params": {
+     "x": 1.42,
+     "y": -0.535,
+     "z": 2.205
+    }
+   },
+   "lightgbm": {
+    "train_rows": 17392,
+    "pred_rows": 4349,
+    "train_sec": 0.39,
+    "pred_sec": 0.005,
+    "maxrss_mb": 345.2,
+    "model_file_kb": null
+   },
+   "river": {
+    "rows": 21740,
+    "sec": 0.21,
+    "accuracy": 0.5637,
+    "model": "LogisticRegression"
+   },
+   "versions": {
+    "numba": "0.68.1",
+    "lightgbm": "4.7.0",
+    "optuna": "5.1.0",
+    "polars": "2.1.0",
+    "numpy": "2.5.4"
+   }
+  },
+  "parallel": {
+   "single_cpu_sec": 0.627,
+   "two_parallel_wall": 0.706,
+   "parallel_efficiency": 1.78,
+   "four_parallel_wall": 1.291,
+   "four_efficiency": 1.94,
+   "max_alloc_mb": 1900
+  },
+  "sqlite_contention": {
+   "writer_commits_per_sec": 12.86,
+   "writer_errors": 0,
+   "writer_err_sample": [],
+   "reader_n": 40,
+   "reader_fail": 0,
+   "reader_p50_ms": 6.7,
+   "reader_max_ms": 1068.8
+  },
+  "more_libs": {
+   "gplearn": {
+    "version": "0.4.3",
+    "fit_sec": 0.82,
+    "best": "add(X1, mul(X0, X0))"
+   },
+   "tsfresh": {
+    "ok": false,
+    "err": "ModuleNotFoundError:No module named 'statsmodels'"
+   },
+   "featuretools": {
+    "ok": false,
+    "err": "ModuleNotFoundError:No module named 'pkg_resources'"
+   },
+   "statsmodels": {
+    "ok": false,
+    "err": "ModuleNotFoundError:No module named 'statsmodels'"
+   },
+   "woodwork": {
+    "ok": false,
+    "err": "ModuleNotFoundError:No module named 'pkg_resources'"
+   },
+   "stumpy": {
+    "ok": true,
+    "version": "Please install this project with setup.py"
+   },
+   "holidays": {
+    "ok": true,
+    "version": "0.109"
+   }
+  },
+  "note": "모든 수치는 2 vCPU/2.5GB RAM에서 단일 프로세스 실행, 동일 원천(1분봉 203.6만행) 기준"
+ },
+ "julia_pysr": {
+  "tarball_url": "https://julialang-s3.julialang.org/bin/linux/x64/1.11/julia-1.11.7-linux-x86_64.tar.gz",
+  "tarball_mb": 286.2,
+  "download_s": 1.3,
+  "download_mb_s": 221,
+  "extract_s": 131,
+  "extracted_mb": 996,
+  "julia_version_run_ok": "1.11.7, VERSION 출력 2s",
+  "alloc_test": {
+   "200mb": "OK",
+   "500mb": "OK",
+   "900mb": "OK",
+   "1200mb": "FAIL(StackOverflow/bad_alloc)"
+  },
+  "symbolic_regression": {
+   "pkg_add": "레지스트리+패키지 다운로드 성공(depot 238MB)",
+   "precompile": "미완(270s 컷)",
+   "using_SR": "std::bad_alloc로 abort(110s)",
+   "search_run": "std::bad_alloc(251s)"
+  },
+  "juliacall_auto_install": "290s 1회 호출로 미완료(부분 Julia 트리만 남음) — 자동 이어받기 실패"
+ },
+ "scheduling": {
+  "shell_tool": {
+   "default_s": 60,
+   "max_s": 300,
+   "verified": "timeout_s=290 호출은 290s에 종료, timeout_s=420 지정은 300으로 클램프되어 300s에 종료"
+  },
+  "check_sh_cap": {
+   "cap_s": 60,
+   "evidence": "업비트 수집 check_heartbeat.log 1,269회: p50 47s, p90 52s, 최대 정확히 60s, 60s 초과 0회, 60s 도달 3회"
+  },
+  "process_cpu_limit_s": 300,
+  "background": {
+   "test": "setsid nohup python(1s 간격 로그) 2회",
+   "result": "호출 종료 시점에서 로그 정지, 다음 호출의 PID 네임스페이스에 프로세스 없음 → 백그라운드 생존 불가"
+  }
+ },
+ "credit_exhaustion_evidence": {
+  "collector_5min": {
+   "last_before": "2026-11-24 00:54:28 KST",
+   "first_after": "2026-11-24 04:04:37 KST",
+   "gap_h": 3.17
+  },
+  "self_evolution_30min": {
+   "last_before": "2026-11-24 00:38:36 KST",
+   "first_after": "2026-11-24 04:08:24 KST",
+   "gap_h": 3.5
+  },
+  "other_gaps": [
+   "2026-11-23 02:08:33 -> 04:08:15 (2.0h)",
+   "2026-11-21 18:38:29 -> 21:08:28 (2.5h)",
+   "2026-11-19 10:15:03 -> 2026-11-20 04:02:28 (17.8h)"
+  ],
+  "interpretation": "구간 내 heartbeat 행 자체가 없음 = check.sh가 실행되지 않음(플랫폼 스케줄러 단계에서 멈춤)"
+ },
+ "checkpoint": {
+  "rotation_runs_rows": 324,
+  "checkpoint_status": {
+   "ok": 124,
+   "partial_checkpoint": 130,
+   "error": 3,
+   "null": 67
+  },
+  "run_status": {
+   "no_new_data": 118,
+   "partial": 133,
+   "completed": 6,
+   "error": 5,
+   "null": 62
+  },
+  "resume_of_not_null": 11,
+  "checkpoint_file": "state/rotation_checkpoint.json (markets.UP/KR/US: rotation_id, run_key, input_snapshot_id, data_cutoff, deferred_steps)",
+  "example": {
+   "UP": {
+    "rotation_id": "ROT_e720cc6b4237",
+    "checkpoint_status": "partial_checkpoint",
+    "deferred_steps": [
+     6,
+     8
+    ],
+    "at": "2026-11-24 09:08:40"
+   }
+  }
+ },
+ "persistence": {
+  "writable_only": "<WORKSPACE> (virtiofs rw, 영속) · /tmp (tmpfs 128MB, 휘발) · /dev/shm (tmpfs 64MB, 휘발) — /usr·/etc·<WORKSPACE>/memory는 쓰기 불가(RO 또는 권한 거부)",
+  "memory_ro": true,
+  "system_site_ro": true,
+  "evidence": [
+   "polars 2026-11-23 설치분이 오늘도 정상 import",
+   "<WORKSPACE>/.venv_research(11-21 생성, 840MB) 그대로 존재",
+   "11-16 데이터/스크립트 전부 잔존",
+   "34GB 사용 중"
+  ],
+  "conclusion": "설치 가능한 곳이 <WORKSPACE> 뿐이고 그곳이 영속 볼륨이므로 패키지·데이터는 재시작/업데이트에도 보존된다(시스템 경로 설치는 애초에 불가)"
+ },
+ "unverifiable": [
+  "플랫폼 사용량(크레딧) 미터의 실제 차감 단위·집계 시점 — 샌드박스에서 계정 API/로그 접근 불가",
+  "AI 추론 1회당 과금량과 Python 실행 1회당 과금량의 정확한 수치",
+  "컨테이너 재시작·앱 업데이트 시점의 <WORKSPACE> 마운트 유지 여부(직접 재시작 불가, 간접 증거만)",
+  "예약 실행(check.sh)이 띄운 자식 프로세스가 실행 종료 후에도 사는지(예약 정의 변경 금지로 시험 불가)",
+  "subagent 전용 shell의 타임아웃 — 동일 하네스로 추정(60/300s)하나 별도 실측 없음",
+  "xgboost·catboost·pyqlib·nautilus_trader·tsfresh의 실제 학습/백테스트 성능"
+ ],
+ "cleanup": {
+  "removed": [
+   "julia.tar.gz 286MB",
+   "julia-1.11.7 996MB",
+   "<WORKSPACE>/.julia_depot 238MB",
+   "contend.db 340MB",
+   "pq_bars 50MB",
+   "test install gplearn(user-site) 제거"
+  ],
+  "kept": [
+   ".env_probe/pkgs 627MB(작동 확인된 엔진 세트)",
+   ".env_probe/libs/libgomp.so.1",
+   ".env_probe/*_result.json, 벤치 스크립트"
+  ]
+ }
+}

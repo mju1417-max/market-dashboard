@@ -1,0 +1,843 @@
+import json
+import os
+import sqlite3
+import sys
+import time
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+
+START_MONO = time.monotonic()
+KST = timezone(timedelta(hours=9))
+STATE_DIR = Path("state")
+HIST_PATH = STATE_DIR / "market_history.json"
+PATTERNS_PATH = STATE_DIR / "surge_patterns.json"
+PENDING_PATH = STATE_DIR / "pending_report.json"
+CURSOR_PATH = STATE_DIR / "collector_cursor.json"
+DB_PATH = STATE_DIR / "kr_1m.db"
+
+TIME_BUDGET_SEC = float(os.environ.get("KR_PROBE_BUDGET", "42"))          # Yahoo 1분봉 순환 수집(네이버 실시간 보강분은 별도) — check 전체 60초 안에서
+HARD_STOP_SEC = 50.0            # 방어선: 예산을 나중에 올리더라도 이 시각 뒤에는 새 종목을 시작하지 않는다
+CURSOR_FLUSH_SEC = 3.0          # 회차가 상한(60초)에 잘려도 처리 위치를 잃지 않게 부분 저장하는 주기
+NAVER_TURNOVER_N = 110           # 네이버 실시간 분봉 보강: 거래대금 상위(나머지 자리를 채운다)
+NAVER_MOVER_N = 35               # 네이버 실시간 분봉 보강: 상승률 상위(자리를 미리 떼어 둔다)
+NAVER_SURGE_N = 15               # 네이버 실시간 분봉 보강: 방금/오늘 급등 각각
+NAVER_MAX = 170                  # 네이버 보강 총 상한(기존 47 → 170)
+NAVER_BUDGET_SEC = 8.0           # 보강 단계 자체의 시간 상한(초)
+NAVER_WORKERS = 20               # 실측: 160종목 16워커 8.8초 / 24워커 6.0초(에러 0)
+NAVER_TIMEOUT_SEC = 4            # 보강 요청 1건 타임아웃(막힘 1건이 회차를 못 잡아먹게)
+PRIORITY_MAX = 24                # 급등 우선 수집 상한(순환 수집이 굶지 않게)
+HOT_LIST_PATH = STATE_DIR / "hot_symbols.json"
+SCAN_LEDGER_PATH = STATE_DIR / "scan_ledger.json"        # 종목별 마지막 방문 시각(LRU 순환·미처리 판정)
+COVERAGE_ROUND_PATH = STATE_DIR / "scan_coverage_round.json"  # 회차 커버리지(대상·완료·제외·미처리)
+
+# 요청 헤더 — 기존 UA 그대로(2026-11-18 실측: 이 UA로 야후 차트 12/12 정상,
+# 네이버 분봉·fchart·marketValue 도 모두 정상). 429 는 수집 루프의 백오프가 막는다.
+UA = "Mozilla/5.0 (compatible; KRStockAnalyzer/1.0)"
+YAHOO_GAP_FULL_SEC = 6 * 3600    # 이보다 밀린 종목은 range=5d 전량 재수집(장기 구멍 방지)
+YAHOO_FALLBACK_RANGE = "5d"
+
+
+def load_json(path, default):
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))
+    return default
+
+
+def save_json(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def fetch_json(url, timeout=10):
+    req = urllib.request.Request(
+        url,
+        headers={
+            "Accept": "application/json",
+            "User-Agent": UA,
+        },
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read(2_097_152).decode("utf-8"))
+
+
+def parse_num(val):
+    if val is None:
+        return 0.0
+    if isinstance(val, (int, float)):
+        return float(val)
+    s = str(val).replace(",", "").replace("%", "").strip()
+    try:
+        return float(s)
+    except ValueError:
+        return 0.0
+
+
+def run_kr_s16_daily(elapsed=0.0):
+    """KR_S16 일봉 스윙 전진검증을 갱신하고 요약을 돌려준다 (하루 1회 고정이 아니라 매 회차 재개).
+
+    2026-11-20 P0-1: 평가일 T 를 자기 DB 최대일에서 유도해 11-18 에 자기잠금됐다. 이제 스크립트가
+    거래소 영업일 캘린더로 목표일을 정하고, 빠진 날짜(11-19·11-20)를 종목 단위로 소급 적재하되
+    예산이 모자라면 다음 회차가 DB 상태에서 남은 종목을 다시 계산해 이어받는다. 그래서 이 함수를
+    장 마감 후 매 check 회차(15:46~)에서 부른다 — 끝난 뒤 실행은 0.3초 no-op 이다.
+    남은 시간에서 예산을 깎아 60초 셸 상한을 넘기지 않는다.
+    """
+    check_dir = Path(os.environ.get("CHECK_DIR") or str(Path.cwd()))
+    ws = check_dir.resolve().parent.parent
+    script = ws / "research" / "forward_tracker_kr_s16.py"
+    out_state = check_dir / "state" / "forward_trades_kr_s16.json"
+    if not script.exists():
+        return {"ok": False, "error": "script_missing"}
+    remain = max(8.0, 56.0 - float(elapsed or 0))
+    budget = max(4.0, min(32.0, remain - 4.0))
+    t0 = time.monotonic()
+    try:
+        import subprocess
+        with open(check_dir / "state" / "kr_s16_daily.log", "w", encoding="utf-8") as fh:
+            proc = subprocess.run(
+                [sys.executable, str(script), "--mode", "daily",
+                 "--state-dir", str(check_dir / "state"),
+                 "--budget", "%.1f" % budget, "--quiet"],
+                cwd=str(ws), stdout=fh, stderr=subprocess.STDOUT, timeout=remain,
+            )
+        rc = proc.returncode
+    except Exception as exc:
+        return {"ok": False, "error": type(exc).__name__, "seconds": round(time.monotonic() - t0, 1)}
+    st = load_json(out_state, {}) or {}
+    ls = st.get("last_status") or {}
+    return {
+        "ok": rc == 0,
+        "rc": rc,
+        "seconds": round(time.monotonic() - t0, 1),
+        "budget_s": round(budget, 1),
+        "target_date": ls.get("target_date"),
+        "as_of": ls.get("as_of"),
+        "signal_date": ls.get("signal_date"),
+        "new_signals": ls.get("new_signals"),
+        "entries": ls.get("entries"),
+        "settled": ls.get("settled"),
+        "bars_fetched": ls.get("bars_fetched"),
+        "bars_incomplete": ls.get("bars_incomplete"),
+        "data_gate": ls.get("data_gate"),
+        "coverage": ls.get("coverage"),
+        "gap_dates": ls.get("gap_dates"),
+        "supply_fetched": ls.get("supply_fetched"),
+        "errors": ls.get("errors") or [],
+        "stats": st.get("stats", {}),
+    }
+
+
+def run_kr_vcp_daily(elapsed):
+    """KR_VCP(일봉 변동성 축소 돌파) 전진검증을 갱신하고 요약을 돌려준다.
+
+    스크립트 안에 '새 일봉이 없으면 즉시 종료'하는 하루 1회 가드가 있어, 장 마감 후
+    여러 번 불러도 첫 실행만 수집·채점하고 나머지는 0.4초 no-op 이다.
+    60초 셸 상한을 넘지 않도록 남은 시간에서 예산을 깎아 넘긴다(실패해도 check 흐름은 막지 않음).
+    """
+    check_dir = Path(os.environ.get("CHECK_DIR") or str(Path.cwd()))
+    ws = check_dir.resolve().parent.parent
+    script = ws / "research" / "forward_tracker_kr_vcp.py"
+    out_state = check_dir / "state" / "forward_trades_kr_vcp.json"
+    if not script.exists():
+        return {"ok": False, "error": "script_missing"}
+    remain = max(6.0, 54.0 - float(elapsed or 0))
+    budget = max(2.0, min(24.0, remain - 4.0))
+    t0 = time.monotonic()
+    try:
+        import subprocess
+        with open(check_dir / "state" / "kr_vcp_daily.log", "w", encoding="utf-8") as fh:
+            proc = subprocess.run(
+                [sys.executable, str(script), "--mode", "daily",
+                 "--state-dir", str(check_dir / "state"),
+                 "--budget", "%.1f" % budget, "--quiet"],
+                cwd=str(ws), stdout=fh, stderr=subprocess.STDOUT, timeout=remain,
+            )
+        rc = proc.returncode
+    except Exception as exc:
+        return {"ok": False, "error": type(exc).__name__, "seconds": round(time.monotonic() - t0, 1)}
+    st = load_json(out_state, {}) or {}
+    ls = st.get("last_status") or {}
+    stats = st.get("stats") or {}
+    return {
+        "ok": rc == 0,
+        "rc": rc,
+        "seconds": round(time.monotonic() - t0, 1),
+        "budget_s": round(budget, 1),
+        "as_of": ls.get("as_of"),
+        "new_signals": ls.get("new_signals"),
+        "fills": ls.get("fills"),
+        "settled": ls.get("settled"),
+        "note": ls.get("note"),
+        "pending": ls.get("pending"),
+        "open": ls.get("open"),
+        "errors": ls.get("errors") or [],
+        "stats": {k: stats.get(k) for k in ("signals_detected", "entries", "n_closed", "wins",
+                                            "losses", "win_rate", "avg_pnl_pct")},
+    }
+
+
+
+def record_receipts(conn, rows, key_idx, ts_idx, ts_parser=None):
+    """31차 P0-3: 봉별 **최초 수신 시각**을 남긴다(Shadow 지연 계측의 유일한 실측 근거).
+
+    · `INSERT OR IGNORE` 라 이미 있는 봉은 최초 수신 시각을 덮어쓰지 않는다.
+    · SAVEPOINT 로 감싸 수집 본류(봉 적재·commit)에 절대 영향을 주지 않는다.
+    · 최근 3일만 보관한다(원장 크기 억제). 실패해도 조용히 넘어간다.
+    """
+    if not rows:
+        return 0
+    try:
+        now_ts = int(time.time())
+        cut = now_ts - 3 * 86400
+        pairs = []
+        for r in rows:
+            try:
+                t = int(ts_parser(r[ts_idx])) if ts_parser else int(r[ts_idx])
+            except Exception:
+                continue
+            if t >= cut:
+                pairs.append((r[key_idx], t, now_ts))
+        if not pairs:
+            return 0
+        conn.execute("SAVEPOINT br")
+        conn.executemany("INSERT OR IGNORE INTO bar_receipts (%s, bar_ts, received_at) VALUES (?, ?, ?)"
+                         % 'symbol', pairs)
+        conn.execute("RELEASE br")
+        return len(pairs)
+    except Exception:
+        try:
+            conn.execute("ROLLBACK TO br")
+            conn.execute("RELEASE br")
+        except Exception:
+            pass
+        return 0
+
+def init_db(conn):
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS candles_1m (
+            symbol TEXT NOT NULL,
+            ts_utc INTEGER NOT NULL,
+            ts_kst TEXT NOT NULL,
+            open REAL NOT NULL,
+            high REAL NOT NULL,
+            low REAL NOT NULL,
+            close REAL NOT NULL,
+            volume REAL NOT NULL,
+            PRIMARY KEY (symbol, ts_utc)
+        )
+    """)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS fetch_log (
+            symbol TEXT PRIMARY KEY,
+            name TEXT,
+            market TEXT,
+            last_fetched_at TEXT,
+            status TEXT NOT NULL,
+            error_msg TEXT,
+            candles_saved INTEGER DEFAULT 0
+        )
+    """)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS bar_receipts (
+            symbol TEXT NOT NULL,
+            bar_ts INTEGER NOT NULL,
+            received_at INTEGER NOT NULL,
+            PRIMARY KEY(symbol, bar_ts)
+        )
+    """)
+    conn.execute("CREATE INDEX IF NOT EXISTS ix_bar_receipts_at ON bar_receipts(received_at)")
+    conn.commit()
+
+
+try:
+    if PENDING_PATH.exists():
+        pending = load_json(PENDING_PATH, None)
+        if isinstance(pending, dict) and pending:
+            print(json.dumps(pending, ensure_ascii=False))
+            sys.exit(0)
+
+    now = datetime.now(KST)
+    today_str = now.strftime("%Y-%m-%d")
+    hm = (now.hour, now.minute)
+    # KR_CHECK_TEST_POSTCLOSE=1 : 장마감 갱신 경로를 수동 검증할 때만 쓰는 테스트 스위치
+    test_postclose = os.environ.get("KR_CHECK_TEST_POSTCLOSE") == "1"
+    # 2026-11-24 82차 트랙A: '장 시작 전'과 '거래일 휴장'을 수집 실패와 구분해 기록한다.
+    #   종전에는 weekday<5 만 봐서 KRX 공휴일에도 수집을 시도했고, 그 실패가 수집 장애처럼 남았다.
+    #   거래소 캘린더(research/krx_calendar.py)를 읽어 못 읽으면 종전 동작으로 폴백한다.
+    try:
+        sys.path.insert(0, str(Path(DB_PATH).resolve().parents[3] / "research"))
+        from krx_calendar import is_trading_day  # noqa: E402
+        trading_day = bool(is_trading_day(today_str))
+    except Exception:
+        trading_day = True
+    in_session = True  # PROBE
+    postclose_window = test_postclose or (trading_day and ((15, 46) <= hm <= (16, 15)))
+    try:
+        if not trading_day:
+            session_state = "holiday"
+        elif hm < (9, 0):
+            session_state = "preopen"
+        elif hm <= (15, 45):
+            session_state = "in_session"
+        else:
+            session_state = "postclose"
+        save_json(STATE_DIR / "session_state.json",
+                  {"date": today_str, "state": session_state, "hm": "%02d:%02d" % hm,
+                   "trading_day": trading_day, "checked_at": now.isoformat(timespec="seconds")})
+    except Exception:
+        pass
+
+    hist = load_json(HIST_PATH, {"prev_snapshot": {}, "prev_time": None, "last_report_slot": None, "last_reported_surges": 0})
+    patterns = load_json(PATTERNS_PATH, {"surges": []})
+
+    if not in_session:
+        # --- KR_VCP (일봉 변동성 축소 돌파) 전진검증: 15:45 이후 매 실행 시도 ---
+        # 스크립트 내부 가드가 있어 새 일봉이 없으면 네트워크 0회·0.4초 no-op 이다.
+        # postclose_window(15:46~16:15) 밖에서도 돌려, 봉 확정이 늦은 날을 다음 실행이 이어받는다.
+        kr_vcp = None
+        krs16 = None
+        if test_postclose or ((now.weekday() < 5) and (hm >= (15, 45))):
+            kr_vcp = run_kr_vcp_daily(time.monotonic() - START_MONO)
+        # --- KR_S16 (일봉 수급 눌림목 20거래일 스윙) 전진검증: 15:46 이후 매 회차 ---
+        # P0-1: 하루 1회로 묶어 두면 소급 적재가 한 회차 예산에 걸렸을 때 그날 복구가 멈춘다.
+        # 스크립트가 목표일(영업일 캘린더)과 결측일 커버리지를 스스로 판정하고, 남은 수집은
+        # 다음 회차가 이어받는다. 이미 끝난 뒤 실행은 0.3초 no-op.
+        if test_postclose or ((now.weekday() < 5) and (hm >= (15, 46))):
+            krs16 = run_kr_s16_daily(time.monotonic() - START_MONO)
+        if postclose_window and (test_postclose or hist.get("last_postclose_date") != today_str):
+            hist["last_postclose_date"] = today_str
+            save_json(HIST_PATH, hist)
+            if krs16 is None:
+                krs16 = run_kr_s16_daily(time.monotonic() - START_MONO)
+            conn = sqlite3.connect(DB_PATH)
+            db_tot, db_syms = conn.execute("SELECT COALESCE(SUM(candles_saved), 0), COUNT(CASE WHEN candles_saved > 0 THEN 1 END) FROM fetch_log").fetchone()
+            err_cnt = conn.execute("SELECT COUNT(*) FROM fetch_log WHERE status='error'").fetchone()[0]
+            conn.close()
+            report = {
+                "timestamp": now.strftime("%Y-%m-%d %H:%M KST"),
+                "postclose_due": True,
+                "total_surge_samples": len(patterns["surges"]),
+                "db_1m_summary": {
+                    "total_candles": db_tot,
+                    "symbols_with_data": db_syms,
+                    "fetch_errors": err_cnt,
+                },
+                "kr_s16": krs16,
+                "kr_vcp": kr_vcp,
+            }
+            save_json(PENDING_PATH, report)
+            print(json.dumps(report, ensure_ascii=False))
+            sys.exit(0)
+        sys.exit(1)
+
+    now_utc_ts = int(datetime.now(timezone.utc).replace(second=0, microsecond=0).timestamp())
+
+    # Collect ALL KOSPI & KOSDAQ stocks via parallel marketValue pagination (~2,500+ pure stocks in ~6s)
+    universe = {}
+    tasks = [("KOSPI", ".KS", p) for p in range(1, 28)] + [("KOSDAQ", ".KQ", p) for p in range(1, 22)]
+    # 91차: 대상·제외를 숫자로 남긴다(3시장 공통 표기용). listed_raw = 원천 목록 행 수.
+    univ_listed_raw = 0
+    univ_excluded = {"non_code": 0, "price_under_1000": 0, "etf_etn_spac_pref": 0}
+
+    def fetch_page(args):
+        mkt, suffix, page = args
+        url = f"https://m.stock.naver.com/api/stocks/marketValue/{mkt}?page={page}&pageSize=100"
+        try:
+            data = fetch_json(url)
+            return mkt, suffix, data.get("stocks", [])
+        except Exception:
+            return mkt, suffix, []
+
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        for mkt, suffix, stocks in ex.map(fetch_page, tasks):
+            for s in stocks:
+                code = s.get("itemCode")
+                univ_listed_raw += 1
+                if not code or not code.isdigit():
+                    univ_excluded["non_code"] += 1
+                    continue
+                price = parse_num(s.get("closePrice"))
+                if price < 1000:
+                    univ_excluded["price_under_1000"] += 1
+                    continue
+                name = (s.get("stockName") or "").strip()
+                if any(k in name for k in ("ETN", "ETF", "스팩", "인버스", "레버리지", "선물")) or name.endswith(("우", "우B", "우(전환)")):
+                    univ_excluded["etf_etn_spac_pref"] += 1
+                    continue
+                chg_pct = parse_num(s.get("fluctuationsRatio"))
+                vol_val = parse_num(s.get("accumulatedTradingValue"))
+                universe[code] = {
+                    "code": code,
+                    "yahoo_sym": f"{code}{suffix}",
+                    "name": s.get("stockName", code),
+                    "market": mkt,
+                    "price": price,
+                    "chg_pct": chg_pct,
+                    "trade_val": vol_val,
+                }
+
+    if not universe:
+        raise ValueError("empty KR stock universe")
+
+    # 실시간 핫종목 목록은 Track 1(급등 감지) 뒤에서 만든다 — 아래 참조.
+
+    # Track 1: 15m snapshot surge detection across ALL KOSPI/KOSDAQ stocks
+    prev_snap = hist.get("prev_snapshot", {})
+    surge_codes_now = []
+    if prev_snap:
+        for code, cur in universe.items():
+            if code in prev_snap:
+                prev = prev_snap[code]
+                if prev["price"] >= 1000:
+                    jump = (cur["price"] / prev["price"] - 1.0) * 100.0
+                    if jump >= 5.0:
+                        surge_codes_now.append(code)
+                        patterns["surges"].append({
+                            "code": code,
+                            "name": cur["name"],
+                            "market": cur["market"],
+                            "detected_at": now.isoformat(),
+                            "jump_pct_since_prev": round(jump, 2),
+                            "prev_price": prev["price"],
+                            "cur_price": cur["price"],
+                            "pre_day_chg_pct": prev["chg_pct"],
+                            "cur_day_chg_pct": cur["chg_pct"],
+                        })
+    patterns["surges"] = patterns["surges"][-300:]
+    save_json(PATTERNS_PATH, patterns)
+
+    # Track 1.5 대상: 네이버 분봉 실시간 보강 목록(기존 47 → 최대 170종목).
+    # 야후 한국 1분봉은 약 20분 지연 + 종목당 순환 주기 때문에 '최근 15분' 신호 창이
+    # 비어 KR_S3가 구조적으로 신호를 낼 수 없다. 그래서 신호가 실제로 나올 수 있는
+    # 종목(보유·대기 → 방금/오늘 급등 → 거래대금 상위 → 상승률 상위)만 네이버로 매 실행
+    # 보강하고, forward_tracker도 315만 봉 풀스캔 대신 이 파일을 먼저 본다(파일 순서 = 우선순위).
+    hot_infos, hot_seen = [], set()
+
+    def push_hot(info, why):
+        if not info or len(hot_infos) >= NAVER_MAX:
+            return
+        code = info["code"]
+        if code in hot_seen:
+            return
+        hot_seen.add(code)
+        item = dict(info)
+        item["why"] = why
+        hot_infos.append(item)
+
+    kr3_state = load_json(STATE_DIR / "forward_trades.json", {}) or {}
+    for bucket in ("open", "pending"):
+        for tr in kr3_state.get(bucket, []) or []:
+            push_hot(universe.get(str(tr.get("symbol") or "").split(".")[0]), "보유·대기")
+    for code in surge_codes_now[:NAVER_SURGE_N]:
+        push_hot(universe.get(code), "방금 급등")
+    today_surges = [s for s in patterns["surges"]
+                    if str(s.get("detected_at") or "").startswith(today_str)]
+    for s in reversed(today_surges[-NAVER_SURGE_N:]):
+        push_hot(universe.get(str(s.get("code") or "")), "오늘 급등")
+    # 상승률 상위를 거래대금 상위보다 **먼저** 넣어 자리를 보장한다(급등 종목이 거래대금 컷에 밀리지 않게).
+    for info in sorted(universe.values(), key=lambda v: -v["chg_pct"])[:NAVER_MOVER_N]:
+        push_hot(info, "상승률")
+    for info in sorted(universe.values(), key=lambda v: -v["trade_val"])[:NAVER_TURNOVER_N]:
+        push_hot(info, "거래대금")
+
+    # Track 2: Prioritized 1m candle collection (newly surged stocks first, then full-market rotation)
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    # 2026-11-24 82차 트랙A: 장중 연구·검증 스크립트가 같은 DB를 길게 읽으면(SQLite rollback journal은
+    # 읽는 트랜잭션이 쓰기를 막는다) 이 수집기가 5초 기본 대기 후 `database is locked`로 죽었다
+    # (09:59·10:02·10:11 3연속 실패). 쓰기 대기를 30초로 늘려 한 회차 안에서 흡수한다.
+    conn = sqlite3.connect(DB_PATH, timeout=30)
+    conn.execute("PRAGMA busy_timeout=30000")
+    init_db(conn)
+    # ── PROBE 계측 시작
+    import hashlib as _hl
+    _probe_visited, _probe_prio = [], []
+    _probe_uni_sha = _hl.sha1(",".join(sorted(universe)).encode()).hexdigest()[:16]
+    _probe_started_ep = int(time.time())
+    _probe_t_conn = time.monotonic() - START_MONO
+
+    # Track 1.5: 실시간 핫종목 1분봉 보강(네이버) — 지연 없는 봉을 넣어야 신호가 산다.
+    def fetch_naver_minutes(info):
+        code = info["code"]
+        data = fetch_json(f"https://api.stock.naver.com/chart/domestic/item/{code}/minute?timeframe=minute",
+                          timeout=NAVER_TIMEOUT_SEC)
+        rows = []
+        if not isinstance(data, list):
+            return rows
+        ysym = info["yahoo_sym"]
+        for bar in data:
+            ldt = bar.get("localDateTime")
+            o = bar.get("openPrice")
+            h = bar.get("highPrice")
+            l = bar.get("lowPrice")
+            c = bar.get("currentPrice")
+            v = bar.get("accumulatedTradingVolume")
+            if not ldt or None in (o, h, l, c):
+                continue
+            dt = datetime.strptime(ldt, "%Y%m%d%H%M%S").replace(tzinfo=KST)
+            t = int(dt.timestamp())
+            if t >= now_utc_ts:
+                continue
+            rows.append((ysym, t, dt.strftime("%Y-%m-%dT%H:%M:%S"),
+                         float(o), float(h), float(l), float(c), float(v or 0)))
+        return rows
+
+    naver_syms = 0
+    naver_rows = 0
+    naver_errors = 0
+    naver_skipped = 0
+    t_naver = time.monotonic()
+    if hot_infos:
+        # 한 번에 전부 제출하고 끝난 것부터 거둔다. 20개씩 끊어 map 으로 기다리면
+        # 묶음마다 "가장 느린 1건"을 기다려 190종목이 11초까지 늘어졌다(실측).
+        ex = ThreadPoolExecutor(max_workers=NAVER_WORKERS)
+        futs = {ex.submit(fetch_naver_minutes, info): info for info in hot_infos}
+        try:
+            for fu in as_completed(futs, timeout=NAVER_BUDGET_SEC):
+                try:
+                    rows = fu.result()
+                except Exception:
+                    naver_errors += 1
+                    continue
+                if not rows:
+                    naver_errors += 1
+                    continue
+                conn.executemany(
+                    "INSERT OR IGNORE INTO candles_1m (symbol, ts_utc, ts_kst, open, high, low, close, volume) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    rows,
+                )
+                record_receipts(conn, rows, 0, 1)
+                naver_syms += 1
+                naver_rows += len(rows)
+        except Exception:
+            pass   # 예산 초과(TimeoutError) — 끝난 만큼만 쓰고 다음 회차에 이어받는다
+        naver_skipped = sum(1 for fu in futs if not fu.done())
+        ex.shutdown(wait=False, cancel_futures=True)
+        conn.commit()
+    naver_sec = round(time.monotonic() - t_naver, 2)
+    why_counts = {}
+    for i in hot_infos:
+        why_counts[i["why"]] = why_counts.get(i["why"], 0) + 1
+    save_json(HOT_LIST_PATH, {
+        "generated_at": now.isoformat(),
+        "symbols": [i["yahoo_sym"] for i in hot_infos],
+        "targets": len(hot_infos),
+        "by_reason": why_counts,
+        "naver_realtime_symbols": naver_syms,
+        "naver_realtime_rows": naver_rows,
+        "naver_errors": naver_errors,
+        "naver_skipped": naver_skipped,
+        "naver_seconds": naver_sec,
+    })
+
+    sorted_codes = sorted(universe.keys())
+    cursor = load_json(CURSOR_PATH, {"next_idx": 0, "total_cycles": 0})
+    idx = cursor.get("next_idx", 0) % len(sorted_codes)
+    cycles = cursor.get("total_cycles", 0)
+    processed = 0
+    errors = 0
+    # ── 91차: 순환 원장 + 미처리 우선(최근 미방문 종목 먼저) ──────────────────────
+    # 문제: 11-24 13:43 이후 회차당 방문이 82→15~18개로 줄자 하루 순환이 끝나지 않아
+    #   3,210 종목 중 1,758개(54.8%)가 그날 한 번도 방문되지 않았다(91차 트랙B 2.2).
+    # 고침: 종목별 마지막 방문 시각을 원장에 두고, 회차마다 **오래 안 간 종목부터** 돈다.
+    #   그러면 오늘 미처리 종목이 다음 회차의 맨 앞으로 오고, 예산이 모자란 날에도
+    #   '방문한 종목만 다시 방문'하는 편중이 생기지 않는다. 회차 중 3초마다 부분 저장해
+    #   60초 상한에 잘려도 처리 위치를 잃지 않는다.
+    ledger = load_json(SCAN_LEDGER_PATH, {"day": today_str, "last_visit": {}})
+    last_visit = ledger.get("last_visit") or {}
+    ledger["day"] = today_str
+    today_start_ep = int(datetime(now.year, now.month, now.day, tzinfo=KST).timestamp())
+    rotation_order = sorted(sorted_codes, key=lambda s: (int(last_visit.get(s, 0) or 0), s))
+    unprocessed_at_start = sum(1 for s in sorted_codes if int(last_visit.get(s, 0) or 0) < today_start_ep)
+    round_visited = []
+    _last_flush = 0.0
+
+    # 지난 회차가 예산에 걸려 못 한 급등 우선 수집은 이번 회차 맨 앞에서 이어받는다.
+    carry = [c for c in (cursor.get("pending_priority") or []) if c in universe]
+    priority_queue = list(dict.fromkeys(carry + list(surge_codes_now)))[:PRIORITY_MAX]
+    pq_idx = 0
+
+    # 야후 1분봉 증분 수집: DB에 봉이 있는 종목은 '마지막 봉-2분 ~ 지금' 창만 요청한다
+    # (range=5d 1,791봉 → 보통 2~40봉. 실측 요청당 0.087초·77KB → 0.058초·1.4KB).
+    # 6시간 넘게 밀린 종목과 봉이 없는 신규 종목만 range=5d 로 전량 재수집한다(장기 구멍 방지).
+    # 429 는 요청 간격을 두 배로 늘려 물러서고, 성공하면 0.12초로 되돌린다.
+    yahoo_pause = 0.12
+    yahoo_requests = 0
+    yahoo_window = 0
+    yahoo_full = 0
+    yahoo_429 = 0
+
+    def parse_yahoo_rows(ysym, ydata):
+        rows = []
+        res = ydata["chart"]["result"][0]
+        ts_list = res.get("timestamp") or []
+        quote = res["indicators"]["quote"][0]
+        opens = quote.get("open") or []
+        highs = quote.get("high") or []
+        lows = quote.get("low") or []
+        closes = quote.get("close") or []
+        vols = quote.get("volume") or []
+        for t, o, h, l, c, v in zip(ts_list, opens, highs, lows, closes, vols):
+            if t is None or t >= now_utc_ts:
+                continue  # Exclude in-progress candle
+            if None in (o, h, l, c):
+                continue
+            ts_kst = datetime.fromtimestamp(t, tz=KST).strftime("%Y-%m-%dT%H:%M:%S")
+            rows.append((ysym, int(t), ts_kst, float(o), float(h), float(l), float(c), float(v or 0)))
+        return rows
+
+    _probe_loop_start = round(time.monotonic() - START_MONO, 2)
+    while (pq_idx < len(priority_queue) or processed < len(rotation_order)) \
+            and (time.monotonic() - START_MONO) < TIME_BUDGET_SEC \
+            and (time.monotonic() - START_MONO) < HARD_STOP_SEC:
+        if pq_idx < len(priority_queue):
+            code = priority_queue[pq_idx]
+            pq_idx += 1
+            is_priority = True
+        else:
+            code = rotation_order[processed]
+            is_priority = False
+        info = universe[code]
+        ysym = info["yahoo_sym"]
+        _probe_visited.append(ysym)
+        if is_priority:
+            _probe_prio.append(ysym)
+        visit_ok = False
+        try:
+            rows = []
+            last_bar = conn.execute(
+                "SELECT MAX(ts_utc) FROM candles_1m WHERE symbol=?", (ysym,)).fetchone()[0]
+            behind = (now_utc_ts - int(last_bar)) if last_bar else None
+            windowed = behind is not None and behind <= YAHOO_GAP_FULL_SEC
+            try:
+                if windowed:
+                    p1 = max(int(last_bar) - 120, now_utc_ts - YAHOO_GAP_FULL_SEC)
+                    ydata = fetch_json(
+                        "https://query1.finance.yahoo.com/v8/finance/chart/%s"
+                        "?interval=1m&period1=%d&period2=%d" % (ysym, p1, now_utc_ts))
+                    yahoo_requests += 1
+                    yahoo_window += 1
+                else:
+                    ydata = fetch_json(
+                        "https://query1.finance.yahoo.com/v8/finance/chart/%s"
+                        "?range=%s&interval=1m" % (ysym, YAHOO_FALLBACK_RANGE))
+                    yahoo_requests += 1
+                    yahoo_full += 1
+                rows = parse_yahoo_rows(ysym, ydata)
+                # 창 응답이 비었는데 종목이 10분 이상 밀려 있으면 5d 로 1회 복구(구멍 방지)
+                if not rows and windowed and behind > 600:
+                    ydata = fetch_json(
+                        "https://query1.finance.yahoo.com/v8/finance/chart/%s"
+                        "?range=%s&interval=1m" % (ysym, YAHOO_FALLBACK_RANGE))
+                    yahoo_requests += 1
+                    rows = parse_yahoo_rows(ysym, ydata)
+                if yahoo_pause > 0.12:
+                    yahoo_pause = max(0.12, yahoo_pause * 0.5)
+            except Exception as yh_exc:
+                if isinstance(yh_exc, urllib.error.HTTPError) and getattr(yh_exc, "code", 0) == 429:
+                    yahoo_429 += 1
+                    yahoo_pause = min(1.0, yahoo_pause * 2)
+                rows = fetch_naver_minutes(info)   # 네이버 분봉 폴백
+                if not rows:
+                    raise yh_exc
+
+            if rows:
+                conn.executemany(
+                    "INSERT OR IGNORE INTO candles_1m (symbol, ts_utc, ts_kst, open, high, low, close, volume) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    rows,
+                )
+                record_receipts(conn, rows, 0, 1)
+            cnt = conn.execute("SELECT COUNT(*) FROM candles_1m WHERE symbol=?", (ysym,)).fetchone()[0]
+            conn.execute(
+                """INSERT INTO fetch_log (symbol, name, market, last_fetched_at, status, error_msg, candles_saved)
+                   VALUES (?, ?, ?, ?, 'ok', NULL, ?)
+                   ON CONFLICT(symbol) DO UPDATE SET
+                     last_fetched_at=excluded.last_fetched_at,
+                     status='ok', error_msg=NULL, candles_saved=excluded.candles_saved""",
+                (ysym, info["name"], info["market"], now.isoformat(), cnt),
+            )
+            conn.commit()
+            visit_ok = True
+        except Exception as ce:
+            errors += 1
+            conn.execute(
+                """INSERT INTO fetch_log (symbol, name, market, last_fetched_at, status, error_msg)
+                   VALUES (?, ?, ?, ?, 'error', ?)
+                   ON CONFLICT(symbol) DO UPDATE SET
+                     last_fetched_at=excluded.last_fetched_at,
+                     status='error', error_msg=excluded.error_msg""",
+                (ysym, info["name"], info["market"], now.isoformat(), str(ce)[:200]),
+            )
+            conn.commit()
+
+        if not is_priority:
+            processed += 1
+            if processed % len(sorted_codes) == 0:
+                cycles += 1
+        idx = processed % len(sorted_codes)
+        if visit_ok:
+            # 성공한 방문만 원장에 적는다 → 실패 종목은 '가장 오래된' 자리에 남아 다음 회차에 다시 맨 앞에서 재시도된다.
+            round_visited.append(ysym)
+            last_visit[code] = int(time.time())   # 열쇠는 유니버스 코드(ysym 아님) — sorted_codes 와 같은 단위
+        # 부분 저장(회차 도중 상한에 잘려도 처리 위치·방문 원장을 잃지 않게)
+        _el = time.monotonic() - START_MONO
+        if _el - _last_flush >= CURSOR_FLUSH_SEC:
+            _last_flush = _el
+            try:
+                save_json(CURSOR_PATH, {
+                    "next_idx": idx, "total_cycles": cycles, "order_mode": "lru",
+                    "universe_size": len(sorted_codes),
+                    "last_batch_processed": processed, "last_batch_errors": errors,
+                    "last_yahoo_requests": yahoo_requests, "last_yahoo_window": yahoo_window,
+                    "last_yahoo_full": yahoo_full, "last_yahoo_429": yahoo_429,
+                    "last_naver_targets": len(hot_infos), "last_naver_symbols": naver_syms,
+                    "last_naver_seconds": naver_sec, "last_run_at": now.isoformat(),
+                    "partial": True, "elapsed_s": round(_el, 1),
+                    "pending_priority": priority_queue[pq_idx:],
+                })
+                save_json(SCAN_LEDGER_PATH, {"day": today_str, "last_visit": last_visit,
+                                             "saved_at": now.isoformat(), "partial": True})
+            except Exception:
+                pass
+        time.sleep(yahoo_pause)
+
+    _probe_loop_end = time.monotonic() - START_MONO
+    _probe_new_receipts = conn.execute("SELECT COUNT(*) FROM bar_receipts WHERE received_at >= ?",
+                                       (_probe_started_ep,)).fetchone()[0]
+
+    db_tot, db_syms = conn.execute("SELECT COALESCE(SUM(candles_saved), 0), COUNT(CASE WHEN candles_saved > 0 THEN 1 END) FROM fetch_log").fetchone()
+    err_cnt = conn.execute("SELECT COUNT(*) FROM fetch_log WHERE status='error'").fetchone()[0]
+    conn.close()
+
+    save_json(CURSOR_PATH, {
+        "next_idx": idx,
+        "total_cycles": cycles,
+        "order_mode": "lru",
+        "universe_size": len(sorted_codes),
+        "last_batch_processed": processed,
+        "last_batch_errors": errors,
+        "last_yahoo_requests": yahoo_requests,
+        "last_yahoo_window": yahoo_window,
+        "last_yahoo_full": yahoo_full,
+        "last_yahoo_429": yahoo_429,
+        "last_naver_targets": len(hot_infos),
+        "last_naver_symbols": naver_syms,
+        "last_naver_seconds": naver_sec,
+        "last_run_at": now.isoformat(),
+        "partial": False,
+        "elapsed_s": round(time.monotonic() - START_MONO, 1),
+        "pending_priority": priority_queue[pq_idx:],
+        "round_visited": len(round_visited),
+        "unprocessed_at_start": unprocessed_at_start,
+    })
+    save_json(SCAN_LEDGER_PATH, {"day": today_str, "last_visit": last_visit,
+                                 "saved_at": now.isoformat(), "partial": False})
+
+    # ── 3시장 공통 표기용 회차 커버리지: 대상·완료·제외·미처리를 숫자로 남긴다 ──
+    #   (research/scan_coverage.py 가 이 파일과 3시장 수집기 상태를 한 형식으로 묶는다)
+    try:
+        visited_today = sum(1 for s in sorted_codes if int(last_visit.get(s, 0) or 0) >= today_start_ep)
+        save_json(COVERAGE_ROUND_PATH, {
+            "market": "KR",
+            "kind": "scan_coverage_round",
+            "date": today_str,
+            "at": now.isoformat(timespec="seconds"),
+            "target": len(sorted_codes),
+            "listed_raw": univ_listed_raw,
+            "excluded": {"total": sum(univ_excluded.values()), "by_reason": univ_excluded},
+            "completed_today": visited_today,
+            "unprocessed_today": max(0, len(sorted_codes) - visited_today),
+            "coverage_pct": round(100.0 * visited_today / max(1, len(sorted_codes)), 1),
+            "unprocessed_at_start": unprocessed_at_start,
+            "round": {"visited": len(set(round_visited)), "priority": len(priority_queue),
+                      "rotation": processed, "errors": errors,
+                      "yahoo_requests": yahoo_requests, "yahoo_429": yahoo_429,
+                      "naver_symbols": naver_syms, "naver_seconds": naver_sec},
+            "budget_s": TIME_BUDGET_SEC,
+            "elapsed_s": round(time.monotonic() - START_MONO, 1),
+            "source": "scheduled-actions/🇰🇷-한국주식-패턴-분석/check.sh",
+        })
+    except Exception:
+        pass
+
+    save_json(Path(os.environ.get("KR_PROBE_OUT", "probe_result.json")), {
+        "budget_s": TIME_BUDGET_SEC,
+        "py_elapsed_s": round(time.monotonic() - START_MONO, 2),
+        "loop_end_s": round(_probe_loop_end, 2),
+        "tail_s": round(time.monotonic() - START_MONO - _probe_loop_end, 2),
+        "t_conn_s": round(_probe_t_conn, 2),
+        "universe_size": len(universe),
+        "universe_sha16": _probe_uni_sha,
+        "visited": len(_probe_visited),
+        "visited_unique": len(set(_probe_visited)),
+        "priority_visited": len(_probe_prio),
+        "rotation_processed": processed,
+        "idx_start": cursor.get("next_idx", 0) % len(sorted_codes),
+        "idx_end": idx,
+        "errors": errors,
+        "yahoo_requests": yahoo_requests,
+        "yahoo_window": yahoo_window,
+        "yahoo_full": yahoo_full,
+        "yahoo_429": yahoo_429,
+        "naver_targets": len(hot_infos),
+        "naver_symbols": naver_syms,
+        "naver_rows": naver_rows,
+        "naver_errors": naver_errors,
+        "naver_skipped": naver_skipped,
+        "naver_seconds": naver_sec,
+        "new_receipts": _probe_new_receipts,
+        "loop_start_s": _probe_loop_start,
+        "visited_syms": _probe_visited,
+    }, )
+
+    slot_key = f"{today_str}-{now.hour:02d}-{now.minute // 30}"
+    last_slot = hist.get("last_report_slot")
+    last_surges = hist.get("last_reported_surges", 0)
+    new_surges = len(patterns["surges"]) - last_surges
+    report_due = (last_slot != slot_key) or (new_surges >= 6)
+
+    if report_due:
+        hist["last_report_slot"] = slot_key
+        hist["last_reported_surges"] = len(patterns["surges"])
+
+    hist["prev_time"] = now.isoformat()
+    hist["prev_snapshot"] = {
+        c: {"price": v["price"], "chg_pct": v["chg_pct"]}
+        for c, v in universe.items()
+    }
+    save_json(HIST_PATH, hist)
+
+    if report_due:
+        report = {
+            "timestamp": now.strftime("%Y-%m-%d %H:%M KST"),
+            "universe_size": len(universe),
+            "new_surges_since_last_report": max(0, new_surges),
+            "total_surge_samples": len(patterns["surges"]),
+            "realtime_topup": {
+                "hot_symbols": len(hot_infos),
+                "by_reason": why_counts,
+                "naver_symbols_with_bars": naver_syms,
+                "naver_rows": naver_rows,
+                "naver_errors": naver_errors,
+                "naver_skipped": naver_skipped,
+                "naver_seconds": naver_sec,
+            },
+            "db_1m_summary": {
+                "total_candles": db_tot,
+                "symbols_with_data": db_syms,
+                "completed_full_cycles": cycles,
+                "fetch_errors": err_cnt,
+            },
+        }
+        save_json(PENDING_PATH, report)
+        print(json.dumps(report, ensure_ascii=False))
+        sys.exit(0)
+
+    sys.exit(1)
+
+except Exception as error:
+    print(f"KR stock check failed: {error}", file=sys.stderr)
+    sys.exit(2)

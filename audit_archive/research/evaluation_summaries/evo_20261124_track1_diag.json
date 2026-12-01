@@ -1,0 +1,704 @@
+{
+ "meta": {
+  "track": "자가진화 트랙1 — P0·P1 결함진단·원장개발 6건",
+  "date": "2026-11-24",
+  "generated_at": "2026-11-24T04:42:40",
+  "source_report": "research/reports/daily_review_20261124.md",
+  "items": [
+   "#1",
+   "#2",
+   "#10",
+   "#11",
+   "#12",
+   "#15"
+  ],
+  "boundary": {
+   "operating_code_changed": 0,
+   "scheduled_actions_changed": 0,
+   "telegram_sent": 0,
+   "real_orders": 0,
+   "sources": "mode=ro + PRAGMA query_only=ON",
+   "isolation_dir": "research/.evo_20261124_track1/"
+  }
+ },
+ "items": {
+  "1": {
+   "title": "US 수집 공백(296종목·3시간) 복구 검증 + 커버리지 회귀 감시",
+   "verdict": "복구 진행 중이나 회전 병목으로 늦고, 04:5x 이후 4시간 창 절단으로 영구 소실 시작",
+   "stages": {
+    "CODE_CHANGED": "격리 초안",
+    "EXECUTION_VERIFIED": true,
+    "HISTORICAL_EVALUATED": true
+   },
+   "evidence": {
+    "gap_window_kst": "2026-11-24 00:57~04:00",
+    "recovered_symbols_by_time": {
+     "04:17": 183,
+     "04:24": 271,
+     "04:40": 378
+    },
+    "gap_bars_at_0440": 57952,
+    "recovery_rate_per_10min": [
+     122,
+     116,
+     84,
+     59
+    ],
+    "rotation_symbols_per_run": 34,
+    "queue_tag_counts": {
+     "hot": 91,
+     "res": 51,
+     "rot": 34
+    },
+    "full_cycle_estimate_min": 222,
+    "lag_other_median_s": 17991.7,
+    "lag_other_p90_s": 23097.3,
+    "projection": {
+     "pool": 1400,
+     "session": 672,
+     "recovered": 329,
+     "pending": 277,
+     "projection": {
+      "지금": {
+       "손실 발생 종목": 0,
+       "손실 봉 합계": 0,
+       "분포": {}
+      },
+      "05:00": {
+       "손실 발생 종목": 277,
+       "손실 봉 합계": 1385,
+       "분포": {
+        "0-15": 277
+       }
+      },
+      "05:30": {
+       "손실 발생 종목": 277,
+       "손실 봉 합계": 9695,
+       "분포": {
+        "30-60": 277
+       }
+      },
+      "06:00": {
+       "손실 발생 종목": 277,
+       "손실 봉 합계": 18005,
+       "분포": {
+        "60-120": 277
+       }
+      }
+     }
+    },
+    "provider_probe": {
+     "symbol": "ACGL",
+     "window": "00:55~04:40",
+     "bars_returned": 225,
+     "gap_bars_included": 180,
+     "elapsed_s": 0.09
+    },
+    "root_cause_code": "check.sh:553 p1 = max(last_ts-120, now-4h) (GAP_WINDOW_SEC=4h)"
+   },
+   "patch": {
+    "file": "us_incremental_window.patch",
+    "lines": 47,
+    "target": "🇺🇸-미국주식-패턴-분석/check.sh",
+    "change": "window_start(): 4시간 넘게 밀린 종목은 last_ts부터 요청(6일 상한)"
+   },
+   "tools": [
+    "us_coverage_guard.py",
+    "test_us_coverage_guard.py",
+    "test_us_window_start.py"
+   ],
+   "tests": {
+    "coverage_guard": {
+     "passed": 13,
+     "total": 13,
+     "all_pass": true
+    },
+    "window_start": {
+     "passed": 6,
+     "total": 6,
+     "all_pass": true
+    },
+    "windows_start_checks": [
+     {
+      "name": "평소 5분 밀림",
+      "ok": true,
+      "detail": "1795461354 vs 1795461354"
+     },
+     {
+      "name": "경계 4시간(종전 유지)",
+      "ok": true,
+      "detail": "1795447374 vs 1795447374"
+     },
+     {
+      "name": "4시간+1초 밀림",
+      "ok": true,
+      "detail": "1795447253 vs 1795447253"
+     },
+     {
+      "name": "5시간 밀림",
+      "ok": true,
+      "detail": "1795443654 vs 1795443654"
+     },
+     {
+      "name": "3일 밀림",
+      "ok": true,
+      "detail": "1795202454 vs 1795202454"
+     },
+     {
+      "name": "10일 밀림(6일 상한)",
+      "ok": true,
+      "detail": "1794943374 vs 1794943374"
+     }
+    ]
+   },
+   "real_db_snapshot": {
+    "verdict": "WARN",
+    "at": "2026-11-24T04:24:00",
+    "db": "<WORKSPACE>/scheduled-actions/🇺🇸-미국주식-패턴-분석/state/us_1m.db",
+    "window_min": 60,
+    "baseline_min": 180,
+    "coverage": {
+     "now": 308.17,
+     "prev": 337.64,
+     "ratio": 0.913,
+     "peak_now": 354,
+     "zero_run_min": 0
+    },
+    "fresh_coverage": {
+     "now": 35.83,
+     "prev": 13.92,
+     "ratio": 2.574
+    },
+    "staleness": {
+     "stale_p50_s": 18623.5,
+     "receipt_p90_s": 1703,
+     "heartbeat_gap_s": 305.0,
+     "db_last_bar": "2026-11-24T04:37:51",
+     "total_bars": 3137927
+    },
+    "alerts": [],
+    "warns": [
+     "stale_p50_s(18624)",
+     "receipt_p90_s(1703)"
+    ],
+    "thresholds": {
+     "alert_fresh_ratio": 0.6,
+     "alert_ratio": 0.6,
+     "warn_ratio": 0.85,
+     "alert_zero_run_min": 10,
+     "alert_hb_gap_s": 900,
+     "warn_stale_p50_s": 3600,
+     "warn_receipt_p90_s": 600
+    }
+   }
+  },
+  "2": {
+   "title": "UP 원장 stats vs 레코드 불일치(-19건/+14.975%p) 규명·단일화",
+   "verdict": "SCOPE_MISMATCH(lifetime stats vs last-600 window)",
+   "stages": {
+    "CODE_CHANGED": "격리 초안",
+    "EXECUTION_VERIFIED": true,
+    "HISTORICAL_EVALUATED": true
+   },
+   "evidence": {
+    "measured_at": "2026-11-24T04:35:04",
+    "records": {
+     "closed_total": 600,
+     "settled": 569,
+     "no_fill": 31,
+     "other_status": 0,
+     "settled_sum_pnl_pct": 105.982,
+     "settled_wins": 270,
+     "settled_losses": 299,
+     "id_min": 22,
+     "id_max": 634
+    },
+    "stats": {
+     "n_closed": 590,
+     "wins": 277,
+     "losses": 313,
+     "sum_pnl_pct": 84.8322,
+     "exit_reasons": {
+      "120분 만기": 588,
+      "120분 만기(데이터 공백)": 1,
+      "TP": 1
+     },
+     "exit_reasons_sum": 590,
+     "no_fill": 31,
+     "entries": 613,
+     "signals_detected": 651
+    },
+    "inferred_dropped": {
+     "dropped_settled_n": 21,
+     "dropped_settled_sum_pnl_pct": -21.1498,
+     "dropped_wins": 7,
+     "dropped_losses": 14,
+     "dropped_avg_pnl_pct": -1.0071
+    },
+    "id_evidence": {
+     "trade_seq": 651,
+     "missing_ids_below_kept_min": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21
+     ],
+     "missing_ids_inside_kept_range": [
+      620,
+      622,
+      623,
+      624,
+      625,
+      626,
+      627,
+      628,
+      629,
+      630,
+      631,
+      632,
+      633
+     ],
+     "live_open_or_pending_ids": [
+      620,
+      622,
+      623,
+      624,
+      625,
+      626,
+      627,
+      628,
+      629,
+      630,
+      631,
+      632,
+      633,
+      635,
+      636,
+      637,
+      638,
+      639,
+      640,
+      641,
+      642,
+      643,
+      644,
+      645,
+      646,
+      647,
+      648,
+      649,
+      650,
+      651
+     ],
+     "unexplained_missing_ids": []
+    },
+    "checks": {
+     "stats_n_closed_eq_retained_plus_dropped": true,
+     "stats_sum_eq_retained_plus_dropped": true,
+     "wins_losses_eq_n_closed": true,
+     "exit_reasons_sum_eq_n_closed": true,
+     "dropped_n_eq_missing_ids_below": true,
+     "no_unexplained_gap_inside_ids": true,
+     "records_are_scope_limited": true
+    },
+    "root_cause_code": "forward_tracker.py:107 CLOSED_KEEP=600 (stats=lifetime, closed=창)",
+    "reporting_impact": {
+     "report_at_0417": {
+      "closed_records": 571,
+      "sum_pnl_pct": 99.807
+     },
+     "window_only_at_0435": {
+      "settled": 569,
+      "sum_pnl_pct": 105.982,
+      "avg_pnl_pct": 0.1863
+     },
+     "lifetime_at_0435": {
+      "n_closed": 590,
+      "sum_pnl_pct": 84.8322,
+      "avg_pnl_pct": 0.1438
+     }
+    }
+   },
+   "patch": {
+    "file": "ft_closed_archive.patch",
+    "lines": "diff 참조",
+    "target": "research/forward_tracker.py",
+    "change": "truncate_closed() 단일화 + settled_dropped_* 회계 + append-only 아카이브 + --reconcile",
+    "migration_seed": {
+     "settled_dropped_n": 21,
+     "settled_dropped_sum_pnl_pct": -21.1498
+    }
+   },
+   "tools": [
+    "up_ledger_reconcile.py",
+    "ft_patched.py",
+    "test_ft_unify.py",
+    "ft_reconcile_real.py"
+   ],
+   "tests": {
+    "unify": {
+     "passed": 16,
+     "total": 16,
+     "all_pass": true
+    },
+    "real_ledger_reconcile": {
+     "before_seed_ok": false,
+     "after_seed_ok": true
+    }
+   }
+  },
+  "10": {
+   "title": "자가발전 budget_stop 4회 연속(tested=0, passed=0) 원인 진단·재개",
+   "verdict": "고정비용(≈20.6s) > 엔진 예산(16s) + 격자 평가 21~26s + 컷된 평가 재시작 = 구조적 리브락",
+   "stages": {
+    "CODE_CHANGED": "격리 초안 2개",
+    "EXECUTION_VERIFIED": true,
+    "HISTORICAL_EVALUATED": true
+   },
+   "evidence": {
+    "heartbeat": {
+     "rounds": 262,
+     "status_counts": {
+      "completed": 20,
+      "no_new_data": 124,
+      "ingest_partial": 15,
+      "error": 9,
+      "budget_stop": 82
+     },
+     "last_completed": "2026-11-23 02:08:33 KST",
+     "rounds_since_last_completed": 70,
+     "status_counts_since_last_completed": {
+      "ingest_partial": 3,
+      "budget_stop": 30,
+      "no_new_data": 37
+     }
+    },
+    "budget_math": {
+     "engine_budget_s": 16,
+     "fixed_overhead_s": 20.6,
+     "watermarks_s": 6.31,
+     "watermarks_cold_s": 18.2,
+     "dev_content_hash_s": 8.07,
+     "maybe_roll_split_s": 4.53,
+     "ingest_s": 4.49,
+     "eval_272_s": 22.65,
+     "min_eval_reserve_s": 6.0,
+     "max_budget_sec": 38,
+     "shell_timeout_s": 26
+    },
+    "reproduction": [
+     {
+      "run": "unpatched budget16",
+      "status": "ingest_partial",
+      "sec": 26.85,
+      "new_rows": 413
+     },
+     {
+      "run": "unpatched budget120(≤38 cap)",
+      "status": "budget_stop",
+      "sec": 36.58,
+      "new_rows": 1642,
+      "note": "잔여 1.4s < MIN_EVAL_SEC(6)"
+     },
+     {
+      "run": "unpatched budget16 no-new-data",
+      "status": "budget_stop",
+      "sec": 20.61,
+      "sec_ingest": 4.49,
+      "sec_eval": 16.12
+     },
+     {
+      "run": "unpatched budget34 forced eval",
+      "status": "completed",
+      "tested": 272,
+      "sec": 28.11,
+      "sec_ingest": 5.46,
+      "sec_eval": 22.65
+     },
+     {
+      "run": "patched budget34 forced eval",
+      "status": "completed",
+      "tested": 272,
+      "sec": 27.86,
+      "sec_ingest": 9.48,
+      "sec_eval": 18.38
+     },
+     {
+      "run": "patched budget16",
+      "status": "budget_stop",
+      "sec": 11.64,
+      "note": "잔여 4.4s < 6"
+     }
+    ]
+   },
+   "patch": [
+    {
+     "file": "ar_watermarks_devhash.patch",
+     "lines": 87,
+     "target": "research/auto_researcher.py",
+     "change": "워터마크 strftime 캐스트 제거(6.31→1.34s) + DEV 해시 layer-0 단락(8.07s 생략)"
+    },
+    {
+     "file": "ar_eval_round.patch",
+     "lines": 58,
+     "target": "🔬-자가발전-패턴-연구/check.sh",
+     "change": "직전 budget_stop이면 평가 우선 회차(회전 예산 34/46, 셸 50, 앞단 운영연결 6/4)"
+    }
+   ],
+   "tools": [
+    "ar/repro_engine.py",
+    "ar/repro_patched.py",
+    "ar/ar_patched.py"
+   ],
+   "tests": {
+    "eval_round_detection": {
+     "passed": 5,
+     "total": 5,
+     "all_pass": true
+    }
+   }
+  },
+  "11": {
+   "title": "P1/P2 causality 거부 45건 원인 규명",
+   "verdict": "45/45 정상 차단(누설 0). 원인=수집기 봉 도착 지연(중앙 298초) > 판단 지연(98.1초)",
+   "stages": {
+    "CODE_CHANGED": false,
+    "EXECUTION_VERIFIED": true,
+    "HISTORICAL_EVALUATED": true
+   },
+   "evidence": {
+    "rejections_total": 45,
+    "stage_reason": {
+     "causality": 45,
+     "reason": "causality_violation:first_received_or_feature_after_decision"
+    },
+    "by_strategy": {
+     "P2_natural_rule_chase_demote": 34,
+     "P1_rule_struct": 11
+    },
+    "rounds": 11,
+    "round_range": "2026-11-23 19:05~23:15",
+    "would_have_emitted": 45,
+    "gate_frozen": 22,
+    "bar_receipt_lag_s": {
+     "min": 257.0,
+     "median": 298.0,
+     "max": 325.0
+    },
+    "decision_to_receipt_s": {
+     "min": 99.0,
+     "median": 140.0,
+     "max": 167.0
+    },
+    "decision_lag_s": 98.1,
+    "symbols_received_by_decision_per_round": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "round_universe_sizes": [
+     95,
+     92,
+     83,
+     84,
+     111,
+     128,
+     116,
+     136,
+     115,
+     254,
+     243
+    ],
+    "accepted_events": 6,
+    "accepted_first_vs_decision_s": -23,
+    "latent_observability_defect": "bar_receipt_lag_s·receipts_missing·window_bars가 detail_json에 저장되지 않음"
+   },
+   "patch": {
+    "file": null,
+    "recommendation": "판단 지연 재동결(예 p50 300초) 또는 2계층(핫/비핫) 분리 집계 + 성과표에 편향 라벨"
+   }
+  },
+  "12": {
+   "title": "4등급·12항목 추천 원장 신설(⑮ 미측정 해소)",
+   "verdict": "원장 신설·단위검증 22/22 PASS, 실원장 476건 이관으로 ⑮ 최초 산출",
+   "stages": {
+    "CODE_CHANGED": true,
+    "EXECUTION_VERIFIED": true,
+    "HISTORICAL_EVALUATED": true,
+    "SHADOW_REGISTERED": false
+   },
+   "evidence": {
+    "tables": [
+     "recommendation",
+     "rec_item",
+     "delivery_attempt",
+     "outcome",
+     "tier_event",
+     "v_rec_vs_result"
+    ],
+    "items12": [
+     "symbol",
+     "market",
+     "strategy",
+     "signal_ts",
+     "recommend_ts",
+     "entry_ref",
+     "pred_prob",
+     "cost_bp",
+     "target_pct",
+     "stop_pct",
+     "valid_sec",
+     "tier"
+    ],
+    "tier_rule": "tier/1.0.0",
+    "backfill": {
+     "n_recs": 476,
+     "by_tier": {
+      "실험 후보": {
+       "n": 53,
+       "settled": 7,
+       "wins": 2,
+       "realized_mean_pct": -0.3816,
+       "prob_error_mae": 0.6099,
+       "sent_ok": 53,
+       "send_failed": 0,
+       "message_id": 0
+      },
+      "전진검증 중": {
+       "n": 0,
+       "settled": 0,
+       "wins": 0,
+       "realized_mean_pct": null,
+       "prob_error_mae": null,
+       "sent_ok": 0,
+       "send_failed": 0,
+       "message_id": 0
+      },
+      "매수 검토 가능": {
+       "n": 0,
+       "settled": 0,
+       "wins": 0,
+       "realized_mean_pct": null,
+       "prob_error_mae": null,
+       "sent_ok": 0,
+       "send_failed": 0,
+       "message_id": 0
+      },
+      "매수 부적합": {
+       "n": 423,
+       "settled": 0,
+       "wins": 0,
+       "realized_mean_pct": null,
+       "prob_error_mae": null,
+       "sent_ok": 423,
+       "send_failed": 0,
+       "message_id": 0
+      }
+     },
+     "delivery": {
+      "attempted": 476,
+      "sent": 476,
+      "failed": 0
+     },
+     "tiers_invalid": [],
+     "prob_error_mae": 0.6099,
+     "realized_mean_pct": -0.3816,
+     "message_id_missing": 476,
+     "inserted": 476,
+     "tier_rule": {
+      "version": "tier/1.0.0",
+      "order": [
+       "매수 부적합",
+       "매수 검토 가능",
+       "전진검증 중",
+       "실험 후보"
+      ],
+      "desc": "① 매수 부적합: 전략 REJECTED, 또는 순수익 95% CI 상한 < 0, 또는 예측확률<문턱, 또는 유동성/호가 게이트 탈락 — 사용자에게 넘기면 안 되는 것. ② 매수 검토 가능: 전진 표본 ≥100 이고 비용 차감 순수익 95% CI **하한 > 0**(독립 미래 데이터). ③ 전진검증 중: 전진 표본 20~99 (또는 CI가 0을 포함) — 판정 전. ④ 실험 후보: 전진 표본 <20 — 과거 재생만 끝난 상태."
+     }
+    }
+   },
+   "tools": [
+    "rec_ledger.py",
+    "rec_ledger_live.db"
+   ],
+   "tests": {
+    "selftest": {
+     "passed": 22,
+     "total": 22,
+     "all_pass": true
+    }
+   }
+  },
+  "15": {
+   "title": "텔레그램 message_id 원장화",
+   "verdict": "API 응답 message_id·서버 접수 여부를 append-only JSONL로 기록하는 패치 초안 17/17 PASS",
+   "stages": {
+    "CODE_CHANGED": "격리 초안",
+    "EXECUTION_VERIFIED": true
+   },
+   "evidence": {
+    "ledger_file": "<action state>/telegram_delivery.jsonl",
+    "fields": [
+     "sent_at",
+     "api",
+     "ok",
+     "http_status",
+     "message_id",
+     "chat_tail",
+     "text_sha256",
+     "text_len",
+     "tag",
+     "stages",
+     "error"
+    ],
+    "stages_3": {
+     "server_accepted": "실측(message_id 존재)",
+     "terminal_received": "unmeasured",
+     "user_read": "unmeasured"
+    },
+    "current_gap_evidence": "P78 476건 이관 결과 송신 성공 476 · message_id 0 (모두 미기록)"
+   },
+   "patch": {
+    "file": "tg_messageid.patch",
+    "lines": 116,
+    "target": "research/telegram_reporter.py"
+   },
+   "tools": [
+    "tg_patched.py",
+    "test_tg_messageid.py"
+   ],
+   "tests": {
+    "selftest": {
+     "passed": 17,
+     "total": 17,
+     "all_pass": true
+    }
+   }
+  }
+ }
+}

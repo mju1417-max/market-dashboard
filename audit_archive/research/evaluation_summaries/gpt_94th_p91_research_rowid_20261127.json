@@ -1,0 +1,1205 @@
+{
+ "schema": "gpt_94th_backdata/1.0",
+ "generated_at": "2026-11-27T13:02:25+09:00",
+ "task": "94차 #20171 1~3항 (P91 대조·연구 체크포인트·rowid 무효화)",
+ "source_directive": "research/directives/gpt_94th_p91_and_40trades_20261127.md",
+ "p91_shadow": {
+  "rule_id": "P91_UP_DIPRESUME_R1",
+  "separation": {
+   "include": "prospective(등록 2026-11-27 08:03 이후 판단 시점 전진 신호)만",
+   "exclude": [
+    "과거 재생 research/.p91/shadow_replay_20261124.json"
+   ],
+   "not_summed_with": [
+    "전진검증 +5% 장부(forward_tracks)",
+    "연구 Shadow(research_shadow_*)"
+   ],
+   "note": "이 문서는 P91 단일 규칙이다. 기존 +5% 집계·다른 Shadow 와 분모가 달라 합산 금지."
+  },
+  "counts": {
+   "signals_total": 15,
+   "prospective": 15,
+   "catch_up_window": 0,
+   "closed": 14,
+   "open": 1,
+   "expired_no_fill": 0,
+   "receipt_known": 15,
+   "days_with_closed": 1
+  },
+  "timing": {
+   "first_received_minus_bar_close_sec": {
+    "median": 134,
+    "p10": 28,
+    "p90": 268,
+    "n": 15
+   },
+   "decision_minus_receipt_sec": {
+    "median": 159,
+    "p10": 146,
+    "p90": 230,
+    "n": 15
+   },
+   "action_window_sec": {
+    "median": -134,
+    "p10": -268,
+    "p90": -28,
+    "min": -282,
+    "max": -17,
+    "n": 15
+   },
+   "entry_before_receipt": 15,
+   "entry_after_receipt": 0,
+   "note": "음수 action_window = 원장의 체결가(신호봉 다음 봉 시가)가 그 봉을 실제로 받은 시각보다 앞선다는 뜻이다. 즉 그 가격은 신호를 알기 전의 가격이라 집행할 수 없다."
+  },
+  "rule_arm": {
+   "n": 14,
+   "wins": 3,
+   "win_rate_pct": 21.43,
+   "mean_net_pct": -2.3261,
+   "sum_net_pct": -32.565,
+   "pf": 0.103,
+   "ci95": [
+    -4.215,
+    -0.6728
+   ],
+   "excl_top3_mean_pct": -3.3012,
+   "excl_top3_n": 11,
+   "label": "사전 고정 규칙('신호봉 다음 봉 시가' 진입·60분 종가 청산·왕복 0.1999%)",
+   "judge": {
+    "checks": {
+     "matured": false,
+     "days": false,
+     "ci_lower": false,
+     "pf": false,
+     "excl_top3": false
+    },
+    "all_pass": false,
+    "verdict": "전진검증 중 · 비거래(사전 기준 미충족)"
+   }
+  },
+  "achievable_arm": {
+   "n": 14,
+   "wins": 4,
+   "win_rate_pct": 28.57,
+   "mean_net_pct": -2.009,
+   "sum_net_pct": -28.126,
+   "pf": 0.224,
+   "ci95": [
+    -4.0082,
+    -0.1582
+   ],
+   "excl_top3_mean_pct": -3.2847,
+   "excl_top3_n": 11,
+   "label": "대조(분석용): 진입 가능 시각 이후 첫 1분봉 시가 진입·60분 종가 청산·왕복 0.1999% — 규칙 변경 아님, 런너는 그대로",
+   "judge": {
+    "checks": {
+     "matured": false,
+     "days": false,
+     "ci_lower": false,
+     "pf": false,
+     "excl_top3": false
+    },
+    "all_pass": false,
+    "verdict": "전진검증 중 · 비거래(사전 기준 미충족)"
+   },
+   "measured_signals": 15,
+   "exit_pending": 0,
+   "same_sample_note": "원장 청산 건과 같은 표본으로 센다(미청산 건의 대조값은 `extra_measured_not_closed` 로 따로 적는다)",
+   "extra_measured_not_closed": [
+    {
+     "symbol": "KRW-EGLD",
+     "status": "OPEN",
+     "net_pct": -4.0988
+    }
+   ],
+   "delay_sec": {
+    "median": 38
+   }
+  },
+  "criteria": {
+   "verify_plan": {
+    "min_labelled": 200,
+    "min_days": 10,
+    "ci_lower_gt": 0.0,
+    "pf_gt": 1.05,
+    "excl_top3_gt": 0.0,
+    "note": "91차 사전등록 — 비거래 관측 전용, 승격 없음. live_enabled=false 유지."
+   },
+   "rule_arm": {
+    "checks": {
+     "matured": false,
+     "days": false,
+     "ci_lower": false,
+     "pf": false,
+     "excl_top3": false
+    },
+    "all_pass": false,
+    "verdict": "전진검증 중 · 비거래(사전 기준 미충족)"
+   },
+   "achievable_arm": {
+    "checks": {
+     "matured": false,
+     "days": false,
+     "ci_lower": false,
+     "pf": false,
+     "excl_top3": false
+    },
+    "all_pass": false,
+    "verdict": "전진검증 중 · 비거래(사전 기준 미충족)"
+   },
+   "matured_enough": false
+  },
+  "by_day": {
+   "2026-11-27": {
+    "n": 14,
+    "mean_net_pct": -2.3261,
+    "wins": 3
+   }
+  },
+  "replay_reference": {
+   "path": "shadow_replay_20261124.json",
+   "note": "과거 재생(11-24 08:19~11-25 10:19) — 전진 표본과 합산하지 않는다",
+   "signals": 30,
+   "closed": 25,
+   "mean_net_pct": 3.5369,
+   "excl_top1_pct": null,
+   "excl_top3_pct": null
+  },
+  "signal_rows": [
+   {
+    "symbol": "KRW-USDS",
+    "bar_ts": 1795740120,
+    "bar_kst": "2026-11-27T09:42:00+09:00",
+    "day": "2026-11-27",
+    "capture_class": "prospective",
+    "first_received_at": 1795740216,
+    "first_received_at_kst": "2026-11-27T09:43:36+09:00",
+    "staleness_sec": 36,
+    "decision_at": 1795740368,
+    "decision_lag_after_receipt_sec": 152,
+    "entry_possible_at": 1795740216,
+    "entry_possible_at_kst": "2026-11-27T09:43:36+09:00",
+    "entry_possible_state": "known(영수증)",
+    "action_window_sec": -36,
+    "action_window_note": "진입가 시각이 진입 가능 시각보다 36s 앞섬 — 행동 불가",
+    "status": "CLOSED",
+    "entry_ts": 1795740180,
+    "entry_ts_kst": "2026-11-27T09:43:00+09:00",
+    "entry_px": 5700.0,
+    "exit_ts": 1795743780,
+    "exit_px": 5895.0,
+    "net_pct": 3.2144,
+    "realized_max_rise_pct": 12.4561,
+    "reference_max_rise_pct": 3.38,
+    "rise_gap_pct": 9.0761,
+    "expected_rise_state": "미측정",
+    "fill_why": "다음 봉 시가",
+    "source": "live",
+    "tier": "전진검증 중 · 비거래",
+    "achievable_arm": {
+     "state": "measured",
+     "entry_ts": 1795740240,
+     "entry_px": 5730.0,
+     "exit_ts": 1795743840,
+     "exit_px": 5900.0,
+     "net_pct": 2.7611,
+     "delay_sec": 24,
+     "expired": null
+    }
+   },
+   {
+    "symbol": "KRW-EGLD",
+    "bar_ts": 1795740360,
+    "bar_kst": "2026-11-27T09:46:00+09:00",
+    "day": "2026-11-27",
+    "capture_class": "prospective",
+    "first_received_at": 1795740514,
+    "first_received_at_kst": "2026-11-27T09:48:34+09:00",
+    "staleness_sec": 94,
+    "decision_at": 1795740670,
+    "decision_lag_after_receipt_sec": 156,
+    "entry_possible_at": 1795740514,
+    "entry_possible_at_kst": "2026-11-27T09:48:34+09:00",
+    "entry_possible_state": "known(영수증)",
+    "action_window_sec": -94,
+    "action_window_note": "진입가 시각이 진입 가능 시각보다 94s 앞섬 — 행동 불가",
+    "status": "CLOSED",
+    "entry_ts": 1795740420,
+    "entry_ts_kst": "2026-11-27T09:47:00+09:00",
+    "entry_px": 7195.0,
+    "exit_ts": 1795744020,
+    "exit_px": 7030.0,
+    "net_pct": -2.4885,
+    "realized_max_rise_pct": 3.6136,
+    "reference_max_rise_pct": 3.38,
+    "rise_gap_pct": 0.2336,
+    "expected_rise_state": "미측정",
+    "fill_why": "다음 봉 시가",
+    "source": "live",
+    "tier": "전진검증 중 · 비거래",
+    "achievable_arm": {
+     "state": "measured",
+     "entry_ts": 1795740540,
+     "entry_px": 7230.0,
+     "exit_ts": 1795744140,
+     "exit_px": 6965.0,
+     "net_pct": -3.8578,
+     "delay_sec": 26,
+     "expired": null
+    }
+   },
+   {
+    "symbol": "KRW-ME",
+    "bar_ts": 1795740900,
+    "bar_kst": "2026-11-27T09:55:00+09:00",
+    "day": "2026-11-27",
+    "capture_class": "prospective",
+    "first_received_at": 1795741094,
+    "first_received_at_kst": "2026-11-27T09:58:14+09:00",
+    "staleness_sec": 134,
+    "decision_at": 1795741311,
+    "decision_lag_after_receipt_sec": 217,
+    "entry_possible_at": 1795741094,
+    "entry_possible_at_kst": "2026-11-27T09:58:14+09:00",
+    "entry_possible_state": "known(영수증)",
+    "action_window_sec": -134,
+    "action_window_note": "진입가 시각이 진입 가능 시각보다 134s 앞섬 — 행동 불가",
+    "status": "CLOSED",
+    "entry_ts": 1795740960,
+    "entry_ts_kst": "2026-11-27T09:56:00+09:00",
+    "entry_px": 61.0,
+    "exit_ts": 1795744560,
+    "exit_px": 61.2,
+    "net_pct": 0.1274,
+    "realized_max_rise_pct": 2.459,
+    "reference_max_rise_pct": 3.38,
+    "rise_gap_pct": -0.921,
+    "expected_rise_state": "미측정",
+    "fill_why": "다음 봉 시가",
+    "source": "live",
+    "tier": "전진검증 중 · 비거래",
+    "achievable_arm": {
+     "state": "measured",
+     "entry_ts": 1795741140,
+     "entry_px": 61.4,
+     "exit_ts": 1795744740,
+     "exit_px": 61.0,
+     "net_pct": -0.85,
+     "delay_sec": 46,
+     "expired": null
+    }
+   },
+   {
+    "symbol": "KRW-ME",
+    "bar_ts": 1795741260,
+    "bar_kst": "2026-11-27T10:01:00+09:00",
+    "day": "2026-11-27",
+    "capture_class": "prospective",
+    "first_received_at": 1795741434,
+    "first_received_at_kst": "2026-11-27T10:03:54+09:00",
+    "staleness_sec": 114,
+    "decision_at": 1795741561,
+    "decision_lag_after_receipt_sec": 127,
+    "entry_possible_at": 1795741434,
+    "entry_possible_at_kst": "2026-11-27T10:03:54+09:00",
+    "entry_possible_state": "known(영수증)",
+    "action_window_sec": -114,
+    "action_window_note": "진입가 시각이 진입 가능 시각보다 114s 앞섬 — 행동 불가",
+    "status": "CLOSED",
+    "entry_ts": 1795741320,
+    "entry_ts_kst": "2026-11-27T10:02:00+09:00",
+    "entry_px": 60.9,
+    "exit_ts": 1795744920,
+    "exit_px": 60.7,
+    "net_pct": -0.5276,
+    "realized_max_rise_pct": 2.6273,
+    "reference_max_rise_pct": 3.38,
+    "rise_gap_pct": -0.7527,
+    "expected_rise_state": "미측정",
+    "fill_why": "다음 봉 시가",
+    "source": "live",
+    "tier": "전진검증 중 · 비거래",
+    "achievable_arm": {
+     "state": "measured",
+     "entry_ts": 1795741440,
+     "entry_px": 61.0,
+     "exit_ts": 1795745040,
+     "exit_px": 61.4,
+     "net_pct": 0.4546,
+     "delay_sec": 6,
+     "expired": null
+    }
+   },
+   {
+    "symbol": "KRW-WAVES",
+    "bar_ts": 1795741380,
+    "bar_kst": "2026-11-27T10:03:00+09:00",
+    "day": "2026-11-27",
+    "capture_class": "prospective",
+    "first_received_at": 1795741708,
+    "first_received_at_kst": "2026-11-27T10:08:28+09:00",
+    "staleness_sec": 268,
+    "decision_at": 1795741888,
+    "decision_lag_after_receipt_sec": 180,
+    "entry_possible_at": 1795741708,
+    "entry_possible_at_kst": "2026-11-27T10:08:28+09:00",
+    "entry_possible_state": "known(영수증)",
+    "action_window_sec": -268,
+    "action_window_note": "진입가 시각이 진입 가능 시각보다 268s 앞섬 — 행동 불가",
+    "status": "CLOSED",
+    "entry_ts": 1795741440,
+    "entry_ts_kst": "2026-11-27T10:04:00+09:00",
+    "entry_px": 256.0,
+    "exit_ts": 1795745040,
+    "exit_px": 251.0,
+    "net_pct": -2.149,
+    "realized_max_rise_pct": 3.125,
+    "reference_max_rise_pct": 3.38,
+    "rise_gap_pct": -0.255,
+    "expected_rise_state": "미측정",
+    "fill_why": "다음 봉 시가",
+    "source": "live",
+    "tier": "전진검증 중 · 비거래",
+    "achievable_arm": {
+     "state": "measured",
+     "entry_ts": 1795741740,
+     "entry_px": 258.0,
+     "exit_ts": 1795745340,
+     "exit_px": 254.0,
+     "net_pct": -1.7471,
+     "delay_sec": 32,
+     "expired": null
+    }
+   },
+   {
+    "symbol": "KRW-TOKAMAK",
+    "bar_ts": 1795741500,
+    "bar_kst": "2026-11-27T10:05:00+09:00",
+    "day": "2026-11-27",
+    "capture_class": "prospective",
+    "first_received_at": 1795741702,
+    "first_received_at_kst": "2026-11-27T10:08:22+09:00",
+    "staleness_sec": 142,
+    "decision_at": 1795741888,
+    "decision_lag_after_receipt_sec": 186,
+    "entry_possible_at": 1795741702,
+    "entry_possible_at_kst": "2026-11-27T10:08:22+09:00",
+    "entry_possible_state": "known(영수증)",
+    "action_window_sec": -142,
+    "action_window_note": "진입가 시각이 진입 가능 시각보다 142s 앞섬 — 행동 불가",
+    "status": "CLOSED",
+    "entry_ts": 1795741560,
+    "entry_ts_kst": "2026-11-27T10:06:00+09:00",
+    "entry_px": 342.0,
+    "exit_ts": 1795745160,
+    "exit_px": 338.0,
+    "net_pct": -1.3671,
+    "realized_max_rise_pct": 0.8772,
+    "reference_max_rise_pct": 3.38,
+    "rise_gap_pct": -2.5028,
+    "expected_rise_state": "미측정",
+    "fill_why": "다음 봉 시가",
+    "source": "live",
+    "tier": "전진검증 중 · 비거래",
+    "achievable_arm": {
+     "state": "measured",
+     "entry_ts": 1795741740,
+     "entry_px": 338.0,
+     "exit_ts": 1795745340,
+     "exit_px": 339.0,
+     "net_pct": 0.0955,
+     "delay_sec": 38,
+     "expired": null
+    }
+   },
+   {
+    "symbol": "KRW-SLX",
+    "bar_ts": 1795741980,
+    "bar_kst": "2026-11-27T10:13:00+09:00",
+    "day": "2026-11-27",
+    "capture_class": "prospective",
+    "first_received_at": 1795742322,
+    "first_received_at_kst": "2026-11-27T10:18:42+09:00",
+    "staleness_sec": 282,
+    "decision_at": 1795742472,
+    "decision_lag_after_receipt_sec": 150,
+    "entry_possible_at": 1795742322,
+    "entry_possible_at_kst": "2026-11-27T10:18:42+09:00",
+    "entry_possible_state": "known(영수증)",
+    "action_window_sec": -282,
+    "action_window_note": "진입가 시각이 진입 가능 시각보다 282s 앞섬 — 행동 불가",
+    "status": "CLOSED",
+    "entry_ts": 1795742040,
+    "entry_ts_kst": "2026-11-27T10:14:00+09:00",
+    "entry_px": 47.0,
+    "exit_ts": 1795745640,
+    "exit_px": 46.8,
+    "net_pct": -0.6245,
+    "realized_max_rise_pct": 2.3404,
+    "reference_max_rise_pct": 3.38,
+    "rise_gap_pct": -1.0396,
+    "expected_rise_state": "미측정",
+    "fill_why": "다음 봉 시가",
+    "source": "live",
+    "tier": "전진검증 중 · 비거래",
+    "achievable_arm": {
+     "state": "measured",
+     "entry_ts": 1795742340,
+     "entry_px": 46.0,
+     "exit_ts": 1795745940,
+     "exit_px": 48.3,
+     "net_pct": 4.7902,
+     "delay_sec": 18,
+     "expired": null
+    }
+   },
+   {
+    "symbol": "KRW-0G",
+    "bar_ts": 1795742820,
+    "bar_kst": "2026-11-27T10:27:00+09:00",
+    "day": "2026-11-27",
+    "capture_class": "prospective",
+    "first_received_at": 1795742927,
+    "first_received_at_kst": "2026-11-27T10:28:47+09:00",
+    "staleness_sec": 47,
+    "decision_at": 1795743077,
+    "decision_lag_after_receipt_sec": 150,
+    "entry_possible_at": 1795742927,
+    "entry_possible_at_kst": "2026-11-27T10:28:47+09:00",
+    "entry_possible_state": "known(영수증)",
+    "action_window_sec": -47,
+    "action_window_note": "진입가 시각이 진입 가능 시각보다 47s 앞섬 — 행동 불가",
+    "status": "CLOSED",
+    "entry_ts": 1795742880,
+    "entry_ts_kst": "2026-11-27T10:28:00+09:00",
+    "entry_px": 191.0,
+    "exit_ts": 1795746480,
+    "exit_px": 185.0,
+    "net_pct": -3.3349,
+    "realized_max_rise_pct": 0.0,
+    "reference_max_rise_pct": 3.38,
+    "rise_gap_pct": -3.38,
+    "expected_rise_state": "미측정",
+    "fill_why": "다음 봉 시가",
+    "source": "live",
+    "tier": "전진검증 중 · 비거래",
+    "achievable_arm": {
+     "state": "measured",
+     "entry_ts": 1795742940,
+     "entry_px": 190.0,
+     "exit_ts": 1795746540,
+     "exit_px": 184.0,
+     "net_pct": -3.3514,
+     "delay_sec": 13,
+     "expired": null
+    }
+   },
+   {
+    "symbol": "KRW-EGLD",
+    "bar_ts": 1795743000,
+    "bar_kst": "2026-11-27T10:30:00+09:00",
+    "day": "2026-11-27",
+    "capture_class": "prospective",
+    "first_received_at": 1795743199,
+    "first_received_at_kst": "2026-11-27T10:33:19+09:00",
+    "staleness_sec": 139,
+    "decision_at": 1795743356,
+    "decision_lag_after_receipt_sec": 157,
+    "entry_possible_at": 1795743199,
+    "entry_possible_at_kst": "2026-11-27T10:33:19+09:00",
+    "entry_possible_state": "known(영수증)",
+    "action_window_sec": -139,
+    "action_window_note": "진입가 시각이 진입 가능 시각보다 139s 앞섬 — 행동 불가",
+    "status": "CLOSED",
+    "entry_ts": 1795743060,
+    "entry_ts_kst": "2026-11-27T10:31:00+09:00",
+    "entry_px": 7230.0,
+    "exit_ts": 1795746660,
+    "exit_px": 6510.0,
+    "net_pct": -10.1384,
+    "realized_max_rise_pct": 0.1383,
+    "reference_max_rise_pct": 3.38,
+    "rise_gap_pct": -3.2417,
+    "expected_rise_state": "미측정",
+    "fill_why": "다음 봉 시가",
+    "source": "live",
+    "tier": "전진검증 중 · 비거래",
+    "achievable_arm": {
+     "state": "measured",
+     "entry_ts": 1795743240,
+     "entry_px": 7115.0,
+     "exit_ts": 1795746840,
+     "exit_px": 6515.0,
+     "net_pct": -8.6158,
+     "delay_sec": 41,
+     "expired": null
+    }
+   },
+   {
+    "symbol": "KRW-ME",
+    "bar_ts": 1795744200,
+    "bar_kst": "2026-11-27T10:50:00+09:00",
+    "day": "2026-11-27",
+    "capture_class": "prospective",
+    "first_received_at": 1795744441,
+    "first_received_at_kst": "2026-11-27T10:54:01+09:00",
+    "staleness_sec": 181,
+    "decision_at": 1795744587,
+    "decision_lag_after_receipt_sec": 146,
+    "entry_possible_at": 1795744441,
+    "entry_possible_at_kst": "2026-11-27T10:54:01+09:00",
+    "entry_possible_state": "known(영수증)",
+    "action_window_sec": -181,
+    "action_window_note": "진입가 시각이 진입 가능 시각보다 181s 앞섬 — 행동 불가",
+    "status": "CLOSED",
+    "entry_ts": 1795744260,
+    "entry_ts_kst": "2026-11-27T10:51:00+09:00",
+    "entry_px": 61.0,
+    "exit_ts": 1795747860,
+    "exit_px": 60.2,
+    "net_pct": -1.5087,
+    "realized_max_rise_pct": 2.623,
+    "reference_max_rise_pct": 3.38,
+    "rise_gap_pct": -0.757,
+    "expected_rise_state": "미측정",
+    "fill_why": "다음 봉 시가",
+    "source": "live",
+    "tier": "전진검증 중 · 비거래",
+    "achievable_arm": {
+     "state": "measured",
+     "entry_ts": 1795744500,
+     "entry_px": 61.0,
+     "exit_ts": 1795748100,
+     "exit_px": 59.8,
+     "net_pct": -2.1631,
+     "delay_sec": 59,
+     "expired": null
+    }
+   },
+   {
+    "symbol": "KRW-SKY",
+    "bar_ts": 1795745460,
+    "bar_kst": "2026-11-27T11:11:00+09:00",
+    "day": "2026-11-27",
+    "capture_class": "prospective",
+    "first_received_at": 1795745597,
+    "first_received_at_kst": "2026-11-27T11:13:17+09:00",
+    "staleness_sec": 77,
+    "decision_at": 1795745756,
+    "decision_lag_after_receipt_sec": 159,
+    "entry_possible_at": 1795745597,
+    "entry_possible_at_kst": "2026-11-27T11:13:17+09:00",
+    "entry_possible_state": "known(영수증)",
+    "action_window_sec": -77,
+    "action_window_note": "진입가 시각이 진입 가능 시각보다 77s 앞섬 — 행동 불가",
+    "status": "CLOSED",
+    "entry_ts": 1795745520,
+    "entry_ts_kst": "2026-11-27T11:12:00+09:00",
+    "entry_px": 118.0,
+    "exit_ts": 1795749120,
+    "exit_px": 112.0,
+    "net_pct": -5.2744,
+    "realized_max_rise_pct": 1.6949,
+    "reference_max_rise_pct": 3.38,
+    "rise_gap_pct": -1.6851,
+    "expected_rise_state": "미측정",
+    "fill_why": "다음 봉 시가",
+    "source": "live",
+    "tier": "전진검증 중 · 비거래",
+    "achievable_arm": {
+     "state": "measured",
+     "entry_ts": 1795745640,
+     "entry_px": 118.0,
+     "exit_ts": 1795749240,
+     "exit_px": 112.0,
+     "net_pct": -5.2744,
+     "delay_sec": 43,
+     "expired": null
+    }
+   },
+   {
+    "symbol": "KRW-EGLD",
+    "bar_ts": 1795745520,
+    "bar_kst": "2026-11-27T11:12:00+09:00",
+    "day": "2026-11-27",
+    "capture_class": "prospective",
+    "first_received_at": 1795745597,
+    "first_received_at_kst": "2026-11-27T11:13:17+09:00",
+    "staleness_sec": 17,
+    "decision_at": 1795745756,
+    "decision_lag_after_receipt_sec": 159,
+    "entry_possible_at": 1795745597,
+    "entry_possible_at_kst": "2026-11-27T11:13:17+09:00",
+    "entry_possible_state": "known(영수증)",
+    "action_window_sec": -17,
+    "action_window_note": "진입가 시각이 진입 가능 시각보다 17s 앞섬 — 행동 불가",
+    "status": "CLOSED",
+    "entry_ts": 1795745580,
+    "entry_ts_kst": "2026-11-27T11:13:00+09:00",
+    "entry_px": 6930.0,
+    "exit_ts": 1795749180,
+    "exit_px": 6385.0,
+    "net_pct": -8.0484,
+    "realized_max_rise_pct": 0.2165,
+    "reference_max_rise_pct": 3.38,
+    "rise_gap_pct": -3.1635,
+    "expected_rise_state": "미측정",
+    "fill_why": "다음 봉 시가",
+    "source": "live",
+    "tier": "전진검증 중 · 비거래",
+    "achievable_arm": {
+     "state": "measured",
+     "entry_ts": 1795745640,
+     "entry_px": 6925.0,
+     "exit_ts": 1795749240,
+     "exit_px": 6370.0,
+     "net_pct": -8.1982,
+     "delay_sec": 43,
+     "expired": null
+    }
+   },
+   {
+    "symbol": "KRW-USDS",
+    "bar_ts": 1795747680,
+    "bar_kst": "2026-11-27T11:48:00+09:00",
+    "day": "2026-11-27",
+    "capture_class": "prospective",
+    "first_received_at": 1795748000,
+    "first_received_at_kst": "2026-11-27T11:53:20+09:00",
+    "staleness_sec": 260,
+    "decision_at": 1795748232,
+    "decision_lag_after_receipt_sec": 232,
+    "entry_possible_at": 1795748000,
+    "entry_possible_at_kst": "2026-11-27T11:53:20+09:00",
+    "entry_possible_state": "known(영수증)",
+    "action_window_sec": -260,
+    "action_window_note": "진입가 시각이 진입 가능 시각보다 260s 앞섬 — 행동 불가",
+    "status": "CLOSED",
+    "entry_ts": 1795747740,
+    "entry_ts_kst": "2026-11-27T11:49:00+09:00",
+    "entry_px": 5760.0,
+    "exit_ts": 1795751340,
+    "exit_px": 5795.0,
+    "net_pct": 0.4066,
+    "realized_max_rise_pct": 3.4722,
+    "reference_max_rise_pct": 3.38,
+    "rise_gap_pct": 0.0922,
+    "expected_rise_state": "미측정",
+    "fill_why": "다음 봉 시가",
+    "source": "live",
+    "tier": "전진검증 중 · 비거래",
+    "achievable_arm": {
+     "state": "measured",
+     "entry_ts": 1795748040,
+     "entry_px": 5820.0,
+     "exit_ts": 1795751640,
+     "exit_px": 5755.0,
+     "net_pct": -1.3144,
+     "delay_sec": 40,
+     "expired": null
+    }
+   },
+   {
+    "symbol": "KRW-BIRB",
+    "bar_ts": 1795747800,
+    "bar_kst": "2026-11-27T11:50:00+09:00",
+    "day": "2026-11-27",
+    "capture_class": "prospective",
+    "first_received_at": 1795748002,
+    "first_received_at_kst": "2026-11-27T11:53:22+09:00",
+    "staleness_sec": 142,
+    "decision_at": 1795748232,
+    "decision_lag_after_receipt_sec": 230,
+    "entry_possible_at": 1795748002,
+    "entry_possible_at_kst": "2026-11-27T11:53:22+09:00",
+    "entry_possible_state": "known(영수증)",
+    "action_window_sec": -142,
+    "action_window_note": "진입가 시각이 진입 가능 시각보다 142s 앞섬 — 행동 불가",
+    "status": "CLOSED",
+    "entry_ts": 1795747860,
+    "entry_ts_kst": "2026-11-27T11:51:00+09:00",
+    "entry_px": 76.5,
+    "exit_ts": 1795751460,
+    "exit_px": 76.0,
+    "net_pct": -0.8521,
+    "realized_max_rise_pct": 0.1307,
+    "reference_max_rise_pct": 3.38,
+    "rise_gap_pct": -3.2493,
+    "expected_rise_state": "미측정",
+    "fill_why": "다음 봉 시가",
+    "source": "live",
+    "tier": "전진검증 중 · 비거래",
+    "achievable_arm": {
+     "state": "measured",
+     "entry_ts": 1795748040,
+     "entry_px": 76.2,
+     "exit_ts": 1795751640,
+     "exit_px": 75.7,
+     "net_pct": -0.8547,
+     "delay_sec": 38,
+     "expired": null
+    }
+   },
+   {
+    "symbol": "KRW-EGLD",
+    "bar_ts": 1795748520,
+    "bar_kst": "2026-11-27T12:02:00+09:00",
+    "day": "2026-11-27",
+    "capture_class": "prospective",
+    "first_received_at": 1795748608,
+    "first_received_at_kst": "2026-11-27T12:03:28+09:00",
+    "staleness_sec": 28,
+    "decision_at": 1795748768,
+    "decision_lag_after_receipt_sec": 160,
+    "entry_possible_at": 1795748608,
+    "entry_possible_at_kst": "2026-11-27T12:03:28+09:00",
+    "entry_possible_state": "known(영수증)",
+    "action_window_sec": -28,
+    "action_window_note": "진입가 시각이 진입 가능 시각보다 28s 앞섬 — 행동 불가",
+    "status": "OPEN",
+    "entry_ts": 1795748580,
+    "entry_ts_kst": "2026-11-27T12:03:00+09:00",
+    "entry_px": 6680.0,
+    "exit_ts": null,
+    "exit_px": null,
+    "net_pct": null,
+    "realized_max_rise_pct": null,
+    "reference_max_rise_pct": 3.38,
+    "rise_gap_pct": null,
+    "expected_rise_state": "미측정",
+    "fill_why": "다음 봉 시가",
+    "source": "live",
+    "tier": "전진검증 중 · 비거래",
+    "achievable_arm": {
+     "state": "measured",
+     "entry_ts": 1795748640,
+     "entry_px": 6655.0,
+     "exit_ts": 1795752240,
+     "exit_px": 6395.0,
+     "net_pct": -4.0988,
+     "delay_sec": 32,
+     "expired": null
+    }
+   }
+  ],
+  "file": "research/p91_shadow_latest.json",
+  "published": {
+   "public_section": "monitor/latest.json → p91_shadow",
+   "report_block": "research/reports/gpt_94th_p91_research_rowid_20261127.md 1절 / 04시 보고 p91_blocks.p91_shadow_block"
+  }
+ },
+ "research_rotation": {
+  "problem": "예산 게이트가 DEV 서명 계산보다 앞에 있어 재평가가 불필요한 회차도 budget_stop 으로 남았고, 예산 중단 회차는 run_key 를 남기지 않아 재개 연결이 없었으며, timeout_guard 가 체크포인트를 run_key=null 로 덮었다. 그 결과 운영 하트비트에서 budget_stop↔no_new_data 교대, tested 30시간 0.",
+  "changes": [
+   "research/auto_researcher.py: dev_sig_of() 를 MIN_EVAL_SEC 게이트 앞으로 이동 + research_meta 캐시(DEV 구간에 새 행이 없을 때만 재사용) + budget_stop 시 run_key·input_snapshot_id·eval_gate 기록 + publish_rotation_progress() 로 진행 중 rotation_runs 행에 run_key 선기록.",
+   "research/generation_rotation.py: pending_eval 판정, 4단계(평가) deferred, ⑤~⑧ eval_pending 시 deferred, stop_reason(completed·no_new_data·budget_stop_eval_pending·timeout_guard) 분리, timeout_guard 가 체크포인트 run_key·엔진 요약 보존(run_key_source), 이전 회차 값이 이번 엔진 결과를 덮지 않게 수정.",
+   "scheduled-actions/🔬-자가발전-패턴-연구/check.sh: 평가 우선 판정을 eval_pending/4단계 deferred 기준으로, 하트비트에 stop=/eval= 추가. action.md: 동작·검증 기록."
+  ],
+  "isolated_test": {
+   "note": "운영 원장 사본(tmp/rot94) + 격리 상태 디렉터리에서 실행. 운영 knowledge.db 는 쓰기 0(읽기만).",
+   "sequence": {
+    "30_40": {
+     "status": "no_new_data",
+     "stop_reason": "no_new_data",
+     "tested": 272,
+     "passed": 0,
+     "deferred": [],
+     "eval_gate": "same_dev_signature",
+     "sec": 16.34
+    },
+    "38_50": {
+     "status": "completed",
+     "stop_reason": "completed",
+     "tested": 272,
+     "passed": 0,
+     "deferred": [],
+     "eval_gate": "eval_needed",
+     "sec": 20.36
+    },
+    "4_22": {
+     "status": "no_new_data",
+     "stop_reason": "no_new_data",
+     "tested": 272,
+     "passed": 0,
+     "deferred": [],
+     "eval_gate": "same_dev_signature",
+     "sec": 14.0
+    }
+   },
+   "run_budget_stop": {
+    "case": "새 입력 + 예산 4/22초",
+    "status": "budget_stop",
+    "stop_reason": "budget_stop_eval_pending",
+    "eval_pending": true,
+    "deferred_steps": [
+     4,
+     5,
+     6,
+     7
+    ],
+    "tested": 0,
+    "passed": 0,
+    "engine": {
+     "status": "budget_stop",
+     "new_rows": 0,
+     "sec": 18.06,
+     "sec_ingest": 2.26,
+     "sec_eval": 15.8,
+     "run_key": "b266f34fa01f2001",
+     "eval_gate": "budget_stop_eval_pending",
+     "note": "예산 부족(-6.4s 남음 < 27.0s) — 재평가가 필요한 입력(run_key b266f34fa01f2001)인데 격자를 시작하지 않았다. run_key 를 남겼으니 다음 회차가 이 입력으로 재개한다 (이전 회차에서 이미 시험한 후보는 candidate_trials 로 건너뛴다)"
+    },
+    "resume_decision": "no_pending",
+    "checkpoint_status": "partial_checkpoint",
+    "sec": 18.92,
+    "probe": {}
+   },
+   "run_completed": {
+    "case": "같은 입력 + 예산 38/50초",
+    "status": "completed",
+    "stop_reason": "completed",
+    "eval_pending": false,
+    "deferred_steps": [],
+    "tested": 0,
+    "passed": 0,
+    "engine": {
+     "status": "completed",
+     "new_rows": 0,
+     "sec": 16.85,
+     "sec_ingest": 1.98,
+     "sec_eval": 14.87,
+     "run_key": "b266f34fa01f2001",
+     "eval_gate": "eval_needed",
+     "note": null
+    },
+    "resume_decision": "resume_checkpoint",
+    "checkpoint_status": "ok",
+    "sec": 19.52,
+    "probe": {}
+   },
+   "run_same_no_new": {
+    "case": "같은 입력 + 예산 30/40초",
+    "status": "budget_stop",
+    "stop_reason": "budget_stop_eval_pending",
+    "eval_pending": true,
+    "deferred_steps": [
+     4,
+     5,
+     6,
+     7
+    ],
+    "tested": 0,
+    "passed": 0,
+    "engine": {
+     "status": "budget_stop",
+     "new_rows": 0,
+     "sec": 16.19,
+     "sec_ingest": 2.2,
+     "sec_eval": 13.99,
+     "run_key": "b266f34fa01f2001",
+     "eval_gate": "budget_stop_eval_pending",
+     "note": "예산 부족(-4.6s 남음 < 27.0s) — 재평가가 필요한 입력(run_key b266f34fa01f2001)인데 격자를 시작하지 않았다. run_key 를 남겼으니 다음 회차가 이 입력으로 재개한다 (이전 회차에서 이미 시험한 후보는 candidate_trials 로 건너뛴다)"
+    },
+    "resume_decision": "resume_checkpoint",
+    "checkpoint_status": "partial_checkpoint",
+    "sec": 16.98,
+    "probe": {}
+   },
+   "emergency_guard": {
+    "stop_reason": "timeout_guard",
+    "run_key_preserved": "b266f34fa01f2001",
+    "run_key_source": "prev_checkpoint",
+    "note": "감시자 단위 호출로 체크포인트가 run_key 를 잃지 않는 것 확인"
+   }
+  },
+  "production_recent_runs": [
+   {
+    "rotation_id": "ROT_b3704174e75f",
+    "status": "ingest_partial",
+    "run_status": "partial",
+    "checkpoint_status": "partial_checkpoint",
+    "deferred_steps": "[]",
+    "run_key": null,
+    "tested": 0,
+    "passed": 0,
+    "started_at": "2026-11-27 13:00:52",
+    "sec": 42.37,
+    "note": ""
+   },
+   {
+    "rotation_id": "ROT_6616c02ac9e0",
+    "status": "budget_stop",
+    "run_status": "partial",
+    "checkpoint_status": "partial_checkpoint",
+    "deferred_steps": "[5, 6, 7, 8]",
+    "run_key": null,
+    "tested": null,
+    "passed": null,
+    "started_at": "2026-11-27 12:07:57",
+    "sec": null,
+    "note": "하드 마감(예산+41.2s) 도달 — 셸 timeout 으로 SIGKILL 되기 전에 JSON 을 남겼다. 미수행 단계는 다음 회차가 체크포인트/원장에서 이어한다."
+   },
+   {
+    "rotation_id": "ROT_344e642cab0d",
+    "status": "no_new_data",
+    "run_status": "no_new_data",
+    "checkpoint_status": "ok",
+    "deferred_steps": "[]",
+    "run_key": "cda3f9a88775be4e",
+    "tested": 0,
+    "passed": 0,
+    "started_at": "2026-11-27 11:37:52",
+    "sec": 16.38,
+    "note": "DEV 입력 동일(155186행·내용 6c8c777ba87d4a5c) — 기존 run cda3f9a88775be4e 상태 completed, 재평가/중복 적재 생략"
+   },
+   {
+    "rotation_id": "ROT_a5a28875232e",
+    "status": "budget_stop",
+    "run_status": "partial",
+    "checkpoint_status": "partial_checkpoint",
+    "deferred_steps": "[]",
+    "run_key": null,
+    "tested": 0,
+    "passed": 0,
+    "started_at": "2026-11-27 11:08:15",
+    "sec": 18.96,
+    "note": "예산 부족(13.8s 남음 < 27.0s) — 입력 해시/평가 생략, 다음 회차가 체크포인트에서 재개"
+   },
+   {
+    "rotation_id": "ROT_b32a7e12881a",
+    "status": "no_new_data",
+    "run_status": "no_new_data",
+    "checkpoint_status": "ok",
+    "deferred_steps": "[]",
+    "run_key": "cda3f9a88775be4e",
+    "tested": 0,
+    "passed": 0,
+    "started_at": "2026-11-27 10:38:21",
+    "sec": 21.78,
+    "note": "DEV 입력 동일(155186행·내용 6c8c777ba87d4a5c) — 기존 run cda3f9a88775be4e 상태 completed, 재평가/중복 적재 생략"
+   },
+   {
+    "rotation_id": "ROT_25aaaa12a4f9",
+    "status": "budget_stop",
+    "run_status": "partial",
+    "checkpoint_status": "partial_checkpoint",
+    "deferred_steps": "[]",
+    "run_key": null,
+    "tested": 0,
+    "passed": 0,
+    "started_at": "2026-11-27 10:07:55",
+    "sec": 6.78,
+    "note": "예산 부족(24.6s 남음 < 27.0s) — 입력 해시/평가 생략, 다음 회차가 체크포인트에서 재개"
+   },
+   {
+    "rotation_id": "ROT_246bb2d55ae0",
+    "status": "no_new_data",
+    "run_status": "no_new_data",
+    "checkpoint_status": "ok",
+    "deferred_steps": "[]",
+    "run_key": "cda3f9a88775be4e",
+    "tested": 0,
+    "passed": 0,
+    "started_at": "2026-11-27 09:38:06",
+    "sec": 11.4,
+    "note": "DEV 입력 동일(155186행·내용 6c8c777ba87d4a5c) — 기존 run cda3f9a88775be4e 상태 completed, 재평가/중복 적재 생략"
+   },
+   {
+    "rotation_id": "ROT_c1f181ff23ba",
+    "status": "budget_stop",
+    "run_status": "partial",
+    "checkpoint_status": "partial_checkpoint",
+    "deferred_steps": "[]",
+    "run_key": null,
+    "tested": 0,
+    "passed": 0,
+    "started_at": "2026-11-27 09:08:22",
+    "sec": 31.31,
+    "note": "예산 부족(2.7s 남음 < 27.0s) — 입력 해시/평가 생략, 다음 회차가 체크포인트에서 재개"
+   }
+  ],
+  "check_test_in_real_env": {
+   "command": "scheduled-action check scheduled-actions/🔬-자가발전-패턴-연구",
+   "outcome": "quiet",
+   "exit_code": 1,
+   "round": {
+    "at": "2026-11-27 13:01:34 KST",
+    "status": "ingest_partial",
+    "new_rows": 96,
+    "engine_sec": 37.58,
+    "stop_reason": "ingest_partial",
+    "eval_gate": "ingest_partial",
+    "note": "새 필드(stop=·eval=)가 운영 하트비트에 처음 기록됐고 timeout_guard 없이 JSON 으로 끝났다"
+   }
+  },
+  "production_note": "운영 원장은 이번 작업에서 이 검증 회차 1회만 돌았다(30분 예약 회차는 다음부터 새 코드)."
+ },
+ "rowid_and_cache": {
+  "changes": [
+   "research/monitor_research_20261120.py: _db_identity()·_identity_change()·_invalidate_dbfacts() 추가 — inode/device 변경(DB 교체)·파일 크기 감소(삭제·VACUUM·분할)·rowid 감소·mtime 역행 시 기존 검증값 자동 무효화(invalidated_at·invalidate_reason·invalidated_snapshot 보존).",
+   "MAX(rowid) 는 candle_count_label='빠른 참고값' 로 표기, 정확 COUNT(*) 는 검증 시각(candle_count_verified_at)과 함께.",
+   "verify_counts(invoked_by=...) — 검증 호출 경로·publish_path=false 를 기록. 5분 경로(check.sh ⓪ --refresh)는 이 함수를 부르지 않음(호출 지점: 04시 action.md `--verify-counts`).",
+   "mark_refresh_attempt/ok/fail + cache_health() — 갱신 실패(예외·timeout 강제종료) 시 last_error·last_failed_at·stale_age_sec·attempt_unfinished·consecutive_failures 를 상태(mr_refresh_state.json)와 게시(mr_refresh_state → monitor/latest.json research_cache_health)에 남긴다.",
+   "research/collab_ledger.py: monitor/latest.json 에 research_cache_health(라이브 계산) 추가."
+  ],
+  "tests": {
+   "at": "2026-11-27T12:55:10+09:00",
+   "all_pass": true,
+   "cases": [
+    {
+     "case": "verify_counts_records_identity",
+     "ok": true,
+     "detail": {
+      "rowid": 200,
+      "count_exact": 200,
+      "equal": true,
+      "invoked_by": "test:94th",
+      "publish_path": false
+     }
+    },
+    {
+     "case": "exact_used_when_unchanged",
+     "ok": true,
+     "detail": {
+      "candle_count_method": "count_exact",
+      "candle_count_verified_at": "2026-11-27T12:55:09+09:00",
+      "candle_count_verified_invalidated": false
+     }
+    },
+    {
+     "case": "invalidate_on_row_deletion",
+     "ok": true,
+     "detail": {
+      "n": 150,
+      "method": "rowid_max",
+      "reason": "rowid_decreased",
+      "invalidated_at": "2026-11-27T12:55:09+09:00",
+      "kept_snapshot": true
+     }
+    },
+    {
+     "case": "reverify_clears_invalidation",
+     "ok": true,
+     "detail": {
+      "n": 150,
+      "method": "count_exact",
+      "previous_invalidated": true
+     }
+    },
+    {
+     "case": "invalidate_on_vacuum",
+     "ok": true,
+     "detail": {
+      "n": 140,
+      "reason": "size_decreased",
+      "size_before": 28672,
+      "size_now": 20480
+     }
+    },
+    {
+     "case": "invalidate_on_db_replacement",
+     "ok": true,
+     "detail": {
+      "n": 160,
+      "reason": "db_replaced"
+     }
+    },
+    {
+     "case": "cache_health_reports_killed_attempt",
+     "ok": true,
+     "detail": {
+      "attempt_unfinished": true,
+      "last_error": "timeout_or_killed: 마지막 갱신 시도가 끝기록 없이 멈췄다(예: timeout 18초)",
+      "last_failed_at": "2026-11-27T12:55:10+09:00",
+      "stale_age_sec": 0.9499914646148682,
+      "cache_age_sec": 0.9499914646148682,
+      "consecutive_failures": 0
+     }
+    },
+    {
+     "case": "cache_health_ok_after_success",
+     "ok": true,
+     "detail": {
+      "attempt_unfinished": false,
+      "last_error": null,
+      "last_ok_at": "2026-11-27T12:55:10+09:00",
+      "cache_age_sec": -0.023411273956298828
+     }
+    },
+    {
+     "case": "built_doc_contains_cache_health",
+     "ok": true,
+     "detail": {
+      "keys": [
+       "cache_state",
+       "cache_health"
+      ]
+     }
+    },
+    {
+     "case": "cache_health_reports_exception",
+     "ok": true,
+     "detail": {
+      "last_error": "TimeoutError: simulated timeout",
+      "last_failed_at": "2026-11-27T12:55:10+09:00",
+      "consecutive_failures": 1,
+      "stale_age_sec": 0.009690523147583008
+     }
+    }
+   ]
+  },
+  "production_state": {
+   "verify_file": "scheduled-actions/📊-업비트-전진검증-채점/state/mr_db_facts_verify.json",
+   "refresh_state": "scheduled-actions/📊-업비트-전진검증-채점/state/mr_refresh_state.json",
+   "last_refresh": {
+    "attempt_started_at": "2026-11-27T12:54:50+09:00",
+    "attempt_started_epoch": 1795751690.2430284,
+    "attempt_pid": 14,
+    "attempt_kind": "refresh",
+    "last_ok_at": "2026-11-27T12:54:54+09:00",
+    "last_ok_epoch": 1795751694.3733125,
+    "attempt_finished_at": "2026-11-27T12:54:54+09:00",
+    "attempt_finished_epoch": 1795751694.3733125,
+    "last_ok_generated_at": "2026-11-27T12:54:50+09:00",
+    "last_ok_schema": 3,
+    "consecutive_failures": 0,
+    "last_error": null,
+    "last_error_at": null
+   }
+  },
+  "path_check": {
+   "five_minute_path_calls_verify": false,
+   "evidence": "grep verify-counts scheduled-actions/📊-업비트-전진검증-채점/check.sh → 0건; 04시 action.md 165행에서만 호출"
+  }
+ },
+ "files_changed": [
+  "research/p91_shadow_report.py (신규)",
+  "research/p91_shadow_latest.json (신규)",
+  "research/p91_blocks.py (+p91_shadow_block)",
+  "research/daily_report_generator.py (블록 등록 1줄)",
+  "research/collab_ledger.py (+p91_shadow 섹션, +research_cache_health)",
+  "research/auto_researcher.py",
+  "research/generation_rotation.py",
+  "research/monitor_research_20261120.py",
+  "scheduled-actions/🔬-자가발전-패턴-연구/check.sh",
+  "scheduled-actions/🔬-자가발전-패턴-연구/action.md",
+  "scheduled-actions/🌅-매일-04시-종합-성과-리뷰-보고서/action.md",
+  "research/test_p94_rowid_invalidation.py (신규)",
+  "research/backups_94th_p91/ (수정 전·후 사본)",
+  "research/backup_94th_p91.py / backup_94th_p91_b.py (역치환 백업 스크립트)"
+ ],
+ "boundaries": {
+  "live_enabled": false,
+  "live_orders": 0,
+  "external_messages_created": 0,
+  "frozen_strategies_untouched": true,
+  "scan_coverage_action_untouched": true,
+  "kr_action_untouched": true,
+  "note": "실거래·자동주문·동결 전략·발송 잠금 변경 0, 외부 발송 0. 📉-스캔-커버리지-감시·🇰🇷-한국주식-패턴-분석 폴더 수정 0."
+ },
+ "unverified": [
+  "운영 30분 회전이 새 코드로 도는 것은 다음 예약 회차부터 — 이번 보고 시점의 운영 로그는 아직 구 코드 회차.",
+  "00:00 UTC 이후 US 세션·VACUUM/분할 같은 실제 DB 교체 사건은 이번 작업 중 발생하지 않아, 무효화는 합성 케이스로만 검증.",
+  "P91 표본 15건·일 1블록 — 사전 기준(200건·10블록)에 미달해 성과 판정 아님."
+ ]
+}

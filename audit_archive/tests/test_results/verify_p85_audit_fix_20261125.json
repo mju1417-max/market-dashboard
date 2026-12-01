@@ -1,0 +1,117 @@
+{
+ "generated_kst": "2026-11-25",
+ "n_pass": 22,
+ "n_fail": 0,
+ "tests": [
+  {
+   "test": "T01 실제 04시 성과 평균 = sum/n(390)",
+   "pass": true,
+   "detail": "n=390 sum=-16.431 mean=-0.042131"
+  },
+  {
+   "test": "T01b 실제 GEN3 단독 381 분리",
+   "pass": true,
+   "detail": "{'n': 381, 'sum_pnl_pct': -15.046, 'mean_pnl_pct': -0.039491, 'source': 'track_a.p1.UPBIT_GEN3.confirmed_0400', 'label': 'GEN3 단독(381건) — 전체 390건과 분모가 다르다'}"
+  },
+  {
+   "test": "T01c 실제 consistency.ok",
+   "pass": true,
+   "detail": "{'n_total': 390, 'n_by_rule': 390, 'n_match': True, 'sum_total': -16.431, 'sum_by_rule': -16.431, 'sum_abs_diff': 0.0, 'sum_match': True, 'mean_total': -0.042131, 'mean_from_sum_diff': 2.31e-07, 'mean"
+  },
+  {
+   "test": "T02 픽스처: 390 평균 재계산·원본 불일치 탐지",
+   "pass": true,
+   "detail": "{'aggregate': 'UP 전체(GEN3+ZVOL) — n·sum·mean 이 같은 분모', 'n': 390, 'sum_pnl_pct': -16.431, 'mean_pnl_pct': -0.042131, 'mean_basis': 'sum_pnl_pct / n', 'wins': 171, 'slot3_return_pct': -2.456, 'slot3_mdd_pct': 3.515, 'cost_basis': '왕복 비용 차감 후'}"
+  },
+  {
+   "test": "T02b 픽스처: consistency.ok",
+   "pass": true,
+   "detail": "{'n_total': 390, 'n_by_rule': 390, 'n_match': True, 'sum_total': -16.431, 'sum_by_rule': -16.431, 'sum_abs_diff': 0.0, 'sum_match': True, 'mean_total': -0.042131, 'mean_from_sum_diff': 2.31e-07, 'mean_match': True, 'gen3_only_n': 381, 'gen3_distinct_from_total': True, 'rule': 'abs(sum_pnl_pct/n - mean_pnl_pct) < 1e-4 · n_by_rule == n_total · sum_by_rule == sum_total', 'ok': True}"
+  },
+  {
+   "test": "T03 전략별 합계 불일치 → ok=False",
+   "pass": true,
+   "detail": "sum_by_rule=-20.385 sum_total=-16.431"
+  },
+  {
+   "test": "T04 트랙A 없음 → 평균은 sum/n, GEN3 미확인",
+   "pass": true,
+   "detail": "{'n': '미확인', 'sum_pnl_pct': '미확인', 'mean_pnl_pct': '미확인', 'source': '파일 없음', 'label': 'GEN3 단독(381건) — 전체 390건과 분모가 다르다'}"
+  },
+  {
+   "test": "T05 KR 장중·장부 오래됨 → scoring_pending",
+   "pass": true,
+   "detail": "scoring_pending / 채점 예정 시각(15:45) 전 — 개장 중에는 일봉 채점이 없다. 마지막 채점 44185초 전"
+  },
+  {
+   "test": "T05b scoring_pending 이어도 send_locked 는 별도 필드",
+   "pass": true,
+   "detail": "True"
+  },
+  {
+   "test": "T06 KR 장마감 후·신규 채점 없음 → scoring_delayed",
+   "pass": true,
+   "detail": "scoring_delayed / 채점 예정 시각 경과 후 신규 평가 미확인 — 마지막 채점 50000초 전(평가 미확인·지연)"
+  },
+  {
+   "test": "T07 KR 신선·후보 0 → no_candidates",
+   "pass": true,
+   "detail": "no_candidates / 보낼 종목 없음"
+  },
+  {
+   "test": "T08 후보·준비 있고 자격 0 → qualified_zero",
+   "pass": true,
+   "detail": "qualified_zero / 후보 4·준비 4건이나 전략 자격 0건(차단: version_approved, cost_adjusted_ci_low) — 이는 후보 없음도 발송 잠금도 아니다"
+  },
+  {
+   "test": "T08b qualified_zero 와 send_locked 동시 표기",
+   "pass": true,
+   "detail": "게이트 닫힘"
+  },
+  {
+   "test": "T09 후보 있고 준비 0 → below_threshold",
+   "pass": true,
+   "detail": "below_threshold / 후보 3건 중 기준 통과(ready) 0건"
+  },
+  {
+   "test": "T10 게이트 닫힘+자격 있음 → send_locked",
+   "pass": true,
+   "detail": "send_locked / 발송 비활성·실패"
+  },
+  {
+   "test": "T11 공백 3분류 분리 게시",
+   "pass": true,
+   "detail": "{\"outage_minutes\": 359, \"outage_window_kst\": [\"11-24 22:03\", \"11-25 04:03\"], \"backfilled\": {\"minutes_with_any_bar\": 360, \"bars\": 28011, \"symbols\": 301}, \"unqueried\": {\"capped_200_markets\": 36, \"head_m"
+  },
+  {
+   "test": "T11b 0·34분 원인 표기",
+   "pass": true,
+   "detail": "{'track_a_json_minutes_with_any_bar': 0, 'track_a_report_recovered_minutes': 34, 'track_a_report_recovered_bars': 1992, 'track_a_report_symbols': '201/303'}"
+  },
+  {
+   "test": "T12 CUSUM 3계층 구분",
+   "pass": true,
+   "detail": "{\"historical_oos_90d\": 4, \"receipt_replay_layer2\": 3, \"live_shadow\": \"미실행\"}"
+  },
+  {
+   "test": "T13 공개 적합성 — 금지 문자열 없음",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "test": "T14 손상 파일에도 절 격리(전 절 ok·사유 표기)",
+   "pass": true,
+   "detail": "{\"elapsed_ms\": 33, \"budget_ms\": 5000, \"sections\": {\"usage_accounting\": {\"status\": \"ok\"}, \"recommendation_judgement\": {\"status\": \"ok\"}, \"collection\": {\"status\": \"ok\"}, \"performance_0400\": {\"status\": \"o"
+  },
+  {
+   "test": "T14b 예산 0 → 미확인으로 남기고 반환",
+   "pass": true,
+   "detail": "{\"elapsed_ms\": 0, \"budget_ms\": 0, \"sections\": {\"usage_accounting\": {\"status\": \"unconfirmed\", \"reason\": \"budget\"}, \"recommendation_judgement\": {\"status\": \"unconfirmed\", \"reason\": \"budget\"}, \"collection"
+  },
+  {
+   "test": "T15 build_latest: 최상위 키 보존 + audit 추가",
+   "pass": true,
+   "detail": "audit,candle_count_audit,forward_tracks,generated_at,markets,note,research,research_consistency,schema,stale_gate,totals"
+  }
+ ]
+}

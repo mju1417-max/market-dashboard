@@ -1,0 +1,543 @@
+{
+ "rule_id": "P100_REG_GATE_R2",
+ "version": "p100/1.0.0",
+ "generated_at": "2026-11-28T09:42:22",
+ "tier": "전진검증 중 · 비거래",
+ "gate": {
+  "r2": {
+   "field": "btc_ret_60m",
+   "op": ">=",
+   "thr": 0.0,
+   "unit": "%",
+   "action": "진입 차단(R2)"
+  },
+  "r1": {
+   "field": "breadth_60m",
+   "op": ">=",
+   "thr": 0.4,
+   "action": "진입 차단(R1)"
+  },
+  "r4": "R1 or R2 (공격형)"
+ },
+ "params": {
+  "feat_asof": "신호봉 시작 t 직전 완료봉(ts<=t-60)",
+  "max_age_min": 5,
+  "min_valid": 50,
+  "up_db": "<WORKSPACE>/scheduled-actions/📈-업비트-모의투자-분석/state/upbit_1m.replica.db",
+  "ledgers": [
+   "forward_trades_gen2.json",
+   "forward_trades_gen3.json",
+   "forward_trades_zvol.json"
+  ],
+  "note": "원장·DB mode=ro. 진입 재시뮬레이션 없음 — 원장 실제 진입의 paired 분해."
+ },
+ "verify_plan": {
+  "min_labelled": 200,
+  "min_days": 5,
+  "criteria": [
+   "①차단군 평균 < 잔존군 평균 5일 연속",
+   "②일블록 부트스트랩 95% CI 하한 > 0",
+   "③차단율 <= 35%",
+   "④GEN3·ZVOL 양쪽 같은 부호"
+  ],
+  "note": "p100 리포트 6항 승격조건. 충족 전 표기는 '전진검증 중 · 비거래'. 이 액션은 승격하지 않는다."
+ },
+ "registered_at": "2026-11-28T09:34:31",
+ "last_tick_at": "2026-11-28T09:36:35",
+ "forward": {
+  "basis_mix": {},
+  "n_closed": 0,
+  "n_obs": 11,
+  "n_gate_ok": 0,
+  "n_blocked": 0,
+  "block_rate": null,
+  "A": {
+   "n": 0,
+   "mean_pct": null,
+   "win_rate": null,
+   "pf": null,
+   "sum_pct": null,
+   "mdd_pct": null
+  },
+  "B": {
+   "n": 0,
+   "mean_pct": null,
+   "win_rate": null,
+   "pf": null,
+   "sum_pct": null,
+   "mdd_pct": null
+  },
+  "blocked": {
+   "n": 0,
+   "mean_pct": null,
+   "win_rate": null,
+   "pf": null,
+   "sum_pct": null,
+   "mdd_pct": null
+  },
+  "delta_pct": null,
+  "by_track": {},
+  "by_day": [],
+  "criteria": {},
+  "variants": {}
+ },
+ "forward_r4": {
+  "n_closed": 0
+ },
+ "maturity": {
+  "n_labelled": 0,
+  "days": 0,
+  "min_labelled": 200,
+  "min_days": 5,
+  "matured": false
+ },
+ "retro": {
+  "n": 1708,
+  "stats": {
+   "n_obs": 1708,
+   "n_gate_ok": 1708,
+   "n_closed": 1708,
+   "basis_mix": {
+    "entry_fallback": 95,
+    "signal_bar": 13,
+    "decision_at_signal": 301,
+    "received_bar": 1299
+   },
+   "n_blocked": 559,
+   "block_rate": 0.3273,
+   "A": {
+    "n": 1708,
+    "mean_pct": -0.0349,
+    "win_rate": 44.61,
+    "pf": 0.9581,
+    "sum_pct": -59.646,
+    "mdd_pct": 266.043
+   },
+   "B": {
+    "n": 1149,
+    "mean_pct": 0.0527,
+    "win_rate": 46.74,
+    "pf": 1.0726,
+    "sum_pct": 60.595,
+    "mdd_pct": 165.624
+   },
+   "blocked": {
+    "n": 559,
+    "mean_pct": -0.2151,
+    "win_rate": 40.25,
+    "pf": 0.7955,
+    "sum_pct": -120.241,
+    "mdd_pct": 149.36
+   },
+   "delta_pct": 0.0876,
+   "sum_gain_pct": 120.241,
+   "mdd_change_pct": 100.419,
+   "variants": {
+    "r2": {
+     "flag": "regime_block_r2",
+     "A": {
+      "n": 1708,
+      "mean_pct": -0.0349,
+      "win_rate": 44.61,
+      "pf": 0.9581,
+      "sum_pct": -59.646,
+      "mdd_pct": 266.043
+     },
+     "B": {
+      "n": 1149,
+      "mean_pct": 0.0527,
+      "win_rate": 46.74,
+      "pf": 1.0726,
+      "sum_pct": 60.595,
+      "mdd_pct": 165.624
+     },
+     "blocked": {
+      "n": 559,
+      "mean_pct": -0.2151,
+      "win_rate": 40.25,
+      "pf": 0.7955,
+      "sum_pct": -120.241,
+      "mdd_pct": 149.36
+     },
+     "block_rate": 0.3273,
+     "delta_pct": 0.0876,
+     "sum_gain_pct": 120.241,
+     "mdd_reduction_pct": 100.419
+    },
+    "r4": {
+     "flag": "regime_block_r4",
+     "A": {
+      "n": 1708,
+      "mean_pct": -0.0349,
+      "win_rate": 44.61,
+      "pf": 0.9581,
+      "sum_pct": -59.646,
+      "mdd_pct": 266.043
+     },
+     "B": {
+      "n": 1016,
+      "mean_pct": 0.0629,
+      "win_rate": 47.54,
+      "pf": 1.0889,
+      "sum_pct": 63.929,
+      "mdd_pct": 171.284
+     },
+     "blocked": {
+      "n": 692,
+      "mean_pct": -0.1786,
+      "win_rate": 40.32,
+      "pf": 0.8244,
+      "sum_pct": -123.575,
+      "mdd_pct": 175.977
+     },
+     "block_rate": 0.4052,
+     "delta_pct": 0.0978,
+     "sum_gain_pct": 123.575,
+     "mdd_reduction_pct": 94.759
+    },
+    "r2_at_decision": {
+     "flag": "regime_block_r2_at_decision",
+     "A": {
+      "n": 1708,
+      "mean_pct": -0.0349,
+      "win_rate": 44.61,
+      "pf": 0.9581,
+      "sum_pct": -59.646,
+      "mdd_pct": 266.043
+     },
+     "B": {
+      "n": 1150,
+      "mean_pct": 0.1427,
+      "win_rate": 47.39,
+      "pf": 1.1984,
+      "sum_pct": 164.096,
+      "mdd_pct": 268.685
+     },
+     "blocked": {
+      "n": 558,
+      "mean_pct": -0.401,
+      "win_rate": 38.89,
+      "pf": 0.6242,
+      "sum_pct": -223.742,
+      "mdd_pct": 224.507
+     },
+     "block_rate": 0.3267,
+     "delta_pct": 0.1776,
+     "sum_gain_pct": 223.742,
+     "mdd_reduction_pct": -2.642
+    },
+    "r2_at_signal": {
+     "flag": "regime_block_r2_at_signal",
+     "A": {
+      "n": 1708,
+      "mean_pct": -0.0349,
+      "win_rate": 44.61,
+      "pf": 0.9581,
+      "sum_pct": -59.646,
+      "mdd_pct": 266.043
+     },
+     "B": {
+      "n": 1182,
+      "mean_pct": 0.0575,
+      "win_rate": 46.28,
+      "pf": 1.0781,
+      "sum_pct": 67.943,
+      "mdd_pct": 232.652
+     },
+     "blocked": {
+      "n": 526,
+      "mean_pct": -0.2426,
+      "win_rate": 40.87,
+      "pf": 0.7693,
+      "sum_pct": -127.589,
+      "mdd_pct": 147.028
+     },
+     "block_rate": 0.308,
+     "delta_pct": 0.0924,
+     "sum_gain_pct": 127.589,
+     "mdd_reduction_pct": 33.391
+    },
+    "r2_at_entry": {
+     "flag": "regime_block_r2_at_entry",
+     "A": {
+      "n": 1708,
+      "mean_pct": -0.0349,
+      "win_rate": 44.61,
+      "pf": 0.9581,
+      "sum_pct": -59.646,
+      "mdd_pct": 266.043
+     },
+     "B": {
+      "n": 1118,
+      "mean_pct": 0.1221,
+      "win_rate": 46.78,
+      "pf": 1.1672,
+      "sum_pct": 136.473,
+      "mdd_pct": 249.377
+     },
+     "blocked": {
+      "n": 590,
+      "mean_pct": -0.3324,
+      "win_rate": 40.51,
+      "pf": 0.6766,
+      "sum_pct": -196.119,
+      "mdd_pct": 196.884
+     },
+     "block_rate": 0.3454,
+     "delta_pct": 0.157,
+     "sum_gain_pct": 196.119,
+     "mdd_reduction_pct": 16.666
+    }
+   },
+   "days": 11,
+   "by_track": {
+    "UPBIT_GEN3": {
+     "A": {
+      "n": 1613,
+      "mean_pct": -0.023,
+      "win_rate": 45.01,
+      "pf": 0.9705,
+      "sum_pct": -37.102,
+      "mdd_pct": 269.737
+     },
+     "B": {
+      "n": 1101,
+      "mean_pct": 0.0509,
+      "win_rate": 46.96,
+      "pf": 1.0742,
+      "sum_pct": 56.027,
+      "mdd_pct": 178.75
+     },
+     "blocked_n": 512,
+     "block_rate": 0.3174,
+     "delta_pct": 0.0739
+    },
+    "UP_ZVOL_GATE": {
+     "A": {
+      "n": 95,
+      "mean_pct": -0.2373,
+      "win_rate": 37.89,
+      "pf": 0.8618,
+      "sum_pct": -22.544,
+      "mdd_pct": 36.432
+     },
+     "B": {
+      "n": 48,
+      "mean_pct": 0.0952,
+      "win_rate": 41.67,
+      "pf": 1.0576,
+      "sum_pct": 4.568,
+      "mdd_pct": 32.192
+     },
+     "blocked_n": 47,
+     "block_rate": 0.4947,
+     "delta_pct": 0.3325
+    }
+   },
+   "by_day": [
+    {
+     "day": "2026-11-18",
+     "n": 23,
+     "A_mean": -0.7165,
+     "B_mean": -0.6724,
+     "blocked_n": 4,
+     "blocked_mean": -0.9257,
+     "delta_pct": 0.0441
+    },
+    {
+     "day": "2026-11-19",
+     "n": 89,
+     "A_mean": 0.0138,
+     "B_mean": 0.0727,
+     "blocked_n": 29,
+     "blocked_mean": -0.1079,
+     "delta_pct": 0.0589
+    },
+    {
+     "day": "2026-11-20",
+     "n": 259,
+     "A_mean": -0.3275,
+     "B_mean": 0.0086,
+     "blocked_n": 84,
+     "blocked_mean": -1.0276,
+     "delta_pct": 0.3361
+    },
+    {
+     "day": "2026-11-21",
+     "n": 89,
+     "A_mean": -0.4406,
+     "B_mean": -0.435,
+     "blocked_n": 17,
+     "blocked_mean": -0.4643,
+     "delta_pct": 0.0056
+    },
+    {
+     "day": "2026-11-22",
+     "n": 42,
+     "A_mean": 1.2332,
+     "B_mean": 0.9123,
+     "blocked_n": 19,
+     "blocked_mean": 1.6216,
+     "delta_pct": -0.3209
+    },
+    {
+     "day": "2026-11-23",
+     "n": 138,
+     "A_mean": 1.1288,
+     "B_mean": 0.9148,
+     "blocked_n": 40,
+     "blocked_mean": 1.653,
+     "delta_pct": -0.214
+    },
+    {
+     "day": "2026-11-24",
+     "n": 436,
+     "A_mean": -0.0721,
+     "B_mean": -0.024,
+     "blocked_n": 114,
+     "blocked_mean": -0.2079,
+     "delta_pct": 0.0481
+    },
+    {
+     "day": "2026-11-25",
+     "n": 185,
+     "A_mean": -0.387,
+     "B_mean": -0.269,
+     "blocked_n": 34,
+     "blocked_mean": -0.911,
+     "delta_pct": 0.118
+    },
+    {
+     "day": "2026-11-26",
+     "n": 200,
+     "A_mean": -0.1009,
+     "B_mean": 0.1274,
+     "blocked_n": 111,
+     "blocked_mean": -0.284,
+     "delta_pct": 0.2283
+    },
+    {
+     "day": "2026-11-27",
+     "n": 185,
+     "A_mean": -0.037,
+     "B_mean": 0.0251,
+     "blocked_n": 89,
+     "blocked_mean": -0.1039,
+     "delta_pct": 0.0621
+    },
+    {
+     "day": "2026-11-28",
+     "n": 62,
+     "A_mean": 0.034,
+     "B_mean": 0.5179,
+     "blocked_n": 18,
+     "blocked_mean": -1.1487,
+     "delta_pct": 0.4839
+    }
+   ],
+   "criteria": {
+    "crit1_blocked_worse_consec_days": 5,
+    "crit1_pass": true,
+    "crit2_delta_day_ci": [
+     -0.0442,
+     0.1992
+    ],
+    "crit2_pass": false,
+    "crit3_block_rate": 0.3273,
+    "crit3_pass": true,
+    "crit4_by_track_signs": {
+     "UPBIT_GEN3": 0.0739,
+     "UP_ZVOL_GATE": 0.3325
+    },
+    "crit4_pass": true
+   }
+  },
+  "r4": {
+   "n_closed": 1708,
+   "A": {
+    "n": 1708,
+    "mean_pct": -0.0349,
+    "win_rate": 44.61,
+    "pf": 0.9581,
+    "sum_pct": -59.646,
+    "mdd_pct": 266.043
+   },
+   "B": {
+    "n": 1016,
+    "mean_pct": 0.0629,
+    "win_rate": 47.54,
+    "pf": 1.0889,
+    "sum_pct": 63.929,
+    "mdd_pct": 171.284
+   },
+   "blocked": {
+    "n": 692,
+    "mean_pct": -0.1786,
+    "win_rate": 40.32,
+    "pf": 0.8244,
+    "sum_pct": -123.575,
+    "mdd_pct": 175.977
+   },
+   "block_rate": 0.4052,
+   "delta_pct": 0.0978
+  },
+  "seed": {
+   "built_at": "2026-11-28T09:34:31",
+   "built_epoch": 1795826071,
+   "rows": 1708,
+   "cohort_n": 1708,
+   "max_entry_epoch": 1795824540,
+   "db": "upbit_1m.db",
+   "ledger_decode": {
+    "n": 1708,
+    "A": {
+     "n": 1708,
+     "mean_pct": -0.0349,
+     "win_rate": 44.61,
+     "pf": 0.9581,
+     "sum_pct": -59.646,
+     "mdd_pct": 266.043
+    },
+    "B": {
+     "n": 1118,
+     "mean_pct": 0.1221,
+     "win_rate": 46.78,
+     "pf": 1.1672,
+     "sum_pct": 136.473,
+     "mdd_pct": 249.377
+    },
+    "blocked": {
+     "n": 590,
+     "mean_pct": -0.3324,
+     "win_rate": 40.51,
+     "pf": 0.6766,
+     "sum_pct": -196.119,
+     "mdd_pct": 196.884
+    },
+    "block_rate": 0.3454,
+    "delta_pct": 0.157
+   },
+   "p100_reference": {
+    "n": 1706,
+    "A_mean": -0.0344,
+    "B_mean": 0.1202,
+    "blocked_mean": -0.3276,
+    "block_rate": 0.3453,
+    "B_pf": 1.1645,
+    "B_win": 46.73,
+    "source": "research/reports/p100_regime_loss_gate_20261128.md 4.1 / p100_console.txt"
+   },
+   "note": "retro 는 p100 분석 구간 재계산이다 — 판정 표본이 아니고 구현 재현성·현재 그림 확인용. ledger_decode 는 p100 과 같은 정의(진입 시점 직전 완료봉)로 계산한 값이다."
+  },
+  "built_at": "2026-11-28T09:34:31"
+ },
+ "counts": {
+  "obs_total": 11,
+  "obs_forward": 11,
+  "gate_ok": 11,
+  "gate_pending": 0
+ },
+ "state_file": "scheduled-actions/🔬-p100-장세게이트-r2-shadow/state/p100_reg_gate_r2_shadow.json",
+ "retro_file": "scheduled-actions/🔬-p100-장세게이트-r2-shadow/state/retro_seed.json",
+ "note": "retro = p100 분석 구간 재계산(판정 표본 아님, 구현 재현성·현재 그림 확인용). forward = 이 섀도가 직접 관측한 표본이며 판정은 forward 로만 한다. 차단군 손익은 '원장이 실제로 진입한 그 거래'의 실현 손익이다(차단은 기회 상실만 기록). 주 판정 기준(regime)은 판단 시점 t(신호 확정)에 알 수 있었던 마지막 완료봉이며, r2_at_signal 은 보수적 변형, r2_at_entry 는 p100 정의와의 대조값이다."
+}

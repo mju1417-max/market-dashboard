@@ -1,0 +1,148 @@
+{
+ "engine": "verify_p41_checkpoint",
+ "at": "2026-11-21 06:38:44",
+ "part": "D",
+ "ok": true,
+ "passed": 4,
+ "total": 4,
+ "sec": 95.8,
+ "tests": [
+  {
+   "test": "D 상태 의미가 코드에 정의됨",
+   "ok": true,
+   "detail": {
+    "keys": [
+     "budget_stop",
+     "checkpoint_status",
+     "data_cutoff",
+     "deferred_steps",
+     "ingest_partial",
+     "input_snapshot_id",
+     "new_rows",
+     "no_new_data",
+     "resume_decision",
+     "run_status"
+    ]
+   }
+  },
+  {
+   "test": "D 상태 상호관계 위반 0건(격리 회차)",
+   "ok": true,
+   "detail": {
+    "checked": 1,
+    "rows": [
+     [
+      "budget_stop",
+      "partial_checkpoint",
+      "[5, 6, 7, 8]"
+     ]
+    ],
+    "violations": [],
+    "legacy_pre_fix": [
+     {
+      "status": "budget_stop",
+      "ckst": "ok",
+      "n": 2
+     },
+     {
+      "status": "ingest_partial",
+      "ckst": "ok",
+      "n": 2
+     }
+    ]
+   }
+  },
+  {
+   "test": "D budget_stop/ingest_partial 이 partial_checkpoint 로 기록됨",
+   "ok": true,
+   "detail": {
+    "status": "budget_stop",
+    "ckst": "partial_checkpoint",
+    "deferred": [
+     5,
+     6,
+     7,
+     8
+    ],
+    "sec": 7.4,
+    "rc": 2
+   }
+  },
+  {
+   "test": "D no_new_data(평가 생략)와 new_rows 는 독립 — 상태 분포 기록",
+   "ok": true,
+   "detail": {
+    "second_status": "no_new_data",
+    "second_new_rows": 0,
+    "first_status": "completed",
+    "live_dist": {
+     "budget_stop/-": 1,
+     "budget_stop/error": 3,
+     "budget_stop/ok": 2,
+     "budget_stop/partial_checkpoint": 1,
+     "completed/-": 2,
+     "completed/ok": 1,
+     "error/-": 7,
+     "error/partial_checkpoint": 1,
+     "ingest_partial/-": 17,
+     "ingest_partial/ok": 2,
+     "ingest_partial/partial_checkpoint": 3,
+     "interrupted/-": 17,
+     "no_new_data/-": 17,
+     "no_new_data/ok": 26
+    },
+    "sample_row": [
+     "ROT_1d1cfd1165ec",
+     "no_new_data",
+     "[{\"step_no\": 1, \"step_name\": \"preserve_prev\", \"status\": \"ok\"}, {\"step_no\": 2, \"step_name\": \"new_range\", \"status\": \"skipped_no_new_data\"}, {\"step_no\": 3, \"step_name\": \"versions_hashes\", \"status\": \"skipped_no_new_data\"}, {\"step_no\": 5, \"step_name\": \"store_pass_fail\", \"status\": \"skipped_no_new_data\"}, {\"step_no\": 6, \"step_name\": \"shadow_register\", \"status\": \"ok\"}, {\"step_no\": 7, \"step_name\": \"failure_link\", \"status\": \"ok\"}]"
+    ]
+   }
+  }
+ ],
+ "detail": {
+  "D": {
+   "rows": [
+    [
+     "budget_stop",
+     "partial",
+     "partial_checkpoint",
+     "[5, 6, 7, 8]"
+    ]
+   ],
+   "violations": [],
+   "live_dist": {
+    "budget_stop/-": 1,
+    "budget_stop/error": 3,
+    "budget_stop/ok": 2,
+    "budget_stop/partial_checkpoint": 1,
+    "completed/-": 2,
+    "completed/ok": 1,
+    "error/-": 7,
+    "error/partial_checkpoint": 1,
+    "ingest_partial/-": 17,
+    "ingest_partial/ok": 2,
+    "ingest_partial/partial_checkpoint": 3,
+    "interrupted/-": 17,
+    "no_new_data/-": 17,
+    "no_new_data/ok": 26
+   },
+   "small": {
+    "status": "budget_stop",
+    "ckst": "partial_checkpoint",
+    "deferred": [
+     5,
+     6,
+     7,
+     8
+    ],
+    "rc": 2,
+    "sec": 7.4
+   },
+   "second": {
+    "status": "no_new_data",
+    "new_rows": 0
+   }
+  }
+ },
+ "note": "격리 사본(tmp/p41_verify)·SIGKILL 장애주입. 운영 원장은 읽기전용 스냅숏으로만 사용."
+}

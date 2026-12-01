@@ -1,0 +1,723 @@
+{
+ "generated_at": "2026-11-23T14:51:55+09:00",
+ "n_pass": 24,
+ "n": 24,
+ "checks": [
+  {
+   "id": "V1",
+   "name": "p68 산출물 20개 해시 불변(읽기 전용 참고)",
+   "pass": true,
+   "detail": {
+    "checked": 20,
+    "mismatch": []
+   }
+  },
+  {
+   "id": "V2",
+   "name": "쓰기 경로 p69 전용(운영·예약·GitHub 무접촉)",
+   "pass": true,
+   "detail": {
+    "ledger": "<WORKSPACE>/research/.p69_track_b/p69_multimarket_ledger.db",
+    "ok": true
+   }
+  },
+  {
+   "id": "V3",
+   "name": "134,530건 HISTORICAL_REPLAY 분리 + 생성시각 교정",
+   "pass": true,
+   "detail": {
+    "historical_replay": 134530,
+    "live": 315,
+    "created_eq_decision": 0,
+    "legacy_eq_decision": 134530
+   }
+  },
+  {
+   "id": "V4",
+   "name": "재생 건 실제 생성-결정 지연 실측(전부 결정 이후 생성)",
+   "pass": true,
+   "detail": {
+    "min_s": 2325,
+    "avg_s": 167196.4,
+    "max_s": 389649,
+    "avg_h": 46.4,
+    "max_h": 108.2
+   }
+  },
+  {
+   "id": "V5",
+   "name": "상태 4분류 합 = 134,530×4 + LIVE×4, 단일 PENDING 없음",
+   "pass": true,
+   "detail": {
+    "total": 539380,
+    "expect": 539380,
+    "status": {
+     "CONFIRMED": 239907,
+     "NOT_MATURED": 164427,
+     "NO_DATA": 135046
+    }
+   }
+  },
+  {
+   "id": "V5b",
+   "name": "초기 미확정 407,975 3분할 기록",
+   "pass": true,
+   "detail": {
+    "p68_pending": 407975,
+    "initial_split": {
+     "NOT_MATURED": 163167,
+     "READY_UNPROCESSED": 239907,
+     "NO_DATA": 135046
+    },
+    "note": "READY_UNPROCESSED는 확정 단계에서 실제 outcomes로 처리되어 최종 0"
+   }
+  },
+  {
+   "id": "V6",
+   "name": "확정시각 ≥ 라벨 종료(미래 결과 전 확정 0건)",
+   "pass": true,
+   "detail": {
+    "outcomes": 239907,
+    "violations": 0
+   }
+  },
+  {
+   "id": "V7",
+   "name": "영수증 3분류·RECEIPT_MISSING 수신시각 미생성·proven은 수신≤결정",
+   "pass": true,
+   "detail": {
+    "sources": {
+     "ASSUMED_120S_NOT_PROVEN": 32211,
+     "BAR_RECEIPT_LAST1M": 51284,
+     "RECEIPT_MISSING": 51035
+    },
+    "proven": 13421,
+    "violations_missing": 0,
+    "violations_proven": 0,
+    "proven_pct": 9.98
+   }
+  },
+  {
+   "id": "V8",
+   "name": "KR·US 가정 수신 120초는 ASSUMED_120S_NOT_PROVEN로 명시(증명 아님)",
+   "pass": true,
+   "detail": {
+    "n": 32211
+   }
+  },
+  {
+   "id": "V9",
+   "name": "p68 학습 라벨이 시험구간 관통(72h) 실측 — p69는 0",
+   "pass": true,
+   "detail": {
+    "p68_72h": {
+     "UP": [
+      87105,
+      261551
+     ],
+     "KR": [
+      21484,
+      52974
+     ],
+     "US": [
+      12273,
+      51859
+     ]
+    },
+    "p69_all_zero": true,
+    "rows": [
+     {
+      "market": "UP",
+      "horizon": "2h",
+      "p68_train": 261551,
+      "p68_leak_into_test": 0,
+      "p68_leak_pct": 0.0,
+      "p68_val_leak": 4055,
+      "p68_val": 46031,
+      "p69_fit": 254259,
+      "p69_calib": 37812,
+      "p69_leak_fit": 0,
+      "p69_leak_calib": 0
+     },
+     {
+      "market": "UP",
+      "horizon": "6h",
+      "p68_train": 261551,
+      "p68_leak_into_test": 0,
+      "p68_leak_pct": 0.0,
+      "p68_val_leak": 12008,
+      "p68_val": 46031,
+      "p69_fit": 246966,
+      "p69_calib": 30097,
+      "p69_leak_fit": 0,
+      "p69_leak_calib": 0
+     },
+     {
+      "market": "UP",
+      "horizon": "24h",
+      "p68_train": 261551,
+      "p68_leak_into_test": 31,
+      "p68_leak_pct": 0.01,
+      "p68_val_leak": 45893,
+      "p68_val": 46031,
+      "p69_fit": 213955,
+      "p69_calib": 0,
+      "p69_leak_fit": 0,
+      "p69_leak_calib": 0
+     },
+     {
+      "market": "UP",
+      "horizon": "72h",
+      "p68_train": 261551,
+      "p68_leak_into_test": 87105,
+      "p68_leak_pct": 33.3,
+      "p68_val_leak": 25653,
+      "p68_val": 25653,
+      "p69_fit": 130458,
+      "p69_calib": 0,
+      "p69_leak_fit": 0,
+      "p69_leak_calib": 0
+     },
+     {
+      "market": "KR",
+      "horizon": "2h",
+      "p68_train": 52974,
+      "p68_leak_into_test": 0,
+      "p68_leak_pct": 0.0,
+      "p68_val_leak": 0,
+      "p68_val": 10539,
+      "p69_fit": 52974,
+      "p69_calib": 10539,
+      "p69_leak_fit": 0,
+      "p69_leak_calib": 0
+     },
+     {
+      "market": "KR",
+      "horizon": "6h",
+      "p68_train": 52974,
+      "p68_leak_into_test": 0,
+      "p68_leak_pct": 0.0,
+      "p68_val_leak": 0,
+      "p68_val": 10539,
+      "p69_fit": 52974,
+      "p69_calib": 10539,
+      "p69_leak_fit": 0,
+      "p69_leak_calib": 0
+     },
+     {
+      "market": "KR",
+      "horizon": "24h",
+      "p68_train": 52974,
+      "p68_leak_into_test": 0,
+      "p68_leak_pct": 0.0,
+      "p68_val_leak": 10539,
+      "p68_val": 10539,
+      "p69_fit": 42245,
+      "p69_calib": 0,
+      "p69_leak_fit": 0,
+      "p69_leak_calib": 0
+     },
+     {
+      "market": "KR",
+      "horizon": "72h",
+      "p68_train": 52974,
+      "p68_leak_into_test": 21484,
+      "p68_leak_pct": 40.56,
+      "p68_val_leak": 10539,
+      "p68_val": 10539,
+      "p69_fit": 31490,
+      "p69_calib": 0,
+      "p69_leak_fit": 0,
+      "p69_leak_calib": 0
+     },
+     {
+      "market": "US",
+      "horizon": "2h",
+      "p68_train": 51859,
+      "p68_leak_into_test": 0,
+      "p68_leak_pct": 0.0,
+      "p68_val_leak": 6,
+      "p68_val": 10656,
+      "p69_fit": 51007,
+      "p69_calib": 10650,
+      "p69_leak_fit": 0,
+      "p69_leak_calib": 0
+     },
+     {
+      "market": "US",
+      "horizon": "6h",
+      "p68_train": 51859,
+      "p68_leak_into_test": 0,
+      "p68_leak_pct": 0.0,
+      "p68_val_leak": 6,
+      "p68_val": 10656,
+      "p69_fit": 51007,
+      "p69_calib": 10650,
+      "p69_leak_fit": 0,
+      "p69_leak_calib": 0
+     },
+     {
+      "market": "US",
+      "horizon": "24h",
+      "p68_train": 51859,
+      "p68_leak_into_test": 0,
+      "p68_leak_pct": 0.0,
+      "p68_val_leak": 10506,
+      "p68_val": 10656,
+      "p69_fit": 39586,
+      "p69_calib": 0,
+      "p69_leak_fit": 0,
+      "p69_leak_calib": 0
+     },
+     {
+      "market": "US",
+      "horizon": "72h",
+      "p68_train": 51859,
+      "p68_leak_into_test": 12273,
+      "p68_leak_pct": 23.67,
+      "p68_val_leak": 10650,
+      "p68_val": 10650,
+      "p69_fit": 39586,
+      "p69_calib": 0,
+      "p69_leak_fit": 0,
+      "p69_leak_calib": 0
+     }
+    ]
+   }
+  },
+  {
+   "id": "V10",
+   "name": "p68 보정(VAL) 라벨 누수 실측 — 24h/72h 대부분 관통",
+   "pass": true,
+   "detail": {
+    "UP/24h": [
+     45893,
+     46031
+    ],
+    "UP/72h": [
+     25653,
+     25653
+    ],
+    "KR/24h": [
+     10539,
+     10539
+    ],
+    "KR/72h": [
+     10539,
+     10539
+    ],
+    "US/24h": [
+     10506,
+     10656
+    ],
+    "US/72h": [
+     10650,
+     10650
+    ]
+   }
+  },
+  {
+   "id": "V11",
+   "name": "p68 모델은 결정시각 이후 학습(모델 존재성 위반) · p69는 라벨컷오프 ≤ 시험시작",
+   "pass": true,
+   "detail": {
+    "p68": {
+     "UP": {
+      "p68_trained_at": "2026-11-23T11:41:55+09:00",
+      "replay_rows": 99176,
+      "decision_before_model": 99176
+     },
+     "KR": {
+      "p68_trained_at": "2026-11-23T11:42:08+09:00",
+      "replay_rows": 15672,
+      "decision_before_model": 15672
+     },
+     "US": {
+      "p68_trained_at": "2026-11-23T11:42:21+09:00",
+      "replay_rows": 19997,
+      "decision_before_model": 19997
+     }
+    },
+    "p69_cut": {
+     "UP": 1795093200,
+     "KR": 1794808800,
+     "US": 1794862200
+    }
+   }
+  },
+  {
+   "id": "V12",
+   "name": "누수 교정 후 동일 재생 행 성능 재계산(비용 차감 순수익)",
+   "pass": true,
+   "detail": {
+    "table": {
+     "UP/2h": {
+      "n": 74958,
+      "base_hit5": 0.0422,
+      "auc_p68": 0.8335,
+      "auc_unpurged": 0.8414,
+      "auc_purged": 0.8392,
+      "topk_net_p68": -2.2833,
+      "topk_net_purged": -2.1557,
+      "topk_prec_purged": 0.3698,
+      "receipt_proven_n": 11982
+     },
+     "UP/6h": {
+      "n": 67531,
+      "base_hit5": 0.1393,
+      "auc_p68": 0.7409,
+      "auc_unpurged": 0.7398,
+      "auc_purged": 0.7317,
+      "topk_net_p68": -2.0788,
+      "topk_net_purged": -1.5393,
+      "topk_prec_purged": 0.4874,
+      "receipt_proven_n": 10637
+     },
+     "UP/24h": {
+      "n": 44257,
+      "base_hit5": 0.3816,
+      "auc_p68": 0.6527,
+      "auc_unpurged": 0.662,
+      "auc_purged": 0.6643,
+      "topk_net_p68": -1.5716,
+      "topk_net_purged": -2.7272,
+      "topk_prec_purged": 0.552,
+      "receipt_proven_n": 3937
+     },
+     "KR/2h": {
+      "n": 10179,
+      "base_hit5": 0.0287,
+      "auc_p68": 0.7326,
+      "auc_unpurged": 0.7369,
+      "auc_purged": 0.7369,
+      "topk_net_p68": -1.234,
+      "topk_net_purged": -1.933,
+      "topk_prec_purged": 0.0495,
+      "receipt_proven_n": 0
+     },
+     "KR/6h": {
+      "n": 319,
+      "base_hit5": 0.047,
+      "auc_p68": 0.6592,
+      "auc_unpurged": 0.7338,
+      "auc_purged": 0.7338,
+      "topk_net_p68": -3.6743,
+      "topk_net_purged": -3.7242,
+      "topk_prec_purged": 0.1,
+      "receipt_proven_n": 0
+     },
+     "KR/24h": {
+      "n": 4664,
+      "base_hit5": 0.1584,
+      "auc_p68": 0.5807,
+      "auc_unpurged": 0.5883,
+      "auc_purged": 0.6382,
+      "topk_net_p68": 0.2115,
+      "topk_net_purged": -3.0871,
+      "topk_prec_purged": 0.2826,
+      "receipt_proven_n": 0
+     },
+     "KR/72h": {
+      "n": 6179,
+      "base_hit5": 0.0369,
+      "auc_p68": 0.6875,
+      "auc_unpurged": 0.6943,
+      "auc_purged": 0.654,
+      "topk_net_p68": -4.815,
+      "topk_net_purged": -3.0026,
+      "topk_prec_purged": 0.2951,
+      "receipt_proven_n": 0
+     },
+     "US/2h": {
+      "n": 13097,
+      "base_hit5": 0.0019,
+      "auc_p68": 0.8848,
+      "auc_unpurged": 0.9511,
+      "auc_purged": 0.8184,
+      "topk_net_p68": -3.7748,
+      "topk_net_purged": -1.9704,
+      "topk_prec_purged": 0.0231,
+      "receipt_proven_n": 0
+     },
+     "US/6h": {
+      "n": 829,
+      "base_hit5": 0.0169,
+      "auc_p68": 0.8612,
+      "auc_unpurged": 0.8543,
+      "auc_purged": 0.8594,
+      "topk_net_p68": -8.9018,
+      "topk_net_purged": -7.9117,
+      "topk_prec_purged": 0.0,
+      "receipt_proven_n": 0
+     },
+     "US/24h": {
+      "n": 18293,
+      "base_hit5": 0.0618,
+      "auc_p68": 0.6045,
+      "auc_unpurged": 0.5232,
+      "auc_purged": 0.6845,
+      "topk_net_p68": -7.0141,
+      "topk_net_purged": -7.1551,
+      "topk_prec_purged": 0.022,
+      "receipt_proven_n": 0
+     }
+    },
+    "positive_after_purge": [],
+    "note": "p68=원 모델, unpurged=같은 p69 데이터에 무교정 학습, purged=purge+embargo"
+   }
+  },
+  {
+   "id": "V13",
+   "name": "LIVE_PROSPECTIVE_SHADOW 생성>봉, <2h창종료, 영수증 증명, 모델시점",
+   "pass": true,
+   "detail": {
+    "by_market": [
+     {
+      "market": "KR",
+      "n": 124,
+      "proven": 124,
+      "created": "2026-11-23T13:46:00+09:00",
+      "max_decision": "2026-11-23T13:47:00+09:00"
+     },
+     {
+      "market": "UP",
+      "n": 191,
+      "proven": 191,
+      "created": "2026-11-23T13:46:00+09:00",
+      "max_decision": "2026-11-23T13:47:08+09:00"
+     }
+    ],
+    "violations": 0
+   }
+  },
+  {
+   "id": "V14",
+   "name": "LIVE 증빙 기록(2틱×2시장=4건)",
+   "pass": true,
+   "detail": {
+    "ticks": [
+     {
+      "check_id": "live-1795409154-UP",
+      "market": "UP",
+      "tick_id": "live-1795409154",
+      "n_rows": 97,
+      "created": "2026-11-23T13:46:00+09:00",
+      "latest_bar": "2026-11-23T13:35:00+09:00",
+      "decision": "2026-11-23T13:42:09+09:00",
+      "window_end": "2026-11-23T15:42:09+09:00",
+      "after_bar": 1,
+      "before_end": 1,
+      "trained_at": "2026-11-23T13:33:52+09:00",
+      "cutoff": "2026-11-19T22:00:00+09:00",
+      "note": "created>latest_bar & created<window_end & receipt_proven",
+      "at": 1795409160
+     },
+     {
+      "check_id": "live-1795409154-KR",
+      "market": "KR",
+      "tick_id": "live-1795409154",
+      "n_rows": 71,
+      "created": "2026-11-23T13:46:00+09:00",
+      "latest_bar": "2026-11-23T13:35:00+09:00",
+      "decision": "2026-11-23T13:45:33+09:00",
+      "window_end": "2026-11-23T15:45:33+09:00",
+      "after_bar": 1,
+      "before_end": 1,
+      "trained_at": "2026-11-23T13:34:09+09:00",
+      "cutoff": "2026-11-16T15:00:00+09:00",
+      "note": "created>latest_bar & created<window_end & receipt_proven",
+      "at": 1795409160
+     },
+     {
+      "check_id": "live-1795409329-UP",
+      "market": "UP",
+      "tick_id": "live-1795409329",
+      "n_rows": 94,
+      "created": "2026-11-23T13:48:52+09:00",
+      "latest_bar": "2026-11-23T13:40:00+09:00",
+      "decision": "2026-11-23T13:47:08+09:00",
+      "window_end": "2026-11-23T15:47:08+09:00",
+      "after_bar": 1,
+      "before_end": 1,
+      "trained_at": "2026-11-23T13:33:52+09:00",
+      "cutoff": "2026-11-19T22:00:00+09:00",
+      "note": "created>latest_bar & created<window_end & receipt_proven",
+      "at": 1795409332
+     },
+     {
+      "check_id": "live-1795409329-KR",
+      "market": "KR",
+      "tick_id": "live-1795409329",
+      "n_rows": 53,
+      "created": "2026-11-23T13:48:53+09:00",
+      "latest_bar": "2026-11-23T13:40:00+09:00",
+      "decision": "2026-11-23T13:47:00+09:00",
+      "window_end": "2026-11-23T15:47:00+09:00",
+      "after_bar": 1,
+      "before_end": 1,
+      "trained_at": "2026-11-23T13:34:09+09:00",
+      "cutoff": "2026-11-16T15:00:00+09:00",
+      "note": "created>latest_bar & created<window_end & receipt_proven",
+      "at": 1795409333
+     }
+    ]
+   }
+  },
+  {
+   "id": "V15",
+   "name": "LIVE 행은 전부 NOT_MATURED(미래 창 열림)",
+   "pass": true,
+   "detail": {
+    "NOT_MATURED": 1260
+   }
+  },
+  {
+   "id": "V16",
+   "name": "p68 2h 확정 130,145건 중 전방채움 라벨 무효화 실측",
+   "pass": true,
+   "detail": {
+    "p68_2h": 130145,
+    "still_valid": 94762,
+    "forward_filled_invalid": 35383,
+    "pct_invalid": 27.19,
+    "p69_2h_confirmed": 98232
+   }
+  },
+  {
+   "id": "V17",
+   "name": "p68/p69 겹치는 2h 라벨 일치율·차이(원자료 개정분만)",
+   "pass": true,
+   "detail": {
+    "overlap": 94762,
+    "exact_equal_pct": 99.89,
+    "p99_abs_diff": 0.0,
+    "max_abs_diff": 0.016474,
+    "note": "수집기 1분봉 개정·재적재로 소수 행의 종가가 바뀜(라벨 규약 변경 아님)"
+   }
+  },
+  {
+   "id": "V18",
+   "name": "특징 행렬 p68/p69 동일(횡단면 순위 특징 제외) — 교정은 라벨·성숙도만",
+   "pass": true,
+   "detail": {
+    "sample": 400,
+    "max_abs_diff_excl_rs_pct60": 0.0,
+    "max_abs_diff_all": 0.015431344509124756,
+    "note": "rs_pct60은 같은 시각 유효행 집합이 달라져(p69가 마지막 봉 행 포함) 순위가 미세 변동"
+   }
+  },
+  {
+   "id": "V19",
+   "name": "p68 build 라벨 가용성 종목순서 의존 실측(p69에서 1패스로 교정)",
+   "pass": true,
+   "detail": {
+    "head_vs_tail": [
+     {
+      "symbol": "KRW-0G",
+      "rows": 2484,
+      "r2h_nan_pct": 100.0
+     },
+     {
+      "symbol": "KRW-1INCH",
+      "rows": 1112,
+      "r2h_nan_pct": 0.4
+     },
+     {
+      "symbol": "KRW-2Z",
+      "rows": 1988,
+      "r2h_nan_pct": 0.8
+     },
+     {
+      "symbol": "KRW-ZKP",
+      "rows": 2001,
+      "r2h_nan_pct": 0.9
+     },
+     {
+      "symbol": "KRW-ZRO",
+      "rows": 2537,
+      "r2h_nan_pct": 0.6
+     },
+     {
+      "symbol": "KRW-ZRX",
+      "rows": 915,
+      "r2h_nan_pct": 0.1
+     }
+    ]
+   }
+  },
+  {
+   "id": "V20",
+   "name": "원장 스키마 diff 산출",
+   "pass": true,
+   "detail": {
+    "diff_lines": 130,
+    "path": "research/.p69_track_b/diffs/ledger_schema.diff"
+   }
+  },
+  {
+   "id": "V23",
+   "name": "실행 로그·변경 대장 산출",
+   "pass": true,
+   "detail": {
+    "stages_log": "<WORKSPACE>/research/.p69_track_b/logs/stages.log",
+    "behavior_changes": "<WORKSPACE>/research/.p69_track_b/diffs/behavior_changes.md",
+    "stages_log_bytes": 2254
+   }
+  },
+  {
+   "id": "V21",
+   "name": "산출물 SHA-256 기록",
+   "pass": true,
+   "detail": {
+    "n": 22
+   }
+  },
+  {
+   "id": "V22",
+   "name": "텔레그램 완료 통지 1회(중복 가드)",
+   "pass": true,
+   "detail": {
+    "sent": {
+     "sent": true,
+     "status": 200
+    },
+    "at": "2026-11-23T14:01:23+09:00",
+    "text": "[제69차 트랙B 완료] p68 134,530건은 전부 HISTORICAL_REPLAY(결정 후 평균 46.4h 생성, 모델도 결정 후 학습)로 분리 · 영수증 증명 13,421건(10.0%)만 인정, RECEIPT_MISSING 51,035 · PENDING 407,975 → 확정 145,145/미도래 163,167/무데이터 99,663 · 누수교정 72h 학습라벨 시험관통 UP 33.3%/KR 40.6%/US 23.7% → 0 · LIVE 315건(UP 191·KR 124, 영수증·생성시각 증명, US 장마감 0) · 운영·예약·push·자동매매 0."
+   }
+  }
+ ],
+ "manifest": {
+  "research/p69_track_b_build.py": "100ecb77d5c8de7eb4ea9df0ce7e29c4833b213cf90eb02e09dad877a4923a95",
+  "research/p69_track_b_bundle.py": "2ad2f0a4ebb9e81293c87ac402408e09878eeff21ffa8fc196b71b2e0179d39f",
+  "research/p69_track_b_common.py": "c30f968072fd0e14bf5a76c556bb552fcfce7d4ecfb2f4bb22483d3801beff56",
+  "research/p69_track_b_leakage.py": "f1e07699fc5a6f1605adb4fa9141fcc36b603226c337b9e04b07e8ebd85f1cf6",
+  "research/p69_track_b_ledger.py": "c59ff48542be3e6b7f12b063ea2944d47c0326a418271c55a89c9636cafe07df",
+  "research/p69_track_b_live.py": "41b34561930f9a587abaf2c773a70abcf45734eb67aa476cfba917a43a4ab874",
+  "research/p69_track_b_verify.py": "c37a71dd1a299ec094fa3c5fa6e6f0707f58ac5cf41010bee868bfb327177576",
+  "research/reports/gpt_69th_track_b_20261123.md": "1da4313b423de43617ada0d9606cc445fa69ab96176bdcb69979fa21d946eed1",
+  "research/evaluation_summaries/gpt_69th_track_b_20261123.json": "f86a27d8f52d65dc22b5c020c7351f5235d0fd21458a238c038c62ddcb3f156c",
+  "research/test_results/verify_p69_track_b_20261123.json": "570733c1ea9fa5eff792b94413702dc1bd2caeb186b5e1f1ea1c02eb4c2e3964",
+  "research/.p69_track_b/migration_audit.json": "beeaf0acfd1b6c73d894eda03f5ffa2825af3f100ff4a1c6a41a23b602734896",
+  "research/.p69_track_b/status_split_initial.json": "65f2b808d90adc9d1761a43e0f3db6ea2e47bdd221b0cb9a91aadea6971bb54b",
+  "research/.p69_track_b/leakage_audit.json": "1e8f4f172e1fc3e7713d5c2c751bf71ee694c751bbb7f867f04c8d356b355206",
+  "research/.p69_track_b/ledger_tests.json": "fa10d86f856fd432dc03809bd40c415277f0eda6ab1ddf46b858999abf0d907c",
+  "research/.p69_track_b/confirm_result.json": "fe45bbd1834f1666ac464f82e638d21f67291530e058b71ca07aeaf27f1279f6",
+  "research/.p69_track_b/live_last.json": "9634cc5181b9646845e3bfc6da13c626ebcff6455c7b8b3e414ed160e546e2d8",
+  "research/.p69_track_b/logs/stages.log": "2176b6495ccfe1bf33d31d9856913d3e27f6d528ec313b3e12795f25b771adc5",
+  "research/.p69_track_b/diffs/behavior_changes.md": "d4e6c393ea10542629a68115721ac4bbef3ecce4e9741e449151679acd963329",
+  "research/.p69_track_b/diffs/ledger_schema.diff": "2f7a0f021454aeb17973f5e815f2676178f9bfa52e9a8800446658bb6de22c2f",
+  "research/.p69_track_b/mm/models_purged/UP.pkl": "d2fa4b493ba9a9642bc6690c1bef5d49b14ba0f6f4ca08e430335528f061d601",
+  "research/.p69_track_b/mm/models_purged/KR.pkl": "a5e39af825933fd6d6754543a81a82f18f2680059fce1ba6d644f293408ca2c1",
+  "research/.p69_track_b/mm/models_purged/US.pkl": "036511f6795955decb87ec7754fe13a63a78c10a6d77987920ee3e4205000d99"
+ },
+ "ledger": {
+  "path": "<WORKSPACE>/research/.p69_track_b/p69_multimarket_ledger.db",
+  "sha256": "1ceb99a04fdc4a2bf13c3d10a69234a836268c053ba103b370b3104fb7a7400f",
+  "n_predictions": 134845,
+  "n_outcomes": 239907
+ },
+ "ledger_tests": {
+  "n_pass": 11,
+  "n": 12
+ }
+}

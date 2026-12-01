@@ -1,0 +1,189 @@
+{
+ "verified_kst": "2026-11-22T14:19:43+09:00",
+ "target": "GPT 58차 트랙B (항목4 수익비교·체결률 분모·비용 분리 정정 / 항목5·6 일15건 선택 후 수익 + 1분봉·실호가 결합)",
+ "pass_": 35,
+ "total": 35,
+ "all_pass": true,
+ "script_sha256": "23842314ceebe80bd24b238adc484ee9ef5a86d27c8de7bc7af8e75515f3f6d6",
+ "verify_sha256": "20e0f5dea42a07ca690109845305671589711e2029942fcaa690c81b63d9083e",
+ "report_sha256": "c3b52b7360c7efa3dc51cdc908009f31345bfa1bff7cc02d321afd5311d592ee",
+ "summary_sha256": "0a1fd8dd1e3c6fe68c97bf58965637d71d97333fcd052374da57e556b806ea66",
+ "checks": [
+  {
+   "check": "boundary_protected_sha256_unchanged",
+   "pass": true,
+   "detail": "보호 21개 중 변경 0개"
+  },
+  {
+   "check": "http_429_total_delta_zero",
+   "pass": true,
+   "detail": "기준 98 → 현재 98"
+  },
+  {
+   "check": "no_rest_candle_calls_and_no_order_code",
+   "pass": true,
+   "detail": "금지 패턴 없음"
+  },
+  {
+   "check": "p57_readonly_area_untouched",
+   "pass": true,
+   "detail": "기록 이후 수정된 .p57_track_b 파일 0개"
+  },
+  {
+   "check": "item4a_claim_and_correction_present",
+   "pass": true,
+   "detail": "보고 -0.837pp · 정정 -0.6445pp"
+  },
+  {
+   "check": "item4a_origin_identity_explains_claim",
+   "pass": true,
+   "detail": "시장가15분-P1=-0.8371 == 보고 -0.837 · 최고팔-P1=-0.6445 == 정정 -0.6445"
+  },
+  {
+   "check": "item4a_p57_arms_reproduced",
+   "pass": true,
+   "detail": "27팔 재계산 · 불일치 0건"
+  },
+  {
+   "check": "item4a_p1_decomposition_identity",
+   "pass": true,
+   "detail": "gross 0.9008 + cost 0.2407 = net 1.1415"
+  },
+  {
+   "check": "item4a_same_window_same_exit_baseline",
+   "pass": true,
+   "detail": "같은 창 ['2026-11-14', '2026-11-21'] · 120건 · gross -0.4606%"
+  },
+  {
+   "check": "item4a_zvol_same_harness_all_negative",
+   "pass": true,
+   "detail": "9팔 중 음수 9개"
+  },
+  {
+   "check": "item4a_report_keeps_both_numbers",
+   "pass": true,
+   "detail": "보고서에 보고값(-0.837)·정정값(-0.6445)·철회 문구 동시 존재"
+  },
+  {
+   "check": "item4b_all_arms_have_three_denominators",
+   "pass": true,
+   "detail": "27팔 전부 raw/orders/filled 기록"
+  },
+  {
+   "check": "item4b_identity_per_raw_equals_trade_times_fillratio",
+   "pass": true,
+   "detail": "net/원신호 = net/거래 × (filled/raw) 항등식 전 팔 성립"
+  },
+  {
+   "check": "item4b_mixed_denominator_rows_flagged",
+   "pass": true,
+   "detail": "혼합행 27/27"
+  },
+  {
+   "check": "item4b_example_matches_p57",
+   "pass": true,
+   "detail": "거래당 -0.5799% · 체결률 0.2619 · 주문 210 / 원신호 21130"
+  },
+  {
+   "check": "item4b_per_order_is_100x_per_raw",
+   "pass": true,
+   "detail": "주문당/원신호당 = 100.6배"
+  },
+  {
+   "check": "item4c_two_tracks_labeled_distinctly",
+   "pass": true,
+   "detail": "A=추정(proxy)·B=실측(measured) 라벨 존재"
+  },
+  {
+   "check": "item4c_slippage_dispersion_measured",
+   "pass": true,
+   "detail": "스냅샷 164527개 · 매수 p10 9.0 < p50 22.6 < p90 46.1bps"
+  },
+  {
+   "check": "item4c_ladder_depth_covers_1m",
+   "pass": true,
+   "detail": "ask 잔량≥1백만원 비율 0.996 · 중앙 28.94배"
+  },
+  {
+   "check": "item4c_cost_band_all_negative",
+   "pass": true,
+   "detail": "72팔 p10 비용 기준도 전부 음수"
+  },
+  {
+   "check": "item5_all_arms_negative_no_promotable",
+   "pass": true,
+   "detail": "72팔 전부 음수 · 승격가능 0개"
+  },
+  {
+   "check": "item5_per_arm_three_denominators",
+   "pass": true,
+   "detail": "모든 팔에 raw/orders/filled + 거래당 CI + 주문당 CI"
+  },
+  {
+   "check": "item5_dedupe_applied",
+   "pass": true,
+   "detail": "원 49031 − 중복 9225 = 39806"
+  },
+  {
+   "check": "item5_daily_cap_15_respected",
+   "pass": true,
+   "detail": "최대 주문/일 15.0"
+  },
+  {
+   "check": "item5_two_selection_rules_present",
+   "pass": true,
+   "detail": "규칙 ['fifo', 'rank'] · fifo 36 / rank 36팔"
+  },
+  {
+   "check": "item6_unobserved_not_imputed",
+   "pass": true,
+   "detail": "관측 0 팔의 실호가 수익은 전부 null"
+  },
+  {
+   "check": "item6_filled_equals_observed",
+   "pass": true,
+   "detail": "관측분만 거래로 셈(미관측 0 대입 없음 — 관측된 건은 전부 가격이 있어 체결로 집계)"
+  },
+  {
+   "check": "item6_paired_diff_identity",
+   "pass": true,
+   "detail": "쌍체 차이 = 실호가 − 봉추정 (7팔 확인)"
+  },
+  {
+   "check": "item6_15m_pairs_exist_with_ci",
+   "pass": true,
+   "detail": "15분 쌍 20건 · 평균차 -0.0196pp · CI [-0.2394, 0.2189]"
+  },
+  {
+   "check": "item6_60m_declared_zero_unobserved",
+   "pass": true,
+   "detail": "60분 쌍 0을 unobserved로 명시(봉가격 대체 없음)"
+  },
+  {
+   "check": "report_has_required_sections",
+   "pass": true,
+   "detail": "절 전부 존재"
+  },
+  {
+   "check": "summary_records_zero_orders_and_hashes",
+   "pass": true,
+   "detail": "주문 0 · 예약 0 · 스크립트 해시 기록"
+  },
+  {
+   "check": "telegram_sent",
+   "pass": true,
+   "detail": "sent=True reason=None"
+  },
+  {
+   "check": "scheduler_untouched",
+   "pass": true,
+   "detail": "58차 예약작업 신규 등록 0건"
+  },
+  {
+   "check": "no_writes_outside_declared_scope",
+   "pass": true,
+   "detail": "선언된 산출물 전부 존재"
+  }
+ ],
+ "note": "PASS 는 코드·수치·경계의 회귀 검증일 뿐 수익성 근거가 아니다."
+}

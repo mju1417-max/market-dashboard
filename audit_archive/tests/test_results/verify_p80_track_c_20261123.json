@@ -1,0 +1,687 @@
+{
+ "generated": "2026-11-24T00:20:14+09:00",
+ "track": "P80-C",
+ "n_tests": 20,
+ "n_pass": 20,
+ "n_fail": 0,
+ "boundary": {
+  "readonly_db": "mode=ro + PRAGMA query_only=ON",
+  "isolated": "research/.p80_track_c/ only",
+  "telegram": 0,
+  "track_a_b_untouched": true
+ },
+ "tests": [
+  {
+   "test": "T8_UP_scan_integrity",
+   "pass_": true,
+   "detail": {
+    "family_counts": {
+     "B_GEN3": 44151
+    },
+    "cooldown_violations": 0,
+    "gen3_now": 44151,
+    "gen3_79th_round_reference": 44151,
+    "drift_pct": 0.0,
+    "note": "US는 라이브 수집 DB라 재스캔 시점에 따라 원장이 소폭 달라진다(백필 반영)"
+   }
+  },
+  {
+   "test": "T1_no_feature_leakage",
+   "pass_": true,
+   "detail": {
+    "checked": 12,
+    "n_cols": 28,
+    "mismatches": []
+   }
+  },
+  {
+   "test": "T2_UP_unobserved_h120_excluded",
+   "pass_": true,
+   "detail": {
+    "gen3_by_status": {
+     "OK": 12476,
+     "SPARSE": 3562,
+     "CENSORED": 0,
+     "NOT_MATURED": 3
+    },
+    "n_filled_ok": 12476,
+    "n_filled_unobserved": 3565,
+    "labels_on_unobserved": 0,
+    "train_unobserved_excluded_rows": 5796,
+    "rule": "fmax120 라벨은 status==OK만. CENSORED/SPARSE/NOT_MATURED는 '오르지 않음'으로 세지 않음"
+   }
+  },
+  {
+   "test": "T3_cost_applied_once",
+   "pass_": true,
+   "detail": {
+    "n_checked": 16040,
+    "n_mismatch_cost": 0,
+    "cost_pct": 0.2,
+    "sample": [
+     {
+      "symbol": "KRW-PUNDIX",
+      "stored": 0.5952380952380931,
+      "recomputed": 0.5952380952380931,
+      "match": true
+     },
+     {
+      "symbol": "KRW-ERA",
+      "stored": 0.0,
+      "recomputed": 0.0,
+      "match": true
+     },
+     {
+      "symbol": "KRW-AXL",
+      "stored": -1.5,
+      "recomputed": -1.5,
+      "match": true
+     },
+     {
+      "symbol": "KRW-WET",
+      "stored": 1.4634146341463428,
+      "recomputed": 1.4634146341463428,
+      "match": true
+     },
+     {
+      "symbol": "KRW-PIEVERSE",
+      "stored": 2.0,
+      "recomputed": 2.0,
+      "match": true
+     },
+     {
+      "symbol": "KRW-LA",
+      "stored": 2.0,
+      "recomputed": 2.0,
+      "match": true
+     },
+     {
+      "symbol": "KRW-XTZ",
+      "stored": -1.5,
+      "recomputed": -1.5,
+      "match": true
+     },
+     {
+      "symbol": "KRW-2Z",
+      "stored": 1.4399999999999968,
+      "recomputed": 1.4399999999999968,
+      "match": true
+     }
+    ],
+    "rule": "net = gross - cost (1회)"
+   }
+  },
+  {
+   "test": "T8_KR_scan_integrity",
+   "pass_": true,
+   "detail": {
+    "family_counts": {
+     "B_GEN3": 18576
+    },
+    "cooldown_violations": 0,
+    "gen3_now": 18576,
+    "gen3_79th_round_reference": 18576,
+    "drift_pct": 0.0,
+    "note": "US는 라이브 수집 DB라 재스캔 시점에 따라 원장이 소폭 달라진다(백필 반영)"
+   }
+  },
+  {
+   "test": "T1_no_feature_leakage",
+   "pass_": true,
+   "detail": {
+    "checked": 12,
+    "n_cols": 28,
+    "mismatches": []
+   }
+  },
+  {
+   "test": "T2_KR_unobserved_h120_excluded",
+   "pass_": true,
+   "detail": {
+    "gen3_by_status": {
+     "OK": 6229,
+     "SPARSE": 375,
+     "CENSORED": 3016,
+     "NOT_MATURED": 256
+    },
+    "n_filled_ok": 6229,
+    "n_filled_unobserved": 3647,
+    "labels_on_unobserved": 0,
+    "train_unobserved_excluded_rows": 2226,
+    "rule": "fmax120 라벨은 status==OK만. CENSORED/SPARSE/NOT_MATURED는 '오르지 않음'으로 세지 않음"
+   }
+  },
+  {
+   "test": "T3_cost_applied_once",
+   "pass_": true,
+   "detail": {
+    "n_checked": 9835,
+    "n_mismatch_cost": 0,
+    "cost_pct": 0.41,
+    "sample": [
+     {
+      "symbol": "475300.KS",
+      "stored": -1.5,
+      "recomputed": -1.5,
+      "match": true
+     },
+     {
+      "symbol": "128540.KQ",
+      "stored": 2.0,
+      "recomputed": 2.0,
+      "match": true
+     },
+     {
+      "symbol": "036930.KQ",
+      "stored": -1.5,
+      "recomputed": -1.5,
+      "match": true
+     },
+     {
+      "symbol": "108860.KQ",
+      "stored": -1.5,
+      "recomputed": -1.5,
+      "match": true
+     },
+     {
+      "symbol": "039860.KQ",
+      "stored": 1.664355062413314,
+      "recomputed": 1.664355062413314,
+      "match": true
+     },
+     {
+      "symbol": "017900.KS",
+      "stored": 2.0,
+      "recomputed": 2.0,
+      "match": true
+     },
+     {
+      "symbol": "084370.KQ",
+      "stored": 2.0,
+      "recomputed": 2.0,
+      "match": true
+     },
+     {
+      "symbol": "000020.KS",
+      "stored": -0.1980198019801982,
+      "recomputed": -0.1980198019801982,
+      "match": true
+     }
+    ],
+    "rule": "net = gross - cost (1회)"
+   }
+  },
+  {
+   "test": "T8_US_scan_integrity",
+   "pass_": true,
+   "detail": {
+    "family_counts": {
+     "B_GEN3": 6688
+    },
+    "cooldown_violations": 0,
+    "gen3_now": 6688,
+    "gen3_79th_round_reference": 6815,
+    "drift_pct": -1.864,
+    "note": "US는 라이브 수집 DB라 재스캔 시점에 따라 원장이 소폭 달라진다(백필 반영)"
+   }
+  },
+  {
+   "test": "T1_no_feature_leakage",
+   "pass_": true,
+   "detail": {
+    "checked": 12,
+    "n_cols": 28,
+    "mismatches": []
+   }
+  },
+  {
+   "test": "T2_US_unobserved_h120_excluded",
+   "pass_": true,
+   "detail": {
+    "gen3_by_status": {
+     "OK": 3140,
+     "SPARSE": 43,
+     "CENSORED": 581,
+     "NOT_MATURED": 560
+    },
+    "n_filled_ok": 3140,
+    "n_filled_unobserved": 1184,
+    "labels_on_unobserved": 0,
+    "train_unobserved_excluded_rows": 254,
+    "rule": "fmax120 라벨은 status==OK만. CENSORED/SPARSE/NOT_MATURED는 '오르지 않음'으로 세지 않음"
+   }
+  },
+  {
+   "test": "T3_cost_applied_once",
+   "pass_": true,
+   "detail": {
+    "n_checked": 4292,
+    "n_mismatch_cost": 0,
+    "cost_pct": 0.2,
+    "sample": [
+     {
+      "symbol": "TU",
+      "stored": -0.03974027339136432,
+      "recomputed": -0.03974027339136432,
+      "match": true
+     },
+     {
+      "symbol": "CLF",
+      "stored": 0.17101717217251622,
+      "recomputed": 0.17101717217251622,
+      "match": true
+     },
+     {
+      "symbol": "RNG",
+      "stored": -1.5,
+      "recomputed": -1.5,
+      "match": true
+     },
+     {
+      "symbol": "CTVA",
+      "stored": 2.0,
+      "recomputed": 2.0,
+      "match": true
+     },
+     {
+      "symbol": "ZETA",
+      "stored": -1.5,
+      "recomputed": -1.5,
+      "match": true
+     },
+     {
+      "symbol": "ROST",
+      "stored": -0.15708780080530005,
+      "recomputed": -0.15708780080530005,
+      "match": true
+     },
+     {
+      "symbol": "FTAI",
+      "stored": -0.4729861603817276,
+      "recomputed": -0.4729861603817276,
+      "match": true
+     },
+     {
+      "symbol": "SHOP",
+      "stored": 2.0,
+      "recomputed": 2.0,
+      "match": true
+     }
+    ],
+    "rule": "net = gross - cost (1회)"
+   }
+  },
+  {
+   "test": "T4_same_candidate_ids",
+   "pass_": true,
+   "detail": {
+    "UP": {
+     "n0": 31246,
+     "sel": {
+      "V0_baseline": 31246,
+      "V1_lowsurge": 23949,
+      "V2_evnet": 4185,
+      "V3_combined": 4000
+     },
+     "subset": true,
+     "selected_filled_le_n": true
+    },
+    "KR": {
+     "n0": 8601,
+     "sel": {
+      "V0_baseline": 8601,
+      "V1_lowsurge": 3516,
+      "V2_evnet": 136,
+      "V3_combined": 136
+     },
+     "subset": true,
+     "selected_filled_le_n": true
+    },
+    "US": {
+     "n0": 4907,
+     "sel": {
+      "V0_baseline": 4907,
+      "V1_lowsurge": 2655,
+      "V2_evnet": 2123,
+      "V3_combined": 1602
+     },
+     "subset": true,
+     "selected_filled_le_n": true
+    }
+   }
+  },
+  {
+   "test": "T5_UP_alert_budget_causal",
+   "pass_": true,
+   "detail": {
+    "caps": {
+     "EXIST_cap3": {
+      "alerts": 93,
+      "per_day": 3.0,
+      "thr": null,
+      "within_cap": true
+     },
+     "EXIST_cap10": {
+      "alerts": 310,
+      "per_day": 10.0,
+      "thr": null,
+      "within_cap": true
+     },
+     "EXIST_cap30": {
+      "alerts": 930,
+      "per_day": 30.0,
+      "thr": null,
+      "within_cap": true
+     },
+     "EXIST_FILTER_cap3": {
+      "alerts": 93,
+      "per_day": 3.0,
+      "thr": null,
+      "within_cap": true
+     },
+     "EXIST_FILTER_cap10": {
+      "alerts": 310,
+      "per_day": 10.0,
+      "thr": null,
+      "within_cap": true
+     },
+     "EXIST_FILTER_cap30": {
+      "alerts": 930,
+      "per_day": 30.0,
+      "thr": null,
+      "within_cap": true
+     },
+     "REL30_cap3": {
+      "alerts": 59,
+      "per_day": 1.9,
+      "thr": 10.732,
+      "within_cap": true
+     },
+     "REL30_cap10": {
+      "alerts": 243,
+      "per_day": 7.84,
+      "thr": 6.03,
+      "within_cap": true
+     },
+     "REL30_cap30": {
+      "alerts": 763,
+      "per_day": 24.61,
+      "thr": 3.676,
+      "within_cap": true
+     },
+     "REL30_FILTER_cap3": {
+      "alerts": 58,
+      "per_day": 1.87,
+      "thr": 9.535,
+      "within_cap": true
+     },
+     "REL30_FILTER_cap10": {
+      "alerts": 238,
+      "per_day": 7.68,
+      "thr": 5.525,
+      "within_cap": true
+     },
+     "REL30_FILTER_cap30": {
+      "alerts": 749,
+      "per_day": 24.16,
+      "thr": 3.45,
+      "within_cap": true
+     }
+    },
+    "rel30_thresholds": [
+     10.732,
+     6.03,
+     3.676
+    ],
+    "threshold_monotone": true,
+    "rule": "검증일 시간순·학습기간 고정 임계값, 장 마감 후 사후선택 없음"
+   }
+  },
+  {
+   "test": "T6_UP_n1_cost_accounting",
+   "pass_": true,
+   "detail": {
+    "cut50_mean": 0.3655,
+    "reconstructed": 0.3654,
+    "cut100_recon": 0.3682,
+    "cut100_reported": 0.3682,
+    "extra_fee_prop_model": 0.0,
+    "extra_fee_fixed_sens": 0.0075,
+    "n_with_n1": 129,
+    "n_trades": 16040
+   }
+  },
+  {
+   "test": "T5_KR_alert_budget_causal",
+   "pass_": true,
+   "detail": {
+    "caps": {
+     "EXIST_cap3": {
+      "alerts": 12,
+      "per_day": 3.0,
+      "thr": null,
+      "within_cap": true
+     },
+     "EXIST_cap10": {
+      "alerts": 40,
+      "per_day": 10.0,
+      "thr": null,
+      "within_cap": true
+     },
+     "EXIST_cap30": {
+      "alerts": 120,
+      "per_day": 30.0,
+      "thr": null,
+      "within_cap": true
+     },
+     "EXIST_FILTER_cap3": {
+      "alerts": 12,
+      "per_day": 3.0,
+      "thr": null,
+      "within_cap": true
+     },
+     "EXIST_FILTER_cap10": {
+      "alerts": 40,
+      "per_day": 10.0,
+      "thr": null,
+      "within_cap": true
+     },
+     "EXIST_FILTER_cap30": {
+      "alerts": 120,
+      "per_day": 30.0,
+      "thr": null,
+      "within_cap": true
+     },
+     "REL30_cap3": {
+      "alerts": 10,
+      "per_day": 2.5,
+      "thr": 15.087,
+      "within_cap": true
+     },
+     "REL30_cap10": {
+      "alerts": 39,
+      "per_day": 9.75,
+      "thr": 9.358,
+      "within_cap": true
+     },
+     "REL30_cap30": {
+      "alerts": 120,
+      "per_day": 30.0,
+      "thr": 6.038,
+      "within_cap": true
+     },
+     "REL30_FILTER_cap3": {
+      "alerts": 10,
+      "per_day": 2.5,
+      "thr": 14.925,
+      "within_cap": true
+     },
+     "REL30_FILTER_cap10": {
+      "alerts": 39,
+      "per_day": 9.75,
+      "thr": 9.178,
+      "within_cap": true
+     },
+     "REL30_FILTER_cap30": {
+      "alerts": 120,
+      "per_day": 30.0,
+      "thr": 5.867,
+      "within_cap": true
+     }
+    },
+    "rel30_thresholds": [
+     15.087,
+     9.358,
+     6.038
+    ],
+    "threshold_monotone": true,
+    "rule": "검증일 시간순·학습기간 고정 임계값, 장 마감 후 사후선택 없음"
+   }
+  },
+  {
+   "test": "T6_KR_n1_cost_accounting",
+   "pass_": true,
+   "detail": {
+    "cut50_mean": -0.0082,
+    "reconstructed": -0.0082,
+    "cut100_recon": 0.0629,
+    "cut100_reported": 0.0629,
+    "extra_fee_prop_model": 0.0,
+    "extra_fee_fixed_sens": 0.0075,
+    "n_with_n1": 149,
+    "n_trades": 9835
+   }
+  },
+  {
+   "test": "T5_US_alert_budget_causal",
+   "pass_": true,
+   "detail": {
+    "caps": {
+     "EXIST_cap3": {
+      "alerts": 12,
+      "per_day": 3.0,
+      "thr": null,
+      "within_cap": true
+     },
+     "EXIST_cap10": {
+      "alerts": 40,
+      "per_day": 10.0,
+      "thr": null,
+      "within_cap": true
+     },
+     "EXIST_cap30": {
+      "alerts": 120,
+      "per_day": 30.0,
+      "thr": null,
+      "within_cap": true
+     },
+     "EXIST_FILTER_cap3": {
+      "alerts": 12,
+      "per_day": 3.0,
+      "thr": null,
+      "within_cap": true
+     },
+     "EXIST_FILTER_cap10": {
+      "alerts": 40,
+      "per_day": 10.0,
+      "thr": null,
+      "within_cap": true
+     },
+     "EXIST_FILTER_cap30": {
+      "alerts": 120,
+      "per_day": 30.0,
+      "thr": null,
+      "within_cap": true
+     },
+     "REL30_cap3": {
+      "alerts": 10,
+      "per_day": 2.5,
+      "thr": 10.766,
+      "within_cap": true
+     },
+     "REL30_cap10": {
+      "alerts": 29,
+      "per_day": 7.25,
+      "thr": 7.669,
+      "within_cap": true
+     },
+     "REL30_cap30": {
+      "alerts": 103,
+      "per_day": 25.75,
+      "thr": 4.875,
+      "within_cap": true
+     },
+     "REL30_FILTER_cap3": {
+      "alerts": 8,
+      "per_day": 2.0,
+      "thr": 10.624,
+      "within_cap": true
+     },
+     "REL30_FILTER_cap10": {
+      "alerts": 23,
+      "per_day": 5.75,
+      "thr": 7.655,
+      "within_cap": true
+     },
+     "REL30_FILTER_cap30": {
+      "alerts": 94,
+      "per_day": 23.5,
+      "thr": 4.552,
+      "within_cap": true
+     }
+    },
+    "rel30_thresholds": [
+     10.766,
+     7.669,
+     4.875
+    ],
+    "threshold_monotone": true,
+    "rule": "검증일 시간순·학습기간 고정 임계값, 장 마감 후 사후선택 없음"
+   }
+  },
+  {
+   "test": "T6_US_n1_cost_accounting",
+   "pass_": true,
+   "detail": {
+    "cut50_mean": 0.0913,
+    "reconstructed": 0.0913,
+    "cut100_recon": 0.2169,
+    "cut100_reported": 0.2169,
+    "extra_fee_prop_model": 0.0,
+    "extra_fee_fixed_sens": 0.0075,
+    "n_with_n1": 261,
+    "n_trades": 4292
+   }
+  },
+  {
+   "test": "T7_portfolio_fixed_notional",
+   "pass_": true,
+   "detail": {
+    "UP": {
+     "n_filled": 2528,
+     "equity_end": 20.0198,
+     "return_pct": -79.98,
+     "mdd": 82.029,
+     "positive_equity": true,
+     "mean_notional": 17.8731
+    },
+    "KR": {
+     "n_filled": 76,
+     "equity_end": 87.4019,
+     "return_pct": -12.598,
+     "mdd": 12.598,
+     "positive_equity": true,
+     "mean_notional": 30.8641
+    },
+    "US": {
+     "n_filled": 57,
+     "equity_end": 88.4677,
+     "return_pct": -11.532,
+     "mdd": 11.532,
+     "positive_equity": true,
+     "mean_notional": 31.4715
+    }
+   }
+  }
+ ]
+}

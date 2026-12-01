@@ -1,0 +1,5686 @@
+{
+ "title": "92차 #19791 — 정기알림 중단·MDD 비교·연구 적재·시각 역전",
+ "directive": "research/directives/gpt_92nd_ops_and_chronology_20261127.md",
+ "generated_at_kst": "2026-11-27T08:41:47+09:00",
+ "boundary": {
+  "live_enabled": false,
+  "approved_versions": 0,
+  "markets_enabled": {
+   "UP": false,
+   "KR": false,
+   "US": false
+  },
+  "live_orders": 0,
+  "telegram_sent_by_this_work": 0,
+  "frozen_strategy_changed": 0,
+  "ledger_rows_modified": 0
+ },
+ "item1_periodic_telegram_stop": {
+  "policy": "#19680 / 92차 #19791",
+  "change": {
+   "file": "research/telegram_reporter.py",
+   "backup": "research/backups_92nd/telegram_reporter.py.pre_p92_periodic_absorb_20261127_0737",
+   "behavior": "periodic_due(급등 6건 미만·체결이벤트 없음) → build_market_report 본문을 absorbed_YYYYMMDD.jsonl(kind=periodic_digest)에 저장 → snapshot(periodic_absorbed_at/to/error) → pending 삭제 → rc=7(내부 기록). 보관 실패 시 pending 유지·rc=1.",
+   "check_sh": "rc=7을 하트비트 internal로 분리(tg-sent와 구분)"
+  },
+  "mock_tests": [
+   {
+    "case": "정기 pending(급등2·체결1·진입1·보유1)",
+    "rc": 7,
+    "absorbed_lines": 1,
+    "kind": "periodic_digest",
+    "chars": 267,
+    "pending_deleted": true,
+    "telegram_calls": 0
+   },
+   {
+    "case": "정기 pending(closed_now 리스트 렌더)",
+    "rc": 7,
+    "absorbed_lines": 1,
+    "rendered": [
+     "🔻 청산 테스트코인 +1.23% (익절)",
+     "🔺 진입 진입코인 @123.40"
+    ],
+    "telegram_calls": 0
+   },
+   {
+    "case": "정기 슬롯 + 새 체결·청산 이벤트(2차 패치)",
+    "rc": 7,
+    "absorbed_lines": 1,
+    "kind": "periodic_digest",
+    "event_line_included": true,
+    "pending_deleted": true,
+    "telegram_calls": 0
+   },
+   {
+    "case": "슬롯 밖 실시간 이벤트(periodic_due=false) dry-run",
+    "rc": 0,
+    "header": "[정기 · 🪙업비트]",
+    "rendered_event": "KRW-X2 +2.00%",
+    "telegram_calls": 0
+   },
+   {
+    "case": "급등 7건 dry-run",
+    "rc": 0,
+    "header": "[속보 · 🪙업비트]",
+    "telegram_calls": 0
+   },
+   {
+    "case": "비정상 pending(closed_now=int) 본문 생성 실패",
+    "rc": 7,
+    "kind": "periodic_digest_raw",
+    "build_error": "TypeError:'int' object is not subscriptable",
+    "pending_deleted": true,
+    "telegram_calls": 0
+   },
+   {
+    "case": "daily_due dry-run",
+    "rc": 0,
+    "header": "[일일결산 · 🪙업비트]",
+    "telegram_calls": 0
+   }
+  ],
+  "incident": {
+   "at": "2026-11-27T08:03:35+09:00",
+   "message_id": "1000",
+   "tag": "[정기 · 🪙업비트]",
+   "text_len": 527,
+   "cause": "1차 패치는 이벤트가 없을 때만 보관했다. 08:00 슬롯 회차에 GEN3 모의 장부의 새 체결·청산이 있어 events가 비지 않아 발송됐다(헤더는 급등<6이라 [정기]).",
+   "evidence": "reporter snapshot periodic_skipped_at이 06:07 그대로 = 1차 분기 미실행",
+   "fix": "2차(08:05): periodic_due(30분 슬롯)면 이벤트 유무와 무관하게 보관. 슬롯 밖 실시간 이벤트·급등 속보(≥6)는 발송 유지",
+   "disclosure": "테스트 발송이 아니라 정규 회차 발송이며, 사용자 폰에 실제 도달(message_id 1000)"
+  },
+  "live": {
+   "absorbed_today": [
+    {
+     "kind": "periodic_digest",
+     "at": "2026-11-27T08:33:42+09:00",
+     "text_len": 588,
+     "head": "[정기 · 🪙업비트] <b>2026-11-27 08:33 KST</b>"
+    },
+    {
+     "kind": "morning_briefing",
+     "at": "2026-11-27T08:33:43+09:00",
+     "text_len": 878,
+     "head": "[아침 브리핑 · 08:30] <b>11/27 (금)</b>"
+    }
+   ],
+   "sends_after_patch": [
+    {
+     "sent_at": "2026-11-27T08:03:35+09:00",
+     "tag": "[정기 · 🪙업비트] <b>2026-11-27 08:03 KST</b>",
+     "ok": true
+    }
+   ],
+   "periodic_sends_total_before_patch": 93,
+   "last_periodic_send_before_patch": "2026-11-27T07:33:50+09:00"
+  },
+  "kept_paths": {
+   "0400_report": {
+    "marker": "research/.daily/auto_report_sent_20261127.json",
+    "sent_at": "2026-11-27T04:06:06+09:00",
+    "message_id": 991,
+    "mock": false
+   },
+   "recommendations": {
+    "round_at": "2026-11-27T07:46:55",
+    "status": "OK",
+    "n_candidates": 3,
+    "n_ready": 3,
+    "n_eligible": 0,
+    "n_sent": 0,
+    "blocked_by": "live_disabled:gate.live_enabled=false",
+    "n_changed": 1,
+    "n_retracted": 2
+   },
+   "incident_watch": {
+    "platform": "🛡️-파이프라인-정지-감시/check.sh (5분)",
+    "external": "dashboard-repo/.github/workflows/watchdog.yml",
+    "note": "플랫폼 예약 meta에 next_run_at 없음·state 11-18 이후 미갱신(외부 워크플로가 대체)"
+   }
+  }
+ },
+ "item2_mdd_gate_shadow": {
+  "config": {
+   "slots": 3,
+   "threshold_pct": 25.0,
+   "initial": 100.0,
+   "exit_cost_one_way_pct": 0.1,
+   "source": {
+    "gen3_window": "<WORKSPACE>/scheduled-actions/📊-업비트-전진검증-채점/state/forward_trades_gen3.json",
+    "archive": "<WORKSPACE>/scheduled-actions/📊-업비트-전진검증-채점/state/forward_trades_closed_archive.jsonl"
+   }
+  },
+  "sample": {
+   "n": 1387,
+   "meta": {
+    "archive_rows": 1468,
+    "merged_rows": 1468
+   },
+   "bad": [
+    {
+     "id": "UPBIT_GEN3-00067",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00094",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00104",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00105",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00106",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00231",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00247",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00252",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00264",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00274",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00290",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00301",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00348",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00351",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00354",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00355",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00356",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00357",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00365",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00397",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00443",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00444",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00468",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00473",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00491",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00492",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00510",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00556",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00604",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00606",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00621",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00634",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00657",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00658",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00660",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00662",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00663",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00682",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00694",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00699",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00727",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00779",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00790",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00791",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00792",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00793",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00794",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00795",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00796",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00797",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00798",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00799",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00800",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00801",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00803",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00804",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00858",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00879",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00887",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00889",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00909",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00913",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00925",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00926",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-00994",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-01018",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-01034",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-01046",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-01082",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-01090",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-01110",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-01129",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-01188",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-01215",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-01234",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-01304",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-01378",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-01457",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-01459",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-01460",
+     "reason": "not_closed_or_missing_ts"
+    },
+    {
+     "id": "UPBIT_GEN3-01461",
+     "reason": "not_closed_or_missing_ts"
+    }
+   ],
+   "first_entry": 1794991020,
+   "last_exit": 1795732920
+  },
+  "candle_coverage": {
+   "symbols": 238,
+   "symbols_with_rows": 238,
+   "rows": 594084,
+   "db": "file:<WORKSPACE>/scheduled-actions/📈-업비트-모의투자-분석/state/upbit_1m.db?mode=ro&immutable=1"
+  },
+  "variants": {
+   "realized_baseline": {
+    "basis": "realized",
+    "mdd_peak_ep": 1795448820,
+    "mdd_trough_ep": 1795583040,
+    "slots": 3,
+    "gate": "none",
+    "thresh_pct": 25.0,
+    "initial": 100.0,
+    "n_trades": 1387,
+    "n_taken": 170,
+    "n_blocked": 0,
+    "n_skipped_slots": 1217,
+    "final_equity": 112.6375,
+    "return_pct": 12.6375,
+    "mdd_pct": 7.431,
+    "taken_sum_pnl_pct": 38.793,
+    "taken_mean_pnl_pct": 0.2282,
+    "gate_episodes": [],
+    "permanent_hit": null,
+    "blocked_stats": {
+     "n": 0,
+     "blocked_losers_n": 0,
+     "blocked_losers_sum_pnl_pct": 0,
+     "blocked_losers_avoided_pct": 0,
+     "blocked_winners_n": 0,
+     "blocked_winners_sum_pnl_pct": 0,
+     "blocked_flat_n": 0,
+     "blocked_sum_pnl_pct": 0,
+     "ids": []
+    }
+   },
+   "realized_gate25_state": {
+    "basis": "realized",
+    "mdd_peak_ep": 1795448820,
+    "mdd_trough_ep": 1795583040,
+    "slots": 3,
+    "gate": "state",
+    "thresh_pct": 25.0,
+    "initial": 100.0,
+    "n_trades": 1387,
+    "n_taken": 170,
+    "n_blocked": 0,
+    "n_skipped_slots": 1217,
+    "final_equity": 112.6375,
+    "return_pct": 12.6375,
+    "mdd_pct": 7.431,
+    "taken_sum_pnl_pct": 38.793,
+    "taken_mean_pnl_pct": 0.2282,
+    "gate_episodes": [],
+    "permanent_hit": null,
+    "blocked_stats": {
+     "n": 0,
+     "blocked_losers_n": 0,
+     "blocked_losers_sum_pnl_pct": 0,
+     "blocked_losers_avoided_pct": 0,
+     "blocked_winners_n": 0,
+     "blocked_winners_sum_pnl_pct": 0,
+     "blocked_flat_n": 0,
+     "blocked_sum_pnl_pct": 0,
+     "ids": []
+    }
+   },
+   "realized_gate25_permanent": {
+    "basis": "realized",
+    "mdd_peak_ep": 1795448820,
+    "mdd_trough_ep": 1795583040,
+    "slots": 3,
+    "gate": "permanent",
+    "thresh_pct": 25.0,
+    "initial": 100.0,
+    "n_trades": 1387,
+    "n_taken": 170,
+    "n_blocked": 0,
+    "n_skipped_slots": 1217,
+    "final_equity": 112.6375,
+    "return_pct": 12.6375,
+    "mdd_pct": 7.431,
+    "taken_sum_pnl_pct": 38.793,
+    "taken_mean_pnl_pct": 0.2282,
+    "gate_episodes": [],
+    "permanent_hit": null,
+    "blocked_stats": {
+     "n": 0,
+     "blocked_losers_n": 0,
+     "blocked_losers_sum_pnl_pct": 0,
+     "blocked_losers_avoided_pct": 0,
+     "blocked_winners_n": 0,
+     "blocked_winners_sum_pnl_pct": 0,
+     "blocked_flat_n": 0,
+     "blocked_sum_pnl_pct": 0,
+     "ids": []
+    }
+   },
+   "mtm_baseline": {
+    "basis": "mtm",
+    "mdd_peak_ep": 1795652280,
+    "mdd_trough_ep": 1795681980,
+    "slots": 3,
+    "gate": "none",
+    "thresh_pct": 25.0,
+    "initial": 100.0,
+    "n_trades": 1387,
+    "n_taken": 170,
+    "n_blocked": 0,
+    "n_skipped_slots": 1217,
+    "final_cash": 112.5561,
+    "return_pct": 12.5561,
+    "mdd_pct": 11.7908,
+    "equity_min": 94.88,
+    "taken_sum_pnl_pct": 38.793,
+    "gate_episodes": [],
+    "permanent_hit": null,
+    "mark_uses": 18257,
+    "mark_gaps": 0,
+    "mark_stale_over_120s": 3165,
+    "mark_stale_over_300s": 1391,
+    "missing_net_entry": 0,
+    "blocked_stats": {
+     "n": 0,
+     "blocked_losers_n": 0,
+     "blocked_losers_sum_pnl_pct": 0,
+     "blocked_losers_avoided_pct": 0,
+     "blocked_winners_n": 0,
+     "blocked_winners_sum_pnl_pct": 0,
+     "blocked_flat_n": 0,
+     "blocked_sum_pnl_pct": 0,
+     "ids": []
+    }
+   },
+   "mtm_gate25_state": {
+    "basis": "mtm",
+    "mdd_peak_ep": 1795652280,
+    "mdd_trough_ep": 1795681980,
+    "slots": 3,
+    "gate": "state",
+    "thresh_pct": 25.0,
+    "initial": 100.0,
+    "n_trades": 1387,
+    "n_taken": 170,
+    "n_blocked": 0,
+    "n_skipped_slots": 1217,
+    "final_cash": 112.5561,
+    "return_pct": 12.5561,
+    "mdd_pct": 11.7908,
+    "equity_min": 94.88,
+    "taken_sum_pnl_pct": 38.793,
+    "gate_episodes": [],
+    "permanent_hit": null,
+    "mark_uses": 18257,
+    "mark_gaps": 0,
+    "mark_stale_over_120s": 3165,
+    "mark_stale_over_300s": 1391,
+    "missing_net_entry": 0,
+    "blocked_stats": {
+     "n": 0,
+     "blocked_losers_n": 0,
+     "blocked_losers_sum_pnl_pct": 0,
+     "blocked_losers_avoided_pct": 0,
+     "blocked_winners_n": 0,
+     "blocked_winners_sum_pnl_pct": 0,
+     "blocked_flat_n": 0,
+     "blocked_sum_pnl_pct": 0,
+     "ids": []
+    }
+   },
+   "mtm_gate25_permanent": {
+    "basis": "mtm",
+    "mdd_peak_ep": 1795652280,
+    "mdd_trough_ep": 1795681980,
+    "slots": 3,
+    "gate": "permanent",
+    "thresh_pct": 25.0,
+    "initial": 100.0,
+    "n_trades": 1387,
+    "n_taken": 170,
+    "n_blocked": 0,
+    "n_skipped_slots": 1217,
+    "final_cash": 112.5561,
+    "return_pct": 12.5561,
+    "mdd_pct": 11.7908,
+    "equity_min": 94.88,
+    "taken_sum_pnl_pct": 38.793,
+    "gate_episodes": [],
+    "permanent_hit": null,
+    "mark_uses": 18257,
+    "mark_gaps": 0,
+    "mark_stale_over_120s": 3165,
+    "mark_stale_over_300s": 1391,
+    "missing_net_entry": 0,
+    "blocked_stats": {
+     "n": 0,
+     "blocked_losers_n": 0,
+     "blocked_losers_sum_pnl_pct": 0,
+     "blocked_losers_avoided_pct": 0,
+     "blocked_winners_n": 0,
+     "blocked_winners_sum_pnl_pct": 0,
+     "blocked_flat_n": 0,
+     "blocked_sum_pnl_pct": 0,
+     "ids": []
+    }
+   },
+   "sequential1_baseline": {
+    "basis": "sequential_1slot",
+    "gate": "none",
+    "thresh_pct": 25.0,
+    "initial": 100.0,
+    "n_trades": 1387,
+    "n_taken": 1387,
+    "n_blocked": 0,
+    "final_equity": 34.7346,
+    "return_pct": -65.2654,
+    "mdd_pct": 89.0822,
+    "taken_sum_pnl_pct": -48.712,
+    "gate_episodes": [],
+    "permanent_hit": null,
+    "blocked_stats": {
+     "n": 0,
+     "blocked_losers_n": 0,
+     "blocked_losers_sum_pnl_pct": 0,
+     "blocked_losers_avoided_pct": 0,
+     "blocked_winners_n": 0,
+     "blocked_winners_sum_pnl_pct": 0,
+     "blocked_flat_n": 0,
+     "blocked_sum_pnl_pct": 0,
+     "ids": []
+    }
+   },
+   "sequential1_gate25_state": {
+    "basis": "sequential_1slot",
+    "gate": "state",
+    "thresh_pct": 25.0,
+    "initial": 100.0,
+    "n_trades": 1387,
+    "n_taken": 172,
+    "n_blocked": 1215,
+    "final_equity": 83.4553,
+    "return_pct": -16.5447,
+    "mdd_pct": 25.2786,
+    "taken_sum_pnl_pct": -13.488,
+    "gate_episodes": [
+     {
+      "start": "UPBIT_GEN3-00179",
+      "start_ep": 1795135020,
+      "dd_pct": 25.2786
+     }
+    ],
+    "permanent_hit": null,
+    "blocked_stats": {
+     "n": 1215,
+     "blocked_losers_n": 684,
+     "blocked_losers_sum_pnl_pct": -987.067,
+     "blocked_losers_avoided_pct": 987.067,
+     "blocked_winners_n": 531,
+     "blocked_winners_sum_pnl_pct": 951.843,
+     "blocked_flat_n": 0,
+     "blocked_sum_pnl_pct": -35.224,
+     "ids_sample": [
+      {
+       "id": "UPBIT_GEN3-00179",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 25.2786,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-00180",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 25.2786,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-00182",
+       "pnl_pct": -2.308,
+       "dd_at_entry": 25.2786,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-00181",
+       "pnl_pct": 0.415,
+       "dd_at_entry": 25.2786,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-00178",
+       "pnl_pct": -7.064,
+       "dd_at_entry": 25.2786,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-00183",
+       "pnl_pct": -1.397,
+       "dd_at_entry": 25.2786,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-00188",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 25.2786,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-00184",
+       "pnl_pct": 0.32,
+       "dd_at_entry": 25.2786,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-00186",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 25.2786,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-00189",
+       "pnl_pct": -4.929,
+       "dd_at_entry": 25.2786,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-00185",
+       "pnl_pct": -2.191,
+       "dd_at_entry": 25.2786,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-00190",
+       "pnl_pct": -1.907,
+       "dd_at_entry": 25.2786,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01453",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 25.2786,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01454",
+       "pnl_pct": 0.053,
+       "dd_at_entry": 25.2786,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01455",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 25.2786,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01456",
+       "pnl_pct": -0.32,
+       "dd_at_entry": 25.2786,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01458",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 25.2786,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01462",
+       "pnl_pct": 2.489,
+       "dd_at_entry": 25.2786,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01464",
+       "pnl_pct": 2.161,
+       "dd_at_entry": 25.2786,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01463",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 25.2786,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01465",
+       "pnl_pct": -3.625,
+       "dd_at_entry": 25.2786,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01466",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 25.2786,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01467",
+       "pnl_pct": 0.76,
+       "dd_at_entry": 25.2786,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01468",
+       "pnl_pct": -0.502,
+       "dd_at_entry": 25.2786,
+       "reason": "gate_state"
+      }
+     ],
+     "ids_truncated": 1215
+    }
+   },
+   "sequential1_gate25_permanent": {
+    "basis": "sequential_1slot",
+    "gate": "permanent",
+    "thresh_pct": 25.0,
+    "initial": 100.0,
+    "n_trades": 1387,
+    "n_taken": 172,
+    "n_blocked": 1215,
+    "final_equity": 83.4553,
+    "return_pct": -16.5447,
+    "mdd_pct": 25.2786,
+    "taken_sum_pnl_pct": -13.488,
+    "gate_episodes": [
+     {
+      "start": "UPBIT_GEN3-00179",
+      "start_ep": 1795135020,
+      "dd_pct": 25.2786
+     }
+    ],
+    "permanent_hit": {
+     "at": "UPBIT_GEN3-00179",
+     "entry_ep": 1795135020,
+     "dd_pct": 25.2786
+    },
+    "blocked_stats": {
+     "n": 1215,
+     "blocked_losers_n": 684,
+     "blocked_losers_sum_pnl_pct": -987.067,
+     "blocked_losers_avoided_pct": 987.067,
+     "blocked_winners_n": 531,
+     "blocked_winners_sum_pnl_pct": 951.843,
+     "blocked_flat_n": 0,
+     "blocked_sum_pnl_pct": -35.224,
+     "ids_sample": [
+      {
+       "id": "UPBIT_GEN3-00179",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 25.2786,
+       "reason": "gate_permanent"
+      },
+      {
+       "id": "UPBIT_GEN3-00180",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 25.2786,
+       "reason": "permanent_stop"
+      },
+      {
+       "id": "UPBIT_GEN3-00182",
+       "pnl_pct": -2.308,
+       "dd_at_entry": 25.2786,
+       "reason": "permanent_stop"
+      },
+      {
+       "id": "UPBIT_GEN3-00181",
+       "pnl_pct": 0.415,
+       "dd_at_entry": 25.2786,
+       "reason": "permanent_stop"
+      },
+      {
+       "id": "UPBIT_GEN3-00178",
+       "pnl_pct": -7.064,
+       "dd_at_entry": 25.2786,
+       "reason": "permanent_stop"
+      },
+      {
+       "id": "UPBIT_GEN3-00183",
+       "pnl_pct": -1.397,
+       "dd_at_entry": 25.2786,
+       "reason": "permanent_stop"
+      },
+      {
+       "id": "UPBIT_GEN3-00188",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 25.2786,
+       "reason": "permanent_stop"
+      },
+      {
+       "id": "UPBIT_GEN3-00184",
+       "pnl_pct": 0.32,
+       "dd_at_entry": 25.2786,
+       "reason": "permanent_stop"
+      },
+      {
+       "id": "UPBIT_GEN3-00186",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 25.2786,
+       "reason": "permanent_stop"
+      },
+      {
+       "id": "UPBIT_GEN3-00189",
+       "pnl_pct": -4.929,
+       "dd_at_entry": 25.2786,
+       "reason": "permanent_stop"
+      },
+      {
+       "id": "UPBIT_GEN3-00185",
+       "pnl_pct": -2.191,
+       "dd_at_entry": 25.2786,
+       "reason": "permanent_stop"
+      },
+      {
+       "id": "UPBIT_GEN3-00190",
+       "pnl_pct": -1.907,
+       "dd_at_entry": 25.2786,
+       "reason": "permanent_stop"
+      },
+      {
+       "id": "UPBIT_GEN3-01453",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 25.2786,
+       "reason": "permanent_stop"
+      },
+      {
+       "id": "UPBIT_GEN3-01454",
+       "pnl_pct": 0.053,
+       "dd_at_entry": 25.2786,
+       "reason": "permanent_stop"
+      },
+      {
+       "id": "UPBIT_GEN3-01455",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 25.2786,
+       "reason": "permanent_stop"
+      },
+      {
+       "id": "UPBIT_GEN3-01456",
+       "pnl_pct": -0.32,
+       "dd_at_entry": 25.2786,
+       "reason": "permanent_stop"
+      },
+      {
+       "id": "UPBIT_GEN3-01458",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 25.2786,
+       "reason": "permanent_stop"
+      },
+      {
+       "id": "UPBIT_GEN3-01462",
+       "pnl_pct": 2.489,
+       "dd_at_entry": 25.2786,
+       "reason": "permanent_stop"
+      },
+      {
+       "id": "UPBIT_GEN3-01464",
+       "pnl_pct": 2.161,
+       "dd_at_entry": 25.2786,
+       "reason": "permanent_stop"
+      },
+      {
+       "id": "UPBIT_GEN3-01463",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 25.2786,
+       "reason": "permanent_stop"
+      },
+      {
+       "id": "UPBIT_GEN3-01465",
+       "pnl_pct": -3.625,
+       "dd_at_entry": 25.2786,
+       "reason": "permanent_stop"
+      },
+      {
+       "id": "UPBIT_GEN3-01466",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 25.2786,
+       "reason": "permanent_stop"
+      },
+      {
+       "id": "UPBIT_GEN3-01467",
+       "pnl_pct": 0.76,
+       "dd_at_entry": 25.2786,
+       "reason": "permanent_stop"
+      },
+      {
+       "id": "UPBIT_GEN3-01468",
+       "pnl_pct": -0.502,
+       "dd_at_entry": 25.2786,
+       "reason": "permanent_stop"
+      }
+     ],
+     "ids_truncated": 1215
+    }
+   }
+  },
+  "threshold_sweep_3slot": [
+   {
+    "thresh_pct": 2.0,
+    "basis": "realized",
+    "n_blocked": 1347,
+    "return_pct": -2.9883,
+    "mdd_pct": 3.2351,
+    "blocked": {
+     "n": 1347,
+     "blocked_losers_n": 756,
+     "blocked_losers_sum_pnl_pct": -1074.988,
+     "blocked_losers_avoided_pct": 1074.988,
+     "blocked_winners_n": 591,
+     "blocked_winners_sum_pnl_pct": 1045.768,
+     "blocked_flat_n": 0,
+     "blocked_sum_pnl_pct": -29.22,
+     "ids_sample": [
+      {
+       "id": "UPBIT_GEN3-00043",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 3.2351,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-00041",
+       "pnl_pct": -6.052,
+       "dd_at_entry": 3.2351,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-00042",
+       "pnl_pct": 1.081,
+       "dd_at_entry": 3.2351,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-00044",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 3.2351,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-00045",
+       "pnl_pct": 0.568,
+       "dd_at_entry": 3.2351,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-00048",
+       "pnl_pct": 0.743,
+       "dd_at_entry": 3.2351,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-00046",
+       "pnl_pct": 1.011,
+       "dd_at_entry": 3.2351,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-00047",
+       "pnl_pct": -1.075,
+       "dd_at_entry": 3.2351,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-00049",
+       "pnl_pct": 0.38,
+       "dd_at_entry": 3.2351,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-00051",
+       "pnl_pct": 1.706,
+       "dd_at_entry": 3.2351,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-00054",
+       "pnl_pct": 4.72,
+       "dd_at_entry": 3.2351,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-00055",
+       "pnl_pct": 0.712,
+       "dd_at_entry": 3.2351,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01453",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 3.2351,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01454",
+       "pnl_pct": 0.053,
+       "dd_at_entry": 3.2351,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01455",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 3.2351,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01456",
+       "pnl_pct": -0.32,
+       "dd_at_entry": 3.2351,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01458",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 3.2351,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01462",
+       "pnl_pct": 2.489,
+       "dd_at_entry": 3.2351,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01464",
+       "pnl_pct": 2.161,
+       "dd_at_entry": 3.2351,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01463",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 3.2351,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01465",
+       "pnl_pct": -3.625,
+       "dd_at_entry": 3.2351,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01466",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 3.2351,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01467",
+       "pnl_pct": 0.76,
+       "dd_at_entry": 3.2351,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01468",
+       "pnl_pct": -0.502,
+       "dd_at_entry": 3.2351,
+       "reason": "gate_state"
+      }
+     ],
+     "ids_truncated": 1347
+    },
+    "mtm": {
+     "n_blocked": 1374,
+     "return_pct": -1.2151,
+     "mdd_pct": 3.6323,
+     "blocked": {
+      "n": 1374,
+      "blocked_losers_n": 775,
+      "blocked_losers_sum_pnl_pct": -1103.824,
+      "blocked_losers_avoided_pct": 1103.824,
+      "blocked_winners_n": 599,
+      "blocked_winners_sum_pnl_pct": 1063.644,
+      "blocked_flat_n": 0,
+      "blocked_sum_pnl_pct": -40.18,
+      "ids_sample": [
+       {
+        "id": "UPBIT_GEN3-00013",
+        "pnl_pct": -0.962,
+        "dd_at_entry": 2.2097,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-00012",
+        "pnl_pct": -1.36,
+        "dd_at_entry": 2.2097,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-00014",
+        "pnl_pct": -1.689,
+        "dd_at_entry": 2.2369,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-00017",
+        "pnl_pct": 2.871,
+        "dd_at_entry": 2.3023,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-00018",
+        "pnl_pct": -2.614,
+        "dd_at_entry": 3.1035,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-00019",
+        "pnl_pct": -2.695,
+        "dd_at_entry": 3.1035,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-00020",
+        "pnl_pct": -2.756,
+        "dd_at_entry": 2.8313,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-00021",
+        "pnl_pct": -3.419,
+        "dd_at_entry": 2.8313,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-00023",
+        "pnl_pct": -1.592,
+        "dd_at_entry": 3.1035,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-00022",
+        "pnl_pct": 6.269,
+        "dd_at_entry": 3.1035,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-00027",
+        "pnl_pct": 0.113,
+        "dd_at_entry": 3.1033,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-00026",
+        "pnl_pct": -4.007,
+        "dd_at_entry": 3.1033,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01453",
+        "pnl_pct": -0.2,
+        "dd_at_entry": 3.1033,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01454",
+        "pnl_pct": 0.053,
+        "dd_at_entry": 3.1033,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01455",
+        "pnl_pct": -0.2,
+        "dd_at_entry": 3.1033,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01456",
+        "pnl_pct": -0.32,
+        "dd_at_entry": 3.1033,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01458",
+        "pnl_pct": -0.2,
+        "dd_at_entry": 3.1033,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01462",
+        "pnl_pct": 2.489,
+        "dd_at_entry": 3.1033,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01464",
+        "pnl_pct": 2.161,
+        "dd_at_entry": 3.1033,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01463",
+        "pnl_pct": -0.2,
+        "dd_at_entry": 3.1033,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01465",
+        "pnl_pct": -3.625,
+        "dd_at_entry": 3.1033,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01466",
+        "pnl_pct": -0.2,
+        "dd_at_entry": 3.1033,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01467",
+        "pnl_pct": 0.76,
+        "dd_at_entry": 3.1033,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01468",
+        "pnl_pct": -0.502,
+        "dd_at_entry": 3.1033,
+        "reason": "gate_state"
+       }
+      ],
+      "ids_truncated": 1374
+     }
+    }
+   },
+   {
+    "thresh_pct": 5.0,
+    "basis": "realized",
+    "n_blocked": 319,
+    "return_pct": 0.9566,
+    "mdd_pct": 5.4773,
+    "blocked": {
+     "n": 319,
+     "blocked_losers_n": 197,
+     "blocked_losers_sum_pnl_pct": -331.131,
+     "blocked_losers_avoided_pct": 331.131,
+     "blocked_winners_n": 122,
+     "blocked_winners_sum_pnl_pct": 236.827,
+     "blocked_flat_n": 0,
+     "blocked_sum_pnl_pct": -94.304,
+     "ids_sample": [
+      {
+       "id": "UPBIT_GEN3-01142",
+       "pnl_pct": -1.198,
+       "dd_at_entry": 5.4773,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01141",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 5.4773,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01143",
+       "pnl_pct": -1.102,
+       "dd_at_entry": 5.4773,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01144",
+       "pnl_pct": 1.397,
+       "dd_at_entry": 5.4773,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01145",
+       "pnl_pct": 1.28,
+       "dd_at_entry": 5.4773,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01146",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 5.4773,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01147",
+       "pnl_pct": 0.803,
+       "dd_at_entry": 5.4773,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01148",
+       "pnl_pct": -1.982,
+       "dd_at_entry": 5.4773,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01149",
+       "pnl_pct": 0.957,
+       "dd_at_entry": 5.4773,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01150",
+       "pnl_pct": 7.019,
+       "dd_at_entry": 5.4773,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01151",
+       "pnl_pct": -3.393,
+       "dd_at_entry": 5.4773,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01152",
+       "pnl_pct": 0.805,
+       "dd_at_entry": 5.4773,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01453",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 5.4773,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01454",
+       "pnl_pct": 0.053,
+       "dd_at_entry": 5.4773,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01455",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 5.4773,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01456",
+       "pnl_pct": -0.32,
+       "dd_at_entry": 5.4773,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01458",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 5.4773,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01462",
+       "pnl_pct": 2.489,
+       "dd_at_entry": 5.4773,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01464",
+       "pnl_pct": 2.161,
+       "dd_at_entry": 5.4773,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01463",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 5.4773,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01465",
+       "pnl_pct": -3.625,
+       "dd_at_entry": 5.4773,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01466",
+       "pnl_pct": -0.2,
+       "dd_at_entry": 5.4773,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01467",
+       "pnl_pct": 0.76,
+       "dd_at_entry": 5.4773,
+       "reason": "gate_state"
+      },
+      {
+       "id": "UPBIT_GEN3-01468",
+       "pnl_pct": -0.502,
+       "dd_at_entry": 5.4773,
+       "reason": "gate_state"
+      }
+     ],
+     "ids_truncated": 319
+    },
+    "mtm": {
+     "n_blocked": 1344,
+     "return_pct": -4.6745,
+     "mdd_pct": 6.6555,
+     "blocked": {
+      "n": 1344,
+      "blocked_losers_n": 754,
+      "blocked_losers_sum_pnl_pct": -1068.736,
+      "blocked_losers_avoided_pct": 1068.736,
+      "blocked_winners_n": 590,
+      "blocked_winners_sum_pnl_pct": 1044.687,
+      "blocked_flat_n": 0,
+      "blocked_sum_pnl_pct": -24.049,
+      "ids_sample": [
+       {
+        "id": "UPBIT_GEN3-00044",
+        "pnl_pct": -0.2,
+        "dd_at_entry": 5.2823,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-00045",
+        "pnl_pct": 0.568,
+        "dd_at_entry": 5.2823,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-00048",
+        "pnl_pct": 0.743,
+        "dd_at_entry": 5.4069,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-00046",
+        "pnl_pct": 1.011,
+        "dd_at_entry": 5.4069,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-00047",
+        "pnl_pct": -1.075,
+        "dd_at_entry": 5.4069,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-00049",
+        "pnl_pct": 0.38,
+        "dd_at_entry": 5.4743,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-00051",
+        "pnl_pct": 1.706,
+        "dd_at_entry": 6.2612,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-00054",
+        "pnl_pct": 4.72,
+        "dd_at_entry": 6.2612,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-00055",
+        "pnl_pct": 0.712,
+        "dd_at_entry": 6.2612,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-00050",
+        "pnl_pct": 0.325,
+        "dd_at_entry": 6.2612,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-00052",
+        "pnl_pct": 1.372,
+        "dd_at_entry": 6.2612,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-00061",
+        "pnl_pct": 2.84,
+        "dd_at_entry": 6.0925,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01453",
+        "pnl_pct": -0.2,
+        "dd_at_entry": 6.4966,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01454",
+        "pnl_pct": 0.053,
+        "dd_at_entry": 6.4966,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01455",
+        "pnl_pct": -0.2,
+        "dd_at_entry": 6.4966,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01456",
+        "pnl_pct": -0.32,
+        "dd_at_entry": 6.4966,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01458",
+        "pnl_pct": -0.2,
+        "dd_at_entry": 6.4966,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01462",
+        "pnl_pct": 2.489,
+        "dd_at_entry": 6.4966,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01464",
+        "pnl_pct": 2.161,
+        "dd_at_entry": 6.4966,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01463",
+        "pnl_pct": -0.2,
+        "dd_at_entry": 6.4966,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01465",
+        "pnl_pct": -3.625,
+        "dd_at_entry": 6.4966,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01466",
+        "pnl_pct": -0.2,
+        "dd_at_entry": 6.4966,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01467",
+        "pnl_pct": 0.76,
+        "dd_at_entry": 6.4966,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01468",
+        "pnl_pct": -0.502,
+        "dd_at_entry": 6.4966,
+        "reason": "gate_state"
+       }
+      ],
+      "ids_truncated": 1344
+     }
+    }
+   },
+   {
+    "thresh_pct": 7.5,
+    "basis": "realized",
+    "n_blocked": 0,
+    "return_pct": 12.6375,
+    "mdd_pct": 7.431,
+    "blocked": {
+     "n": 0,
+     "blocked_losers_n": 0,
+     "blocked_losers_sum_pnl_pct": 0,
+     "blocked_losers_avoided_pct": 0,
+     "blocked_winners_n": 0,
+     "blocked_winners_sum_pnl_pct": 0,
+     "blocked_flat_n": 0,
+     "blocked_sum_pnl_pct": 0,
+     "ids": []
+    },
+    "mtm": {
+     "n_blocked": 260,
+     "return_pct": -2.4769,
+     "mdd_pct": 10.3431,
+     "blocked": {
+      "n": 260,
+      "blocked_losers_n": 153,
+      "blocked_losers_sum_pnl_pct": -255.481,
+      "blocked_losers_avoided_pct": 255.481,
+      "blocked_winners_n": 107,
+      "blocked_winners_sum_pnl_pct": 210.821,
+      "blocked_flat_n": 0,
+      "blocked_sum_pnl_pct": -44.66,
+      "ids_sample": [
+       {
+        "id": "UPBIT_GEN3-01159",
+        "pnl_pct": -0.647,
+        "dd_at_entry": 7.5245,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01158",
+        "pnl_pct": 0.518,
+        "dd_at_entry": 7.5245,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01160",
+        "pnl_pct": -1.554,
+        "dd_at_entry": 7.5245,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01161",
+        "pnl_pct": -9.392,
+        "dd_at_entry": 7.5245,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01162",
+        "pnl_pct": -0.965,
+        "dd_at_entry": 7.5245,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01163",
+        "pnl_pct": -5.348,
+        "dd_at_entry": 7.5245,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01178",
+        "pnl_pct": -1.309,
+        "dd_at_entry": 7.7006,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01179",
+        "pnl_pct": 6.407,
+        "dd_at_entry": 7.7006,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01180",
+        "pnl_pct": -0.341,
+        "dd_at_entry": 7.7006,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01184",
+        "pnl_pct": 3.589,
+        "dd_at_entry": 7.6721,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01183",
+        "pnl_pct": -0.2,
+        "dd_at_entry": 7.7286,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01182",
+        "pnl_pct": -1.212,
+        "dd_at_entry": 7.6721,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01453",
+        "pnl_pct": -0.2,
+        "dd_at_entry": 9.6708,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01454",
+        "pnl_pct": 0.053,
+        "dd_at_entry": 9.6708,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01455",
+        "pnl_pct": -0.2,
+        "dd_at_entry": 9.6708,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01456",
+        "pnl_pct": -0.32,
+        "dd_at_entry": 9.6708,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01458",
+        "pnl_pct": -0.2,
+        "dd_at_entry": 9.6708,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01462",
+        "pnl_pct": 2.489,
+        "dd_at_entry": 9.6708,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01464",
+        "pnl_pct": 2.161,
+        "dd_at_entry": 9.6708,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01463",
+        "pnl_pct": -0.2,
+        "dd_at_entry": 9.6708,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01465",
+        "pnl_pct": -3.625,
+        "dd_at_entry": 9.6708,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01466",
+        "pnl_pct": -0.2,
+        "dd_at_entry": 9.6708,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01467",
+        "pnl_pct": 0.76,
+        "dd_at_entry": 9.6708,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01468",
+        "pnl_pct": -0.502,
+        "dd_at_entry": 9.6708,
+        "reason": "gate_state"
+       }
+      ],
+      "ids_truncated": 260
+     }
+    }
+   },
+   {
+    "thresh_pct": 10.0,
+    "basis": "realized",
+    "n_blocked": 0,
+    "return_pct": 12.6375,
+    "mdd_pct": 7.431,
+    "blocked": {
+     "n": 0,
+     "blocked_losers_n": 0,
+     "blocked_losers_sum_pnl_pct": 0,
+     "blocked_losers_avoided_pct": 0,
+     "blocked_winners_n": 0,
+     "blocked_winners_sum_pnl_pct": 0,
+     "blocked_flat_n": 0,
+     "blocked_sum_pnl_pct": 0,
+     "ids": []
+    },
+    "mtm": {
+     "n_blocked": 11,
+     "return_pct": 12.4662,
+     "mdd_pct": 11.1822,
+     "blocked": {
+      "n": 11,
+      "blocked_losers_n": 5,
+      "blocked_losers_sum_pnl_pct": -6.584,
+      "blocked_losers_avoided_pct": 6.584,
+      "blocked_winners_n": 6,
+      "blocked_winners_sum_pnl_pct": 33.15,
+      "blocked_flat_n": 0,
+      "blocked_sum_pnl_pct": 26.566,
+      "ids": [
+       {
+        "id": "UPBIT_GEN3-01396",
+        "pnl_pct": 2.448,
+        "dd_at_entry": 10.1909,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01397",
+        "pnl_pct": -1.619,
+        "dd_at_entry": 10.3617,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01398",
+        "pnl_pct": -1.548,
+        "dd_at_entry": 10.3912,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01399",
+        "pnl_pct": 0.501,
+        "dd_at_entry": 10.3617,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01400",
+        "pnl_pct": 0.531,
+        "dd_at_entry": 10.2243,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01401",
+        "pnl_pct": 6.198,
+        "dd_at_entry": 10.2615,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01402",
+        "pnl_pct": 1.933,
+        "dd_at_entry": 10.1613,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01403",
+        "pnl_pct": -0.861,
+        "dd_at_entry": 10.4695,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01404",
+        "pnl_pct": -2.048,
+        "dd_at_entry": 10.4695,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01405",
+        "pnl_pct": 21.539,
+        "dd_at_entry": 10.5029,
+        "reason": "gate_state"
+       },
+       {
+        "id": "UPBIT_GEN3-01406",
+        "pnl_pct": -0.508,
+        "dd_at_entry": 10.6699,
+        "reason": "gate_state"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "thresh_pct": 12.5,
+    "basis": "realized",
+    "n_blocked": 0,
+    "return_pct": 12.6375,
+    "mdd_pct": 7.431,
+    "blocked": {
+     "n": 0,
+     "blocked_losers_n": 0,
+     "blocked_losers_sum_pnl_pct": 0,
+     "blocked_losers_avoided_pct": 0,
+     "blocked_winners_n": 0,
+     "blocked_winners_sum_pnl_pct": 0,
+     "blocked_flat_n": 0,
+     "blocked_sum_pnl_pct": 0,
+     "ids": []
+    },
+    "mtm": {
+     "n_blocked": 0,
+     "return_pct": 12.5561,
+     "mdd_pct": 11.7908,
+     "blocked": {
+      "n": 0,
+      "blocked_losers_n": 0,
+      "blocked_losers_sum_pnl_pct": 0,
+      "blocked_losers_avoided_pct": 0,
+      "blocked_winners_n": 0,
+      "blocked_winners_sum_pnl_pct": 0,
+      "blocked_flat_n": 0,
+      "blocked_sum_pnl_pct": 0,
+      "ids": []
+     }
+    }
+   },
+   {
+    "thresh_pct": 15.0,
+    "basis": "realized",
+    "n_blocked": 0,
+    "return_pct": 12.6375,
+    "mdd_pct": 7.431,
+    "blocked": {
+     "n": 0,
+     "blocked_losers_n": 0,
+     "blocked_losers_sum_pnl_pct": 0,
+     "blocked_losers_avoided_pct": 0,
+     "blocked_winners_n": 0,
+     "blocked_winners_sum_pnl_pct": 0,
+     "blocked_flat_n": 0,
+     "blocked_sum_pnl_pct": 0,
+     "ids": []
+    },
+    "mtm": {
+     "n_blocked": 0,
+     "return_pct": 12.5561,
+     "mdd_pct": 11.7908,
+     "blocked": {
+      "n": 0,
+      "blocked_losers_n": 0,
+      "blocked_losers_sum_pnl_pct": 0,
+      "blocked_losers_avoided_pct": 0,
+      "blocked_winners_n": 0,
+      "blocked_winners_sum_pnl_pct": 0,
+      "blocked_flat_n": 0,
+      "blocked_sum_pnl_pct": 0,
+      "ids": []
+     }
+    }
+   },
+   {
+    "thresh_pct": 20.0,
+    "basis": "realized",
+    "n_blocked": 0,
+    "return_pct": 12.6375,
+    "mdd_pct": 7.431,
+    "blocked": {
+     "n": 0,
+     "blocked_losers_n": 0,
+     "blocked_losers_sum_pnl_pct": 0,
+     "blocked_losers_avoided_pct": 0,
+     "blocked_winners_n": 0,
+     "blocked_winners_sum_pnl_pct": 0,
+     "blocked_flat_n": 0,
+     "blocked_sum_pnl_pct": 0,
+     "ids": []
+    },
+    "mtm": {
+     "n_blocked": 0,
+     "return_pct": 12.5561,
+     "mdd_pct": 11.7908,
+     "blocked": {
+      "n": 0,
+      "blocked_losers_n": 0,
+      "blocked_losers_sum_pnl_pct": 0,
+      "blocked_losers_avoided_pct": 0,
+      "blocked_winners_n": 0,
+      "blocked_winners_sum_pnl_pct": 0,
+      "blocked_flat_n": 0,
+      "blocked_sum_pnl_pct": 0,
+      "ids": []
+     }
+    }
+   },
+   {
+    "thresh_pct": 25.0,
+    "basis": "realized",
+    "n_blocked": 0,
+    "return_pct": 12.6375,
+    "mdd_pct": 7.431,
+    "blocked": {
+     "n": 0,
+     "blocked_losers_n": 0,
+     "blocked_losers_sum_pnl_pct": 0,
+     "blocked_losers_avoided_pct": 0,
+     "blocked_winners_n": 0,
+     "blocked_winners_sum_pnl_pct": 0,
+     "blocked_flat_n": 0,
+     "blocked_sum_pnl_pct": 0,
+     "ids": []
+    },
+    "mtm": {
+     "n_blocked": 0,
+     "return_pct": 12.5561,
+     "mdd_pct": 11.7908,
+     "blocked": {
+      "n": 0,
+      "blocked_losers_n": 0,
+      "blocked_losers_sum_pnl_pct": 0,
+      "blocked_losers_avoided_pct": 0,
+      "blocked_winners_n": 0,
+      "blocked_winners_sum_pnl_pct": 0,
+      "blocked_flat_n": 0,
+      "blocked_sum_pnl_pct": 0,
+      "ids": []
+     }
+    }
+   }
+  ],
+  "headline": {
+   "realized_mdd_baseline_pct": 7.431,
+   "realized_gate_binds": false,
+   "mtm_mdd_baseline_pct": 11.7908,
+   "mtm_gate_binds": false,
+   "same_result_realized": true,
+   "same_result_mtm": true
+  },
+  "interpretation": {
+   "basis_labels": {
+    "realized": "청산 손익만 반영한 자본곡선(실현 손익 기준)",
+    "mtm": "보유 포지션을 분봉 종가로 매분 평가(미실현 손익 포함 기준, 청산비용 0.1% 반영)"
+   },
+   "three_slot_verdict": "3슬롯 자본%에서 25% 게이트는 실현 7.431%·미실현 11.791% 모두 미달 → 0건 차단, 성과 완전 동일(null 게이트)",
+   "one_slot_verdict": "전 자본 순차 복리에서는 MDD 89.08% → 게이트가 1,215건을 막아 손실 −65.27→−16.54%, MDD 25.28%로 제한(놓친 수익 531건 +951.84%p)",
+   "operational_decision": "운영 적용 여부는 이 비교 결과를 본 뒤 결정 — 이번에 게이트·발송 자격 로직 변경 0"
+  }
+ },
+ "item3_research_ingest": {
+  "title": "92차 #19791 3항 — UP 연구 적재 경로 수리·예산 실측",
+  "generated_at_kst": "2026-11-27T07:52:00+09:00",
+  "scope": "scheduled-actions/🔬-자가발전-패턴-연구 · research/auto_researcher.py · research/generation_rotation.py",
+  "problem": {
+   "symptom": "11-26 21:32 워터마크 정체, 04:00 이후 회차 전부 budget_stop/timeout_guard, 신규 평가 0건",
+   "measured_causes": [
+    {
+     "item": "watermarks() exact path",
+     "cost_s": 16.02,
+     "detail": "select min(ts_utc), max(ts_utc) from candles_1m — PK(market,ts_utc)라 ts 전역 min/max가 인덱스 전체 스캔"
+    },
+    {
+     "item": "max(ts_utc) 단독",
+     "cost_s": 33.56,
+     "detail": "_ts_layout_bad 캐시 갱신용. 2.4M행"
+    },
+    {
+     "item": "전역 형식검사(count ts not glob)",
+     "cost_s": 8.1,
+     "detail": "_ts_layout_bad — ts 범위만 주면 PK 선두 컬럼이 아니라 전체 스캔"
+    },
+    {
+     "item": "read_rows 10분 청크",
+     "cost_s": 0.4,
+     "detail": "12,891행"
+    },
+    {
+     "item": "panel_rows 300종목",
+     "cost_s": 0.05,
+     "detail": "88행"
+    },
+    {
+     "item": "count(*) research_panel",
+     "cost_s": 2.32,
+     "detail": "165k행"
+    },
+    {
+     "item": "day_stats group by",
+     "cost_s": 1.01,
+     "detail": "18일"
+    }
+   ],
+   "conclusion": "적재량이 아니라 메타데이터 조회(합계 50초 이상)가 회차 예산 34초를 넘겨 적재·평가에 도달하지 못했다."
+  },
+  "change": {
+   "file": "research/auto_researcher.py",
+   "backup": "research/backups_92nd/auto_researcher.py.pre_p92_wm_20261127_0744 · upbit_check.sh → scheduled-actions/🔬-자가발전-패턴-연구/check.sh.pre_p92 예비는 research/backups_92nd에 별도 보관하지 않고 변경 전 값을 §rollback에 기록",
+   "items": [
+    {
+     "what": "watermarks() → fetch_log(마켓별 latest_kst/earliest_kst, 303행) 기반 + 마켓별 정확 대조",
+     "how": "_fast_watermarks(): 상위·하위 3개 + 회전 표본 6개 마켓은 select max(ts_utc) where market=? 로 정확 조회, 불일치는 research_meta(wm_fast:UP)에 기록",
+     "fallback": "fetch_log 없음/파싱 실패/불일치 시 기존 exact 경로"
+    },
+    {
+     "what": "_ts_layout_bad() 전역 스캔 → 마켓별 표본 검사",
+     "how": "회전 표본 6개 마켓에서만 ts_utc not glob 검사(PK seek). max(ts_utc) 호출 제거",
+     "fallback": "표본 이상 시 True → CAST 경로"
+    },
+    {
+     "what": "INGEST_CHUNK_SEC 600 → 240초",
+     "how": "AR_INGEST_CHUNK_SEC 환경변수(기본 240). 청크가 작아도 체크포인트가 4분 단위로 전진해 중간 재개가 실제로 됨",
+     "rollback": "AR_INGEST_CHUNK_SEC=600"
+    },
+    {
+     "what": "MIN_EVAL_SEC 6.0→27.0초(AR_MIN_EVAL_SEC)",
+     "how": "272 격자 평가 실측 23.3초+입력 해시 3.8초인데 6초만 남아도 시작해 회차 가드(예산+1.2초)에 SIGKILL됐다(08:09 실측 55초 timeout_guard). 남은 예산이 27초 미만이면 평가를 시작하지 않고 budget_stop으로 남긴다.",
+     "rollback": "AR_MIN_EVAL_SEC=6"
+    },
+    {
+     "what": "정상 회차 예산 재배분(ROT_BUDGET 16→30 · ROT_TOTAL 24→40 · ROT_TIMEOUT 26→44 · PROD_TIMEOUT 28→8)",
+     "how": "앞단 운영연결(production_connected)이 8~28초를 출력 없이 timeout으로 소모해 회전에 24초만 남았다. 운영연결 상한을 8초로 줄이고 회전에 40초를 줬다(최악 8+44+2=54초<60, 평가 우선 회차는 종전 46/50 유지).",
+     "rollback": "check.sh 백업 복원"
+    },
+    {
+     "what": "check.sh EVAL_ROUND 조건 단순화 + 평가 우선 회차 운영연결 생략·예산 확대",
+     "how": "직전이 budget_stop(tested=0)이면 평가 우선. 평가 우선 회차는 production_connected를 건너뛰고 ROT_BUDGET 38·ROT_TOTAL 50·ROT_TIMEOUT 56(최악 58초<60). 예전 조건은 run_key/deferred_steps를 요구해 적재만 하고 내린 회차가 평가 우선을 못 만들었다.",
+     "rollback": "check.sh 백업"
+    }
+   ],
+   "env_switches": {
+    "AR_WM_FAST": "0 이면 기존 exact 워터마크 경로",
+    "AR_INGEST_CHUNK_SEC": "청크 초(기본 240)"
+   }
+  },
+  "measure_after": {
+   "fast_watermarks_s": 0.015,
+   "watermarks_s": 0.012,
+   "layout_check_s": 0.004,
+   "exact_watermark_check": {
+    "value": [
+     1794175320,
+     1795732320
+    ],
+    "fast": [
+     1794175320,
+     1795732320
+    ],
+    "equal": true,
+    "measured_cost_s": 2.1
+   },
+   "ingest_round": {
+    "engine_sec": 23.73,
+    "sec_ingest": 0.45,
+    "sec_eval": 23.28,
+    "status": "completed",
+    "tested": 272,
+    "passed": 0,
+    "rejected": 272
+   },
+   "rotation_round": {
+    "sec": 20.06,
+    "status": "no_new_data",
+    "stages": [
+     {
+      "name": "preserve_baseline",
+      "elapsed_s": 2.02
+     },
+     {
+      "name": "features_eval",
+      "elapsed_s": 10.97
+     },
+     {
+      "name": "preserve",
+      "elapsed_s": 4.35
+     },
+     {
+      "name": "store_pass_fail",
+      "elapsed_s": 0.05
+     },
+     {
+      "name": "shadow_register",
+      "elapsed_s": 0.03
+     },
+     {
+      "name": "failure_link",
+      "elapsed_s": 0.05
+     },
+     {
+      "name": "recollection",
+      "elapsed_s": 0.03
+     }
+    ]
+   },
+   "check_sh_round": {
+    "elapsed_s": 25,
+    "status": "no_new_data",
+    "checkpoint_status": "ok",
+    "at": "2026-11-27 07:48:21 KST"
+   },
+   "check_sh_round_after_budget_fix": {
+    "elapsed_s": 17,
+    "at": "2026-11-27 08:41:06 KST",
+    "status": "no_new_data",
+    "sec_ingest": 5.0,
+    "sec_eval": 8.0,
+    "tested": 0,
+    "deferred": []
+   },
+   "engine_defer_test": {
+    "budget_s": 16,
+    "elapsed_s": 14.84,
+    "status": "budget_stop",
+    "budget_skipped_eval": true,
+    "note": "예산 부족(5.7s 남음 < 27.0s) — 평가 생략"
+   },
+   "scheduled_0838": {
+    "elapsed_s": 32,
+    "at": "2026-11-27 08:38:42 KST",
+    "status": "budget_stop",
+    "new_rows": 73,
+    "panel_total": 165173,
+    "sec": 11.19,
+    "note": "적재+입력해시 전 예산 소진 → 깨끗한 budget_stop(가드 아님). 다음 회차가 평가 이어함"
+   }
+  },
+  "watermark": {
+   "before_ep": 1795696320,
+   "before_kst": "2026-11-26 21:32:00",
+   "after_ep": 1795729320,
+   "after_kst": "2026-11-27 06:42:00",
+   "advance_min": 550,
+   "source_latest_kst_at_run": "2026-11-27 07:42:00",
+   "note": "전방 60분 라벨 확정 규칙 때문에 워터마크는 원천 최신−60분이 상한이며, 06:42는 그 상한과 일치한다(잔여 백로그 0분).",
+   "final_ep": 1795732620,
+   "final_kst": "2026-11-27 07:37:00",
+   "final_panel_total": 165183,
+   "final_note": "08:41 회차까지 워터마크 07:37·패널 165,183(+560). 원천 최신(08:40)의 라벨 확정 상한(07:40)과 3분 이내."
+  },
+  "backlog": {
+   "window_kst": [
+    "2026-11-26 21:32:00",
+    "2026-11-27 06:42:00"
+   ],
+   "minutes": 550,
+   "source_bars_in_window": 36630,
+   "source_markets": 301,
+   "contiguous_segments_gt90s": 13578,
+   "segments_ge_121_bars": 8,
+   "max_panel_rows_estimate": 600,
+   "panel_rows_inserted": 440,
+   "panel_total_before": 164623,
+   "panel_total_after": 165063,
+   "explanation": "수집기가 5분 주기로 300여 마켓을 순환하므로 한 마켓의 1분봉이 90초 이상 끊기는 일이 흔하다. 패널은 60봉 lookback+60봉 라벨이 이어지는 ≥121봉 연속 구간에서만 행을 만들므로, 9시간10분(36,630봉)의 밀린 원천 중 패널로 적재 가능한 것은 8개 구간·약 600행이었고 440행이 들어갔다."
+  },
+  "evaluation": {
+   "last_before": {
+    "run_key": "b266f34fa01f2001",
+    "at": "2026-11-26 09:08:10",
+    "watermark_kst": "2026-11-26 06:32:00",
+    "n_new_rows": 569,
+    "panel_total": 157046,
+    "tested": 272
+   },
+   "first_after": {
+    "run_key": "cda3f9a88775be4e",
+    "at": "2026-11-27 07:46:32",
+    "status": "completed",
+    "watermark_kst": "2026-11-27 06:42:00",
+    "n_new_rows": 0,
+    "panel_total": 165063,
+    "tested": 272,
+    "passed": 0,
+    "rejected": 272,
+    "split_cycle": 8,
+    "dev": "2026-11-09~2026-11-25 (155,186행)",
+    "hold": "2026-11-26"
+   },
+   "new_eval_note": "신규 평가 완료 = 272개 후보 시험 1회차(통과 0·기각 272). DEV 분할이 cycle 7→8로 롤(dev_end 11-24→11-25, HOLD 11-26)되어 재평가가 실제로 수행됐다.",
+   "sample_maturity_note": "새로 성숙한 독립 표본·후보 승격은 0건(승격 기준 성숙 200건·10블록 불변).",
+   "second_eval_note": "08:11 회차는 DEV 입력 동일(no_new_data) — 재평가 없음. 새 평가는 DEV 내용이 바뀌는 회차(다음 국면 롤 또는 신규 DEV 행)에서 수행된다."
+  },
+  "collection_health": {
+   "before": {
+    "heartbeat_elapsed_s": [
+     27,
+     30,
+     33
+    ],
+    "http_429": 0,
+    "net_errors": 0
+   },
+   "after": {
+    "heartbeat_elapsed_s": [
+     30,
+     27,
+     23
+    ],
+    "rounds": [
+     "2026-11-27 07:44:06",
+     "2026-11-27 07:49:08"
+    ],
+    "http_429": 0,
+    "net_errors": 0,
+    "priority_fetched": 72,
+    "collect_end_s": 22.9
+   },
+   "verdict": "악화 없음 — 5분 수집 회차 25~33초 유지, 429·네트워크 오류 0, 복제본 동기화 status=ok"
+  },
+  "rollback": {
+   "fast_watermark": "AR_WM_FAST=0 (research_meta wm_fast:UP 키 삭제)",
+   "chunk": "AR_INGEST_CHUNK_SEC=600",
+   "full_file": "research/backups_92nd/auto_researcher.py.pre_p92_wm_20261127_0744 복원"
+  },
+  "boundary": {
+   "live_enabled": false,
+   "approved_versions": 0,
+   "telegram_sent_by_this_work": 0,
+   "frozen_strategy_changed": 0
+  },
+  "observed_failures": [
+   {
+    "at": "2026-11-27 07:38:57",
+    "symptom": "timeout_guard 56s (워터마크 수리 전)",
+    "cause": "watermarks 16s + max 33.6s + 전역 형식검사 8.1s"
+   },
+   {
+    "at": "2026-11-27 08:09:06",
+    "symptom": "timeout_guard 55s (수리 후 첫 정규 회차)",
+    "cause": "①앞단 운영연결이 28초 소모 ②MIN_EVAL_SEC 6초라 24초 회전에서 23초 평가를 시작해 가드에 걸림"
+   },
+   {
+    "at": "2026-11-27 08:40:20",
+    "symptom": "timeout_guard 54s",
+    "cause": "내가 동시에 돌린 수동 프로파일링 회차와 원장 쓰기 잠금 경합(단독 재실행 08:41은 17s 정상) — 코드·예산 문제 아님"
+   }
+  ]
+ },
+ "item4_chronology": {
+  "rule": {
+   "bar_close": "signal bar ts + 60s",
+   "receipt_source": "bar_receipts(market,bar_ts).received_at",
+   "decision_source": "ledger decision_at",
+   "entry_source": "ledger entry_ts (모의 진입 가능 시각)",
+   "hold_min": 120,
+   "fee": 0.0005,
+   "slip": 0.001,
+   "prereg": {
+    "F": "2026-11-26T21:05:00",
+    "GEN3_A": "2026-11-26T17:10:00"
+   }
+  },
+  "summary": {
+   "F_all": {
+    "arm": "F_EARLY_CAPTURE_R1",
+    "n": 20,
+    "proven": 0,
+    "no_entry_proven_to_decision": 0,
+    "inverted": 18,
+    "unverified": 2,
+    "entry_before_receipt": 0,
+    "inverted_ids": [
+     "EC1-KRW-BABY-1795694700",
+     "EC1-KRW-LAYER-1795694640",
+     "EC1-KRW-MMT-1795694820",
+     "EC1-KRW-SLX-1795694640",
+     "EC1-KRW-BLUR-1795695480",
+     "EC1-KRW-EGLD-1795695900",
+     "EC1-KRW-DOS-1795696440",
+     "EC1-KRW-MMT-1795698000",
+     "EC1-KRW-CTC-1795698480",
+     "EC1-KRW-BLUR-1795700160",
+     "EC1-KRW-EGLD-1795700040",
+     "EC1-KRW-SKY-1795700220",
+     "EC1-KRW-MMT-1795728000",
+     "EC1-KRW-PIEVERSE-1795728120",
+     "EC1-KRW-PIEVERSE-1795730280",
+     "EC1-KRW-SEI-1795731780",
+     "EC1-KRW-PIEVERSE-1795732680",
+     "EC1-KRW-SEI-1795734120"
+    ],
+    "unverified_ids": [
+     "EC1-KRW-TRUMP-1795699620",
+     "EC1-KRW-SEI-1795728600"
+    ],
+    "entry_before_receipt_ids": [],
+    "matured_n": 6,
+    "matured_sum_pnl_pct": -5.2132,
+    "matured_mean_pnl_pct": -0.8689,
+    "matured_corrected_sum_pnl_pct": -5.2132,
+    "matured_corrected_n": 6,
+    "matured_changed_n": 0,
+    "pre_onset_n": 0,
+    "lead_median_min": null,
+    "inverted_lead_median_sec": -182
+   },
+   "GEN3_A_prereg": {
+    "arm": "GEN3_A_shadow",
+    "n": 80,
+    "proven": 77,
+    "no_entry_proven_to_decision": 3,
+    "inverted": 0,
+    "unverified": 0,
+    "entry_before_receipt": 0,
+    "inverted_ids": [],
+    "unverified_ids": [],
+    "entry_before_receipt_ids": [],
+    "matured_n": 64,
+    "matured_sum_pnl_pct": 17.706,
+    "matured_mean_pnl_pct": 0.2767,
+    "matured_corrected_sum_pnl_pct": 17.706,
+    "matured_corrected_n": 64,
+    "matured_changed_n": 0,
+    "pre_onset_n": 0,
+    "lead_median_min": null,
+    "inverted_lead_median_sec": null
+   }
+  },
+  "F_rows": [
+   {
+    "id": "EC1-KRW-BABY-1795694700",
+    "symbol": "KRW-BABY",
+    "arm": "F_EARLY_CAPTURE_R1",
+    "signal_bar_ts": "2026-11-26T21:05:00",
+    "bar_close": "2026-11-26T21:06:00",
+    "receipt_db": "2026-11-26T21:08:28",
+    "receipt_row": "2026-11-26T21:08:28",
+    "receipt_used": "2026-11-26T21:08:28",
+    "decision": "2026-11-26T21:06:00",
+    "entry": "2026-11-26T21:12:00",
+    "bar_close_ep": 1795694760,
+    "receipt_ep": 1795694908,
+    "decision_ep": 1795694760,
+    "entry_ep": 1795695120,
+    "exit_ep": 1795702320,
+    "pnl_pct": 2.274584970350361,
+    "matured": true,
+    "capture_hit": false,
+    "entry_vs_onset": null,
+    "decision_minus_receipt_sec": -148,
+    "entry_minus_receipt_sec": 212,
+    "verdict": "역전",
+    "correction": {
+     "decision_ep": 1795694908,
+     "entry_ep": 1795695120,
+     "entry_price": 12.1,
+     "pnl_pct": 2.274584970350361,
+     "changed": false,
+     "why": "진입이 이미 최초수신 뒤 — 진입가·손익 불변"
+    },
+    "exit_bar_receipt": "2026-11-27T04:04:02"
+   },
+   {
+    "id": "EC1-KRW-LAYER-1795694640",
+    "symbol": "KRW-LAYER",
+    "arm": "F_EARLY_CAPTURE_R1",
+    "signal_bar_ts": "2026-11-26T21:04:00",
+    "bar_close": "2026-11-26T21:05:00",
+    "receipt_db": "2026-11-26T21:08:27",
+    "receipt_row": "2026-11-26T21:08:27",
+    "receipt_used": "2026-11-26T21:08:27",
+    "decision": "2026-11-26T21:05:00",
+    "entry": "2026-11-26T21:12:00",
+    "bar_close_ep": 1795694700,
+    "receipt_ep": 1795694907,
+    "decision_ep": 1795694700,
+    "entry_ep": 1795695120,
+    "exit_ep": 1795702320,
+    "pnl_pct": null,
+    "matured": false,
+    "capture_hit": false,
+    "entry_vs_onset": null,
+    "decision_minus_receipt_sec": -207,
+    "entry_minus_receipt_sec": 213,
+    "verdict": "역전",
+    "correction": {
+     "decision_ep": 1795694907,
+     "entry_ep": 1795695120,
+     "entry_price": 61.6,
+     "pnl_pct": null,
+     "changed": false,
+     "why": "진입이 이미 최초수신 뒤 — 진입가·손익 불변"
+    },
+    "exit_bar_receipt": null
+   },
+   {
+    "id": "EC1-KRW-MMT-1795694820",
+    "symbol": "KRW-MMT",
+    "arm": "F_EARLY_CAPTURE_R1",
+    "signal_bar_ts": "2026-11-26T21:07:00",
+    "bar_close": "2026-11-26T21:08:00",
+    "receipt_db": "2026-11-26T21:08:24",
+    "receipt_row": "2026-11-26T21:08:24",
+    "receipt_used": "2026-11-26T21:08:24",
+    "decision": "2026-11-26T21:08:00",
+    "entry": "2026-11-26T21:12:00",
+    "bar_close_ep": 1795694880,
+    "receipt_ep": 1795694904,
+    "decision_ep": 1795694880,
+    "entry_ep": 1795695120,
+    "exit_ep": 1795702320,
+    "pnl_pct": null,
+    "matured": false,
+    "capture_hit": false,
+    "entry_vs_onset": "no_surge",
+    "decision_minus_receipt_sec": -24,
+    "entry_minus_receipt_sec": 216,
+    "verdict": "역전",
+    "correction": {
+     "decision_ep": 1795694904,
+     "entry_ep": 1795695120,
+     "entry_price": 311.0,
+     "pnl_pct": null,
+     "changed": false,
+     "why": "진입이 이미 최초수신 뒤 — 진입가·손익 불변"
+    },
+    "exit_bar_receipt": null
+   },
+   {
+    "id": "EC1-KRW-SLX-1795694640",
+    "symbol": "KRW-SLX",
+    "arm": "F_EARLY_CAPTURE_R1",
+    "signal_bar_ts": "2026-11-26T21:04:00",
+    "bar_close": "2026-11-26T21:05:00",
+    "receipt_db": "2026-11-26T21:08:25",
+    "receipt_row": "2026-11-26T21:08:25",
+    "receipt_used": "2026-11-26T21:08:25",
+    "decision": "2026-11-26T21:05:00",
+    "entry": "2026-11-26T21:12:00",
+    "bar_close_ep": 1795694700,
+    "receipt_ep": 1795694905,
+    "decision_ep": 1795694700,
+    "entry_ep": 1795695120,
+    "exit_ep": 1795702320,
+    "pnl_pct": null,
+    "matured": false,
+    "capture_hit": false,
+    "entry_vs_onset": "no_surge",
+    "decision_minus_receipt_sec": -205,
+    "entry_minus_receipt_sec": 215,
+    "verdict": "역전",
+    "correction": {
+     "decision_ep": 1795694905,
+     "entry_ep": 1795695120,
+     "entry_price": 43.4,
+     "pnl_pct": null,
+     "changed": false,
+     "why": "진입이 이미 최초수신 뒤 — 진입가·손익 불변"
+    },
+    "exit_bar_receipt": null
+   },
+   {
+    "id": "EC1-KRW-BLUR-1795695480",
+    "symbol": "KRW-BLUR",
+    "arm": "F_EARLY_CAPTURE_R1",
+    "signal_bar_ts": "2026-11-26T21:18:00",
+    "bar_close": "2026-11-26T21:19:00",
+    "receipt_db": "2026-11-26T21:23:41",
+    "receipt_row": "2026-11-26T21:23:41",
+    "receipt_used": "2026-11-26T21:23:41",
+    "decision": "2026-11-26T21:19:00",
+    "entry": "2026-11-26T21:29:00",
+    "bar_close_ep": 1795695540,
+    "receipt_ep": 1795695821,
+    "decision_ep": 1795695540,
+    "entry_ep": 1795696140,
+    "exit_ep": 1795703340,
+    "pnl_pct": -1.6567373739890883,
+    "matured": true,
+    "capture_hit": false,
+    "entry_vs_onset": null,
+    "decision_minus_receipt_sec": -281,
+    "entry_minus_receipt_sec": 319,
+    "verdict": "역전",
+    "correction": {
+     "decision_ep": 1795695821,
+     "entry_ep": 1795696140,
+     "entry_price": 13.7,
+     "pnl_pct": -1.6567373739890883,
+     "changed": false,
+     "why": "진입이 이미 최초수신 뒤 — 진입가·손익 불변"
+    },
+    "exit_bar_receipt": "2026-11-27T04:04:03"
+   },
+   {
+    "id": "EC1-KRW-EGLD-1795695900",
+    "symbol": "KRW-EGLD",
+    "arm": "F_EARLY_CAPTURE_R1",
+    "signal_bar_ts": "2026-11-26T21:25:00",
+    "bar_close": "2026-11-26T21:26:00",
+    "receipt_db": "2026-11-26T21:28:42",
+    "receipt_row": "2026-11-26T21:28:42",
+    "receipt_used": "2026-11-26T21:28:42",
+    "decision": "2026-11-26T21:26:00",
+    "entry": "2026-11-26T21:34:00",
+    "bar_close_ep": 1795695960,
+    "receipt_ep": 1795696122,
+    "decision_ep": 1795695960,
+    "entry_ep": 1795696440,
+    "exit_ep": 1795703640,
+    "pnl_pct": -5.533252125694858,
+    "matured": true,
+    "capture_hit": false,
+    "entry_vs_onset": null,
+    "decision_minus_receipt_sec": -162,
+    "entry_minus_receipt_sec": 318,
+    "verdict": "역전",
+    "correction": {
+     "decision_ep": 1795696122,
+     "entry_ep": 1795696440,
+     "entry_price": 6175.0,
+     "pnl_pct": -5.533252125694858,
+     "changed": false,
+     "why": "진입이 이미 최초수신 뒤 — 진입가·손익 불변"
+    },
+    "exit_bar_receipt": "2026-11-27T04:03:59"
+   },
+   {
+    "id": "EC1-KRW-DOS-1795696440",
+    "symbol": "KRW-DOS",
+    "arm": "F_EARLY_CAPTURE_R1",
+    "signal_bar_ts": "2026-11-26T21:34:00",
+    "bar_close": "2026-11-26T21:35:00",
+    "receipt_db": "2026-11-26T21:38:48",
+    "receipt_row": "2026-11-26T21:38:48",
+    "receipt_used": "2026-11-26T21:38:48",
+    "decision": "2026-11-26T21:35:00",
+    "entry": "2026-11-26T21:44:00",
+    "bar_close_ep": 1795696500,
+    "receipt_ep": 1795696728,
+    "decision_ep": 1795696500,
+    "entry_ep": 1795697040,
+    "exit_ep": 1795704240,
+    "pnl_pct": null,
+    "matured": false,
+    "capture_hit": false,
+    "entry_vs_onset": null,
+    "decision_minus_receipt_sec": -228,
+    "entry_minus_receipt_sec": 312,
+    "verdict": "역전",
+    "correction": {
+     "decision_ep": 1795696728,
+     "entry_ep": 1795697040,
+     "entry_price": 104.0,
+     "pnl_pct": null,
+     "changed": false,
+     "why": "진입이 이미 최초수신 뒤 — 진입가·손익 불변"
+    },
+    "exit_bar_receipt": null
+   },
+   {
+    "id": "EC1-KRW-MMT-1795698000",
+    "symbol": "KRW-MMT",
+    "arm": "F_EARLY_CAPTURE_R1",
+    "signal_bar_ts": "2026-11-26T22:00:00",
+    "bar_close": "2026-11-26T22:01:00",
+    "receipt_db": "2026-11-26T22:03:36",
+    "receipt_row": "2026-11-26T22:03:36",
+    "receipt_used": "2026-11-26T22:03:36",
+    "decision": "2026-11-26T22:01:00",
+    "entry": "2026-11-26T22:09:00",
+    "bar_close_ep": 1795698060,
+    "receipt_ep": 1795698216,
+    "decision_ep": 1795698060,
+    "entry_ep": 1795698540,
+    "exit_ep": 1795705740,
+    "pnl_pct": null,
+    "matured": false,
+    "capture_hit": false,
+    "entry_vs_onset": null,
+    "decision_minus_receipt_sec": -156,
+    "entry_minus_receipt_sec": 324,
+    "verdict": "역전",
+    "correction": {
+     "decision_ep": 1795698216,
+     "entry_ep": 1795698540,
+     "entry_price": 302.0,
+     "pnl_pct": null,
+     "changed": false,
+     "why": "진입이 이미 최초수신 뒤 — 진입가·손익 불변"
+    },
+    "exit_bar_receipt": null
+   },
+   {
+    "id": "EC1-KRW-CTC-1795698480",
+    "symbol": "KRW-CTC",
+    "arm": "F_EARLY_CAPTURE_R1",
+    "signal_bar_ts": "2026-11-26T22:08:00",
+    "bar_close": "2026-11-26T22:09:00",
+    "receipt_db": "2026-11-26T22:13:41",
+    "receipt_row": "2026-11-26T22:13:41",
+    "receipt_used": "2026-11-26T22:13:41",
+    "decision": "2026-11-26T22:09:00",
+    "entry": "2026-11-26T22:19:00",
+    "bar_close_ep": 1795698540,
+    "receipt_ep": 1795698821,
+    "decision_ep": 1795698540,
+    "entry_ep": 1795699140,
+    "exit_ep": 1795706340,
+    "pnl_pct": 1.0907196757478061,
+    "matured": true,
+    "capture_hit": false,
+    "entry_vs_onset": null,
+    "decision_minus_receipt_sec": -281,
+    "entry_minus_receipt_sec": 319,
+    "verdict": "역전",
+    "correction": {
+     "decision_ep": 1795698821,
+     "entry_ep": 1795699140,
+     "entry_price": 92.8,
+     "pnl_pct": 1.0907196757478061,
+     "changed": false,
+     "why": "진입이 이미 최초수신 뒤 — 진입가·손익 불변"
+    },
+    "exit_bar_receipt": "2026-11-27T04:04:01"
+   },
+   {
+    "id": "EC1-KRW-TRUMP-1795699620",
+    "symbol": "KRW-TRUMP",
+    "arm": "F_EARLY_CAPTURE_R1",
+    "signal_bar_ts": "2026-11-26T22:27:00",
+    "bar_close": "2026-11-26T22:28:00",
+    "receipt_db": null,
+    "receipt_row": null,
+    "receipt_used": null,
+    "decision": "2026-11-26T22:28:00",
+    "entry": "2026-11-26T22:39:00",
+    "bar_close_ep": 1795699680,
+    "receipt_ep": null,
+    "decision_ep": 1795699680,
+    "entry_ep": 1795700340,
+    "exit_ep": 1795707540,
+    "pnl_pct": null,
+    "matured": false,
+    "capture_hit": false,
+    "entry_vs_onset": null,
+    "decision_minus_receipt_sec": null,
+    "entry_minus_receipt_sec": null,
+    "verdict": "수신미확인",
+    "correction": null,
+    "exit_bar_receipt": null
+   },
+   {
+    "id": "EC1-KRW-BLUR-1795700160",
+    "symbol": "KRW-BLUR",
+    "arm": "F_EARLY_CAPTURE_R1",
+    "signal_bar_ts": "2026-11-26T22:36:00",
+    "bar_close": "2026-11-26T22:37:00",
+    "receipt_db": "2026-11-26T22:38:35",
+    "receipt_row": "2026-11-26T22:38:35",
+    "receipt_used": "2026-11-26T22:38:35",
+    "decision": "2026-11-26T22:37:00",
+    "entry": "2026-11-26T22:44:00",
+    "bar_close_ep": 1795700220,
+    "receipt_ep": 1795700315,
+    "decision_ep": 1795700220,
+    "entry_ep": 1795700640,
+    "exit_ep": 1795707840,
+    "pnl_pct": null,
+    "matured": false,
+    "capture_hit": false,
+    "entry_vs_onset": null,
+    "decision_minus_receipt_sec": -95,
+    "entry_minus_receipt_sec": 325,
+    "verdict": "역전",
+    "correction": {
+     "decision_ep": 1795700315,
+     "entry_ep": 1795700640,
+     "entry_price": null,
+     "pnl_pct": null,
+     "changed": false,
+     "why": "진입이 이미 최초수신 뒤 — 진입가·손익 불변"
+    },
+    "exit_bar_receipt": "2026-11-27T04:04:03"
+   },
+   {
+    "id": "EC1-KRW-EGLD-1795700040",
+    "symbol": "KRW-EGLD",
+    "arm": "F_EARLY_CAPTURE_R1",
+    "signal_bar_ts": "2026-11-26T22:34:00",
+    "bar_close": "2026-11-26T22:35:00",
+    "receipt_db": "2026-11-26T22:38:37",
+    "receipt_row": "2026-11-26T22:38:37",
+    "receipt_used": "2026-11-26T22:38:37",
+    "decision": "2026-11-26T22:35:00",
+    "entry": "2026-11-26T22:44:00",
+    "bar_close_ep": 1795700100,
+    "receipt_ep": 1795700317,
+    "decision_ep": 1795700100,
+    "entry_ep": 1795700640,
+    "exit_ep": 1795707840,
+    "pnl_pct": -1.1887368949051478,
+    "matured": true,
+    "capture_hit": false,
+    "entry_vs_onset": null,
+    "decision_minus_receipt_sec": -217,
+    "entry_minus_receipt_sec": 323,
+    "verdict": "역전",
+    "correction": {
+     "decision_ep": 1795700317,
+     "entry_ep": 1795700640,
+     "entry_price": 6055.0,
+     "pnl_pct": -1.1887368949051478,
+     "changed": false,
+     "why": "진입이 이미 최초수신 뒤 — 진입가·손익 불변"
+    },
+    "exit_bar_receipt": "2026-11-27T04:03:59"
+   },
+   {
+    "id": "EC1-KRW-SKY-1795700220",
+    "symbol": "KRW-SKY",
+    "arm": "F_EARLY_CAPTURE_R1",
+    "signal_bar_ts": "2026-11-26T22:37:00",
+    "bar_close": "2026-11-26T22:38:00",
+    "receipt_db": "2026-11-26T22:38:37",
+    "receipt_row": "2026-11-26T22:38:37",
+    "receipt_used": "2026-11-26T22:38:37",
+    "decision": "2026-11-26T22:38:00",
+    "entry": "2026-11-26T22:44:00",
+    "bar_close_ep": 1795700280,
+    "receipt_ep": 1795700317,
+    "decision_ep": 1795700280,
+    "entry_ep": 1795700640,
+    "exit_ep": 1795707840,
+    "pnl_pct": -0.19980014990004236,
+    "matured": true,
+    "capture_hit": false,
+    "entry_vs_onset": null,
+    "decision_minus_receipt_sec": -37,
+    "entry_minus_receipt_sec": 323,
+    "verdict": "역전",
+    "correction": {
+     "decision_ep": 1795700317,
+     "entry_ep": 1795700640,
+     "entry_price": 117.0,
+     "pnl_pct": -0.19980014990004236,
+     "changed": false,
+     "why": "진입이 이미 최초수신 뒤 — 진입가·손익 불변"
+    },
+    "exit_bar_receipt": "2026-11-27T04:04:01"
+   },
+   {
+    "id": "EC1-KRW-MMT-1795728000",
+    "symbol": "KRW-MMT",
+    "arm": "F_EARLY_CAPTURE_R1",
+    "signal_bar_ts": "2026-11-27T06:20:00",
+    "bar_close": "2026-11-27T06:21:00",
+    "receipt_db": "2026-11-27T06:24:02",
+    "receipt_row": "2026-11-27T06:24:02",
+    "receipt_used": "2026-11-27T06:24:02",
+    "decision": "2026-11-27T06:21:00",
+    "entry": "2026-11-27T06:28:00",
+    "bar_close_ep": 1795728060,
+    "receipt_ep": 1795728242,
+    "decision_ep": 1795728060,
+    "entry_ep": 1795728480,
+    "exit_ep": 1795735680,
+    "pnl_pct": null,
+    "matured": false,
+    "capture_hit": null,
+    "entry_vs_onset": null,
+    "decision_minus_receipt_sec": -182,
+    "entry_minus_receipt_sec": 238,
+    "verdict": "역전",
+    "correction": {
+     "decision_ep": 1795728242,
+     "entry_ep": 1795728480,
+     "entry_price": 273.0,
+     "pnl_pct": null,
+     "changed": false,
+     "why": "진입이 이미 최초수신 뒤 — 진입가·손익 불변"
+    },
+    "exit_bar_receipt": null
+   },
+   {
+    "id": "EC1-KRW-PIEVERSE-1795728120",
+    "symbol": "KRW-PIEVERSE",
+    "arm": "F_EARLY_CAPTURE_R1",
+    "signal_bar_ts": "2026-11-27T06:22:00",
+    "bar_close": "2026-11-27T06:23:00",
+    "receipt_db": "2026-11-27T06:24:01",
+    "receipt_row": "2026-11-27T06:24:01",
+    "receipt_used": "2026-11-27T06:24:01",
+    "decision": "2026-11-27T06:23:00",
+    "entry": "2026-11-27T06:28:00",
+    "bar_close_ep": 1795728180,
+    "receipt_ep": 1795728241,
+    "decision_ep": 1795728180,
+    "entry_ep": 1795728480,
+    "exit_ep": 1795735680,
+    "pnl_pct": null,
+    "matured": false,
+    "capture_hit": null,
+    "entry_vs_onset": null,
+    "decision_minus_receipt_sec": -61,
+    "entry_minus_receipt_sec": 239,
+    "verdict": "역전",
+    "correction": {
+     "decision_ep": 1795728241,
+     "entry_ep": 1795728480,
+     "entry_price": 5285.0,
+     "pnl_pct": null,
+     "changed": false,
+     "why": "진입이 이미 최초수신 뒤 — 진입가·손익 불변"
+    },
+    "exit_bar_receipt": null
+   },
+   {
+    "id": "EC1-KRW-SEI-1795728600",
+    "symbol": "KRW-SEI",
+    "arm": "F_EARLY_CAPTURE_R1",
+    "signal_bar_ts": "2026-11-27T06:30:00",
+    "bar_close": "2026-11-27T06:31:00",
+    "receipt_db": null,
+    "receipt_row": null,
+    "receipt_used": null,
+    "decision": "2026-11-27T06:31:00",
+    "entry": "2026-11-27T06:36:00",
+    "bar_close_ep": 1795728660,
+    "receipt_ep": null,
+    "decision_ep": 1795728660,
+    "entry_ep": 1795728960,
+    "exit_ep": 1795736160,
+    "pnl_pct": null,
+    "matured": false,
+    "capture_hit": null,
+    "entry_vs_onset": null,
+    "decision_minus_receipt_sec": null,
+    "entry_minus_receipt_sec": null,
+    "verdict": "수신미확인",
+    "correction": null,
+    "exit_bar_receipt": null
+   },
+   {
+    "id": "EC1-KRW-PIEVERSE-1795730280",
+    "symbol": "KRW-PIEVERSE",
+    "arm": "F_EARLY_CAPTURE_R1",
+    "signal_bar_ts": "2026-11-27T06:58:00",
+    "bar_close": "2026-11-27T06:59:00",
+    "receipt_db": "2026-11-27T07:03:41",
+    "receipt_row": "2026-11-27T07:03:41",
+    "receipt_used": "2026-11-27T07:03:41",
+    "decision": "2026-11-27T06:59:00",
+    "entry": "2026-11-27T07:06:00",
+    "bar_close_ep": 1795730340,
+    "receipt_ep": 1795730621,
+    "decision_ep": 1795730340,
+    "entry_ep": 1795730760,
+    "exit_ep": 1795737960,
+    "pnl_pct": null,
+    "matured": false,
+    "capture_hit": null,
+    "entry_vs_onset": null,
+    "decision_minus_receipt_sec": -281,
+    "entry_minus_receipt_sec": 139,
+    "verdict": "역전",
+    "correction": {
+     "decision_ep": 1795730621,
+     "entry_ep": 1795730760,
+     "entry_price": 5230.0,
+     "pnl_pct": null,
+     "changed": false,
+     "why": "진입이 이미 최초수신 뒤 — 진입가·손익 불변"
+    },
+    "exit_bar_receipt": null
+   },
+   {
+    "id": "EC1-KRW-SEI-1795731780",
+    "symbol": "KRW-SEI",
+    "arm": "F_EARLY_CAPTURE_R1",
+    "signal_bar_ts": "2026-11-27T07:23:00",
+    "bar_close": "2026-11-27T07:24:00",
+    "receipt_db": "2026-11-27T07:29:20",
+    "receipt_row": "2026-11-27T07:29:20",
+    "receipt_used": "2026-11-27T07:29:20",
+    "decision": "2026-11-27T07:24:00",
+    "entry": "2026-11-27T07:31:00",
+    "bar_close_ep": 1795731840,
+    "receipt_ep": 1795732160,
+    "decision_ep": 1795731840,
+    "entry_ep": 1795732260,
+    "exit_ep": 1795739460,
+    "pnl_pct": null,
+    "matured": false,
+    "capture_hit": null,
+    "entry_vs_onset": null,
+    "decision_minus_receipt_sec": -320,
+    "entry_minus_receipt_sec": 100,
+    "verdict": "역전",
+    "correction": {
+     "decision_ep": 1795732160,
+     "entry_ep": 1795732260,
+     "entry_price": 53.1,
+     "pnl_pct": null,
+     "changed": false,
+     "why": "진입이 이미 최초수신 뒤 — 진입가·손익 불변"
+    },
+    "exit_bar_receipt": null
+   },
+   {
+    "id": "EC1-KRW-PIEVERSE-1795732680",
+    "symbol": "KRW-PIEVERSE",
+    "arm": "F_EARLY_CAPTURE_R1",
+    "signal_bar_ts": "2026-11-27T07:38:00",
+    "bar_close": "2026-11-27T07:39:00",
+    "receipt_db": null,
+    "receipt_row": "2026-11-27T07:43:39",
+    "receipt_used": "2026-11-27T07:43:39",
+    "decision": "2026-11-27T07:39:00",
+    "entry": "2026-11-27T07:46:00",
+    "bar_close_ep": 1795732740,
+    "receipt_ep": 1795733019,
+    "decision_ep": 1795732740,
+    "entry_ep": 1795733160,
+    "exit_ep": 1795740360,
+    "pnl_pct": null,
+    "matured": false,
+    "capture_hit": null,
+    "entry_vs_onset": null,
+    "decision_minus_receipt_sec": -279,
+    "entry_minus_receipt_sec": 141,
+    "verdict": "역전",
+    "correction": {
+     "decision_ep": 1795733019,
+     "entry_ep": 1795733160,
+     "entry_price": null,
+     "pnl_pct": null,
+     "changed": false,
+     "why": "진입이 이미 최초수신 뒤 — 진입가·손익 불변"
+    },
+    "exit_bar_receipt": null
+   },
+   {
+    "id": "EC1-KRW-SEI-1795734120",
+    "symbol": "KRW-SEI",
+    "arm": "F_EARLY_CAPTURE_R1",
+    "signal_bar_ts": "2026-11-27T08:02:00",
+    "bar_close": "2026-11-27T08:03:00",
+    "receipt_db": null,
+    "receipt_row": "2026-11-27T08:03:12",
+    "receipt_used": "2026-11-27T08:03:12",
+    "decision": "2026-11-27T08:03:00",
+    "entry": "2026-11-27T08:06:00",
+    "bar_close_ep": 1795734180,
+    "receipt_ep": 1795734192,
+    "decision_ep": 1795734180,
+    "entry_ep": 1795734360,
+    "exit_ep": 1795741560,
+    "pnl_pct": null,
+    "matured": false,
+    "capture_hit": null,
+    "entry_vs_onset": null,
+    "decision_minus_receipt_sec": -12,
+    "entry_minus_receipt_sec": 168,
+    "verdict": "역전",
+    "correction": {
+     "decision_ep": 1795734192,
+     "entry_ep": 1795734360,
+     "entry_price": null,
+     "pnl_pct": null,
+     "changed": false,
+     "why": "진입이 이미 최초수신 뒤 — 진입가·손익 불변"
+    },
+    "exit_bar_receipt": null
+   }
+  ],
+  "GEN3_A_rows": [
+   {
+    "id": "UPBIT_GEN3-01402",
+    "symbol": "KRW-MANTRA",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T17:07:00",
+    "bar_close": "2026-11-26T17:08:00",
+    "receipt_db": "2026-11-26T17:08:43",
+    "receipt_from_lag": "2026-11-26T17:09:43",
+    "receipt_used": "2026-11-26T17:08:43",
+    "recv_lag_sec": 103,
+    "decision": "2026-11-26T17:10:16",
+    "entry": "2026-11-26T17:11:00",
+    "bar_close_ep": 1795680480,
+    "receipt_ep": 1795680523,
+    "decision_ep": 1795680616,
+    "entry_ep": 1795680660,
+    "exit_ep": 1795687860,
+    "pnl_pct": 1.933,
+    "matured": true,
+    "decision_minus_receipt_sec": 93,
+    "entry_minus_receipt_sec": 137,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795680616,
+     "entry_ep": 1795680660,
+     "pnl_pct": 1.933,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01403",
+    "symbol": "KRW-BLUR",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T17:12:00",
+    "bar_close": "2026-11-26T17:13:00",
+    "receipt_db": "2026-11-26T17:13:51",
+    "receipt_from_lag": "2026-11-26T17:14:51",
+    "receipt_used": "2026-11-26T17:13:51",
+    "recv_lag_sec": 111,
+    "decision": "2026-11-26T17:15:10",
+    "entry": "2026-11-26T17:16:00",
+    "bar_close_ep": 1795680780,
+    "receipt_ep": 1795680831,
+    "decision_ep": 1795680910,
+    "entry_ep": 1795680960,
+    "exit_ep": 1795687980,
+    "pnl_pct": -0.861,
+    "matured": true,
+    "decision_minus_receipt_sec": 79,
+    "entry_minus_receipt_sec": 129,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795680910,
+     "entry_ep": 1795680960,
+     "pnl_pct": -0.861,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01404",
+    "symbol": "KRW-DOS",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T17:12:00",
+    "bar_close": "2026-11-26T17:13:00",
+    "receipt_db": "2026-11-26T17:13:50",
+    "receipt_from_lag": "2026-11-26T17:14:50",
+    "receipt_used": "2026-11-26T17:13:50",
+    "recv_lag_sec": 110,
+    "decision": "2026-11-26T17:15:10",
+    "entry": "2026-11-26T17:16:00",
+    "bar_close_ep": 1795680780,
+    "receipt_ep": 1795680830,
+    "decision_ep": 1795680910,
+    "entry_ep": 1795680960,
+    "exit_ep": 1795688160,
+    "pnl_pct": -2.048,
+    "matured": true,
+    "decision_minus_receipt_sec": 80,
+    "entry_minus_receipt_sec": 130,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795680910,
+     "entry_ep": 1795680960,
+     "pnl_pct": -2.048,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01405",
+    "symbol": "KRW-SKY",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T17:17:00",
+    "bar_close": "2026-11-26T17:18:00",
+    "receipt_db": "2026-11-26T17:18:26",
+    "receipt_from_lag": "2026-11-26T17:19:26",
+    "receipt_used": "2026-11-26T17:18:26",
+    "recv_lag_sec": 86,
+    "decision": "2026-11-26T17:19:58",
+    "entry": "2026-11-26T17:20:00",
+    "bar_close_ep": 1795681080,
+    "receipt_ep": 1795681106,
+    "decision_ep": 1795681198,
+    "entry_ep": 1795681200,
+    "exit_ep": 1795688220,
+    "pnl_pct": 21.539,
+    "matured": true,
+    "decision_minus_receipt_sec": 92,
+    "entry_minus_receipt_sec": 94,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795681198,
+     "entry_ep": 1795681200,
+     "pnl_pct": 21.539,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01406",
+    "symbol": "KRW-MMT",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T17:32:00",
+    "bar_close": "2026-11-26T17:33:00",
+    "receipt_db": "2026-11-26T17:33:48",
+    "receipt_from_lag": "2026-11-26T17:34:48",
+    "receipt_used": "2026-11-26T17:33:48",
+    "recv_lag_sec": 108,
+    "decision": "2026-11-26T17:35:21",
+    "entry": "2026-11-26T17:36:00",
+    "bar_close_ep": 1795681980,
+    "receipt_ep": 1795682028,
+    "decision_ep": 1795682121,
+    "entry_ep": 1795682160,
+    "exit_ep": 1795689360,
+    "pnl_pct": -0.508,
+    "matured": true,
+    "decision_minus_receipt_sec": 93,
+    "entry_minus_receipt_sec": 132,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795682121,
+     "entry_ep": 1795682160,
+     "pnl_pct": -0.508,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01407",
+    "symbol": "KRW-BIGTIME",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T17:36:00",
+    "bar_close": "2026-11-26T17:37:00",
+    "receipt_db": "2026-11-26T17:38:53",
+    "receipt_from_lag": "2026-11-26T17:39:53",
+    "receipt_used": "2026-11-26T17:38:53",
+    "recv_lag_sec": 173,
+    "decision": "2026-11-26T17:39:54",
+    "entry": "2026-11-26T17:40:00",
+    "bar_close_ep": 1795682220,
+    "receipt_ep": 1795682333,
+    "decision_ep": 1795682394,
+    "entry_ep": 1795682400,
+    "exit_ep": 1795689600,
+    "pnl_pct": 3.551,
+    "matured": true,
+    "decision_minus_receipt_sec": 61,
+    "entry_minus_receipt_sec": 67,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795682394,
+     "entry_ep": 1795682400,
+     "pnl_pct": 3.551,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01408",
+    "symbol": "KRW-MOODENG",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T17:41:00",
+    "bar_close": "2026-11-26T17:42:00",
+    "receipt_db": "2026-11-26T17:43:42",
+    "receipt_from_lag": "2026-11-26T17:44:42",
+    "receipt_used": "2026-11-26T17:43:42",
+    "recv_lag_sec": 162,
+    "decision": "2026-11-26T17:45:16",
+    "entry": "2026-11-26T17:46:00",
+    "bar_close_ep": 1795682520,
+    "receipt_ep": 1795682622,
+    "decision_ep": 1795682716,
+    "entry_ep": 1795682760,
+    "exit_ep": 1795689780,
+    "pnl_pct": -0.721,
+    "matured": true,
+    "decision_minus_receipt_sec": 94,
+    "entry_minus_receipt_sec": 138,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795682716,
+     "entry_ep": 1795682760,
+     "pnl_pct": -0.721,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01409",
+    "symbol": "KRW-PROM",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T17:42:00",
+    "bar_close": "2026-11-26T17:43:00",
+    "receipt_db": "2026-11-26T17:43:45",
+    "receipt_from_lag": "2026-11-26T17:44:45",
+    "receipt_used": "2026-11-26T17:43:45",
+    "recv_lag_sec": 105,
+    "decision": "2026-11-26T17:45:16",
+    "entry": "2026-11-26T17:46:00",
+    "bar_close_ep": 1795682580,
+    "receipt_ep": 1795682625,
+    "decision_ep": 1795682716,
+    "entry_ep": 1795682760,
+    "exit_ep": 1795689720,
+    "pnl_pct": -0.65,
+    "matured": true,
+    "decision_minus_receipt_sec": 91,
+    "entry_minus_receipt_sec": 135,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795682716,
+     "entry_ep": 1795682760,
+     "pnl_pct": -0.65,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01410",
+    "symbol": "KRW-GAME2",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T17:47:00",
+    "bar_close": "2026-11-26T17:48:00",
+    "receipt_db": "2026-11-26T17:48:56",
+    "receipt_from_lag": "2026-11-26T17:49:56",
+    "receipt_used": "2026-11-26T17:48:56",
+    "recv_lag_sec": 116,
+    "decision": "2026-11-26T17:50:23",
+    "entry": "2026-11-26T17:54:00",
+    "bar_close_ep": 1795682880,
+    "receipt_ep": 1795682936,
+    "decision_ep": 1795683023,
+    "entry_ep": 1795683240,
+    "exit_ep": 1795690320,
+    "pnl_pct": -3.979,
+    "matured": true,
+    "decision_minus_receipt_sec": 87,
+    "entry_minus_receipt_sec": 304,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795683023,
+     "entry_ep": 1795683240,
+     "pnl_pct": -3.979,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01411",
+    "symbol": "KRW-AXIS",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T17:41:00",
+    "bar_close": "2026-11-26T17:42:00",
+    "receipt_db": "2026-11-26T17:43:38",
+    "receipt_from_lag": "2026-11-26T17:44:38",
+    "receipt_used": "2026-11-26T17:43:38",
+    "recv_lag_sec": 158,
+    "decision": "2026-11-26T17:50:23",
+    "entry": "2026-11-26T17:51:00",
+    "bar_close_ep": 1795682520,
+    "receipt_ep": 1795682618,
+    "decision_ep": 1795683023,
+    "entry_ep": 1795683060,
+    "exit_ep": 1795690260,
+    "pnl_pct": 0.76,
+    "matured": true,
+    "decision_minus_receipt_sec": 405,
+    "entry_minus_receipt_sec": 442,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795683023,
+     "entry_ep": 1795683060,
+     "pnl_pct": 0.76,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01412",
+    "symbol": "KRW-FCT2",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T17:49:00",
+    "bar_close": "2026-11-26T17:50:00",
+    "receipt_db": "2026-11-26T17:53:54",
+    "receipt_from_lag": "2026-11-26T17:54:54",
+    "receipt_used": "2026-11-26T17:53:54",
+    "recv_lag_sec": 294,
+    "decision": "2026-11-26T18:00:25",
+    "entry": "2026-11-26T18:01:00",
+    "bar_close_ep": 1795683000,
+    "receipt_ep": 1795683234,
+    "decision_ep": 1795683625,
+    "entry_ep": 1795683660,
+    "exit_ep": 1795690860,
+    "pnl_pct": -0.32,
+    "matured": true,
+    "decision_minus_receipt_sec": 391,
+    "entry_minus_receipt_sec": 426,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795683625,
+     "entry_ep": 1795683660,
+     "pnl_pct": -0.32,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01413",
+    "symbol": "KRW-BIRB",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T18:01:00",
+    "bar_close": "2026-11-26T18:02:00",
+    "receipt_db": "2026-11-26T18:03:52",
+    "receipt_from_lag": "2026-11-26T18:04:52",
+    "receipt_used": "2026-11-26T18:03:52",
+    "recv_lag_sec": 172,
+    "decision": "2026-11-26T18:04:54",
+    "entry": "2026-11-26T18:05:00",
+    "bar_close_ep": 1795683720,
+    "receipt_ep": 1795683832,
+    "decision_ep": 1795683894,
+    "entry_ep": 1795683900,
+    "exit_ep": 1795691100,
+    "pnl_pct": 0.9,
+    "matured": true,
+    "decision_minus_receipt_sec": 62,
+    "entry_minus_receipt_sec": 68,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795683894,
+     "entry_ep": 1795683900,
+     "pnl_pct": 0.9,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01414",
+    "symbol": "KRW-IRYS",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T18:01:00",
+    "bar_close": "2026-11-26T18:02:00",
+    "receipt_db": "2026-11-26T18:03:54",
+    "receipt_from_lag": "2026-11-26T18:04:54",
+    "receipt_used": "2026-11-26T18:03:54",
+    "recv_lag_sec": 174,
+    "decision": "2026-11-26T18:04:54",
+    "entry": "2026-11-26T18:05:00",
+    "bar_close_ep": 1795683720,
+    "receipt_ep": 1795683834,
+    "decision_ep": 1795683894,
+    "entry_ep": 1795683900,
+    "exit_ep": 1795691100,
+    "pnl_pct": 0.256,
+    "matured": true,
+    "decision_minus_receipt_sec": 60,
+    "entry_minus_receipt_sec": 66,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795683894,
+     "entry_ep": 1795683900,
+     "pnl_pct": 0.256,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01415",
+    "symbol": "KRW-SOON",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T18:05:00",
+    "bar_close": "2026-11-26T18:06:00",
+    "receipt_db": "2026-11-26T18:08:39",
+    "receipt_from_lag": "2026-11-26T18:09:39",
+    "receipt_used": "2026-11-26T18:08:39",
+    "recv_lag_sec": 219,
+    "decision": "2026-11-26T18:10:05",
+    "entry": "2026-11-26T18:11:00",
+    "bar_close_ep": 1795683960,
+    "receipt_ep": 1795684119,
+    "decision_ep": 1795684205,
+    "entry_ep": 1795684260,
+    "exit_ep": 1795691340,
+    "pnl_pct": 0.42,
+    "matured": true,
+    "decision_minus_receipt_sec": 86,
+    "entry_minus_receipt_sec": 141,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795684205,
+     "entry_ep": 1795684260,
+     "pnl_pct": 0.42,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01416",
+    "symbol": "KRW-AHT",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T18:11:00",
+    "bar_close": "2026-11-26T18:12:00",
+    "receipt_db": "2026-11-26T18:13:58",
+    "receipt_from_lag": "2026-11-26T18:14:58",
+    "receipt_used": "2026-11-26T18:13:58",
+    "recv_lag_sec": 178,
+    "decision": "2026-11-26T18:15:23",
+    "entry": "2026-11-26T18:21:00",
+    "bar_close_ep": 1795684320,
+    "receipt_ep": 1795684438,
+    "decision_ep": 1795684523,
+    "entry_ep": 1795684860,
+    "exit_ep": 1795691640,
+    "pnl_pct": 0.699,
+    "matured": true,
+    "decision_minus_receipt_sec": 85,
+    "entry_minus_receipt_sec": 422,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795684523,
+     "entry_ep": 1795684860,
+     "pnl_pct": 0.699,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01417",
+    "symbol": "KRW-ARX",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T18:01:00",
+    "bar_close": "2026-11-26T18:02:00",
+    "receipt_db": "2026-11-26T18:14:01",
+    "receipt_from_lag": "2026-11-26T18:15:01",
+    "receipt_used": "2026-11-26T18:14:01",
+    "recv_lag_sec": 781,
+    "decision": "2026-11-26T18:15:23",
+    "entry": "2026-11-26T18:24:00",
+    "bar_close_ep": 1795683720,
+    "receipt_ep": 1795684441,
+    "decision_ep": 1795684523,
+    "entry_ep": 1795685040,
+    "exit_ep": 1795689900,
+    "pnl_pct": -0.668,
+    "matured": true,
+    "decision_minus_receipt_sec": 82,
+    "entry_minus_receipt_sec": 599,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795684523,
+     "entry_ep": 1795685040,
+     "pnl_pct": -0.668,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01418",
+    "symbol": "KRW-LAYER",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T18:09:00",
+    "bar_close": "2026-11-26T18:10:00",
+    "receipt_db": "2026-11-26T18:13:50",
+    "receipt_from_lag": "2026-11-26T18:14:50",
+    "receipt_used": "2026-11-26T18:13:50",
+    "recv_lag_sec": 290,
+    "decision": "2026-11-26T18:15:23",
+    "entry": "2026-11-26T18:16:00",
+    "bar_close_ep": 1795684200,
+    "receipt_ep": 1795684430,
+    "decision_ep": 1795684523,
+    "entry_ep": 1795684560,
+    "exit_ep": 1795691760,
+    "pnl_pct": 2.74,
+    "matured": true,
+    "decision_minus_receipt_sec": 93,
+    "entry_minus_receipt_sec": 130,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795684523,
+     "entry_ep": 1795684560,
+     "pnl_pct": 2.74,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01419",
+    "symbol": "KRW-SLX",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T18:27:00",
+    "bar_close": "2026-11-26T18:28:00",
+    "receipt_db": "2026-11-26T18:28:56",
+    "receipt_from_lag": "2026-11-26T18:29:56",
+    "receipt_used": "2026-11-26T18:28:56",
+    "recv_lag_sec": 116,
+    "decision": "2026-11-26T18:29:58",
+    "entry": "2026-11-26T18:30:00",
+    "bar_close_ep": 1795685280,
+    "receipt_ep": 1795685336,
+    "decision_ep": 1795685398,
+    "entry_ep": 1795685400,
+    "exit_ep": 1795692600,
+    "pnl_pct": 0.95,
+    "matured": true,
+    "decision_minus_receipt_sec": 62,
+    "entry_minus_receipt_sec": 64,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795685398,
+     "entry_ep": 1795685400,
+     "pnl_pct": 0.95,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01420",
+    "symbol": "KRW-MON",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T18:35:00",
+    "bar_close": "2026-11-26T18:36:00",
+    "receipt_db": "2026-11-26T18:38:25",
+    "receipt_from_lag": "2026-11-26T18:39:25",
+    "receipt_used": "2026-11-26T18:38:25",
+    "recv_lag_sec": 205,
+    "decision": "2026-11-26T18:40:27",
+    "entry": "2026-11-26T18:41:00",
+    "bar_close_ep": 1795685760,
+    "receipt_ep": 1795685905,
+    "decision_ep": 1795686027,
+    "entry_ep": 1795686060,
+    "exit_ep": 1795693140,
+    "pnl_pct": 0.488,
+    "matured": true,
+    "decision_minus_receipt_sec": 122,
+    "entry_minus_receipt_sec": 155,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795686027,
+     "entry_ep": 1795686060,
+     "pnl_pct": 0.488,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01421",
+    "symbol": "KRW-XCN",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T18:37:00",
+    "bar_close": "2026-11-26T18:38:00",
+    "receipt_db": "2026-11-26T18:38:38",
+    "receipt_from_lag": "2026-11-26T18:39:38",
+    "receipt_used": "2026-11-26T18:38:38",
+    "recv_lag_sec": 98,
+    "decision": "2026-11-26T18:40:27",
+    "entry": "2026-11-26T18:41:00",
+    "bar_close_ep": 1795685880,
+    "receipt_ep": 1795685918,
+    "decision_ep": 1795686027,
+    "entry_ep": 1795686060,
+    "exit_ep": 1795693200,
+    "pnl_pct": -0.2,
+    "matured": true,
+    "decision_minus_receipt_sec": 109,
+    "entry_minus_receipt_sec": 142,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795686027,
+     "entry_ep": 1795686060,
+     "pnl_pct": -0.2,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01422",
+    "symbol": "KRW-AZTEC",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T18:35:00",
+    "bar_close": "2026-11-26T18:36:00",
+    "receipt_db": "2026-11-26T18:43:56",
+    "receipt_from_lag": "2026-11-26T18:44:56",
+    "receipt_used": "2026-11-26T18:43:56",
+    "recv_lag_sec": 536,
+    "decision": "2026-11-26T18:44:57",
+    "entry": "2026-11-26T18:51:00",
+    "bar_close_ep": 1795685760,
+    "receipt_ep": 1795686236,
+    "decision_ep": 1795686297,
+    "entry_ep": 1795686660,
+    "exit_ep": 1795693440,
+    "pnl_pct": -1.891,
+    "matured": true,
+    "decision_minus_receipt_sec": 61,
+    "entry_minus_receipt_sec": 424,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795686297,
+     "entry_ep": 1795686660,
+     "pnl_pct": -1.891,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01423",
+    "symbol": "KRW-NCT",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T18:54:00",
+    "bar_close": "2026-11-26T18:55:00",
+    "receipt_db": "2026-11-26T18:58:51",
+    "receipt_from_lag": "2026-11-26T18:59:51",
+    "receipt_used": "2026-11-26T18:58:51",
+    "recv_lag_sec": 291,
+    "decision": "2026-11-26T19:00:22",
+    "entry": "2026-11-26T19:01:00",
+    "bar_close_ep": 1795686900,
+    "receipt_ep": 1795687131,
+    "decision_ep": 1795687222,
+    "entry_ep": 1795687260,
+    "exit_ep": 1795694460,
+    "pnl_pct": 0.504,
+    "matured": true,
+    "decision_minus_receipt_sec": 91,
+    "entry_minus_receipt_sec": 129,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795687222,
+     "entry_ep": 1795687260,
+     "pnl_pct": 0.504,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01424",
+    "symbol": "KRW-CT",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T18:53:00",
+    "bar_close": "2026-11-26T18:54:00",
+    "receipt_db": "2026-11-26T18:58:48",
+    "receipt_from_lag": "2026-11-26T18:59:48",
+    "receipt_used": "2026-11-26T18:58:48",
+    "recv_lag_sec": 348,
+    "decision": "2026-11-26T19:00:22",
+    "entry": "2026-11-26T19:01:00",
+    "bar_close_ep": 1795686840,
+    "receipt_ep": 1795687128,
+    "decision_ep": 1795687222,
+    "entry_ep": 1795687260,
+    "exit_ep": 1795694460,
+    "pnl_pct": -0.2,
+    "matured": true,
+    "decision_minus_receipt_sec": 94,
+    "entry_minus_receipt_sec": 132,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795687222,
+     "entry_ep": 1795687260,
+     "pnl_pct": -0.2,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01425",
+    "symbol": "KRW-QKC",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T18:54:00",
+    "bar_close": "2026-11-26T18:55:00",
+    "receipt_db": "2026-11-26T19:03:42",
+    "receipt_from_lag": "2026-11-26T19:04:42",
+    "receipt_used": "2026-11-26T19:03:42",
+    "recv_lag_sec": 582,
+    "decision": "2026-11-26T19:05:22",
+    "entry": "2026-11-26T19:10:00",
+    "bar_close_ep": 1795686900,
+    "receipt_ep": 1795687422,
+    "decision_ep": 1795687522,
+    "entry_ep": 1795687800,
+    "exit_ep": 1795694580,
+    "pnl_pct": -0.569,
+    "matured": true,
+    "decision_minus_receipt_sec": 100,
+    "entry_minus_receipt_sec": 378,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795687522,
+     "entry_ep": 1795687800,
+     "pnl_pct": -0.569,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01426",
+    "symbol": "KRW-ON",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T19:05:00",
+    "bar_close": "2026-11-26T19:06:00",
+    "receipt_db": "2026-11-26T19:08:46",
+    "receipt_from_lag": "2026-11-26T19:09:46",
+    "receipt_used": "2026-11-26T19:08:46",
+    "recv_lag_sec": 226,
+    "decision": "2026-11-26T19:15:19",
+    "entry": "2026-11-26T19:16:00",
+    "bar_close_ep": 1795687560,
+    "receipt_ep": 1795687726,
+    "decision_ep": 1795688119,
+    "entry_ep": 1795688160,
+    "exit_ep": 1795695300,
+    "pnl_pct": -0.913,
+    "matured": true,
+    "decision_minus_receipt_sec": 393,
+    "entry_minus_receipt_sec": 434,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795688119,
+     "entry_ep": 1795688160,
+     "pnl_pct": -0.913,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01427",
+    "symbol": "KRW-PROS",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T19:19:00",
+    "bar_close": "2026-11-26T19:20:00",
+    "receipt_db": "2026-11-26T19:23:52",
+    "receipt_from_lag": "2026-11-26T19:24:52",
+    "receipt_used": "2026-11-26T19:23:52",
+    "recv_lag_sec": 292,
+    "decision": "2026-11-26T19:25:16",
+    "entry": "2026-11-26T19:26:00",
+    "bar_close_ep": 1795688400,
+    "receipt_ep": 1795688632,
+    "decision_ep": 1795688716,
+    "entry_ep": 1795688760,
+    "exit_ep": 1795695900,
+    "pnl_pct": 1.928,
+    "matured": true,
+    "decision_minus_receipt_sec": 84,
+    "entry_minus_receipt_sec": 128,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795688716,
+     "entry_ep": 1795688760,
+     "pnl_pct": 1.928,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01428",
+    "symbol": "KRW-KAVA",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T19:32:00",
+    "bar_close": "2026-11-26T19:33:00",
+    "receipt_db": "2026-11-26T19:33:54",
+    "receipt_from_lag": "2026-11-26T19:34:54",
+    "receipt_used": "2026-11-26T19:33:54",
+    "recv_lag_sec": 114,
+    "decision": "2026-11-26T19:35:12",
+    "entry": "2026-11-26T19:36:00",
+    "bar_close_ep": 1795689180,
+    "receipt_ep": 1795689234,
+    "decision_ep": 1795689312,
+    "entry_ep": 1795689360,
+    "exit_ep": 1795696500,
+    "pnl_pct": 0.81,
+    "matured": true,
+    "decision_minus_receipt_sec": 78,
+    "entry_minus_receipt_sec": 126,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795689312,
+     "entry_ep": 1795689360,
+     "pnl_pct": 0.81,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01429",
+    "symbol": "KRW-OPG",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T19:32:00",
+    "bar_close": "2026-11-26T19:33:00",
+    "receipt_db": "2026-11-26T19:34:04",
+    "receipt_from_lag": "2026-11-26T19:35:04",
+    "receipt_used": "2026-11-26T19:34:04",
+    "recv_lag_sec": 124,
+    "decision": "2026-11-26T19:35:12",
+    "entry": "2026-11-26T19:44:00",
+    "bar_close_ep": 1795689180,
+    "receipt_ep": 1795689244,
+    "decision_ep": 1795689312,
+    "entry_ep": 1795689840,
+    "exit_ep": 1795696680,
+    "pnl_pct": 2.165,
+    "matured": true,
+    "decision_minus_receipt_sec": 68,
+    "entry_minus_receipt_sec": 596,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795689312,
+     "entry_ep": 1795689840,
+     "pnl_pct": 2.165,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01430",
+    "symbol": "KRW-PUFFER",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T19:35:00",
+    "bar_close": "2026-11-26T19:36:00",
+    "receipt_db": "2026-11-26T19:38:37",
+    "receipt_from_lag": "2026-11-26T19:39:37",
+    "receipt_used": "2026-11-26T19:38:37",
+    "recv_lag_sec": 217,
+    "decision": "2026-11-26T19:39:57",
+    "entry": "2026-11-26T19:41:00",
+    "bar_close_ep": 1795689360,
+    "receipt_ep": 1795689517,
+    "decision_ep": 1795689597,
+    "entry_ep": 1795689660,
+    "exit_ep": 1795696800,
+    "pnl_pct": 0.595,
+    "matured": true,
+    "decision_minus_receipt_sec": 80,
+    "entry_minus_receipt_sec": 143,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795689597,
+     "entry_ep": 1795689660,
+     "pnl_pct": 0.595,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01431",
+    "symbol": "KRW-BIGTIME",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T19:43:00",
+    "bar_close": "2026-11-26T19:44:00",
+    "receipt_db": "2026-11-26T19:44:05",
+    "receipt_from_lag": "2026-11-26T19:45:05",
+    "receipt_used": "2026-11-26T19:44:05",
+    "recv_lag_sec": 65,
+    "decision": "2026-11-26T19:45:30",
+    "entry": "2026-11-26T19:46:00",
+    "bar_close_ep": 1795689840,
+    "receipt_ep": 1795689845,
+    "decision_ep": 1795689930,
+    "entry_ep": 1795689960,
+    "exit_ep": 1795697160,
+    "pnl_pct": 4.105,
+    "matured": true,
+    "decision_minus_receipt_sec": 85,
+    "entry_minus_receipt_sec": 115,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795689930,
+     "entry_ep": 1795689960,
+     "pnl_pct": 4.105,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01432",
+    "symbol": "KRW-BLUR",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T19:47:00",
+    "bar_close": "2026-11-26T19:48:00",
+    "receipt_db": "2026-11-26T19:48:42",
+    "receipt_from_lag": "2026-11-26T19:49:42",
+    "receipt_used": "2026-11-26T19:48:42",
+    "recv_lag_sec": 102,
+    "decision": "2026-11-26T19:50:12",
+    "entry": "2026-11-26T19:51:00",
+    "bar_close_ep": 1795690080,
+    "receipt_ep": 1795690122,
+    "decision_ep": 1795690212,
+    "entry_ep": 1795690260,
+    "exit_ep": 1795697460,
+    "pnl_pct": -6.989,
+    "matured": true,
+    "decision_minus_receipt_sec": 90,
+    "entry_minus_receipt_sec": 138,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795690212,
+     "entry_ep": 1795690260,
+     "pnl_pct": -6.989,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01433",
+    "symbol": "KRW-GAME2",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T19:49:00",
+    "bar_close": "2026-11-26T19:50:00",
+    "receipt_db": "2026-11-26T19:53:58",
+    "receipt_from_lag": "2026-11-26T19:54:58",
+    "receipt_used": "2026-11-26T19:53:58",
+    "recv_lag_sec": 298,
+    "decision": "2026-11-26T19:54:54",
+    "entry": "2026-11-26T19:55:00",
+    "bar_close_ep": 1795690200,
+    "receipt_ep": 1795690438,
+    "decision_ep": 1795690494,
+    "entry_ep": 1795690500,
+    "exit_ep": 1795697220,
+    "pnl_pct": 1.714,
+    "matured": true,
+    "decision_minus_receipt_sec": 56,
+    "entry_minus_receipt_sec": 62,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795690494,
+     "entry_ep": 1795690500,
+     "pnl_pct": 1.714,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01434",
+    "symbol": "KRW-MMT",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T19:52:00",
+    "bar_close": "2026-11-26T19:53:00",
+    "receipt_db": "2026-11-26T19:54:03",
+    "receipt_from_lag": "2026-11-26T19:55:03",
+    "receipt_used": "2026-11-26T19:54:03",
+    "recv_lag_sec": 123,
+    "decision": "2026-11-26T19:54:54",
+    "entry": "2026-11-26T19:55:00",
+    "bar_close_ep": 1795690380,
+    "receipt_ep": 1795690443,
+    "decision_ep": 1795690494,
+    "entry_ep": 1795690500,
+    "exit_ep": 1795697520,
+    "pnl_pct": -4.649,
+    "matured": true,
+    "decision_minus_receipt_sec": 51,
+    "entry_minus_receipt_sec": 57,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795690494,
+     "entry_ep": 1795690500,
+     "pnl_pct": -4.649,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01435",
+    "symbol": "KRW-ATOM",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T19:52:00",
+    "bar_close": "2026-11-26T19:53:00",
+    "receipt_db": "2026-11-26T19:58:50",
+    "receipt_from_lag": "2026-11-26T19:59:50",
+    "receipt_used": "2026-11-26T19:58:50",
+    "recv_lag_sec": 410,
+    "decision": "2026-11-26T20:00:11",
+    "entry": "2026-11-26T20:01:00",
+    "bar_close_ep": 1795690380,
+    "receipt_ep": 1795690730,
+    "decision_ep": 1795690811,
+    "entry_ep": 1795690860,
+    "exit_ep": 1795698060,
+    "pnl_pct": -0.382,
+    "matured": true,
+    "decision_minus_receipt_sec": 81,
+    "entry_minus_receipt_sec": 130,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795690811,
+     "entry_ep": 1795690860,
+     "pnl_pct": -0.382,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01436",
+    "symbol": "KRW-BARD",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T19:57:00",
+    "bar_close": "2026-11-26T19:58:00",
+    "receipt_db": "2026-11-26T19:58:52",
+    "receipt_from_lag": "2026-11-26T19:59:52",
+    "receipt_used": "2026-11-26T19:58:52",
+    "recv_lag_sec": 112,
+    "decision": "2026-11-26T20:00:11",
+    "entry": "2026-11-26T20:04:00",
+    "bar_close_ep": 1795690680,
+    "receipt_ep": 1795690732,
+    "decision_ep": 1795690811,
+    "entry_ep": 1795691040,
+    "exit_ep": 1795698000,
+    "pnl_pct": 1.683,
+    "matured": true,
+    "decision_minus_receipt_sec": 79,
+    "entry_minus_receipt_sec": 308,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795690811,
+     "entry_ep": 1795691040,
+     "pnl_pct": 1.683,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01437",
+    "symbol": "KRW-DKA",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T20:27:00",
+    "bar_close": "2026-11-26T20:28:00",
+    "receipt_db": "2026-11-26T20:28:58",
+    "receipt_from_lag": "2026-11-26T20:29:58",
+    "receipt_used": "2026-11-26T20:28:58",
+    "recv_lag_sec": 118,
+    "decision": "2026-11-26T20:29:54",
+    "entry": "2026-11-26T20:31:00",
+    "bar_close_ep": 1795692480,
+    "receipt_ep": 1795692538,
+    "decision_ep": 1795692594,
+    "entry_ep": 1795692660,
+    "exit_ep": 1795699800,
+    "pnl_pct": 0.089,
+    "matured": true,
+    "decision_minus_receipt_sec": 56,
+    "entry_minus_receipt_sec": 122,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795692594,
+     "entry_ep": 1795692660,
+     "pnl_pct": 0.089,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01438",
+    "symbol": "KRW-ELF",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T20:22:00",
+    "bar_close": "2026-11-26T20:23:00",
+    "receipt_db": "2026-11-26T20:28:59",
+    "receipt_from_lag": "2026-11-26T20:29:59",
+    "receipt_used": "2026-11-26T20:28:59",
+    "recv_lag_sec": 419,
+    "decision": "2026-11-26T20:29:54",
+    "entry": "2026-11-26T20:32:00",
+    "bar_close_ep": 1795692180,
+    "receipt_ep": 1795692539,
+    "decision_ep": 1795692594,
+    "entry_ep": 1795692720,
+    "exit_ep": 1795699920,
+    "pnl_pct": -1.016,
+    "matured": true,
+    "decision_minus_receipt_sec": 55,
+    "entry_minus_receipt_sec": 181,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795692594,
+     "entry_ep": 1795692720,
+     "pnl_pct": -1.016,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01439",
+    "symbol": "KRW-SLX",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T20:32:00",
+    "bar_close": "2026-11-26T20:33:00",
+    "receipt_db": "2026-11-26T20:33:54",
+    "receipt_from_lag": "2026-11-26T20:34:54",
+    "receipt_used": "2026-11-26T20:33:54",
+    "recv_lag_sec": 114,
+    "decision": "2026-11-26T20:35:13",
+    "entry": "2026-11-26T20:36:00",
+    "bar_close_ep": 1795692780,
+    "receipt_ep": 1795692834,
+    "decision_ep": 1795692913,
+    "entry_ep": 1795692960,
+    "exit_ep": 1795700160,
+    "pnl_pct": 0.029,
+    "matured": true,
+    "decision_minus_receipt_sec": 79,
+    "entry_minus_receipt_sec": 126,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795692913,
+     "entry_ep": 1795692960,
+     "pnl_pct": 0.029,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01440",
+    "symbol": "KRW-AI",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T20:36:00",
+    "bar_close": "2026-11-26T20:37:00",
+    "receipt_db": "2026-11-26T20:48:46",
+    "receipt_from_lag": "2026-11-26T20:49:46",
+    "receipt_used": "2026-11-26T20:48:46",
+    "recv_lag_sec": 766,
+    "decision": "2026-11-26T20:50:12",
+    "entry": "2026-11-26T20:52:00",
+    "bar_close_ep": 1795693020,
+    "receipt_ep": 1795693726,
+    "decision_ep": 1795693812,
+    "entry_ep": 1795693920,
+    "exit_ep": 1795700580,
+    "pnl_pct": 1.261,
+    "matured": true,
+    "decision_minus_receipt_sec": 86,
+    "entry_minus_receipt_sec": 194,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795693812,
+     "entry_ep": 1795693920,
+     "pnl_pct": 1.261,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01441",
+    "symbol": "KRW-AZTEC",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T20:44:00",
+    "bar_close": "2026-11-26T20:45:00",
+    "receipt_db": "2026-11-26T20:48:29",
+    "receipt_from_lag": "2026-11-26T20:49:29",
+    "receipt_used": "2026-11-26T20:48:29",
+    "recv_lag_sec": 269,
+    "decision": "2026-11-26T20:55:26",
+    "entry": "2026-11-26T20:58:00",
+    "bar_close_ep": 1795693500,
+    "receipt_ep": 1795693709,
+    "decision_ep": 1795694126,
+    "entry_ep": 1795694280,
+    "exit_ep": 1795700520,
+    "pnl_pct": -1.046,
+    "matured": true,
+    "decision_minus_receipt_sec": 417,
+    "entry_minus_receipt_sec": 571,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795694126,
+     "entry_ep": 1795694280,
+     "pnl_pct": -1.046,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01442",
+    "symbol": "KRW-ERA",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T20:47:00",
+    "bar_close": "2026-11-26T20:48:00",
+    "receipt_db": "2026-11-26T20:53:46",
+    "receipt_from_lag": "2026-11-26T20:54:46",
+    "receipt_used": "2026-11-26T20:53:46",
+    "recv_lag_sec": 406,
+    "decision": "2026-11-26T20:55:26",
+    "entry": "2026-11-26T21:01:00",
+    "bar_close_ep": 1795693680,
+    "receipt_ep": 1795694026,
+    "decision_ep": 1795694126,
+    "entry_ep": 1795694460,
+    "exit_ep": 1795700400,
+    "pnl_pct": -2.157,
+    "matured": true,
+    "decision_minus_receipt_sec": 100,
+    "entry_minus_receipt_sec": 434,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795694126,
+     "entry_ep": 1795694460,
+     "pnl_pct": -2.157,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01443",
+    "symbol": "KRW-AHT",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T21:12:00",
+    "bar_close": "2026-11-26T21:13:00",
+    "receipt_db": "2026-11-26T21:18:34",
+    "receipt_from_lag": "2026-11-26T21:19:34",
+    "receipt_used": "2026-11-26T21:18:34",
+    "recv_lag_sec": 394,
+    "decision": "2026-11-26T21:20:05",
+    "entry": "2026-11-26T21:23:00",
+    "bar_close_ep": 1795695180,
+    "receipt_ep": 1795695514,
+    "decision_ep": 1795695605,
+    "entry_ep": 1795695780,
+    "exit_ep": 1795700760,
+    "pnl_pct": 1.615,
+    "matured": true,
+    "decision_minus_receipt_sec": 91,
+    "entry_minus_receipt_sec": 266,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795695605,
+     "entry_ep": 1795695780,
+     "pnl_pct": 1.615,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01444",
+    "symbol": "KRW-BEAM",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T21:14:00",
+    "bar_close": "2026-11-26T21:15:00",
+    "receipt_db": "2026-11-26T21:18:38",
+    "receipt_from_lag": "2026-11-26T21:19:38",
+    "receipt_used": "2026-11-26T21:18:38",
+    "recv_lag_sec": 278,
+    "decision": "2026-11-26T21:20:05",
+    "entry": "2026-11-26T21:21:00",
+    "bar_close_ep": 1795695300,
+    "receipt_ep": 1795695518,
+    "decision_ep": 1795695605,
+    "entry_ep": 1795695660,
+    "exit_ep": 1795700580,
+    "pnl_pct": 0.034,
+    "matured": true,
+    "decision_minus_receipt_sec": 87,
+    "entry_minus_receipt_sec": 142,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795695605,
+     "entry_ep": 1795695660,
+     "pnl_pct": 0.034,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01445",
+    "symbol": "KRW-WAVES",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T21:15:00",
+    "bar_close": "2026-11-26T21:16:00",
+    "receipt_db": "2026-11-26T21:18:31",
+    "receipt_from_lag": "2026-11-26T21:19:31",
+    "receipt_used": "2026-11-26T21:18:31",
+    "recv_lag_sec": 211,
+    "decision": "2026-11-26T21:20:05",
+    "entry": "2026-11-26T21:22:00",
+    "bar_close_ep": 1795695360,
+    "receipt_ep": 1795695511,
+    "decision_ep": 1795695605,
+    "entry_ep": 1795695720,
+    "exit_ep": 1795700760,
+    "pnl_pct": -1.442,
+    "matured": true,
+    "decision_minus_receipt_sec": 94,
+    "entry_minus_receipt_sec": 209,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795695605,
+     "entry_ep": 1795695720,
+     "pnl_pct": -1.442,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01446",
+    "symbol": "KRW-NCT",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T21:22:00",
+    "bar_close": "2026-11-26T21:23:00",
+    "receipt_db": "2026-11-26T21:23:51",
+    "receipt_from_lag": "2026-11-26T21:24:51",
+    "receipt_used": "2026-11-26T21:23:51",
+    "recv_lag_sec": 111,
+    "decision": "2026-11-26T21:25:19",
+    "entry": "2026-11-26T21:32:00",
+    "bar_close_ep": 1795695780,
+    "receipt_ep": 1795695831,
+    "decision_ep": 1795695919,
+    "entry_ep": 1795696320,
+    "exit_ep": 1795700820,
+    "pnl_pct": -0.401,
+    "matured": true,
+    "decision_minus_receipt_sec": 88,
+    "entry_minus_receipt_sec": 489,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795695919,
+     "entry_ep": 1795696320,
+     "pnl_pct": -0.401,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01447",
+    "symbol": "KRW-DOS",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T21:27:00",
+    "bar_close": "2026-11-26T21:28:00",
+    "receipt_db": "2026-11-26T21:28:44",
+    "receipt_from_lag": "2026-11-26T21:29:44",
+    "receipt_used": "2026-11-26T21:28:44",
+    "recv_lag_sec": 104,
+    "decision": "2026-11-26T21:30:26",
+    "entry": "2026-11-26T21:32:00",
+    "bar_close_ep": 1795696080,
+    "receipt_ep": 1795696124,
+    "decision_ep": 1795696226,
+    "entry_ep": 1795696320,
+    "exit_ep": 1795700760,
+    "pnl_pct": -2.083,
+    "matured": true,
+    "decision_minus_receipt_sec": 102,
+    "entry_minus_receipt_sec": 196,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795696226,
+     "entry_ep": 1795696320,
+     "pnl_pct": -2.083,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01448",
+    "symbol": "KRW-QUID",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T21:29:00",
+    "bar_close": "2026-11-26T21:30:00",
+    "receipt_db": "2026-11-26T21:33:44",
+    "receipt_from_lag": "2026-11-26T21:34:44",
+    "receipt_used": "2026-11-26T21:33:44",
+    "recv_lag_sec": 284,
+    "decision": "2026-11-26T21:35:04",
+    "entry": "2026-11-26T21:37:00",
+    "bar_close_ep": 1795696200,
+    "receipt_ep": 1795696424,
+    "decision_ep": 1795696504,
+    "entry_ep": 1795696620,
+    "exit_ep": 1795700820,
+    "pnl_pct": -1.078,
+    "matured": true,
+    "decision_minus_receipt_sec": 80,
+    "entry_minus_receipt_sec": 196,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795696504,
+     "entry_ep": 1795696620,
+     "pnl_pct": -1.078,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01449",
+    "symbol": "KRW-CPOOL",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T21:40:00",
+    "bar_close": "2026-11-26T21:41:00",
+    "receipt_db": "2026-11-26T21:48:58",
+    "receipt_from_lag": "2026-11-26T21:49:58",
+    "receipt_used": "2026-11-26T21:48:58",
+    "recv_lag_sec": 538,
+    "decision": "2026-11-26T21:50:39",
+    "entry": "2026-11-26T22:01:00",
+    "bar_close_ep": 1795696860,
+    "receipt_ep": 1795697338,
+    "decision_ep": 1795697439,
+    "entry_ep": 1795698060,
+    "exit_ep": 1795700040,
+    "pnl_pct": -0.926,
+    "matured": true,
+    "decision_minus_receipt_sec": 101,
+    "entry_minus_receipt_sec": 722,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795697439,
+     "entry_ep": 1795698060,
+     "pnl_pct": -0.926,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01450",
+    "symbol": "KRW-BLUR",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T21:52:00",
+    "bar_close": "2026-11-26T21:53:00",
+    "receipt_db": "2026-11-26T21:53:38",
+    "receipt_from_lag": "2026-11-26T21:54:38",
+    "receipt_used": "2026-11-26T21:53:38",
+    "recv_lag_sec": 98,
+    "decision": "2026-11-26T21:55:16",
+    "entry": "2026-11-26T21:56:00",
+    "bar_close_ep": 1795697580,
+    "receipt_ep": 1795697618,
+    "decision_ep": 1795697716,
+    "entry_ep": 1795697760,
+    "exit_ep": 1795700820,
+    "pnl_pct": -0.2,
+    "matured": true,
+    "decision_minus_receipt_sec": 98,
+    "entry_minus_receipt_sec": 142,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795697716,
+     "entry_ep": 1795697760,
+     "pnl_pct": -0.2,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01451",
+    "symbol": "KRW-MMT",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T21:52:00",
+    "bar_close": "2026-11-26T21:53:00",
+    "receipt_db": "2026-11-26T21:53:38",
+    "receipt_from_lag": "2026-11-26T21:54:38",
+    "receipt_used": "2026-11-26T21:53:38",
+    "recv_lag_sec": 98,
+    "decision": "2026-11-26T21:55:16",
+    "entry": "2026-11-26T21:56:00",
+    "bar_close_ep": 1795697580,
+    "receipt_ep": 1795697618,
+    "decision_ep": 1795697716,
+    "entry_ep": 1795697760,
+    "exit_ep": 1795700820,
+    "pnl_pct": 3.792,
+    "matured": true,
+    "decision_minus_receipt_sec": 98,
+    "entry_minus_receipt_sec": 142,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795697716,
+     "entry_ep": 1795697760,
+     "pnl_pct": 3.792,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01452",
+    "symbol": "KRW-CT",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T22:07:00",
+    "bar_close": "2026-11-26T22:08:00",
+    "receipt_db": "2026-11-26T22:08:41",
+    "receipt_from_lag": "2026-11-26T22:09:41",
+    "receipt_used": "2026-11-26T22:08:41",
+    "recv_lag_sec": 101,
+    "decision": "2026-11-26T22:10:13",
+    "entry": "2026-11-26T22:12:00",
+    "bar_close_ep": 1795698480,
+    "receipt_ep": 1795698521,
+    "decision_ep": 1795698613,
+    "entry_ep": 1795698720,
+    "exit_ep": 1795700760,
+    "pnl_pct": -0.773,
+    "matured": true,
+    "decision_minus_receipt_sec": 92,
+    "entry_minus_receipt_sec": 199,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795698613,
+     "entry_ep": 1795698720,
+     "pnl_pct": -0.773,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01453",
+    "symbol": "KRW-TRUST",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T22:05:00",
+    "bar_close": "2026-11-26T22:06:00",
+    "receipt_db": "2026-11-26T22:08:45",
+    "receipt_from_lag": "2026-11-26T22:09:45",
+    "receipt_used": "2026-11-26T22:08:45",
+    "recv_lag_sec": 225,
+    "decision": "2026-11-26T22:10:13",
+    "entry": "2026-11-26T22:13:00",
+    "bar_close_ep": 1795698360,
+    "receipt_ep": 1795698525,
+    "decision_ep": 1795698613,
+    "entry_ep": 1795698780,
+    "exit_ep": 1795700400,
+    "pnl_pct": -0.2,
+    "matured": true,
+    "decision_minus_receipt_sec": 88,
+    "entry_minus_receipt_sec": 255,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795698613,
+     "entry_ep": 1795698780,
+     "pnl_pct": -0.2,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01454",
+    "symbol": "KRW-BREV",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T22:17:00",
+    "bar_close": "2026-11-26T22:18:00",
+    "receipt_db": "2026-11-26T22:19:16",
+    "receipt_from_lag": "2026-11-26T22:20:16",
+    "receipt_used": "2026-11-26T22:19:16",
+    "recv_lag_sec": 136,
+    "decision": "2026-11-26T22:20:11",
+    "entry": "2026-11-26T22:21:00",
+    "bar_close_ep": 1795699080,
+    "receipt_ep": 1795699156,
+    "decision_ep": 1795699211,
+    "entry_ep": 1795699260,
+    "exit_ep": 1795700580,
+    "pnl_pct": 0.053,
+    "matured": true,
+    "decision_minus_receipt_sec": 55,
+    "entry_minus_receipt_sec": 104,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795699211,
+     "entry_ep": 1795699260,
+     "pnl_pct": 0.053,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01455",
+    "symbol": "KRW-0G",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T22:21:00",
+    "bar_close": "2026-11-26T22:22:00",
+    "receipt_db": "2026-11-26T22:23:28",
+    "receipt_from_lag": "2026-11-26T22:24:28",
+    "receipt_used": "2026-11-26T22:23:28",
+    "recv_lag_sec": 148,
+    "decision": "2026-11-26T22:25:01",
+    "entry": "2026-11-26T22:26:00",
+    "bar_close_ep": 1795699320,
+    "receipt_ep": 1795699408,
+    "decision_ep": 1795699501,
+    "entry_ep": 1795699560,
+    "exit_ep": 1795700820,
+    "pnl_pct": -0.2,
+    "matured": true,
+    "decision_minus_receipt_sec": 93,
+    "entry_minus_receipt_sec": 152,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795699501,
+     "entry_ep": 1795699560,
+     "pnl_pct": -0.2,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01456",
+    "symbol": "KRW-FCT2",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T22:35:00",
+    "bar_close": "2026-11-26T22:36:00",
+    "receipt_db": "2026-11-26T22:38:41",
+    "receipt_from_lag": "2026-11-26T22:39:41",
+    "receipt_used": "2026-11-26T22:38:41",
+    "recv_lag_sec": 221,
+    "decision": "2026-11-26T22:40:15",
+    "entry": "2026-11-26T22:41:00",
+    "bar_close_ep": 1795700160,
+    "receipt_ep": 1795700321,
+    "decision_ep": 1795700415,
+    "entry_ep": 1795700460,
+    "exit_ep": 1795700760,
+    "pnl_pct": -0.32,
+    "matured": true,
+    "decision_minus_receipt_sec": 94,
+    "entry_minus_receipt_sec": 139,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795700415,
+     "entry_ep": 1795700460,
+     "pnl_pct": -0.32,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01457",
+    "symbol": "KRW-ARX",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T22:42:00",
+    "bar_close": "2026-11-26T22:43:00",
+    "receipt_db": "2026-11-26T22:44:07",
+    "receipt_from_lag": "2026-11-26T22:45:07",
+    "receipt_used": "2026-11-26T22:44:07",
+    "recv_lag_sec": 127,
+    "decision": "2026-11-26T22:44:54",
+    "entry": "2026-11-26T22:45:00",
+    "bar_close_ep": 1795700580,
+    "receipt_ep": 1795700647,
+    "decision_ep": 1795700694,
+    "entry_ep": 1795700700,
+    "exit_ep": 1795700700,
+    "pnl_pct": -0.2,
+    "matured": true,
+    "decision_minus_receipt_sec": 47,
+    "entry_minus_receipt_sec": 53,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795700694,
+     "entry_ep": 1795700700,
+     "pnl_pct": -0.2,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01458",
+    "symbol": "KRW-AXIS",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-26T22:41:00",
+    "bar_close": "2026-11-26T22:42:00",
+    "receipt_db": "2026-11-26T22:44:08",
+    "receipt_from_lag": "2026-11-26T22:45:08",
+    "receipt_used": "2026-11-26T22:44:08",
+    "recv_lag_sec": 188,
+    "decision": "2026-11-26T22:44:54",
+    "entry": "2026-11-26T22:45:00",
+    "bar_close_ep": 1795700520,
+    "receipt_ep": 1795700648,
+    "decision_ep": 1795700694,
+    "entry_ep": 1795700700,
+    "exit_ep": 1795700760,
+    "pnl_pct": -0.2,
+    "matured": true,
+    "decision_minus_receipt_sec": 46,
+    "entry_minus_receipt_sec": 52,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795700694,
+     "entry_ep": 1795700700,
+     "pnl_pct": -0.2,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01459",
+    "symbol": "KRW-DATA",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-27T03:59:00",
+    "bar_close": "2026-11-27T04:00:00",
+    "receipt_db": "2026-11-27T04:04:09",
+    "receipt_from_lag": "2026-11-27T04:05:11",
+    "receipt_used": "2026-11-27T04:04:09",
+    "recv_lag_sec": 311,
+    "decision": "2026-11-27T04:05:11",
+    "entry": null,
+    "bar_close_ep": 1795719600,
+    "receipt_ep": 1795719849,
+    "decision_ep": 1795719911,
+    "entry_ep": null,
+    "exit_ep": null,
+    "pnl_pct": null,
+    "matured": null,
+    "decision_minus_receipt_sec": 62,
+    "entry_minus_receipt_sec": null,
+    "verdict": "진입없음(판단까지 입증)",
+    "correction": null
+   },
+   {
+    "id": "UPBIT_GEN3-01460",
+    "symbol": "KRW-LAYER",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-27T04:02:00",
+    "bar_close": "2026-11-27T04:03:00",
+    "receipt_db": "2026-11-27T04:04:02",
+    "receipt_from_lag": "2026-11-27T04:05:11",
+    "receipt_used": "2026-11-27T04:04:02",
+    "recv_lag_sec": 131,
+    "decision": "2026-11-27T04:05:11",
+    "entry": null,
+    "bar_close_ep": 1795719780,
+    "receipt_ep": 1795719842,
+    "decision_ep": 1795719911,
+    "entry_ep": null,
+    "exit_ep": null,
+    "pnl_pct": null,
+    "matured": null,
+    "decision_minus_receipt_sec": 69,
+    "entry_minus_receipt_sec": null,
+    "verdict": "진입없음(판단까지 입증)",
+    "correction": null
+   },
+   {
+    "id": "UPBIT_GEN3-01461",
+    "symbol": "KRW-MOVE",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-27T03:57:00",
+    "bar_close": "2026-11-27T03:58:00",
+    "receipt_db": "2026-11-27T04:03:59",
+    "receipt_from_lag": "2026-11-27T04:05:11",
+    "receipt_used": "2026-11-27T04:03:59",
+    "recv_lag_sec": 431,
+    "decision": "2026-11-27T04:05:11",
+    "entry": null,
+    "bar_close_ep": 1795719480,
+    "receipt_ep": 1795719839,
+    "decision_ep": 1795719911,
+    "entry_ep": null,
+    "exit_ep": null,
+    "pnl_pct": null,
+    "matured": null,
+    "decision_minus_receipt_sec": 72,
+    "entry_minus_receipt_sec": null,
+    "verdict": "진입없음(판단까지 입증)",
+    "correction": null
+   },
+   {
+    "id": "UPBIT_GEN3-01462",
+    "symbol": "KRW-TFUEL",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-27T04:07:00",
+    "bar_close": "2026-11-27T04:08:00",
+    "receipt_db": "2026-11-27T04:08:26",
+    "receipt_from_lag": "2026-11-27T04:09:26",
+    "receipt_used": "2026-11-27T04:08:26",
+    "recv_lag_sec": 86,
+    "decision": "2026-11-27T04:11:19",
+    "entry": "2026-11-27T04:13:00",
+    "bar_close_ep": 1795720080,
+    "receipt_ep": 1795720106,
+    "decision_ep": 1795720279,
+    "entry_ep": 1795720380,
+    "exit_ep": 1795727280,
+    "pnl_pct": 2.489,
+    "matured": true,
+    "decision_minus_receipt_sec": 173,
+    "entry_minus_receipt_sec": 274,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795720279,
+     "entry_ep": 1795720380,
+     "pnl_pct": 2.489,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01463",
+    "symbol": "KRW-BABY",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-27T04:26:00",
+    "bar_close": "2026-11-27T04:27:00",
+    "receipt_db": "2026-11-27T04:29:01",
+    "receipt_from_lag": "2026-11-27T04:30:01",
+    "receipt_used": "2026-11-27T04:29:01",
+    "recv_lag_sec": 181,
+    "decision": "2026-11-27T04:32:28",
+    "entry": "2026-11-27T04:34:00",
+    "bar_close_ep": 1795721220,
+    "receipt_ep": 1795721341,
+    "decision_ep": 1795721548,
+    "entry_ep": 1795721640,
+    "exit_ep": 1795728060,
+    "pnl_pct": -0.2,
+    "matured": true,
+    "decision_minus_receipt_sec": 207,
+    "entry_minus_receipt_sec": 299,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795721548,
+     "entry_ep": 1795721640,
+     "pnl_pct": -0.2,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01464",
+    "symbol": "KRW-MOVE",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-27T04:27:00",
+    "bar_close": "2026-11-27T04:28:00",
+    "receipt_db": "2026-11-27T04:28:58",
+    "receipt_from_lag": "2026-11-27T04:29:58",
+    "receipt_used": "2026-11-27T04:28:58",
+    "recv_lag_sec": 118,
+    "decision": "2026-11-27T04:32:28",
+    "entry": "2026-11-27T04:33:00",
+    "bar_close_ep": 1795721280,
+    "receipt_ep": 1795721338,
+    "decision_ep": 1795721548,
+    "entry_ep": 1795721580,
+    "exit_ep": 1795728120,
+    "pnl_pct": 2.161,
+    "matured": true,
+    "decision_minus_receipt_sec": 210,
+    "entry_minus_receipt_sec": 242,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795721548,
+     "entry_ep": 1795721580,
+     "pnl_pct": 2.161,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01465",
+    "symbol": "KRW-PIEVERSE",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-27T05:02:00",
+    "bar_close": "2026-11-27T05:03:00",
+    "receipt_db": "2026-11-27T05:03:59",
+    "receipt_from_lag": "2026-11-27T05:04:59",
+    "receipt_used": "2026-11-27T05:03:59",
+    "recv_lag_sec": 119,
+    "decision": "2026-11-27T05:04:51",
+    "entry": "2026-11-27T05:05:00",
+    "bar_close_ep": 1795723380,
+    "receipt_ep": 1795723439,
+    "decision_ep": 1795723491,
+    "entry_ep": 1795723500,
+    "exit_ep": 1795730220,
+    "pnl_pct": -3.625,
+    "matured": true,
+    "decision_minus_receipt_sec": 52,
+    "entry_minus_receipt_sec": 61,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795723491,
+     "entry_ep": 1795723500,
+     "pnl_pct": -3.625,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01466",
+    "symbol": "KRW-MON",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-27T05:02:00",
+    "bar_close": "2026-11-27T05:03:00",
+    "receipt_db": "2026-11-27T05:04:12",
+    "receipt_from_lag": "2026-11-27T05:05:12",
+    "receipt_used": "2026-11-27T05:04:12",
+    "recv_lag_sec": 132,
+    "decision": "2026-11-27T05:15:24",
+    "entry": "2026-11-27T05:19:00",
+    "bar_close_ep": 1795723380,
+    "receipt_ep": 1795723452,
+    "decision_ep": 1795724124,
+    "entry_ep": 1795724340,
+    "exit_ep": 1795731420,
+    "pnl_pct": -0.2,
+    "matured": true,
+    "decision_minus_receipt_sec": 672,
+    "entry_minus_receipt_sec": 888,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795724124,
+     "entry_ep": 1795724340,
+     "pnl_pct": -0.2,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01467",
+    "symbol": "KRW-AXIS",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-27T05:26:00",
+    "bar_close": "2026-11-27T05:27:00",
+    "receipt_db": "2026-11-27T05:29:02",
+    "receipt_from_lag": "2026-11-27T05:30:02",
+    "receipt_used": "2026-11-27T05:29:02",
+    "recv_lag_sec": 182,
+    "decision": "2026-11-27T05:30:27",
+    "entry": "2026-11-27T05:31:00",
+    "bar_close_ep": 1795724820,
+    "receipt_ep": 1795724942,
+    "decision_ep": 1795725027,
+    "entry_ep": 1795725060,
+    "exit_ep": 1795731720,
+    "pnl_pct": 0.76,
+    "matured": true,
+    "decision_minus_receipt_sec": 85,
+    "entry_minus_receipt_sec": 118,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795725027,
+     "entry_ep": 1795725060,
+     "pnl_pct": 0.76,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01468",
+    "symbol": "KRW-VVV",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-27T05:38:00",
+    "bar_close": "2026-11-27T05:39:00",
+    "receipt_db": "2026-11-27T05:40:53",
+    "receipt_from_lag": "2026-11-27T05:41:53",
+    "receipt_used": "2026-11-27T05:40:53",
+    "recv_lag_sec": 173,
+    "decision": "2026-11-27T05:41:19",
+    "entry": "2026-11-27T05:45:00",
+    "bar_close_ep": 1795725540,
+    "receipt_ep": 1795725653,
+    "decision_ep": 1795725679,
+    "entry_ep": 1795725900,
+    "exit_ep": 1795732920,
+    "pnl_pct": -0.502,
+    "matured": true,
+    "decision_minus_receipt_sec": 26,
+    "entry_minus_receipt_sec": 247,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795725679,
+     "entry_ep": 1795725900,
+     "pnl_pct": -0.502,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01469",
+    "symbol": "KRW-WAVES",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-27T06:13:00",
+    "bar_close": "2026-11-27T06:14:00",
+    "receipt_db": "2026-11-27T06:14:42",
+    "receipt_from_lag": "2026-11-27T06:15:42",
+    "receipt_used": "2026-11-27T06:14:42",
+    "recv_lag_sec": 102,
+    "decision": "2026-11-27T06:20:52",
+    "entry": "2026-11-27T06:21:00",
+    "bar_close_ep": 1795727640,
+    "receipt_ep": 1795727682,
+    "decision_ep": 1795728052,
+    "entry_ep": 1795728060,
+    "exit_ep": null,
+    "pnl_pct": null,
+    "matured": false,
+    "decision_minus_receipt_sec": 370,
+    "entry_minus_receipt_sec": 378,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795728052,
+     "entry_ep": 1795728060,
+     "pnl_pct": null,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01470",
+    "symbol": "KRW-WIF",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-27T06:08:00",
+    "bar_close": "2026-11-27T06:09:00",
+    "receipt_db": "2026-11-27T06:14:52",
+    "receipt_from_lag": "2026-11-27T06:15:52",
+    "receipt_used": "2026-11-27T06:14:52",
+    "recv_lag_sec": 412,
+    "decision": "2026-11-27T06:20:52",
+    "entry": "2026-11-27T06:30:00",
+    "bar_close_ep": 1795727340,
+    "receipt_ep": 1795727692,
+    "decision_ep": 1795728052,
+    "entry_ep": 1795728600,
+    "exit_ep": null,
+    "pnl_pct": null,
+    "matured": false,
+    "decision_minus_receipt_sec": 360,
+    "entry_minus_receipt_sec": 908,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795728052,
+     "entry_ep": 1795728600,
+     "pnl_pct": null,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01471",
+    "symbol": "KRW-MMT",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-27T06:20:00",
+    "bar_close": "2026-11-27T06:21:00",
+    "receipt_db": "2026-11-27T06:24:02",
+    "receipt_from_lag": "2026-11-27T06:25:02",
+    "receipt_used": "2026-11-27T06:24:02",
+    "recv_lag_sec": 242,
+    "decision": "2026-11-27T06:27:34",
+    "entry": "2026-11-27T06:28:00",
+    "bar_close_ep": 1795728060,
+    "receipt_ep": 1795728242,
+    "decision_ep": 1795728454,
+    "entry_ep": 1795728480,
+    "exit_ep": null,
+    "pnl_pct": null,
+    "matured": false,
+    "decision_minus_receipt_sec": 212,
+    "entry_minus_receipt_sec": 238,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795728454,
+     "entry_ep": 1795728480,
+     "pnl_pct": null,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01472",
+    "symbol": "KRW-MOODENG",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-27T06:22:00",
+    "bar_close": "2026-11-27T06:23:00",
+    "receipt_db": "2026-11-27T06:24:06",
+    "receipt_from_lag": "2026-11-27T06:25:06",
+    "receipt_used": "2026-11-27T06:24:06",
+    "recv_lag_sec": 126,
+    "decision": "2026-11-27T06:27:34",
+    "entry": "2026-11-27T06:30:00",
+    "bar_close_ep": 1795728180,
+    "receipt_ep": 1795728246,
+    "decision_ep": 1795728454,
+    "entry_ep": 1795728600,
+    "exit_ep": null,
+    "pnl_pct": null,
+    "matured": false,
+    "decision_minus_receipt_sec": 208,
+    "entry_minus_receipt_sec": 354,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795728454,
+     "entry_ep": 1795728600,
+     "pnl_pct": null,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01473",
+    "symbol": "KRW-PROM",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-27T06:36:00",
+    "bar_close": "2026-11-27T06:37:00",
+    "receipt_db": "2026-11-27T06:38:56",
+    "receipt_from_lag": "2026-11-27T06:39:56",
+    "receipt_used": "2026-11-27T06:38:56",
+    "recv_lag_sec": 176,
+    "decision": "2026-11-27T06:40:02",
+    "entry": "2026-11-27T06:41:00",
+    "bar_close_ep": 1795729020,
+    "receipt_ep": 1795729136,
+    "decision_ep": 1795729202,
+    "entry_ep": 1795729260,
+    "exit_ep": null,
+    "pnl_pct": null,
+    "matured": false,
+    "decision_minus_receipt_sec": 66,
+    "entry_minus_receipt_sec": 124,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795729202,
+     "entry_ep": 1795729260,
+     "pnl_pct": null,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01474",
+    "symbol": "KRW-PIEVERSE",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-27T06:57:00",
+    "bar_close": "2026-11-27T06:58:00",
+    "receipt_db": "2026-11-27T06:58:36",
+    "receipt_from_lag": "2026-11-27T06:59:36",
+    "receipt_used": "2026-11-27T06:58:36",
+    "recv_lag_sec": 96,
+    "decision": "2026-11-27T07:05:35",
+    "entry": "2026-11-27T07:06:00",
+    "bar_close_ep": 1795730280,
+    "receipt_ep": 1795730316,
+    "decision_ep": 1795730735,
+    "entry_ep": 1795730760,
+    "exit_ep": null,
+    "pnl_pct": null,
+    "matured": false,
+    "decision_minus_receipt_sec": 419,
+    "entry_minus_receipt_sec": 444,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795730735,
+     "entry_ep": 1795730760,
+     "pnl_pct": null,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01475",
+    "symbol": "KRW-TIA",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-27T07:07:00",
+    "bar_close": "2026-11-27T07:08:00",
+    "receipt_db": "2026-11-27T07:08:59",
+    "receipt_from_lag": "2026-11-27T07:09:59",
+    "receipt_used": "2026-11-27T07:08:59",
+    "recv_lag_sec": 119,
+    "decision": "2026-11-27T07:10:14",
+    "entry": "2026-11-27T07:11:00",
+    "bar_close_ep": 1795730880,
+    "receipt_ep": 1795730939,
+    "decision_ep": 1795731014,
+    "entry_ep": 1795731060,
+    "exit_ep": null,
+    "pnl_pct": null,
+    "matured": false,
+    "decision_minus_receipt_sec": 75,
+    "entry_minus_receipt_sec": 121,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795731014,
+     "entry_ep": 1795731060,
+     "pnl_pct": null,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01476",
+    "symbol": "KRW-SEI",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-27T07:17:00",
+    "bar_close": "2026-11-27T07:18:00",
+    "receipt_db": "2026-11-27T07:18:35",
+    "receipt_from_lag": "2026-11-27T07:19:35",
+    "receipt_used": "2026-11-27T07:18:35",
+    "recv_lag_sec": 95,
+    "decision": "2026-11-27T07:20:21",
+    "entry": "2026-11-27T07:21:00",
+    "bar_close_ep": 1795731480,
+    "receipt_ep": 1795731515,
+    "decision_ep": 1795731621,
+    "entry_ep": 1795731660,
+    "exit_ep": null,
+    "pnl_pct": null,
+    "matured": false,
+    "decision_minus_receipt_sec": 106,
+    "entry_minus_receipt_sec": 145,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795731621,
+     "entry_ep": 1795731660,
+     "pnl_pct": null,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01477",
+    "symbol": "KRW-CAP",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-27T07:22:00",
+    "bar_close": "2026-11-27T07:23:00",
+    "receipt_db": "2026-11-27T07:23:58",
+    "receipt_from_lag": "2026-11-27T07:24:58",
+    "receipt_used": "2026-11-27T07:23:58",
+    "recv_lag_sec": 118,
+    "decision": "2026-11-27T07:30:37",
+    "entry": "2026-11-27T07:36:00",
+    "bar_close_ep": 1795731780,
+    "receipt_ep": 1795731838,
+    "decision_ep": 1795732237,
+    "entry_ep": 1795732560,
+    "exit_ep": null,
+    "pnl_pct": null,
+    "matured": false,
+    "decision_minus_receipt_sec": 399,
+    "entry_minus_receipt_sec": 722,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795732237,
+     "entry_ep": 1795732560,
+     "pnl_pct": null,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01478",
+    "symbol": "KRW-ENA",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-27T07:20:00",
+    "bar_close": "2026-11-27T07:21:00",
+    "receipt_db": "2026-11-27T07:23:43",
+    "receipt_from_lag": "2026-11-27T07:24:43",
+    "receipt_used": "2026-11-27T07:23:43",
+    "recv_lag_sec": 223,
+    "decision": "2026-11-27T07:30:37",
+    "entry": "2026-11-27T07:31:00",
+    "bar_close_ep": 1795731660,
+    "receipt_ep": 1795731823,
+    "decision_ep": 1795732237,
+    "entry_ep": 1795732260,
+    "exit_ep": null,
+    "pnl_pct": null,
+    "matured": false,
+    "decision_minus_receipt_sec": 414,
+    "entry_minus_receipt_sec": 437,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795732237,
+     "entry_ep": 1795732260,
+     "pnl_pct": null,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01479",
+    "symbol": "KRW-AI",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-27T07:42:00",
+    "bar_close": "2026-11-27T07:43:00",
+    "receipt_db": "2026-11-27T07:43:48",
+    "receipt_from_lag": "2026-11-27T07:44:48",
+    "receipt_used": "2026-11-27T07:43:48",
+    "recv_lag_sec": 108,
+    "decision": "2026-11-27T07:45:03",
+    "entry": "2026-11-27T07:46:00",
+    "bar_close_ep": 1795732980,
+    "receipt_ep": 1795733028,
+    "decision_ep": 1795733103,
+    "entry_ep": 1795733160,
+    "exit_ep": null,
+    "pnl_pct": null,
+    "matured": false,
+    "decision_minus_receipt_sec": 75,
+    "entry_minus_receipt_sec": 132,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795733103,
+     "entry_ep": 1795733160,
+     "pnl_pct": null,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01480",
+    "symbol": "KRW-ATH",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-27T07:42:00",
+    "bar_close": "2026-11-27T07:43:00",
+    "receipt_db": "2026-11-27T07:43:49",
+    "receipt_from_lag": "2026-11-27T07:44:49",
+    "receipt_used": "2026-11-27T07:43:49",
+    "recv_lag_sec": 109,
+    "decision": "2026-11-27T07:45:03",
+    "entry": "2026-11-27T07:46:00",
+    "bar_close_ep": 1795732980,
+    "receipt_ep": 1795733029,
+    "decision_ep": 1795733103,
+    "entry_ep": 1795733160,
+    "exit_ep": null,
+    "pnl_pct": null,
+    "matured": false,
+    "decision_minus_receipt_sec": 74,
+    "entry_minus_receipt_sec": 131,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795733103,
+     "entry_ep": 1795733160,
+     "pnl_pct": null,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   },
+   {
+    "id": "UPBIT_GEN3-01481",
+    "symbol": "KRW-BABY",
+    "arm": "GEN3_A_shadow",
+    "signal_bar_ts": "2026-11-27T07:33:00",
+    "bar_close": "2026-11-27T07:34:00",
+    "receipt_db": "2026-11-27T07:43:42",
+    "receipt_from_lag": "2026-11-27T07:44:42",
+    "receipt_used": "2026-11-27T07:43:42",
+    "recv_lag_sec": 642,
+    "decision": "2026-11-27T07:45:03",
+    "entry": "2026-11-27T07:47:00",
+    "bar_close_ep": 1795732440,
+    "receipt_ep": 1795733022,
+    "decision_ep": 1795733103,
+    "entry_ep": 1795733220,
+    "exit_ep": null,
+    "pnl_pct": null,
+    "matured": false,
+    "decision_minus_receipt_sec": 81,
+    "entry_minus_receipt_sec": 198,
+    "verdict": "입증",
+    "correction": {
+     "decision_ep": 1795733103,
+     "entry_ep": 1795733220,
+     "pnl_pct": null,
+     "changed": false,
+     "why": "진입이 최초수신 뒤 — 진입가·손익 불변"
+    }
+   }
+  ],
+  "rows_note": "F·GEN3 전 행 포함(각 20행·80행). 원장 행은 수정하지 않았다.",
+  "F_maturity": {
+   "rows": [
+    {
+     "id": "EC1-KRW-BABY-1795694700",
+     "symbol": "KRW-BABY",
+     "entry": "2026-11-26T21:12:00",
+     "actual_maturity_at": "2026-11-26T23:13:00",
+     "exit_bar_receipt": "2026-11-27T04:04:02",
+     "gradable_at": "2026-11-27T04:04:02",
+     "pnl_pct": 2.274584970350361,
+     "capture_hit": false,
+     "entry_vs_onset": null
+    },
+    {
+     "id": "EC1-KRW-BLUR-1795695480",
+     "symbol": "KRW-BLUR",
+     "entry": "2026-11-26T21:29:00",
+     "actual_maturity_at": "2026-11-26T23:30:00",
+     "exit_bar_receipt": "2026-11-27T04:04:03",
+     "gradable_at": "2026-11-27T04:04:03",
+     "pnl_pct": -1.6567373739890883,
+     "capture_hit": false,
+     "entry_vs_onset": null
+    },
+    {
+     "id": "EC1-KRW-EGLD-1795695900",
+     "symbol": "KRW-EGLD",
+     "entry": "2026-11-26T21:34:00",
+     "actual_maturity_at": "2026-11-26T23:35:00",
+     "exit_bar_receipt": "2026-11-27T04:03:59",
+     "gradable_at": "2026-11-27T04:03:59",
+     "pnl_pct": -5.533252125694858,
+     "capture_hit": false,
+     "entry_vs_onset": null
+    },
+    {
+     "id": "EC1-KRW-CTC-1795698480",
+     "symbol": "KRW-CTC",
+     "entry": "2026-11-26T22:19:00",
+     "actual_maturity_at": "2026-11-27T00:20:00",
+     "exit_bar_receipt": "2026-11-27T04:04:01",
+     "gradable_at": "2026-11-27T04:04:01",
+     "pnl_pct": 1.0907196757478061,
+     "capture_hit": false,
+     "entry_vs_onset": null
+    },
+    {
+     "id": "EC1-KRW-EGLD-1795700040",
+     "symbol": "KRW-EGLD",
+     "entry": "2026-11-26T22:44:00",
+     "actual_maturity_at": "2026-11-27T00:45:00",
+     "exit_bar_receipt": "2026-11-27T04:03:59",
+     "gradable_at": "2026-11-27T04:03:59",
+     "pnl_pct": -1.1887368949051478,
+     "capture_hit": false,
+     "entry_vs_onset": null
+    },
+    {
+     "id": "EC1-KRW-SKY-1795700220",
+     "symbol": "KRW-SKY",
+     "entry": "2026-11-26T22:44:00",
+     "actual_maturity_at": "2026-11-27T00:45:00",
+     "exit_bar_receipt": "2026-11-27T04:04:01",
+     "gradable_at": "2026-11-27T04:04:01",
+     "pnl_pct": -0.19980014990004236,
+     "capture_hit": false,
+     "entry_vs_onset": null
+    }
+   ],
+   "run_0400": {
+    "at": "2026-11-27T04:00:39",
+    "n_matured": 0,
+    "entries": 13
+   },
+   "run_0405": {
+    "at": "2026-11-27T04:05:29",
+    "n_matured": 6,
+    "entries": 13
+   },
+   "sum_pnl_pct": -5.2132
+  },
+  "reconciliation": {
+   "F_15": "07:26 스냅숏 진입 17 = 역전 15 + 수신미확인 2. 이후 2건 추가 → 현재 19 = 역전 17 + 미확인 2",
+   "GEN3_9": "recv_lag_sec 기준으로는 9건 역전, bar_receipts 최초 수신 기준으로는 0건(판단이 26~56초 뒤)"
+  },
+  "correction_effect": {
+   "F": {
+    "entry_changed": 0,
+    "pre_onset_before": 0,
+    "pre_onset_after": 0,
+    "matured_n": 6,
+    "pnl_before": -5.2132,
+    "pnl_after": -5.2132,
+    "lost_decision_lead_median_sec": 205
+   },
+   "GEN3_A": {
+    "entry_changed": 0,
+    "matured_n": 64,
+    "pnl_before": 17.706,
+    "pnl_after": 17.706
+   }
+  }
+ },
+ "artifacts": {
+  "report": "research/reports/gpt_92nd_ops_and_chronology_20261127.md",
+  "backdata": "research/evaluation_summaries/gpt_92nd_ops_and_chronology_20261127.json",
+  "mdd_script": "research/mdd_gate_shadow_92.py",
+  "chrono_script": "research/shadow_chronology_92.py",
+  "chrono_verdicts": "scheduled-actions/🔬-up-shadow-entry-gap-r2/state/chronology_verdicts_20261127.json",
+  "research_ingest": "research/evaluation_summaries/p92_research_ingest_20261127.json",
+  "absorbed_line": "research/.daily/absorbed_20261127.jsonl (kind=research_infra_change)"
+ }
+}

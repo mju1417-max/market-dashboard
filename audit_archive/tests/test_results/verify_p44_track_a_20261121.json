@@ -1,0 +1,1091 @@
+{
+ "version": "verify_p44_track_a/1.0.0",
+ "generated_at": "2026-11-21 11:16:21",
+ "summary": {
+  "total": 88,
+  "passed": 88,
+  "failed": 0,
+  "all_pass": true,
+  "by_part": {
+   "P0-0": {
+    "n": 8,
+    "passed": 8
+   },
+   "P0-1": {
+    "n": 17,
+    "passed": 17
+   },
+   "P0-2": {
+    "n": 20,
+    "passed": 20
+   },
+   "P0-3": {
+    "n": 13,
+    "passed": 13
+   },
+   "P0-4": {
+    "n": 23,
+    "passed": 23
+   },
+   "공통": {
+    "n": 7,
+    "passed": 7
+   }
+  }
+ },
+ "checks": [
+  {
+   "part": "P0-0",
+   "check": "43차 검증 파일 존재·파싱",
+   "pass_": true,
+   "evidence": "verify_43rd_infra/1.0.0"
+  },
+  {
+   "part": "P0-0",
+   "check": "checks 배열 길이 88",
+   "pass_": true,
+   "evidence": 88
+  },
+  {
+   "part": "P0-0",
+   "check": "pass_ true 88 (실패 0)",
+   "pass_": true,
+   "evidence": {
+    "passed": 88,
+    "total": 88
+   }
+  },
+  {
+   "part": "P0-0",
+   "check": "summary.by_part 합 = 88",
+   "pass_": true,
+   "evidence": {
+    "P0-A": {
+     "n": 18,
+     "passed": 18
+    },
+    "P0-B": {
+     "n": 9,
+     "passed": 9
+    },
+    "P0-C": {
+     "n": 21,
+     "passed": 21
+    },
+    "P0-D": {
+     "n": 11,
+     "passed": 11
+    },
+    "P1-A": {
+     "n": 8,
+     "passed": 8
+    },
+    "P1-B/C": {
+     "n": 18,
+     "passed": 18
+    },
+    "백데이터": {
+     "n": 3,
+     "passed": 3
+    }
+   }
+  },
+  {
+   "part": "P0-0",
+   "check": "state 의 by_part 계산이 summary 와 일치",
+   "pass_": true,
+   "evidence": null
+  },
+  {
+   "part": "P0-0",
+   "check": "번들 null 결함 재현(passed/total 이 None)",
+   "pass_": true,
+   "evidence": {
+    "passed": null,
+    "total": null,
+    "verdict": "ALL PASS"
+   }
+  },
+  {
+   "part": "P0-0",
+   "check": "패치값이 실측과 일치(passed=88, total=88)",
+   "pass_": true,
+   "evidence": {
+    "passed": 88,
+    "total": 88,
+    "verdict": "ALL PASS"
+   }
+  },
+  {
+   "part": "P0-0",
+   "check": "43차 산출물은 수정하지 않음(번들도 그대로)",
+   "pass_": true,
+   "evidence": "23cf86bbe46d0ff1b4afb6a9214384810c134f95"
+  },
+  {
+   "part": "P0-1",
+   "check": "검증집합 163,760행·양성 6,939 재현",
+   "pass_": true,
+   "evidence": {
+    "rows": 447408,
+    "train_rows": 283648,
+    "val_rows": 163760,
+    "train_pos": 9374,
+    "val_pos": 6939,
+    "prevalence": 0.042373,
+    "markets": 257,
+    "val_markets": 182,
+    "parquet": "research/.p0bench_20261121/ml_samples.parquet",
+    "parquet_sha1": "7f9c27207302c6d836a17748c28b356c33bb929b"
+   }
+  },
+  {
+   "part": "P0-1",
+   "check": "로지스틱 AP 41차와 완전 일치(0.224359)",
+   "pass_": true,
+   "evidence": 0.224359
+  },
+  {
+   "part": "P0-1",
+   "check": "LightGBM AP 41차와 완전 일치(0.187735)",
+   "pass_": true,
+   "evidence": 0.187735
+  },
+  {
+   "part": "P0-1",
+   "check": "규칙 AP 가 0.248175 가 아니다",
+   "pass_": true,
+   "evidence": 0.054474
+  },
+  {
+   "part": "P0-1",
+   "check": "규칙 AP ≈ 0.054474",
+   "pass_": true,
+   "evidence": 0.054474
+  },
+  {
+   "part": "P0-1",
+   "check": "이진 AP = 재현율×정밀도+(1−재현율)×기저율 (항등식)",
+   "pass_": true,
+   "evidence": {
+    "ap": 0.054474,
+    "recall": 0.058798,
+    "precision": 0.248175
+   }
+  },
+  {
+   "part": "P0-1",
+   "check": "사다리꼴 PR-AUC 가 AP 보다 크다(이진 점수 왜곡)",
+   "pass_": true,
+   "evidence": {
+    "ap": 0.054474,
+    "trap": 0.173427
+   }
+  },
+  {
+   "part": "P0-1",
+   "check": "규칙 ROC-AUC 가 사실상 무정보(0.5~0.6)",
+   "pass_": true,
+   "evidence": 0.525458
+  },
+  {
+   "part": "P0-1",
+   "check": "AP 순위 로지스틱>LightGBM>규칙",
+   "pass_": true,
+   "evidence": [
+    0.224359,
+    0.187735,
+    0.054474
+   ]
+  },
+  {
+   "part": "P0-1",
+   "check": "같은알림수 정밀도 순위 로지스틱>LightGBM>규칙",
+   "pass_": true,
+   "evidence": [
+    0.414234,
+    0.319951,
+    0.248175
+   ]
+  },
+  {
+   "part": "P0-1",
+   "check": "k=1,644 이 규칙 알림수와 일치",
+   "pass_": true,
+   "evidence": 1644
+  },
+  {
+   "part": "P0-1",
+   "check": "점수범위·임계값 3종 모두 기록",
+   "pass_": true,
+   "evidence": {
+    "logistic": {
+     "lo": 0.0,
+     "hi": 1.0,
+     "thr": 0.97285
+    },
+    "lightgbm": {
+     "lo": 1.8e-05,
+     "hi": 0.870515,
+     "thr": 0.260683
+    },
+    "rule_up_zvol_gate_binary": {
+     "lo": 0.0,
+     "hi": 1.0,
+     "thr": 1.0
+    }
+   }
+  },
+  {
+   "part": "P0-1",
+   "check": "연속 규칙점수는 별도 실험으로 분리(5종)",
+   "pass_": true,
+   "evidence": [
+    "zvol_only",
+    "r5_only",
+    "both_threshold_clearance__min",
+    "both_threshold_clearance__max",
+    "log_tv60_only"
+   ]
+  },
+  {
+   "part": "P0-1",
+   "check": "연속 규칙점수도 이진 규칙보다 AP 가 높지만 모델보다 낮다",
+   "pass_": true,
+   "evidence": {
+    "zvol_only": 0.054234,
+    "r5_only": 0.120751,
+    "both_threshold_clearance__min": 0.071316,
+    "both_threshold_clearance__max": 0.075484,
+    "log_tv60_only": 0.132993
+   }
+  },
+  {
+   "part": "P0-1",
+   "check": "사건 재현율 41차 값 재현(규칙 0.469767)",
+   "pass_": true,
+   "evidence": 0.469767
+  },
+  {
+   "part": "P0-1",
+   "check": "bootstrap 300회 · 우승 단정 불가(P(LR>LGBM)<1)",
+   "pass_": true,
+   "evidence": {
+    "n": 300,
+    "p": 0.926667
+   }
+  },
+  {
+   "part": "P0-1",
+   "check": "bootstrap AP 95% CI 가 겹친다",
+   "pass_": true,
+   "evidence": {
+    "lr": [
+     0.116908,
+     0.314334
+    ],
+    "lgb": [
+     0.118634,
+     0.250149
+    ]
+   }
+  },
+  {
+   "part": "P0-2",
+   "check": "격자 2,174,400 · 302시장 재현",
+   "pass_": true,
+   "evidence": [
+    2174400,
+    302
+   ]
+  },
+  {
+   "part": "P0-2",
+   "check": "41차 수치 9종 전부 동일(재현)",
+   "pass_": true,
+   "evidence": {
+    "grid_rows": true,
+    "rows_with_history": true,
+    "rows_with_future": true,
+    "rows_all_valid": true,
+    "dropped_no_history": true,
+    "dropped_no_future": true,
+    "dropped_nan_feature": true,
+    "pos_rows": true,
+    "events_total": true
+   }
+  },
+  {
+   "part": "P0-2",
+   "check": "유지표본 라벨 파케이와 불일치 0",
+   "pass_": true,
+   "evidence": {
+    "n": 447408,
+    "mismatch": 0,
+    "p41_pos": 16313,
+    "p44_pos": 16313
+   }
+  },
+  {
+   "part": "P0-2",
+   "check": "제외 1,700,080행",
+   "pass_": true,
+   "evidence": 1700080
+  },
+  {
+   "part": "P0-2",
+   "check": "원인별 분해 합계 = 제외 총수(누락·중복 없음)",
+   "pass_": true,
+   "evidence": {
+    "total": 1700080,
+    "unassigned": 0
+   }
+  },
+  {
+   "part": "P0-2",
+   "check": "수집 공백 0 근거(BTC·XRP 7,200/7,200분, 전정지 분 0)",
+   "pass_": true,
+   "evidence": {
+    "btc_minutes_covered": 7200,
+    "xrp_minutes_covered": 7200,
+    "minutes": 7200,
+    "global_outage_minutes": 0,
+    "min_markets_in_a_minute": 24,
+    "bars_per_hour_mean": 5454,
+    "bars_per_hour_min": 2611,
+    "btc_bars_per_hour_min": 60,
+    "hourly_cross_section_mean": [
+     102,
+     76,
+     61,
+     44,
+     47,
+     52,
+     68,
+     82,
+     88,
+     110,
+     93,
+     133,
+     106,
+     98,
+     88,
+     94,
+     109,
+     94,
+     90,
+     91,
+     81,
+     90,
+     98,
+     142
+    ],
+    "note": "KRW-BTC·KRW-XRP 가 7,200분 전부 봉이 있으므로 수집기가 멈춘 분은 없다 → 수집 공백 0행. 특정 시장의 빈 분은 '그 분에 체결이 없었다'는 뜻이다(업비트 1분봉은 무체결 분을 만들지 않는다). 업비트는 24시간 거래라 장마감으로 빠지는 행은 0이다(시간당 봉수가 120시간 모두 2,611개 이상)."
+   }
+  },
+  {
+   "part": "P0-2",
+   "check": "장마감 0 근거(24시간 거래, 시간당 최소 봉수>0)",
+   "pass_": true,
+   "evidence": [
+    102,
+    76,
+    61,
+    44,
+    47,
+    52,
+    68,
+    82,
+    88,
+    110,
+    93,
+    133,
+    106,
+    98,
+    88,
+    94,
+    109,
+    94,
+    90,
+    91,
+    81,
+    90,
+    98,
+    142
+   ]
+  },
+  {
+   "part": "P0-2",
+   "check": "수집 스킵 탐지: 밀집 시장 동시 급락 분 0 · 저점 분은 야간(01~05시)에 집중",
+   "pass_": true,
+   "evidence": {
+    "dense_markets": 51,
+    "dense_per_minute_mean": 36.740694,
+    "dense_per_minute_min": 12,
+    "burst_drop_minutes": 0,
+    "low_cross_section_threshold": 20,
+    "low_cross_section_minutes": 165,
+    "low_cross_section_by_hour_kst": [
+     0,
+     2,
+     16,
+     69,
+     61,
+     14,
+     3,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "verdict": "분당 봉수가 이웃 대비 15개 이상 급락한 분이 0개다. 밀집 시장들이 같은 분에 동시에 빠지는 패턴이 없으므로 수집 스킵이 아니라 실제 무거래다. 저점 분(165개)은 02~05시(KST) 한국 야간에 몰려 있다 = 유동성 리듬."
+   }
+  },
+  {
+   "part": "P0-2",
+   "check": "창 경계 회복 가능분이 0보다 크고 경계행 이하",
+   "pass_": true,
+   "evidence": {
+    "edge": 16474,
+    "recoverable": 3512
+   }
+  },
+  {
+   "part": "P0-2",
+   "check": "검열 표본을 별도 추적(프록시 양성 계산됨)",
+   "pass_": true,
+   "evidence": {
+    "censored_with_any_observed_bar": 1616072,
+    "censored_proxy_surge": 2039,
+    "censored_proxy_surge_rate": 0.001262,
+    "kept_positive_rate": 0.036461,
+    "note": "검열 행의 +5% 프록시는 '남은 관측 봉'만으로 잰 하한이다. 관측이 적을수록 과소추정되지만, 제외된 모집단에도 급등이 상당수 존재함을 보이는 근거다."
+   }
+  },
+  {
+   "part": "P0-2",
+   "check": "부분관측(30~59봉) 부정 라벨 수·비율 실측",
+   "pass_": true,
+   "evidence": {
+    "n": 377850,
+    "share": 0.844531
+   }
+  },
+  {
+   "part": "P0-2",
+   "check": "부분관측/완전관측 양성률 차이 실측(완전관측이 더 높다)",
+   "pass_": true,
+   "evidence": {
+    "partial": 0.024078,
+    "full": 0.103726
+   }
+  },
+  {
+   "part": "P0-2",
+   "check": "완전관측만 재학습 지표 산출",
+   "pass_": true,
+   "evidence": {
+    "label": "strict_fwd_cnt_60",
+    "train_rows": 43068,
+    "val_rows": 26490,
+    "val_pos": 3774,
+    "prevalence": 0.142469,
+    "logistic": {
+     "ap": 0.430772,
+     "p_at_k": 0.556391,
+     "k": 266
+    },
+    "lightgbm": {
+     "ap": 0.373739,
+     "p_at_k": 0.62782,
+     "k": 266
+    }
+   }
+  },
+  {
+   "part": "P0-2",
+   "check": "분할 경계 purge 누출 실측(겹침>0 → 현행 결함 확인)",
+   "pass_": true,
+   "evidence": {
+    "overlap_sec": 3540,
+    "crossing": 4413
+   }
+  },
+  {
+   "part": "P0-2",
+   "check": "purge60·embargo30 재학습 지표 존재",
+   "pass_": true,
+   "evidence": {
+    "purge": {
+     "ap": 0.224826,
+     "p_at_k": 0.41545,
+     "k": 1644
+    },
+    "embargo": {
+     "ap": 0.224399,
+     "p_at_k": 0.414234,
+     "k": 1644
+    }
+   }
+  },
+  {
+   "part": "P0-2",
+   "check": "4.2373%가 조건부임을 명시 + 무조건부 상한 < 관측",
+   "pass_": true,
+   "evidence": {
+    "observed": 0.036461,
+    "what_it_mean": "4.2373%는 '선택된 표본(447,408행)'에서의 양성률이다. 모집단 2,174,400 격자점의 무조건부 기저율이 아니다.",
+    "unconditional_grid_rate_upper": 0.00785,
+    "censored_proxy_rate": 0.001262
+   }
+  },
+  {
+   "part": "P0-2",
+   "check": "커버리지: 시장·유동성10분위·날짜 3종 모두 존재",
+   "pass_": true,
+   "evidence": {
+    "markets": 302,
+    "deciles": 10,
+    "days": 5
+   }
+  },
+  {
+   "part": "P0-2",
+   "check": "유동성 상위 10분위 커버리지가 하위보다 높다(단조 방향)",
+   "pass_": true,
+   "evidence": {
+    "d1": 0.000977,
+    "d10": 0.785022
+   }
+  },
+  {
+   "part": "P0-2",
+   "check": "검열률 vs 거래대금 강한 음의 상관(rho<-0.8)",
+   "pass_": true,
+   "evidence": {
+    "rho": -0.902096,
+    "p": 0.0,
+    "n": 1510
+   }
+  },
+  {
+   "part": "P0-2",
+   "check": "급등 유무별 표본 유지율 비교 산출",
+   "pass_": true,
+   "evidence": {
+    "market_days": 1510,
+    "with_event": {
+     "n": 251,
+     "kept_rate_mean": 0.526251,
+     "cens_rate_mean": 0.463666
+    },
+    "without_event": {
+     "n": 1259,
+     "kept_rate_mean": 0.141867,
+     "cens_rate_mean": 0.853298
+    },
+    "note": "급등이 있는 시장·일은 유동성이 높은 쪽이라 오히려 표본 유지율이 높다(결측이 급등을 골라 버리지는 않는다)."
+   }
+  },
+  {
+   "part": "P0-3",
+   "check": "원본 패널 145,377행 복원",
+   "pass_": true,
+   "evidence": {
+    "rows": 145377,
+    "digest": "23d0cbc88d642f2c"
+   }
+  },
+  {
+   "part": "P0-3",
+   "check": "43차 복원 패널 145,337행 재현",
+   "pass_": true,
+   "evidence": {
+    "rows": 145337,
+    "digest": "de2b2232fe75d84b"
+   }
+  },
+  {
+   "part": "P0-3",
+   "check": "누락 40행",
+   "pass_": true,
+   "evidence": 40
+  },
+  {
+   "part": "P0-3",
+   "check": "누락은 단일 분에 몰려 있다",
+   "pass_": true,
+   "evidence": [
+    {
+     "bar_ts": 1795194840,
+     "kst": "2026-11-21 02:14:00",
+     "utc": "2026-11-20 17:14:00",
+     "n_missing": 40,
+     "n_source": 60,
+     "n_in_panel": 20
+    }
+   ]
+  },
+  {
+   "part": "P0-3",
+   "check": "그 분은 source 60행 / 패널 20행",
+   "pass_": true,
+   "evidence": {
+    "bar_ts": 1795194840,
+    "kst": "2026-11-21 02:14:00",
+    "utc": "2026-11-20 17:14:00",
+    "n_missing": 40,
+    "n_source": 60,
+    "n_in_panel": 20
+   }
+  },
+  {
+   "part": "P0-3",
+   "check": "누락 40키 전문 기록",
+   "pass_": true,
+   "evidence": 40
+  },
+  {
+   "part": "P0-3",
+   "check": "원본 결함 재현: 중단 케이스 3종 모두 누락>0",
+   "pass_": true,
+   "evidence": {
+    "400": 40,
+    "137": 9,
+    "250": 40
+   }
+  },
+  {
+   "part": "P0-3",
+   "check": "43차와 같은 조건(청크400·2회차 중단)에서 40행 정확 재현",
+   "pass_": true,
+   "evidence": 40
+  },
+  {
+   "part": "P0-3",
+   "check": "무중단 실행은 원본도 누락 0(회귀검증이 못 잡은 이유)",
+   "pass_": true,
+   "evidence": {
+    "chunk_seconds": 400,
+    "crash_after_chunks": null,
+    "fixed": false,
+    "crash": {
+     "crashed": false,
+     "chunks": 27,
+     "inserted": 10579,
+     "panel_rows": 145377,
+     "panel_digest": "23d0cbc88d642f2c"
+    },
+    "resume": null,
+    "rerun": {
+     "crashed": false,
+     "chunks": 0,
+     "inserted": 0,
+     "panel_rows": 145377,
+     "panel_digest": "23d0cbc88d642f2c"
+    },
+    "panel_rows": 145377,
+    "panel_digest": "23d0cbc88d642f2c",
+    "expected_rows": 145377,
+    "expected_digest": "23d0cbc88d642f2c",
+    "key_set_equal": true,
+    "missing_rows": 0,
+    "missing_keys": [],
+    "missing_minutes": [],
+    "duplicates": 0,
+    "rerun_inserted": 0
+   }
+  },
+  {
+   "part": "P0-3",
+   "check": "수정안 4시나리오 전부 키집합 완전 일치",
+   "pass_": true,
+   "evidence": [
+    {
+     "chunk": 400,
+     "crash": 2,
+     "equal": true
+    },
+    {
+     "chunk": 137,
+     "crash": 3,
+     "equal": true
+    },
+    {
+     "chunk": 250,
+     "crash": 2,
+     "equal": true
+    },
+    {
+     "chunk": 400,
+     "crash": null,
+     "equal": true
+    }
+   ]
+  },
+  {
+   "part": "P0-3",
+   "check": "수정안 누락 0·중복 0·재실행 삽입 0",
+   "pass_": true,
+   "evidence": [
+    {
+     "missing": 0,
+     "dup": 0,
+     "rerun": 0
+    },
+    {
+     "missing": 0,
+     "dup": 0,
+     "rerun": 0
+    },
+    {
+     "missing": 0,
+     "dup": 0,
+     "rerun": 0
+    },
+    {
+     "missing": 0,
+     "dup": 0,
+     "rerun": 0
+    }
+   ]
+  },
+  {
+   "part": "P0-3",
+   "check": "격리 사본에서만 작업(운영 원장 무수정)",
+   "pass_": true,
+   "evidence": {
+    "isolated": "research/.p44track_a/p03/knowledge.db",
+    "sha1": "65e7c0e3a8950f24a5e90d32edf49a54a50decb0"
+   }
+  },
+  {
+   "part": "P0-3",
+   "check": "수정 패치안 기록(파일·함수·변경점)",
+   "pass_": true,
+   "evidence": {
+    "file": "research/p43_split_pipeline.py",
+    "function": "stage1_ingest",
+    "changes": [
+     "p43_stage1_ckpt 에 last_symbol TEXT 를 추가하고 upsert 시 part[-1][1] 을 같이 저장",
+     "재개 쿼리를 `and (bar_ts>? or (bar_ts=? and symbol>?))` 로 변경(파라미터 last_bar_ts, last_bar_ts, last_symbol)",
+     "대안: `and bar_ts>=?` + 기존 `insert or ignore`(재삽입 무해) — 복합키 없이도 같다"
+    ],
+    "verified": "아래 fixed.summary 4종(청크 400/137/250 + 무중단)에서 key_set_equal=True, missing=0, duplicates=0, rerun_inserted=0."
+   }
+  },
+  {
+   "part": "P0-4",
+   "check": "UP 수신기록 실재·실수신 분리",
+   "pass_": true,
+   "evidence": {
+    "rows": 51556,
+    "genuine_rows": 43296,
+    "genuine_share": 0.839786
+   }
+  },
+  {
+   "part": "P0-4",
+   "check": "US 수신기록 실재·실수신 분리",
+   "pass_": true,
+   "evidence": {
+    "rows": 282816,
+    "genuine_rows": 38312,
+    "genuine_share": 0.135466
+   }
+  },
+  {
+   "part": "P0-4",
+   "check": "KR 수신기록 0행 → as-of 불가 명시",
+   "pass_": true,
+   "evidence": "bar_receipts 가 0행 — 수신시각 기록이 없어 as-of 불가다. KR 수집기는 기록 코드를 갖고 있으나 마지막 실행(11-20 14:00) 이후 새 봉 적재가 없어 테이블이 빈 상태다."
+  },
+  {
+   "part": "P0-4",
+   "check": "UP as-of 표본 생성(40,129행)",
+   "pass_": true,
+   "evidence": {
+    "rows": 40129,
+    "symbols": 300
+   }
+  },
+  {
+   "part": "P0-4",
+   "check": "UP 6시각 완비율 ≥ 90%",
+   "pass_": true,
+   "evidence": {
+    "all6": 39328,
+    "rows": 40129
+   }
+  },
+  {
+   "part": "P0-4",
+   "check": "UP 결측률 25% 이하",
+   "pass_": true,
+   "evidence": 0.073148
+  },
+  {
+   "part": "P0-4",
+   "check": "UP 5분격자 지연 실측",
+   "pass_": true,
+   "evidence": {
+    "rows": 40129,
+    "missed": 18745,
+    "missed_share": 0.467119,
+    "median_delay_sec_when_missed": 209.0,
+    "note": "봉 종료 뒤 '다음 5분 격자'에서 바로 판단하려는 경우를 기준으로 잰 지연이다. grid_delay_sec>0 이면 그 격자에서는 특징이 아직 확정되지 않아 판단이 밀린다."
+   }
+  },
+  {
+   "part": "P0-4",
+   "check": "US as-of 표본 생성(35,980행)",
+   "pass_": true,
+   "evidence": {
+    "rows": 35980,
+    "symbols": 1536
+   }
+  },
+  {
+   "part": "P0-4",
+   "check": "US 6시각 완비율 ≥ 90%",
+   "pass_": true,
+   "evidence": {
+    "all6": 34377,
+    "rows": 35980
+   }
+  },
+  {
+   "part": "P0-4",
+   "check": "US 결측률 25% 이하",
+   "pass_": true,
+   "evidence": 0.18518
+  },
+  {
+   "part": "P0-4",
+   "check": "US 5분격자 지연 실측",
+   "pass_": true,
+   "evidence": {
+    "rows": 35980,
+    "missed": 23040,
+    "missed_share": 0.640356,
+    "median_delay_sec_when_missed": 225.0,
+    "note": "봉 종료 뒤 '다음 5분 격자'에서 바로 판단하려는 경우를 기준으로 잰 지연이다. grid_delay_sec>0 이면 그 격자에서는 특징이 아직 확정되지 않아 판단이 밀린다."
+   }
+  },
+  {
+   "part": "P0-4",
+   "check": "UP as-of parquet 해시 일치",
+   "pass_": true,
+   "evidence": "research/.p44track_a/asof_up_20261121.parquet"
+  },
+  {
+   "part": "P0-4",
+   "check": "US as-of parquet 해시 일치",
+   "pass_": true,
+   "evidence": "research/.p44track_a/asof_us_20261121.parquet"
+  },
+  {
+   "part": "P0-4",
+   "check": "6시각 열이 parquet 스키마에 존재",
+   "pass_": true,
+   "evidence": [
+    "decision_at",
+    "feature_ready_at",
+    "first_executable_at",
+    "label_matured_at",
+    "observed_at",
+    "signal_at"
+   ]
+  },
+  {
+   "part": "P0-4",
+   "check": "불변식 signal_at = max(decision, feature_ready)",
+   "pass_": true,
+   "evidence": 40129
+  },
+  {
+   "part": "P0-4",
+   "check": "불변식 label_matured_at = bar_ts+3660",
+   "pass_": true,
+   "evidence": 40129
+  },
+  {
+   "part": "P0-4",
+   "check": "불변식 first_executable_at > signal_at (null 제외)",
+   "pass_": true,
+   "evidence": {
+    "n": 40129,
+    "non_null": 39328,
+    "null": 801
+   }
+  },
+  {
+   "part": "P0-4",
+   "check": "불변식 observed_at ≥ decision_at (지연 실수신)",
+   "pass_": true,
+   "evidence": 0
+  },
+  {
+   "part": "P0-4",
+   "check": "KR 수신시각 기록 격리 테스트 통과",
+   "pass_": true,
+   "evidence": {
+    "db": "research/.p44track_a/p04_kr_receipt_test.db",
+    "rows_written": 1000,
+    "rows": 1000,
+    "first_receipt_ts": 1795227240,
+    "dedupe_keeps_first": true,
+    "asof_query_rows": 1000,
+    "retention_rule": "record_receipts: now-3*86400 이전 봉은 기록하지 않는다(현행 코드 그대로)",
+    "live_untouched": true,
+    "pass": true
+   }
+  },
+  {
+   "part": "P0-4",
+   "check": "KR 중복 재삽입 시 최초 수신시각 유지",
+   "pass_": true,
+   "evidence": null
+  },
+  {
+   "part": "P0-4",
+   "check": "보존 확대 제안(3일→14일) 기록",
+   "pass_": true,
+   "evidence": [
+    "보존 3일 → 14일: `cut = now_ts - 14*86400` 한 줄. 봉당 1행이라 UP은 14일 약 60만행·US는 약 150만행 규모(실측 증분으로 추정).",
+    "매일 00:10 에 (date, market, n_bars, n_genuine, lag_p50/p90) 요약 테이블 적재 — 원장을 늘리지 않고 as-of 근거를 영구 보존한다.",
+    "복제본(wal_replica --sync)이 candles_1m 만 증분 복사해 bar_receipts 는 씨앗 시점(11-21 04:13)에 멈춰 있다. as-of 연구는 원본 DB mode=ro 로 읽거나 복제본 동기화 대상에 bar_receipts 를 넣어야 한다.",
+    "KR: check.sh 에 기록 코드가 이미 있으나(187~220·475·591행) 마지막 실행 이후 새 봉이 없어 0행이다. 재개 후 표가 채워지는지 확인 필요(격리 테스트는 위 kr_isolated_test 로 통과)."
+   ]
+  },
+  {
+   "part": "P0-4",
+   "check": "복제본 수신기록 지연 실측(복제본 < 원본)",
+   "pass_": true,
+   "evidence": {
+    "replica": "scheduled-actions/📈-업비트-모의투자-분석/state/upbit_1m.replica.db",
+    "receipts_max": 1795202038,
+    "live_max": 1795226998,
+    "note": "복제본 증분 동기화는 candles_1m 만 옮기므로 bar_receipts 는 전체 백업(씨앗) 시점에 멈춘다."
+   }
+  },
+  {
+   "part": "P0-4",
+   "check": "사건 단위 표본 크기·일반화 금지 명시",
+   "pass_": true,
+   "evidence": [
+    {
+     "events": 53,
+     "actionable": 52
+    },
+    {
+     "events": 54,
+     "actionable": 50
+    }
+   ]
+  },
+  {
+   "part": "공통",
+   "check": "보고서 파일 존재",
+   "pass_": true,
+   "evidence": {
+    "bytes": 12195
+   }
+  },
+  {
+   "part": "공통",
+   "check": "보고서에 P0-1~4 절 전부 존재",
+   "pass_": true,
+   "evidence": null
+  },
+  {
+   "part": "공통",
+   "check": "백데이터 json 파싱·5개 절 존재",
+   "pass_": true,
+   "evidence": [
+    "p00",
+    "p01",
+    "p02",
+    "p03",
+    "p04"
+   ]
+  },
+  {
+   "part": "공통",
+   "check": "보고서 해시가 state 와 일치",
+   "pass_": true,
+   "evidence": "664b39e61e7cd6ee302a91794f41c1daaa78d3aa"
+  },
+  {
+   "part": "공통",
+   "check": "모든 DB 연결이 mode=ro 이거나 research 격리 사본",
+   "pass_": true,
+   "evidence": "위반 0건"
+  },
+  {
+   "part": "공통",
+   "check": "운영 스크립트(check.sh·forward_tracker) 무수정",
+   "pass_": true,
+   "evidence": "p44 코드에 운영 쓰기 경로 없음"
+  },
+  {
+   "part": "공통",
+   "check": "43차 검증기 재실행 88/88 (43차 상태 보존)",
+   "pass_": true,
+   "evidence": {
+    "summary": {
+     "total": 88,
+     "passed": 88,
+     "failed": 0,
+     "all_pass": true,
+     "by_part": {
+      "P0-A": {
+       "n": 18,
+       "passed": 18
+      },
+      "P0-B": {
+       "n": 9,
+       "passed": 9
+      },
+      "P0-C": {
+       "n": 21,
+       "passed": 21
+      },
+      "P0-D": {
+       "n": 11,
+       "passed": 11
+      },
+      "P1-A": {
+       "n": 8,
+       "passed": 8
+      },
+      "P1-B/C": {
+       "n": 18,
+       "passed": 18
+      },
+      "백데이터": {
+       "n": 3,
+       "passed": 3
+      }
+     }
+    },
+    "rc": 0
+   }
+  }
+ ],
+ "state_sha1": "b0b3e35375baa3ea079aa36e5c0100e031880c91",
+ "elapsed_s": 0.8
+}

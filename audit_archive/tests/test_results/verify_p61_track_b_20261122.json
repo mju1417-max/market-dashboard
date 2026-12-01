@@ -1,0 +1,185 @@
+{
+ "script": "research/verify_p61_track_b.py",
+ "target": "research/p61_track_b_entry_redesign.py",
+ "finished_kst": "2026-11-22T16:53:42+09:00",
+ "all_pass": true,
+ "n_checks": 10,
+ "checks": [
+  {
+   "check": "V1_feature_parity",
+   "ok": true,
+   "detail": {
+    "common_ticks": 3743,
+    "worst_abs_diff": 0.0,
+    "worst_feature": null,
+    "nan_mismatch_cells": 0,
+    "n_features": 25
+   }
+  },
+  {
+   "check": "V2_outcome_parity",
+   "ok": true,
+   "detail": {
+    "max_abs_diff_pct": {
+     "net15": 0.0,
+     "net30": 0.0,
+     "net60": 99.78102111816406,
+     "net120": 99.78102111816406,
+     "mfe60": 0.0,
+     "mae60": 99.78102111816406
+    },
+    "n_diff_gt_1e-3": {
+     "net15": 0,
+     "net30": 0,
+     "net60": 6,
+     "net120": 18,
+     "mfe60": 0,
+     "mae60": 6
+    },
+    "note": "차이는 전부 KRW-USDS(1분봉이 끊긴 종목)의 그리드 꼬리 0가 셀 — 60차 판본은 0가를 그대로 계산해 -100%가 됐고, 61차는 창에 0가가 들어가면 NaN으로 제외한다. 그 외 셀은 1e-3%p 이내 일치",
+    "exceptions_sample": [
+     {
+      "mk": "KRW-USDS",
+      "t_kst": "2026-11-22 08:40",
+      "metric": "net60",
+      "p60_value": -100.0,
+      "p61_value": -0.3644315004348755
+     },
+     {
+      "mk": "KRW-USDS",
+      "t_kst": "2026-11-22 08:45",
+      "metric": "net60",
+      "p60_value": -100.0,
+      "p61_value": -0.3644315004348755
+     },
+     {
+      "mk": "KRW-USDS",
+      "t_kst": "2026-11-22 08:50",
+      "metric": "net60",
+      "p60_value": -100.0,
+      "p61_value": -0.3644315004348755
+     },
+     {
+      "mk": "KRW-USDS",
+      "t_kst": "2026-11-22 08:55",
+      "metric": "net60",
+      "p60_value": -100.0,
+      "p61_value": -0.3644315004348755
+     },
+     {
+      "mk": "KRW-USDS",
+      "t_kst": "2026-11-22 09:00",
+      "metric": "net60",
+      "p60_value": -100.0,
+      "p61_value": -0.3644315004348755
+     },
+     {
+      "mk": "KRW-USDS",
+      "t_kst": "2026-11-22 09:05",
+      "metric": "net60",
+      "p60_value": -100.0,
+      "p61_value": -0.21897810697555542
+     }
+    ]
+   }
+  },
+  {
+   "check": "V3_watch_reproduction",
+   "ok": true,
+   "detail": {
+    "p61_same_window_n": 364,
+    "p61_OOS_n": 354,
+    "p60_OOS_n": 364,
+    "p61_OOS_precision": 0.2373,
+    "p60_OOS_precision": 0.2308,
+    "note": "60차 OOS 창(11-18~11-22 09:05)과 동일 창에서 후보 수를 재계산해 비교(±8%)"
+   }
+  },
+  {
+   "check": "V4_protected_files",
+   "ok": true,
+   "detail": {
+    "checked": 21,
+    "changed": []
+   }
+  },
+  {
+   "check": "V5_readonly_sources",
+   "ok": true,
+   "detail": {
+    "files": {
+     "watch_model": "66d8018e5e2bbf75",
+     "cost_table": "af47e0862d949538",
+     "panel59": "0cbcd294a6555b66"
+    },
+    "changed": [],
+    "db_size_bytes": 292392960,
+    "note": "upbit_1m.db는 운영 수집기가 계속 쓰는 파일이므로 해시 고정 대상이 아니다(읽기전용 개방만 검증)"
+   }
+  },
+  {
+   "check": "V6_causality",
+   "ok": true,
+   "detail": {
+    "gate_fields_used": [
+     "disthi60",
+     "dr15",
+     "dt_min",
+     "hl15",
+     "hl30",
+     "r15",
+     "r30",
+     "r5",
+     "rs_pct15",
+     "supdist30",
+     "tvx",
+     "tvx_ratio"
+    ],
+    "illegal_fields": [],
+    "forbidden_tokens_in_gate": [],
+    "truncated_recompute_mismatch": [],
+    "n_sampled": 8,
+    "note": "게이트는 진입 틱까지 관측된 틱 특징만 사용 · 진입 시각까지 데이터로 재계산해 대조"
+   }
+  },
+  {
+   "check": "V7_freeze_integrity",
+   "ok": true,
+   "detail": {
+    "spec_sha256": "f25039510804ebf375b2c991d67409b132e2feaf66c0120b73af59e1240c4cec",
+    "recomputed": "f25039510804ebf375b2c991d67409b132e2feaf66c0120b73af59e1240c4cec",
+    "frozen_kst": "2026-11-22T16:53:18+09:00",
+    "compare_kst": "2026-11-22T16:53:18+09:00",
+    "compare_uses_frozen_spec": true
+   }
+  },
+  {
+   "check": "V8_ledger_reconcile",
+   "ok": true,
+   "detail": {
+    "mismatches": [],
+    "ledger_rows": 2078,
+    "compare_n_ledger": 2078
+   }
+  },
+  {
+   "check": "V9_capital_replay",
+   "ok": true,
+   "detail": {
+    "mismatches": [],
+    "note": "원장만으로 300만원·3슬롯 시간순 재생 — 동일 결과"
+   }
+  },
+  {
+   "check": "V10_no_orders_no_writes",
+   "ok": true,
+   "detail": {
+    "order": [],
+    "trade_api": [],
+    "db_write": [],
+    "ro_open": 2,
+    "note": "REST 0 · 자동주문 0 · DB는 mode=ro 개방만. Telegram 보고 전송 1경로만 허용"
+   }
+  }
+ ]
+}

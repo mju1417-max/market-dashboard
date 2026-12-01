@@ -1,0 +1,86 @@
+{
+ "version": "verify_eventdisc/1.0.0",
+ "generated_at": "2026-11-21T09:18:11",
+ "total": 15,
+ "passed": 15,
+ "failed": 0,
+ "verdict": "ALL PASS",
+ "seconds": 4.0,
+ "tests": [
+  {
+   "test": "V01 산출물 존재",
+   "status": "PASS",
+   "detail": "missing=[]"
+  },
+  {
+   "test": "V02 백데이터 스키마(3시장·창별·군집·가설)",
+   "status": "PASS",
+   "detail": "markets=['UP', 'KR', 'US'] windows=[['5', '15', '30', '60', '120'], ['5', '15', '30', '60', '120'], ['5', '15', '30', '60', '120']]"
+  },
+  {
+   "test": "V03 사건 재현성(12종목×5창)",
+   "status": "PASS",
+   "detail": "checked=60 mismatch=0"
+  },
+  {
+   "test": "V04 미래정보 누수 0(절단 후 특징 동일)",
+   "status": "PASS",
+   "detail": "features_finite=26/26 identical=True"
+  },
+  {
+   "test": "V05 대조군 A(같은 종목·같은 시각±3분·비급등)",
+   "status": "PASS",
+   "detail": "25/25 (전체 4851)"
+  },
+  {
+   "test": "V06 대조군 B(같은 분·타 종목·유동성±2십분위·비급등)",
+   "status": "PASS",
+   "detail": "25/25 (전체 4894)"
+  },
+  {
+   "test": "V07 대조군 C(같은 30분대·비급등)",
+   "status": "PASS",
+   "detail": "25/25 (전체 3998)"
+  },
+  {
+   "test": "V08 DEV/OOS 날짜 분리 + 문턱=DEV 대조군 분위",
+   "status": "PASS",
+   "detail": "UP:8d/5d · KR:6d/3d · US:6d/3d · thr n2_price_per_tv q0.9=1.512020 vs stored 1.51202"
+  },
+  {
+   "test": "V09 AUC/Cliff δ 계산",
+   "status": "PASS",
+   "detail": "sep_auc=0.9182 tie_auc=0.5/0.5"
+  },
+  {
+   "test": "V10 층화 AUC 동작",
+   "status": "PASS",
+   "detail": "strat_auc=0.6628 raw=0.645 strata=2"
+  },
+  {
+   "test": "V11 군집 산출 정합",
+   "status": "PASS",
+   "detail": "UPW5:k3/n441 UPW60:k3/n745 KRW5:k3/n935 KRW60:k3/n1365 USW5:k3/n749 USW60:k3/n1063"
+  },
+  {
+   "test": "V12 가설 OOS 판정 규칙 일치",
+   "status": "PASS",
+   "detail": "hypotheses=9"
+  },
+  {
+   "test": "V13 사건 회계(행 수 = 60분이력 사건, 상한 후 ≤ 전체)",
+   "status": "PASS",
+   "detail": "UP:rows 4908=h60 4908, capped 2218 | KR:rows 10136=h60 10136, capped 7437 | US:rows 7289=h60 7289, capped 4445"
+  },
+  {
+   "test": "V14 운영 DB 읽기 전용",
+   "status": "PASS",
+   "detail": "connects=1 non_ro=0 write_stmts=0"
+  },
+  {
+   "test": "V15 분석 결정성(재실행 동일)",
+   "status": "PASS",
+   "detail": "high_prox60==high_prox60 n 426/426"
+  }
+ ]
+}

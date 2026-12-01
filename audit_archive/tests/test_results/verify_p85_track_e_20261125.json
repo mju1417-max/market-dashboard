@@ -1,0 +1,385 @@
+{
+ "kind": "verify_p85_track_e",
+ "at": "2026-11-26T09:15:38+09:00",
+ "passed": 20,
+ "total": 21,
+ "all_pass": false,
+ "checks": [
+  {
+   "name": "rec_ledger selftest",
+   "ok": true,
+   "kind": "test",
+   "detail": [
+    "selftest: 40/40 PASS"
+   ]
+  },
+  {
+   "name": "rec_pipeline selftest",
+   "ok": true,
+   "kind": "test",
+   "detail": [
+    "{\"passed\": 23, \"total\": 23, \"all_pass\": true}"
+   ]
+  },
+  {
+   "name": "rec_lifecycle selftest",
+   "ok": true,
+   "kind": "test",
+   "detail": [
+    "rec_lifecycle selftest: 25/25 PASS"
+   ]
+  },
+  {
+   "name": "rec_market_link selftest",
+   "ok": true,
+   "kind": "test",
+   "detail": [
+    "{\"passed\": 23, \"total\": 23, \"all_pass\": true}"
+   ]
+  },
+  {
+   "name": "생애주기 종단(동일 rec_id)",
+   "ok": true,
+   "kind": "test",
+   "detail": [
+    "{\"passed\": 25, \"total\": 25, \"all_pass\": true, \"tmp\": \"<WORKSPACE>/research/.p85_track_e/lifecycle_test/run20261126T091532\"}"
+   ]
+  },
+  {
+   "name": "생애주기 시험 25항목",
+   "ok": true,
+   "kind": "test",
+   "detail": {
+    "passed": 25,
+    "total": 25
+   }
+  },
+  {
+   "name": "예약 check 실행(quiet·AI 회차 없음)",
+   "ok": false,
+   "kind": "test",
+   "detail": "{\"ok\": false, \"code\": \"skill_not_read\", \"message\": \"This scheduled-action call was not executed because the current version of skills/workspace-authoring/SKILL.md is not in your context.\", \"data\": {}, \"required_skill\": \"skills/workspace-authoring/SKILL.md\"}\n"
+  },
+  {
+   "name": "state/scheduled_rounds.jsonl 존재·최근 회차 기록",
+   "ok": true,
+   "kind": "test",
+   "detail": "<WORKSPACE>/scheduled-actions/🚀-실시간-추천-발송-연결/state/scheduled_rounds.jsonl"
+  },
+  {
+   "name": "04시 요약 one_lines 3시장",
+   "ok": true,
+   "kind": "test",
+   "detail": [
+    "업비트: 발송 비활성·실패 — 실시간 후보 2·준비 2·자격 0 — 게이트 차단(version_approved,market_enabled,cost_adjusted_ci_low)",
+    "한국주식: 보낼 종목 없음 — 평가 44건·실시간 후보 0 · 자격 0 (발송 비활성: live=False·승인 0건·mode=live)",
+    "미국주식: 보낼 종목 없음 — 평가 37건·실시간 후보 0 · 자격 0 (발송 비활성: live=False·승인 0건·mode=live)"
+   ]
+  },
+  {
+   "name": "live 3중 잠금 미충족 시 발송자 미생성",
+   "ok": true,
+   "kind": "test",
+   "detail": "(None, False, 'live_disabled:gate.live_enabled=false')\n(None, False, 'off(발송 비활성)')\nmock(격리 응답)\n"
+  },
+  {
+   "name": "off 모드는 발송자 없음",
+   "ok": true,
+   "kind": "test",
+   "detail": "(None, False, 'live_disabled:gate.live_enabled=false')\n(None, False, 'off(발송 비활성)')\nmock(격리 응답)\n"
+  },
+  {
+   "name": "mock 모드는 격리 응답",
+   "ok": true,
+   "kind": "test",
+   "detail": "(None, False, 'live_disabled:gate.live_enabled=false')\n(None, False, 'off(발송 비활성)')\nmock(격리 응답)\n"
+  },
+  {
+   "name": "운영 텔레그램 원장 지문",
+   "ok": true,
+   "kind": "boundary",
+   "detail": "24065:1795650027"
+  },
+  {
+   "name": "운영 발송 코드·원장 파일 해시 기록",
+   "ok": true,
+   "kind": "boundary",
+   "detail": {
+    "research/telegram_reporter.py": "89ce81c79ac989cf",
+    "scheduled-actions/📈-업비트-모의투자-분석/state/telegram_delivery.jsonl": "7353631e60990a5a",
+    "scheduled-actions/🇰🇷-한국주식-패턴-분석/state/telegram_delivery.jsonl": "04e4406479ed5adc",
+    "scheduled-actions/🇺🇸-미국주식-패턴-분석/state/telegram_delivery.jsonl": "87241851f44f4af8"
+   }
+  },
+  {
+   "name": "생애주기 테이블 전부 존재",
+   "ok": true,
+   "kind": "test",
+   "detail": []
+  },
+  {
+   "name": "85차 기록분 추천 ↔ 상태 원장 일치",
+   "ok": true,
+   "kind": "test",
+   "detail": {
+    "recs": 407,
+    "states": 278,
+    "missing_state": 0,
+    "orphan": 0
+   }
+  },
+  {
+   "name": "first_received_ts 기록 건수",
+   "ok": true,
+   "kind": "test",
+   "detail": 278
+  },
+  {
+   "name": "백필/실시간 provenance 분리",
+   "ok": true,
+   "kind": "test",
+   "detail": {
+    "backfill": 247,
+    "prospective": 160
+   }
+  },
+  {
+   "name": "실제 발송 없는 철회·변경 알림 0",
+   "ok": true,
+   "kind": "test",
+   "detail": 0
+  },
+  {
+   "name": "6분류 백필 분리 기록",
+   "ok": true,
+   "kind": "test",
+   "detail": {
+    "1": 76
+   }
+  },
+  {
+   "name": "예약 회차 최근 기록",
+   "ok": true,
+   "kind": "test",
+   "detail": 2461370.8823379627
+  }
+ ],
+ "sha256": {
+  "research/rec_market_link.py": "16b3ac9dc9399cb5ecc125c446dfd4163dedf73752ea09d2c85d733b90a23989",
+  "research/rec_lifecycle.py": "e73f49bead92e72f7883364d9fc89684af9fe7c727061156f4d84ec120fbc523",
+  "research/rec_pipeline.py": "30a2f570ec9a883d41d2cc6b01cf7e0385de4db0970240b32bf59e312e0090ee",
+  "research/rec_ledger.py": "f95abe862c0df2b43ca4387ab35a044b8beb674a922f05c57bb2fbb680569718",
+  "research/rec_daily_status.py": "bcfb70c0ec64e4367f46ce9cdae17214ca1d0e7a789cdd48882689fdc671434c",
+  "research/verify_p85_track_e.py": "b8757879a1b0fc618152b355221af1eef514559af99096a6f393dccc414a5846",
+  "scheduled-actions/🚀-실시간-추천-발송-연결/action.md": "44610b38edde836a3d8cdf1568bab4cba27fb7f516e88aeb00ecea215810c0d8",
+  "scheduled-actions/🚀-실시간-추천-발송-연결/check.sh": "70c4a8aa581f8ed7a2bada613a33b8c0d3eecb36ec7b7c7e0d66b1dfc5ce73ec",
+  "research/.p84_track_b/rec_send_gate.json": "7a20819846a335cc87040a164dfccc92d680ecb4c7fffa855e454a4c3be03c14",
+  "research/.p84_track_b/rec_approved_versions.json": "32a2006d0c180737fef6fa5b7be4d02f711c67f72fcc2859dbc0cbaf75b32a74"
+ },
+ "db": "<WORKSPACE>/scheduled-actions/🚀-실시간-추천-발송-연결/state/rec_live.db",
+ "research_db": "<WORKSPACE>/research/.p84_track_b/rec_live.db",
+ "e2e": {
+  "kind": "rec_lifecycle_e2e",
+  "at": "2026-11-26T09:15:38",
+  "passed": 25,
+  "total": 25,
+  "all_pass": true,
+  "checks": [
+   {
+    "name": "종단: 후보 발견·기록",
+    "ok": true,
+    "detail": "SIGNALS"
+   },
+   {
+    "name": "종단: 준비 상태 READY(자료 충족)",
+    "ok": true,
+    "detail": "READY"
+   },
+   {
+    "name": "종단: 자격 미충족(게이트) 차단 사유 기록",
+    "ok": true,
+    "detail": [
+     "version_approved",
+     "market_enabled"
+    ]
+   },
+   {
+    "name": "종단: 자격 없으면 대기열·발송 0",
+    "ok": true,
+    "detail": {
+     "outbox": 0,
+     "mock": 0
+    }
+   },
+   {
+    "name": "종단: first_received_ts 원장 기록",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "종단: 종목명 '(이름/코드)' 원장 기록",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "종단: 게이트 전 조건 통과 시에만 자격",
+    "ok": true,
+    "detail": 3
+   },
+   {
+    "name": "종단: 자격 후 새 승인 없이 모의 서버접수",
+    "ok": true,
+    "detail": {
+     "n_sent": 3,
+     "mock": 3
+    }
+   },
+   {
+    "name": "종단: 같은 rec_id 가 대기열→서버접수로 연결",
+    "ok": true,
+    "detail": [
+     "SERVER_ACCEPTED",
+     "900001"
+    ]
+   },
+   {
+    "name": "종단: 이중 시각 평가 저장",
+    "ok": true,
+    "detail": {
+     "n": 3,
+     "row": [
+      1,
+      0,
+      272
+     ]
+    }
+   },
+   {
+    "name": "종단: 판단/발송 시각 진입 가능성 분리",
+    "ok": true,
+    "detail": [
+     1,
+     0,
+     272
+    ]
+   },
+   {
+    "name": "종단: 철회 사유=가격 검토 범위 이탈",
+    "ok": true,
+    "detail": [
+     "retract",
+     "price_deviation_up",
+     "retract",
+     "900004",
+     1
+    ]
+   },
+   {
+    "name": "종단: 철회 메시지 같은 rec_id·모의 접수",
+    "ok": true,
+    "detail": [
+     "retract",
+     "price_deviation_up",
+     "retract",
+     "900004",
+     1
+    ]
+   },
+   {
+    "name": "종단: 조건 변경 사유=상승 근거 약화",
+    "ok": true,
+    "detail": [
+     "change",
+     "upside_weakening",
+     "change",
+     "900005",
+     1
+    ]
+   },
+   {
+    "name": "종단: 변경 메시지 종목명 포함",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "종단: 미발송 추천은 철회 알림 없이 내부 기록만",
+    "ok": true,
+    "detail": [
+     "retract",
+     null,
+     0
+    ]
+   },
+   {
+    "name": "종단: 결과 확정·원장 연결(CONFIRMED)",
+    "ok": true,
+    "detail": {
+     "outcome": [
+      -1.2,
+      "BAR_MOCK"
+     ],
+     "outbox": [
+      "CONFIRMED",
+      "T-B"
+     ]
+    }
+   },
+   {
+    "name": "종단: 실패 6분류 누적(진입 후 반전)",
+    "ok": true,
+    "detail": [
+     "진입 후 반전",
+     0
+    ]
+   },
+   {
+    "name": "종단: 실시간 포착은 백필로 계상하지 않음",
+    "ok": true,
+    "detail": [
+     "진입 후 반전",
+     0
+    ]
+   },
+   {
+    "name": "종단: 재학습 내보내기(연구 전용·해시)",
+    "ok": true,
+    "detail": {
+     "진입 후 반전": {
+      "realtime": 1,
+      "backfill": 0
+     }
+    }
+   },
+   {
+    "name": "종단: 04시 요약 '발송' 표시",
+    "ok": true,
+    "detail": "업비트: 발송 3건 — 서버 접수 3건"
+   },
+   {
+    "name": "종단: 04시 요약 '분석 공백' 표시",
+    "ok": true,
+    "detail": "한국주식: 분석 공백 — KR_TEST: 수신·평가 불가 — 원장 정체 99999초"
+   },
+   {
+    "name": "종단: 04시 요약 '발송 비활성·실패' 표시",
+    "ok": true,
+    "detail": "업비트: 발송 비활성·실패 — 실시간 후보 3·준비 3·자격 0 — 게이트 차단(사유 기록 없음)"
+   },
+   {
+    "name": "종단: 운영 텔레그램 원장 무변경",
+    "ok": true,
+    "detail": {
+     "before": "24065:1795650027",
+     "after": "24065:1795650027"
+    }
+   },
+   {
+    "name": "종단: 모의 응답만 사용",
+    "ok": true,
+    "detail": 5
+   }
+  ],
+  "tmp": "<WORKSPACE>/research/.p85_track_e/lifecycle_test/run20261126T091532",
+  "mock_sent": 5
+ }
+}

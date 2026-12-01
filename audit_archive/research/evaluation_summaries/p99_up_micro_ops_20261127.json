@@ -1,0 +1,476 @@
+{
+ "title": "P99 업비트 마이크로구조(호가 불균형·체결강도) 운영 수집 연결 — 실측 백데이터",
+ "generated_at_kst": "2026-11-27T21:20:44+09:00",
+ "pilot_source": "research/reports/p99_up_micro_pilot_20261127.md / research/evaluation_summaries/p99_up_micro_pilot_20261127.json",
+ "design": {
+  "module": "scheduled-actions/📈-업비트-모의투자-분석/micro_collect.py",
+  "caller": "scheduled-actions/📈-업비트-모의투자-분석/check.sh (5분 회차, 알림·보고 뒤 꼬리, Python 단독 실행 → AI 호출 0)",
+  "quote": "GET /v1/orderbook?markets=<KRW 전종목> 1회",
+  "trades": "GET /v1/trades/ticks?market=..&count=200, 당일 거래대금 상위 100종목, 8rps·6동시",
+  "window_s": 300,
+  "cadence": "5분 1행(ts=스냅숏 시각 분 절삭)",
+  "db": "state/upbit_micro.db (upbit_1m.db 와 분리)",
+  "write_order": "① 호가 트랜잭션(먼저 커밋) → ② 체결 UPDATE",
+  "journal_mode": "DELETE",
+  "busy_timeout_ms": 5000,
+  "retain_days": 30,
+  "size_guard": "400MiB 초과 시 7일 보관",
+  "budget": "allow=min(18, 50-경과), 6초 미만 skip, 내부 --budget-s=allow-2, shell timeout hard cap",
+  "dedup": "같은 분에 200행 이상 적재 시 API 호출 없이 skipped=dedup"
+ },
+ "db": {
+  "path": "scheduled-actions/📈-업비트-모의투자-분석/state/upbit_micro.db",
+  "bytes": 200704,
+  "rows": 3926,
+  "buckets": 13,
+  "first_bucket_kst": "2026-11-27T20:47:00+09:00",
+  "last_bucket_kst": "2026-11-27T21:20:00+09:00",
+  "bytes_per_row": 51.1,
+  "pilot_steady_state_bytes_per_row": 48.2,
+  "projection": {
+   "rows_per_day": 86976,
+   "MiB_per_day": 4.24,
+   "MiB_7day": 29.7,
+   "MiB_30day": 127.2
+  }
+ },
+ "buckets": [
+  {
+   "bucket_kst": "2026-11-27T20:47:00+09:00",
+   "rows": 302,
+   "with_trades": 90
+  },
+  {
+   "bucket_kst": "2026-11-27T20:48:00+09:00",
+   "rows": 302,
+   "with_trades": 90
+  },
+  {
+   "bucket_kst": "2026-11-27T20:52:00+09:00",
+   "rows": 302,
+   "with_trades": 91
+  },
+  {
+   "bucket_kst": "2026-11-27T20:56:00+09:00",
+   "rows": 302,
+   "with_trades": 95
+  },
+  {
+   "bucket_kst": "2026-11-27T21:01:00+09:00",
+   "rows": 302,
+   "with_trades": 92
+  },
+  {
+   "bucket_kst": "2026-11-27T21:04:00+09:00",
+   "rows": 302,
+   "with_trades": 92
+  },
+  {
+   "bucket_kst": "2026-11-27T21:05:00+09:00",
+   "rows": 302,
+   "with_trades": 89
+  },
+  {
+   "bucket_kst": "2026-11-27T21:06:00+09:00",
+   "rows": 302,
+   "with_trades": 91
+  },
+  {
+   "bucket_kst": "2026-11-27T21:11:00+09:00",
+   "rows": 302,
+   "with_trades": 93
+  },
+  {
+   "bucket_kst": "2026-11-27T21:12:00+09:00",
+   "rows": 302,
+   "with_trades": 95
+  },
+  {
+   "bucket_kst": "2026-11-27T21:16:00+09:00",
+   "rows": 302,
+   "with_trades": 90
+  },
+  {
+   "bucket_kst": "2026-11-27T21:17:00+09:00",
+   "rows": 302,
+   "with_trades": 90
+  },
+  {
+   "bucket_kst": "2026-11-27T21:20:00+09:00",
+   "rows": 302,
+   "with_trades": 90
+  }
+ ],
+ "runs": [
+  {
+   "run_ts": 1795780030,
+   "bucket_ts": 1795780020,
+   "elapsed_ms": 13630,
+   "n_ob": 302,
+   "n_tick_ok": 100,
+   "n_tick_fail": 0,
+   "n_rows": 302,
+   "budget_hit": 0,
+   "note": "src=market_history(age=229s);targets=100;err=",
+   "run_kst": "2026-11-27T20:47:10+09:00",
+   "bucket_kst": "2026-11-27T20:47:00+09:00"
+  },
+  {
+   "run_ts": 1795780046,
+   "bucket_ts": 1795780020,
+   "elapsed_ms": 7750,
+   "n_ob": 302,
+   "n_tick_ok": 54,
+   "n_tick_fail": 0,
+   "n_rows": 0,
+   "budget_hit": 1,
+   "note": "src=market_history(age=244s);targets=100;err=",
+   "run_kst": "2026-11-27T20:47:26+09:00",
+   "bucket_kst": "2026-11-27T20:47:00+09:00"
+  },
+  {
+   "run_ts": 1795780089,
+   "bucket_ts": 1795780080,
+   "elapsed_ms": 13630,
+   "n_ob": 302,
+   "n_tick_ok": 100,
+   "n_tick_fail": 0,
+   "n_rows": 302,
+   "budget_hit": 0,
+   "note": "src=market_history(age=22s);targets=100;err=",
+   "run_kst": "2026-11-27T20:48:09+09:00",
+   "bucket_kst": "2026-11-27T20:48:00+09:00"
+  },
+  {
+   "run_ts": 1795780138,
+   "bucket_ts": 1795780080,
+   "elapsed_ms": 13510,
+   "n_ob": 302,
+   "n_tick_ok": 100,
+   "n_tick_fail": 0,
+   "n_rows": 0,
+   "budget_hit": 0,
+   "note": "src=market_history(age=18s);targets=100;err=",
+   "run_kst": "2026-11-27T20:48:58+09:00",
+   "bucket_kst": "2026-11-27T20:48:00+09:00"
+  },
+  {
+   "run_ts": 1795780347,
+   "bucket_ts": 1795780320,
+   "elapsed_ms": 13560,
+   "n_ob": 302,
+   "n_tick_ok": 100,
+   "n_tick_fail": 0,
+   "n_rows": 302,
+   "budget_hit": 0,
+   "note": "src=market_history(age=227s);targets=100;err=",
+   "run_kst": "2026-11-27T20:52:27+09:00",
+   "bucket_kst": "2026-11-27T20:52:00+09:00"
+  },
+  {
+   "run_ts": 1795780580,
+   "bucket_ts": 1795780560,
+   "elapsed_ms": 13930,
+   "n_ob": 302,
+   "n_tick_ok": 100,
+   "n_tick_fail": 0,
+   "n_rows": 302,
+   "budget_hit": 0,
+   "note": "src=market_history(age=22s);targets=100;err=",
+   "run_kst": "2026-11-27T20:56:20+09:00",
+   "bucket_kst": "2026-11-27T20:56:00+09:00"
+  },
+  {
+   "run_ts": 1795780889,
+   "bucket_ts": 1795780860,
+   "elapsed_ms": 13530,
+   "n_ob": 302,
+   "n_tick_ok": 100,
+   "n_tick_fail": 0,
+   "n_rows": 302,
+   "budget_hit": 0,
+   "note": "src=market_history(age=23s);targets=100;err=",
+   "run_kst": "2026-11-27T21:01:29+09:00",
+   "bucket_kst": "2026-11-27T21:01:00+09:00"
+  },
+  {
+   "run_ts": 1795781096,
+   "bucket_ts": 1795781040,
+   "elapsed_ms": 13670,
+   "n_ob": 302,
+   "n_tick_ok": 100,
+   "n_tick_fail": 0,
+   "n_rows": 302,
+   "budget_hit": 0,
+   "note": "src=market_history(age=27s);targets=100;err=",
+   "run_kst": "2026-11-27T21:04:56+09:00",
+   "bucket_kst": "2026-11-27T21:04:00+09:00"
+  },
+  {
+   "run_ts": 1795781157,
+   "bucket_ts": 1795781100,
+   "elapsed_ms": 13710,
+   "n_ob": 302,
+   "n_tick_ok": 100,
+   "n_tick_fail": 0,
+   "n_rows": 302,
+   "budget_hit": 0,
+   "note": "src=market_history(age=21s);targets=100;err=",
+   "run_kst": "2026-11-27T21:05:57+09:00",
+   "bucket_kst": "2026-11-27T21:05:00+09:00"
+  },
+  {
+   "run_ts": 1795781201,
+   "bucket_ts": 1795781160,
+   "elapsed_ms": 13730,
+   "n_ob": 302,
+   "n_tick_ok": 100,
+   "n_tick_fail": 0,
+   "n_rows": 302,
+   "budget_hit": 0,
+   "note": "src=market_history(age=20s);targets=100;err=",
+   "run_kst": "2026-11-27T21:06:41+09:00",
+   "bucket_kst": "2026-11-27T21:06:00+09:00"
+  },
+  {
+   "run_ts": 1795781478,
+   "bucket_ts": 1795781460,
+   "elapsed_ms": 13610,
+   "n_ob": 302,
+   "n_tick_ok": 99,
+   "n_tick_fail": 1,
+   "n_rows": 302,
+   "budget_hit": 0,
+   "note": "src=market_history(age=26s);targets=100;err=",
+   "run_kst": "2026-11-27T21:11:18+09:00",
+   "bucket_kst": "2026-11-27T21:11:00+09:00"
+  },
+  {
+   "run_ts": 1795781524,
+   "bucket_ts": 1795781520,
+   "elapsed_ms": 13690,
+   "n_ob": 302,
+   "n_tick_ok": 100,
+   "n_tick_fail": 0,
+   "n_rows": 302,
+   "budget_hit": 0,
+   "note": "src=market_history(age=22s);targets=100;err=",
+   "run_kst": "2026-11-27T21:12:04+09:00",
+   "bucket_kst": "2026-11-27T21:12:00+09:00"
+  },
+  {
+   "run_ts": 1795781773,
+   "bucket_ts": 1795781760,
+   "elapsed_ms": 13580,
+   "n_ob": 302,
+   "n_tick_ok": 100,
+   "n_tick_fail": 0,
+   "n_rows": 302,
+   "budget_hit": 0,
+   "note": "src=market_history(age=26s);targets=100;err=",
+   "run_kst": "2026-11-27T21:16:13+09:00",
+   "bucket_kst": "2026-11-27T21:16:00+09:00"
+  },
+  {
+   "run_ts": 1795781836,
+   "bucket_ts": 1795781820,
+   "elapsed_ms": 13550,
+   "n_ob": 302,
+   "n_tick_ok": 100,
+   "n_tick_fail": 0,
+   "n_rows": 302,
+   "budget_hit": 0,
+   "note": "src=market_history(age=21s);targets=100;err=",
+   "run_kst": "2026-11-27T21:17:16+09:00",
+   "bucket_kst": "2026-11-27T21:17:00+09:00"
+  },
+  {
+   "run_ts": 1795782020,
+   "bucket_ts": 1795782000,
+   "elapsed_ms": 13640,
+   "n_ob": 302,
+   "n_tick_ok": 100,
+   "n_tick_fail": 0,
+   "n_rows": 302,
+   "budget_hit": 0,
+   "note": "src=market_history(age=23s);targets=100;err=",
+   "run_kst": "2026-11-27T21:20:20+09:00",
+   "bucket_kst": "2026-11-27T21:20:00+09:00"
+  }
+ ],
+ "sample_rows_latest_bucket": [
+  {
+   "market": "KRW-BTC",
+   "ts": 1795782000,
+   "bar_top5_bp": 364,
+   "bar_all_bp": 5127,
+   "spread_bp10": 83,
+   "bid_depth5_krw": 3377455,
+   "bid_conc5_bp": 227,
+   "buy_ratio_bp": 2672,
+   "net_buy_krw": -73931645,
+   "n_trades": 200,
+   "tick_span_s": 273
+  },
+  {
+   "market": "KRW-ETH",
+   "ts": 1795782000,
+   "bar_top5_bp": 7395,
+   "bar_all_bp": 25082,
+   "spread_bp10": 86,
+   "bid_depth5_krw": 373188142,
+   "bid_conc5_bp": 2223,
+   "buy_ratio_bp": 4921,
+   "net_buy_krw": -1824600,
+   "n_trades": 128,
+   "tick_span_s": 577
+  },
+  {
+   "market": "KRW-MMT",
+   "ts": 1795782000,
+   "bar_top5_bp": 27738,
+   "bar_all_bp": 29672,
+   "spread_bp10": 432,
+   "bid_depth5_krw": 149694441,
+   "bid_conc5_bp": 2337,
+   "buy_ratio_bp": 2631,
+   "net_buy_krw": -21537208,
+   "n_trades": 197,
+   "tick_span_s": 279
+  },
+  {
+   "market": "KRW-XRP",
+   "ts": 1795782000,
+   "bar_top5_bp": 13383,
+   "bar_all_bp": 16272,
+   "spread_bp10": 76,
+   "bid_depth5_krw": 830077291,
+   "bid_conc5_bp": 1980,
+   "buy_ratio_bp": 8217,
+   "net_buy_krw": 206874998,
+   "n_trades": 120,
+   "tick_span_s": 407
+  }
+ ],
+ "heartbeat_lines": [
+  [
+   "2026-11-27 20:48:26 KST",
+   "quiet",
+   "40s",
+   "sched_delay=25s",
+   "collect=backfill@end22.1s",
+   "left=161",
+   "micro=ob302/tk100/100/13.72s"
+  ],
+  [
+   "2026-11-27 20:49:15 KST",
+   "quiet",
+   "36s",
+   "sched_delay=74s",
+   "collect=realtime@end17.1s",
+   "left=228",
+   "micro=ob302/tk100/100/13.59s"
+  ],
+  [
+   "2026-11-27 20:56:37 KST",
+   "quiet",
+   "40s",
+   "sched_delay=66s",
+   "collect=backfill@end22.1s",
+   "left=168",
+   "micro=ob302/tk100/100/14.01s"
+  ],
+  [
+   "2026-11-27 21:01:48 KST",
+   "internal",
+   "43s",
+   "sched_delay=77s",
+   "collect=backfill@end22.5s",
+   "left=196",
+   "micro=ob302/tk100/100/13.62s"
+  ],
+  [
+   "2026-11-27 21:04:56 KST",
+   "quiet",
+   "27s",
+   "sched_delay=-1s",
+   "collect=backfill@end22.1s",
+   "left=180",
+   "micro=ob302/tk100/100/13.77s"
+  ],
+  [
+   "2026-11-27 21:06:11 KST",
+   "quiet",
+   "36s",
+   "sched_delay=40s",
+   "collect=realtime@end16.8s",
+   "left=226",
+   "micro=ob302/tk100/100/13.87s"
+  ],
+  [
+   "2026-11-27 21:06:55 KST",
+   "quiet",
+   "35s",
+   "sched_delay=84s",
+   "collect=realtime@end16.5s",
+   "left=223",
+   "micro=ob302/tk100/100/13.99s"
+  ],
+  [
+   "2026-11-27 21:11:32 KST",
+   "quiet",
+   "40s",
+   "sched_delay=61s",
+   "collect=backfill@end22.1s",
+   "left=192",
+   "micro=ob302/tk99/100/13.72s!fail1"
+  ],
+  [
+   "2026-11-27 21:12:18 KST",
+   "quiet",
+   "37s",
+   "sched_delay=-192s",
+   "collect=realtime@end18.6s",
+   "left=228",
+   "micro=ob302/tk100/100/13.85s"
+  ],
+  [
+   "2026-11-27 21:16:27 KST",
+   "quiet",
+   "40s",
+   "sched_delay=56s",
+   "collect=backfill@end22.3s",
+   "left=221",
+   "micro=ob302/tk100/100/13.67s"
+  ],
+  [
+   "2026-11-27 21:17:30 KST",
+   "quiet",
+   "35s",
+   "sched_delay=-180s",
+   "collect=realtime@end17.0s",
+   "left=226",
+   "micro=ob302/tk100/100/13.65s"
+  ],
+  [
+   "2026-11-27 21:20:34 KST",
+   "quiet",
+   "38s",
+   "sched_delay=-1s",
+   "collect=backfill@end22.5s",
+   "left=215",
+   "micro=ob302/tk100/100/13.75s"
+  ]
+ ],
+ "files_changed": [
+  "scheduled-actions/📈-업비트-모의투자-분석/micro_collect.py (신규)",
+  "scheduled-actions/📈-업비트-모의투자-분석/check.sh (마이크로 블록 + 하트비트 micro= 필드)",
+  "scheduled-actions/📈-업비트-모의투자-분석/action.md (설계·관측 경로 문서화)",
+  "research/export_dashboard_json.py (markets.upbit.micro 요약)"
+ ],
+ "sha256": {
+  "micro_collect.py": "80a83c74a37cb697ef73505ea2123471bc9dfd09367494154c2d9a690f0337f2",
+  "check.sh": "9f00dec0e6f37d9424f3bea4d8d074f959a779ea717dd49af452ebaf0f719625",
+  "export_dashboard_json.py": "8ae8c15b141371b726a9348354af470bf5db9ebec117f3f7c297d010787762d4"
+ }
+}

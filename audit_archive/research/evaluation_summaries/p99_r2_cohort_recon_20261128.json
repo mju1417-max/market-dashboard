@@ -1,0 +1,1090 @@
+{
+ "meta": {
+  "title": "제99차 3항 — R2 별도 판정 신규 36건 ID 대조 · BTC 봉 기준 통일 · USDS 민감도",
+  "built_at_kst": "2026-11-28T14:56:54",
+  "mode": "읽기 전용(mode=ro) · 원장·DB·예약·shadow state 쓰기 0",
+  "sources": {
+   "ledger": "scheduled-actions/📊-업비트-전진검증-채점/state/forward_trades_{gen3,zvol,gen2}.json + forward_trades_closed_archive.jsonl",
+   "shadow": "scheduled-actions/🔬-p100-장세게이트-r2-shadow/state/p100_reg_gate_r2_shadow.json (registered_at 2026-11-28T09:34:31)",
+   "cohort_as_of": "2026-11-28T14:26:28",
+   "bars": "state/upbit_1m.replica.db + state/archive/upbit_1m_precutover_20261127T160033.db",
+   "r2_summary": "research/evaluation_summaries/gpt_99th_r2_usds_and_micro_20261128.json"
+  },
+  "repro": "python3 research/p99_r2_cohort_recon.py"
+ },
+ "cohort": {
+  "definition": "retro seed(09:34 등록 시점까지 청산분)에 없는 확정 청산 중 **99차 R2 보수 as_of 까지 확정**된 건 = 신규 36건 코호트. shadow obs 로 청산까지 동기화된 건만 판정 표본.",
+  "as_of": "2026-11-28T14:26:28",
+  "n_new_ledger_total": 49,
+  "n_new_ledger": 36,
+  "n_calc_available": 36,
+  "entry_window": [
+   "2026-11-28T07:39",
+   "2026-11-28T12:05"
+  ],
+  "ids": [
+   "UPBIT_GEN3-01695",
+   "UPBIT_GEN3-01696",
+   "UPBIT_GEN3-01697",
+   "UP_ZVOL_GATE-00098",
+   "UP_ZVOL_GATE-00097",
+   "UPBIT_GEN3-01698",
+   "UPBIT_GEN3-01699",
+   "UP_ZVOL_GATE-00099",
+   "UPBIT_GEN3-01700",
+   "UPBIT_GEN3-01701",
+   "UP_ZVOL_GATE-00100",
+   "UPBIT_GEN3-01702",
+   "UPBIT_GEN3-01703",
+   "UPBIT_GEN3-01704",
+   "UPBIT_GEN3-01705",
+   "UPBIT_GEN3-01706",
+   "UPBIT_GEN3-01707",
+   "UPBIT_GEN3-01708",
+   "UPBIT_GEN3-01709",
+   "UPBIT_GEN3-01710",
+   "UPBIT_GEN3-01712",
+   "UPBIT_GEN3-01711",
+   "UPBIT_GEN3-01713",
+   "UPBIT_GEN3-01714",
+   "UPBIT_GEN3-01715",
+   "UPBIT_GEN3-01717",
+   "UPBIT_GEN3-01716",
+   "UPBIT_GEN3-01718",
+   "UPBIT_GEN3-01719",
+   "UPBIT_GEN3-01720",
+   "UPBIT_GEN3-01721",
+   "UPBIT_GEN3-01722",
+   "UPBIT_GEN3-01725",
+   "UPBIT_GEN3-01723",
+   "UPBIT_GEN3-01724",
+   "UPBIT_GEN3-01726"
+  ]
+ },
+ "bases": {
+  "shadow_observation": {
+   "basis": "판단 시각에 실제 수신된 마지막 KRW-BTC 봉(bar_receipts 수신 영수증) — shadow feat_basis",
+   "stats": {
+    "n": 36,
+    "blocked_n": 28,
+    "block_rate_pct": 77.78,
+    "blocked_sum_pct": 23.368,
+    "blocked_mean_pct": 0.8346,
+    "kept_n": 8,
+    "kept_sum_pct": -2.807,
+    "kept_mean_pct": -0.3509,
+    "all_sum_pct": 20.561,
+    "all_mean_pct": 0.5711,
+    "blocked_minus_kept_pct": 1.1855
+   },
+   "quality": {
+    "definitions": {
+     "loss_removal_pct": "차단군 음수 손익 합 / 표본 전체 음수 손익 합",
+     "gain_preserved_pct": "잔존군 양수 손익 합 / 표본 전체 양수 손익 합",
+     "tail_capture_pct": "청산 손익 ≤ −3% 건 중 차단군 비율"
+    },
+    "blocked_loss_sum_pct": -36.144,
+    "blocked_loss_n": 20,
+    "blocked_gain_sum_pct": 59.512,
+    "blocked_gain_n": 8,
+    "loss_removal_pct": 84.3,
+    "gain_preserved_pct": 6.2,
+    "tail_n": 8,
+    "tail_blocked_n": 7,
+    "tail_sum_pct": -27.496,
+    "tail_capture_pct": 87.5
+   },
+   "welch": {
+    "diff_pct": 1.1854,
+    "se_pct": 1.9031,
+    "pooled_95ci": [
+     -2.545,
+     4.915
+    ],
+    "note": "웰치 근사(모분산)로 만든 참고 구간 — 정식 판정은 일(day) 블록 부트스트랩 200건·5일 이후."
+   }
+  },
+  "calc_signal_bar": {
+   "basis": "신호봉(signal_bar_ts) 직전 완료봉 기준 분봉 재계산(p103 재현) — 09:34 이후 신규 36건만 해당",
+   "stats": {
+    "n": 36,
+    "blocked_n": 33,
+    "block_rate_pct": 91.67,
+    "blocked_sum_pct": 26.221,
+    "blocked_mean_pct": 0.7946,
+    "kept_n": 3,
+    "kept_sum_pct": -5.66,
+    "kept_mean_pct": -1.8867,
+    "all_sum_pct": 20.561,
+    "all_mean_pct": 0.5711,
+    "blocked_minus_kept_pct": 2.6813
+   },
+   "quality": {
+    "definitions": {
+     "loss_removal_pct": "차단군 음수 손익 합 / 표본 전체 음수 손익 합",
+     "gain_preserved_pct": "잔존군 양수 손익 합 / 표본 전체 양수 손익 합",
+     "tail_capture_pct": "청산 손익 ≤ −3% 건 중 차단군 비율"
+    },
+    "blocked_loss_sum_pct": -34.741,
+    "blocked_loss_n": 24,
+    "blocked_gain_sum_pct": 60.962,
+    "blocked_gain_n": 9,
+    "loss_removal_pct": 81.0,
+    "gain_preserved_pct": 3.9,
+    "tail_n": 8,
+    "tail_blocked_n": 6,
+    "tail_sum_pct": -27.496,
+    "tail_capture_pct": 75.0
+   },
+   "welch": {
+    "diff_pct": 2.6812,
+    "se_pct": 2.3992,
+    "pooled_95ci": [
+     -2.021,
+     7.384
+    ],
+    "note": "웰치 근사(모분산)로 만든 참고 구간 — 정식 판정은 일(day) 블록 부트스트랩 200건·5일 이후."
+   }
+  },
+  "same_population": {
+   "same_ids": true,
+   "note": "두 계산은 **같은 36건·같은 청산 손익**을 쓴다. 다른 것은 특징 기준 봉 하나뿐이다(같은 모집단·같은 손익, 다른 특징 시점)."
+  }
+ },
+ "id_diff": {
+  "summary": {
+   "both": {
+    "n": 26,
+    "pnl_sum_pct": 31.503
+   },
+   "calc_only": {
+    "n": 7,
+    "pnl_sum_pct": -5.282
+   },
+   "obs_only": {
+    "n": 2,
+    "pnl_sum_pct": -8.135
+   },
+   "neither": {
+    "n": 1,
+    "pnl_sum_pct": 2.475
+   },
+   "obs_feat_lag_sec": {
+    "n": 36,
+    "median": 235,
+    "min": 52,
+    "max": 377,
+    "note": "obs 특징 기준 봉은 '판단 시각에 실제 수신된 마지막 KRW-BTC 봉'. calc 는 신호봉−60분 봉. 같은 60분 창을 서로 다른 시점에 시작하므로 값이 갈린다(둘 다 인과·미래참조 없음)."
+   }
+  },
+  "calc_only": [
+   {
+    "id": "UPBIT_GEN3-01720",
+    "symbol": "KRW-BEAM",
+    "pnl_pct": -0.432,
+    "calc_btc60": 0.3551,
+    "obs_btc60": -0.3208,
+    "calc_feat_bar": "2026-11-28T10:39",
+    "obs_feat_asof_kst": "2026-11-28T11:40:00",
+    "obs_feat_lag_sec": 345,
+    "signal_bar_ts": "2026-11-28T11:39",
+    "entry_ts": "2026-11-28T11:46",
+    "diff": "calc_only"
+   },
+   {
+    "id": "UPBIT_GEN3-01721",
+    "symbol": "KRW-HAEDAL",
+    "pnl_pct": -3.079,
+    "calc_btc60": 0.3551,
+    "obs_btc60": -0.3208,
+    "calc_feat_bar": "2026-11-28T10:39",
+    "obs_feat_asof_kst": "2026-11-28T11:40:00",
+    "obs_feat_lag_sec": 345,
+    "signal_bar_ts": "2026-11-28T11:39",
+    "entry_ts": "2026-11-28T11:46",
+    "diff": "calc_only"
+   },
+   {
+    "id": "UPBIT_GEN3-01722",
+    "symbol": "KRW-POWR",
+    "pnl_pct": -0.928,
+    "calc_btc60": 0.3551,
+    "obs_btc60": -0.3208,
+    "calc_feat_bar": "2026-11-28T10:39",
+    "obs_feat_asof_kst": "2026-11-28T11:40:00",
+    "obs_feat_lag_sec": 345,
+    "signal_bar_ts": "2026-11-28T11:39",
+    "entry_ts": "2026-11-28T11:46",
+    "diff": "calc_only"
+   },
+   {
+    "id": "UPBIT_GEN3-01725",
+    "symbol": "KRW-VIRTUAL",
+    "pnl_pct": -0.801,
+    "calc_btc60": 0.3626,
+    "obs_btc60": -0.4235,
+    "calc_feat_bar": "2026-11-28T10:49",
+    "obs_feat_asof_kst": "2026-11-28T11:55:00",
+    "obs_feat_lag_sec": 52,
+    "signal_bar_ts": "2026-11-28T11:49",
+    "entry_ts": "2026-11-28T11:56",
+    "diff": "calc_only"
+   },
+   {
+    "id": "UPBIT_GEN3-01723",
+    "symbol": "KRW-DKA",
+    "pnl_pct": 1.45,
+    "calc_btc60": 0.4304,
+    "obs_btc60": -0.4235,
+    "calc_feat_bar": "2026-11-28T10:51",
+    "obs_feat_asof_kst": "2026-11-28T11:55:00",
+    "obs_feat_lag_sec": 52,
+    "signal_bar_ts": "2026-11-28T11:51",
+    "entry_ts": "2026-11-28T11:56",
+    "diff": "calc_only"
+   },
+   {
+    "id": "UPBIT_GEN3-01724",
+    "symbol": "KRW-MON",
+    "pnl_pct": -0.934,
+    "calc_btc60": 0.3576,
+    "obs_btc60": -0.4235,
+    "calc_feat_bar": "2026-11-28T10:48",
+    "obs_feat_asof_kst": "2026-11-28T11:55:00",
+    "obs_feat_lag_sec": 52,
+    "signal_bar_ts": "2026-11-28T11:48",
+    "entry_ts": "2026-11-28T11:58",
+    "diff": "calc_only"
+   },
+   {
+    "id": "UPBIT_GEN3-01726",
+    "symbol": "KRW-ARDR",
+    "pnl_pct": -0.558,
+    "calc_btc60": 0.5565,
+    "obs_btc60": -0.355,
+    "calc_feat_bar": "2026-11-28T11:00",
+    "obs_feat_asof_kst": "2026-11-28T12:03:00",
+    "obs_feat_lag_sec": 71,
+    "signal_bar_ts": "2026-11-28T12:00",
+    "entry_ts": "2026-11-28T12:05",
+    "diff": "calc_only"
+   }
+  ],
+  "obs_only": [
+   {
+    "id": "UPBIT_GEN3-01696",
+    "symbol": "KRW-CVC",
+    "pnl_pct": -5.06,
+    "calc_btc60": -0.1825,
+    "obs_btc60": 0.1865,
+    "calc_feat_bar": "2026-11-28T07:14",
+    "obs_feat_asof_kst": "2026-11-28T08:15:00",
+    "obs_feat_lag_sec": 243,
+    "signal_bar_ts": "2026-11-28T08:14",
+    "entry_ts": "2026-11-28T08:20",
+    "diff": "obs_only"
+   },
+   {
+    "id": "UPBIT_GEN3-01697",
+    "symbol": "KRW-WLFI",
+    "pnl_pct": -3.075,
+    "calc_btc60": -0.1221,
+    "obs_btc60": 0.1678,
+    "calc_feat_bar": "2026-11-28T07:41",
+    "obs_feat_asof_kst": "2026-11-28T08:45:00",
+    "obs_feat_lag_sec": 214,
+    "signal_bar_ts": "2026-11-28T08:41",
+    "entry_ts": "2026-11-28T08:49",
+    "diff": "obs_only"
+   }
+  ],
+  "rows": [
+   {
+    "id": "UPBIT_GEN3-01695",
+    "symbol": "KRW-VVV",
+    "pnl_pct": 2.475,
+    "calc_btc60": -0.0185,
+    "obs_btc60": -0.0937,
+    "calc_feat_bar": "2026-11-28T06:34",
+    "obs_feat_asof_kst": "2026-11-28T07:35:00",
+    "obs_feat_lag_sec": 231,
+    "signal_bar_ts": "2026-11-28T07:34",
+    "entry_ts": "2026-11-28T07:39",
+    "diff": "neither"
+   },
+   {
+    "id": "UPBIT_GEN3-01696",
+    "symbol": "KRW-CVC",
+    "pnl_pct": -5.06,
+    "calc_btc60": -0.1825,
+    "obs_btc60": 0.1865,
+    "calc_feat_bar": "2026-11-28T07:14",
+    "obs_feat_asof_kst": "2026-11-28T08:15:00",
+    "obs_feat_lag_sec": 243,
+    "signal_bar_ts": "2026-11-28T08:14",
+    "entry_ts": "2026-11-28T08:20",
+    "diff": "obs_only"
+   },
+   {
+    "id": "UPBIT_GEN3-01697",
+    "symbol": "KRW-WLFI",
+    "pnl_pct": -3.075,
+    "calc_btc60": -0.1221,
+    "obs_btc60": 0.1678,
+    "calc_feat_bar": "2026-11-28T07:41",
+    "obs_feat_asof_kst": "2026-11-28T08:45:00",
+    "obs_feat_lag_sec": 214,
+    "signal_bar_ts": "2026-11-28T08:41",
+    "entry_ts": "2026-11-28T08:49",
+    "diff": "obs_only"
+   },
+   {
+    "id": "UP_ZVOL_GATE-00098",
+    "symbol": "KRW-PIEVERSE",
+    "pnl_pct": -3.145,
+    "calc_btc60": 0.1506,
+    "obs_btc60": 0.2378,
+    "calc_feat_bar": "2026-11-28T08:06",
+    "obs_feat_asof_kst": "2026-11-28T09:10:00",
+    "obs_feat_lag_sec": 234,
+    "signal_bar_ts": "2026-11-28T09:06",
+    "entry_ts": "2026-11-28T09:14",
+    "diff": "both"
+   },
+   {
+    "id": "UP_ZVOL_GATE-00097",
+    "symbol": "KRW-USDS",
+    "pnl_pct": -3.145,
+    "calc_btc60": 0.2334,
+    "obs_btc60": 0.2378,
+    "calc_feat_bar": "2026-11-28T08:09",
+    "obs_feat_asof_kst": "2026-11-28T09:10:00",
+    "obs_feat_lag_sec": 234,
+    "signal_bar_ts": "2026-11-28T09:09",
+    "entry_ts": "2026-11-28T09:14",
+    "diff": "both"
+   },
+   {
+    "id": "UPBIT_GEN3-01698",
+    "symbol": "KRW-WAVES",
+    "pnl_pct": -1.836,
+    "calc_btc60": 0.2556,
+    "obs_btc60": 0.2378,
+    "calc_feat_bar": "2026-11-28T08:08",
+    "obs_feat_asof_kst": "2026-11-28T09:10:00",
+    "obs_feat_lag_sec": 242,
+    "signal_bar_ts": "2026-11-28T09:08",
+    "entry_ts": "2026-11-28T09:15",
+    "diff": "both"
+   },
+   {
+    "id": "UPBIT_GEN3-01699",
+    "symbol": "KRW-SKY",
+    "pnl_pct": -3.702,
+    "calc_btc60": 0.1865,
+    "obs_btc60": 0.3687,
+    "calc_feat_bar": "2026-11-28T08:14",
+    "obs_feat_asof_kst": "2026-11-28T09:15:00",
+    "obs_feat_lag_sec": 220,
+    "signal_bar_ts": "2026-11-28T09:14",
+    "entry_ts": "2026-11-28T09:19",
+    "diff": "both"
+   },
+   {
+    "id": "UP_ZVOL_GATE-00099",
+    "symbol": "KRW-SLX",
+    "pnl_pct": -3.145,
+    "calc_btc60": 0.1827,
+    "obs_btc60": 0.1984,
+    "calc_feat_bar": "2026-11-28T08:20",
+    "obs_feat_asof_kst": "2026-11-28T09:25:00",
+    "obs_feat_lag_sec": 202,
+    "signal_bar_ts": "2026-11-28T09:20",
+    "entry_ts": "2026-11-28T09:29",
+    "diff": "both"
+   },
+   {
+    "id": "UPBIT_GEN3-01700",
+    "symbol": "KRW-MANTRA",
+    "pnl_pct": -0.636,
+    "calc_btc60": 0.1567,
+    "obs_btc60": 0.2255,
+    "calc_feat_bar": "2026-11-28T08:29",
+    "obs_feat_asof_kst": "2026-11-28T09:30:00",
+    "obs_feat_lag_sec": 247,
+    "signal_bar_ts": "2026-11-28T09:29",
+    "entry_ts": "2026-11-28T09:35",
+    "diff": "both"
+   },
+   {
+    "id": "UPBIT_GEN3-01701",
+    "symbol": "KRW-META2",
+    "pnl_pct": -0.735,
+    "calc_btc60": 0.2087,
+    "obs_btc60": 0.2255,
+    "calc_feat_bar": "2026-11-28T08:25",
+    "obs_feat_asof_kst": "2026-11-28T09:30:00",
+    "obs_feat_lag_sec": 247,
+    "signal_bar_ts": "2026-11-28T09:25",
+    "entry_ts": "2026-11-28T09:35",
+    "diff": "both"
+   },
+   {
+    "id": "UP_ZVOL_GATE-00100",
+    "symbol": "KRW-CFG",
+    "pnl_pct": -3.145,
+    "calc_btc60": 0.1567,
+    "obs_btc60": 0.2255,
+    "calc_feat_bar": "2026-11-28T08:29",
+    "obs_feat_asof_kst": "2026-11-28T09:30:00",
+    "obs_feat_lag_sec": 244,
+    "signal_bar_ts": "2026-11-28T09:29",
+    "entry_ts": "2026-11-28T09:35",
+    "diff": "both"
+   },
+   {
+    "id": "UPBIT_GEN3-01702",
+    "symbol": "KRW-0G",
+    "pnl_pct": -0.2,
+    "calc_btc60": 0.2222,
+    "obs_btc60": 0.2624,
+    "calc_feat_bar": "2026-11-28T08:34",
+    "obs_feat_asof_kst": "2026-11-28T09:35:00",
+    "obs_feat_lag_sec": 241,
+    "signal_bar_ts": "2026-11-28T09:34",
+    "entry_ts": "2026-11-28T09:40",
+    "diff": "both"
+   },
+   {
+    "id": "UPBIT_GEN3-01703",
+    "symbol": "KRW-ARDR",
+    "pnl_pct": -0.908,
+    "calc_btc60": 0.2222,
+    "obs_btc60": 0.2624,
+    "calc_feat_bar": "2026-11-28T08:34",
+    "obs_feat_asof_kst": "2026-11-28T09:35:00",
+    "obs_feat_lag_sec": 241,
+    "signal_bar_ts": "2026-11-28T09:34",
+    "entry_ts": "2026-11-28T09:40",
+    "diff": "both"
+   },
+   {
+    "id": "UPBIT_GEN3-01704",
+    "symbol": "KRW-BLUR",
+    "pnl_pct": -1.068,
+    "calc_btc60": 0.1925,
+    "obs_btc60": 0.2624,
+    "calc_feat_bar": "2026-11-28T08:33",
+    "obs_feat_asof_kst": "2026-11-28T09:35:00",
+    "obs_feat_lag_sec": 241,
+    "signal_bar_ts": "2026-11-28T09:33",
+    "entry_ts": "2026-11-28T09:40",
+    "diff": "both"
+   },
+   {
+    "id": "UPBIT_GEN3-01705",
+    "symbol": "KRW-MPLX",
+    "pnl_pct": -0.603,
+    "calc_btc60": 0.1938,
+    "obs_btc60": 0.2624,
+    "calc_feat_bar": "2026-11-28T08:32",
+    "obs_feat_asof_kst": "2026-11-28T09:35:00",
+    "obs_feat_lag_sec": 241,
+    "signal_bar_ts": "2026-11-28T09:32",
+    "entry_ts": "2026-11-28T09:40",
+    "diff": "both"
+   },
+   {
+    "id": "UPBIT_GEN3-01706",
+    "symbol": "KRW-SLX",
+    "pnl_pct": 0.223,
+    "calc_btc60": 0.1715,
+    "obs_btc60": 0.297,
+    "calc_feat_bar": "2026-11-28T08:35",
+    "obs_feat_asof_kst": "2026-11-28T09:40:00",
+    "obs_feat_lag_sec": 234,
+    "signal_bar_ts": "2026-11-28T09:35",
+    "entry_ts": "2026-11-28T09:44",
+    "diff": "both"
+   },
+   {
+    "id": "UPBIT_GEN3-01707",
+    "symbol": "KRW-EGLD",
+    "pnl_pct": 4.922,
+    "calc_btc60": 0.1592,
+    "obs_btc60": 0.3031,
+    "calc_feat_bar": "2026-11-28T08:43",
+    "obs_feat_asof_kst": "2026-11-28T09:45:00",
+    "obs_feat_lag_sec": 231,
+    "signal_bar_ts": "2026-11-28T09:43",
+    "entry_ts": "2026-11-28T09:49",
+    "diff": "both"
+   },
+   {
+    "id": "UPBIT_GEN3-01708",
+    "symbol": "KRW-KAVA",
+    "pnl_pct": -0.384,
+    "calc_btc60": 0.1678,
+    "obs_btc60": 0.3031,
+    "calc_feat_bar": "2026-11-28T08:44",
+    "obs_feat_asof_kst": "2026-11-28T09:45:00",
+    "obs_feat_lag_sec": 231,
+    "signal_bar_ts": "2026-11-28T09:44",
+    "entry_ts": "2026-11-28T09:49",
+    "diff": "both"
+   },
+   {
+    "id": "UPBIT_GEN3-01709",
+    "symbol": "KRW-HYPER",
+    "pnl_pct": -1.277,
+    "calc_btc60": 0.2378,
+    "obs_btc60": 0.0516,
+    "calc_feat_bar": "2026-11-28T09:09",
+    "obs_feat_asof_kst": "2026-11-28T10:10:00",
+    "obs_feat_lag_sec": 242,
+    "signal_bar_ts": "2026-11-28T10:09",
+    "entry_ts": "2026-11-28T10:19",
+    "diff": "both"
+   },
+   {
+    "id": "UPBIT_GEN3-01710",
+    "symbol": "KRW-CVC",
+    "pnl_pct": -0.2,
+    "calc_btc60": 0.2983,
+    "obs_btc60": 0.2716,
+    "calc_feat_bar": "2026-11-28T09:19",
+    "obs_feat_asof_kst": "2026-11-28T10:20:00",
+    "obs_feat_lag_sec": 213,
+    "signal_bar_ts": "2026-11-28T10:19",
+    "entry_ts": "2026-11-28T10:24",
+    "diff": "both"
+   },
+   {
+    "id": "UPBIT_GEN3-01712",
+    "symbol": "KRW-CYBER",
+    "pnl_pct": 0.76,
+    "calc_btc60": 0.2428,
+    "obs_btc60": 0.2939,
+    "calc_feat_bar": "2026-11-28T09:27",
+    "obs_feat_asof_kst": "2026-11-28T10:30:00",
+    "obs_feat_lag_sec": 236,
+    "signal_bar_ts": "2026-11-28T10:27",
+    "entry_ts": "2026-11-28T10:34",
+    "diff": "both"
+   },
+   {
+    "id": "UPBIT_GEN3-01711",
+    "symbol": "KRW-AI",
+    "pnl_pct": 1.24,
+    "calc_btc60": 0.2354,
+    "obs_btc60": 0.2939,
+    "calc_feat_bar": "2026-11-28T09:28",
+    "obs_feat_asof_kst": "2026-11-28T10:30:00",
+    "obs_feat_lag_sec": 236,
+    "signal_bar_ts": "2026-11-28T10:28",
+    "entry_ts": "2026-11-28T10:35",
+    "diff": "both"
+   },
+   {
+    "id": "UPBIT_GEN3-01713",
+    "symbol": "KRW-USDS",
+    "pnl_pct": 49.85,
+    "calc_btc60": 0.2476,
+    "obs_btc60": 0.3551,
+    "calc_feat_bar": "2026-11-28T09:38",
+    "obs_feat_asof_kst": "2026-11-28T10:40:00",
+    "obs_feat_lag_sec": 210,
+    "signal_bar_ts": "2026-11-28T10:38",
+    "entry_ts": "2026-11-28T10:44",
+    "diff": "both"
+   },
+   {
+    "id": "UPBIT_GEN3-01714",
+    "symbol": "KRW-TFUEL",
+    "pnl_pct": -2.563,
+    "calc_btc60": 0.2612,
+    "obs_btc60": 0.3626,
+    "calc_feat_bar": "2026-11-28T09:45",
+    "obs_feat_asof_kst": "2026-11-28T10:50:00",
+    "obs_feat_lag_sec": 251,
+    "signal_bar_ts": "2026-11-28T10:45",
+    "entry_ts": "2026-11-28T10:55",
+    "diff": "both"
+   },
+   {
+    "id": "UPBIT_GEN3-01715",
+    "symbol": "KRW-BIGTIME",
+    "pnl_pct": -1.117,
+    "calc_btc60": 0.0516,
+    "obs_btc60": 0.3219,
+    "calc_feat_bar": "2026-11-28T10:09",
+    "obs_feat_asof_kst": "2026-11-28T11:10:00",
+    "obs_feat_lag_sec": 228,
+    "signal_bar_ts": "2026-11-28T11:09",
+    "entry_ts": "2026-11-28T11:14",
+    "diff": "both"
+   },
+   {
+    "id": "UPBIT_GEN3-01717",
+    "symbol": "KRW-WLFI",
+    "pnl_pct": -0.2,
+    "calc_btc60": 0.0516,
+    "obs_btc60": 0.3219,
+    "calc_feat_bar": "2026-11-28T10:09",
+    "obs_feat_asof_kst": "2026-11-28T11:10:00",
+    "obs_feat_lag_sec": 228,
+    "signal_bar_ts": "2026-11-28T11:09",
+    "entry_ts": "2026-11-28T11:14",
+    "diff": "both"
+   },
+   {
+    "id": "UPBIT_GEN3-01716",
+    "symbol": "KRW-PROS",
+    "pnl_pct": 0.362,
+    "calc_btc60": 0.0209,
+    "obs_btc60": 0.3219,
+    "calc_feat_bar": "2026-11-28T10:04",
+    "obs_feat_asof_kst": "2026-11-28T11:10:00",
+    "obs_feat_lag_sec": 228,
+    "signal_bar_ts": "2026-11-28T11:04",
+    "entry_ts": "2026-11-28T11:17",
+    "diff": "both"
+   },
+   {
+    "id": "UPBIT_GEN3-01718",
+    "symbol": "KRW-WAVES",
+    "pnl_pct": 1.464,
+    "calc_btc60": 0.1155,
+    "obs_btc60": 0.2601,
+    "calc_feat_bar": "2026-11-28T10:14",
+    "obs_feat_asof_kst": "2026-11-28T11:15:00",
+    "obs_feat_lag_sec": 238,
+    "signal_bar_ts": "2026-11-28T11:14",
+    "entry_ts": "2026-11-28T11:20",
+    "diff": "both"
+   },
+   {
+    "id": "UPBIT_GEN3-01719",
+    "symbol": "KRW-SKY",
+    "pnl_pct": 0.691,
+    "calc_btc60": 0.161,
+    "obs_btc60": 0.1409,
+    "calc_feat_bar": "2026-11-28T10:15",
+    "obs_feat_asof_kst": "2026-11-28T11:20:00",
+    "obs_feat_lag_sec": 377,
+    "signal_bar_ts": "2026-11-28T11:15",
+    "entry_ts": "2026-11-28T11:27",
+    "diff": "both"
+   },
+   {
+    "id": "UPBIT_GEN3-01720",
+    "symbol": "KRW-BEAM",
+    "pnl_pct": -0.432,
+    "calc_btc60": 0.3551,
+    "obs_btc60": -0.3208,
+    "calc_feat_bar": "2026-11-28T10:39",
+    "obs_feat_asof_kst": "2026-11-28T11:40:00",
+    "obs_feat_lag_sec": 345,
+    "signal_bar_ts": "2026-11-28T11:39",
+    "entry_ts": "2026-11-28T11:46",
+    "diff": "calc_only"
+   },
+   {
+    "id": "UPBIT_GEN3-01721",
+    "symbol": "KRW-HAEDAL",
+    "pnl_pct": -3.079,
+    "calc_btc60": 0.3551,
+    "obs_btc60": -0.3208,
+    "calc_feat_bar": "2026-11-28T10:39",
+    "obs_feat_asof_kst": "2026-11-28T11:40:00",
+    "obs_feat_lag_sec": 345,
+    "signal_bar_ts": "2026-11-28T11:39",
+    "entry_ts": "2026-11-28T11:46",
+    "diff": "calc_only"
+   },
+   {
+    "id": "UPBIT_GEN3-01722",
+    "symbol": "KRW-POWR",
+    "pnl_pct": -0.928,
+    "calc_btc60": 0.3551,
+    "obs_btc60": -0.3208,
+    "calc_feat_bar": "2026-11-28T10:39",
+    "obs_feat_asof_kst": "2026-11-28T11:40:00",
+    "obs_feat_lag_sec": 345,
+    "signal_bar_ts": "2026-11-28T11:39",
+    "entry_ts": "2026-11-28T11:46",
+    "diff": "calc_only"
+   },
+   {
+    "id": "UPBIT_GEN3-01725",
+    "symbol": "KRW-VIRTUAL",
+    "pnl_pct": -0.801,
+    "calc_btc60": 0.3626,
+    "obs_btc60": -0.4235,
+    "calc_feat_bar": "2026-11-28T10:49",
+    "obs_feat_asof_kst": "2026-11-28T11:55:00",
+    "obs_feat_lag_sec": 52,
+    "signal_bar_ts": "2026-11-28T11:49",
+    "entry_ts": "2026-11-28T11:56",
+    "diff": "calc_only"
+   },
+   {
+    "id": "UPBIT_GEN3-01723",
+    "symbol": "KRW-DKA",
+    "pnl_pct": 1.45,
+    "calc_btc60": 0.4304,
+    "obs_btc60": -0.4235,
+    "calc_feat_bar": "2026-11-28T10:51",
+    "obs_feat_asof_kst": "2026-11-28T11:55:00",
+    "obs_feat_lag_sec": 52,
+    "signal_bar_ts": "2026-11-28T11:51",
+    "entry_ts": "2026-11-28T11:56",
+    "diff": "calc_only"
+   },
+   {
+    "id": "UPBIT_GEN3-01724",
+    "symbol": "KRW-MON",
+    "pnl_pct": -0.934,
+    "calc_btc60": 0.3576,
+    "obs_btc60": -0.4235,
+    "calc_feat_bar": "2026-11-28T10:48",
+    "obs_feat_asof_kst": "2026-11-28T11:55:00",
+    "obs_feat_lag_sec": 52,
+    "signal_bar_ts": "2026-11-28T11:48",
+    "entry_ts": "2026-11-28T11:58",
+    "diff": "calc_only"
+   },
+   {
+    "id": "UPBIT_GEN3-01726",
+    "symbol": "KRW-ARDR",
+    "pnl_pct": -0.558,
+    "calc_btc60": 0.5565,
+    "obs_btc60": -0.355,
+    "calc_feat_bar": "2026-11-28T11:00",
+    "obs_feat_asof_kst": "2026-11-28T12:03:00",
+    "obs_feat_lag_sec": 71,
+    "signal_bar_ts": "2026-11-28T12:00",
+    "entry_ts": "2026-11-28T12:05",
+    "diff": "calc_only"
+   }
+  ]
+ },
+ "btc_basis": {
+  "usds_id": "UPBIT_GEN3-01713",
+  "trade": {
+   "signal_bar_ts": "2026-11-28T10:38",
+   "decision_epoch": 1795830210,
+   "entry_ts": "2026-11-28T10:44",
+   "entry_price": 5640.0,
+   "pnl_pct": 49.85
+  },
+  "variants": {
+   "signal_bar_직전완료봉": {
+    "bar": "2026-11-28T10:37",
+    "btc_ret_60m": 0.3564,
+    "r2_block": true,
+    "why": "신호봉 10:38 의 직전 완료봉 10:37 — 신호 판단 시점 기준"
+   },
+   "signal_bar_minus_60(원장 btc60 키)": {
+    "bar": "2026-11-28T09:38",
+    "btc_ret_60m": 0.2476,
+    "r2_block": true,
+    "why": "현재 원장 `btc60` 계산식(신호봉−60분) — MD·JSON 값이 갈린 원인"
+   },
+   "decision_완료봉": {
+    "bar": "2026-11-28T10:42",
+    "btc_ret_60m": 0.3034,
+    "r2_block": true,
+    "why": "판단 시각(수신 지연 포함)에 **완료된** 봉 — 판단 10:43:30 이면 10:42 봉"
+   },
+   "received_판단시각수신봉(shadow)": {
+    "bar": "2026-11-28T10:39",
+    "btc_ret_60m": 0.3551,
+    "r2_block": true,
+    "why": "shadow `feat_basis` — 판단 시각에 실제로 수신되어 있던 봉(수신 영수증 기준)"
+   },
+   "entry_bar_직전완료봉": {
+    "bar": "2026-11-28T10:43",
+    "btc_ret_60m": 0.2997,
+    "r2_block": true,
+    "why": "진입봉 직전 완료봉 — 진입가 기준 독립 재계산"
+   }
+  },
+  "note": {
+   "md_0.2480": {
+    "value": 0.2476,
+    "key": "signal_bar_minus_60(원장 btc60 키)",
+    "bar": "2026-11-28T09:38",
+    "why": "MD 본문의 +0.2480% 는 원장 `btc60`(신호봉−60분 봉) 값이다. '독립 재계산'이라는 라벨이 잘못 붙었다."
+   },
+   "json_0.2997": {
+    "value": 0.2997,
+    "key": "entry_bar_직전완료봉",
+    "bar": "2026-11-28T10:43",
+    "why": "JSON `btc60_calc` / `independent_calc` 는 진입봉 직전 완료봉 기준이다."
+   },
+   "unified_rule": "앞으로 '독립 재계산'은 **진입봉 직전 완료봉(entry−1분)** 한 가지로 통일하고, 신호봉·판단시각·수신봉 값은 변형으로만 병기한다. 01713 은 5개 기준 모두 ≥ 0 → 차단 판정 불변.",
+   "all_positive": true
+  }
+ },
+ "usds_sensitivity": {
+  "main_including_usds": {
+   "obs_basis": {
+    "n": 36,
+    "blocked_n": 28,
+    "block_rate_pct": 77.78,
+    "blocked_sum_pct": 23.368,
+    "blocked_mean_pct": 0.8346,
+    "kept_n": 8,
+    "kept_sum_pct": -2.807,
+    "kept_mean_pct": -0.3509,
+    "all_sum_pct": 20.561,
+    "all_mean_pct": 0.5711,
+    "blocked_minus_kept_pct": 1.1855
+   },
+   "calc_basis": {
+    "n": 36,
+    "blocked_n": 33,
+    "block_rate_pct": 91.67,
+    "blocked_sum_pct": 26.221,
+    "blocked_mean_pct": 0.7946,
+    "kept_n": 3,
+    "kept_sum_pct": -5.66,
+    "kept_mean_pct": -1.8867,
+    "all_sum_pct": 20.561,
+    "all_mean_pct": 0.5711,
+    "blocked_minus_kept_pct": 2.6813
+   }
+  },
+  "exclude_01713_only": {
+   "obs_basis": {
+    "n": 35,
+    "blocked_n": 27,
+    "block_rate_pct": 77.14,
+    "blocked_sum_pct": -26.482,
+    "blocked_mean_pct": -0.9808,
+    "kept_n": 8,
+    "kept_sum_pct": -2.807,
+    "kept_mean_pct": -0.3509,
+    "all_sum_pct": -29.289,
+    "all_mean_pct": -0.8368,
+    "blocked_minus_kept_pct": -0.6299
+   },
+   "calc_basis": {
+    "n": 35,
+    "blocked_n": 32,
+    "block_rate_pct": 91.43,
+    "blocked_sum_pct": -23.629,
+    "blocked_mean_pct": -0.7384,
+    "kept_n": 3,
+    "kept_sum_pct": -5.66,
+    "kept_mean_pct": -1.8867,
+    "all_sum_pct": -29.289,
+    "all_mean_pct": -0.8368,
+    "blocked_minus_kept_pct": 1.1483
+   }
+  },
+  "exclude_all_krw_usds": {
+   "obs_basis": {
+    "n": 34,
+    "blocked_n": 26,
+    "block_rate_pct": 76.47,
+    "blocked_sum_pct": -23.337,
+    "blocked_mean_pct": -0.8976,
+    "kept_n": 8,
+    "kept_sum_pct": -2.807,
+    "kept_mean_pct": -0.3509,
+    "all_sum_pct": -26.144,
+    "all_mean_pct": -0.7689,
+    "blocked_minus_kept_pct": -0.5467
+   },
+   "calc_basis": {
+    "n": 34,
+    "blocked_n": 31,
+    "block_rate_pct": 91.18,
+    "blocked_sum_pct": -20.484,
+    "blocked_mean_pct": -0.6608,
+    "kept_n": 3,
+    "kept_sum_pct": -5.66,
+    "kept_mean_pct": -1.8867,
+    "all_sum_pct": -26.144,
+    "all_mean_pct": -0.7689,
+    "blocked_minus_kept_pct": 1.2259
+   }
+  }
+ },
+ "forward_live": {
+  "at": "2026-11-28T14:51:46",
+  "n_closed": 43,
+  "stats": {
+   "n": 43,
+   "blocked_n": 28,
+   "block_rate_pct": 65.12,
+   "blocked_sum_pct": 23.368,
+   "blocked_mean_pct": 0.8346,
+   "kept_n": 15,
+   "kept_sum_pct": -17.44,
+   "kept_mean_pct": -1.1627,
+   "all_sum_pct": 5.928,
+   "all_mean_pct": 0.1379,
+   "blocked_minus_kept_pct": 1.9973
+  },
+  "quality": {
+   "definitions": {
+    "loss_removal_pct": "차단군 음수 손익 합 / 표본 전체 음수 손익 합",
+    "gain_preserved_pct": "잔존군 양수 손익 합 / 표본 전체 양수 손익 합",
+    "tail_capture_pct": "청산 손익 ≤ −3% 건 중 차단군 비율"
+   },
+   "blocked_loss_sum_pct": -36.144,
+   "blocked_loss_n": 20,
+   "blocked_gain_sum_pct": 59.512,
+   "blocked_gain_n": 8,
+   "loss_removal_pct": 62.8,
+   "gain_preserved_pct": 6.2,
+   "tail_n": 10,
+   "tail_blocked_n": 7,
+   "tail_sum_pct": -36.314,
+   "tail_capture_pct": 70.0
+  },
+  "top_gain": [
+   {
+    "id": "UPBIT_GEN3-01713",
+    "symbol": "KRW-USDS",
+    "pnl_pct": 49.85,
+    "block": true
+   },
+   {
+    "id": "UPBIT_GEN3-01707",
+    "symbol": "KRW-EGLD",
+    "pnl_pct": 4.922,
+    "block": true
+   },
+   {
+    "id": "UPBIT_GEN3-01695",
+    "symbol": "KRW-VVV",
+    "pnl_pct": 2.475,
+    "block": false
+   }
+  ],
+  "note": "shadow state 실시간 집계. 36건 코호트는 이 전진 표본의 부분집합이다."
+ },
+ "honest_subset_received_bar": {
+  "basis": "retro seed 중 feat_basis=received_bar(판단 시각 실제 수신봉) — 최초 수신 근거가 남아 있는 표본",
+  "n": 1299,
+  "stats": {
+   "n": 1299,
+   "blocked_n": 442,
+   "block_rate_pct": 34.03,
+   "blocked_sum_pct": -27.092,
+   "blocked_mean_pct": -0.0613,
+   "kept_n": 857,
+   "kept_sum_pct": 90.902,
+   "kept_mean_pct": 0.1061,
+   "all_sum_pct": 63.81,
+   "all_mean_pct": 0.0491,
+   "blocked_minus_kept_pct": -0.1674
+  },
+  "quality": {
+   "definitions": {
+    "loss_removal_pct": "차단군 음수 손익 합 / 표본 전체 음수 손익 합",
+    "gain_preserved_pct": "잔존군 양수 손익 합 / 표본 전체 양수 손익 합",
+    "tail_capture_pct": "청산 손익 ≤ −3% 건 중 차단군 비율"
+   },
+   "blocked_loss_sum_pct": -439.691,
+   "blocked_loss_n": 252,
+   "blocked_gain_sum_pct": 412.599,
+   "blocked_gain_n": 190,
+   "loss_removal_pct": 41.8,
+   "gain_preserved_pct": 63.0,
+   "tail_n": 110,
+   "tail_blocked_n": 54,
+   "tail_sum_pct": -491.437,
+   "tail_capture_pct": 49.1
+  }
+ },
+ "ledger_replay_1744": {
+  "note": "1,744건 재생 분해는 `gpt_99th_r2_usds_and_micro_20261128.json` 의 `item1_by_track` 값을 그대로 인용한다(재계산하면 캐시·정산 시각 차이로 1~3건 오차가 생긴다 — 98차 관측).",
+  "cited": {
+   "ALL": {
+    "n": 1744,
+    "sum": -39.085,
+    "mean": -0.0224,
+    "wins": 772,
+    "blocked_n": 592,
+    "block_rate_pct": 33.94,
+    "blocked_sum": -94.02,
+    "blocked_mean": -0.1588,
+    "blocked_loss_sum": 622.66,
+    "blocked_loss_n": 358,
+    "blocked_gain_sum": 528.64,
+    "blocked_gain_n": 234,
+    "kept_n": 1152,
+    "kept_sum": 54.935,
+    "kept_mean": 0.0477,
+    "kept_tail_n": 76,
+    "kept_tail_sum": -319.041,
+    "blocked_tail_n": 81,
+    "blocked_tail_sum": -363.346,
+    "tail_total_n": 157,
+    "tail_capture_pct": 51.6,
+    "net_gain_if_blocked": 94.02
+   },
+   "UPBIT_GEN3": {
+    "n": 1645,
+    "sum": -3.961,
+    "mean": -0.0024,
+    "wins": 736,
+    "blocked_n": 541,
+    "block_rate_pct": 32.89,
+    "blocked_sum": -54.328,
+    "blocked_mean": -0.1004,
+    "blocked_loss_sum": 526.152,
+    "blocked_loss_n": 323,
+    "blocked_gain_sum": 471.824,
+    "blocked_gain_n": 218,
+    "kept_n": 1104,
+    "kept_sum": 50.367,
+    "kept_mean": 0.0456,
+    "kept_tail_n": 53,
+    "kept_tail_sum": -245.685,
+    "blocked_tail_n": 53,
+    "blocked_tail_sum": -269.767,
+    "tail_total_n": 106,
+    "tail_capture_pct": 50.0,
+    "net_gain_if_blocked": 54.328
+   },
+   "UP_ZVOL_GATE": {
+    "n": 99,
+    "sum": -35.124,
+    "mean": -0.3548,
+    "wins": 36,
+    "blocked_n": 51,
+    "block_rate_pct": 51.52,
+    "blocked_sum": -39.692,
+    "blocked_mean": -0.7783,
+    "blocked_loss_sum": 96.508,
+    "blocked_loss_n": 35,
+    "blocked_gain_sum": 56.816,
+    "blocked_gain_n": 16,
+    "kept_n": 48,
+    "kept_sum": 4.568,
+    "kept_mean": 0.0952,
+    "kept_tail_n": 23,
+    "kept_tail_sum": -73.356,
+    "blocked_tail_n": 28,
+    "blocked_tail_sum": -93.579,
+    "tail_total_n": 51,
+    "tail_capture_pct": 54.9,
+    "net_gain_if_blocked": 39.692
+   }
+  }
+ },
+ "verdicts": {
+  "same_population": "✔ 같은 36건·같은 손익. 차이는 특징 기준 봉 하나(신호봉−60분 vs 판단시각 수신봉).",
+  "obs_vs_calc": "shadow 28건 차단/+23.368%p vs calc 33건 차단/+26.221%p — 33−28=5 차이는 calc_only 7건(합 −5.282)과 obs_only 2건(합 −8.135)이 서로 상쇄된 결과다.",
+  "block_effect_36": "36건에서 차단군 평균 +0.835% vs 잔존 −0.351% → 차단이 **+1.19%p/건 손해**(USDS 포함 본문 판정).",
+  "usds_sensitivity": "01713 제외 시 차단군 평균 −0.981% vs 잔존 −0.351% → 부호 반전. 판정이 단 1건(49.85%)에 걸려 있다.",
+  "usds_block_robust": "01713 은 5개 봉 기준 모두 btc60 ≥ 0 → R2 차단 판정은 기준과 무관하게 유지.",
+  "promotion": "차단율 77.8% > 사전 기준 35%, 청산 36 < 200, 일 1 < 5 → **승격 근거 없음(전진검증 중·비거래)**."
+ }
+}

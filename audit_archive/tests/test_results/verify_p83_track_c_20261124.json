@@ -1,0 +1,559 @@
+{
+ "track": "C",
+ "directive": "research/directives/gpt_83rd_directive_20261124.md",
+ "title": "04시 자동 보고 생성기 · 알림 체계 통합 · 7항 수치 정합 검증",
+ "started_at": "2026-11-24T13:55:19+09:00",
+ "workspace": "<WORKSPACE>",
+ "finished_at": "2026-11-24T13:55:56+09:00",
+ "total": 29,
+ "passed": 29,
+ "failed": 0,
+ "verdict": "PASS",
+ "tests": [
+  {
+   "id": "C01",
+   "name": "py_compile telegram_reporter.py",
+   "ok": true,
+   "cmd": "python3 -m py_compile telegram_reporter.py",
+   "rc": 0,
+   "detail": "",
+   "evidence": {
+    "stderr": ""
+   }
+  },
+  {
+   "id": "C02",
+   "name": "py_compile daily_report_generator.py",
+   "ok": true,
+   "cmd": "python3 -m py_compile daily_report_generator.py",
+   "rc": 0,
+   "detail": "",
+   "evidence": {
+    "stderr": ""
+   }
+  },
+  {
+   "id": "C03",
+   "name": "sh -n 📈-업비트-모의투자-분석/check.sh",
+   "ok": true,
+   "cmd": "sh -n 📈-업비트-모의투자-분석/check.sh",
+   "rc": 0,
+   "detail": "",
+   "evidence": {
+    "stderr": ""
+   }
+  },
+  {
+   "id": "C04",
+   "name": "sh -n 🇰🇷-한국주식-패턴-분석/check.sh",
+   "ok": true,
+   "cmd": "sh -n 🇰🇷-한국주식-패턴-분석/check.sh",
+   "rc": 0,
+   "detail": "",
+   "evidence": {
+    "stderr": ""
+   }
+  },
+  {
+   "id": "C05",
+   "name": "sh -n 🇺🇸-미국주식-패턴-분석/check.sh",
+   "ok": true,
+   "cmd": "sh -n 🇺🇸-미국주식-패턴-분석/check.sh",
+   "rc": 0,
+   "detail": "",
+   "evidence": {
+    "stderr": ""
+   }
+  },
+  {
+   "id": "C06",
+   "name": "백업 4종 sha256 무결성",
+   "ok": true,
+   "cmd": "sha256sum -c research/.p83_track_c/backup/SHA256SUMS.txt",
+   "rc": 0,
+   "detail": "",
+   "evidence": {
+    "backup_dir": "research/.p83_track_c/backup",
+    "detail": "4개 백업 해시 일치"
+   }
+  },
+  {
+   "id": "C07",
+   "name": "아침 브리핑 = 보관만(텔레그램 0건)",
+   "ok": true,
+   "cmd": "TG_MOCK_DIR=<WORKSPACE>/research/.p83_track_c/tests/run_morning/mock python3 research/telegram_reporter.py --morning --state-dir <WORKSPACE>/research/.p83_track_c/tests/run_morning/state --absorb-dir <WORKSPACE>/research/.p83_track_c/tests/run_morning/absorb",
+   "rc": 0,
+   "detail": "",
+   "evidence": {
+    "absorbed_file": "absorbed_20261124.jsonl",
+    "kind": "morning_briefing",
+    "telegram_sent": false,
+    "mock_deliveries": 0,
+    "stdout": ""
+   }
+  },
+  {
+   "id": "C08",
+   "name": "아침 브리핑 중복 통제(2회차 rc=1)",
+   "ok": true,
+   "cmd": "TG_MOCK_DIR=<WORKSPACE>/research/.p83_track_c/tests/run_morning/mock python3 research/telegram_reporter.py --morning --state-dir <WORKSPACE>/research/.p83_track_c/tests/run_morning/state --absorb-dir <WORKSPACE>/research/.p83_track_c/tests/run_morning/absorb  # 2회차",
+   "rc": 1,
+   "detail": "",
+   "evidence": {
+    "stderr": "telegram_reporter[morning]: 오늘 이미 처리"
+   }
+  },
+  {
+   "id": "C09",
+   "name": "06시 검수팩 = 내부 파일만(텔레그램 0건)",
+   "ok": true,
+   "cmd": "TG_MOCK_DIR=<WORKSPACE>/research/.p83_track_c/tests/run_audit/mock python3 research/telegram_reporter.py --audit-pack --state-dir <WORKSPACE>/research/.p83_track_c/tests/run_audit/state --absorb-dir <WORKSPACE>/research/.p83_track_c/tests/run_audit/absorb",
+   "rc": 0,
+   "detail": "",
+   "evidence": {
+    "file": "audit_pack_20261124.md",
+    "chars": 19452,
+    "head": "<!-- audit_pack 2026-11-24T13:55:23+09:00 KST · telegram_sent=false (83차 7-1: 06시 검수팩은 내부 파일만) -->\n\n# 피클 일일 GPT 검수용 브리핑 ",
+    "marker": {
+     "audit_pack_date": "2026-11-24",
+     "audit_pack_at": "2026-11-24T13:55:23+09:00",
+     "doc_path": "<WORKSPACE>/research/.p83_track_c/tests/run_audit/absorb/audit_pack_20261124.md",
+     "doc_chars": 11745,
+     "telegram_sent": false
+    }
+   }
+  },
+  {
+   "id": "C10",
+   "name": "검수팩 중복 통제(2회차 rc=1)",
+   "ok": true,
+   "cmd": "TG_MOCK_DIR=<WORKSPACE>/research/.p83_track_c/tests/run_audit/mock python3 research/telegram_reporter.py --audit-pack --state-dir <WORKSPACE>/research/.p83_track_c/tests/run_audit/state --absorb-dir <WORKSPACE>/research/.p83_track_c/tests/run_audit/absorb  # 2회차",
+   "rc": 1,
+   "detail": "",
+   "evidence": {
+    "stderr": "telegram_reporter[audit-pack]: 오늘 이미 만듦"
+   }
+  },
+  {
+   "id": "C11",
+   "name": "일일결산 = 04시 통합(보관·pending 삭제·텔레그램 0건)",
+   "ok": true,
+   "cmd": "TG_MOCK_DIR=<WORKSPACE>/research/.p83_track_c/tests/run_daily/mock python3 research/telegram_reporter.py --market upbit --state-dir <WORKSPACE>/research/.p83_track_c/tests/run_daily/state --absorb-dir <WORKSPACE>/research/.p83_track_c/tests/run_daily/absorb --daily-direct --delete-on-success",
+   "rc": 0,
+   "detail": "",
+   "evidence": {
+    "kinds": [
+     "daily_digest"
+    ],
+    "pending_deleted": true,
+    "snapshot_flags": {
+     "daily_direct_date": "2026-11-24",
+     "daily_direct_reason": "daily_due",
+     "daily_direct_telegram_sent": false
+    }
+   }
+  },
+  {
+   "id": "C12",
+   "name": "일일결산 하루 1회 중복 가드(rc=1)",
+   "ok": true,
+   "cmd": "TG_MOCK_DIR=<WORKSPACE>/research/.p83_track_c/tests/run_daily/mock python3 research/telegram_reporter.py --market upbit --state-dir <WORKSPACE>/research/.p83_track_c/tests/run_daily/state --absorb-dir <WORKSPACE>/research/.p83_track_c/tests/run_daily/absorb --daily-direct --delete-on-success  # 2회차",
+   "rc": 1,
+   "detail": "",
+   "evidence": {
+    "stderr": "telegram_reporter[upbit]: 오늘 일일결산 이미 처리(중복 방지)"
+   }
+  },
+  {
+   "id": "C13",
+   "name": "30분 정기 보고 중단 유지(rc=1·'생략')",
+   "ok": true,
+   "cmd": "TG_MOCK_DIR=<WORKSPACE>/research/.p83_track_c/tests/run_periodic/mock python3 research/telegram_reporter.py --market kr --state-dir <WORKSPACE>/research/.p83_track_c/tests/run_periodic/state --absorb-dir <WORKSPACE>/research/.p83_track_c/tests/run_periodic/absorb --delete-on-success",
+   "rc": 1,
+   "detail": "",
+   "evidence": {
+    "stderr": "telegram_reporter[kr]: 정기 보고 생략(사용자 지시 #15737 — 중요 신호·체결·일일결산만)",
+    "mock": 0
+   }
+  },
+  {
+   "id": "C14",
+   "name": "모의 발송 경로(TG_MOCK_DIR) 동작 — mock=true만 기록",
+   "ok": true,
+   "cmd": "TG_MOCK_DIR=<WORKSPACE>/research/.p83_track_c/tests/run_probe/mock python3 research/telegram_reporter.py --probe --state-dir <WORKSPACE>/research/.p83_track_c/tests/run_probe/state",
+   "rc": 0,
+   "detail": "",
+   "evidence": {
+    "mock_file": "research/.p83_track_c/tests/run_probe/mock/mock_delivery.jsonl"
+   }
+  },
+  {
+   "id": "C15",
+   "name": "POSID 알림 경로 보존(정적 검사)",
+   "ok": true,
+   "cmd": "grep -n build_posid_report research/telegram_reporter.py",
+   "rc": 0,
+   "detail": "",
+   "evidence": {}
+  },
+  {
+   "id": "C16",
+   "name": "POSID 실행 경로 무예외(rc 0/1)",
+   "ok": true,
+   "cmd": "python3 research/telegram_reporter.py --market posid --dry-run",
+   "rc": 1,
+   "detail": "",
+   "evidence": {
+    "stdout": "",
+    "stderr": "telegram_reporter[posid]: 보낼 pending 없음"
+   }
+  },
+  {
+   "id": "C17",
+   "name": "생성기 실행(rc=0·md/json 생성)",
+   "ok": true,
+   "cmd": "python3 research/daily_report_generator.py --cutoff '2026-11-24 04:00' --out-md <WORKSPACE>/research/.p83_track_c/tests/run_gen/preview.md --out-json <WORKSPACE>/research/.p83_track_c/tests/run_gen/preview.json --absorb-dir <WORKSPACE>/research/.p83_track_c/tests/run_gen/absorb",
+   "rc": 0,
+   "detail": "",
+   "evidence": {
+    "md_lines": 197,
+    "json_keys": [
+     "meta",
+     "headline",
+     "p82_reconciliation",
+     "markets",
+     "shadow_p78",
+     "delivery",
+     "absorbed",
+     "health"
+    ]
+   }
+  },
+  {
+   "id": "C18",
+   "name": "7-2 항목 9종 × 3시장 모두 존재",
+   "ok": true,
+   "cmd": "grep -c 항목 research/reports/daily_auto_preview_*.md",
+   "rc": 0,
+   "detail": "",
+   "evidence": {
+    "missing": [],
+    "counts": {
+     "(1) 실제 평가 범위와 공백": 3,
+     "(2) 신규 추천 ID와 서버 접수": 3,
+     "(3) 모의체결·확정 청산·미확정": 3,
+     "(4) 예측 상승폭·급등률 vs 실제값": 3,
+     "(5) 확률 보정": 3,
+     "(6) 포착률": 3,
+     "(7) 비용 차감 손익·낙폭": 3,
+     "(8) 이전 버전 대비 변화": 3,
+     "(9) 신규 연구·기각·Shadow 결과": 3
+    }
+   }
+  },
+  {
+   "id": "C19",
+   "name": "7-3·7-1 핵심 표기 존재(133/1.1765/1.2748/5.7277/3.6022/718)",
+   "ok": true,
+   "cmd": "grep",
+   "rc": 0,
+   "detail": "",
+   "evidence": {
+    "missing": []
+   }
+  },
+  {
+   "id": "C20",
+   "name": "7-3 수치 정합 5종 재계산 일치",
+   "ok": true,
+   "cmd": "python3 research/daily_report_generator.py ... (p82_reconciliation.checks)",
+   "rc": 0,
+   "detail": "",
+   "evidence": {
+    "checks": [
+     {
+      "check": "UP 24h 모의 청산 133건",
+      "ok": true,
+      "detail": "재계산 133건 (GEN3 123 + ZVOL 10)"
+     },
+     {
+      "check": "UP 133건 평균 +1.1765%",
+      "ok": true,
+      "detail": "재계산 +1.1765% vs 기록 1.1765%"
+     },
+     {
+      "check": "GEN3 123건 평균 +1.2748%",
+      "ok": true,
+      "detail": "재계산 +1.2748% vs 기록 1.2748%"
+     },
+     {
+      "check": "3슬롯 +5.7277% 재현",
+      "ok": true,
+      "detail": "재계산 +5.7277% vs 기록 5.7277% (MDD 재계산 +3.5010% · 보고값 3.501% · 차 0.10%p 미해명)"
+     },
+     {
+      "check": "텔레그램 718 = 서버 접수된 점검 메시지",
+      "ok": true,
+      "detail": "tag=[테스트 · 🧪점검] <b>82차 message_id 원장 실증</b> · server_accepted=True · refs=049cde527406b6df4a98/trade=None"
+     }
+    ],
+    "recomputed": {
+     "up_total_n": 133,
+     "up_total_sum_pct": 156.472,
+     "up_total_mean_pct": 1.1765,
+     "gen3_n": 123,
+     "gen3_mean_pct": 1.2748,
+     "zvol_n": 10,
+     "zvol_mean_pct": -0.0332,
+     "slot3_return_pct": 5.7277,
+     "slot3_mdd_pct": 3.501,
+     "slot3_skipped": 105
+    }
+   }
+  },
+  {
+   "id": "C21",
+   "name": "04:00 경계 — 창 내 거래는 모두 exit<04:00 (GEN3 123·UP 합 133)",
+   "ok": true,
+   "cmd": "python3 research/daily_report_generator.py ... (markets.UP.tracks[0].trades_window)",
+   "rc": 0,
+   "detail": "",
+   "evidence": {
+    "closed_in_window": 123,
+    "trades_checked": 123,
+    "closed_after_cutoff": 220
+   }
+  },
+  {
+   "id": "C22",
+   "name": "04:04 확정 거래는 settled 기준에서 제외(00614: exit 00:47·settled 04:00:22)",
+   "ok": true,
+   "cmd": "journal: forward_trades_gen3.json settled_at 배치 04:00:22",
+   "rc": 0,
+   "detail": "",
+   "evidence": {
+    "trade": {
+     "id": "UPBIT_GEN3-00614",
+     "symbol": "KRW-MORPHO",
+     "pnl": 5.185,
+     "entry_ep": 1795442160.0,
+     "exit_ep": 1795448820.0,
+     "reason": "120분 만기"
+    },
+    "exit_basis": 123,
+    "settled_basis": 117
+   }
+  },
+  {
+   "id": "C23",
+   "name": "배지 기본값 = 자동 생성 · AI 검수 대기",
+   "ok": true,
+   "cmd": "grep 배지",
+   "rc": 0,
+   "detail": "",
+   "evidence": {}
+  },
+  {
+   "id": "C24",
+   "name": "AI 검수 마커 있으면 배지 = AI 검수 완료",
+   "ok": true,
+   "cmd": "python3 research/daily_report_generator.py --cutoff '2026-11-24 04:00' --out-md <WORKSPACE>/research/.p83_track_c/tests/run_gen/preview.md --out-json <WORKSPACE>/research/.p83_track_c/tests/run_gen/preview.json --absorb-dir <WORKSPACE>/research/.p83_track_c/tests/run_gen/absorb  # 마커 존재",
+   "rc": 0,
+   "detail": "",
+   "evidence": {
+    "badge_line": "> **상태 배지: `AI 검수 완료`** · 검수 마커 research/.p83_track_c/tests/run_gen/absorb/ai_review_20261124.json"
+   }
+  },
+  {
+   "id": "C25",
+   "name": "생성기 --send = 모의 1건·marker 기록",
+   "ok": true,
+   "cmd": "TG_MOCK_DIR=<WORKSPACE>/research/.p83_track_c/tests/run_gen_send/mock python3 research/daily_report_generator.py --cutoff '2026-11-24 04:00' --out-md <WORKSPACE>/research/.p83_track_c/tests/run_gen_send/p.md --out-json <WORKSPACE>/research/.p83_track_c/tests/run_gen_send/p.json --absorb-dir <WORKSPACE>/research/.p83_track_c/tests/run_gen_send/absorb --send",
+   "rc": 0,
+   "detail": "",
+   "evidence": {
+    "mock_lines": 1,
+    "marker": {
+     "date": "20261124",
+     "cutoff": "2026-11-24 04:00",
+     "sent_at": "2026-11-24T13:55:43+09:00",
+     "text_sha16": "b428a3c725aeb4a3",
+     "message_id": "900001",
+     "mock": true
+    },
+    "stdout": "search/.p83_track_c/tests/run_gen_send/p.md\", \"json\": \"<WORKSPACE>/research/.p83_track_c/tests/run_gen_send/p.json\", \"note\": \"발송함(message_id=900001)\", \"cutoff\": \"2026-11-24 04:00\", \"up_confirmed\": 133}"
+   }
+  },
+  {
+   "id": "C26",
+   "name": "04시 보고 중복 가드(같은 본문 2회차 미발송)",
+   "ok": true,
+   "cmd": "TG_MOCK_DIR=<WORKSPACE>/research/.p83_track_c/tests/run_gen_send/mock python3 research/daily_report_generator.py --cutoff '2026-11-24 04:00' --out-md <WORKSPACE>/research/.p83_track_c/tests/run_gen_send/p.md --out-json <WORKSPACE>/research/.p83_track_c/tests/run_gen_send/p.json --absorb-dir <WORKSPACE>/research/.p83_track_c/tests/run_gen_send/absorb --send  # 2회차",
+   "rc": 0,
+   "detail": "",
+   "evidence": {
+    "stdout": "/tests/run_gen_send/p.md\", \"json\": \"<WORKSPACE>/research/.p83_track_c/tests/run_gen_send/p.json\", \"note\": \"오늘 같은 회차 이미 발송(중복 가드 · message_id=900001)\", \"cutoff\": \"2026-11-24 04:00\", \"up_confirmed\": 133}"
+   }
+  },
+  {
+   "id": "C27",
+   "name": "재실행 시 고정창 집계 동일(결정성)",
+   "ok": true,
+   "cmd": "python3 research/daily_report_generator.py --cutoff '2026-11-24 04:00' --out-md <WORKSPACE>/research/.p83_track_c/tests/run_gen/preview.md --out-json <WORKSPACE>/research/.p83_track_c/tests/run_gen/preview.json --absorb-dir <WORKSPACE>/research/.p83_track_c/tests/run_gen/absorb  # 2회 실행 후 고정창 수치 비교",
+   "rc": 0,
+   "detail": "",
+   "evidence": {
+    "live_sections_that_moved": [
+     "meta",
+     "health"
+    ],
+    "core_a": {
+     "p82": {
+      "up_total_n": 133,
+      "up_total_sum_pct": 156.472,
+      "up_total_mean_pct": 1.1765,
+      "gen3_n": 123,
+      "gen3_mean_pct": 1.2748,
+      "zvol_n": 10,
+      "zvol_mean_pct": -0.0332,
+      "slot3_return_pct": 5.7277,
+      "slot3_mdd_pct": 3.501,
+      "slot3_skipped": 105
+     },
+     "headline": {
+      "up_confirmed_in_window": 133,
+      "kr_confirmed_in_window": 0,
+      "us_confirmed_in_window": 0,
+      "up_mean_pnl_window": 1.1765,
+      "rec_ids_proven_sent": 7
+     },
+     "tracks": {
+      "UP": {
+       "UPBIT_GEN3": [
+        123,
+        156.804
+       ],
+       "UP_ZVOL_GATE": [
+        10,
+        -0.332
+       ],
+       "UPBIT_GEN2": [
+        0,
+        null
+       ]
+      },
+      "KR": {
+       "KR_S16": [
+        0,
+        null
+       ],
+       "KR_VCP": [
+        0,
+        null
+       ]
+      },
+      "US": {
+       "US_GEN16": [
+        0,
+        null
+       ],
+       "US_WAVE_RANK": [
+        0,
+        null
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "C28",
+   "name": "운영 텔레그램 발송 원장 0건 증가(무접촉 증명)",
+   "ok": true,
+   "cmd": "telegram_delivery.jsonl 5곳 sha256·줄 수 before/after 비교",
+   "rc": 0,
+   "detail": "",
+   "evidence": {
+    "before": {
+     "scheduled-actions/📈-업비트-모의투자-분석/state/telegram_delivery.jsonl": {
+      "lines": 13,
+      "sha256": "7f8b0f588888e54f986a13af44f14bab3b3479dd67d60a75da9c83918f23f45e"
+     },
+     "scheduled-actions/📊-업비트-전진검증-채점/state/telegram_delivery.jsonl": {
+      "lines": 8,
+      "sha256": "edff80cd9771cc096980cb1821c2c0af3c1c03b7ba7eeb6c9cb4a2fb8c636c19"
+     },
+     "scheduled-actions/🇰🇷-한국주식-패턴-분석/state/telegram_delivery.jsonl": {
+      "lines": 0,
+      "sha256": null
+     },
+     "scheduled-actions/🇺🇸-미국주식-패턴-분석/state/telegram_delivery.jsonl": {
+      "lines": 0,
+      "sha256": null
+     },
+     "scheduled-actions/🏛️-우체국금융개발원-이전-감시/state/telegram_delivery.jsonl": {
+      "lines": 0,
+      "sha256": null
+     }
+    },
+    "after": {
+     "scheduled-actions/📈-업비트-모의투자-분석/state/telegram_delivery.jsonl": {
+      "lines": 13,
+      "sha256": "7f8b0f588888e54f986a13af44f14bab3b3479dd67d60a75da9c83918f23f45e"
+     },
+     "scheduled-actions/📊-업비트-전진검증-채점/state/telegram_delivery.jsonl": {
+      "lines": 8,
+      "sha256": "edff80cd9771cc096980cb1821c2c0af3c1c03b7ba7eeb6c9cb4a2fb8c636c19"
+     },
+     "scheduled-actions/🇰🇷-한국주식-패턴-분석/state/telegram_delivery.jsonl": {
+      "lines": 0,
+      "sha256": null
+     },
+     "scheduled-actions/🇺🇸-미국주식-패턴-분석/state/telegram_delivery.jsonl": {
+      "lines": 0,
+      "sha256": null
+     },
+     "scheduled-actions/🏛️-우체국금융개발원-이전-감시/state/telegram_delivery.jsonl": {
+      "lines": 0,
+      "sha256": null
+     }
+    },
+    "changed": []
+   }
+  },
+  {
+   "id": "C29",
+   "name": "check.sh 연결 정적 확인(호출 유지·08:30 예산 축소 제거)",
+   "ok": true,
+   "cmd": "grep --audit-pack/--morning/--daily-direct scheduled-actions/*/check.sh",
+   "rc": 0,
+   "detail": "",
+   "evidence": {}
+  }
+ ],
+ "fingerprints": {
+  "research/telegram_reporter.py": "29c53872d45634e377d025a8aaa1bf9f0ee16725fbf8859f1fce90c104c7889b",
+  "research/daily_report_generator.py": "0b416147496af3d53a06a30110934b0860dce8c803826e32070a3985c359bf0f",
+  "scheduled-actions/📈-업비트-모의투자-분석/check.sh": "3df6e3cb98bd954d2ea0a806ec604387c5c7205e047032fe35041b265c25b9e1",
+  "scheduled-actions/🇰🇷-한국주식-패턴-분석/check.sh": "40a2844dc204f5b0b9208e324153a95985fb121fcee743d5eda16bcf2436a151",
+  "scheduled-actions/🇺🇸-미국주식-패턴-분석/check.sh": "62adfc9651e242a52a700bfbac7f2bfdc52cce4c4d9284f161435fcb98b0e448",
+  "research/reports/daily_auto_preview_20261124.md": "a9cbaafbd52306cd085100d46960ac0a0bf03128ed1b8c4dc4f2b6cdc13e1ffb",
+  "research/evaluation_summaries/daily_auto_preview_20261124.json": "db3a5c572b690cb28d8109d26e37be1ee706bbad0b648f83af8d6123f33444e8"
+ },
+ "backups": {
+  "dir": "research/.p83_track_c/backup",
+  "files": {
+   "check.sh.us.bak_20261124": "f3290db6c59f6e0ebe3d5a684902d33fcc31dc7b3e9bc896bc0948d34df02175",
+   "check.sh.upbit.bak_20261124": "68917c640d104ac9003322f012e2f120a106a06975b3cd77c8f54e06437d7461",
+   "telegram_reporter.py.bak_20261124": "28a40c12843d9aba82614a41f005602e3ab22276c4a300bea48a0ad0b5615dc3",
+   "check.sh.kr.bak_20261124": "b657f5d289533f9838db58a1bc92871d984c99c01948fc971b6c1f5b784af650"
+  },
+  "restore_cmd": "cp research/.p83_track_c/backup/telegram_reporter.py.bak_20261124 research/telegram_reporter.py && cp research/.p83_track_c/backup/check.sh.upbit.bak_20261124 'scheduled-actions/📈-업비트-모의투자-분석/check.sh' && cp research/.p83_track_c/backup/check.sh.kr.bak_20261124 'scheduled-actions/🇰🇷-한국주식-패턴-분석/check.sh' && cp research/.p83_track_c/backup/check.sh.us.bak_20261124 'scheduled-actions/🇺🇸-미국주식-패턴-분석/check.sh'"
+ },
+ "repro_commands": [
+  "python3 research/.p83_track_c/tests/run_tests.py",
+  "python3 research/daily_report_generator.py --cutoff '2026-11-24 04:00'",
+  "TG_MOCK_DIR=/tmp/mock python3 research/telegram_reporter.py --audit-pack --state-dir /tmp/st --absorb-dir /tmp/ab",
+  "sh -n 'scheduled-actions/📈-업비트-모의투자-분석/check.sh'"
+ ]
+}

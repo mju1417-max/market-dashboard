@@ -1,0 +1,381 @@
+{
+ "generated_at": "2026-11-22T11:53:57+09:00",
+ "task": "제55차 독립 코드 감사 후속 지시(#11711) P0·P1 — 수량청산·오류전파·실행출처·WS300 비교",
+ "run_tag": "p55-prospective-shadow/1.0.0",
+ "schema": "p55-prospective-ledger/1.0.0",
+ "items": [
+  {
+   "n": 1,
+   "name": "P0-1 수량 기반 청산·손익(qty_v2)",
+   "status": "done",
+   "design": "entry_filled_qty 저장 → remaining_qty 만큼 bid 사다리 소진, 부분청산은 exit_fills 누적·포지션 유지",
+   "accounting_version": "qty_v2",
+   "legacy_version": "qty_v1_legacy(읽기 유도)",
+   "tests": [
+    "qty_v2_buy100_sell110_qty_preserved",
+    "qty_v2_buy100_sell110_pnl_10pct",
+    "qty_v2_old_krw_budget_would_undersell",
+    "qty_v2_accounting_version_recorded",
+    "qty_v2_buy100_sell95_partial_keeps_position",
+    "qty_v2_partial_amounts_separated",
+    "qty_v2_remaining_qty_carried_to_next_tick",
+    "qty_v2_partial_then_full_close_consistent",
+    "qty_v2_exit_fills_append_only",
+    "qty_v2_fill_quantities_sum_to_entry_qty"
+   ]
+  },
+  {
+   "n": 2,
+   "name": "P0-2 청산 오류·신규 tick_id·감시기 오류 전파",
+   "status": "done",
+   "propagation": [
+    "exit_diag.error→errors",
+    "→ticks.errors/exit_error",
+    "→watchdog consecutive_errors"
+   ],
+   "tick_verification": "ticks.jsonl + last_tick.json + DB 3곳 대조(삽입 전/후)",
+   "watchdog_exit_codes": {
+    "normal": 1,
+    "alert": 2,
+    "failure": 2
+   },
+   "tests": "S_exit_error·S_tick_persist 12/12"
+  },
+  {
+   "n": 3,
+   "name": "P1-1 실행 출처 분리·중복 원인·실측 vs 미러",
+   "status": "done",
+   "ticks_total": 42,
+   "by_run_source": {
+    "scheduled": {
+     "ticks": 23,
+     "new_round": 23,
+     "duplicates": 0
+    },
+    "manual_or_verification": {
+     "ticks": 17,
+     "new_round": 0,
+     "duplicates": 17
+    },
+    "manual_check": {
+     "ticks": 2,
+     "new_round": 0,
+     "duplicates": 2
+    }
+   },
+   "recorded_run_source": 8,
+   "legacy_inferred": 34,
+   "duplicate_cause": "예약 tick 직후 같은 회차에 수동/검증 check 실행(체크 위상 겹침) → round_already_evaluated",
+   "mirror": {
+    "snapshot_at": "2026-11-22T11:46:47+09:00",
+    "behind_ticks_before": 7,
+    "behind_seconds_before": 1815.0,
+    "content_equal_after": true,
+    "sha_equal_after": false,
+    "file_sha_note": "SQLite backup 사본은 페이지 배치가 달라 파일 SHA-256 은 원본과 다를 수 있다. 그래서 행 수·tick_id 집합·최종 시각을 내용 동일성 근거로 함께 기록한다."
+   }
+  },
+  {
+   "n": 4,
+   "name": "P1-2 300종목 WS 특징 독립 전진 비교",
+   "status": "measured_with_limit",
+   "strategy_version": "ws_300_v2",
+   "provenance": "ws_feature_research_v2",
+   "requested_symbols": 295,
+   "closed_bars": 345,
+   "compared": 250,
+   "distinct_symbols": 76,
+   "same_asof": {
+    "symbols": 55,
+    "feature_equal": 55,
+    "signal_equal": 55,
+    "bar_values_equal": 55,
+    "feature_max_abs_diff": 0.0,
+    "note": "수집기 DB 가 같은 as_of 봉을 가진 종목만 '같은 시각' 비교로 센다. DB 가 5분 뒤처져 있으면 a_last_age_min>0 이고 특징이 다른 것이 정상이다(그 차이가 WS 경로의 신선도 이점이다)."
+   },
+   "ws_lag": {
+    "n": 250,
+    "p50": -90.02,
+    "p90": -49.03,
+    "max": -38.03,
+    "all_before_decision": 250
+   },
+   "db_lag": {
+    "symbols_db_behind": 195,
+    "note": "as_of 봉을 DB 가 아직 못 받은 종목 수"
+   },
+   "bar_availability": {
+    "symbols_checked": 250,
+    "all_bars_available": 247,
+    "symbols_with_late_bars": 3,
+    "feature_bar_refs_checked": 6750,
+    "feature_bar_violations": 75,
+    "removal_test_checked": 250,
+    "removal_test_equal": 247
+   },
+   "late_symbols": [
+    {
+     "symbol": "KRW-BLEND",
+     "round_at": "2026-11-22T11:35:00+09:00",
+     "features": 25
+    },
+    {
+     "symbol": "KRW-ENS",
+     "round_at": "2026-11-22T11:35:00+09:00",
+     "features": 25
+    },
+    {
+     "symbol": "KRW-ETC",
+     "round_at": "2026-11-22T11:35:00+09:00",
+     "features": 25
+    }
+   ],
+   "rest_calls": 0,
+   "ops_429_delta": 0,
+   "ledger_separate": true,
+   "aggregation_with_p1_p2": false
+  },
+  {
+   "n": 5,
+   "name": "회귀검증·ZIP SHA-256 100% 일치",
+   "status": "done",
+   "verify": {
+    "pass_": 287,
+    "fail": 0,
+    "total": 287
+   },
+   "regression": {
+    "pass_": 35,
+    "fail": 0
+   },
+   "hashes_equal": [
+    "file",
+    "zip_member",
+    "manifest",
+    "report",
+    "summary"
+   ],
+   "secrets_and_identifiers": 0
+  },
+  {
+   "n": 6,
+   "name": "보고서·요약·텔레그램 통지",
+   "status": "done",
+   "report": "research/reports/gpt_p55_code_audit_followup_20261122.md",
+   "telegram": "[변경적용 · 코드감사후속(수량청산·오류전파)]"
+  }
+ ],
+ "hashes": {
+  "runner": {
+   "path": "<WORKSPACE>/research/p55_prospective_shadow_runner.py",
+   "sha256": "cc61c8edd65f119f92dece4e66a02a7632e92f095c290075145211d30308fe4b"
+  },
+  "verify": {
+   "path": "<WORKSPACE>/research/verify_p55_prospective_shadow.py",
+   "sha256": "27e09ff48f539531eb2955fedfb7b8f2a2ffccf69761363685ed8fba77c622ba"
+  },
+  "bridge": {
+   "path": "<WORKSPACE>/research/p55_ws_feature_bridge.py",
+   "sha256": "66f1324c7740deba81472100247bd641cb94f7f218d07b4bc2ad0e32a30cfd05"
+  },
+  "bridge_v2": {
+   "path": "<WORKSPACE>/research/p55_ws_feature_bridge_v2.py",
+   "sha256": "67c91c106c23b0fea25296acc9d6690ea7eaac45f0b8da2e27e3ea9593ad3d5f"
+  },
+  "ledger_audit": {
+   "path": "<WORKSPACE>/research/p55_ledger_audit.py",
+   "sha256": "50b9747b18ceb909f02f0080e48417af35ea00e740023a0d6a4c2afa39b87925"
+  },
+  "watchdog": {
+   "path": "<WORKSPACE>/research/p55_shadow_watchdog.py",
+   "sha256": "7aa797654f3aa45bcb2ce4d81f7305e3c7c85153848cb27b7a6906bb474414cc"
+  },
+  "p54_source": {
+   "path": "<WORKSPACE>/research/p54_track_b_precursor_chasing.py",
+   "sha256": "3eb0854ca54424de323cfcbc267bd716446aef9240d07c4b36ab42858c0d0a32"
+  },
+  "check_sh": {
+   "path": "<WORKSPACE>/scheduled-actions/🔬-p1-p2-독립-shadow-전진/check.sh",
+   "sha256": "432e9419ee3f968be1f403cae674100e3673172d8496b9fd59f6a6d9db32fa0e"
+  },
+  "action_md": {
+   "path": "<WORKSPACE>/scheduled-actions/🔬-p1-p2-독립-shadow-전진/action.md",
+   "sha256": "f43093ae3d5cd4d0a968895cdf73e23cf7ab4c78e5ec44b095bd751f5a9c53e8"
+  },
+  "zip_sha256": "3e9e6d1d33a14f8a361f3140e7d8d63a0f17024bb17c355f48d21ef431d9dab2"
+ },
+ "regression": {
+  "pass_": 35,
+  "fail": 0,
+  "db_sha256": "30d2bb49297bb982f55f597e1a4b14de5ce959fd8cebffd187d7ff706e206021",
+  "tests": [
+   "late_arrival_KRW-POD",
+   "late_arrival_KRW-PUFFER",
+   "event_id_deterministic",
+   "append_only_insert_or_ignore",
+   "append_only_delete_blocked",
+   "append_only_decision_immutable",
+   "append_only_no_rejection_delete",
+   "append_only_rejection_immutable",
+   "event_onset_null_at_insert",
+   "event_onset_equals_cutoff_blocked",
+   "realized_requires_both_prices",
+   "net_requires_realized",
+   "bar_price_source_forbidden",
+   "physical_separation",
+   "no_replay_promotion",
+   "depth_full_fill",
+   "depth_partial_fill_amount",
+   "depth_unfilled_below_floor",
+   "stale_quote_blocks_entry",
+   "bar_quality_clean",
+   "bar_quality_missing_bar",
+   "bar_quality_incomplete_bar",
+   "exit_depth_shortfall_no_fake_fill",
+   "exit_fills_when_depth_sufficient",
+   "exit_partial_then_full_ledger_rows",
+   "qty_v2_buy100_sell110_qty_preserved",
+   "qty_v2_buy100_sell110_pnl_10pct",
+   "qty_v2_old_krw_budget_would_undersell",
+   "qty_v2_accounting_version_recorded",
+   "qty_v2_buy100_sell95_partial_keeps_position",
+   "qty_v2_partial_amounts_separated",
+   "qty_v2_remaining_qty_carried_to_next_tick",
+   "qty_v2_partial_then_full_close_consistent",
+   "qty_v2_exit_fills_append_only",
+   "qty_v2_fill_quantities_sum_to_entry_qty"
+  ]
+ },
+ "verify": {
+  "pass_": 287,
+  "fail": 0,
+  "total": 287,
+  "sections": {
+   "A_artifacts": {
+    "n": 27,
+    "passed": 27
+   },
+   "B_schema": {
+    "n": 17,
+    "passed": 17
+   },
+   "C_causality": {
+    "n": 7,
+    "passed": 7
+   },
+   "D_regression": {
+    "n": 8,
+    "passed": 8
+   },
+   "E_quotes_p3": {
+    "n": 14,
+    "passed": 14
+   },
+   "F_append_only": {
+    "n": 7,
+    "passed": 7
+   },
+   "G_separation": {
+    "n": 6,
+    "passed": 6
+   },
+   "H_privacy": {
+    "n": 1,
+    "passed": 1
+   },
+   "I_package": {
+    "n": 16,
+    "passed": 16
+   },
+   "J_scheduled": {
+    "n": 15,
+    "passed": 15
+   },
+   "K_report": {
+    "n": 29,
+    "passed": 29
+   },
+   "L_bar_quality": {
+    "n": 10,
+    "passed": 10
+   },
+   "M_depth_fill": {
+    "n": 9,
+    "passed": 9
+   },
+   "N_independent_exit": {
+    "n": 5,
+    "passed": 5
+   },
+   "O_watchdog": {
+    "n": 8,
+    "passed": 8
+   },
+   "P_ws_bridge": {
+    "n": 7,
+    "passed": 7
+   },
+   "Q_hash": {
+    "n": 39,
+    "passed": 39
+   },
+   "R_entry_integration": {
+    "n": 7,
+    "passed": 7
+   },
+   "S_exit_error": {
+    "n": 4,
+    "passed": 4
+   },
+   "S_tick_persist": {
+    "n": 8,
+    "passed": 8
+   },
+   "T_run_source": {
+    "n": 10,
+    "passed": 10
+   },
+   "T_duplicate": {
+    "n": 5,
+    "passed": 5
+   },
+   "T_mirror": {
+    "n": 7,
+    "passed": 7
+   },
+   "U_ws300": {
+    "n": 21,
+    "passed": 21
+   }
+  }
+ },
+ "live_ledger": {
+  "ticks": 49,
+  "first_run_at": "2026-11-22T09:56:22+09:00",
+  "last_run_at": "2026-11-22T11:53:48+09:00",
+  "normal_rounds": 25,
+  "error_ticks": 0,
+  "gap_min": {
+   "n": 48,
+   "p50": 1.57,
+   "max": 5.62,
+   "gaps_over_12min": 0
+  },
+  "rows": 0,
+  "priced": 0,
+  "exited": 0,
+  "net_sum": null,
+  "rounds_evaluated": 25,
+  "db_sha256": "1e7b3aa9be8e0bf0b89fb3c15f4b9d09d75ecf9f361c05a56cf8aec5078496a4"
+ },
+ "boundaries": {
+  "ops_files_unchanged": true,
+  "rest_calls": 0,
+  "ops_429_delta": 0,
+  "frozen_params_changed": false,
+  "frozen_code_sha256": "3eb0854ca54424de323cfcbc267bd716446aef9240d07c4b36ab42858c0d0a32",
+  "auto_orders": false,
+  "live_ledger_append_only": true
+ },
+ "note": "표본이 0이면 0으로 적는다. 미달 3건(WS 봉 가용성)도 그대로 기록했다."
+}

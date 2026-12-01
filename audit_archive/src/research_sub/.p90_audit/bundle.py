@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+import json
+from datetime import datetime, timezone, timedelta
+KST=timezone(timedelta(hours=9))
+L=lambda p: json.load(open(f'.p90_audit/{p}'))
+snap=L('snapshot.json'); p0=L('p0.json'); p1=L('p1b.json'); p1old=L('p1.json'); p12=L('p12.json')
+pf=L('pfinal.json'); ttl=L('ttl.json'); recon=L('p2_recon.json'); sig=L('sig.json')
+shadow=json.load(open('<WORKSPACE>/scheduled-actions/🔬-up-shadow-entry-gap-r2/state/shadow_entry_gap_status.json'))
+p1p2={'P1_rule_struct':{'n':3,'wins':1,'mean_pct':0.7445,'pf':1.827,'top3_excl':None},
+      'P2_natural_rule_chase_demote':{'n':7,'wins':3,'mean_pct':1.5186,'pf':1.899,'top3_excl':-2.957}}
+
+out={
+ 'schema':'gpt_90th_2136_audit/1.0',
+ 'generated_at_kst':datetime.now(KST).isoformat(timespec='seconds'),
+ 'directive':'research/directives/gpt_90th_2136_audit_20261126.md (#19153, 2026-11-26 21:36 KST)',
+ 'boundaries':{'read_only':True,'prod_ledger_writes':0,'live_enabled':False,'send_lock':'유지','strategy_change':0,
+               'scheduled_registration':0,'code_change':0,'telegram_sent':0},
+ 'ledger_snapshot':snap,
+ 'p0_1':{
+   'identification':{
+     'd13':{'value_from_gpt':{'n':13,'wins':7,'sum_pct':26.247},
+            'ledger':{'ids':['UPBIT_GEN3-01399','UPBIT_GEN3-01411'],'n':13,'wins':7,'sum_pct':26.246,'diff_pct':-0.001,
+                      'exit_range':p0['d13']['exit_range']},
+            'snapshot_diff':{'from':{'commit':'f006167','published_at':'2026-11-26 19:05:31','cache_generated_at':'2026-11-26 18:40:29',
+                                     'forward_closed':1401,'wins':605,'sum_pct':-78.981},
+                             'to':{'commit':'82e032e','published_at':'2026-11-26 20:05:06','cache_generated_at':'2026-11-26 20:04:50',
+                                   'forward_closed':1414,'wins':612,'sum_pct':-52.734},
+                             'arith':{'n':1414-1401,'wins':612-605,'sum_pct':round(-52.734+78.981,3)}},
+            'verdict':'일치(행별 3자리 반올림 0.001)'},
+     'd24':{'value_from_gpt':{'n':24,'wins':12,'sum_pct':33.249},
+            'ledger':{'ids':['UPBIT_GEN3-01388','UPBIT_GEN3-01411'],'n':24,'wins':12,'sum_pct':33.247,'diff_pct':-0.002,
+                      'exit_range':p0['d24']['exit_range']},
+            'basis':'같은 20:05 게시물(82e032e) 스냅숏 안의 저녁 회복 블록. 전체 원장에서 24건·12승·+33.25 조합을 만족하는 연속 ID 블록은 이 하나뿐(01388~01411).',
+            'verdict':'일치(반올림 0.002)'},
+     'morning15':{'value_from_gpt':{'n':15},
+                  'ledger':{'morning_window':'04:00~11:10 청산','n':pf['segments']['S1']['n'],'wins':pf['segments']['S1']['wins'],'sum_pct':pf['segments']['S1']['sum']},
+                  'candidates_15':[{'def':'04:00~07:07 첫 15건','wins':11,'sum_pct':3.27},{'def':'11:00대 15건','wins':6,'sum_pct':-6.37}],
+                  'verdict':'재현 불가 — 원장 오전 구간은 42건. 보고서에 불일치로 명시'}},
+   'rows_13':p0['d13']['rows'],'rows_24':p0['d24']['rows'],
+   'data_quality':{'dup_ids':0,'in_archive':0,'in_live_file':24,'ledger_label_mix':{'verified_live':9,'delayed_observation':15},
+                   'cost_model':'pnl_pct = 신호봉/체결가 기준 왕복 0.1999%(수수료 0.05%×2 가격 반영 + 슬리피지 0.10% 명시 차감)'}},
+ 'p0_2':{'sensitivity':p0['sens'],'symbol_contribution':p0['bysym'],
+         'strategy_contribution':{'GEN3':pf['strategy']['GEN3'],'ZVOL':pf['strategy']['ZVOL'],
+                                  'GEN2':{'n':0,'note':'실행 1,778회 신호 0건(규칙 미발화)'},
+                                  'P1_rule_struct':p1p2['P1_rule_struct'],'P2_natural_rule_chase_demote':p1p2['P2_natural_rule_chase_demote'],
+                                  'LightGBM_B1_B4':{'B1':-0.1805,'B2':-1.168,'B3':-0.345,'B4':-0.064,'note':'오프라인 test 17일, 라이브 원장 없음'}},
+         'concentration':pf['concentration']},
+ 'p1_1':{'segments':{k:p1[k] for k in ('S1','S2','S3','REST')},'win_vs_loss':p1['today_win_vs_loss'],'dedupe':pf['dedupe'],'dup_pairs':p1['dup'],'significance':sig,
+         'definitions':{'S1':'확정(settled_at) < 11:10:07 = 40건 — 20:19 보고 S1과 일치. GPT의 15건은 재현 불가','S2':'확정 11:10:07~17:50:23 = 79건 26승 -66.676 (19:14·20:19 보고와 일치)','S3':'확정 > 17:50:23 & 1,414 스냅숏(ID≤01411) = 24건 12승 +33.247 (ID 01388~01411)'},
+         'causality':{'market_bar_age_med_sec':p1['S2'].get('market_bar_age_sec_med'),
+                      'rule':'시장 집계는 bar_receipts.received_at ≤ 판단시각 봉만 사용, 종목 특징은 원장 신호봉(판단 시점 확정)'}},
+ 'p1_2':{'rules':p12['rules'],'dev_test':p12['split'],'auc':p12['auc'],'spearman':p12['spearman'],
+         'prereg_status':{'A_baseline':{k:shadow['arms']['A'].get(k) for k in ('n','mean_pct','pf','mean_excl_top3','ci95_block')},
+                          'B_refill_R2':{k:shadow['arms']['B'].get(k) for k in ('n','mean_pct','pf','mean_excl_top3','ci95_block')},
+                          'C_norefill':{k:shadow['arms']['C'].get(k) for k in ('n','mean_pct','pf','mean_excl_top3','ci95_block')},
+                          'D_GAP_LE_0':{'n':0,'note':'성숙 0/200'},'E_LOW_TURNOVER_ONLY_R1':{'n':0,'note':'성숙 0/200'},
+                          'F_EARLY_CAPTURE_R1':{'n':0,'entered':8,'note':'사전등록 21:05, 성숙 0'},
+                          'at_kst':shadow.get('at_kst')}},
+ 'p1_3':{'rows':None}, 'p1_4':ttl,
+ 'p2':{'mismatch_4':{'publications_checked':len(recon),'exact_match':sum(1 for r in recon if r['diff']==0),
+                     'max_abs_diff':max(abs(r['diff']) for r in recon),'detail':recon,
+                     'verdict':'동일 컷오프에서 게시물↔원장 차분 0 (39/39). 19:10의 6신호·7청산 불일치는 캐시 나이(1,197초) 때문이었고 TTL 패치 후 최대 나이 909초로 축소',
+                     'root_cause':'게시물은 research 스냅숏 생성 시각의 원장 상태를 그대로 싣는다. 불일치는 집계 오류가 아니라 스냅숏 나이'},
+      'up_db_failure':{'last_known':'2026-11-26 18:20:24 게시물 monitor/latest.json 에서 research/markets/{upbit,kr,us}/shadow_query 및 research/ledger_read = SQLITE_CANTOPEN',
+                       'after_patch':{'publications':39,'ledger_read_ok':39,'cantopen':0,
+                                      'read_modes':'replica_ro 5,332 · source ro 218 · snapshot 13 · snapshot_cached 6 · failed 37(누적, 시각 미기록)',
+                                      'heartbeat_fallback_rounds':'db=source 6회'},
+                       'root_cause':'라이브 WAL DB를 ro로 열 때 수집기 쓰기와 겹치면 -wal/-shm 접근 불가 → CANTOPEN. 읽기경로 패치(replica→snapshot→defer) 후 폴백으로 흡수',
+                       'frequency_note':'db_read_health.json 의 failed 37은 카운터 시작 이후 누적이며 건별 시각이 남지 않는다. 19:05 이후 게시물 39건 중 실패 0'},
+      'us_cache_dependency':{'session_gate':'2026-11-26 kind=holiday(휴장일) in_session=false','db_last_bar':'2026-11-26T06:03:00 (정규장 마감 16:03 ET)',
+                             'manifest':{'date_kst':'2026-11-26','computed_at':'2026-11-26T06:05:18','complete':True,'bars':2295949,'symbols':2331},
+                             'replica_reject':'manifest_missing — US 복제본 매니페스트가 없어 매 읽기가 라이브 DB 직접(us_1m|ro 2,896회)',
+                             'coverage_guard':'ALERT zero_bar_run_min_offsession(60) · stale_p50 50,852초 · us_regular_session=false',
+                             'next_check':'11-27 18:00 KST 재개 후 신규 봉·신호'}},
+ 'verdict':{
+   'p0_1':'두 수치 모두 20:05 게시물(82e032e) 기준이며 개별 원장과 행 단위 일치(반올림 0.001/0.002%p). "오전 회복 15건"은 원장에서 재현 불가(오전 구간 42건).',
+   'p0_2':'13건·24건 모두 상위 3건 제거 시 음수로 붕괴. 전체 1,437건은 상위1 -100.7 / 상위3 -163.7 / 상위5 -205.0. 이익의 20%가 SKY 1종목, 44%가 상위 10종목 — 소수 급등 종목 의존 확인.',
+   'p1_1':'세 구간은 진입 전 특징으로 갈리지 않는다(시장방향 0 근처, 상대강도 전 구간 하위 6%, 가속도·변동성 단조 아님). 오후 구간만 거래대금 최대·가속도 최악으로 "늦게 산" 방향. 오후 구간 평균은 부트스트랩 95% CI [-1.39,-0.40]로 유일하게 0을 배제.',
+   'p1_2':'반복 가능한 상승 선행 공식 없음(AUC 0.43~0.53, DEV/TEST 동일). 손실 회피 조건은 진입 갭 하나로 수렴(R3 갭≤0: DEV +0.239 / TEST +0.124, 둘 다 +, CI는 0 포함). 거래대금 조건(E)은 인샘플 CI 하한 +0.019로 양수지만 임계값이 같은 표본 중앙값 → 선택 편향, 사전등록 Shadow(E)로만 판정.',
+   'p1_3':'8대 지표 중 실제 미래 예측 정확도·예상 상승률 오차·Recall@K·24h/72h 성숙 OOS는 기준군·Shadow 모두 미측정 또는 미성숙. 측정된 것은 비용차감 손익·PF·CI뿐이며 기준군 CI 하한은 전부 0 이하.',
+   'p1_4':'TTL 1,200초는 5분 회차 구조에서 게시 나이 상한을 보장하는 값. 게시물 실측 초과율 44.4%(패치 전) → 3.3%(패치 후, 사고 1건 제외 0%). 900초 트리거 초과 55.6% → 13.3%(제외 시 10.3%).',
+   'p2':'① 청산 불일치는 재발 0(39/39 차분 0) ② UP CANTOPEN은 18:20 세대 이후 0건, 읽기경로 폴백으로 흡수 ③ US는 휴장+복제본 매니페스트 결손으로 라이브 직독, 11-27 18:00 재개 확인 필요.'},
+ 'limits':[
+   '구간·특징 분석은 11-26 하루 표본(S1 42·S2 78·S3 24)이다. 3구간 비교는 다중비교이며 p값은 명목값이다.',
+   '"오전 회복 15건"은 원장에서 재현되지 않아 S1은 42건으로 대체했다(정의 불일치).',
+   'P0-2의 상위 제거는 제거 후 표본이 8~19건까지 줄어드는 구간이 있어 건당 값의 변동이 크다.',
+   'P1-2의 E(갭≤0 & 거래대금≤8,886만원) 임계값은 같은 표본의 중앙값이므로 인샘플 선택 편향이다. 판정은 사전등록 Shadow에서만.',
+   'P1-3의 예상 상승률 오차·정확도·Recall@K는 운영 원장에 예측 필드가 없어 대체 측정 또는 미측정이다.',
+   'P2 UP DB failed 37건은 누적 카운터로 건별 시각이 없어 안정화 전후 빈도를 정확히 나눌 수 없다.',
+   'US 휴장으로 11-26 신규 봉·신호가 없어 캐시 갱신 상태는 11-27 18:00 재개 후에만 확인 가능하다.'],
+ 'artifacts':{'report':'research/reports/gpt_90th_2136_audit_20261126.md',
+              'backdata':'research/evaluation_summaries/gpt_90th_2136_audit_20261126.json',
+              'scripts':['research/.p90_audit/build.py','p0.py','p1b.py','p12.py','pfinal.py','ttl.py','bundle.py'],
+              'ledger_snapshot_dir':'research/.p90_audit/ro/ (sha256 고정)',
+              'external':'dashboard-repo origin/main monitor/latest.json 39개 게시물(읽기 전용)'}
+}
+# P1-3 rows
+gen3=pf['strategy']['GEN3']
+A=shadow['arms']['A']; B=shadow['arms']['B']; C=shadow['arms']['C']
+out['p1_3']['rows']=[
+ {'arm':'UP_GEN3(현행 기준군)','n':gen3['n'],'win_rate':gen3['win_rate'],'mean_pct':gen3['mean'],
+  'pf':gen3['pf'],'ci95':[-0.356,0.392],'direction_accuracy':'미측정(원장에 예측확률 없음)',
+  'expected_upside_error':'미측정 → 대체 MAE 1.353%p','recall_at_k':'7.35%(9일 1,020사건 중 75)',
+  'lead_time':'신호봉→+2% 중앙 252분 / 급등 진입→+5% 시작 33.5분','maturity_24h_72h':'정산창 24h -0.488(150) · 72h -0.005(819) / 실제보유 24h -1.248 · 72h -2.138'},
+ {'arm':'ZVOL(기준군)','n':79,'win_rate':40.5,'mean_pct':-0.062,'pf':0.963,'ci95':[-0.824,0.788],
+  'direction_accuracy':'미측정','expected_upside_error':'미측정','recall_at_k':'미측정','lead_time':'미측정','maturity_24h_72h':'실제보유 24h -3.372 · 72h -8.763(50)'},
+ {'arm':'GEN2(기준군)','n':0,'note':'신호 0건(규칙 미발화) — 성과 아님'},
+ {'arm':'P1_rule_struct','n':3,'win_rate':33.3,'mean_pct':0.7445,'pf':1.827,'ci95':None,
+  'direction_accuracy':'미측정','expected_upside_error':'미측정','recall_at_k':'미측정','lead_time':'미측정','maturity_24h_72h':'판정 불가(3건)'},
+ {'arm':'P2_natural_rule_chase_demote','n':7,'win_rate':42.9,'mean_pct':1.5186,'pf':1.899,'ci95':None,'top3_excluded':-2.957,
+  'direction_accuracy':'미측정','expected_upside_error':'미측정','recall_at_k':'미측정','lead_time':'미측정','maturity_24h_72h':'판정 불가(7건, 상위3 제외 음수)'},
+ {'arm':'LightGBM B1~B4(오프라인)','n':1332,'win_rate':'34.0~47.4','mean_pct':'-1.168~-0.064','pf':'0.702~0.910','ci95':[-2.323,-0.035],
+  'direction_accuracy':'미측정','expected_upside_error':'미측정','recall_at_k':'미측정','lead_time':'미측정','maturity_24h_72h':'라이브 전진 없음(오프라인 test 17일)'},
+ {'arm':'A_baseline(ENTRY_GAP R2 내부 기준팔)','n':A['n'],'win_rate':A['win_rate'],'mean_pct':A['mean_pct'],'pf':A['pf'],
+  'ci95':A['ci95_block'],'top3_excluded':A['mean_excl_top3'],'direction_accuracy':'미측정','expected_upside_error':'04시 창 -2.689%p',
+  'recall_at_k':'04시 창 1/15=6.7%','lead_time':'18.8분','maturity_24h_72h':'성숙 20/200 · 블록 1/10 (running)'},
+ {'arm':'B_refill(ENTRY_GAP R2 판정팔)','n':B['n'],'win_rate':B['win_rate'],'mean_pct':B['mean_pct'],'pf':B['pf'],
+  'ci95':B['ci95_block'],'top3_excluded':B['mean_excl_top3'],'direction_accuracy':'미측정','expected_upside_error':'04시 창 -5.294%p',
+  'recall_at_k':'04시 창 1/15=6.7%','lead_time':'18.8분','maturity_24h_72h':'성숙 17/200(<20쌍 → CI null) · running'},
+ {'arm':'C_norefill','n':C['n'],'win_rate':C['win_rate'],'mean_pct':C['mean_pct'],'pf':C['pf'],'ci95':C['ci95_block'],
+  'top3_excluded':C['mean_excl_top3'],'direction_accuracy':'미측정','expected_upside_error':'미측정','recall_at_k':'미측정','lead_time':'미측정','maturity_24h_72h':'성숙 9/200'},
+ {'arm':'D_GAP_LE_0','n':0,'note':'성숙 0/200 (사전등록 19:51, 진입 5건 보유 중) — 미측정'},
+ {'arm':'E_LOW_TURNOVER_ONLY_R1','n':0,'note':'성숙 0/200 (사전등록 19:51, 진입 3건) — 미측정'},
+ {'arm':'F_EARLY_CAPTURE_R1','n':0,'note':'성숙 0/200 (사전등록 21:05, 진입 8건) — 미측정'},
+ {'arm':'UP_GEN3_EARLY_SELECT_R1(후보·미등록)','n':118,'win_rate':45.8,'mean_pct':0.130,'pf':1.228,'ci95':[-0.025,0.327],
+  'top3_excluded':-0.100,'direction_accuracy':'미측정','expected_upside_error':'대체 MAE 1.199%p','recall_at_k':'0.59%',
+  'lead_time':'60분(도달 23.6%)','maturity_24h_72h':'인샘플 9일 — 전진 0'}]
+json.dump(out,open('evaluation_summaries/gpt_90th_2136_audit_20261126.json','w'),ensure_ascii=False,indent=1)
+print('written',len(json.dumps(out)))

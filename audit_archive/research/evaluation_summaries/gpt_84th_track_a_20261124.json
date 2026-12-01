@@ -1,0 +1,238 @@
+{
+  "kind": "gpt_84th_track_a_backdata",
+  "report": "research/reports/gpt_84th_track_a_20261124.md",
+  "verify": "research/test_results/verify_p84_track_a_20261124.json",
+  "generated_at": "2026-11-24T15:20:00+09:00",
+  "directive": "research/directives/gpt_84th_directive_20261124.md (1·2·5-2항)",
+  "boundaries": {
+    "live_db_writes": "라이브 us_1m.db 쓰기는 절체(os.replace) 1회뿐. 쓰기 시험은 전부 격리 사본.",
+    "kr_live_writes": "없음(mode=ro + query_only). 리허설은 research/.p84_track_a/kr_rehearsal/ 안에서만.",
+    "telegram": "이 트랙 발송 0건(운영 채널 테스트 메시지 없음).",
+    "protected_actions": "check.sh 미수정(해시·mtime 그대로). 예약 재등록·중지 없음.",
+    "github": "배포·Secret 등록·쓰기 권한 부여 없음(읽기 전용 조회만).",
+    "real_trading": "실거래·자동주문·D70c·투자금 변경 없음."
+  },
+  "us": {
+    "preflight": {
+      "at": "2026-11-24T14:36:00+09:00",
+      "path": "scheduled-actions/🇺🇸-미국주식-패턴-분석/state/us_1m.db",
+      "bytes": 402522112, "mib": 383.88, "pct_of_limit": 74.98, "remaining_mib": 128.12,
+      "mtime_kst": "2026-11-24T10:22:53", "sha256": "a9e4bb1ba2b61f02d09c85284b850c54fb1baef5b45011dcc54a356d2b9c5511",
+      "journal_mode": "delete", "page_size": 4096, "page_count": 98272, "freelist": 0,
+      "aux_files": ["us_1m.db"],
+      "rows": 3630701, "symbols": 2200, "max_ts_kst": "2026-11-24T09:59:59",
+      "receipts": 911272, "fetch_log": 2242, "partial_ts_rows": 39539, "quick_check": "ok",
+      "now_et": "2026-11-24T00:34:30-05:00", "et_weekday": 1, "in_extended_session": false,
+      "safe_window": "ET 00:34(장외, 04:00~20:00 ET 밖) + 마지막 쓰기 10:22 KST(4시간 13분 전) + 부속 저널 파일 없음",
+      "sessions": {"2026-11-16": 598985, "2026-11-17": 695223, "2026-11-18": 562093,
+                    "2026-11-19": 520490, "2026-11-20": 635528, "2026-11-23": 618382},
+      "bytes_per_row": 110.87,
+      "growth_estimate": {"latest_session_bars": 618382, "mib_per_session_latest": 65.38,
+                           "mib_per_session_max": 73.51, "sessions_until_limit_before_cutover": 1.96}
+    },
+    "archive_83rd_verified": {
+      "path": "state/archive/us_1m_full_20261124T132638.db", "bytes": 402522112,
+      "sha256": "d1455fc331eb962cad5b97305b535487539607677b4339e9080b5d9562f5981d",
+      "sha256_matches_83rd_report": true, "rows": 3630701, "receipts": 911272,
+      "quick_check": "ok", "delta_rows_vs_live_now": 0
+    },
+    "fresh_backup": {
+      "path": "state/archive/us_1m_full_20261124T143553.db", "method": "sqlite3.Connection.backup(pages=4096) from mode=ro",
+      "bytes": 402522112, "seconds": 4.65, "integrity_check": "ok",
+      "sha256": "d1455fc331eb962cad5b97305b535487539607677b4339e9080b5d9562f5981d",
+      "content_sha256": "4946b75a01adc3281147a11f8edabba7722279533228f672f7303d7f053104c2",
+      "content_sha_seconds": 16.0,
+      "note": "백업이 83차 아카이브와 바이트 단위로 동일 → 13:26~14:36 사이 신규 유입 0행"
+    },
+    "split": {
+      "kept_et_sessions": ["2026-11-19", "2026-11-20", "2026-11-23"],
+      "cutoff_utc": 1795009200,
+      "live": {"rows": 1774714, "symbols": 2200, "bytes": 223850496, "mib": 213.48,
+                "receipts": 909103, "fetch_log": 2242, "min_ts_kst": "2026-11-17T00:07:31",
+                "max_ts_kst": "2026-11-24T09:59:59", "quick_check": "ok", "build_seconds": 18.3},
+      "archive": {"rows": 1855987, "symbols": 2188, "bytes": 178950144, "mib": 170.66,
+                   "receipts": 2169, "min_ts_kst": "2026-11-17T00:00:00",
+                   "max_ts_kst": "2026-11-19T09:59:59", "quick_check": "ok", "build_seconds": 9.8},
+      "rows_sum_equals_backup": true
+    },
+    "reconciliation": {
+      "keys_source": 3630701, "keys_union": 3630701, "overlap": 0, "missing_from_both": 0,
+      "extra_in_live": 0, "extra_in_archive": 0, "keys_match": true,
+      "content_sha_union": "4946b75a01adc3281147a11f8edabba7722279533228f672f7303d7f053104c2",
+      "content_match": true, "content_rows": 3630701, "content_seconds": 49.5,
+      "per_symbol": {"symbols": 2200, "mismatch": 0},
+      "receipts": {"source": 911272, "live": 909103, "archive": 2169, "overlap": 0, "sum_equals_source": true},
+      "first_receipt": {"symbols": 1677, "mismatch": 0},
+      "collector_cursor": {"symbols": 2200, "mismatch": 0, "fetch_log_live": 2242, "fetch_log_source": 2242},
+      "schema_identical_to_backup": true
+    },
+    "cutover": {
+      "performed": true, "at": "2026-11-24T14:50:53+09:00",
+      "guard": {"live_sha_before": "a9e4bb1b…", "live_sha_now_at_swap": "a9e4bb1b…",
+                 "bytes_unchanged": true, "journal_files": [], "in_extended_session": false,
+                 "decision": "진행"},
+      "method": "os.replace(라이브→precutover 사본) + os.replace(새 라이브→라이브), 2회 원자 교체",
+      "swap_seconds": 0.0155,
+      "precut_preserved": "state/archive/us_1m_precutover_20261124T145052.db (402,522,112 B, 원본 바이트 그대로)",
+      "after": {"bytes": 223850496, "mib": 213.48, "pct_of_limit": 41.7, "remaining_mib": 298.52,
+                 "rows": 1774714, "symbols": 2200, "receipts": 909103,
+                 "max_ts_kst": "2026-11-24T09:59:59", "quick_check": "ok", "journal_mode": "delete",
+                 "sha256": "8abcf5e7f93cc2eff5b4b143b8d31b04a049fe393f07ce69252cdae4b217fba8",
+                 "aux_files": ["us_1m.db"]},
+      "next_cutover_estimate": {"sessions_until_limit": 4.1, "basis": "73.51MiB/세션(최대 세션) / 65.38MiB(최신 세션)",
+                                 "approx_date": "2026-12-01 전후"}
+    },
+    "archive_part": {
+      "path": "state/archive/us_1m_hist_pre20261119_20261124T145053.db",
+      "bytes": 178950144, "mib": 170.66, "rows": 1855987,
+      "sha256": "c9ccb810363f8bb075225d38a02ebe3c8b55e1f14d1c1fc79a77f2e247496c66"
+    },
+    "early_history_part": {
+      "created_at": "2026-11-24T15:07:33+09:00",
+      "source": "state/archive/us_1m_full_20261109_20261124.db (512MiB, 5,360,371행)",
+      "cutoff_kst": "2026-11-17T00:00:00",
+      "path": "state/archive/us_1m_hist_pre20261116_20261124T150733.db",
+      "bytes": 222978048, "mib": 212.65, "rows": 2319525, "symbols": 2165,
+      "min_ts_kst": "2026-11-09T23:30:00", "max_ts_kst": "2026-11-16T23:59:51", "quick_check": "ok",
+      "sha256": "13c50de371a05094640281870972a0d7296087e11cc9e3f10eb778aecc7fdcd2",
+      "reconcile": {"source_rows": 5360371, "early_rows": 2319525, "source_rows_after_cutoff": 3040846,
+                     "sum_matches_source": true}
+    },
+    "history_manifest": {
+      "path": "state/archive/us_history_manifest.json",
+      "history_files": ["us_1m_hist_pre20261116_20261124T150733.db", "us_1m_hist_pre20261119_20261124T145053.db"],
+      "union_rows_total": 5950226,
+      "union_content_sha256": "1085214d0fdb62511688494f2bf7553bee34cd9454cef8ebd2ed01d546fb9c9d",
+      "union_matches_independent_merge": true,
+      "union_receipts": 911272
+    },
+    "post_cutover_checks": {
+      "write_path_isolated": {"insert_visible": true, "dup_key_ignored": true, "cleanup_restores": true,
+                               "quick_check": "ok", "note": "새 라이브 사본에서 check.sh L595 INSERT 문장 그대로"},
+      "restore": {"rows": 3630701, "content_sha_match": true, "integrity_check": "ok", "seconds": 122.2,
+                   "bytes": 396668928},
+      "integration": {"rows": 3630701, "match_full_backup": true, "seconds": 20.6},
+      "research_reproduction": {"surge_6row_raw": 580, "surge_integrated": 580, "surge_full_backup": 580,
+                                 "identical": true, "feat60_points": 89600, "feat60_identical": true},
+      "scheduled_action_check": {"command": "scheduled-action check scheduled-actions/🇺🇸-미국주식-패턴-분석",
+                                  "outcome": "quiet", "exit_code": 1, "stderr": ""},
+      "collector_dryrun": {"command": "US_STATE_DIR=<isolated copy> US_TEST_MODE=1 US_FORCE_RUN=1 sh check.sh",
+                            "at": "2026-11-24T15:13:24+09:00", "processed": 172, "errors": 0, "throttled": 0,
+                            "elapsed_sec": 38.08, "delta_bars": 5089, "db_candles_after": 1779435,
+                            "new_rows_vs_live": 4721, "new_receipts": 1415,
+                            "new_rows_by_et_date": {"2026-11-17": 417, "2026-11-18": 446, "2026-11-19": 1154,
+                                                     "2026-11-20": 1289, "2026-11-23": 1415},
+                            "partial_ts_among_new": 15, "telegram_sent": 0,
+                            "interpretation": "절체된 DB가 쓰기를 정상 수용. 신규 봉의 대부분은 6일 창 백필(과거 구간 재유입)"}
+    },
+    "us_history_module": {
+      "path": "research/us_history.py", "functions": ["connect_us(with_history=True)", "history_files()", "describe()"],
+      "shim": "research/.p84_track_a/us_shim/sitecustomize.py (US_SHIM=1 옵트인)",
+      "shim_probe": {"without": {"total": 1774714, "before_1119_rows": 195},
+                      "with": {"total": 3630701, "before_1119_rows": 1330285, "write": "WRITE_BLOCKED"}}
+    }
+  },
+  "kr": {
+    "measure": {
+      "at": "2026-11-24T14:56:31+09:00", "path": "scheduled-actions/🇰🇷-한국주식-패턴-분석/state/kr_1m.db",
+      "bytes": 300724224, "mib": 286.79, "pct_of_limit": 56.01, "remaining_mib": 225.21,
+      "rows": 2495393, "symbols": 3110, "receipts": 1289432, "quick_check": "ok",
+      "journal_mode": "delete", "aux_files": ["kr_1m.db"],
+      "max_ts_kst": "2026-11-24T14:52:00", "lag_sec_at_measure": 308,
+      "bars_by_kst_date": {"2026-11-18": 476091, "2026-11-19": 465188, "2026-11-20": 626051,
+                            "2026-11-23": 612657, "2026-11-24": 315406},
+      "bytes_per_row": 120.51,
+      "last_full_session": "2026-11-23", "last_full_session_bars": 612253,
+      "mib_per_session": 70.41,
+      "sessions_until_limit": 3.2,
+      "eta": "2026-11-27 세션 중(오늘 종가 +35MiB 반영 시 2.7세션)",
+      "history_parts_archive": {"count": 13, "bytes": 2797408256}
+    },
+    "rehearsal": {
+      "snapshot": {"path": "research/.p84_track_a/kr_rehearsal/kr_full_20261124T145739.db",
+                    "seconds": 7.53, "mib": 286.79, "rows": 2495393, "receipts": 1289432,
+                    "quick_check": "ok", "integrity_check": "ok",
+                    "content_sha256": "22b9a84398e482accc02031fc23f2be096b703175e09530d33c304f71753f784"},
+      "split": {"kept_kst_dates": ["2026-11-20", "2026-11-23", "2026-11-24"],
+                 "live": {"rows": 1554115, "bytes": 220012544, "mib": 209.8, "symbols": 3110, "quick_check": "ok", "seconds": 48.5},
+                 "hist": {"rows": 941278, "bytes": 78626816, "mib": 74.98, "symbols": 3085, "quick_check": "ok", "seconds": 5.2},
+                 "rows_sum_equals_snapshot": true},
+      "reconciliation": {"keys_match": true, "overlap": 0, "missing": 0, "extra_live": 0, "extra_hist": 0,
+                          "content_match": true, "receipts_ok": true, "cursor_mismatch": 0,
+                          "restore": {"rows": 2495393, "content_sha_match": true, "integrity_check": "ok",
+                                       "seconds": 42.8, "mib": 281.19},
+                          "write_test_isolated": {"insert_visible": true, "cleanup_restores": true, "quick_check": "ok"}},
+      "prod_db_untouched": {"bytes_after": 300937216, "note": "리허설 중 운영 DB는 mode=ro만, 수집기 쓰기로만 증가"},
+      "cutover_runbook_estimate_sec": 104,
+      "recommended_cutover": "2026-11-25 08:30 KST(개장 전) — 늦어도 11-27 세션 전"
+    }
+  },
+  "partial_bars": {
+    "source": "state/archive/us_1m_full_20261124T143553.db (읽기 전용)",
+    "scale": {"total_rows": 3630701, "partial_ts_rows": 39539, "partial_pct": 1.089,
+               "symbols_with_partial": 2148, "distinct_minutes": 3593036,
+               "minutes_with_two_rows": 37503, "rows_in_two_row_minutes": 75168, "row_inflation": 37665,
+               "partial_seconds_distribution_top": {"45": 928, "44": 840, "57": 824, "58": 817, "59": 797}},
+    "per_session_inflation": {"2026-11-16": 0.565, "2026-11-17": 1.319, "2026-11-18": 1.041,
+                               "2026-11-19": 0.725, "2026-11-20": 1.308, "2026-11-23": 1.16},
+    "duplicate_minute_values": {"pairs": 37664, "close_diff_pct_mean": 0.0046, "close_diff_pct_p95": 0.0,
+                                 "close_diff_pct_max": 5.6812, "pairs_over_0_1pct": 338, "pairs_over_1pct": 32,
+                                 "partial_volume_zero_share": 0.7865},
+    "window": {"utc": ["2026-11-20T08:00Z", "2026-11-24T00:00Z"], "raw_rows": 1251349,
+                "bars_raw": 1251349, "bars_normalized": 1236202},
+    "policy_comparison": {
+      "raw_6row_signals": 580, "norm_6row_signals": 562, "conf_6row_signals": 562,
+      "raw_only": 20, "norm_only": 7, "conf_only_vs_norm": 0,
+      "raw_signal_span_under_300s": 12, "raw_signal_span_share": 0.0207,
+      "span_seconds_dist": {"min": 222, "p25": 300, "p50": 300, "p75": 360, "max": 600},
+      "exact_5min_rule": {"norm": 474, "conf": 474, "identical": true},
+      "features_60": {"raw_points": 89600, "norm_points": 89365, "value_diff_on_common": 2307},
+      "last_observation": {"symbols_checked": 439, "close_diff_over_0_1pct": 1}
+    },
+    "policy_verdict": "연구용 조회는 (분 키 정규화 + 확정봉 우선)이 옳다. 수집기 저장 정규화는 승인 대상(제안만).",
+    "regression_tests": {
+      "file": "research/.p84_track_a/p84_calendar_partial_regression.py",
+      "result": "27/27 PASS",
+      "cases": ["T1 확정→부분(RAW 2행·NORM_LAST 부분값·CONF_FIRST 확정값)",
+                 "T2a 도착순 갱신=확정 유지", "T2b 타임스탬프 최대 정책은 순서 뒤바뀜에 취약",
+                 "T3 재시작·재처리 멱등", "T4 종가 경계(16:00 부분봉=같은 분)",
+                 "T5 조기폐장(13:00 종가·13:00:45 같은 분·13:01 after)", "T6 휴장일 전부 holiday",
+                 "T7 행 개수 규칙의 '가짜 5분'(4분 +6%)"]
+    }
+  },
+  "calendar": {
+    "source": "NYSE Holidays & Trading Hours 2026~2028 (nyse.com/trade/hours-calendars, ICE 보도자료 2025-12-23)",
+    "2026": {"holidays": 10, "thanksgiving": "2026-11-26 휴장", "early_close_1127": "2026-11-27 13:00 ET = 2026-11-28 03:00 KST",
+              "christmas_eve": "2026-12-24 13:00 ET", "christmas": "2026-12-25 휴장"},
+    "module": "research/.p84_track_a/us_market_calendar.py (classify / session_bounds / is_trading_day)",
+    "regression": {"result": "27/27 PASS", "dst": "7월 22:30 KST / 11월 23:30 KST 개장 확인"},
+    "collector_gate_gap": {"holiday_1126": "요일 게이트가 18:00~10:15 KST(16시간 15분) 계속 장중으로 판정",
+                            "early_close_1127": "에프터장 종료 17:00 ET(07:00 KST) 뒤 10:15 KST까지 3시간 15분 초과 가동"},
+    "data_check_1123": {"minutes_by_kind": {"pre": 330, "regular": 391, "after": 239},
+                          "expected": {"pre": 330, "regular": 391, "after": 240},
+                          "close_bar": {"kst": "2026-11-24T06:00:00", "symbols_in_close_minute": 2017, "volume": 592137260},
+                          "note": "16:00 ET 종가봉 정상. after 239는 1분 무봉(관측 공백)."}
+  },
+  "external_watch": {
+    "repo": "mju1417-max/market-dashboard (PUBLIC)",
+    "deployed_workflow": {"name": "pipeline-watchdog", "path": ".github/workflows/watchdog.yml", "size": 2782,
+                           "commit": "ea61b102 (2026-11-18T11:41:43Z = 2026-11-18 20:41 KST)",
+                           "cron": "*/15 * * * *", "reads": "공개 status.json 하나",
+                           "writes_to_repo": false, "sends": "Telegram (STALE_MIN=35 초과 또는 fetch 실패 시 1회)",
+                           "secrets": "TG_BOT_TOKEN / TG_CHAT_ID (로그에 마스킹, 이번에 등록·변경 없음)"},
+    "runs": {"total_returned": 20, "span_hours": 133.9, "gap_hours": {"min": 3.9, "median": 7.14, "max": 11.56},
+              "failures": 5, "last_run": "2026-11-24T01:38:08Z (10:38 KST)", "last_conclusion": "success",
+              "failure_meaning": "exit 1 = 경보 발송(예: 2026-11-22T18:28Z age 58.1분 → Telegram 200)"},
+    "local_dryrun": {"at": "2026-11-24T15:03:58+09:00", "state": "OK", "age_min": 3.6,
+                      "thresholds": {"stale_min": 15, "down_min": 35},
+                      "detection_at_10min_cadence": {"stale": 15, "down": 35, "worst_case": 45},
+                      "reality": "실제 실행 간격 중앙값 7.14시간 → 감지 지연이 시간 단위"},
+    "draft_83rd": {"path": "research/.p83_track_a/gh/watchdog_draft.yml", "deployed": false,
+                    "note": "contents: write 를 요구하므로 승인 전 배포 금지(이번에도 미배포)"}
+  },
+  "side_effects": {
+    "public_dashboard_us_candles": {"before": 3630701, "after": 1774714, "at": "2026-11-24T15:10:15+09:00",
+                                     "cause": "export_dashboard_json.py가 라이브 COUNT(*)를 사용",
+                                     "note": "데이터 손실 아님(통합 조회 5,950,226행). 표기 기준 변경 필요 시 승인 대상."}
+  }
+}

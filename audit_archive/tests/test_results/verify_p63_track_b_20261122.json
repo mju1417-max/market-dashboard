@@ -1,0 +1,232 @@
+{
+ "built_kst": "2026-11-22T19:03:02+09:00",
+ "pass": 12,
+ "total": 12,
+ "results": [
+  {
+   "id": "V1",
+   "name": "표본 파일 sha256 = .checksum = 기록값 · 행수 일치",
+   "pass": true,
+   "detail": {
+    "checked": 9,
+    "mismatch": []
+   }
+  },
+  {
+   "id": "V2",
+   "name": "acc_trade_price: 1분합=일봉=API일봉 · VWAP≈종가",
+   "pass": true,
+   "detail": {
+    "sum_1m": 200430159283.13,
+    "file_day": 200430159283.13458,
+    "api_day": 200430159283.13458,
+    "rel_diff_file": 2.283906142230557e-14,
+    "rel_diff_api": 2.283906142230557e-14,
+    "vwap_vs_close_max_median_reldev": 0.001864
+   }
+  },
+  {
+   "id": "V3",
+   "name": "운영 DB = 공식 1분봉(행·종가·거래대금 완전 일치)",
+   "pass": true,
+   "detail": [
+    {
+     "market": "KRW-BTC",
+     "date": "2026-11-20",
+     "official": 1440,
+     "db": 1440,
+     "db_missing": 0,
+     "db_extra": 0,
+     "max_abs_diff": 0.0
+    },
+    {
+     "market": "KRW-BTC",
+     "date": "2026-11-10",
+     "official": 1440,
+     "db": 1440,
+     "db_missing": 0,
+     "db_extra": 0,
+     "max_abs_diff": 0.0
+    },
+    {
+     "market": "KRW-BTT",
+     "date": "2026-11-20",
+     "official": 356,
+     "db": 356,
+     "db_missing": 0,
+     "db_extra": 0,
+     "max_abs_diff": 0.0
+    },
+    {
+     "market": "KRW-BTT",
+     "date": "2026-11-10",
+     "official": 386,
+     "db": 386,
+     "db_missing": 0,
+     "db_extra": 0,
+     "max_abs_diff": 0.0
+    },
+    {
+     "market": "KRW-PIEVERSE",
+     "date": "2026-11-20",
+     "official": 1419,
+     "db": 1419,
+     "db_missing": 0,
+     "db_extra": 0,
+     "max_abs_diff": 0.0
+    }
+   ]
+  },
+  {
+   "id": "V4",
+   "name": "상장폐지 종목: API 목록 제외·캔들 404·과거파일 403(생존편향 실측)",
+   "pass": true,
+   "detail": {
+    "db_not_in_api": [
+     "KRW-SOPH",
+     "KRW-ZIL"
+    ],
+    "probes": [
+     {
+      "market": "KRW-SOPH",
+      "in_api_list": false,
+      "api_status": 404,
+      "hist_file": 403
+     },
+     {
+      "market": "KRW-ZIL",
+      "in_api_list": false,
+      "api_status": 404,
+      "hist_file": 403
+     },
+     {
+      "market": "KRW-LUNA2",
+      "in_api_list": false,
+      "api_status": 404,
+      "hist_file": 403
+     }
+    ]
+   }
+  },
+  {
+   "id": "V5",
+   "name": "WATCH_P61_FROZEN 무변경(해시) · 후보 887 재현(블록 내 728 + 이전 159)",
+   "pass": true,
+   "detail": {
+    "frozen_sha256": "a337387448fd8b86d782b9eaaaee1b179f22a418e59556ee51aceed71f3a7b43",
+    "expected": "a337387448fd8b86d782b9eaaaee1b179f22a418e59556ee51aceed71f3a7b43",
+    "watch_sel_cells": 887,
+    "watch_quality_sum": 728,
+    "sel_in_blocks": 728,
+    "prep_watch_cells": 887
+   }
+  },
+  {
+   "id": "V6",
+   "name": "국면 배타 분류: 전 틱 라벨 1개씩 · 집계 일치",
+   "pass": true,
+   "detail": {
+    "recount": {
+     "고변동": 760,
+     "상승": 465,
+     "횡보": 1178,
+     "하락": 654,
+     "저변동": 769,
+     "동반급등": 15
+    },
+    "claimed": {
+     "상승": 465,
+     "하락": 654,
+     "횡보": 1178,
+     "고변동": 760,
+     "저변동": 769,
+     "동반급등": 15
+    }
+   }
+  },
+  {
+   "id": "V7",
+   "name": "사건 라벨 재계산(무작위 400셀) 일치",
+   "pass": true,
+   "detail": {
+    "checked": 400,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "V8",
+   "name": "OOS 선택셀 net60 평균 = gross−종목별 보수비용(독립 재계산)",
+   "pass": true,
+   "detail": {
+    "recomputed": -1.2977,
+    "recorded": -1.298,
+    "gross_mean": -0.3599,
+    "cost_mean": 0.9378,
+    "n": 354
+   }
+  },
+  {
+   "id": "V9",
+   "name": "51건 평균·중앙값·제외 시나리오 독립 재계산 일치",
+   "pass": true,
+   "detail": {
+    "n": 51,
+    "mean": 0.0993,
+    "median": -0.755,
+    "scenario_mismatch": [],
+    "pie_sum": 19.248,
+    "total_sum": 5.064
+   }
+  },
+  {
+   "id": "V10",
+   "name": "가설 전용 가드(재평가 성과 주장 0 · 주문 코드 0)",
+   "pass": true,
+   "detail": {
+    "caveat": true,
+    "n_hypotheses": 5,
+    "forbidden_tokens": []
+   }
+  },
+  {
+   "id": "V11",
+   "name": "보호 파일 무변경(동결 WATCH·p62 원장·62차 스크립트) · 운영DB 쓰기 SQL 0",
+   "pass": true,
+   "detail": {
+    "ref_mtime": 1795341506.126,
+    "violations": [],
+    "write_sql_tokens_in_research_script": [],
+    "verify_db_connections_readonly": true,
+    "live_db_newest_bar_utc": "2026-11-22T10:00:00",
+    "note": "운영 DB는 수집기가 계속 쓰는 중(mtime 변동 정상) — 읽기 전용으로만 접근"
+   }
+  },
+  {
+   "id": "V12",
+   "name": "쓰기 범위 준수(내 산출물=허용 경로 · 트랙A 참조 0 · 허용 밖 쓰기 0)",
+   "pass": true,
+   "detail": {
+    "my_outputs": [
+     "<WORKSPACE>/research/p63_track_b_research.py",
+     "<WORKSPACE>/research/verify_p63_track_b.py",
+     "<WORKSPACE>/research/reports/gpt_63rd_track_b_20261122.md",
+     "<WORKSPACE>/research/evaluation_summaries/gpt_63rd_track_b_20261122.json",
+     "<WORKSPACE>/research/test_results/verify_p63_track_b_20261122.json"
+    ],
+    "parallel_other_task_files": [
+     "<WORKSPACE>/research/p63_track_a_parity.py",
+     "<WORKSPACE>/research/p63_common_engine.py"
+    ],
+    "violations": [],
+    "track_a_references_in_my_code": [],
+    "parallel_track_a_live_writes": []
+   }
+  }
+ ],
+ "elapsed_sec": 6.9,
+ "inputs": {
+  "<WORKSPACE>/research/.p63_track_b/data_probe.json": "9658fbde2e113ec8085a18d7cc408011002da3bdc6c4a5665f13af2e3b83729e",
+  "<WORKSPACE>/research/.p63_track_b/watch_regime.json": "950c2f9b584dcd1e6c1a8a25435df0b27dec1aa94b0b6225c473102a45598f67",
+  "<WORKSPACE>/research/.p63_track_b/decomp51.json": "3bc844d30a728e56d1aa0a6299863dc6b3872668d147d2404b4a2e8ce3929d1d"
+ }
+}

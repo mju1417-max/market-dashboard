@@ -1,0 +1,590 @@
+{
+ "version": "p42_sqlite_probe/1.0.0",
+ "generated_at": "2026-11-21 09:07:49",
+ "mem_available_kb": 1061472,
+ "mem_total_kb": 3095028,
+ "temp_probe": {
+  "n_rows": 60000,
+  "dir": ".diag_tmp_6",
+  "cases": {
+   "file_tmp_ok": {
+    "mode": "file",
+    "n": 60000,
+    "tmpdir": "/tmp",
+    "base_peak_kb": 12224,
+    "peak_kb": 13504,
+    "base_rss_kb": 12608,
+    "ok": true,
+    "rows": 60000,
+    "groups": 97,
+    "end_rss_kb": 13504,
+    "sec": 0.379
+   },
+   "file_tmp_missing": {
+    "mode": "file",
+    "n": 60000,
+    "tmpdir": "/nonexistent_tmpdir_42",
+    "base_peak_kb": 12260,
+    "peak_kb": 13412,
+    "base_rss_kb": 12516,
+    "ok": true,
+    "rows": 60000,
+    "groups": 97,
+    "end_rss_kb": 13412,
+    "sec": 0.405
+   },
+   "memory_tmp_ok": {
+    "mode": "memory",
+    "n": 60000,
+    "tmpdir": "/tmp",
+    "base_peak_kb": 12068,
+    "peak_kb": 17188,
+    "base_rss_kb": 12452,
+    "ok": true,
+    "rows": 60000,
+    "groups": 97,
+    "end_rss_kb": 17188,
+    "sec": 0.373
+   },
+   "verdict": {
+    "tempdir_required": false,
+    "missing_tmpdir_errorcode": null,
+    "missing_tmpdir_errorname": null,
+    "memory_avoids_tempdir": true,
+    "memory_peak_kb": 17188,
+    "memory_delta_kb": 5120,
+    "note": "같은 정렬을 TMPDIR 만 바꿔 두 번 돌린다. '정상 ok · 없는 경로 실패'면 CANTOPEN 의 원인이 임시디렉터리이고, memory 모드가 그것을 피한다는 뜻이다."
+   }
+  },
+  "verdict": {
+   "tempdir_required": false,
+   "missing_tmpdir_errorcode": null,
+   "missing_tmpdir_errorname": null,
+   "memory_avoids_tempdir": true,
+   "memory_peak_kb": 17188,
+   "memory_delta_kb": 5120,
+   "note": "같은 정렬을 TMPDIR 만 바꿔 두 번 돌린다. '정상 ok · 없는 경로 실패'면 CANTOPEN 의 원인이 임시디렉터리이고, memory 모드가 그것을 피한다는 뜻이다."
+  }
+ },
+ "temp_store_memory": {
+  "definition": "같은 정렬(30열·역순 ORDER BY + GROUP BY)을 temp_store=FILE/MEMORY 로 각각 돌려 자식 프로세스의 VmHWM 증가를 잰 값. 행 폭은 research_panel 30열과 같다.",
+  "dev_rows": {
+   "n": 95516,
+   "sec_mem": 0.91,
+   "sec_file": 0.7,
+   "rss_base_kb": 12736,
+   "peak_mem_kb": 41024,
+   "delta_mem_kb": 28288,
+   "delta_file_kb": 1024,
+   "ok": true,
+   "raw": {
+    "file": {
+     "ok": true,
+     "error": null,
+     "n": 95516,
+     "ncols": 30,
+     "mode": "file",
+     "rows": 95516,
+     "groups": 97,
+     "sec": 0.7,
+     "peak_kb": 13836,
+     "rss_kb": 13836,
+     "base_peak_kb": 12812,
+     "base_rss_kb": 12428,
+     "delta_peak_kb": 1024
+    },
+    "memory": {
+     "ok": true,
+     "error": null,
+     "n": 95516,
+     "ncols": 30,
+     "mode": "memory",
+     "rows": 95516,
+     "groups": 97,
+     "sec": 0.91,
+     "peak_kb": 41024,
+     "rss_kb": 18692,
+     "base_peak_kb": 12736,
+     "base_rss_kb": 12480,
+     "delta_peak_kb": 28288
+    },
+    "memory_2": {
+     "ok": true,
+     "error": null,
+     "n": 95516,
+     "ncols": 30,
+     "mode": "memory",
+     "rows": 95516,
+     "groups": 97,
+     "sec": 0.8,
+     "peak_kb": 41004,
+     "rss_kb": 18716,
+     "base_peak_kb": 12588,
+     "base_rss_kb": 12204,
+     "delta_peak_kb": 28416
+    }
+   }
+  },
+  "panel_all_rows": {
+   "n": 363304,
+   "sec_mem": 2.52,
+   "sec_file": 3.65,
+   "rss_base_kb": 12704,
+   "peak_mem_kb": 120480,
+   "delta_mem_kb": 107776,
+   "delta_file_kb": 1408,
+   "ok": true,
+   "raw": {
+    "file": {
+     "ok": true,
+     "error": null,
+     "n": 363304,
+     "ncols": 30,
+     "mode": "file",
+     "rows": 363304,
+     "groups": 97,
+     "sec": 3.65,
+     "peak_kb": 14136,
+     "rss_kb": 14136,
+     "base_peak_kb": 12728,
+     "base_rss_kb": 12344,
+     "delta_peak_kb": 1408
+    },
+    "memory": {
+     "ok": true,
+     "error": null,
+     "n": 363304,
+     "ncols": 30,
+     "mode": "memory",
+     "rows": 363304,
+     "groups": 97,
+     "sec": 2.52,
+     "peak_kb": 120480,
+     "rss_kb": 35312,
+     "base_peak_kb": 12704,
+     "base_rss_kb": 12320,
+     "delta_peak_kb": 107776
+    },
+    "memory_2": {
+     "ok": true,
+     "error": null,
+     "n": 363304,
+     "ncols": 30,
+     "mode": "memory",
+     "rows": 363304,
+     "groups": 97,
+     "sec": 3.91,
+     "peak_kb": 120492,
+     "rss_kb": 35364,
+     "base_peak_kb": 12716,
+     "base_rss_kb": 12332,
+     "delta_peak_kb": 107776
+    }
+   }
+  },
+  "estimation": {
+   "formula": "MEMORY 정렬 최대 추가 RSS ≈ 측정 delta (행수에 거의 선형)",
+   "extrapolation_per_100k_rows_kb": 29665.5,
+   "worst_case_1m_rows_kb": 296655.1,
+   "mem_available_kb": 1061472,
+   "mem_total_kb": 3095028
+  },
+  "oom_risk": "낮음",
+  "verdict": "현재 워크로드(최대 363304행 정렬)에서는 MEMORY 추가 사용이 MemAvailable 의 10.2% — OOM 위험 낮음. 단 100만행 이상 단일 정렬을 MEMORY 로 돌리면 위험이 커진다(표의 외삽값)."
+ },
+ "diag_cantopen": {
+  "diagnosis": {
+   "at": "2026-11-21 09:08:29",
+   "phase": "connect",
+   "table": null,
+   "codes": {
+    "errorcode": 14,
+    "errorname": "SQLITE_CANTOPEN",
+    "base": "SQLITE_CANTOPEN",
+    "sub": "CANTOPEN",
+    "full": "SQLITE_CANTOPEN",
+    "extended_known": true,
+    "python_exc": "OperationalError"
+   },
+   "message": "unable to open database file",
+   "message_redacted": "unable to open database file",
+   "sql": "select 1",
+   "note": null,
+   "db": {
+    "db": {
+     "name": "x.db",
+     "exists": false,
+     "stat_error": "FileNotFoundError",
+     "readable": false,
+     "writable": false
+    },
+    "wal": {
+     "name": "x.db-wal",
+     "exists": false,
+     "stat_error": "FileNotFoundError",
+     "readable": false,
+     "writable": false
+    },
+    "shm": {
+     "name": "x.db-shm",
+     "exists": false,
+     "stat_error": "FileNotFoundError",
+     "readable": false,
+     "writable": false
+    },
+    "journal": {
+     "name": "x.db-journal",
+     "exists": false,
+     "stat_error": "FileNotFoundError",
+     "readable": false,
+     "writable": false
+    },
+    "dir": {
+     "exists": false,
+     "error": "FileNotFoundError"
+    }
+   },
+   "conn": {},
+   "connect_attempt": {
+    "path_name": "x.db",
+    "opened_at": "2026-11-21 09:08:29",
+    "steps": [],
+    "temp_store_requested": "MEMORY",
+    "busy_ms": 500,
+    "sqlite_version": "3.46.1",
+    "threadsafety": 3
+   },
+   "connect_order": [
+    "uri mode=ro|rw|rwc 로 connect(timeout=…)",
+    "PRAGMA busy_timeout  ← 락 대기를 먼저 정한다(기본 0 이면 즉시 BUSY)",
+    "PRAGMA temp_store    ← 2(MEMORY)·1(FILE)·0(DEFAULT). DEFAULT 는 작은 TMPDIR 에서 CANTOPEN 을 만든다",
+    "PRAGMA journal_mode  ← 읽기 연결에서는 wal 로 '읽기'만 한다(변경 아님)",
+    "PRAGMA query_only=1  ← 운영 DB 보호(쓰기 금지)"
+   ],
+   "wal": null,
+   "env": {
+    "workspace": {
+     "free_mb": 8796091347181.0,
+     "free_inodes": 0,
+     "writable": true
+    },
+    "tmpdir": {
+     "free_mb": 128.0,
+     "free_inodes": 386877,
+     "writable": true
+    },
+    "tmpdir_write": true,
+    "mem_kb": {
+     "MemTotal": 3095028,
+     "MemFree": 902428,
+     "MemAvailable": 1358232,
+     "Committed_AS": 2324588
+    },
+    "open_fds": 4
+   },
+   "contenders": [
+    {
+     "pid": 2,
+     "cmd": "python3 python3 p42_sqlite_probe.py",
+     "age_s": 39.9,
+     "holds_db_fd": []
+    },
+    {
+     "pid": 4,
+     "cmd": "python3 p42_sqlite_probe.py",
+     "age_s": 39.9,
+     "holds_db_fd": []
+    }
+   ],
+   "temp_probe": {
+    "n_rows": 60000,
+    "dir": ".diag_tmp_6",
+    "cases": {
+     "file_tmp_ok": {
+      "mode": "file",
+      "n": 60000,
+      "tmpdir": "/tmp",
+      "base_peak_kb": 12248,
+      "peak_kb": 13656,
+      "base_rss_kb": 12632,
+      "ok": true,
+      "rows": 60000,
+      "groups": 97,
+      "end_rss_kb": 13656,
+      "sec": 0.46
+     },
+     "file_tmp_missing": {
+      "mode": "file",
+      "n": 60000,
+      "tmpdir": "/nonexistent_tmpdir_42",
+      "base_peak_kb": 12112,
+      "peak_kb": 13392,
+      "base_rss_kb": 12496,
+      "ok": true,
+      "rows": 60000,
+      "groups": 97,
+      "end_rss_kb": 13392,
+      "sec": 0.697
+     },
+     "memory_tmp_ok": {
+      "mode": "memory",
+      "n": 60000,
+      "tmpdir": "/tmp",
+      "base_peak_kb": 12064,
+      "peak_kb": 16928,
+      "base_rss_kb": 12320,
+      "ok": true,
+      "rows": 60000,
+      "groups": 97,
+      "end_rss_kb": 16928,
+      "sec": 0.573
+     },
+     "verdict": {
+      "tempdir_required": false,
+      "missing_tmpdir_errorcode": null,
+      "missing_tmpdir_errorname": null,
+      "memory_avoids_tempdir": true,
+      "memory_peak_kb": 16928,
+      "memory_delta_kb": 4864,
+      "note": "같은 정렬을 TMPDIR 만 바꿔 두 번 돌린다. '정상 ok · 없는 경로 실패'면 CANTOPEN 의 원인이 임시디렉터리이고, memory 모드가 그것을 피한다는 뜻이다."
+     }
+    },
+    "verdict": {
+     "tempdir_required": false,
+     "missing_tmpdir_errorcode": null,
+     "missing_tmpdir_errorname": null,
+     "memory_avoids_tempdir": true,
+     "memory_peak_kb": 16928,
+     "memory_delta_kb": 4864,
+     "note": "같은 정렬을 TMPDIR 만 바꿔 두 번 돌린다. '정상 ok · 없는 경로 실패'면 CANTOPEN 의 원인이 임시디렉터리이고, memory 모드가 그것을 피한다는 뜻이다."
+    }
+   }
+  },
+  "verdict": {
+   "errorcode": 14,
+   "errorname": "SQLITE_CANTOPEN",
+   "base": "SQLITE_CANTOPEN",
+   "extended_known": true,
+   "connect_order_present": true,
+   "connect_steps": [],
+   "contenders_has_fd_field": true,
+   "temp_probe_present": true,
+   "temp_probe_verdict": {
+    "tempdir_required": false,
+    "missing_tmpdir_errorcode": null,
+    "missing_tmpdir_errorname": null,
+    "memory_avoids_tempdir": true,
+    "memory_peak_kb": 16928,
+    "memory_delta_kb": 4864,
+    "note": "같은 정렬을 TMPDIR 만 바꿔 두 번 돌린다. '정상 ok · 없는 경로 실패'면 CANTOPEN 의 원인이 임시디렉터리이고, memory 모드가 그것을 피한다는 뜻이다."
+   },
+   "env_present": true
+  }
+ },
+ "diag_busy": {
+  "diagnosis": {
+   "at": "2026-11-21 09:08:31",
+   "phase": "write",
+   "table": null,
+   "codes": {
+    "errorcode": 5,
+    "errorname": "SQLITE_BUSY",
+    "base": "SQLITE_BUSY",
+    "sub": "BUSY",
+    "full": "SQLITE_BUSY",
+    "extended_known": true,
+    "python_exc": "OperationalError"
+   },
+   "message": "database is locked",
+   "message_redacted": "database is locked",
+   "sql": "insert into t values(2)",
+   "note": null,
+   "db": {
+    "db": {
+     "name": "lock.db",
+     "exists": true,
+     "size": 8192,
+     "mtime": 1795219711,
+     "mode": "0o644",
+     "uid": 1000,
+     "is_dir": false,
+     "readable": true,
+     "writable": true
+    },
+    "wal": {
+     "name": "lock.db-wal",
+     "exists": false,
+     "stat_error": "FileNotFoundError",
+     "readable": false,
+     "writable": false
+    },
+    "shm": {
+     "name": "lock.db-shm",
+     "exists": false,
+     "stat_error": "FileNotFoundError",
+     "readable": false,
+     "writable": false
+    },
+    "journal": {
+     "name": "lock.db-journal",
+     "exists": true,
+     "size": 4616,
+     "mtime": 1795219711,
+     "mode": "0o644",
+     "uid": 1000,
+     "is_dir": false,
+     "readable": true,
+     "writable": true
+    },
+    "dir": {
+     "name": ".p42sql",
+     "exists": true,
+     "mode": "0o755",
+     "writable": true,
+     "readable": true
+    }
+   },
+   "conn": {},
+   "connect_attempt": {
+    "path_name": "lock.db",
+    "opened_at": "2026-11-21 09:08:31",
+    "steps": [
+     "busy_timeout",
+     "temp_store",
+     "journal_mode(read)",
+     "query_only"
+    ],
+    "temp_store_requested": "MEMORY",
+    "busy_ms": 100,
+    "sqlite_version": "3.46.1",
+    "threadsafety": 3
+   },
+   "connect_order": [
+    "uri mode=ro|rw|rwc 로 connect(timeout=…)",
+    "PRAGMA busy_timeout  ← 락 대기를 먼저 정한다(기본 0 이면 즉시 BUSY)",
+    "PRAGMA temp_store    ← 2(MEMORY)·1(FILE)·0(DEFAULT). DEFAULT 는 작은 TMPDIR 에서 CANTOPEN 을 만든다",
+    "PRAGMA journal_mode  ← 읽기 연결에서는 wal 로 '읽기'만 한다(변경 아님)",
+    "PRAGMA query_only=1  ← 운영 DB 보호(쓰기 금지)"
+   ],
+   "wal": null,
+   "env": {
+    "workspace": {
+     "free_mb": 8796091347181.0,
+     "free_inodes": 0,
+     "writable": true
+    },
+    "tmpdir": {
+     "free_mb": 128.0,
+     "free_inodes": 386877,
+     "writable": true
+    },
+    "tmpdir_write": true,
+    "mem_kb": {
+     "MemTotal": 3095028,
+     "MemFree": 344732,
+     "MemAvailable": 1588896,
+     "Committed_AS": 1997772
+    },
+    "open_fds": 7
+   },
+   "contenders": [
+    {
+     "pid": 2,
+     "cmd": "python3 python3 p42_sqlite_probe.py",
+     "age_s": 42.2,
+     "holds_db_fd": []
+    },
+    {
+     "pid": 4,
+     "cmd": "python3 p42_sqlite_probe.py",
+     "age_s": 42.2,
+     "holds_db_fd": []
+    },
+    {
+     "_posix_locks": [
+      {
+       "type": "POSIX",
+       "kind": "ADVISORY",
+       "pid": 6,
+       "ino": 3992343461212310945
+      }
+     ]
+    }
+   ],
+   "temp_probe": {
+    "n_rows": 60000,
+    "dir": ".diag_tmp_6",
+    "cases": {
+     "file_tmp_ok": {
+      "mode": "file",
+      "n": 60000,
+      "tmpdir": "/tmp",
+      "base_peak_kb": 12032,
+      "peak_kb": 13440,
+      "base_rss_kb": 12416,
+      "ok": true,
+      "rows": 60000,
+      "groups": 97,
+      "end_rss_kb": 13440,
+      "sec": 0.341
+     },
+     "file_tmp_missing": {
+      "mode": "file",
+      "n": 60000,
+      "tmpdir": "/nonexistent_tmpdir_42",
+      "base_peak_kb": 12136,
+      "peak_kb": 13416,
+      "base_rss_kb": 12520,
+      "ok": true,
+      "rows": 60000,
+      "groups": 97,
+      "end_rss_kb": 13416,
+      "sec": 0.545
+     },
+     "memory_tmp_ok": {
+      "mode": "memory",
+      "n": 60000,
+      "tmpdir": "/tmp",
+      "base_peak_kb": 12044,
+      "peak_kb": 17164,
+      "base_rss_kb": 12428,
+      "ok": true,
+      "rows": 60000,
+      "groups": 97,
+      "end_rss_kb": 17164,
+      "sec": 0.34
+     },
+     "verdict": {
+      "tempdir_required": false,
+      "missing_tmpdir_errorcode": null,
+      "missing_tmpdir_errorname": null,
+      "memory_avoids_tempdir": true,
+      "memory_peak_kb": 17164,
+      "memory_delta_kb": 5120,
+      "note": "같은 정렬을 TMPDIR 만 바꿔 두 번 돌린다. '정상 ok · 없는 경로 실패'면 CANTOPEN 의 원인이 임시디렉터리이고, memory 모드가 그것을 피한다는 뜻이다."
+     }
+    },
+    "verdict": {
+     "tempdir_required": false,
+     "missing_tmpdir_errorcode": null,
+     "missing_tmpdir_errorname": null,
+     "memory_avoids_tempdir": true,
+     "memory_peak_kb": 17164,
+     "memory_delta_kb": 5120,
+     "note": "같은 정렬을 TMPDIR 만 바꿔 두 번 돌린다. '정상 ok · 없는 경로 실패'면 CANTOPEN 의 원인이 임시디렉터리이고, memory 모드가 그것을 피한다는 뜻이다."
+    }
+   }
+  },
+  "verdict": {
+   "errorcode": 5,
+   "errorname": "SQLITE_BUSY",
+   "is_busy": true,
+   "holder_seen": false,
+   "posix_locks": true,
+   "connect_order_present": true,
+   "holder_note": "잠금 보유자가 이 프로세스 자신이면 contenders 는 자기 PID 를 제외하므로 비어 있다(POSIX 잠금으로 확인).",
+   "temp_probe_present": true
+  }
+ },
+ "elapsed_s": 43.3
+}

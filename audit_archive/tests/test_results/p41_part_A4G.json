@@ -1,0 +1,90 @@
+{
+ "engine": "verify_p41_checkpoint",
+ "at": "2026-11-21 06:51:41",
+ "part": "A4,G",
+ "ok": true,
+ "passed": 2,
+ "total": 2,
+ "sec": 67.2,
+ "tests": [
+  {
+   "test": "A/E after_ckpt → 재개 결과가 정상 1회와 동일",
+   "ok": true,
+   "detail": {
+    "killed": true,
+    "child_rc": -9,
+    "child_sec": 30.6,
+    "resume_status": "no_new_data",
+    "resume_decision": "resume_ledger",
+    "resume_deferred": [],
+    "run_key": "0b8ebd0eb98daad2",
+    "digest": "3e8d3b2871f5773b",
+    "ref_digest": "3e8d3b2871f5773b",
+    "digest_match": true,
+    "steps_5_7": {
+     "5": "ok",
+     "6": "ok",
+     "7": "ok"
+    },
+    "running_rows": 0,
+    "resume_sec": 18.6
+   }
+  },
+  {
+   "test": "A/E 예산 초과 시 JSON 을 남기고 종료(no-json 0)",
+   "ok": true,
+   "detail": {
+    "rc": 2,
+    "status": "budget_stop",
+    "error": "timeout_guard",
+    "ckpt": "partial_checkpoint",
+    "sec": 2.9,
+    "note": "하드 마감(예산+2.7s) 도달 — 셸 timeout 으로 SIGKILL 되기 전에 JSON 을 남겼다. 미수행 단계는 다음 회차가 체크포인트/원장에서 이어한다."
+   }
+  }
+ ],
+ "detail": {
+  "A4": {
+   "killed": true,
+   "child_rc": -9,
+   "child_sec": 30.6,
+   "resume_status": "no_new_data",
+   "resume_decision": "resume_ledger",
+   "resume_deferred": [],
+   "run_key": "0b8ebd0eb98daad2",
+   "digest": "3e8d3b2871f5773b",
+   "ref_digest": "3e8d3b2871f5773b",
+   "digest_match": true,
+   "steps_5_7": {
+    "5": "ok",
+    "6": "ok",
+    "7": "ok"
+   },
+   "running_rows": 0,
+   "resume_sec": 18.6
+  },
+  "G": {
+   "rc": 2,
+   "out": {
+    "market": "UP",
+    "status": "budget_stop",
+    "run_status": "partial",
+    "engine_status": "budget_stop",
+    "checkpoint_status": "partial_checkpoint",
+    "deferred_steps": [
+     5,
+     6,
+     7,
+     8
+    ],
+    "rotation_id": "ROT_ef91f95619f7",
+    "run_origin": "test",
+    "origin_evidence": "verify41",
+    "error": "timeout_guard",
+    "guarded": true,
+    "note": "하드 마감(예산+2.7s) 도달 — 셸 timeout 으로 SIGKILL 되기 전에 JSON 을 남겼다. 미수행 단계는 다음 회차가 체크포인트/원장에서 이어한다."
+   }
+  }
+ },
+ "note": "격리 사본(tmp/p41_verify)·SIGKILL 장애주입. 운영 원장은 읽기전용 스냅숏으로만 사용."
+}

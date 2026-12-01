@@ -1,0 +1,605 @@
+{
+ "built_kst": "2026-11-22T13:59:35+09:00",
+ "script": "research/verify_p58_track_a.py",
+ "target": "research/p58_track_a_audit_detect.py (GPT 58차 트랙A)",
+ "pass_": 99,
+ "total": 99,
+ "all_pass": true,
+ "failed": [],
+ "checks": [
+  {
+   "id": "A1",
+   "desc": "audit.json 존재·시장 302",
+   "pass": true,
+   "detail": "302"
+  },
+  {
+   "id": "A2",
+   "desc": "1분봉 행수 1,793,598 재현",
+   "pass": true,
+   "detail": "1793598 vs 1793598"
+  },
+  {
+   "id": "A2b",
+   "desc": "적재 행수를 원자료에서 재확인",
+   "pass": true,
+   "detail": "1793598"
+  },
+  {
+   "id": "A3",
+   "desc": "E5(5분+3%) 시각 정확형 1,206건 재현",
+   "pass": true,
+   "detail": "1206"
+  },
+  {
+   "id": "A4",
+   "desc": "E15(15분+5%) 시각 정확형 497건 재현",
+   "pass": true,
+   "detail": "497"
+  },
+  {
+   "id": "A5",
+   "desc": "E60(60분+5%) 시각 정확형 386건 재현",
+   "pass": true,
+   "detail": "386"
+  },
+  {
+   "id": "A6",
+   "desc": "57차 ops_events.json 집계와 동일",
+   "pass": true,
+   "detail": "{'E5(5분+3%)': (1206, 1206), 'E15(15분+5%)': (497, 497), 'E60(60분+5%)': (386, 386)}"
+  },
+  {
+   "id": "A7",
+   "desc": "읽기전용 원자료(ops_bars.npz) 미변경",
+   "pass": true,
+   "detail": "e8c32839b56285d0"
+  },
+  {
+   "id": "A8",
+   "desc": "원천 DB 경로 기록(운영 모의투자 1분봉)",
+   "pass": true,
+   "detail": "<WORKSPACE>/scheduled-actions/📈-업비트-모의투자-분석/state/upbit_1m.db"
+  },
+  {
+   "id": "B1",
+   "desc": "clean_events.npz 3타입 존재",
+   "pass": true,
+   "detail": "{5: 121, 15: 91, 60: 80}"
+  },
+  {
+   "id": "B2-5",
+   "desc": "E5(5분+3%) clean 사건 수 일치",
+   "pass": true,
+   "detail": "(1206, 1206)"
+  },
+  {
+   "id": "B2-15",
+   "desc": "E15(15분+5%) clean 사건 수 일치",
+   "pass": true,
+   "detail": "(497, 497)"
+  },
+  {
+   "id": "B2-60",
+   "desc": "E60(60분+5%) clean 사건 수 일치",
+   "pass": true,
+   "detail": "(386, 386)"
+  },
+  {
+   "id": "B3",
+   "desc": "clean 사건 2,089건 전부 시각 연속(t[i]-t[i-h]=h*60)",
+   "pass": true,
+   "detail": "위반 0"
+  },
+  {
+   "id": "B4",
+   "desc": "clean 사건 전부 창 내부 결측 0(관측봉 h+1)",
+   "pass": true,
+   "detail": "위반 0"
+  },
+  {
+   "id": "B5",
+   "desc": "clean 사건 전부 임계 이상 수익",
+   "pass": true,
+   "detail": "위반 0"
+  },
+  {
+   "id": "B6",
+   "desc": "지수 지연형 >= 시각 정확형(모든 타입)",
+   "pass": true,
+   "detail": "{5: (1206, 1721), 15: (497, 772), 60: (386, 1439)}"
+  },
+  {
+   "id": "B7",
+   "desc": "집합 산술: 지수형−시각형 = 지수형만 − 시각형만",
+   "pass": true,
+   "detail": "{5: (630, 115), 15: (382, 107), 60: (1215, 162)}"
+  },
+  {
+   "id": "B8",
+   "desc": "가짜 사건 예시 전건 실제 경과분 > h분",
+   "pass": true,
+   "detail": "{5: [28.0, 32.0, 12.0, 16.0, 33.0, 8.0, 17.0, 127.0], 15: [84.0, 17.0, 18.0, 16.0, 94.0, 39.0, 71.0, 31.0], 60: [300.0, 75.0, 82.0, 103.0, 80.0, 129.0, 551.0, 353.0]}"
+  },
+  {
+   "id": "B9",
+   "desc": "동종 중복(h분 이내 재발) 쌍 0",
+   "pass": true,
+   "detail": "{5: 0, 15: 0, 60: 0}"
+  },
+  {
+   "id": "B10",
+   "desc": "고유 급등 에피소드 수 재계산 일치",
+   "pass": true,
+   "detail": "{'episodes': 902, 'json': 902, 'events': 2089, 'json_events': 2089}"
+  },
+  {
+   "id": "C1",
+   "desc": "ret15 창: 정확+늘어남 = 전체",
+   "pass": true,
+   "detail": "(18851, 3694, 22545)"
+  },
+  {
+   "id": "C2",
+   "desc": "disthigh60 창: 60<90<120분 초과 단조",
+   "pass": true,
+   "detail": "(15955, 5375, 2796, 22545)"
+  },
+  {
+   "id": "C3",
+   "desc": "disthigh60 실제 중앙 커버 > 60분(관측봉 60개 문제)",
+   "pass": true,
+   "detail": "67.0"
+  },
+  {
+   "id": "C4",
+   "desc": "창 혼동 표본 = V1 알림 22,545건",
+   "pass": true,
+   "detail": "22545"
+  },
+  {
+   "id": "D1",
+   "desc": "V1 알림 22,545건 재현(57차 detect.json 일치)",
+   "pass": true,
+   "detail": "(22545, 22545)"
+  },
+  {
+   "id": "D2",
+   "desc": "V1 하루 1,610.4건 재현",
+   "pass": true,
+   "detail": "1610.4"
+  },
+  {
+   "id": "D3",
+   "desc": "정확형 집합 산술(both+exact_only=exact)",
+   "pass": true,
+   "detail": "{'n_p57': 22545, 'n_exact': 25128, 'n_both': 18629, 'share_exact_of_p57': 0.826, 'n_exact_not_in_p57': 6499, 'n_p57_not_in_exact': 3916, 'per_day_p57': 1610.4, 'per_day_exact': 1794.9}"
+  },
+  {
+   "id": "D4",
+   "desc": "57차 알림 중 정확창 성립 비율 0.5~1.0",
+   "pass": true,
+   "detail": "0.826"
+  },
+  {
+   "id": "D5",
+   "desc": "정확형 V1 알림 > 0",
+   "pass": true,
+   "detail": "25128"
+  },
+  {
+   "id": "E1-V1_base|p57",
+   "desc": "V1_base|p57: 선택 = 15×일수",
+   "pass": true,
+   "detail": "(210, 210, 210)"
+  },
+  {
+   "id": "E1-V1_base|exact",
+   "desc": "V1_base|exact: 선택 = 15×일수",
+   "pass": true,
+   "detail": "(210, 210, 210)"
+  },
+  {
+   "id": "E1-V2_strict|p57",
+   "desc": "V2_strict|p57: 선택 = 15×일수",
+   "pass": true,
+   "detail": "(210, 210, 210)"
+  },
+  {
+   "id": "E1-V2_strict|exact",
+   "desc": "V2_strict|exact: 선택 = 15×일수",
+   "pass": true,
+   "detail": "(210, 210, 210)"
+  },
+  {
+   "id": "E1-V3_accum|p57",
+   "desc": "V3_accum|p57: 선택 = 15×일수",
+   "pass": true,
+   "detail": "(210, 210, 210)"
+  },
+  {
+   "id": "E1-V3_accum|exact",
+   "desc": "V3_accum|exact: 선택 = 15×일수",
+   "pass": true,
+   "detail": "(210, 210, 210)"
+  },
+  {
+   "id": "E2-V1_base|p57",
+   "desc": "V1_base|p57: 날짜별 ≤15건",
+   "pass": true,
+   "detail": "{'2026-11-09': 15, '2026-11-10': 15, '2026-11-11': 15}"
+  },
+  {
+   "id": "E3-V1_base|p57",
+   "desc": "V1_base|p57: 예산이 실제로 묶임(후보≥15/일)",
+   "pass": true,
+   "detail": "{'2026-11-09': 279, '2026-11-10': 228, '2026-11-11': 286}"
+  },
+  {
+   "id": "E4-V1_base|p57",
+   "desc": "V1_base|p57: 선택 = 점수 상위 15(규칙 준수)",
+   "pass": true,
+   "detail": "{'2026-11-09': (2.8752, 2.8752), '2026-11-10': (3.9326, 3.9326)}"
+  },
+  {
+   "id": "E2-V1_base|exact",
+   "desc": "V1_base|exact: 날짜별 ≤15건",
+   "pass": true,
+   "detail": "{'2026-11-09': 15, '2026-11-10': 15, '2026-11-11': 15}"
+  },
+  {
+   "id": "E3-V1_base|exact",
+   "desc": "V1_base|exact: 예산이 실제로 묶임(후보≥15/일)",
+   "pass": true,
+   "detail": "{'2026-11-09': 328, '2026-11-10': 249, '2026-11-11': 305}"
+  },
+  {
+   "id": "E4-V1_base|exact",
+   "desc": "V1_base|exact: 선택 = 점수 상위 15(규칙 준수)",
+   "pass": true,
+   "detail": "{'2026-11-09': (2.8761, 2.8761), '2026-11-10': (3.9106, 3.9106)}"
+  },
+  {
+   "id": "E2-V2_strict|p57",
+   "desc": "V2_strict|p57: 날짜별 ≤15건",
+   "pass": true,
+   "detail": "{'2026-11-09': 15, '2026-11-10': 15, '2026-11-11': 15}"
+  },
+  {
+   "id": "E3-V2_strict|p57",
+   "desc": "V2_strict|p57: 예산이 실제로 묶임(후보≥15/일)",
+   "pass": true,
+   "detail": "{'2026-11-09': 52, '2026-11-10': 63, '2026-11-11': 101}"
+  },
+  {
+   "id": "E4-V2_strict|p57",
+   "desc": "V2_strict|p57: 선택 = 점수 상위 15(규칙 준수)",
+   "pass": true,
+   "detail": "{'2026-11-09': (3.01, 3.01), '2026-11-10': (3.9788, 3.9788)}"
+  },
+  {
+   "id": "E2-V2_strict|exact",
+   "desc": "V2_strict|exact: 날짜별 ≤15건",
+   "pass": true,
+   "detail": "{'2026-11-09': 15, '2026-11-10': 15, '2026-11-11': 15}"
+  },
+  {
+   "id": "E3-V2_strict|exact",
+   "desc": "V2_strict|exact: 예산이 실제로 묶임(후보≥15/일)",
+   "pass": true,
+   "detail": "{'2026-11-09': 72, '2026-11-10': 79, '2026-11-11': 111}"
+  },
+  {
+   "id": "E4-V2_strict|exact",
+   "desc": "V2_strict|exact: 선택 = 점수 상위 15(규칙 준수)",
+   "pass": true,
+   "detail": "{'2026-11-09': (2.8761, 2.8761), '2026-11-10': (4.6512, 4.6512)}"
+  },
+  {
+   "id": "E2-V3_accum|p57",
+   "desc": "V3_accum|p57: 날짜별 ≤15건",
+   "pass": true,
+   "detail": "{'2026-11-09': 15, '2026-11-10': 15, '2026-11-11': 15}"
+  },
+  {
+   "id": "E3-V3_accum|p57",
+   "desc": "V3_accum|p57: 예산이 실제로 묶임(후보≥15/일)",
+   "pass": true,
+   "detail": "{'2026-11-09': 544, '2026-11-10': 475, '2026-11-11': 444}"
+  },
+  {
+   "id": "E4-V3_accum|p57",
+   "desc": "V3_accum|p57: 선택 = 점수 상위 15(규칙 준수)",
+   "pass": true,
+   "detail": "{'2026-11-09': (1.4151, 1.4151), '2026-11-10': (1.3201, 1.3201)}"
+  },
+  {
+   "id": "E2-V3_accum|exact",
+   "desc": "V3_accum|exact: 날짜별 ≤15건",
+   "pass": true,
+   "detail": "{'2026-11-09': 15, '2026-11-10': 15, '2026-11-11': 15}"
+  },
+  {
+   "id": "E3-V3_accum|exact",
+   "desc": "V3_accum|exact: 예산이 실제로 묶임(후보≥15/일)",
+   "pass": true,
+   "detail": "{'2026-11-09': 798, '2026-11-10': 595, '2026-11-11': 547}"
+  },
+  {
+   "id": "E4-V3_accum|exact",
+   "desc": "V3_accum|exact: 선택 = 점수 상위 15(규칙 준수)",
+   "pass": true,
+   "detail": "{'2026-11-09': (1.4257, 1.4257), '2026-11-10': (1.3889, 1.3889)}"
+  },
+  {
+   "id": "E5-V1_base|p57",
+   "desc": "V1_base|p57: 종목 쿨다운 60분 준수",
+   "pass": true,
+   "detail": "종목 83"
+  },
+  {
+   "id": "E5-V1_base|exact",
+   "desc": "V1_base|exact: 종목 쿨다운 60분 준수",
+   "pass": true,
+   "detail": "종목 79"
+  },
+  {
+   "id": "E5-V2_strict|p57",
+   "desc": "V2_strict|p57: 종목 쿨다운 60분 준수",
+   "pass": true,
+   "detail": "종목 84"
+  },
+  {
+   "id": "E5-V2_strict|exact",
+   "desc": "V2_strict|exact: 종목 쿨다운 60분 준수",
+   "pass": true,
+   "detail": "종목 79"
+  },
+  {
+   "id": "E5-V3_accum|p57",
+   "desc": "V3_accum|p57: 종목 쿨다운 60분 준수",
+   "pass": true,
+   "detail": "종목 104"
+  },
+  {
+   "id": "E5-V3_accum|exact",
+   "desc": "V3_accum|exact: 종목 쿨다운 60분 준수",
+   "pass": true,
+   "detail": "종목 115"
+  },
+  {
+   "id": "E6",
+   "desc": "선택 알림이 시장 관측 범위 안(i+62 < n)",
+   "pass": true,
+   "detail": "all"
+  },
+  {
+   "id": "F1-V1_base|exact",
+   "desc": "V1_base|exact: 정밀도 재계산 일치",
+   "pass": true,
+   "detail": "({5: 0.0952, 15: 0.219, 30: 0.3095}, {'5m': 0.0952, '15m': 0.219, '30m': 0.3095})"
+  },
+  {
+   "id": "F2-V1_base|exact",
+   "desc": "V1_base|exact: 사전포착 건수 재계산 일치",
+   "pass": true,
+   "detail": "({5: 65, 15: 39, 30: 19}, {'5m': 65, '15m': 39, '30m': 19})"
+  },
+  {
+   "id": "F3-V1_base|exact",
+   "desc": "V1_base|exact: 선행 평균·중앙 재계산 일치",
+   "pass": true,
+   "detail": "(18.4, 14.0, 18.4, 14.0)"
+  },
+  {
+   "id": "F4-V1_base|exact",
+   "desc": "V1_base|exact: 재현율 재계산 일치",
+   "pass": true,
+   "detail": "({5: 0.0166, 15: 0.0457, 30: 0.0773}, {5: 0.0166, 15: 0.0457, 30: 0.0773})"
+  },
+  {
+   "id": "F1-V1_base|p57",
+   "desc": "V1_base|p57: 정밀도 재계산 일치",
+   "pass": true,
+   "detail": "({5: 0.081, 15: 0.2095, 30: 0.2762}, {'5m': 0.081, '15m': 0.2095, '30m': 0.2762})"
+  },
+  {
+   "id": "F2-V1_base|p57",
+   "desc": "V1_base|p57: 사전포착 건수 재계산 일치",
+   "pass": true,
+   "detail": "({5: 62, 15: 35, 30: 20}, {'5m': 62, '15m': 35, '30m': 20})"
+  },
+  {
+   "id": "F3-V1_base|p57",
+   "desc": "V1_base|p57: 선행 평균·중앙 재계산 일치",
+   "pass": true,
+   "detail": "(18.5, 13.0, 18.5, 13.0)"
+  },
+  {
+   "id": "F4-V1_base|p57",
+   "desc": "V1_base|p57: 재현율 재계산 일치",
+   "pass": true,
+   "detail": "({5: 0.0141, 15: 0.0432, 30: 0.0723}, {5: 0.0141, 15: 0.0432, 30: 0.0723})"
+  },
+  {
+   "id": "F1-V2_strict|exact",
+   "desc": "V2_strict|exact: 정밀도 재계산 일치",
+   "pass": true,
+   "detail": "({5: 0.0905, 15: 0.2238, 30: 0.3286}, {'5m': 0.0905, '15m': 0.2238, '30m': 0.3286})"
+  },
+  {
+   "id": "F2-V2_strict|exact",
+   "desc": "V2_strict|exact: 사전포착 건수 재계산 일치",
+   "pass": true,
+   "detail": "({5: 65, 15: 36, 30: 14}, {'5m': 65, '15m': 36, '30m': 14})"
+  },
+  {
+   "id": "F3-V2_strict|exact",
+   "desc": "V2_strict|exact: 선행 평균·중앙 재계산 일치",
+   "pass": true,
+   "detail": "(16.4, 11.5, 16.4, 11.5)"
+  },
+  {
+   "id": "F4-V2_strict|exact",
+   "desc": "V2_strict|exact: 재현율 재계산 일치",
+   "pass": true,
+   "detail": "({5: 0.0158, 15: 0.0466, 30: 0.0806}, {5: 0.0158, 15: 0.0466, 30: 0.0806})"
+  },
+  {
+   "id": "F1-V3_accum|exact",
+   "desc": "V3_accum|exact: 정밀도 재계산 일치",
+   "pass": true,
+   "detail": "({5: 0.0048, 15: 0.0143, 30: 0.0476}, {'5m': 0.0048, '15m': 0.0143, '30m': 0.0476})"
+  },
+  {
+   "id": "F2-V3_accum|exact",
+   "desc": "V3_accum|exact: 사전포착 건수 재계산 일치",
+   "pass": true,
+   "detail": "({5: 15, 15: 13, 30: 6}, {'5m': 15, '15m': 13, '30m': 6})"
+  },
+  {
+   "id": "F3-V3_accum|exact",
+   "desc": "V3_accum|exact: 선행 평균·중앙 재계산 일치",
+   "pass": true,
+   "detail": "(30.4, 24.5, 30.4, 24.5)"
+  },
+  {
+   "id": "F4-V3_accum|exact",
+   "desc": "V3_accum|exact: 재현율 재계산 일치",
+   "pass": true,
+   "detail": "({5: 0.0008, 15: 0.0025, 30: 0.0083}, {5: 0.0008, 15: 0.0025, 30: 0.0083})"
+  },
+  {
+   "id": "F5",
+   "desc": "정밀도 k 단조 증가(5≤15≤30분)",
+   "pass": true,
+   "detail": "{'5m': 0.0952, '15m': 0.219, '30m': 0.3095}"
+  },
+  {
+   "id": "F6",
+   "desc": "사전포착 k 단조 감소(5≥15≥30분)",
+   "pass": true,
+   "detail": "{'5m': 65, '15m': 39, '30m': 19}"
+  },
+  {
+   "id": "F7",
+   "desc": "전체 알림 지표는 예산 선택 전 원 알림 수와 일치",
+   "pass": true,
+   "detail": "{'V1_base|p57': (22545, 22545), 'V1_base|exact': (25128, 25128), 'V2_strict|p57': (5356, 5356)}"
+  },
+  {
+   "id": "F8",
+   "desc": "15건 예산: 정밀도 상승·재현율 하락 방향",
+   "pass": true,
+   "detail": "(0.0347, 0.0952, 0.2552, 0.0166)"
+  },
+  {
+   "id": "G1",
+   "desc": "항목3 일치 건수 재계산 일치",
+   "pass": true,
+   "detail": "(84, 84)"
+  },
+  {
+   "id": "G2",
+   "desc": "최초전조→매수가능 지연 = 기록된 봉 지연(2~3분)",
+   "pass": true,
+   "detail": "([2.0, 3.0], 84)"
+  },
+  {
+   "id": "G3",
+   "desc": "선택 알림→매수가능 지연 2~3분(2봉, 결측 시 3분)",
+   "pass": true,
+   "detail": "[2.0, 3.0]"
+  },
+  {
+   "id": "G4",
+   "desc": "규칙상 점화 후 알림(사후추격) = 전건",
+   "pass": true,
+   "detail": "{'by_rule_ret15_ge_1pct': 84, 'share_by_rule': 1.0, 'by_price_above_surge_base_gt_0pct': 58, 'by_price_above_surge_base_gt_0_5pct': 52, 'by_price_above_surge_base_gt_1pct': 48, 'share_price_gt_0pct': 0.69}"
+  },
+  {
+   "id": "G5",
+   "desc": "기준봉 대비 상승/하회 분해 합 = 일치 건수",
+   "pass": true,
+   "detail": "(58, 26, 84)"
+  },
+  {
+   "id": "G6",
+   "desc": "기준봉 대비 수익률 분위 p10<p50<p90",
+   "pass": true,
+   "detail": "(-2.3, 1.83, 8.36)"
+  },
+  {
+   "id": "G7",
+   "desc": "매수가능 후 onset 건 ≤ 일치 건수",
+   "pass": true,
+   "detail": "{'n': 84, 'mean': 29.2, 'median': 27.5, 'precatch_5': 71, 'precatch_15': 56, 'precatch_30': 40, 'n_buy_after_onset': 6}"
+  },
+  {
+   "id": "G8",
+   "desc": "사전포착(매수가능) ≤ 사전포착(최초전조)",
+   "pass": true,
+   "detail": "{5: (71, 73), 15: (56, 56), 30: (40, 42)}"
+  },
+  {
+   "id": "H1",
+   "desc": "보호파일 sha256 전/후 동일",
+   "pass": true,
+   "detail": "10개 동일"
+  },
+  {
+   "id": "H2",
+   "desc": "경계 스냅샷 before/after 존재",
+   "pass": true,
+   "detail": "('2026-11-22T13:53:24+09:00', '2026-11-22T13:59:33+09:00')"
+  },
+  {
+   "id": "H3",
+   "desc": "보고서 존재·58차·사전포착 문구",
+   "pass": true,
+   "detail": "14733"
+  },
+  {
+   "id": "H4",
+   "desc": "백데이터 요약 존재·헤드라인 키",
+   "pass": true,
+   "detail": "['built_kst', 'task', 'headline', 'audit', 'detection_15', 'item3']"
+  },
+  {
+   "id": "H5",
+   "desc": "요약 헤드라인 = detect 값",
+   "pass": true,
+   "detail": "{'precatch_count_5m_v1': 65, 'precatch_count_15m_v1': 39, 'precatch_count_30m_v1': 19, 'lead_median_min_alert_v1': 14.0, 'lead_median_min_executable_v1': 27.5, 'lead_median_min_sel_exec_v1': 12.0, 'precatch_count_exec_v1': {'5m': 62, '15m': 37, '30m': 17}, 'precision_5m_v1': 0.0952, 'recall_5m_v1': 0.0166}"
+  },
+  {
+   "id": "H6",
+   "desc": "텔레그램 발송 기록(성공 또는 사유)",
+   "pass": true,
+   "detail": "{'sent': True, 'ready': True, 'reason': None, 'error': None}"
+  },
+  {
+   "id": "H7",
+   "desc": "스크립트 sha256 기록 일치",
+   "pass": true,
+   "detail": "901a8b4f70959d52"
+  },
+  {
+   "id": "H8",
+   "desc": "산출물 세트 존재",
+   "pass": true,
+   "detail": "['audit.json', 'boundary_after.json', 'boundary_before.json', 'detect.json', 'item3_rows.json', 'telegram.json']"
+  },
+  {
+   "id": "H9",
+   "desc": "item3_rows 4개 규칙 행 저장",
+   "pass": true,
+   "detail": "['V1_base|exact', 'V1_base|p57', 'V2_strict|exact', 'V2_strict|p57']"
+  },
+  {
+   "id": "H10",
+   "desc": "자동주문·승격 0",
+   "pass": true,
+   "detail": "(0, 0, False)"
+  }
+ ]
+}

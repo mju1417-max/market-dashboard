@@ -1,0 +1,147 @@
+{
+ "generated_at_kst": "2026-11-25T10:26:41+09:00",
+ "n_pass": 26,
+ "n_fail": 2,
+ "tests": [
+  {
+   "test": "T01 정상 — 5개 절 모두 생성",
+   "pass": true,
+   "detail": "{\"usage_accounting\": {\"status\": \"ok\"}, \"recommendation_judgement\": {\"status\": \"ok\"}, \"collection\": {\"status\": \"ok\"}, \"performance_0400\": {\"status\": \"ok\"}, \"precomputed\": {\"status\": \"ok\"}}"
+  },
+  {
+   "test": "T01b 필수 키 존재",
+   "pass": true,
+   "detail": "['build', 'collection', 'note', 'pending_followup', 'performance_0400', 'precomputed', 'published_at', 'recommendation_judgement', 'schema_version', 'usage_accounting']"
+  },
+  {
+   "test": "T01c 사용량 회계 — AI 0·핸드오프 0·크레딧 미확인",
+   "pass": true,
+   "detail": "{\"source_ts\": \"2026-11-25T10:26:39+09:00\", \"published_at\": \"2026-11-25T10:26:39+09:00\", \"ai_calls_per_normal_run\": 0, \"handoffs_per_normal_run\": 0, \"python_runs\": 7, \"python_runs_source\": \"check.sh 정적 호출 수(전진 채점 루프 3회 포함) · 회차별 프로세스 계수 미수집\", \"account_credit_deduction\": \"미확인(앱 화면 전용)\", \"account_credit_reason\": \"Pickle 크레딧 차감은 앱 계정 화면에만 있어 Python 에서 읽을 수 없다\", \"note\": \"이 감사 블록은 추가 AI 호출·핸드오프·예약을 만들지 않는다(기존 5분 회차에 얹힘).\"}"
+  },
+  {
+   "test": "T01d 상태 코드가 정해진 6개 안에 있음",
+   "pass": true,
+   "detail": "{'UP': 'qualified_zero', 'KR': 'scoring_pending', 'US': 'no_candidates'}"
+  },
+  {
+   "test": "T01e 항목마다 원본 기준시각·게시 시각",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "T01f 04시 성과 — 확정/이벤트 기준 분리",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "T01g 04시 성과 — message_id 825 연결",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "T02 요약 파일 누락 — 상태 data_shortage_or_delay",
+   "pass": true,
+   "detail": "{'UP': 'data_shortage_or_delay', 'KR': 'data_shortage_or_delay', 'US': 'data_shortage_or_delay'}"
+  },
+  {
+   "test": "T02b 누락 시 0 이 아니라 미확인",
+   "pass": true,
+   "detail": "{'UP': ('미확인', '미확인'), 'KR': ('미확인', '미확인'), 'US': ('미확인', '미확인')}"
+  },
+  {
+   "test": "T02c 04시 리뷰 누락 — 사유 있음",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "T02d 공백 근거 누락 — 사유 있음",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "T03 파싱 오류 — data_shortage_or_delay + 파싱 오류 사유",
+   "pass": true,
+   "detail": "{\"published_at\": \"2026-11-25T10:26:40+09:00\", \"source_ts\": \"미확인\", \"evaluated_signals\": \"미확인\", \"evaluated_symbols\": 140, \"candidates\": \"미확인\", \"ready\": \"미확인\", \"qualified\": \"미확인\", \"send_attempts\": \"미확인\", \"telegram_accepted\": 0, \"send_locked\": true, \"category\": \"미확인\", \"blocked_reasons\": {}, \"ledger_age_"
+  },
+  {
+   "test": "T04 후보 0건 — no_candidates",
+   "pass": true,
+   "detail": "{'UP': 'no_candidates', 'KR': 'no_candidates', 'US': 'no_candidates'}"
+  },
+  {
+   "test": "T05 발송 잠금 — send_locked + 차단 사유",
+   "pass": false,
+   "detail": "{'UP': 'qualified_zero', 'KR': 'qualified_zero', 'US': 'qualified_zero'}"
+  },
+  {
+   "test": "T06 요약 누락 — 기존 최상위 필드 전부 유지",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "test": "T06b 요약 누락 — audit 이 미확인으로 남고 게시 중단 없음",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "T07 절 예외 — 해당 절만 미확인, 나머지 정상",
+   "pass": true,
+   "detail": "{\"usage_accounting\": {\"status\": \"ok\"}, \"recommendation_judgement\": {\"status\": \"ok\"}, \"collection\": {\"status\": \"unconfirmed\", \"reason\": \"RuntimeError\"}, \"performance_0400\": {\"status\": \"ok\"}, \"precomputed\": {\"status\": \"ok\"}}"
+  },
+  {
+   "test": "T07b 절 예외 — 사유에 예외형 기록",
+   "pass": true,
+   "detail": "절 생성 오류(RuntimeError)"
+  },
+  {
+   "test": "T08 예산 0초 — 전 절 미확인(budget) + 예외 없음",
+   "pass": true,
+   "detail": "{\"usage_accounting\": {\"status\": \"unconfirmed\", \"reason\": \"budget\"}, \"recommendation_judgement\": {\"status\": \"unconfirmed\", \"reason\": \"budget\"}, \"collection\": {\"status\": \"unconfirmed\", \"reason\": \"budget\"}, \"performance_0400\": {\"status\": \"unconfirmed\", \"reason\": \"budget\"}, \"precomputed\": {\"status\": \"unconfirmed\", \"reason\": \"budget\"}}"
+  },
+  {
+   "test": "T09 공개 적합성 — 금지 문자열 없음",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "test": "T09b 공개 적합성 — 원장 종목코드/이름 미노출",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "test": "T10 값 없음은 0 이 아니라 미확인",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "T11 DB 없음 — telegram_accepted 미확인 + 사유",
+   "pass": true,
+   "detail": "{\"ok\": false, \"reason\": \"rec_live.db 없음\", \"db_mtime\": \"미확인\"}"
+  },
+  {
+   "test": "T12 결정성 — 같은 입력이면 같은 값",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "test": "T13 게시≠분석 — 주의 문구와 시장별 analysis_scope",
+   "pass": true,
+   "detail": "{'UP': '24시간 시장 — 게시 시점 수집·채점 진행(장부 채점 2026-11-25T10:25:08, 91초 전)', 'KR': '개장 중 — 게시 시점 수집·채점 진행(장부 채점 2026-11-24T22:03:45+09:00, 44574초 전)', 'US': '장외(closed) — 수집·채점 진행(장부 채점 2026-11-25T10:24:08, 151초 전)'}"
+  },
+  {
+   "test": "T14 audit 전체 실패 — push rc=0(게시 유지·예외 삼킴)",
+   "pass": true,
+   "detail": "rc=0"
+  },
+  {
+   "test": "T14b audit 전체 실패 — 커밋은 그대로 올라감",
+   "pass": true,
+   "detail": "calls=5"
+  },
+  {
+   "test": "T15 실측 소요 < 예산 2.5s",
+   "pass": true,
+   "detail": "0.117s"
+  }
+ ]
+}

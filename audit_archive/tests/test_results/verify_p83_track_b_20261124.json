@@ -1,0 +1,698 @@
+{
+ "round": "83rd track B",
+ "generated_kst": "2026-11-24T15:12:00+09:00",
+ "environment": {
+  "python": "3.12.16",
+  "platform": "Linux-6.12.118-guest-1.1-x86_64-with-glibc2.41",
+  "engines": {
+   "duckdb": "2.0.1",
+   "polars": "2.1.0",
+   "pyarrow": "26.0.1",
+   "lightgbm": "4.7.0 (isolated libgomp)",
+   "optuna": "5.1.0",
+   "river": "0.23.0",
+   "gplearn": "0.4.2",
+   "numba": "0.68.1"
+  },
+  "cpu": "2 vCPU",
+  "ram_mb_total": 2046412,
+  "isolation": "research/.p83_track_b/ only; operating DBs opened read-only or copied via the SQLite backup API; no writes to scheduled-actions/"
+ },
+ "artifacts": {
+  "parity_report": {
+   "path": "research/.p83_track_b/artifacts/parity_report.json",
+   "bytes": 11084,
+   "sha256": "562835327c6c00ad514006ee52f5fe18a599177e8b842bb91f9182aa28092669"
+  },
+  "data_catalog": {
+   "path": "research/.p83_track_b/artifacts/data_catalog.json",
+   "bytes": 9272,
+   "sha256": "65d9adddb117212edb6599749517444dc53dfc5dbc162f5efcccdfc5eb1e2212"
+  },
+  "ab_summary": {
+   "path": "research/.p83_track_b/artifacts/ab_summary.json",
+   "bytes": 6857,
+   "sha256": "16b556d1e41e8b35697fa42e292b151595255169c36d2eb1df94706955c97b25"
+  },
+  "latency_audit": {
+   "path": "research/.p83_track_b/artifacts/latency_audit.json",
+   "bytes": 726,
+   "sha256": "60371f25ea15f73b8a625ad2f8686a6880499efa84790d8b8a62cc61fb0275e7"
+  },
+  "model_comparison": {
+   "path": "research/.p83_track_b/artifacts/model_comparison.json",
+   "bytes": 5070,
+   "sha256": "79fb831598e968dc38d5780252f8631c749c94965c14df39dcbb25d3bc5490a3"
+  },
+  "live_linkage": {
+   "path": "research/.p83_track_b/artifacts/live_linkage.json",
+   "bytes": 4542,
+   "sha256": "715d2ad72579c73744518723585164b45b8cb4762dc22879db0d3515d185d525"
+  },
+  "three_market_scan": {
+   "path": "research/.p83_track_b/artifacts/three_market_scan.json",
+   "bytes": 862,
+   "sha256": "c263559cdc4b73cf03689e99c83ef147c5c69a08c654ec8fe2d67d633eca25c4"
+  },
+  "overlap_audit": {
+   "path": "research/.p83_track_b/artifacts/overlap_audit.json",
+   "bytes": 386,
+   "sha256": "0a15c6f33b7cddc6748d696099df21d3dbf04c65b8b466fbb77f6e8af9942349"
+  },
+  "events_parquet": {
+   "path": "research/.p83_track_b/artifacts/events.parquet",
+   "bytes": 1256760,
+   "sha256": "c8b19c3ed4ecf37cf4778bafc5f6e0cb9a284884b1276a41f309336acfdf985d"
+  },
+  "candidates_parquet": {
+   "path": "research/.p83_track_b/artifacts/candidates.parquet",
+   "bytes": 3739872,
+   "sha256": "451a9c8368b9901a2f47a14b3b17855e2c54b5cb9105b0f3414c34570976030d"
+  },
+  "prereg_ab": {
+   "path": "research/.p83_track_b/prereg_ab_coverage.json",
+   "bytes": 2443,
+   "sha256": "1d00b30a1b0a204b02be741fb314c020a34b7357444dd578eca07df3257ea7d5"
+  },
+  "prereg_hyp": {
+   "path": "research/.p83_track_b/prereg_hypotheses.json",
+   "bytes": 4413,
+   "sha256": "79928d239e3dfc884c14cc0fe6f174224171603304d7792d674bfc8e834c8ff1"
+  },
+  "checkpoint_UP": {
+   "path": "research/.p83_track_b/parquet_store/checkpoint_UP.json",
+   "bytes": 20695,
+   "sha256": "33ef2a280de3ea43244abd51f9390377a2a2131997b7199c309d7a23c8f0a4b0"
+  },
+  "parquet_store": {
+   "path": "research/.p83_track_b/parquet_store",
+   "files": 121,
+   "bytes": 327199838
+  }
+ },
+ "checks": [
+  {
+   "id": "P1-SNAPSHOT",
+   "name": "3 operating DBs copied with the SQLite backup API",
+   "command": "python3 scripts/p83_snapshot.py",
+   "result": "PASS",
+   "evidence": "snapshots/snapshot_manifest.json (integrity_check=ok, sha256 per file)"
+  },
+  {
+   "id": "P2-CONVERT",
+   "name": "SQLite -> Parquet Zstd, market/session-date partitions",
+   "command": "python3 scripts/p83_convert.py --market UP --src live --db snapshots/up_snapshot_20261124T134617.db",
+   "result": "PASS",
+   "evidence": "checkpoint_UP.json dates=16"
+  },
+  {
+   "id": "P3-PARITY",
+   "name": "SQLite vs Parquet+DuckDB rows, keys, per-date counts, receipts, 4 query classes",
+   "command": "python3 scripts/p83_verify_parity.py",
+   "result": "PASS (all 5 sources)",
+   "evidence": "artifacts/parity_report.json"
+  },
+  {
+   "id": "P4-RESUME",
+   "name": "interrupted conversion resumes at the next partition",
+   "command": "convert --src resume --max-dates 3 (then rerun to completion)",
+   "result": "PASS",
+   "evidence": "run1 wrote 3 dates and exited 3; run2 wrote the remaining 17; final fingerprint equal to the live tree (2,066,283 rows)"
+  },
+  {
+   "id": "P5-INCREMENTAL",
+   "name": "new snapshot appends only unseen rows",
+   "command": "convert --src inc1 with the 13:46 snapshot",
+   "result": "PASS",
+   "evidence": "1,400 new bars appended to 2026-11-24; union key set identical to the new snapshot (0 missing, 0 extra)"
+  },
+  {
+   "id": "P6-IDEMPOTENT",
+   "name": "rerun on the same snapshot writes nothing",
+   "command": "convert --src live --max-seconds 150 (same snapshot)",
+   "result": "PASS",
+   "evidence": "partitions_written=0, tail_rows=0, 0.99s"
+  },
+  {
+   "id": "P7-LATENCY",
+   "name": "measured receipt availability at 60/300/600s cutoffs",
+   "command": "python3 scripts/p83_latency_audit.py",
+   "result": "MEASURED",
+   "evidence": "artifacts/latency_audit.json"
+  },
+  {
+   "id": "P8-AB",
+   "name": "pre-registered coverage A/B on the frozen GEN3 rule",
+   "command": "python3 scripts/p83_event_study.py; python3 scripts/p83_ab_aggregate.py",
+   "result": "EXECUTED",
+   "evidence": "artifacts/ab_summary.json, events.parquet, candidates.parquet"
+  },
+  {
+   "id": "P9-MODELS",
+   "name": "baseline vs logistic vs LightGBM vs Optuna vs gplearn vs River on a purged split",
+   "command": "python3 scripts/p83_models.py",
+   "result": "EXECUTED",
+   "evidence": "artifacts/model_comparison.json"
+  },
+  {
+   "id": "P10-REGRESSION",
+   "name": "post-hoc Top-K, input-order dependence, unconfirmed labels",
+   "command": "inside p83_models.py",
+   "result": "PASS",
+   "evidence": {
+    "posthoc_topk_identical": true,
+    "order_independent": true,
+    "unconfirmed_not_zeroed_count": 5975,
+    "unconfirmed_in_selection": 8
+   }
+  },
+  {
+   "id": "P11-SHADOW",
+   "name": "time-gate Shadow registration and automatic runs",
+   "command": "read-only SELECT on scheduled-actions/🔬-up-시간대-shadow-전진/state/time_gate_shadow.db",
+   "result": "VERIFIED",
+   "evidence": {
+    "registered_at_utc": "2026-11-23T22:58:08.357517Z",
+    "first_tick": {
+     "id": "tick-1795473614",
+     "at_kst": "2026-11-24 07:40:14",
+     "new": 0
+    },
+    "first_signal_at_kst": "2026-11-24 07:53:33",
+    "first_fill_at_kst": "2026-11-24 07:46:00",
+    "first_settled_at_kst": "2026-11-24 09:48:41",
+    "ticks": 78,
+    "last_tick_at_kst": "2026-11-24 14:08:23",
+    "signals": 187,
+    "orders": {
+     "CLOSED": 6,
+     "SKIP_SLOT": 5
+    },
+    "closed_net": -0.3254,
+    "closed_net_B": -0.3254,
+    "notify_ok": [
+     0,
+     38
+    ],
+    "notify_error_sample": "HTTPError: HTTP Error 404: Not Found",
+    "pre_registration_ticks": 2
+   }
+  }
+ ],
+ "parity_summary": {
+  "all_equal": true,
+  "sources": {
+   "UP/live": {
+    "bars_equal": true,
+    "keys_equal": true,
+    "per_date_equal": true,
+    "receipts_equal": true,
+    "rows": 2067683
+   },
+   "KR/live": {
+    "bars_equal": true,
+    "keys_equal": true,
+    "per_date_equal": true,
+    "receipts_equal": true,
+    "rows": 2457054
+   },
+   "US/live": {
+    "bars_equal": true,
+    "keys_equal": true,
+    "per_date_equal": true,
+    "receipts_equal": true,
+    "rows": 3630701
+   },
+   "KR/archive": {
+    "bars_equal": true,
+    "keys_equal": true,
+    "per_date_equal": true,
+    "receipts_equal": true,
+    "rows": 5308529
+   },
+   "US/archive": {
+    "bars_equal": true,
+    "keys_equal": true,
+    "per_date_equal": true,
+    "receipts_equal": true,
+    "rows": 5360371
+   }
+  },
+  "query_equality": {
+   "UP/live": true,
+   "KR/live": true,
+   "US/live": true,
+   "KR/archive": true,
+   "US/archive": true
+  }
+ },
+ "data_catalog_summary": {
+  "UP": {
+   "live": {
+    "dates": 16,
+    "rows": 2067683,
+    "incs": 0,
+    "runs": 1
+   },
+   "resume": {
+    "dates": 16,
+    "rows": 2066283,
+    "incs": 0,
+    "runs": 3
+   },
+   "inc1": {
+    "dates": 16,
+    "rows": 2067683,
+    "incs": 1,
+    "runs": 2
+   }
+  },
+  "KR": {
+   "live": {
+    "dates": 5,
+    "rows": 2457054,
+    "incs": 0,
+    "runs": 1
+   },
+   "archive": {
+    "dates": 10,
+    "rows": 5308529,
+    "incs": 0,
+    "runs": 1
+   }
+  },
+  "US": {
+   "live": {
+    "dates": 6,
+    "rows": 3630701,
+    "incs": 0,
+    "runs": 1
+   },
+   "archive": {
+    "dates": 11,
+    "rows": 5360371,
+    "incs": 0,
+    "runs": 1
+   }
+  }
+ },
+ "ab_summary": {
+  "events": 7335,
+  "controls": 21637,
+  "slot_coverage_pct": 35.08,
+  "classes": {
+   "신호지연": 296,
+   "패턴부재": 4423,
+   "포착(급등당시보유)": 61,
+   "데이터미수신(전60분봉<30)": 1742,
+   "슬롯탈락": 733,
+   "포착(급등전유효추천)": 69,
+   "가격·시간미체결": 10,
+   "쿨다운탈락": 1
+  },
+  "arms": {
+   "A": {
+    "n": 2936,
+    "mean_net_pct": -0.1765,
+    "equity_pct": -172.7039,
+    "win_rate": 0.4445,
+    "mdd_pct": -176.4302,
+    "ci95_mean_net": [
+     -0.2732,
+     -0.0797
+    ],
+    "slot_drop": 82813
+   },
+   "B": {
+    "n": 2959,
+    "mean_net_pct": -0.0675,
+    "equity_pct": -66.608,
+    "win_rate": 0.4643,
+    "mdd_pct": -96.1097,
+    "ci95_mean_net": [
+     -0.1667,
+     0.0316
+    ],
+    "slot_drop": 85898
+   }
+  },
+  "capture": {
+   "A": {
+    "pre60_signal": 978,
+    "pre60_filled": 135,
+    "holding_at_onset": 135,
+    "valid_reco_before": 71,
+    "mfe5": 71
+   },
+   "B": {
+    "pre60_signal": 1034,
+    "pre60_filled": 145,
+    "holding_at_onset": 145,
+    "valid_reco_before": 83,
+    "mfe5": 83
+   }
+  }
+ },
+ "latency": {
+  "period": null,
+  "per_lag": {
+   "60": {
+    "slots": 169570,
+    "with_bar": 169570,
+    "available": 20120,
+    "available_pct": 11.87,
+    "median_headroom_sec": 141.0
+   },
+   "300": {
+    "slots": 169570,
+    "with_bar": 169570,
+    "available": 78456,
+    "available_pct": 46.27,
+    "median_headroom_sec": 234.0
+   },
+   "600": {
+    "slots": 169570,
+    "with_bar": 169570,
+    "available": 88931,
+    "available_pct": 52.45,
+    "median_headroom_sec": 481.0
+   }
+  },
+  "bars_range": [
+   "2026-11-09 07:02:00+09:00",
+   "2026-11-24 13:42:00+09:00"
+  ],
+  "receipts_range": [
+   "2026-11-18 05:41:00+09:00",
+   "2026-11-24 13:42:00+09:00"
+  ],
+  "delay": {
+   "rows": 479595,
+   "p50_sec": 205.0,
+   "p90_sec": 612.0,
+   "within_60s_pct": 13.38
+  }
+ },
+ "model_comparison_summary": {
+  "rows": {
+   "train": 599290,
+   "valid": 156617,
+   "test": 140718
+  },
+  "labels": {
+   "y5_train": 0.02023,
+   "y5_valid": 0.03024,
+   "y5_test": 0.02018
+  },
+  "baseline": {
+   "n": 339,
+   "mean_net_pct": -0.1805,
+   "ci95_trade": [
+    -0.6076,
+    0.2466
+   ],
+   "ci95_day_bootstrap": [
+    -0.9682,
+    0.5138
+   ],
+   "win_rate": 0.4572,
+   "sum_net_pct": -61.19,
+   "equity_pct_3slot": -20.4,
+   "bootstrap": {
+    "draws": 500,
+    "unique_days": 17,
+    "mean_max_multiplicity": 3.08
+   }
+  },
+  "logit": {
+   "auc": 0.8170940978590197,
+   "pnl": {
+    "n": 338,
+    "mean_net_pct": -1.5316,
+    "ci95_trade": [
+     -2.5954,
+     -0.4678
+    ],
+    "ci95_day_bootstrap": [
+     -3.2499,
+     0.7976
+    ],
+    "win_rate": 0.3166,
+    "sum_net_pct": -517.68,
+    "equity_pct_3slot": -172.56,
+    "bootstrap": {
+     "draws": 500,
+     "unique_days": 17,
+     "mean_max_multiplicity": 3.118
+    }
+   }
+  },
+  "lightgbm": {
+   "auc": 0.882204164286035,
+   "pnl": {
+    "n": 332,
+    "mean_net_pct": -1.2019,
+    "ci95_trade": [
+     -2.3382,
+     -0.0656
+    ],
+    "ci95_day_bootstrap": [
+     -3.4025,
+     1.5315
+    ],
+    "win_rate": 0.3434,
+    "sum_net_pct": -399.03,
+    "equity_pct_3slot": -133.01,
+    "bootstrap": {
+     "draws": 500,
+     "unique_days": 17,
+     "mean_max_multiplicity": 3.142
+    }
+   }
+  },
+  "optuna": {
+   "trials": 9,
+   "auc": 0.8831223162241936,
+   "pnl": {
+    "n": 331,
+    "mean_net_pct": -1.4442,
+    "ci95_trade": [
+     -2.5455,
+     -0.343
+    ],
+    "ci95_day_bootstrap": [
+     -3.2234,
+     1.0496
+    ],
+    "win_rate": 0.3233,
+    "sum_net_pct": -478.05,
+    "equity_pct_3slot": -159.35,
+    "bootstrap": {
+     "draws": 500,
+     "unique_days": 17,
+     "mean_max_multiplicity": 3.12
+    }
+   }
+  },
+  "gplearn": {
+   "train_sec": 9.9,
+   "test_auc": 0.5096266774548412,
+   "top20_pnl": {
+    "n": 320,
+    "mean_net_pct": -0.108,
+    "ci95_trade": [
+     -0.1739,
+     -0.042
+    ],
+    "ci95_day_bootstrap": [
+     -0.2603,
+     0.0339
+    ],
+    "win_rate": 0.3969,
+    "sum_net_pct": -34.55,
+    "equity_pct_3slot": -11.52,
+    "bootstrap": {
+     "draws": 500,
+     "unique_days": 16,
+     "mean_max_multiplicity": 3.144
+    }
+   },
+   "program_len": 7
+  },
+  "river": {
+   "rows": 20000,
+   "prequential_auc": 0.5352,
+   "drift_count": 3,
+   "sec": 0.7
+  },
+  "hypotheses": {
+   "H1": {
+    "q0": {
+     "n": 32511,
+     "y5": 0.0255,
+     "net_mean": -0.1651
+    },
+    "q1": {
+     "n": 29615,
+     "y5": 0.0081,
+     "net_mean": -0.2618
+    },
+    "q2": {
+     "n": 25419,
+     "y5": 0.0081,
+     "net_mean": -0.2562
+    },
+    "q3": {
+     "n": 25678,
+     "y5": 0.01,
+     "net_mean": -0.3064
+    },
+    "q4": {
+     "n": 27495,
+     "y5": 0.0475,
+     "net_mean": -0.4561
+    },
+    "q5": {
+     "n": 0,
+     "y5": NaN,
+     "net_mean": null
+    },
+    "edges": [
+     -0.8086,
+     -0.1938,
+     0.148,
+     0.8039
+    ]
+   },
+   "H2": {
+    "event_up5": 0.0202,
+    "event_down3": 0.0477,
+    "net_when_down3": -3.1295,
+    "net_when_not_down3": -0.1359
+   },
+   "H3": {
+    "n": 5342,
+    "median_min": 57.0,
+    "p25": 30.0,
+    "p75": 86.0,
+    "share_le30": 0.2559
+   },
+   "H4": {
+    "q0": {
+     "n": 27449,
+     "y5": 0.0297
+    },
+    "q1": {
+     "n": 28867,
+     "y5": 0.009
+    },
+    "q2": {
+     "n": 28386,
+     "y5": 0.0069
+    },
+    "q3": {
+     "n": 30141,
+     "y5": 0.0098
+    },
+    "q4": {
+     "n": 25875,
+     "y5": 0.0492
+    },
+    "q5": {
+     "n": 0,
+     "y5": NaN
+    }
+   }
+  },
+  "h5": {
+   "n": 339,
+   "net5_mean": -0.2325,
+   "net120_mean": -0.1805,
+   "paired_diff_mean": -0.052,
+   "paired_diff_ci95": [
+    -0.4691,
+    0.365
+   ],
+   "share_hit_1pct_in_5m": 0.2094
+  },
+  "regression": {
+   "posthoc_topk_identical": true,
+   "order_independent": true,
+   "unconfirmed_not_zeroed_count": 5975,
+   "unconfirmed_in_selection": 8
+  },
+  "promotion": {
+   "UP": "REJECTED (95% CI lower bound not > 0; best mean net -0.108%/trade)",
+   "KR": "NO EVIDENCE (no official archive; receipts p50 2.7h)",
+   "US": "NO EVIDENCE (no official archive; receipts p50 1.6h)"
+  }
+ },
+ "live_linkage": {},
+ "three_market": {
+  "UP": {
+   "bar_rows": 2067683,
+   "symbols": 302,
+   "session_days": 16,
+   "raw_surge_bars": 37160,
+   "symbols_with_surge": 153,
+   "px_min": 10.0,
+   "tv60_min": 10000000.0,
+   "receipts": {
+    "rows": 479595,
+    "p50_sec": 205.0,
+    "p90_sec": 612.0,
+    "within_300s_pct": 73.23
+   }
+  },
+  "KR": {
+   "bar_rows": 2457054,
+   "symbols": 3110,
+   "session_days": 5,
+   "raw_surge_bars": 22143,
+   "symbols_with_surge": 486,
+   "px_min": 1000.0,
+   "tv60_min": 50000000.0,
+   "receipts": {
+    "rows": 1252667,
+    "p50_sec": 9898.0,
+    "p90_sec": 254020.0,
+    "within_300s_pct": 6.15
+   }
+  },
+  "US": {
+   "bar_rows": 3630701,
+   "symbols": 2200,
+   "session_days": 6,
+   "raw_surge_bars": 16419,
+   "symbols_with_surge": 338,
+   "px_min": 1.0,
+   "tv60_min": 100000.0,
+   "receipts": {
+    "rows": 911272,
+    "p50_sec": 5609.0,
+    "p90_sec": 25620.0,
+    "within_300s_pct": 8.29
+   }
+  }
+ },
+ "known_gaps": [
+  "KR/US receipts are measured only for 3-6 live days; no official archive like the UP 90-day one exists",
+  "the A/B uses the official 90-day archive, which has no receipt timestamps: availability is assumed perfect (counterfactual latency)",
+  "the A/B pre-registration document was written after the first execution (protocol constants were fixed in code before the run); disclosed in the document",
+  "gplearn was given a 120k-row subsample; its AUC 0.51 is not evidence about the full data",
+  "model comparison ran on a 15-minute grid, not the live 5-minute scan",
+  "no promotion: nothing in this round reaches the 95% CI lower bound > 0 rule"
+ ],
+ "deliverables": {
+  "report": {
+   "path": "research/reports/gpt_83rd_track_b_20261124.md",
+   "bytes": 27910,
+   "sha256": "6ab409647d4b31bc96ea3a52d0911a998da7d91696f155088c7b7e8c4193bf37"
+  },
+  "backdata": {
+   "path": "research/evaluation_summaries/gpt_83rd_track_b_20261124.json",
+   "bytes": 40478,
+   "sha256": "ad3feb6a8ae495c3a4835e6963cfd3dfefde571b18f5dce0afb9c5e80fbe3c9c"
+  }
+ }
+}

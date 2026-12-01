@@ -1,0 +1,487 @@
+{
+ "meta": {
+  "task": "86차 트랙A — 04시 보고·GitHub 집계 원본 수정",
+  "generated_at_kst": "2026-11-26 07:35:48",
+  "directive": "research/directives/gpt_86th_directive_20261126.md P0-1 (+ 사용자 통합본 #17761)",
+  "files_changed": {
+   "research/daily_report_generator.py": "bb4ef138477aaa6b",
+   "research/github_audit_summary.py": "b0e53d4ed84ee978",
+   "research/evaluation_summaries/daily_review_20261126.json": "724779c62718be13",
+   "research/reports/daily_review_20261126.md": "58e2de8d9d0211fc"
+  },
+  "backup": {
+   "json": "research/.p86_track_a/backup/daily_review_20261126.json.before_p86",
+   "md": "research/.p86_track_a/backup/daily_review_20261126.md.before_p86",
+   "sha256_before": {
+    "json": "9b2d2a543b0373b914898cc9f1aa5a52beca29ebda73891c16f7aac66220fc29",
+    "md": "b27c6a7473289407abeb6a29589282d0e8caacce7cae47510852c4b440bca1b9"
+   }
+  },
+  "boundary": {
+   "operating_actions_changed": 0,
+   "telegram_resent": 0,
+   "trades_placed": 0
+  }
+ },
+ "up_confirmed_0400": {
+  "cutoff_kst": "2026-11-26 04:00",
+  "window": {
+   "from": "2026-11-25 04:00",
+   "to": "2026-11-26 04:00",
+   "hours": 24.0,
+   "rule": "청산 시각(exit_ts) 기준 [lo, hi) 반개구간"
+  },
+  "total": {
+   "n": 161,
+   "sum_pnl_pct": -29.386,
+   "mean_pnl_pct": -0.182522,
+   "wins": 62,
+   "slot3_return_pct": -0.8747,
+   "slot3_mdd_pct": 1.925
+  },
+  "by_track": {
+   "UPBIT_GEN3": {
+    "event_in_window": 173,
+    "confirmed_by_cutoff": 151,
+    "confirmed_after_cutoff": 22,
+    "confirm_unknown": 0,
+    "confirmed_n": 151,
+    "confirmed_sum_pnl": -54.434,
+    "confirmed_mean_pnl": -0.3605,
+    "confirmed_wins": null,
+    "source": "markets.UP.tracks[UPBIT_GEN3] (같은 파일·같은 창)"
+   },
+   "UP_ZVOL_GATE": {
+    "event_in_window": 10,
+    "confirmed_by_cutoff": 10,
+    "confirmed_after_cutoff": 0,
+    "confirm_unknown": 0,
+    "confirmed_n": 10,
+    "confirmed_sum_pnl": 25.048,
+    "confirmed_mean_pnl": 2.5048,
+    "confirmed_wins": null,
+    "source": "markets.UP.tracks[UP_ZVOL_GATE] (같은 파일·같은 창)"
+   },
+   "UPBIT_GEN2": {
+    "event_in_window": 0,
+    "confirmed_by_cutoff": 0,
+    "confirmed_after_cutoff": 0,
+    "confirm_unknown": 0,
+    "confirmed_n": 0,
+    "confirmed_sum_pnl": null,
+    "confirmed_mean_pnl": null,
+    "confirmed_wins": null,
+    "source": "markets.UP.tracks[UPBIT_GEN2] (같은 파일·같은 창)"
+   }
+  },
+  "event_split": {
+   "strategy_events": 183,
+   "strategy_event_sum_pnl_pct": -71.922,
+   "strategy_event_mean_pnl_pct": -0.393,
+   "strategy_event_wins": 66,
+   "portfolio_events": 1,
+   "events_total_with_portfolio": 184,
+   "confirmed_by_0400": 161,
+   "confirmed_after_0400": 22,
+   "portfolio_confirm_unknown": 1
+  },
+  "before_correction": {
+   "up_confirmed_mean_pnl": -0.3605,
+   "rec_ids_proven_sent": 17,
+   "note": "headline 만 틀렸고 본문 1절·(7)의 수치는 처음부터 전체 합계(-29.386 / -0.1825)였다"
+  },
+  "after_correction": {
+   "up_confirmed_mean_pnl": -0.182522,
+   "rec_ids_proven_sent": 10,
+   "rec_ids_linked_ledger_total": 17
+  }
+ },
+ "fixes": [
+  {
+   "file": "research/daily_report_generator.py",
+   "function": "up_headline() 신설",
+   "before": "headline.up_confirmed_mean_pnl = GEN3 단독 confirmed_mean_pnl_window (-0.3605)",
+   "after": "전체 확정 sum/n (-0.182522) + up_confirmed_by_track/gen3/zvol 분리 + 이벤트/포트폴리오 분리",
+   "why": "같은 표에서 분자(GEN3)와 분모(161)가 달랐다"
+  },
+  {
+   "file": "research/daily_report_generator.py",
+   "function": "market_pnl() 분리",
+   "before": "main() 안 인라인 계산 — 검증이 로직을 복제해야 했다",
+   "after": "생성기·회귀 검증이 같은 함수 사용, mean_confirmed 소수 6자리",
+   "why": "검증이 로직을 복제하면 생성기가 틀려도 통과한다"
+  },
+  {
+   "file": "research/daily_report_generator.py",
+   "function": "delivery_block()/delivery_kind()",
+   "before": "창 내 메시지를 하나의 '발송 N건'으로만 셈",
+   "after": "messages_by_kind(04시 보고·점검·모의 속보·정기·실전 추천)",
+   "why": "실전 추천·점검·모의 속보가 섞인다"
+  },
+  {
+   "file": "research/daily_report_generator.py",
+   "function": "발송 후 meta 되쓰기",
+   "before": "meta.telegram='발송 시도' 로 고정",
+   "after": "발송 완료/중복 가드/실패 + message_id·http_status·stages",
+   "why": "실제 서버 접수 기록과 라벨이 어긋났다"
+  },
+  {
+   "file": "research/github_audit_summary.py",
+   "function": "_section_performance() 전면 교체",
+   "before": "by_rule 을 gpt_85th_track_a_20261125.json(전날 산출물)에서 읽어 381+9, n·sum·mean 미확인",
+   "after": "daily_review_YYYYMMDD.json 한 파일만 사용(같은 날짜·컷오프·시장·전략·집계), consistency 검사 5종",
+   "why": "지시 #17761 4항 — 날짜가 다른 원본 혼입 경로 제거"
+  },
+  {
+   "file": "research/github_audit_summary.py",
+   "function": "_section_report_delivery() 신설",
+   "before": "감사 블록에 발송 증거 없음",
+   "after": "예약 회차·마커·Telegram API(message_id 897/HTTP 200) 대조해 게시, 재발송 false",
+   "why": "지시 #17761 5항 — 897 연결을 GitHub audit 에 게시"
+  }
+ ],
+ "regression": {
+  "generated_at_kst": "2026-11-26 07:28:26",
+  "generator_sha16": "bb4ef138477aaa6b",
+  "cases": [
+   {
+    "case": "(a) 2026-11-25 390건",
+    "got": {
+     "n": 390,
+     "sum": -16.431,
+     "mean": -0.042131,
+     "gen3_n": 381,
+     "gen3_sum": -15.046,
+     "zvol_n": 9,
+     "zvol_sum": -1.385,
+     "event": 432,
+     "after": 42
+    },
+    "expected": {
+     "n": 390,
+     "sum": -16.431,
+     "mean": -0.042131,
+     "gen3_n": 381,
+     "gen3_sum": -15.046,
+     "zvol_n": 9,
+     "zvol_sum": -1.385,
+     "event": 432,
+     "after": 42
+    },
+    "checks": {
+     "n": true,
+     "sum": true,
+     "mean": true,
+     "gen3": true,
+     "zvol": true,
+     "event": true,
+     "after": true
+    },
+    "ok": true
+   },
+   {
+    "case": "(b) 2026-11-26 161건",
+    "got": {
+     "n": 161,
+     "sum": -29.386,
+     "mean": -0.182522,
+     "gen3_n": 151,
+     "gen3_sum": -54.434,
+     "zvol_n": 10,
+     "zvol_sum": 25.048,
+     "event": 183,
+     "after": 22,
+     "slot3": -0.8747,
+     "mdd": 1.925
+    },
+    "expected": {
+     "n": 161,
+     "sum": -29.386,
+     "mean": -0.182522,
+     "gen3_n": 151,
+     "gen3_sum": -54.434,
+     "zvol_n": 10,
+     "zvol_sum": 25.048,
+     "event": 183,
+     "after": 22,
+     "slot3": -0.8747,
+     "mdd": 1.925
+    },
+    "live_headline": {
+     "up_confirmed_n": 161,
+     "up_confirmed_sum_pnl": -29.386,
+     "up_confirmed_mean_pnl": -0.182522,
+     "up_confirmed_gen3_mean_pnl": -0.3605
+    },
+    "checks": {
+     "n": true,
+     "sum": true,
+     "mean": true,
+     "gen3": true,
+     "zvol": true,
+     "event": true,
+     "after": true,
+     "slot3": true,
+     "mdd": true,
+     "live_confirmed_n": true,
+     "live_mean": true,
+     "live_gen3_mean_kept_separate": true
+    },
+    "ok": true
+   },
+   {
+    "case": "(c) 청산 0건",
+    "headline": {
+     "up_confirmed_n": 0,
+     "up_confirmed_sum_pnl": null,
+     "up_confirmed_mean_pnl": null,
+     "up_confirmed_gen3_n": 0
+    },
+    "audit_consistency": {
+     "same_date_source": true,
+     "file_date": "20261124",
+     "cutoff_date": "20261124",
+     "files_used": [
+      "daily_review_20261124.json"
+     ],
+     "n_total": 0,
+     "n_by_rule": null,
+     "n_match": null,
+     "sum_total": null,
+     "sum_by_rule": null,
+     "sum_abs_diff": null,
+     "sum_match": null,
+     "mean_total": null,
+     "mean_from_sum": null,
+     "mean_from_sum_diff": null,
+     "mean_match": null,
+     "gen3_only_n": null,
+     "gen3_distinct_from_total": true,
+     "generator_sha16": null,
+     "rule": "파일 날짜==컷오프 날짜 · n_by_rule==n_total · |sum_by_rule-sum_total|<1e-3 · |mean-sum/n|<1e-6 · GEN3 단독≠전체",
+     "zero_liquidation_case": true,
+     "ok": null,
+     "ok_note": "확정 0건 → 손익·평균 해당없음(null). 불일치 아님"
+    },
+    "checks": {
+     "headline_n_zero": true,
+     "headline_sum_none": true,
+     "headline_mean_none": true,
+     "headline_by_track_zero": true,
+     "audit_zero_flagged": true,
+     "audit_not_vented_as_failure": true,
+     "audit_mean_unknown": true
+    },
+    "ok": true
+   }
+  ],
+  "all_ok": true
+ },
+ "audit_publish_before_after": {
+  "repo": "mju1417-max/market-dashboard",
+  "path": "monitor/latest.json",
+  "before": {
+   "commit": "bb1ca9bfaa57b711fc644ae225a2d6b69196a4cb",
+   "at_kst": "2026-11-26 07:25:24",
+   "by_rule": {
+    "UPBIT_GEN3": 381,
+    "UP_ZVOL_GATE": 9
+   },
+   "by_rule_source_ts": "2026-11-25T07:50:00+09:00",
+   "n": "미확인",
+   "sum": "미확인",
+   "mean": "미확인",
+   "event_n": "미확인",
+   "after_cutoff": {
+    "UP": 22,
+    "confirm_unknown_portfolio": 5,
+    "late_settle_added": 4
+   },
+   "consistency_ok": false,
+   "has_report_delivery": true,
+   "schema": "audit/1.0-p85"
+  },
+  "rounds_after": [
+   {
+    "commit": "b50dff407ed803143694d27c0c3ddba5f221752c",
+    "at_kst": "2026-11-26 07:30:44",
+    "status_commit": "bcfe5346aa13125a738f575195d38d198ea5e06b",
+    "note": "headline·by_rule·consistency·report_delivery 반영",
+    "performance_0400": {
+     "n": 161,
+     "mean": -0.182522,
+     "ok": true
+    }
+   },
+   {
+    "commit": "0afa3b53a6e4e4c0e1722adbf73257b659da9b53",
+    "at_kst": "2026-11-26 07:35:13",
+    "note": "최종 코드 상태 — messages_by_kind_total(35)/market_ledger_messages_in_window(34) 분리"
+   }
+  ],
+  "after": {
+   "commit": "0afa3b53a6e4e4c0e1722adbf73257b659da9b53",
+   "at_kst": "2026-11-26 07:35:13",
+   "url": "https://github.com/mju1417-max/market-dashboard/commit/0afa3b53a6e4e4c0e1722adbf73257b659da9b53",
+   "by_rule": {
+    "UPBIT_GEN3": [
+     151,
+     -54.434,
+     -0.3605
+    ],
+    "UP_ZVOL_GATE": [
+     10,
+     25.048,
+     2.5048
+    ],
+    "UPBIT_GEN2": [
+     0,
+     null,
+     null
+    ]
+   },
+   "n": 161,
+   "sum": -29.386,
+   "mean": -0.182522,
+   "wins": 62,
+   "slot3": -0.8747,
+   "mdd": 1.925,
+   "event_n": 183,
+   "event_total_with_portfolio": 184,
+   "after_cutoff": {
+    "UP": 22,
+    "portfolio_confirm_unknown": 1,
+    "portfolio_event_in_window": 1,
+    "track_confirm_unknown": 0
+   },
+   "consistency_ok": true,
+   "schema": "audit/1.1-p86"
+  }
+ },
+ "three_market_ledger_0400": {
+  "UP": {
+   "gen3_confirmed": 151,
+   "zvol_confirmed": 10,
+   "total_confirmed": 161,
+   "source": "scheduled-actions/📊-업비트-전진검증-채점/state/(forward_trades_gen3|zvol).json"
+  },
+  "KR": {
+   "confirmed": 0,
+   "closed_kept": 0,
+   "last_scoring_run_at": "2026-11-24T22:03:45+09:00",
+   "note": "11-25 장마감 채점 없음 — P0-2 소관"
+  },
+  "US": {
+   "confirmed": 0,
+   "closed_kept": 37,
+   "note": "gen16 35 + wave 2, 창 안 청산 0"
+  }
+ },
+ "delivery_evidence": {
+  "published_at": "2026-11-26T07:35:48+09:00",
+  "source_ts": "2026-11-26 04:00",
+  "scheduled_action": "🌅-매일-04시-종합-성과-리뷰-보고서",
+  "json_label": "발송 완료",
+  "json_label_before_correction": "발송 시도",
+  "json_label_meaning": "생성 시점의 사전 표기 — 발송 결과가 아니다",
+  "resend": {
+   "performed": false,
+   "rule": "기존 회차 재발송 금지(86차 지시)"
+  },
+  "terminal_received": "미측정",
+  "user_read": "미측정",
+  "scheduled_run": {
+   "status": "found",
+   "dir": "scheduled-actions/🌅-매일-04시-종합-성과-리뷰-보고서/runs/20261125T190053Z",
+   "run_at_kst": "2026-11-26T04:00:53+09:00",
+   "delta_sec_from_cutoff": 53,
+   "within_1h": true,
+   "has_log": true
+  },
+  "dup_guard_marker": {
+   "file": "research/.daily/auto_report_sent_20261126.json",
+   "status": "found",
+   "date": "20261126",
+   "cutoff": "2026-11-26 04:00",
+   "sent_at": "2026-11-26T04:02:09+09:00",
+   "message_id": "897",
+   "mock": false
+  },
+  "telegram_api": {
+   "status": "found",
+   "file": "research/.daily/auto_report_delivery.jsonl",
+   "tag": "[04시 종합 보고 · 2026-11-26]",
+   "api": "sendMessage",
+   "ok": true,
+   "http_status": 200,
+   "message_id": "897",
+   "sent_at": "2026-11-26T04:02:14+09:00",
+   "text_sha256_16": "b386f2813045ecbc",
+   "stages": {
+    "server_accepted": true,
+    "terminal_received": "unmeasured",
+    "user_read": "unmeasured"
+   }
+  },
+  "verdict": {
+   "json_label": "발송 완료",
+   "server_accepted": true,
+   "http_status": 200,
+   "message_id": "897",
+   "marker_message_id_matches_api": true,
+   "label_vs_evidence": "정정 전 JSON 라벨은 '발송 시도'(생성 시점 사전 표기)였고, API 원장에 ok/HTTP 200/message_id 가 있어 **서버 접수는 확인됨**. 단말 수신·열람은 미측정",
+   "resent": false
+  },
+  "note": "04시 보고 발송은 3단계로 본다: ① 서버 접수(API ok+message_id) ② 단말 수신(미측정) ③ 사용자 열람(미측정). 이 회차는 ①만 확인됐고, 재발송은 하지 않았다."
+ },
+ "recommendation_ledger": {
+  "rec_ids_in_window": 10,
+  "rec_ids_in_window_source": "rec_ledger.message_link.sent_at ∈ [11-25 04:00, 11-26 04:00)",
+  "rec_ids_linked_ledger_total": 17,
+  "out_of_window": 7,
+  "out_of_window_note": "11-24 07:38~09:25 (718 점검 1 + 742 등 모의 속보 6)",
+  "live_recommendation_sent": 0,
+  "messages_by_kind": {
+   "periodic_report": 21,
+   "mock_flash": 13,
+   "daily_report_0400": 1
+  },
+  "kind_rule": "tag 말머리 분류: [04시 종합 보고]=04시 보고 · 점검=점검 · 속보/체결/청산=모의 속보 · 정기=정기 보고 · 실전/추천=실전 추천 · 그 외=기타"
+ },
+ "ai_usage": {
+  "handoffs_in_window": [
+   "🔬-85차-트랙c-gen3대조-추천개선-발송자격 (11-25 06:58)",
+   "🛠️-85차-트랙a-04시정정-공백-kr절체 (06:58)",
+   "🛠️-85차-트랙b-us달력-부분봉-대시보드-github대조 (06:58)",
+   "🔬-85차-트랙d-cusum-전조탐지기-a-b (07:07)",
+   "🚀-85차-트랙e-실시간추천-조건변경-재학습-연결 (07:23)",
+   "🛠️-85차-github-자동감사-연동-2단계 (08:27)",
+   "🛠️-85차-github-감사정정-kr채점확인 (10:14)",
+   "🇺🇸-미국-db-10-20-안전분할-절체 (10:20)"
+  ],
+  "scheduled_ai_runs_in_window": 2,
+  "scheduled_ai_run_detail": [
+   "🌅 04시 종합 리뷰 (04:00)",
+   "🇺🇸 미국 DB 절체 (10:20)"
+  ],
+  "ai_calls_measured_total": 10,
+  "python_only_rounds_note": "5분 채점(≈288회/일)·30분 정기(21회)·수집/백필은 AI 호출 0",
+  "credit_deduction": "미확인 — 앱 계정 화면 전용이라 도구로 조회 불가",
+  "caution": "AI 호출 수와 크레딧 차감을 같다고 단정하지 않는다"
+ },
+ "residual": [
+  "지연 확정 소급 편입(03:00 이후 기록된 창 안 청산) — 재생성 시 이벤트 183→185, 이후 확정 22→24 실측. settled_at 컷오프 필요(운영 코드 변경·승인 대상)",
+  "11-25 파일 headline 은 GEN3 단독(-0.0395) 그대로 — 정본은 pnl.confirmed_0400(-0.042131), 현재 감사는 영향 없음",
+  "KR 채점 공백(마지막 11-24) — P0-2 소관",
+  "audit.performance_0400 는 04:00 이전 시간대에 전날 회차 파일을 싣는다(설계, source_ts 로 구분)"
+ ],
+ "artifacts": {
+  "report_md": "research/reports/gpt_86th_track_a_20261126.md",
+  "backdata_json": "research/evaluation_summaries/gpt_86th_track_a_20261126.json",
+  "regression_json": "research/.p86_track_a/regression_p86.json",
+  "regression_script": "research/.p86_track_a/regression_p86.py",
+  "correction_script": "research/.p86_track_a/correct_daily_review_20261126.py",
+  "corrected_json": "research/evaluation_summaries/daily_review_20261126.json",
+  "corrected_md": "research/reports/daily_review_20261126.md"
+ }
+}

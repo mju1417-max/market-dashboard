@@ -1,0 +1,461 @@
+{
+ "task": "p55_independent_verification_20261122",
+ "generated_at": "2026-11-22T09:34:45+09:00",
+ "run_tag": "p55-independent-diag/1.0.0",
+ "report": {
+  "path": "<WORKSPACE>/research/reports/gpt_p55_independent_verification_20261122.md",
+  "bytes": 15891,
+  "sha256": "366101892edfd814bb00f448cc589349d33815dec649a0e6b53315949de59300"
+ },
+ "p5_items": [
+  {
+   "no": 1,
+   "item": "Shadow 실제 실행 여부",
+   "status": "실행 0회(평가 시작 이후)",
+   "evidence": {
+    "poll_runs_since_eval_start": 0,
+    "last_poll_at": "2026-11-22T08:24:57+09:00",
+    "registered_actions": [],
+    "long_running_processes": []
+   }
+  },
+  {
+   "no": 2,
+   "item": "마지막 정상 실행·데이터 수신시각",
+   "status": "수집기 정상, 폴링만 없음",
+   "evidence": {
+    "last_poll_at": "2026-11-22T08:24:57+09:00",
+    "latest_bar": "2026-11-22T09:25:00",
+    "latest_bar_age_min": 5.19,
+    "heartbeat": "2026-11-22T09:27:06+09:00",
+    "bar_receipt_lag_s": 116.0
+   }
+  },
+  {
+   "no": 3,
+   "item": "0건 최초 차단 단계와 근거",
+   "status": "① 프로세스·스케줄 / poll_not_scheduled",
+   "evidence": {
+    "first_block": {
+     "stage": "①",
+     "code": "poll_not_scheduled",
+     "statement": "54차 Shadow 폴링은 예약 액션·크론·상시 프로세스 어디에도 등록돼 있지 않아 평가 시작(2026-11-22T08:25:00+09:00) 이후 한 번도 실행되지 않았다. 데이터는 신선하고(최근 봉 2026-11-22T09:25:00), 평가 구간에 규칙 후보 2건이 실제로 발생했으므로 0건은 시장이 조용해서가 아니라 실행기가 없어서다.",
+     "natural_zero": false,
+     "market_quiet_explains_zero": false
+    },
+    "rule_candidates_forward": 2,
+    "natural_zero": false
+   }
+  },
+  {
+   "no": 4,
+   "item": "자연 발생 신규 신호 처리 결과",
+   "status": "방출예정 3건 전부 미성숙·호가 미관측 → 원장 보존, 가격 null",
+   "evidence": {
+    "candidates": 2,
+    "gate_passed": 1,
+    "cooldown_blocked": 0,
+    "emitted": 3,
+    "persisted": 0,
+    "immature": 3,
+    "quotes_at_signal": 0
+   }
+  },
+  {
+   "no": 5,
+   "item": "GPT 제공 가능 비공개 소스·검증자료",
+   "status": "코어 소스 205개 + 원장 2종 + 보고서/백데이터/회귀검증, 패키지 <WORKSPACE>/research/.p55_diag/p55_independent_verification_package_20261122.zip",
+   "evidence": {
+    "inventory": "p1_source_inventory.json",
+    "package": "<WORKSPACE>/research/.p55_diag/p55_independent_verification_package_20261122.zip",
+    "package_sha256": "d869351d729b53c143ca582eab3645435b5db96adc631eb60055690221031593",
+    "ledger": "<WORKSPACE>/research/.p55_diag/independent_ledger.db",
+    "diagnostics": "<WORKSPACE>/research/.p55_diag/pipeline_diagnostics.db",
+    "exclusions": [
+     ".telegram_config.json",
+     "scheduled-actions state",
+     "라이브 DB 원본"
+    ]
+   }
+  },
+  {
+   "no": 6,
+   "item": "자료 접근 추가 승인·권한",
+   "status": "비공개 저장소 생성·푸시는 사용자 조치 필요",
+   "evidence": {
+    "account": "account-1",
+    "repos": 1,
+    "private": 0,
+    "items": [
+     {
+      "item": "비공개 저장소 신규 생성",
+      "needed": "GitHub 사용자 직접 생성 + Pickle GitHub 연결에 해당 저장소 추가(설치). 현재 연결은 공개 저장소 1개에 대해서만 노출되며, 본 작업은 생성하지 않았다.",
+      "why": "연구 소스·원장을 공개 저장소에 올릴 수 없기 때문"
+     },
+     {
+      "item": "비공개 저장소 푸시",
+      "needed": "공유된 비공개 저장소에 대한 Contents write(현재 연결은 admin 권한이 있으나 공개 리포 1개뿐)",
+      "why": "코드·원장 전달을 git 으로 자동화하려면 필요. 이번에는 파일 전달로 대체"
+     },
+     {
+      "item": "제한 패키지(zip) 전달",
+      "needed": "추가 승인 불필요",
+      "why": "코드·해시·원장·보고서만 담은 zip 은 기존 파일 전달 경로로 가능"
+     }
+    ]
+   }
+  },
+  {
+   "no": 7,
+   "item": "기존 운영 파일·예산·실거래 무변경",
+   "status": "무변경(코드·동결·원장 쓰기 0)",
+   "evidence": {
+    "action_check_changed": [],
+    "frozen_changed": [],
+    "meta_changed_runtime": [
+     "scheduled-actions/🇰🇷-한국장-일간-재탐색/meta.json",
+     "scheduled-actions/🇰🇷-한국주식-패턴-분석/meta.json",
+     "scheduled-actions/🇺🇸-미국주식-패턴-분석/meta.json",
+     "scheduled-actions/🏛️-우체국금융개발원-이전-감시/meta.json",
+     "scheduled-actions/📈-업비트-모의투자-분석/meta.json",
+     "scheduled-actions/📊-업비트-전진검증-채점/meta.json",
+     "scheduled-actions/🔬-up-shadow-수신정렬-연구/meta.json"
+    ],
+    "others": [
+     "research/p55_independent_diag.py"
+    ],
+    "baseline_at": "2026-11-22T09:22:54+09:00"
+   }
+  }
+ ],
+ "p0": {
+  "first_block": {
+   "stage": "①",
+   "code": "poll_not_scheduled",
+   "statement": "54차 Shadow 폴링은 예약 액션·크론·상시 프로세스 어디에도 등록돼 있지 않아 평가 시작(2026-11-22T08:25:00+09:00) 이후 한 번도 실행되지 않았다. 데이터는 신선하고(최근 봉 2026-11-22T09:25:00), 평가 구간에 규칙 후보 2건이 실제로 발생했으므로 0건은 시장이 조용해서가 아니라 실행기가 없어서다.",
+   "natural_zero": false,
+   "market_quiet_explains_zero": false
+  },
+  "rows_meta": {
+   "built_at": "2026-11-22T09:30:37+09:00",
+   "build_sec": 24.4,
+   "n_rows": 10141,
+   "markets": 302,
+   "panel_last": "2026-11-21T21:35:00+09:00",
+   "first_round": "2026-11-21T21:45:00+09:00",
+   "last_round": "2026-11-22T09:25:00+09:00"
+  },
+  "frozen": {
+   "path": "<WORKSPACE>/research/.p54_shadow/frozen_prototypes.json",
+   "code_sha256": "3eb0854ca54424de323cfcbc267bd716446aef9240d07c4b36ab42858c0d0a32",
+   "p54_py_sha256": "3eb0854ca54424de323cfcbc267bd716446aef9240d07c4b36ab42858c0d0a32",
+   "generated_at": "2026-11-22T08:24:02+09:00",
+   "evaluation_start": "2026-11-22T08:25:00+09:00",
+   "evaluation_start_epoch": 1795303500,
+   "protos": [
+    {
+     "id": "P1_rule_struct",
+     "role": "fixed",
+     "name": "규칙+구조필터",
+     "rule": "f_z_vol_5m>=2.5 & f_ret_5m>=1% (52차 규칙)",
+     "gate": "52차 stage2 구조필터(스프레드·충격·잔량·유동성·신선도·과열) 그대로",
+     "budget": 15,
+     "cooldown_min": 60,
+     "param_sha256": "94fc4b1b5f8bba1a5f7e3675581550eaf16d51efb83c94e37341748cd4b1f718",
+     "exit_rule": {
+      "tp_pct": 5.0,
+      "sl_pct": -3.0,
+      "hold_min": 60,
+      "sl_first": true
+     },
+     "cost": "net = gross - 0.10 - spread*1.0 - impact"
+    },
+    {
+     "id": "P2_natural_rule_chase_demote",
+     "role": "exploration",
+     "name": "자연발생 규칙+추격 위험 순위 하향",
+     "rule": "f_z_vol_5m>=2.5 & f_ret_5m>=1% (예산 없는 자연 발생 후보 전체)",
+     "gate": null,
+     "budget": 15,
+     "cooldown_min": 60,
+     "param_sha256": "d5e5e3dece66d3d42ef7f21ced55e46544452745550790049f545bd197a87e48",
+     "exit_rule": {
+      "tp_pct": 5.0,
+      "sl_pct": -3.0,
+      "hold_min": 60,
+      "sl_first": true
+     },
+     "cost": "net = gross - 0.10 - spread*1.0 - impact"
+    }
+   ],
+   "code_matches_p54": true
+  },
+  "generated_at": "2026-11-22T09:30:38+09:00"
+ },
+ "p1": {
+  "n_files": 232,
+  "n_core": 205,
+  "n_support": 27,
+  "core_bytes": 6772615,
+  "categories": {
+   "features_labels": 42,
+   "model_train_predict": 15,
+   "candidate_risk_filter": 36,
+   "returns_costs": 13,
+   "entry_exit_quotes": 8,
+   "validation_regression": 91
+  },
+  "markets": {
+   "UP": 144,
+   "KR": 72,
+   "US": 82,
+   "COMMON": 54
+  },
+  "github": {
+   "checked_at": "2026-11-22T09:28:36+09:00",
+   "read_only": true,
+   "auth_status": {
+    "cmd": "gh auth status",
+    "code": 1,
+    "stdout": "",
+    "stderr": "github.com\n  X Failed to log in to github.com account account-1 (GH_TOKEN)\n  - Active account: true\n  - The token in GH_TOKEN is invalid."
+   },
+   "api_user": {
+    "cmd": "gh api user --jq {login:.login,type:.type}",
+    "code": 0,
+    "stdout": "{\"login\":\"account-1\",\"type\":\"User\"}",
+    "stderr": ""
+   },
+   "repo_list": {
+    "cmd": "gh repo list --limit 50 --json name,visibility,isPrivate,viewerPermission",
+    "code": 0,
+    "stdout": "[{\"isPrivate\":false,\"name\":\"market-dashboard\",\"viewerPermission\":\"ADMIN\",\"visibility\":\"PUBLIC\"}]",
+    "stderr": ""
+   },
+   "repos": [
+    {
+     "isPrivate": false,
+     "name": "market-dashboard",
+     "viewerPermission": "ADMIN",
+     "visibility": "PUBLIC"
+    }
+   ],
+   "repo_count": 1,
+   "public_repo_count": 1,
+   "private_repo_count": 0,
+   "repo_permissions": [
+    {
+     "cmd": "gh api gh api repos/리서치 대시보드 저장소 --jq {name:.name,private:.private,permissions:.permissions}",
+     "code": 1,
+     "stdout": "",
+     "stderr": "accepts 1 arg(s), received 3"
+    }
+   ],
+   "account_verified": "account-1",
+   "token_note": "`gh auth status` 는 환경변수 GH_TOKEN 직접 검증 실패를 보고하지만, `gh api user`·`gh repo list` 는 정상 응답했다(관리 경로로 인증). 토큰 값은 읽지 않았다.",
+   "additional_access_needed": [
+    {
+     "item": "비공개 저장소 신규 생성",
+     "needed": "GitHub 사용자 직접 생성 + Pickle GitHub 연결에 해당 저장소 추가(설치). 현재 연결은 공개 저장소 1개에 대해서만 노출되며, 본 작업은 생성하지 않았다.",
+     "why": "연구 소스·원장을 공개 저장소에 올릴 수 없기 때문"
+    },
+    {
+     "item": "비공개 저장소 푸시",
+     "needed": "공유된 비공개 저장소에 대한 Contents write(현재 연결은 admin 권한이 있으나 공개 리포 1개뿐)",
+     "why": "코드·원장 전달을 git 으로 자동화하려면 필요. 이번에는 파일 전달로 대체"
+    },
+    {
+     "item": "제한 패키지(zip) 전달",
+     "needed": "추가 승인 불필요",
+     "why": "코드·해시·원장·보고서만 담은 zip 은 기존 파일 전달 경로로 가능"
+    }
+   ]
+  },
+  "inventory": "<WORKSPACE>/research/.p55_diag/p1_source_inventory.json"
+ },
+ "p2": {
+  "db": "<WORKSPACE>/research/.p55_diag/independent_ledger.db",
+  "rows": 9,
+  "by_provenance": {
+   "historical_backtest": 6,
+   "replay": 3
+  },
+  "by_fill": {
+   "simulated_bar_only": 6,
+   "unfilled_no_quote_at_signal": 3
+  },
+  "by_maturity": {
+   "immature": 3,
+   "matured_unpriced": 6
+  },
+  "required_fields": [
+   "event_id",
+   "market",
+   "symbol",
+   "strategy_id",
+   "signal_id",
+   "decision_at",
+   "first_received_at",
+   "feature_available_at",
+   "feature_cutoff",
+   "model_version",
+   "model_sha256",
+   "predicted_probability",
+   "prediction_target",
+   "prediction_horizon",
+   "predicted_return",
+   "event_onset_at",
+   "entry_decision_at",
+   "entry_quote_received_at",
+   "entry_price",
+   "entry_price_source",
+   "exit_decision_at",
+   "exit_quote_received_at",
+   "exit_price",
+   "exit_price_source",
+   "realized_return",
+   "fees",
+   "spread_cost",
+   "slippage",
+   "net_return",
+   "fill_status",
+   "exit_reason",
+   "maturity_status",
+   "data_provenance"
+  ],
+  "missing_fields": [],
+  "priced_rows": 0,
+  "realized_return_rows": 0,
+  "rejections": 7,
+  "zero_rounds": 138,
+  "data_gaps": 13,
+  "fields_with_values": 19,
+  "privacy_hits": 0
+ },
+ "p3": {
+  "runs": 2,
+  "db": "<WORKSPACE>/research/.p55_diag/pipeline_diagnostics.db",
+  "jsonl": "<WORKSPACE>/research/.p55_diag/pipeline_diagnostics.jsonl",
+  "latest": {
+   "run_id": "p3diag-20261122T093218",
+   "run_at": "2026-11-22T09:32:18+09:00",
+   "collector_heartbeat": "tg-sent@09:32:11(age 0.1min)",
+   "latest_market_data_at": "2026-11-22T09:30:00(age 2.3min)",
+   "eligible_symbols": 101,
+   "rule_candidates": 2,
+   "gate_passed": 1,
+   "budget_blocked": 0,
+   "cooldown_blocked": 3,
+   "signals_emitted": 3,
+   "signals_persisted": 0,
+   "errors": "[]",
+   "blocking_reason": "①/poll_not_scheduled — Shadow 폴링 실행기 미등록(평가 시작 이후 실행 0회)",
+   "run_label": "live_diagnosis",
+   "market_scope": "UP",
+   "details_json": "{\"last_round\": \"2026-11-22T09:25:00+09:00\", \"rows_in_last_round\": 101, \"rounds_total\": 141, \"rounds_forward\": 13, \"rule_candidates_total\": 5, \"emitted_by_proto\": {\"P1_rule_struct\": 1, \"P2_natural_rule_chase_demote\": 2}, \"budget_blocked_by_proto\": {\"P1_rule_struct\": 0, \"P2_natural_rule_chase_demote\": 0}, \"cooldown_blocked_by_proto\": {\"P1_rule_struct\": 0, \"P2_natural_rule_chase_demote\": 0}, \"duplicate_blocked_by_proto\": {\"P1_rule_struct\": 3, \"P2_natural_rule_chase_demote\": 3}, \"cooldown_field_note\": \"cooldown_blocked = P1 기준 쿨다운+중복(기존 신호로 미방출). 원형별 값은 details 의 proto 맵 참조\", \"oldest_lag_min\": 0.08, \"bar_receipt_lag_s\": 126.0, \"markets_last_60m\": 292, \"p54_poll_runs_total\": 1, \"p54_poll_runs_since_eval_start\": 0, \"diagnostics_note\": \"0건이어도 정상/차단 판정이 가능하도록 단계별 입력·탈락·방출 수를 함께 기록\"}"
+  }
+ },
+ "package": {
+  "path": "<WORKSPACE>/research/.p55_diag/p55_independent_verification_package_20261122.zip",
+  "n_members": 13,
+  "manifest": "<WORKSPACE>/research/.p55_diag/package_manifest_20261122.json"
+ },
+ "verify": {
+  "path": "<WORKSPACE>/research/test_results/verify_p55_independent_diag_20261122.json",
+  "runs": 1,
+  "latest": {
+   "no": 1,
+   "started_at": "2026-11-22T09:34:44+09:00",
+   "finished_at": "2026-11-22T09:34:44+09:00",
+   "n": 49,
+   "by_group": {
+    "A_artifacts": {
+     "n": 5,
+     "pass": 5
+    },
+    "B_schema": {
+     "n": 8,
+     "pass": 8
+    },
+    "C_invariants": {
+     "n": 10,
+     "pass": 10
+    },
+    "D_repro": {
+     "n": 4,
+     "pass": 4
+    },
+    "E_diagnostics": {
+     "n": 9,
+     "pass": 9
+    },
+    "F_report": {
+     "n": 7,
+     "pass": 7
+    },
+    "G_boundary": {
+     "n": 6,
+     "pass": 6
+    }
+   },
+   "artifacts": {
+    "research/reports/gpt_p55_independent_verification_20261122.md": {
+     "sha256": "d1efa0292b4dd1eff166e916e5bd0c25741fc2815e7c41588e8677988148a8ec",
+     "bytes": 15891
+    },
+    "research/evaluation_summaries/gpt_p55_independent_verification_20261122.json": {
+     "sha256": "52074ff64b6e0ed966329a40ac8cd1fee7a08d52ef304605e1b689e4ef659d8b",
+     "bytes": 16344
+    },
+    "research/.p55_diag/independent_ledger.db": {
+     "sha256": "d9575c456c916e3b813ee04ead3ad8fb08957d1331b550c3647eec70a7b97c09",
+     "bytes": 90112
+    },
+    "research/.p55_diag/pipeline_diagnostics.db": {
+     "sha256": "267e6e0e7f9354cc9588b81394d6a4b667543a3cfc035220791714203d94565a",
+     "bytes": 12288
+    },
+    "research/.p55_diag/pipeline_diagnostics.jsonl": {
+     "sha256": "b39b88fc19642f531350c7a2cbbf8b62c15c83a0ed97e4fd8ab03130b027c842",
+     "bytes": 3004
+    },
+    "research/.p55_diag/p0_shadow_diagnosis.json": {
+     "sha256": "e5a35dcc2327b8bd4ef20b3e9ee00c1b694cf73ea91125ac51baade81ae62aed",
+     "bytes": 38557
+    },
+    "research/.p55_diag/p1_source_inventory.json": {
+     "sha256": "437129baaf86fb405c45d7e9b770d4eb44b7395703b29ee9f97ba4535e960cac",
+     "bytes": 266297
+    },
+    "research/.p55_diag/p2_ledger_build.json": {
+     "sha256": "0f0450ff5b5d23617d4034e209e1deac3fdc318307e1c1f0b1b5b0d1aad2b477",
+     "bytes": 10160
+    },
+    "research/.p55_diag/p3_diagnostics_last.json": {
+     "sha256": "85af6afe7a8b22a943fc333c9dafc2847572c44af89ab923e206684c0cf9c192",
+     "bytes": 5145
+    }
+   },
+   "p0_first_block": "poll_not_scheduled",
+   "pass": 49,
+   "fail": 0
+  }
+ },
+ "boundaries": {
+  "code_changed": [],
+  "frozen_changed": [],
+  "meta_changed_runtime": [
+   "scheduled-actions/🇰🇷-한국장-일간-재탐색/meta.json",
+   "scheduled-actions/🇰🇷-한국주식-패턴-분석/meta.json",
+   "scheduled-actions/🇺🇸-미국주식-패턴-분석/meta.json",
+   "scheduled-actions/🏛️-우체국금융개발원-이전-감시/meta.json",
+   "scheduled-actions/📈-업비트-모의투자-분석/meta.json",
+   "scheduled-actions/📊-업비트-전진검증-채점/meta.json",
+   "scheduled-actions/🔬-up-shadow-수신정렬-연구/meta.json"
+  ],
+  "others": [
+   "research/p55_independent_diag.py"
+  ],
+  "baseline_at": "2026-11-22T09:22:54+09:00"
+ }
+}

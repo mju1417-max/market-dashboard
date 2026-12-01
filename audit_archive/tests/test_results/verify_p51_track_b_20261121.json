@@ -1,0 +1,336 @@
+{
+ "title": "verify_p51_track_b_20261121",
+ "generated_at": "2026-11-21T21:21:12+09:00",
+ "summary": "ALL PASS",
+ "total": 54,
+ "passed": 54,
+ "failed": 0,
+ "failed_checks": [],
+ "checks": [
+  {
+   "name": "DB 302 KRW 마켓",
+   "ok": true,
+   "detail": "distinct markets=302",
+   "group": "data"
+  },
+  {
+   "name": "패널 종목수 = 302(전 종목 스코프)",
+   "ok": true,
+   "detail": "panel markets=302",
+   "group": "data"
+  },
+  {
+   "name": "패널 배열 길이 정합",
+   "ok": true,
+   "detail": "142037/142037/142037/142037/142037",
+   "group": "data"
+  },
+  {
+   "name": "DB 쓰기 차단(mode=ro)",
+   "ok": true,
+   "detail": "create 차단",
+   "group": "data"
+  },
+  {
+   "name": "패널 종목이 모두 DB 에 존재",
+   "ok": true,
+   "detail": "[]",
+   "group": "data"
+  },
+  {
+   "name": "패널 행 수 기록 일치",
+   "ok": true,
+   "detail": "142037 vs 142037",
+   "group": "data"
+  },
+  {
+   "name": "사건 재계산 일치(독립 경로)",
+   "ok": true,
+   "detail": "재계산 250 · 저장 250 · 차집합 0",
+   "group": "events"
+  },
+  {
+   "name": "사건 독립성(같은 종목 30분 쿨다운)",
+   "ok": true,
+   "detail": "min gap(sec)=1800",
+   "group": "events"
+  },
+  {
+   "name": "사건 JSON 구조(정의 필드)",
+   "ok": true,
+   "detail": "[\"generated_at\", \"markets\", \"events\", \"defi\"]",
+   "group": "events"
+  },
+  {
+   "name": "특징 재계산 일치(표본 120행, 미래봉 미사용)",
+   "ok": true,
+   "detail": "[]",
+   "group": "causality"
+  },
+  {
+   "name": "교차단면 특징(f_market_med60) 재계산 일치",
+   "ok": true,
+   "detail": "[]",
+   "group": "causality"
+  },
+  {
+   "name": "라벨 재계산 일치(다음 60분 고가)",
+   "ok": true,
+   "detail": "[]",
+   "group": "causality"
+  },
+  {
+   "name": "purge+embargo 간격 확보(전 fold)",
+   "ok": true,
+   "detail": "[{\"fold\": 2, \"gap_min\": 95.0, \"need\": 90, \"train_max_as_of\": 1794604500, \"test_min\": 1794610200, \"overlap\": 0}, {\"fold\": 3, \"gap_min\": 95.0, \"need\": 90, \"train_max_as_of\": 1794822000, \"test_min\": 1794827700, \"overlap\": 0}, {\"fold\": 4, \"gap_min\": 95.0, \"need\": 90, \"train_max_as_of\": 1795039500, \"test_min\": 1795045200, \"overlap\": 0}]",
+   "group": "split"
+  },
+  {
+   "name": "OOS 행 수 = eval 기록",
+   "ok": true,
+   "detail": "89104 vs 89104",
+   "group": "split"
+  },
+  {
+   "name": "발굴 구간이 OOS 이전에서 끝남",
+   "ok": true,
+   "detail": "발굴끝 2026-11-14 06:15:00(KST) + 60분 = 1794608100 <= OOS 시작 1794610200",
+   "group": "split"
+  },
+  {
+   "name": "순손익 재계산 일치 — rule@per_day_15",
+   "ok": true,
+   "detail": "재계산 -1.1999 vs 보고 -1.1745 (n=90, 차 0.0254)",
+   "group": "cost"
+  },
+  {
+   "name": "순손익 재계산 일치 — lightgbm_v17@per_day_15",
+   "ok": true,
+   "detail": "재계산 -1.6033 vs 보고 -1.6125 (n=118, 차 0.0092)",
+   "group": "cost"
+  },
+  {
+   "name": "수수료 계약 0.10%(왕복)",
+   "ok": true,
+   "detail": "{\"fee_roundtrip_pct\": 0.1, \"spread_mult_base\": 1.0, \"spread_mult_measured\": 1.16, \"spread_mult_worst\": 2.0, \"spread_source\": \"2026-11-21 실측 호가 종목별 중앙(과거 대체)\"}",
+   "group": "cost"
+  },
+  {
+   "name": "스프레드 대체표 측정 종목 비중",
+   "ok": true,
+   "detail": "measured markets=134 / global median=0.377",
+   "group": "cost"
+  },
+  {
+   "name": "평가 사건 수 일치",
+   "ok": true,
+   "detail": "178 vs 178",
+   "group": "metrics"
+  },
+  {
+   "name": "재현율 재계산 일치 — rule@per_day_15",
+   "ok": true,
+   "detail": "재계산 0.1067 vs 보고 0.1067",
+   "group": "metrics"
+  },
+  {
+   "name": "FPR(사건) 재계산 일치 — rule@per_day_15",
+   "ok": true,
+   "detail": "재계산 0.8000 vs 보고 0.8",
+   "group": "metrics"
+  },
+  {
+   "name": "재현율 재계산 일치 — lightgbm_v17@per_day_15",
+   "ok": true,
+   "detail": "재계산 0.1236 vs 보고 0.1236",
+   "group": "metrics"
+  },
+  {
+   "name": "FPR(사건) 재계산 일치 — lightgbm_v17@per_day_15",
+   "ok": true,
+   "detail": "재계산 0.8417 vs 보고 0.8417",
+   "group": "metrics"
+  },
+  {
+   "name": "재현율 재계산 일치 — new_volexp@per_day_15",
+   "ok": true,
+   "detail": "재계산 0.0056 vs 보고 0.0056",
+   "group": "metrics"
+  },
+  {
+   "name": "FPR(사건) 재계산 일치 — new_volexp@per_day_15",
+   "ok": true,
+   "detail": "재계산 0.9917 vs 보고 0.9917",
+   "group": "metrics"
+  },
+  {
+   "name": "리드타임 정의(알림 < 점화 ≤ 알림+60분)",
+   "ok": true,
+   "detail": "사건 단위 dedup, 음수 리드 없음(lead_positive ≤ captured)",
+   "group": "metrics"
+  },
+  {
+   "name": "리드 양수 개수 ≤ 포착 사건(전 탐지기)",
+   "ok": true,
+   "detail": "{\"logistic\": [18, 18], \"lightgbm_v16\": [16, 16], \"lightgbm_v17\": [22, 22], \"rule\": [19, 19], \"new_volexp\": [1, 1], \"new_dip\": [6, 6], \"new_leadership\": [3, 3]}",
+   "group": "metrics"
+  },
+  {
+   "name": "후보 임계값 = 발굴구간 분위수(재계산)",
+   "ok": true,
+   "detail": "[]",
+   "group": "discovery"
+  },
+  {
+   "name": "후보 가족 다양성(서로 다른 가설)",
+   "ok": true,
+   "detail": "[\"F2_volatility_expansion\", \"F3_deep_dip_reversal\", \"F5_cross_sectional_lead\"]",
+   "group": "discovery"
+  },
+  {
+   "name": "후보 최대 3개 · 최소 2개",
+   "ok": true,
+   "detail": "3",
+   "group": "discovery"
+  },
+  {
+   "name": "프로토콜 sha256 자기일치",
+   "ok": true,
+   "detail": "sha=06c6c4ac1852e6b2",
+   "group": "discovery"
+  },
+  {
+   "name": "평가가 동결 프로토콜 sha 를 사용",
+   "ok": true,
+   "detail": "06c6c4ac1852 vs 06c6c4ac1852",
+   "group": "discovery"
+  },
+  {
+   "name": "승격 게이트: 14일 미달 표기",
+   "ok": true,
+   "detail": "7.51",
+   "group": "gate"
+  },
+  {
+   "name": "승격 게이트: 전진 가격확인 0건",
+   "ok": true,
+   "detail": "0",
+   "group": "gate"
+  },
+  {
+   "name": "승격 게이트: 자동활성 금지",
+   "ok": true,
+   "detail": "[false, true]",
+   "group": "gate"
+  },
+  {
+   "name": "승격 판정 문구 = 승격 불가",
+   "ok": true,
+   "detail": "승격 불가 — 14일·전진 300건·CI 하한>0 모두 미달",
+   "group": "gate"
+  },
+  {
+   "name": "라이브 파일 무변경(16개)",
+   "ok": true,
+   "detail": "변경=[]",
+   "group": "boundary"
+  },
+  {
+   "name": "50차 종료(19:02) 스냅샷과 동일 파일 대조",
+   "ok": true,
+   "detail": "checked=11 differing=[]",
+   "group": "boundary"
+  },
+  {
+   "name": "upbit_1m.db: 해시 동일 또는 append-only 성장",
+   "ok": true,
+   "detail": "hash same=True rows 1714209→1714209 max_ts 2026-11-21T12:13:00→2026-11-21T12:13:00",
+   "group": "boundary"
+  },
+  {
+   "name": "DB 기존 행 값 불변(프로브 200행 재조회)",
+   "ok": true,
+   "detail": "[]",
+   "group": "boundary"
+  },
+  {
+   "name": "DB 증가는 수집기 append(행 감소 없음)",
+   "ok": true,
+   "detail": "1714209 → 1714209",
+   "group": "boundary"
+  },
+  {
+   "name": "동결모델·수집기 현재 해시 = 스냅샷",
+   "ok": true,
+   "detail": "[\"scheduled-actions/📈-업비트-모의투자-분석/check.sh\", \"research/forward_tracker.py\", \"research/.p48_shadow/lgbm_v16_frozen.pkl\"]",
+   "group": "boundary"
+  },
+  {
+   "name": "보고서 존재·필수 절 포함",
+   "ok": true,
+   "detail": "missing=[]",
+   "group": "artifacts"
+  },
+  {
+   "name": "요약 JSON 필수 필드",
+   "ok": true,
+   "detail": "[\"title\", \"generated_at\", \"report\", \"scope\", \"definitions\", \"budgets\", \"natural\", \"baseline\", \"pooled_lead_buckets\", \"score_deciles\", \"latency_shift\", \"folds\", \"candidates\", \"rejected_families\", \"gate\", \"boundary\", \"verify\", \"files\", \"caveat\"]",
+   "group": "artifacts"
+  },
+  {
+   "name": "요약의 예산 수치 = eval",
+   "ok": true,
+   "detail": "동일",
+   "group": "artifacts"
+  },
+  {
+   "name": "산출물 존재 panel_p51.npz",
+   "ok": true,
+   "detail": "",
+   "group": "artifacts"
+  },
+  {
+   "name": "산출물 존재 mats_p51.npz",
+   "ok": true,
+   "detail": "",
+   "group": "artifacts"
+  },
+  {
+   "name": "산출물 존재 events_p51.json",
+   "ok": true,
+   "detail": "",
+   "group": "artifacts"
+  },
+  {
+   "name": "산출물 존재 protocol_p51.json",
+   "ok": true,
+   "detail": "",
+   "group": "artifacts"
+  },
+  {
+   "name": "산출물 존재 scores_p51.npz",
+   "ok": true,
+   "detail": "",
+   "group": "artifacts"
+  },
+  {
+   "name": "산출물 존재 eval_p51.json",
+   "ok": true,
+   "detail": "",
+   "group": "artifacts"
+  },
+  {
+   "name": "산출물 존재 spread_table_p51.json",
+   "ok": true,
+   "detail": "",
+   "group": "artifacts"
+  },
+  {
+   "name": "테스트 PASS ≠ 수익성 문구",
+   "ok": true,
+   "detail": "",
+   "group": "artifacts"
+  }
+ ],
+ "note": "이 검증은 산출물의 인과성·계약·경계를 확인한다. 테스트 PASS 는 수익성 근거가 아니다."
+}

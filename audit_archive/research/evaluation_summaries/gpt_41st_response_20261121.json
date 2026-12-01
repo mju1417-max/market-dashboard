@@ -1,0 +1,1480 @@
+{
+ "engine": "gpt_41st_response",
+ "at": "2026-11-21 07:09:09",
+ "scope": {
+  "markets": [
+   "UP",
+   "KR",
+   "US"
+  ],
+  "isolation": true,
+  "note": "운영 원장은 backup API 스냅숏·읽기전용. 장애는 SIGKILL 자식. US 큐는 코드·예산 변경 없이 측정만."
+ },
+ "P0_A": {
+  "run_origin_values": [
+   "scheduled",
+   "test",
+   "manual",
+   "unknown"
+  ],
+  "columns_added": [
+   "run_origin",
+   "origin_evidence",
+   "input_snapshot_id",
+   "data_cutoff_ts",
+   "resume_decision",
+   "owner_pid",
+   "guarded"
+  ],
+  "check_sh_origin_rules": [
+   "env:ROT_RUN_ORIGIN",
+   "force_file",
+   "slot_within_180s",
+   "off_slot"
+  ],
+  "heartbeat_extra_column": "origin=scheduled(slot_within_180s)",
+  "report_script": "research/p41_rotation_24h_report.py",
+  "report": {
+   "generated_at": "2026-11-21 07:09:02 KST",
+   "window": {
+    "since": "2026-11-21 05:38:19 KST",
+    "hours_elapsed": 1.51,
+    "hours_planned": 24.0,
+    "reached_24h": false,
+    "note": "24시간 미도달 — 경과 1.51시간동안의 실측만 적는다(24h 로 꾸며내지 않음)"
+   },
+   "scheduled": {
+    "rounds": 4,
+    "expected_rounds": 4,
+    "completion_rate": 1.0,
+    "status": {
+     "no_new_data": 2,
+     "error": 1,
+     "ingest_partial": 1
+    },
+    "checkpoint_status": {
+     "ok": 2,
+     "partial_checkpoint": 2
+    },
+    "run_status": {
+     "no_new_data": 2,
+     "error": 1,
+     "partial": 1
+    },
+    "deferred": {
+     "none": 3,
+     "deferred": 1
+    },
+    "resumed_rounds": 0,
+    "guarded_rounds": 0,
+    "no_json_rounds": 0,
+    "sec": {
+     "n": 4,
+     "median": 18.36,
+     "p90": 23.38,
+     "max": 23.38,
+     "min": 0.33
+    },
+    "gap_min": {
+     "n": 3,
+     "median": 30.1,
+     "max": 30.2
+    },
+    "first": "2026-11-21 05:38:19",
+    "last": "2026-11-21 07:08:22"
+   },
+   "by_origin": {
+    "scheduled": 4,
+    "test": 1
+   },
+   "scheduled_other_markets": {
+    "rounds": 0,
+    "by_market": {},
+    "note": "KR·US rotate 단계(production_connected) — 30분 회차당 한 시장 한 단계. 정규 회차 집계에 섞지 않는다."
+   },
+   "heartbeat": {
+    "rounds": 5,
+    "by_origin": {
+     "scheduled": 4,
+     "test": 1
+    },
+    "no_json": 0,
+    "no_json_lines": []
+   },
+   "checkpoint": {
+    "status": "ingest_partial",
+    "ckpt": "partial_checkpoint",
+    "pending": 0,
+    "pending_keys": [],
+    "dropped": [],
+    "at": "2026-11-21 07:08:45"
+   },
+   "rates": {
+    "ok_ratio": 0.5,
+    "partial_ratio": 0.5,
+    "error_ratio": 0.0
+   }
+  }
+ },
+ "P0_B": {
+  "semantics": {
+   "new_rows": "이번 회차에 research_panel 에 **새로 적재된** 행 수. 평가 수행 여부와 무관하다.",
+   "no_new_data": "DEV 입력(run_key=데이터 서명)이 이전 평가와 같아 272 격자를 **재평가하지 않았다**. new_rows>0 일 수 있다(새 봉이 들어왔지만 DEV 구간 밖·미성숙라벨). 이는 정상이며 '데이터가 없다'는 뜻이 아니다.",
+   "ingest_partial": "적재가 회차 예산 안에 끝나지 않았다. 이번 회차에는 평가를 하지 않는다. ingest_checkpoint.last_bar_ts 가 진행 위치를 가지며 다음 회차가 이어 적재한다.",
+   "budget_stop": "적재는 끝났지만 남은 예산이 MIN_EVAL_SEC(6초) 미만이라 입력 해시·272 평가를 시작하지 않았다. 다음 회차가 ①~⑤를 수행한다.",
+   "checkpoint_status": "회차 **전체의 진행 상태**. ok = 모든 단계가 ok/skipped(정상) 이고 deferred 가 없다. partial_checkpoint = deferred 가 있거나 엔진이 미완(ingest_partial·budget_stop)이다. error = 단계 수행 중 예외.",
+   "run_status": "5종 정규화(completed·no_new_data·partial·error·busy_skip). partial 은 budget_stop·ingest_partial·waiting_for_days 를 묶은 운영 분류다.",
+   "deferred_steps": "예산 부족으로 '지금은 안 했지만 다음 회차가 이어할' 단계 번호(5·6·7·8). 미수행(skipped) 와 다르다 — skipped 는 할 필요가 없었음, deferred 는 할 일이 있다.",
+   "resume_decision": "이번 회차가 이전 회차의 평가를 이어받았는지의 결정과 이유. resume_checkpoint = 체크포인트의 같은 run_key·같은 입력 스냅숏으로 이어함. resume_ledger = 체크포인트 파일이 없어 원장(research_runs)에서 미수행 단계를 재구성해 이어함(강제중단 복구). stale_input = 같은 run_key 인데 입력 스냅숏이 달라 이전 평가를 버리고 재계산함. no_pending = 이어할 작업 없음.",
+   "input_snapshot_id": "평가 입력의 내용 식별자(DEV 구간·행수·전행 지문·run_key). 데이터 끝(data_cutoff)이 늘어나도 DEV 내용이 같으면 그대로다 — DEV 라벨은 이미 확정됐기 때문이다.",
+   "data_cutoff": "평가 시점에 라벨이 확정된 마지막 봉(워터마크-60분). 늘어날 수 있으나 위 스냅숏과 다르면 안 되는 것은 **내용**이다."
+  },
+  "checkpoint_v2": {
+   "schema": 2,
+   "fields": [
+    "run_key",
+    "input_snapshot_id",
+    "data_cutoff",
+    "deferred_steps",
+    "pending[]",
+    "dropped[]",
+    "resume_decision"
+   ],
+   "pending_ttl_sec": 21600
+  },
+  "fault_injection": {
+   "reference": {
+    "run_key": "0b8ebd0eb98daad2",
+    "digest": "3e8d3b2871f5773b",
+    "tested": 272
+   },
+   "cases": {
+    "after_eval": {
+     "killed": true,
+     "child_rc": -9,
+     "child_sec": 27.1,
+     "resume_status": "no_new_data",
+     "resume_decision": "resume_ledger",
+     "resume_deferred": [],
+     "run_key": "0b8ebd0eb98daad2",
+     "digest": "3e8d3b2871f5773b",
+     "ref_digest": "3e8d3b2871f5773b",
+     "digest_match": true,
+     "steps_5_7": {
+      "5": "ok",
+      "6": "ok",
+      "7": "ok"
+     },
+     "running_rows": 0,
+     "resume_sec": 18.3
+    },
+    "after_step5": {
+     "killed": true,
+     "child_rc": -9,
+     "child_sec": 29.3,
+     "resume_status": "no_new_data",
+     "resume_decision": "resume_ledger",
+     "resume_deferred": [],
+     "run_key": "0b8ebd0eb98daad2",
+     "digest": "3e8d3b2871f5773b",
+     "ref_digest": "3e8d3b2871f5773b",
+     "digest_match": true,
+     "steps_5_7": {
+      "5": "ok",
+      "6": "ok",
+      "7": "ok"
+     },
+     "running_rows": 0,
+     "resume_sec": 19.3
+    },
+    "before_ckpt": {
+     "killed": true,
+     "child_rc": -9,
+     "child_sec": 27.2,
+     "resume_status": "no_new_data",
+     "resume_decision": "resume_ledger",
+     "resume_deferred": [],
+     "run_key": "0b8ebd0eb98daad2",
+     "digest": "3e8d3b2871f5773b",
+     "ref_digest": "3e8d3b2871f5773b",
+     "digest_match": true,
+     "steps_5_7": {
+      "5": "ok",
+      "6": "ok",
+      "7": "ok"
+     },
+     "running_rows": 0,
+     "resume_sec": 19.1
+    },
+    "after_ckpt": {
+     "killed": true,
+     "child_rc": -9,
+     "child_sec": 30.6,
+     "resume_status": "no_new_data",
+     "resume_decision": "resume_ledger",
+     "resume_deferred": [],
+     "run_key": "0b8ebd0eb98daad2",
+     "digest": "3e8d3b2871f5773b",
+     "ref_digest": "3e8d3b2871f5773b",
+     "digest_match": true,
+     "steps_5_7": {
+      "5": "ok",
+      "6": "ok",
+      "7": "ok"
+     },
+     "running_rows": 0,
+     "resume_sec": 18.6
+    },
+    "timeout_guard": {
+     "rc": 2
+    }
+   },
+   "guard": {
+    "market": "UP",
+    "status": "budget_stop",
+    "run_status": "partial",
+    "engine_status": "budget_stop",
+    "checkpoint_status": "partial_checkpoint",
+    "deferred_steps": [
+     5,
+     6,
+     7,
+     8
+    ],
+    "rotation_id": "ROT_ef91f95619f7",
+    "run_origin": "test",
+    "origin_evidence": "verify41",
+    "error": "timeout_guard",
+    "guarded": true,
+    "note": "하드 마감(예산+2.7s) 도달 — 셸 timeout 으로 SIGKILL 되기 전에 JSON 을 남겼다. 미수행 단계는 다음 회차가 체크포인트/원장에서 이어한다."
+   }
+  },
+  "duplicates": {
+   "tamper": {
+    "symbol": "KRW-BTC",
+    "bar_ts": 1794178920,
+    "f0_before": 0.002423010766506195,
+    "f0_after": 0.3724230107665062
+   },
+   "run_key": "0b8ebd0eb98daad2",
+   "settle": [
+    {
+     "i": 0,
+     "status": "completed",
+     "new_rows": 0,
+     "ckst": "ok",
+     "sec": 29.7
+    }
+   ],
+   "before": {
+    "trials": 272,
+    "trial_ids": 272,
+    "registry": 816,
+    "registry_dups": 0,
+    "panel": 358150,
+    "panel_dups": 0,
+    "links": 2,
+    "link_dups": 0,
+    "dg": "7cf0d52fb7c71d5d"
+   },
+   "after": {
+    "trials": 272,
+    "trial_ids": 272,
+    "registry": 816,
+    "registry_dups": 0,
+    "panel": 358150,
+    "panel_dups": 0,
+    "links": 2,
+    "link_dups": 0,
+    "dg": "7cf0d52fb7c71d5d"
+   },
+   "second": {
+    "status": "no_new_data"
+   },
+   "third": {
+    "status": "no_new_data",
+    "new_rows": 0
+   }
+  },
+  "input_change": {
+   "c1": {
+    "ref_key": "2ef3f317d51688d5",
+    "old_key": "bd6a2ab415e2b70e",
+    "new_key": "2ef3f317d51688d5",
+    "settle": [
+     {
+      "status": "budget_stop",
+      "new_rows": 0,
+      "sec": 55.9
+     },
+     {
+      "status": "no_new_data",
+      "new_rows": 0,
+      "sec": 32.7
+     }
+    ]
+   },
+   "c2": {
+    "ref_key": "2ef3f317d51688d5",
+    "added_bars": 70,
+    "decision": "resume_checkpoint",
+    "rounds": [
+     {
+      "i": 0,
+      "status": "ingest_partial",
+      "decision": "no_pending",
+      "tested": 0,
+      "cutoff": 1795211220,
+      "new_rows": 0,
+      "sec": 53.3
+     },
+     {
+      "i": 1,
+      "status": "no_new_data",
+      "decision": "resume_checkpoint",
+      "tested": 272,
+      "cutoff": 1795211220,
+      "new_rows": 0,
+      "sec": 20.3
+     }
+    ],
+    "settle": [
+     {
+      "status": "ingest_partial",
+      "new_rows": 0,
+      "sec": 49.4
+     },
+     {
+      "status": "no_new_data",
+      "new_rows": 30,
+      "sec": 25.0
+     }
+    ]
+   }
+  },
+  "state_consistency": {
+   "rows": [
+    [
+     "budget_stop",
+     "partial",
+     "partial_checkpoint",
+     "[5, 6, 7, 8]"
+    ]
+   ],
+   "violations": [],
+   "live_dist": {
+    "budget_stop/-": 1,
+    "budget_stop/error": 3,
+    "budget_stop/ok": 2,
+    "budget_stop/partial_checkpoint": 1,
+    "completed/-": 2,
+    "completed/ok": 1,
+    "error/-": 7,
+    "error/partial_checkpoint": 1,
+    "ingest_partial/-": 17,
+    "ingest_partial/ok": 2,
+    "ingest_partial/partial_checkpoint": 3,
+    "interrupted/-": 17,
+    "no_new_data/-": 17,
+    "no_new_data/ok": 26
+   },
+   "small": {
+    "status": "budget_stop",
+    "ckst": "partial_checkpoint",
+    "deferred": [
+     5,
+     6,
+     7,
+     8
+    ],
+    "rc": 2,
+    "sec": 7.4
+   },
+   "second": {
+    "status": "no_new_data",
+    "new_rows": 0
+   }
+  }
+ },
+ "P0_C": {
+  "plan_A": {
+   "queue_stats": {
+    "at": "2026-11-21T06:28:23.912136+09:00",
+    "processed": 203,
+    "cap": 250,
+    "tag_counts": {
+     "hot": 89,
+     "res": 45,
+     "rot": 69
+    },
+    "elapsed_s": 38.07,
+    "errors": 0,
+    "throttled": 0,
+    "avg_req_sec": 0.1252,
+    "next_symbol": "AFG",
+    "total_cycles": 107,
+    "research_n": 60,
+    "research_fetched": 60,
+    "research_source": "selfdev_prod_universe",
+    "lag_research_median_s": 0.0,
+    "lag_research_p90_s": 0.0,
+    "lag_other_median_s": 4504.7,
+    "lag_other_p90_s": 6486.9,
+    "lag_research_n": 60,
+    "lag_other_n": 1435
+   },
+   "cursor": {
+    "next_symbol": "AFG",
+    "next_idx": 771,
+    "total_cycles": 107,
+    "universe_size": 1500,
+    "last_batch_processed": 203,
+    "last_batch_errors": 0,
+    "fetch_cap": 250,
+    "last_avg_req_sec": 0.125,
+    "throttle_until": 0.0,
+    "last_run_at": "2026-11-21T06:28:23.912136+09:00"
+   },
+   "measured": {
+    "fetch_log_symbols": 2165,
+    "ages_known": 2165,
+    "research_n": 60,
+    "research_age": {
+     "n": 60,
+     "median": 89.833425,
+     "p90": 89.833425,
+     "max": 89.833425
+    },
+    "other_age": {
+     "n": 2105,
+     "median": 6120.610227,
+     "p90": 245846.607266,
+     "max": 371282.889443
+    },
+    "candles_1m_rows": 5166330,
+    "bad_timestamp_samples": [],
+    "bad_timestamp_n": 0,
+    "sample_last_fetched": [
+     "2026-11-21T06:28:23.912136+09:00",
+     "2026-11-21T06:28:23.912136+09:00"
+    ]
+   },
+   "rotation_cycle_min_p90": 4097.4,
+   "max_age_min": 6188.0,
+   "rotation_stale_ge_420s_pct": 0.9007,
+   "age_note": "최대 나이는 상장폐지·거래정지·dead_symbols(하루 단위 제외 목록)가 섞여 순환 주기를 대표하지 않는다 — 순환 주기는 회차 처리량(rot/회)으로 계산한다.",
+   "throughput": {
+    "processed_per_round": 203,
+    "cap": 250,
+    "elapsed_s": 38.07,
+    "util": 0.711,
+    "hot": 89,
+    "research": 45,
+    "rotation": 69
+   },
+   "projection": {
+    "research_refresh_min": 6.7,
+    "full_pool_cycle_min": 108.7
+   }
+  },
+  "plan_B": {
+   "limit_probe": {
+    "20": {
+     "status": 200,
+     "bytes": 145861,
+     "sec": 0.107,
+     "head": "{\"NVDA\":{\"timestamp\":[1795185000,1795185060,1795185120,1795185180,1795185240,1795185300,1795185360,1795185420,1795185480"
+    },
+    "30": {
+     "status": 400,
+     "bytes": 0,
+     "sec": 0.069,
+     "head": "{\"spark\":{\"result\":null,\"error\":{\"code\":\"Bad Request\",\"description\":\"Number of symbols needs to be less than or equal to 20\"}}}"
+    },
+    "60": {
+     "status": 400,
+     "bytes": 0,
+     "sec": 0.058,
+     "head": "{\"spark\":{\"result\":null,\"error\":{\"code\":\"Bad Request\",\"description\":\"Number of symbols needs to be less than or equal to 20\"}}}"
+    }
+   },
+   "endpoints": {
+    "v7_quote": {
+     "status": 401,
+     "bytes": 0,
+     "sec": 0.07,
+     "head": "{\"finance\":{\"result\":null,\"error\":{\"code\":\"Unauthorized\",\"description\":\"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback\"}}}"
+    },
+    "v6_quote": {
+     "status": 404,
+     "bytes": 0,
+     "sec": 0.06,
+     "head": "{\"finance\":{\"result\":null,\"error\":{\"code\":\"Not Found\",\"description\":\"HTTP 404 Not Found\"}}}"
+    },
+    "v8_spark": {
+     "status": 200,
+     "bytes": 36414,
+     "sec": 0.08,
+     "head": "{\"NVDA\":{\"timestamp\":[1795185000,1795185060,1795185120,1795185180,1795185240,1795185300,1795185360,1795185420,1795185480"
+    },
+    "v7_spark": {
+     "status": 200,
+     "bytes": 41619,
+     "sec": 0.074,
+     "head": "{\"spark\":{\"result\":[{\"symbol\":\"MU\",\"response\":[{\"meta\":{\"currency\":\"USD\",\"symbol\":\"MU\",\"exchangeName\":\"NMS\",\"fullExchang"
+    },
+    "chart_1m_single": {
+     "status": 200,
+     "bytes": 52278,
+     "sec": 0.038,
+     "head": "{\"chart\":{\"result\":[{\"meta\":{\"currency\":\"USD\",\"symbol\":\"NVDA\",\"exchangeName\":\"NMS\",\"fullExchangeName\":\"NasdaqGS\",\"instru"
+    },
+    "screener": {
+     "status": 200,
+     "bytes": 75631,
+     "sec": 0.119,
+     "head": "{\"finance\":{\"result\":[{\"id\":\"ec5bebb9-b7b2-4474-9e5c-3e258b61cbe6\",\"title\":\"Day Gainers\",\"description\":\"Discover the equ"
+    }
+   },
+   "payload_fields": {
+    "note": "v7/v8 spark 는 close 만 준다(open/high/low/volume 없음) → 캔들 적재 불가, 감시·신선도 계층에만 사용 가능",
+    "source": "v7/finance/spark indicators.quote keys = ['close'], v8 spark fields = timestamp·close 등"
+   },
+   "verdict": {
+    "batch_available": true,
+    "max_batch": 20,
+    "quote_v7_unauthorized": true,
+    "can_replace_candles": false,
+    "can_accelerate_watch": true,
+    "recommendation": "계층형(감시=spark 20개 배치, 적재=chart 1종목/요청)은 **가능**. 연구 60종목 신선도 확인 비용은 60회→3회(약 1/20). 캔들 적재는 여전히 종목당 1회가 필요하므로 '수집 예산'을 줄이지는 않는다."
+   },
+   "research_60_via_batches": {
+    "calls": 3,
+    "ok": 3,
+    "statuses": [
+     200,
+     200,
+     200
+    ],
+    "bytes": 429557,
+    "sec": 0.284,
+    "per_symbol_req": 0.05
+   }
+  },
+  "plan_C": {
+   "window": {
+    "from_ts": 1794950875,
+    "to_ts": "2026-11-20T21:27:55Z",
+    "days": 3,
+    "rows": 1599610,
+    "symbols": 1854,
+    "sql_sec": 4.19
+   },
+   "score": {
+    "weights": {
+     "surge": 0.45,
+     "volatility": 0.35,
+     "liquidity": 0.2
+    },
+    "definition": "surge=5봉(5분) 안 +5% 발생 횟수 log, volatility=(max high-min low)/avg close, liquidity=avg(close×volume) log — 3일 창, 60봉 이상 종목만"
+   },
+   "top20": [
+    {
+     "symbol": "ENVXW",
+     "score": 7.9392,
+     "surges": 94,
+     "range_pct": 1.8424,
+     "tv_musd": 0.0,
+     "in_research60": false
+    },
+    {
+     "symbol": "SOS",
+     "score": 7.4652,
+     "surges": 17,
+     "range_pct": 2.149,
+     "tv_musd": 0.0,
+     "in_research60": false
+    },
+    {
+     "symbol": "LVWR",
+     "score": 6.3442,
+     "surges": 107,
+     "range_pct": 1.1369,
+     "tv_musd": 0.1,
+     "in_research60": false
+    },
+    {
+     "symbol": "AKAN",
+     "score": 6.1867,
+     "surges": 94,
+     "range_pct": 1.0688,
+     "tv_musd": 0.2,
+     "in_research60": false
+    },
+    {
+     "symbol": "SLDPW",
+     "score": 5.7375,
+     "surges": 36,
+     "range_pct": 1.439,
+     "tv_musd": 0.0,
+     "in_research60": false
+    },
+    {
+     "symbol": "INHD",
+     "score": 4.9294,
+     "surges": 45,
+     "range_pct": 0.8844,
+     "tv_musd": 0.1,
+     "in_research60": false
+    },
+    {
+     "symbol": "CUE",
+     "score": 4.2876,
+     "surges": 51,
+     "range_pct": 0.6403,
+     "tv_musd": 0.0,
+     "in_research60": false
+    },
+    {
+     "symbol": "SNDK",
+     "score": 4.1419,
+     "surges": 0,
+     "range_pct": 1.3989,
+     "tv_musd": 22.5,
+     "in_research60": true
+    },
+    {
+     "symbol": "SKYA",
+     "score": 4.013,
+     "surges": 29,
+     "range_pct": 0.691,
+     "tv_musd": 0.0,
+     "in_research60": false
+    },
+    {
+     "symbol": "GMM",
+     "score": 3.8955,
+     "surges": 56,
+     "range_pct": 0.4998,
+     "tv_musd": 0.0,
+     "in_research60": false
+    },
+    {
+     "symbol": "OPENZ",
+     "score": 3.7318,
+     "surges": 36,
+     "range_pct": 0.7287,
+     "tv_musd": 0.0,
+     "in_research60": false
+    },
+    {
+     "symbol": "HIHO",
+     "score": 3.2897,
+     "surges": 31,
+     "range_pct": 0.4901,
+     "tv_musd": 0.0,
+     "in_research60": false
+    },
+    {
+     "symbol": "GDHG",
+     "score": 3.2844,
+     "surges": 8,
+     "range_pct": 0.8969,
+     "tv_musd": 0.0,
+     "in_research60": false
+    },
+    {
+     "symbol": "CLRO",
+     "score": 3.2783,
+     "surges": 16,
+     "range_pct": 0.5666,
+     "tv_musd": 0.1,
+     "in_research60": false
+    },
+    {
+     "symbol": "TROX",
+     "score": 3.2525,
+     "surges": 21,
+     "range_pct": 0.5015,
+     "tv_musd": 0.1,
+     "in_research60": false
+    },
+    {
+     "symbol": "SLS",
+     "score": 2.9394,
+     "surges": 10,
+     "range_pct": 0.498,
+     "tv_musd": 0.5,
+     "in_research60": false
+    },
+    {
+     "symbol": "OPENL",
+     "score": 2.9124,
+     "surges": 40,
+     "range_pct": 0.4163,
+     "tv_musd": 0.0,
+     "in_research60": false
+    },
+    {
+     "symbol": "MERC",
+     "score": 2.9117,
+     "surges": 37,
+     "range_pct": 0.3749,
+     "tv_musd": 0.0,
+     "in_research60": false
+    },
+    {
+     "symbol": "ERAS",
+     "score": 2.9004,
+     "surges": 21,
+     "range_pct": 0.333,
+     "tv_musd": 0.2,
+     "in_research60": false
+    },
+    {
+     "symbol": "TGE",
+     "score": 2.831,
+     "surges": 32,
+     "range_pct": 0.3996,
+     "tv_musd": 0.0,
+     "in_research60": false
+    }
+   ],
+   "sims": {
+    "85": {
+     "top_k": 85,
+     "rest": 1769,
+     "per_round_needed": 135,
+     "per_round_with_cap": 135,
+     "req_sec": 0.133,
+     "round_sec": 18.0,
+     "rest_cycle_h": 2.95,
+     "top_k_research_hit": 5,
+     "top_k_surge_share": 0.794,
+     "top_k_liquidity_share": 0.267
+    },
+    "120": {
+     "top_k": 120,
+     "rest": 1734,
+     "per_round_needed": 169,
+     "per_round_with_cap": 169,
+     "req_sec": 0.133,
+     "round_sec": 22.5,
+     "rest_cycle_h": 2.95,
+     "top_k_research_hit": 11,
+     "top_k_surge_share": 0.882,
+     "top_k_liquidity_share": 0.449
+    },
+    "150": {
+     "top_k": 150,
+     "rest": 1704,
+     "per_round_needed": 198,
+     "per_round_with_cap": 198,
+     "req_sec": 0.133,
+     "round_sec": 26.3,
+     "rest_cycle_h": 2.96,
+     "top_k_research_hit": 16,
+     "top_k_surge_share": 0.921,
+     "top_k_liquidity_share": 0.49
+    }
+   },
+   "coverage": {
+    "85": {
+     "events": 226,
+     "event_bars": 1523,
+     "covered_bars": 1210,
+     "coverage": 0.7945
+    },
+    "120": {
+     "events": 226,
+     "event_bars": 1523,
+     "covered_bars": 1343,
+     "coverage": 0.8818
+    },
+    "150": {
+     "events": 226,
+     "event_bars": 1523,
+     "covered_bars": 1403,
+     "coverage": 0.9212
+    }
+   },
+   "caveat": "점수는 3일 창 실측이라 레짐 변화에 민감하다 — 상위 k 고정이 아니라 '최소 순환 보장 + 점수 상위' 혼합이 안전하다. 호출 예산은 여전히 종목당 1회."
+  },
+  "universe_diff": {
+   "univ_39_150": {
+    "n": 150,
+    "version": "research_universe/1.0.0",
+    "cutoff": "2026-11-21T06:00:00+09:00",
+    "method": "컷오프 이전 누적 거래대금(close×volume) 내림차순, 가격 하한 미만 제외, 컷오프 이후 봉·미래 상장/생존정보 미사용"
+   },
+   "univ_current_60": {
+    "n": 60
+   },
+   "intersection": 60,
+   "only_150": [
+    "AAL",
+    "ABBV",
+    "ABNB",
+    "ABT",
+    "ACN",
+    "ADBE",
+    "ADI",
+    "ANET",
+    "APH",
+    "APP",
+    "ARM",
+    "AXP",
+    "BA",
+    "BLK",
+    "BMY",
+    "C",
+    "CB",
+    "CBOE",
+    "CBRS",
+    "CIEN",
+    "CLS",
+    "COF",
+    "COIN",
+    "COP",
+    "CVS",
+    "DE",
+    "DHR",
+    "ETN",
+    "FCX",
+    "FIX",
+    "GE",
+    "GLW",
+    "HOOD",
+    "HPE",
+    "HUM",
+    "HWM",
+    "IBM",
+    "IONQ",
+    "IREN",
+    "KDP",
+    "KLAC",
+    "LMT",
+    "LOW",
+    "MCD",
+    "MCK",
+    "MPC",
+    "MPWR",
+    "MRK",
+    "MRNA",
+    "MS",
+    "NEE",
+    "NEM",
+    "NKE",
+    "NOW",
+    "NU",
+    "NVO",
+    "NXPI",
+    "OXY",
+    "PEP",
+    "PFE",
+    "PM",
+    "PSX",
+    "PWR",
+    "RKLB",
+    "RTX",
+    "SCHW",
+    "SHOP",
+    "SHW",
+    "SMCI",
+    "SNOW",
+    "SO",
+    "SYK",
+    "T",
+    "TDG",
+    "TGT",
+    "TMO",
+    "TRV",
+    "TT",
+    "TTWO",
+    "TXN",
+    "UBER",
+    "UNP",
+    "UPS",
+    "VLO",
+    "VZ",
+    "WCN",
+    "WDC",
+    "WELL",
+    "WFC",
+    "XEL"
+   ],
+   "only_60": [],
+   "jaccard": 0.4,
+   "note": "39차 150종목은 컷오프까지 누적 거래대금 상위 — 60종목은 그 라인을 좁힌 부분집합 계열이지만 일부는 60에만 있다(수집·연구 중 추가된 종목·소급 상장 등)."
+  },
+  "budget_unchanged": {
+   "time_budget_sec": 38.0,
+   "hot_max": 85,
+   "note": "41차 지시대로 변경 없음"
+  }
+ },
+ "P1_A": {
+  "module": "research/sqlite_diag.py",
+  "fields": [
+   "codes",
+   "message/message_redacted",
+   "db(권한·크기·존재·디렉터리)",
+   "conn(모드·PRAGMA)",
+   "wal(wal_checkpoint)",
+   "sql(200자·값 없음)",
+   "contenders(경합 프로세스)",
+   "env(disk/mem/TMPDIR/fd)"
+  ],
+  "ledger_columns": [
+   "diag_json",
+   "failure_sql"
+  ],
+  "tests": {
+   "cantopen": {
+    "at": "2026-11-21 06:53:02",
+    "phase": "connect",
+    "table": null,
+    "codes": {
+     "errorcode": 14,
+     "errorname": "SQLITE_CANTOPEN",
+     "base": "SQLITE_CANTOPEN",
+     "sub": "CANTOPEN",
+     "full": "SQLITE_CANTOPEN",
+     "extended_known": true,
+     "python_exc": "OperationalError"
+    },
+    "message": "unable to open database file",
+    "message_redacted": "unable to open database file",
+    "sql": "select 1",
+    "note": null,
+    "db": {
+     "db": {
+      "name": "x.db",
+      "exists": false,
+      "stat_error": "FileNotFoundError",
+      "readable": false,
+      "writable": false
+     },
+     "wal": {
+      "name": "x.db-wal",
+      "exists": false,
+      "stat_error": "FileNotFoundError",
+      "readable": false,
+      "writable": false
+     },
+     "shm": {
+      "name": "x.db-shm",
+      "exists": false,
+      "stat_error": "FileNotFoundError",
+      "readable": false,
+      "writable": false
+     },
+     "journal": {
+      "name": "x.db-journal",
+      "exists": false,
+      "stat_error": "FileNotFoundError",
+      "readable": false,
+      "writable": false
+     },
+     "dir": {
+      "exists": false,
+      "error": "FileNotFoundError"
+     }
+    },
+    "conn": {},
+    "wal": null,
+    "env": {
+     "workspace": {
+      "free_mb": 8796091346211.0,
+      "free_inodes": 0,
+      "writable": true
+     },
+     "tmpdir": {
+      "free_mb": 128.0,
+      "free_inodes": 321341,
+      "writable": true
+     },
+     "tmpdir_write": true,
+     "mem_kb": {
+      "MemTotal": 2570740,
+      "MemFree": 573264,
+      "MemAvailable": 1384180,
+      "Committed_AS": 1257916
+     },
+     "open_fds": 4
+    },
+    "contenders": [
+     {
+      "pid": 2,
+      "cmd": "python3 research/verify_p41_checkpoint.py python3 research/verify_p41_fingerprint.py",
+      "age_s": 75.1
+     }
+    ]
+   },
+   "busy": {
+    "at": "2026-11-21 06:53:06",
+    "phase": "write",
+    "table": "research_meta",
+    "codes": {
+     "errorcode": 5,
+     "errorname": "SQLITE_BUSY",
+     "base": "SQLITE_BUSY",
+     "sub": "BUSY",
+     "full": "SQLITE_BUSY",
+     "extended_known": true,
+     "python_exc": "OperationalError"
+    },
+    "message": "database is locked",
+    "message_redacted": "database is locked",
+    "sql": "insert into research_meta...",
+    "note": null,
+    "db": {
+     "db": {
+      "name": "locked.db",
+      "exists": true,
+      "size": 181932032,
+      "mtime": 1795211585,
+      "mode": "0o644",
+      "uid": 1000,
+      "is_dir": false,
+      "readable": true,
+      "writable": true
+     },
+     "wal": {
+      "name": "locked.db-wal",
+      "exists": true,
+      "size": 0,
+      "mtime": 1795211586,
+      "mode": "0o644",
+      "uid": 1000,
+      "is_dir": false,
+      "readable": true,
+      "writable": true
+     },
+     "shm": {
+      "name": "locked.db-shm",
+      "exists": true,
+      "size": 32768,
+      "mtime": 1795211586,
+      "mode": "0o644",
+      "uid": 1000,
+      "is_dir": false,
+      "readable": true,
+      "writable": true
+     },
+     "journal": {
+      "name": "locked.db-journal",
+      "exists": false,
+      "stat_error": "FileNotFoundError",
+      "readable": false,
+      "writable": false
+     },
+     "dir": {
+      "name": "diag",
+      "exists": true,
+      "mode": "0o755",
+      "writable": true,
+      "readable": true
+     }
+    },
+    "conn": {
+     "journal_mode": "wal",
+     "busy_timeout": 100,
+     "temp_store": 0,
+     "synchronous": 2,
+     "page_count": 44417,
+     "freelist": 0,
+     "query_only": 0,
+     "databases": [
+      {
+       "name": "main",
+       "file": "locked.db"
+      }
+     ],
+     "in_transaction": true
+    },
+    "wal": {
+     "error": "OperationalError",
+     "message": "database table is locked"
+    },
+    "env": {
+     "workspace": {
+      "free_mb": 8796091346211.0,
+      "free_inodes": 0,
+      "writable": true
+     },
+     "tmpdir": {
+      "free_mb": 128.0,
+      "free_inodes": 321341,
+      "writable": true
+     },
+     "tmpdir_write": true,
+     "mem_kb": {
+      "MemTotal": 2570740,
+      "MemFree": 381308,
+      "MemAvailable": 1318472,
+      "Committed_AS": 1257916
+     },
+     "open_fds": 9
+    },
+    "contenders": [
+     {
+      "pid": 2,
+      "cmd": "python3 research/verify_p41_checkpoint.py python3 research/verify_p41_fingerprint.py",
+      "age_s": 79.0
+     }
+    ]
+   }
+  },
+  "real_incident": {
+   "at": "2026-11-21 06:08:03",
+   "market": "UP",
+   "phase": "engine",
+   "sqlite_errorcode": 14,
+   "errorname": "SQLITE_CANTOPEN",
+   "root_cause": "TMPDIR(/tmp) tmpfs 128MB + 디스크 기반 정렬 임시파일",
+   "fix": "temp_store=MEMORY(engine·shadow·rotation) + CANTOPEN 1회 재시도",
+   "next_round": "06:38 정규 회차 19초 정상 완료(new=393)"
+  }
+ },
+ "P1_B": {
+  "layer1": "SQL 합계 지문(행수·시각합·라벨합·특징합) + 캐시 — 0.07초",
+  "layer2": {
+   "fn": "auto_researcher.dev_digest",
+   "algo": "rowmix64/2",
+   "cost_sec": "0.5~2.0",
+   "basis": "DEV lab>=0 전 행 · 종목 혼합 비선형 → XOR+64bit 합+행수",
+   "when": "재사용 판단이 걸리는 회차(저장 run_key == data_sig) · 평가 후 예산 여유 시 저장"
+  },
+  "cases": {
+   "fp1": {
+    "tamper": {
+     "symbol": "KRW-BTC",
+     "bar_ts": 1794178920,
+     "f0_before": 0.002423010766506195,
+     "f0_after": 0.5024230107665062
+    },
+    "fingerprint_changed": true,
+    "layer1_changed": true,
+    "layer1_cached": false,
+    "layer2_changed": true,
+    "layer2_digest": "c9479765ddc3c23c",
+    "layer1": "d13381d65a0ef994"
+   },
+   "fp2": {
+    "tamper": {
+     "a": [
+      "KRW-BTC",
+      1795100340
+     ],
+     "b": [
+      "KRW-ETH",
+      1795100340
+     ],
+     "swapped": true,
+     "values_changed": true,
+     "a_vals": [
+      -0.002923467895016074,
+      -0.006128797307610512,
+      -0.004770782310515642
+     ],
+     "b_vals": [
+      -0.00041101520764641464,
+      -0.004909983836114407,
+      -0.005316973198205233
+     ]
+    },
+    "fingerprint_changed": false,
+    "layer1_changed": false,
+    "layer1_cached": true,
+    "layer2_changed": true,
+    "layer2_digest": "69d22d1bfc0422a4",
+    "layer1": "b7ff76c202592cc3"
+   },
+   "fp3": {
+    "tamper": {
+     "a": [
+      "KRW-BTC",
+      1794178920
+     ],
+     "b": [
+      "KRW-DOGE",
+      1794178920
+     ],
+     "delta": 0.125
+    },
+    "fingerprint_changed": false,
+    "layer1_changed": false,
+    "layer1_cached": true,
+    "layer2_changed": true,
+    "layer2_digest": "5d10976a7f4b07d4",
+    "layer1": "b7ff76c202592cc3"
+   },
+   "fp4": {},
+   "fp5": {
+    "wal_bytes": 8272,
+    "stale": {
+     "match": false,
+     "diff_sec": 60,
+     "origin": "2026-11-20T21:53:00Z",
+     "replica": "2026-11-20T21:52:00Z",
+     "replica_wal": true,
+     "verdict": "불일치 — 복제본 입력 금지"
+    },
+    "backup": {
+     "match": true,
+     "diff_sec": 0
+    }
+   }
+  },
+  "integrated": {
+   "key_before": "bd6a2ab415e2b70e",
+   "key_after": "f0d32e782c066b53",
+   "integrity": {
+    "layer1": {
+     "n_rows": 95516,
+     "content": "b7ff76c202592cc3",
+     "cached": true
+    },
+    "prev_digest": "39055fa661c3debc",
+    "prev_run_key": "bd6a2ab415e2b70e",
+    "action": "recomputed_input_changed",
+    "checked": true,
+    "layer2": {
+     "n_rows": 95516,
+     "digest": "5d10976a7f4b07d4",
+     "sec": 1.983
+    },
+    "same_as_prev": false,
+    "after": {
+     "n_rows": 95516,
+     "content": "d29c363c0fb8ec13",
+     "run_key": "f0d32e782c066b53"
+    }
+   },
+   "tamper": {
+    "a": [
+     "KRW-BTC",
+     1794178920
+    ],
+    "b": [
+     "KRW-DOGE",
+     1794178920
+    ],
+    "delta": 0.125
+   },
+   "status": "completed"
+  }
+ },
+ "P1_C": {
+  "tests": {
+   "markets": {
+    "upbit": {
+     "shadow_status": "registered_late_only",
+     "prospective": 0,
+     "precision": null,
+     "precision_worst": null,
+     "late": null,
+     "late_perf": {
+      "n": 8,
+      "mae_pct": 4.7031,
+      "net_pct": -2.9745,
+      "definition": "late_observation + catch_up_window — 사전포착 성과가 아니다"
+     }
+    },
+    "kr": {
+     "shadow_status": "registered_no_signal",
+     "prospective": 0,
+     "precision": null,
+     "precision_worst": null,
+     "late": null,
+     "late_perf": {
+      "n": 0,
+      "mae_pct": null,
+      "net_pct": null,
+      "definition": "신호 0건 — 측정된 0"
+     }
+    },
+    "us": {
+     "shadow_status": "registered_late_only",
+     "prospective": 0,
+     "precision": null,
+     "precision_worst": null,
+     "late": null,
+     "late_perf": {
+      "n": 35,
+      "mae_pct": 2.4368,
+      "net_pct": -2.1975,
+      "definition": "late_observation + catch_up_window — 사전포착 성과가 아니다"
+     }
+    }
+   },
+   "zero_null_ok": true,
+   "late_detail": {
+    "upbit": {
+     "late": {
+      "n": 8,
+      "mae_pct": 4.7031,
+      "net_pct": -2.9745,
+      "definition": "late_observation + catch_up_window — 사전포착 성과가 아니다"
+     },
+     "price_gain_error": null,
+     "exec_net": null,
+     "all_signals_note": "전체 신호(늦은 관측 포함) 단순 평균 — 성과 지표로 쓰지 않는다"
+    },
+    "kr": {
+     "late": {
+      "n": 0,
+      "mae_pct": null,
+      "net_pct": null,
+      "definition": "신호 0건 — 측정된 0"
+     },
+     "price_gain_error": null,
+     "exec_net": null,
+     "all_signals_note": null
+    },
+    "us": {
+     "late": {
+      "n": 35,
+      "mae_pct": 2.4368,
+      "net_pct": -2.1975,
+      "definition": "late_observation + catch_up_window — 사전포착 성과가 아니다"
+     },
+     "price_gain_error": null,
+     "exec_net": null,
+     "all_signals_note": "전체 신호(늦은 관측 포함) 단순 평균 — 성과 지표로 쓰지 않는다"
+    }
+   },
+   "single_snapshot": {
+    "forward_by_market": {
+     "upbit": 440,
+     "kr": 306,
+     "us": 36
+    },
+    "tracks_signals_by_market": {
+     "upbit": 440,
+     "kr": 306,
+     "us": 36
+    },
+    "forward_closed_by_market": {
+     "upbit": 419,
+     "kr": 0,
+     "us": 29
+    },
+    "tracks_closed_by_market": {
+     "upbit": 419,
+     "kr": 0,
+     "us": 29
+    },
+    "forward_signals_sum": 782,
+    "forward_closed_sum": 448,
+    "exact": true,
+    "consistency_keys": [
+     "deprecated_null",
+     "forward_by_market",
+     "forward_closed_by_market",
+     "forward_closed_equals_tracks",
+     "forward_closed_sum",
+     "forward_equals_tracks",
+     "forward_signals_sum",
+     "protocol_version",
+     "research_shadow_prospective_sum",
+     "schema_version",
+     "shadow_prospective_by_market",
+     "shadow_query_error_markets",
+     "shadow_separate_from_forward",
+     "tracks_closed_by_market",
+     "tracks_closed_sum",
+     "tracks_signals_by_market"
+    ]
+   }
+  }
+ },
+ "regression": {
+  "file": "research/test_results/verify_41st_20261121.json",
+  "ok": true,
+  "passed": 28,
+  "total": 28,
+  "parts": {
+   "P0-B/A": {
+    "ok": true,
+    "passed": 1,
+    "total": 1
+   },
+   "P0-B/E-1": {
+    "ok": true,
+    "passed": 1,
+    "total": 1
+   },
+   "P0-B/E-2": {
+    "ok": true,
+    "passed": 2,
+    "total": 2
+   },
+   "P0-B/E-3": {
+    "ok": true,
+    "passed": 2,
+    "total": 2
+   },
+   "P0-B/B": {
+    "ok": true,
+    "passed": 3,
+    "total": 3
+   },
+   "P0-B/C": {
+    "ok": true,
+    "passed": 1,
+    "total": 1
+   },
+   "P0-B/C2": {
+    "ok": true,
+    "passed": 1,
+    "total": 1
+   },
+   "P0-B/D": {
+    "ok": true,
+    "passed": 4,
+    "total": 4
+   },
+   "P1-A": {
+    "ok": true,
+    "passed": 3,
+    "total": 3
+   },
+   "P1-B/1-3": {
+    "ok": true,
+    "passed": 4,
+    "total": 4
+   },
+   "P1-B/4-5": {
+    "ok": true,
+    "passed": 2,
+    "total": 2
+   },
+   "P1-B/통합": {
+    "ok": true,
+    "passed": 1,
+    "total": 1
+   },
+   "P1-C": {
+    "ok": true,
+    "passed": 3,
+    "total": 3
+   }
+  },
+  "code_sha": {
+   "research/generation_rotation.py": "3a1eb135f9fd",
+   "research/auto_researcher.py": "f9794ba5328a",
+   "research/sqlite_diag.py": "11fd0f9e49aa",
+   "research/failure_hypothesis.py": "59d1704e30d6",
+   "research/shadow_engine.py": "04b95526f7c8",
+   "research/monitor_research_20261120.py": "67d3d7fce287",
+   "research/verify_p41_checkpoint.py": "69361f4fc287",
+   "research/verify_p41_fingerprint.py": "b12f1ebf404c",
+   "research/p41_fault_child.py": "18486828f00d",
+   "research/p41_rotation_24h_report.py": "1cf6708e1a65",
+   "research/p41_us_queue_compare.py": "0982d92350df",
+   "scheduled-actions/🔬-자가발전-패턴-연구/check.sh": "3fc58617c164"
+  }
+ }
+}

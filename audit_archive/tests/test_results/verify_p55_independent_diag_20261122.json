@@ -1,0 +1,1484 @@
+{
+ "task": "verify_p55_independent_diag",
+ "generated_at": "2026-11-22T09:34:48+09:00",
+ "latest": {
+  "no": 2,
+  "started_at": "2026-11-22T09:34:48+09:00",
+  "finished_at": "2026-11-22T09:34:48+09:00",
+  "n": 49,
+  "by_group": {
+   "A_artifacts": {
+    "n": 5,
+    "pass": 5
+   },
+   "B_schema": {
+    "n": 8,
+    "pass": 8
+   },
+   "C_invariants": {
+    "n": 10,
+    "pass": 10
+   },
+   "D_repro": {
+    "n": 4,
+    "pass": 4
+   },
+   "E_diagnostics": {
+    "n": 9,
+    "pass": 9
+   },
+   "F_report": {
+    "n": 7,
+    "pass": 7
+   },
+   "G_boundary": {
+    "n": 6,
+    "pass": 6
+   }
+  },
+  "checks": [
+   {
+    "group": "A_artifacts",
+    "desc": "P0/P1/P2/P3 JSON 파싱",
+    "ok": true,
+    "detail": null,
+    "n": 1
+   },
+   {
+    "group": "A_artifacts",
+    "desc": "원장 DB 존재",
+    "ok": true,
+    "detail": 90112,
+    "n": 1
+   },
+   {
+    "group": "A_artifacts",
+    "desc": "진단 DB·JSONL 존재",
+    "ok": true,
+    "detail": null,
+    "n": 1
+   },
+   {
+    "group": "A_artifacts",
+    "desc": "보고서·요약 JSON 존재(첫 페이지 7항목은 F군에서 검사)",
+    "ok": true,
+    "detail": [
+     true,
+     true
+    ],
+    "n": 1
+   },
+   {
+    "group": "A_artifacts",
+    "desc": "재현 패키지 zip 존재",
+    "ok": true,
+    "detail": null,
+    "n": 1
+   },
+   {
+    "group": "B_schema",
+    "desc": "필수 33필드 전부 존재",
+    "ok": true,
+    "detail": [],
+    "n": 1
+   },
+   {
+    "group": "B_schema",
+    "desc": "필수 33필드 개수 == 33",
+    "ok": true,
+    "detail": null,
+    "n": 1
+   },
+   {
+    "group": "B_schema",
+    "desc": "event_id 유일",
+    "ok": true,
+    "detail": {
+     "rows": 9,
+     "distinct": 9
+    },
+    "n": 1
+   },
+   {
+    "group": "B_schema",
+    "desc": "보존 테이블 4종(rejections·zero_rounds·data_gaps·meta) 존재",
+    "ok": true,
+    "detail": [
+     "ledger",
+     "sqlite_sequence",
+     "rejections",
+     "zero_rounds",
+     "data_gaps",
+     "meta"
+    ],
+    "n": 1
+   },
+   {
+    "group": "B_schema",
+    "desc": "미성숙 행에 실현수익 삽입 차단",
+    "ok": true,
+    "detail": {
+     "expected_fail": true,
+     "did_fail": true
+    },
+    "n": 1
+   },
+   {
+    "group": "B_schema",
+    "desc": "가격 출처 없는 가격 삽입 차단",
+    "ok": true,
+    "detail": null,
+    "n": 1
+   },
+   {
+    "group": "B_schema",
+    "desc": "정의 밖 data_provenance 차단",
+    "ok": true,
+    "detail": null,
+    "n": 1
+   },
+   {
+    "group": "B_schema",
+    "desc": "KR·US 확장 삽입 가능(market CHECK)",
+    "ok": true,
+    "detail": {
+     "kr": {
+      "expected_fail": false,
+      "did_fail": false
+     },
+     "us": {
+      "expected_fail": false,
+      "did_fail": false
+     }
+    },
+    "n": 1
+   },
+   {
+    "group": "C_invariants",
+    "desc": "가격 있는데 출처 없음 0건",
+    "ok": true,
+    "detail": 0,
+    "n": 1
+   },
+   {
+    "group": "C_invariants",
+    "desc": "미성숙 행의 실현수익·청산가 null",
+    "ok": true,
+    "detail": 0,
+    "n": 1
+   },
+   {
+    "group": "C_invariants",
+    "desc": "가격 있는 행은 체결 상태",
+    "ok": true,
+    "detail": 0,
+    "n": 1
+   },
+   {
+    "group": "C_invariants",
+    "desc": "provenance 5종 안에서만 사용",
+    "ok": true,
+    "detail": [
+     "historical_backtest",
+     "replay"
+    ],
+    "n": 1
+   },
+   {
+    "group": "C_invariants",
+    "desc": "봉 대체(historical) 행에 실행가 없음",
+    "ok": true,
+    "detail": 0,
+    "n": 1
+   },
+   {
+    "group": "C_invariants",
+    "desc": "가격 출처는 실호가(quote_obs)만",
+    "ok": true,
+    "detail": 0,
+    "n": 1
+   },
+   {
+    "group": "C_invariants",
+    "desc": "이번 실행 가격 보유 행 == P2 보고값",
+    "ok": true,
+    "detail": 0,
+    "n": 1
+   },
+   {
+    "group": "C_invariants",
+    "desc": "개인·계정·인증정보 0건",
+    "ok": true,
+    "detail": [],
+    "n": 1
+   },
+   {
+    "group": "C_invariants",
+    "desc": "replay 행 수 == P0 방출예정 수",
+    "ok": true,
+    "detail": {
+     "replay": 3,
+     "would": 3
+    },
+    "n": 1
+   },
+   {
+    "group": "C_invariants",
+    "desc": "수신지연 행이 은폐 없이 기록됨(P2 causality와 일치)",
+    "ok": true,
+    "detail": {
+     "db": 9,
+     "p2": 9
+    },
+    "n": 1
+   },
+   {
+    "group": "D_repro",
+    "desc": "replay 신호가 실제 5분 +1% 이상(라이브 봉 재계산)",
+    "ok": true,
+    "detail": {
+     "ok": 3,
+     "n": 3
+    },
+    "n": 1
+   },
+   {
+    "group": "D_repro",
+    "desc": "decision_at == 봉마감+99초",
+    "ok": true,
+    "detail": {
+     "ok": 3,
+     "n": 3
+    },
+    "n": 1
+   },
+   {
+    "group": "D_repro",
+    "desc": "봉 참고 진입가 == 라이브 봉 종가",
+    "ok": true,
+    "detail": {
+     "ok": 3,
+     "n": 3,
+     "bad": []
+    },
+    "n": 1
+   },
+   {
+    "group": "D_repro",
+    "desc": "first_received_at == bar_receipts 실제 수신시각",
+    "ok": true,
+    "detail": {
+     "ok": 3,
+     "n": 3
+    },
+    "n": 1
+   },
+   {
+    "group": "E_diagnostics",
+    "desc": "13필드 전부 존재",
+    "ok": true,
+    "detail": [],
+    "n": 1
+   },
+   {
+    "group": "E_diagnostics",
+    "desc": "진단 1회 이상 실제 기록",
+    "ok": true,
+    "detail": 2,
+    "n": 1
+   },
+   {
+    "group": "E_diagnostics",
+    "desc": "JSONL 줄 수 == DB 행 수",
+    "ok": true,
+    "detail": {
+     "jsonl": 2,
+     "db": 2
+    },
+    "n": 1
+   },
+   {
+    "group": "E_diagnostics",
+    "desc": "run_id·run_at 일관",
+    "ok": true,
+    "detail": null,
+    "n": 1
+   },
+   {
+    "group": "E_diagnostics",
+    "desc": "blocking_reason 최초 차단과 일치",
+    "ok": true,
+    "detail": {
+     "reason": "①/poll_not_scheduled — Shadow 폴링 실행기 미등록(평가 시작 이후 실행 0회)",
+     "first": "poll_not_scheduled"
+    },
+    "n": 1
+   },
+   {
+    "group": "E_diagnostics",
+    "desc": "eligible_symbols > 0 (데이터 살아있음)",
+    "ok": true,
+    "detail": null,
+    "n": 1
+   },
+   {
+    "group": "E_diagnostics",
+    "desc": "errors 비어 있음(진단 자체 오류 0)",
+    "ok": true,
+    "detail": null,
+    "n": 1
+   },
+   {
+    "group": "E_diagnostics",
+    "desc": "signals_persisted == 54차 forward 신호 수(독립 확인)",
+    "ok": true,
+    "detail": {
+     "field": 0,
+     "db": 0
+    },
+    "n": 1
+   },
+   {
+    "group": "E_diagnostics",
+    "desc": "평가 이후 폴링 0회(54차 원장 runs 독립 확인)",
+    "ok": true,
+    "detail": {
+     "poll_runs_db": 1,
+     "p0": 0
+    },
+    "n": 1
+   },
+   {
+    "group": "F_report",
+    "desc": "첫 페이지에 P5 7항목 마커 모두",
+    "ok": true,
+    "detail": [],
+    "n": 1
+   },
+   {
+    "group": "F_report",
+    "desc": "요약 JSON p5_items 7개",
+    "ok": true,
+    "detail": 7,
+    "n": 1
+   },
+   {
+    "group": "F_report",
+    "desc": "7항목 각각 status·evidence 보유",
+    "ok": true,
+    "detail": null,
+    "n": 1
+   },
+   {
+    "group": "F_report",
+    "desc": "P0 핵심 수치가 보고서에 반영",
+    "ok": true,
+    "detail": null,
+    "n": 1
+   },
+   {
+    "group": "F_report",
+    "desc": "보고서·요약에 개인·인증정보 없음",
+    "ok": true,
+    "detail": null,
+    "n": 1
+   },
+   {
+    "group": "F_report",
+    "desc": "패키지 내부 매니페스트·해시 일치",
+    "ok": true,
+    "detail": [],
+    "n": 1
+   },
+   {
+    "group": "F_report",
+    "desc": "패키지에 README·보고서·원장 포함",
+    "ok": true,
+    "detail": null,
+    "n": 1
+   },
+   {
+    "group": "G_boundary",
+    "desc": "예약 액션 action.md·check.sh 무변경",
+    "ok": true,
+    "detail": [],
+    "n": 1
+   },
+   {
+    "group": "G_boundary",
+    "desc": "54차 동결 파일 무변경(기준선 이후 수정 없음·코드참조 일치)",
+    "ok": true,
+    "detail": {
+     "mtime": "2026-11-22T08:24:34+09:00",
+     "baseline": "2026-11-22T09:22:54+09:00",
+     "frozen_code": "3eb0854ca544",
+     "p54_now": "3eb0854ca544"
+    },
+    "n": 1
+   },
+   {
+    "group": "G_boundary",
+    "desc": "동결 코드 해시 == 현재 p54 코드",
+    "ok": true,
+    "detail": null,
+    "n": 1
+   },
+   {
+    "group": "G_boundary",
+    "desc": "54차 운영 원장 무변경(읽기 전용 확인)",
+    "ok": true,
+    "detail": {
+     "now": "4e8d5b82ae0d",
+     "p0": "4e8d5b82ae0d"
+    },
+    "n": 1
+   },
+   {
+    "group": "G_boundary",
+    "desc": "실행기가 운영 DB를 읽기 전용으로만 연다",
+    "ok": true,
+    "detail": null,
+    "n": 1
+   },
+   {
+    "group": "G_boundary",
+    "desc": "예약·cron·푸시 등록 코드 없음(등록 금지 준수)",
+    "ok": true,
+    "detail": {
+     "writes": [],
+     "cmds": []
+    },
+    "n": 1
+   }
+  ],
+  "artifacts": {
+   "research/reports/gpt_p55_independent_verification_20261122.md": {
+    "sha256": "366101892edfd814bb00f448cc589349d33815dec649a0e6b53315949de59300",
+    "bytes": 15891
+   },
+   "research/evaluation_summaries/gpt_p55_independent_verification_20261122.json": {
+    "sha256": "c9ca4275ad7dca75d294063d8fe87d53ea7db8f10e210f8df98c2eeec5daf5e5",
+    "bytes": 16344
+   },
+   "research/.p55_diag/independent_ledger.db": {
+    "sha256": "d9575c456c916e3b813ee04ead3ad8fb08957d1331b550c3647eec70a7b97c09",
+    "bytes": 90112
+   },
+   "research/.p55_diag/pipeline_diagnostics.db": {
+    "sha256": "267e6e0e7f9354cc9588b81394d6a4b667543a3cfc035220791714203d94565a",
+    "bytes": 12288
+   },
+   "research/.p55_diag/pipeline_diagnostics.jsonl": {
+    "sha256": "b39b88fc19642f531350c7a2cbbf8b62c15c83a0ed97e4fd8ab03130b027c842",
+    "bytes": 3004
+   },
+   "research/.p55_diag/p0_shadow_diagnosis.json": {
+    "sha256": "e5a35dcc2327b8bd4ef20b3e9ee00c1b694cf73ea91125ac51baade81ae62aed",
+    "bytes": 38557
+   },
+   "research/.p55_diag/p1_source_inventory.json": {
+    "sha256": "437129baaf86fb405c45d7e9b770d4eb44b7395703b29ee9f97ba4535e960cac",
+    "bytes": 266297
+   },
+   "research/.p55_diag/p2_ledger_build.json": {
+    "sha256": "0f0450ff5b5d23617d4034e209e1deac3fdc318307e1c1f0b1b5b0d1aad2b477",
+    "bytes": 10160
+   },
+   "research/.p55_diag/p3_diagnostics_last.json": {
+    "sha256": "85af6afe7a8b22a943fc333c9dafc2847572c44af89ab923e206684c0cf9c192",
+    "bytes": 5145
+   }
+  },
+  "p0_first_block": "poll_not_scheduled",
+  "pass": 49,
+  "fail": 0
+ },
+ "runs": [
+  {
+   "no": 1,
+   "started_at": "2026-11-22T09:34:44+09:00",
+   "finished_at": "2026-11-22T09:34:44+09:00",
+   "n": 49,
+   "by_group": {
+    "A_artifacts": {
+     "n": 5,
+     "pass": 5
+    },
+    "B_schema": {
+     "n": 8,
+     "pass": 8
+    },
+    "C_invariants": {
+     "n": 10,
+     "pass": 10
+    },
+    "D_repro": {
+     "n": 4,
+     "pass": 4
+    },
+    "E_diagnostics": {
+     "n": 9,
+     "pass": 9
+    },
+    "F_report": {
+     "n": 7,
+     "pass": 7
+    },
+    "G_boundary": {
+     "n": 6,
+     "pass": 6
+    }
+   },
+   "checks": [
+    {
+     "group": "A_artifacts",
+     "desc": "P0/P1/P2/P3 JSON 파싱",
+     "ok": true,
+     "detail": null,
+     "n": 1
+    },
+    {
+     "group": "A_artifacts",
+     "desc": "원장 DB 존재",
+     "ok": true,
+     "detail": 90112,
+     "n": 1
+    },
+    {
+     "group": "A_artifacts",
+     "desc": "진단 DB·JSONL 존재",
+     "ok": true,
+     "detail": null,
+     "n": 1
+    },
+    {
+     "group": "A_artifacts",
+     "desc": "보고서·요약 JSON 존재(첫 페이지 7항목은 F군에서 검사)",
+     "ok": true,
+     "detail": [
+      true,
+      true
+     ],
+     "n": 1
+    },
+    {
+     "group": "A_artifacts",
+     "desc": "재현 패키지 zip 존재",
+     "ok": true,
+     "detail": null,
+     "n": 1
+    },
+    {
+     "group": "B_schema",
+     "desc": "필수 33필드 전부 존재",
+     "ok": true,
+     "detail": [],
+     "n": 1
+    },
+    {
+     "group": "B_schema",
+     "desc": "필수 33필드 개수 == 33",
+     "ok": true,
+     "detail": null,
+     "n": 1
+    },
+    {
+     "group": "B_schema",
+     "desc": "event_id 유일",
+     "ok": true,
+     "detail": {
+      "rows": 9,
+      "distinct": 9
+     },
+     "n": 1
+    },
+    {
+     "group": "B_schema",
+     "desc": "보존 테이블 4종(rejections·zero_rounds·data_gaps·meta) 존재",
+     "ok": true,
+     "detail": [
+      "ledger",
+      "sqlite_sequence",
+      "rejections",
+      "zero_rounds",
+      "data_gaps",
+      "meta"
+     ],
+     "n": 1
+    },
+    {
+     "group": "B_schema",
+     "desc": "미성숙 행에 실현수익 삽입 차단",
+     "ok": true,
+     "detail": {
+      "expected_fail": true,
+      "did_fail": true
+     },
+     "n": 1
+    },
+    {
+     "group": "B_schema",
+     "desc": "가격 출처 없는 가격 삽입 차단",
+     "ok": true,
+     "detail": null,
+     "n": 1
+    },
+    {
+     "group": "B_schema",
+     "desc": "정의 밖 data_provenance 차단",
+     "ok": true,
+     "detail": null,
+     "n": 1
+    },
+    {
+     "group": "B_schema",
+     "desc": "KR·US 확장 삽입 가능(market CHECK)",
+     "ok": true,
+     "detail": {
+      "kr": {
+       "expected_fail": false,
+       "did_fail": false
+      },
+      "us": {
+       "expected_fail": false,
+       "did_fail": false
+      }
+     },
+     "n": 1
+    },
+    {
+     "group": "C_invariants",
+     "desc": "가격 있는데 출처 없음 0건",
+     "ok": true,
+     "detail": 0,
+     "n": 1
+    },
+    {
+     "group": "C_invariants",
+     "desc": "미성숙 행의 실현수익·청산가 null",
+     "ok": true,
+     "detail": 0,
+     "n": 1
+    },
+    {
+     "group": "C_invariants",
+     "desc": "가격 있는 행은 체결 상태",
+     "ok": true,
+     "detail": 0,
+     "n": 1
+    },
+    {
+     "group": "C_invariants",
+     "desc": "provenance 5종 안에서만 사용",
+     "ok": true,
+     "detail": [
+      "historical_backtest",
+      "replay"
+     ],
+     "n": 1
+    },
+    {
+     "group": "C_invariants",
+     "desc": "봉 대체(historical) 행에 실행가 없음",
+     "ok": true,
+     "detail": 0,
+     "n": 1
+    },
+    {
+     "group": "C_invariants",
+     "desc": "가격 출처는 실호가(quote_obs)만",
+     "ok": true,
+     "detail": 0,
+     "n": 1
+    },
+    {
+     "group": "C_invariants",
+     "desc": "이번 실행 가격 보유 행 == P2 보고값",
+     "ok": true,
+     "detail": 0,
+     "n": 1
+    },
+    {
+     "group": "C_invariants",
+     "desc": "개인·계정·인증정보 0건",
+     "ok": true,
+     "detail": [],
+     "n": 1
+    },
+    {
+     "group": "C_invariants",
+     "desc": "replay 행 수 == P0 방출예정 수",
+     "ok": true,
+     "detail": {
+      "replay": 3,
+      "would": 3
+     },
+     "n": 1
+    },
+    {
+     "group": "C_invariants",
+     "desc": "수신지연 행이 은폐 없이 기록됨(P2 causality와 일치)",
+     "ok": true,
+     "detail": {
+      "db": 9,
+      "p2": 9
+     },
+     "n": 1
+    },
+    {
+     "group": "D_repro",
+     "desc": "replay 신호가 실제 5분 +1% 이상(라이브 봉 재계산)",
+     "ok": true,
+     "detail": {
+      "ok": 3,
+      "n": 3
+     },
+     "n": 1
+    },
+    {
+     "group": "D_repro",
+     "desc": "decision_at == 봉마감+99초",
+     "ok": true,
+     "detail": {
+      "ok": 3,
+      "n": 3
+     },
+     "n": 1
+    },
+    {
+     "group": "D_repro",
+     "desc": "봉 참고 진입가 == 라이브 봉 종가",
+     "ok": true,
+     "detail": {
+      "ok": 3,
+      "n": 3,
+      "bad": []
+     },
+     "n": 1
+    },
+    {
+     "group": "D_repro",
+     "desc": "first_received_at == bar_receipts 실제 수신시각",
+     "ok": true,
+     "detail": {
+      "ok": 3,
+      "n": 3
+     },
+     "n": 1
+    },
+    {
+     "group": "E_diagnostics",
+     "desc": "13필드 전부 존재",
+     "ok": true,
+     "detail": [],
+     "n": 1
+    },
+    {
+     "group": "E_diagnostics",
+     "desc": "진단 1회 이상 실제 기록",
+     "ok": true,
+     "detail": 2,
+     "n": 1
+    },
+    {
+     "group": "E_diagnostics",
+     "desc": "JSONL 줄 수 == DB 행 수",
+     "ok": true,
+     "detail": {
+      "jsonl": 2,
+      "db": 2
+     },
+     "n": 1
+    },
+    {
+     "group": "E_diagnostics",
+     "desc": "run_id·run_at 일관",
+     "ok": true,
+     "detail": null,
+     "n": 1
+    },
+    {
+     "group": "E_diagnostics",
+     "desc": "blocking_reason 최초 차단과 일치",
+     "ok": true,
+     "detail": {
+      "reason": "①/poll_not_scheduled — Shadow 폴링 실행기 미등록(평가 시작 이후 실행 0회)",
+      "first": "poll_not_scheduled"
+     },
+     "n": 1
+    },
+    {
+     "group": "E_diagnostics",
+     "desc": "eligible_symbols > 0 (데이터 살아있음)",
+     "ok": true,
+     "detail": null,
+     "n": 1
+    },
+    {
+     "group": "E_diagnostics",
+     "desc": "errors 비어 있음(진단 자체 오류 0)",
+     "ok": true,
+     "detail": null,
+     "n": 1
+    },
+    {
+     "group": "E_diagnostics",
+     "desc": "signals_persisted == 54차 forward 신호 수(독립 확인)",
+     "ok": true,
+     "detail": {
+      "field": 0,
+      "db": 0
+     },
+     "n": 1
+    },
+    {
+     "group": "E_diagnostics",
+     "desc": "평가 이후 폴링 0회(54차 원장 runs 독립 확인)",
+     "ok": true,
+     "detail": {
+      "poll_runs_db": 1,
+      "p0": 0
+     },
+     "n": 1
+    },
+    {
+     "group": "F_report",
+     "desc": "첫 페이지에 P5 7항목 마커 모두",
+     "ok": true,
+     "detail": [],
+     "n": 1
+    },
+    {
+     "group": "F_report",
+     "desc": "요약 JSON p5_items 7개",
+     "ok": true,
+     "detail": 7,
+     "n": 1
+    },
+    {
+     "group": "F_report",
+     "desc": "7항목 각각 status·evidence 보유",
+     "ok": true,
+     "detail": null,
+     "n": 1
+    },
+    {
+     "group": "F_report",
+     "desc": "P0 핵심 수치가 보고서에 반영",
+     "ok": true,
+     "detail": null,
+     "n": 1
+    },
+    {
+     "group": "F_report",
+     "desc": "보고서·요약에 개인·인증정보 없음",
+     "ok": true,
+     "detail": null,
+     "n": 1
+    },
+    {
+     "group": "F_report",
+     "desc": "패키지 내부 매니페스트·해시 일치",
+     "ok": true,
+     "detail": [],
+     "n": 1
+    },
+    {
+     "group": "F_report",
+     "desc": "패키지에 README·보고서·원장 포함",
+     "ok": true,
+     "detail": null,
+     "n": 1
+    },
+    {
+     "group": "G_boundary",
+     "desc": "예약 액션 action.md·check.sh 무변경",
+     "ok": true,
+     "detail": [],
+     "n": 1
+    },
+    {
+     "group": "G_boundary",
+     "desc": "54차 동결 파일 무변경(기준선 이후 수정 없음·코드참조 일치)",
+     "ok": true,
+     "detail": {
+      "mtime": "2026-11-22T08:24:34+09:00",
+      "baseline": "2026-11-22T09:22:54+09:00",
+      "frozen_code": "3eb0854ca544",
+      "p54_now": "3eb0854ca544"
+     },
+     "n": 1
+    },
+    {
+     "group": "G_boundary",
+     "desc": "동결 코드 해시 == 현재 p54 코드",
+     "ok": true,
+     "detail": null,
+     "n": 1
+    },
+    {
+     "group": "G_boundary",
+     "desc": "54차 운영 원장 무변경(읽기 전용 확인)",
+     "ok": true,
+     "detail": {
+      "now": "4e8d5b82ae0d",
+      "p0": "4e8d5b82ae0d"
+     },
+     "n": 1
+    },
+    {
+     "group": "G_boundary",
+     "desc": "실행기가 운영 DB를 읽기 전용으로만 연다",
+     "ok": true,
+     "detail": null,
+     "n": 1
+    },
+    {
+     "group": "G_boundary",
+     "desc": "예약·cron·푸시 등록 코드 없음(등록 금지 준수)",
+     "ok": true,
+     "detail": {
+      "writes": [],
+      "cmds": []
+     },
+     "n": 1
+    }
+   ],
+   "artifacts": {
+    "research/reports/gpt_p55_independent_verification_20261122.md": {
+     "sha256": "d1efa0292b4dd1eff166e916e5bd0c25741fc2815e7c41588e8677988148a8ec",
+     "bytes": 15891
+    },
+    "research/evaluation_summaries/gpt_p55_independent_verification_20261122.json": {
+     "sha256": "52074ff64b6e0ed966329a40ac8cd1fee7a08d52ef304605e1b689e4ef659d8b",
+     "bytes": 16344
+    },
+    "research/.p55_diag/independent_ledger.db": {
+     "sha256": "d9575c456c916e3b813ee04ead3ad8fb08957d1331b550c3647eec70a7b97c09",
+     "bytes": 90112
+    },
+    "research/.p55_diag/pipeline_diagnostics.db": {
+     "sha256": "267e6e0e7f9354cc9588b81394d6a4b667543a3cfc035220791714203d94565a",
+     "bytes": 12288
+    },
+    "research/.p55_diag/pipeline_diagnostics.jsonl": {
+     "sha256": "b39b88fc19642f531350c7a2cbbf8b62c15c83a0ed97e4fd8ab03130b027c842",
+     "bytes": 3004
+    },
+    "research/.p55_diag/p0_shadow_diagnosis.json": {
+     "sha256": "e5a35dcc2327b8bd4ef20b3e9ee00c1b694cf73ea91125ac51baade81ae62aed",
+     "bytes": 38557
+    },
+    "research/.p55_diag/p1_source_inventory.json": {
+     "sha256": "437129baaf86fb405c45d7e9b770d4eb44b7395703b29ee9f97ba4535e960cac",
+     "bytes": 266297
+    },
+    "research/.p55_diag/p2_ledger_build.json": {
+     "sha256": "0f0450ff5b5d23617d4034e209e1deac3fdc318307e1c1f0b1b5b0d1aad2b477",
+     "bytes": 10160
+    },
+    "research/.p55_diag/p3_diagnostics_last.json": {
+     "sha256": "85af6afe7a8b22a943fc333c9dafc2847572c44af89ab923e206684c0cf9c192",
+     "bytes": 5145
+    }
+   },
+   "p0_first_block": "poll_not_scheduled",
+   "pass": 49,
+   "fail": 0
+  },
+  {
+   "no": 2,
+   "started_at": "2026-11-22T09:34:48+09:00",
+   "finished_at": "2026-11-22T09:34:48+09:00",
+   "n": 49,
+   "by_group": {
+    "A_artifacts": {
+     "n": 5,
+     "pass": 5
+    },
+    "B_schema": {
+     "n": 8,
+     "pass": 8
+    },
+    "C_invariants": {
+     "n": 10,
+     "pass": 10
+    },
+    "D_repro": {
+     "n": 4,
+     "pass": 4
+    },
+    "E_diagnostics": {
+     "n": 9,
+     "pass": 9
+    },
+    "F_report": {
+     "n": 7,
+     "pass": 7
+    },
+    "G_boundary": {
+     "n": 6,
+     "pass": 6
+    }
+   },
+   "checks": [
+    {
+     "group": "A_artifacts",
+     "desc": "P0/P1/P2/P3 JSON 파싱",
+     "ok": true,
+     "detail": null,
+     "n": 1
+    },
+    {
+     "group": "A_artifacts",
+     "desc": "원장 DB 존재",
+     "ok": true,
+     "detail": 90112,
+     "n": 1
+    },
+    {
+     "group": "A_artifacts",
+     "desc": "진단 DB·JSONL 존재",
+     "ok": true,
+     "detail": null,
+     "n": 1
+    },
+    {
+     "group": "A_artifacts",
+     "desc": "보고서·요약 JSON 존재(첫 페이지 7항목은 F군에서 검사)",
+     "ok": true,
+     "detail": [
+      true,
+      true
+     ],
+     "n": 1
+    },
+    {
+     "group": "A_artifacts",
+     "desc": "재현 패키지 zip 존재",
+     "ok": true,
+     "detail": null,
+     "n": 1
+    },
+    {
+     "group": "B_schema",
+     "desc": "필수 33필드 전부 존재",
+     "ok": true,
+     "detail": [],
+     "n": 1
+    },
+    {
+     "group": "B_schema",
+     "desc": "필수 33필드 개수 == 33",
+     "ok": true,
+     "detail": null,
+     "n": 1
+    },
+    {
+     "group": "B_schema",
+     "desc": "event_id 유일",
+     "ok": true,
+     "detail": {
+      "rows": 9,
+      "distinct": 9
+     },
+     "n": 1
+    },
+    {
+     "group": "B_schema",
+     "desc": "보존 테이블 4종(rejections·zero_rounds·data_gaps·meta) 존재",
+     "ok": true,
+     "detail": [
+      "ledger",
+      "sqlite_sequence",
+      "rejections",
+      "zero_rounds",
+      "data_gaps",
+      "meta"
+     ],
+     "n": 1
+    },
+    {
+     "group": "B_schema",
+     "desc": "미성숙 행에 실현수익 삽입 차단",
+     "ok": true,
+     "detail": {
+      "expected_fail": true,
+      "did_fail": true
+     },
+     "n": 1
+    },
+    {
+     "group": "B_schema",
+     "desc": "가격 출처 없는 가격 삽입 차단",
+     "ok": true,
+     "detail": null,
+     "n": 1
+    },
+    {
+     "group": "B_schema",
+     "desc": "정의 밖 data_provenance 차단",
+     "ok": true,
+     "detail": null,
+     "n": 1
+    },
+    {
+     "group": "B_schema",
+     "desc": "KR·US 확장 삽입 가능(market CHECK)",
+     "ok": true,
+     "detail": {
+      "kr": {
+       "expected_fail": false,
+       "did_fail": false
+      },
+      "us": {
+       "expected_fail": false,
+       "did_fail": false
+      }
+     },
+     "n": 1
+    },
+    {
+     "group": "C_invariants",
+     "desc": "가격 있는데 출처 없음 0건",
+     "ok": true,
+     "detail": 0,
+     "n": 1
+    },
+    {
+     "group": "C_invariants",
+     "desc": "미성숙 행의 실현수익·청산가 null",
+     "ok": true,
+     "detail": 0,
+     "n": 1
+    },
+    {
+     "group": "C_invariants",
+     "desc": "가격 있는 행은 체결 상태",
+     "ok": true,
+     "detail": 0,
+     "n": 1
+    },
+    {
+     "group": "C_invariants",
+     "desc": "provenance 5종 안에서만 사용",
+     "ok": true,
+     "detail": [
+      "historical_backtest",
+      "replay"
+     ],
+     "n": 1
+    },
+    {
+     "group": "C_invariants",
+     "desc": "봉 대체(historical) 행에 실행가 없음",
+     "ok": true,
+     "detail": 0,
+     "n": 1
+    },
+    {
+     "group": "C_invariants",
+     "desc": "가격 출처는 실호가(quote_obs)만",
+     "ok": true,
+     "detail": 0,
+     "n": 1
+    },
+    {
+     "group": "C_invariants",
+     "desc": "이번 실행 가격 보유 행 == P2 보고값",
+     "ok": true,
+     "detail": 0,
+     "n": 1
+    },
+    {
+     "group": "C_invariants",
+     "desc": "개인·계정·인증정보 0건",
+     "ok": true,
+     "detail": [],
+     "n": 1
+    },
+    {
+     "group": "C_invariants",
+     "desc": "replay 행 수 == P0 방출예정 수",
+     "ok": true,
+     "detail": {
+      "replay": 3,
+      "would": 3
+     },
+     "n": 1
+    },
+    {
+     "group": "C_invariants",
+     "desc": "수신지연 행이 은폐 없이 기록됨(P2 causality와 일치)",
+     "ok": true,
+     "detail": {
+      "db": 9,
+      "p2": 9
+     },
+     "n": 1
+    },
+    {
+     "group": "D_repro",
+     "desc": "replay 신호가 실제 5분 +1% 이상(라이브 봉 재계산)",
+     "ok": true,
+     "detail": {
+      "ok": 3,
+      "n": 3
+     },
+     "n": 1
+    },
+    {
+     "group": "D_repro",
+     "desc": "decision_at == 봉마감+99초",
+     "ok": true,
+     "detail": {
+      "ok": 3,
+      "n": 3
+     },
+     "n": 1
+    },
+    {
+     "group": "D_repro",
+     "desc": "봉 참고 진입가 == 라이브 봉 종가",
+     "ok": true,
+     "detail": {
+      "ok": 3,
+      "n": 3,
+      "bad": []
+     },
+     "n": 1
+    },
+    {
+     "group": "D_repro",
+     "desc": "first_received_at == bar_receipts 실제 수신시각",
+     "ok": true,
+     "detail": {
+      "ok": 3,
+      "n": 3
+     },
+     "n": 1
+    },
+    {
+     "group": "E_diagnostics",
+     "desc": "13필드 전부 존재",
+     "ok": true,
+     "detail": [],
+     "n": 1
+    },
+    {
+     "group": "E_diagnostics",
+     "desc": "진단 1회 이상 실제 기록",
+     "ok": true,
+     "detail": 2,
+     "n": 1
+    },
+    {
+     "group": "E_diagnostics",
+     "desc": "JSONL 줄 수 == DB 행 수",
+     "ok": true,
+     "detail": {
+      "jsonl": 2,
+      "db": 2
+     },
+     "n": 1
+    },
+    {
+     "group": "E_diagnostics",
+     "desc": "run_id·run_at 일관",
+     "ok": true,
+     "detail": null,
+     "n": 1
+    },
+    {
+     "group": "E_diagnostics",
+     "desc": "blocking_reason 최초 차단과 일치",
+     "ok": true,
+     "detail": {
+      "reason": "①/poll_not_scheduled — Shadow 폴링 실행기 미등록(평가 시작 이후 실행 0회)",
+      "first": "poll_not_scheduled"
+     },
+     "n": 1
+    },
+    {
+     "group": "E_diagnostics",
+     "desc": "eligible_symbols > 0 (데이터 살아있음)",
+     "ok": true,
+     "detail": null,
+     "n": 1
+    },
+    {
+     "group": "E_diagnostics",
+     "desc": "errors 비어 있음(진단 자체 오류 0)",
+     "ok": true,
+     "detail": null,
+     "n": 1
+    },
+    {
+     "group": "E_diagnostics",
+     "desc": "signals_persisted == 54차 forward 신호 수(독립 확인)",
+     "ok": true,
+     "detail": {
+      "field": 0,
+      "db": 0
+     },
+     "n": 1
+    },
+    {
+     "group": "E_diagnostics",
+     "desc": "평가 이후 폴링 0회(54차 원장 runs 독립 확인)",
+     "ok": true,
+     "detail": {
+      "poll_runs_db": 1,
+      "p0": 0
+     },
+     "n": 1
+    },
+    {
+     "group": "F_report",
+     "desc": "첫 페이지에 P5 7항목 마커 모두",
+     "ok": true,
+     "detail": [],
+     "n": 1
+    },
+    {
+     "group": "F_report",
+     "desc": "요약 JSON p5_items 7개",
+     "ok": true,
+     "detail": 7,
+     "n": 1
+    },
+    {
+     "group": "F_report",
+     "desc": "7항목 각각 status·evidence 보유",
+     "ok": true,
+     "detail": null,
+     "n": 1
+    },
+    {
+     "group": "F_report",
+     "desc": "P0 핵심 수치가 보고서에 반영",
+     "ok": true,
+     "detail": null,
+     "n": 1
+    },
+    {
+     "group": "F_report",
+     "desc": "보고서·요약에 개인·인증정보 없음",
+     "ok": true,
+     "detail": null,
+     "n": 1
+    },
+    {
+     "group": "F_report",
+     "desc": "패키지 내부 매니페스트·해시 일치",
+     "ok": true,
+     "detail": [],
+     "n": 1
+    },
+    {
+     "group": "F_report",
+     "desc": "패키지에 README·보고서·원장 포함",
+     "ok": true,
+     "detail": null,
+     "n": 1
+    },
+    {
+     "group": "G_boundary",
+     "desc": "예약 액션 action.md·check.sh 무변경",
+     "ok": true,
+     "detail": [],
+     "n": 1
+    },
+    {
+     "group": "G_boundary",
+     "desc": "54차 동결 파일 무변경(기준선 이후 수정 없음·코드참조 일치)",
+     "ok": true,
+     "detail": {
+      "mtime": "2026-11-22T08:24:34+09:00",
+      "baseline": "2026-11-22T09:22:54+09:00",
+      "frozen_code": "3eb0854ca544",
+      "p54_now": "3eb0854ca544"
+     },
+     "n": 1
+    },
+    {
+     "group": "G_boundary",
+     "desc": "동결 코드 해시 == 현재 p54 코드",
+     "ok": true,
+     "detail": null,
+     "n": 1
+    },
+    {
+     "group": "G_boundary",
+     "desc": "54차 운영 원장 무변경(읽기 전용 확인)",
+     "ok": true,
+     "detail": {
+      "now": "4e8d5b82ae0d",
+      "p0": "4e8d5b82ae0d"
+     },
+     "n": 1
+    },
+    {
+     "group": "G_boundary",
+     "desc": "실행기가 운영 DB를 읽기 전용으로만 연다",
+     "ok": true,
+     "detail": null,
+     "n": 1
+    },
+    {
+     "group": "G_boundary",
+     "desc": "예약·cron·푸시 등록 코드 없음(등록 금지 준수)",
+     "ok": true,
+     "detail": {
+      "writes": [],
+      "cmds": []
+     },
+     "n": 1
+    }
+   ],
+   "artifacts": {
+    "research/reports/gpt_p55_independent_verification_20261122.md": {
+     "sha256": "366101892edfd814bb00f448cc589349d33815dec649a0e6b53315949de59300",
+     "bytes": 15891
+    },
+    "research/evaluation_summaries/gpt_p55_independent_verification_20261122.json": {
+     "sha256": "c9ca4275ad7dca75d294063d8fe87d53ea7db8f10e210f8df98c2eeec5daf5e5",
+     "bytes": 16344
+    },
+    "research/.p55_diag/independent_ledger.db": {
+     "sha256": "d9575c456c916e3b813ee04ead3ad8fb08957d1331b550c3647eec70a7b97c09",
+     "bytes": 90112
+    },
+    "research/.p55_diag/pipeline_diagnostics.db": {
+     "sha256": "267e6e0e7f9354cc9588b81394d6a4b667543a3cfc035220791714203d94565a",
+     "bytes": 12288
+    },
+    "research/.p55_diag/pipeline_diagnostics.jsonl": {
+     "sha256": "b39b88fc19642f531350c7a2cbbf8b62c15c83a0ed97e4fd8ab03130b027c842",
+     "bytes": 3004
+    },
+    "research/.p55_diag/p0_shadow_diagnosis.json": {
+     "sha256": "e5a35dcc2327b8bd4ef20b3e9ee00c1b694cf73ea91125ac51baade81ae62aed",
+     "bytes": 38557
+    },
+    "research/.p55_diag/p1_source_inventory.json": {
+     "sha256": "437129baaf86fb405c45d7e9b770d4eb44b7395703b29ee9f97ba4535e960cac",
+     "bytes": 266297
+    },
+    "research/.p55_diag/p2_ledger_build.json": {
+     "sha256": "0f0450ff5b5d23617d4034e209e1deac3fdc318307e1c1f0b1b5b0d1aad2b477",
+     "bytes": 10160
+    },
+    "research/.p55_diag/p3_diagnostics_last.json": {
+     "sha256": "85af6afe7a8b22a943fc333c9dafc2847572c44af89ab923e206684c0cf9c192",
+     "bytes": 5145
+    }
+   },
+   "p0_first_block": "poll_not_scheduled",
+   "pass": 49,
+   "fail": 0
+  }
+ ],
+ "pass_": 49,
+ "fail_": 0
+}

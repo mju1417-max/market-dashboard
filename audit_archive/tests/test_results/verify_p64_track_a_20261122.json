@@ -1,0 +1,498 @@
+{
+ "built_kst": "2026-11-22T21:09:12+09:00",
+ "n_pass": 16,
+ "n_total": 16,
+ "all_pass": true,
+ "checks": [
+  {
+   "id": "V01",
+   "name": "V01 현금 사건은 체결시각에만 발생",
+   "pass": true,
+   "detail": {
+    "h15": {
+     "n_cash_events": 144,
+     "n_violations": 0,
+     "examples": []
+    },
+    "h30": {
+     "n_cash_events": 144,
+     "n_violations": 0,
+     "examples": []
+    },
+    "h60": {
+     "n_cash_events": 143,
+     "n_violations": 0,
+     "examples": []
+    },
+    "h120": {
+     "n_cash_events": 135,
+     "n_violations": 0,
+     "examples": []
+    }
+   }
+  },
+  {
+   "id": "V02",
+   "name": "V02 상태전이 순서(SIGNAL→ORDER_PENDING→FILLED→POSITION_OPEN→EXIT_*)",
+   "pass": true,
+   "detail": {
+    "h15": {
+     "n_orders": 57,
+     "n_bad": 0,
+     "examples": []
+    },
+    "h30": {
+     "n_orders": 57,
+     "n_bad": 0,
+     "examples": []
+    },
+    "h60": {
+     "n_orders": 56,
+     "n_bad": 0,
+     "examples": []
+    },
+    "h120": {
+     "n_orders": 53,
+     "n_bad": 0,
+     "examples": []
+    }
+   }
+  },
+  {
+   "id": "V03",
+   "name": "V03 판단시각에 현금·포지션 변동 없음(예약만)",
+   "pass": true,
+   "detail": {
+    "h15": {
+     "n_placed": 57,
+     "n_cash_change_at_placement": 0,
+     "n_position_same_time": 0
+    },
+    "h30": {
+     "n_placed": 57,
+     "n_cash_change_at_placement": 0,
+     "n_position_same_time": 0
+    },
+    "h60": {
+     "n_placed": 56,
+     "n_cash_change_at_placement": 0,
+     "n_position_same_time": 0
+    },
+    "h120": {
+     "n_placed": 53,
+     "n_cash_change_at_placement": 0,
+     "n_position_same_time": 0
+    }
+   }
+  },
+  {
+   "id": "V04",
+   "name": "V04 청산 실패 포지션 보존(수량·평가가치·UNRESOLVED, 실현손익 확정 금지)",
+   "pass": true,
+   "detail": {
+    "n_unresolved": 1,
+    "unresolved": [
+     {
+      "mk": "KRW-NCT",
+      "order_id": "O0050",
+      "qty": 9324.718259983001,
+      "mtm_px": 10.4,
+      "mtm_value_krw": 96977.069904,
+      "state": "UNRESOLVED_POSITION"
+     }
+    ],
+    "p63_dropped": [
+     {
+      "mk": "KRW-NCT",
+      "order_id": "O0051",
+      "entry_notional_krw": 99774.49
+     }
+    ],
+    "unresolved_order_also_exited": false,
+    "nct_orders": [
+     {
+      "order_id": "O0007",
+      "status": "EXIT_FILLED",
+      "entry_at_kst": "2026-11-18 20:37"
+     },
+     {
+      "order_id": "O0050",
+      "status": "UNRESOLVED_POSITION",
+      "entry_at_kst": "2026-11-21 17:54"
+     }
+    ]
+   }
+  },
+  {
+   "id": "V05",
+   "name": "V05 대조 항등식(자본증가 = 실현 + 미실현)",
+   "pass": true,
+   "detail": {
+    "h15": {
+     "capital_increase_krw": -157786.8359,
+     "realized_krw": -157786.8359,
+     "unrealized_krw": 0,
+     "gap_krw": 0.0
+    },
+    "h30": {
+     "capital_increase_krw": 155561.8024,
+     "realized_krw": 155561.8024,
+     "unrealized_krw": 0,
+     "gap_krw": 0.0
+    },
+    "h60": {
+     "capital_increase_krw": 174289.0374,
+     "realized_krw": 177609.2712,
+     "unrealized_krw": -3320.2338,
+     "gap_krw": -0.0
+    },
+    "h120": {
+     "capital_increase_krw": 407445.3367,
+     "realized_krw": 407445.3367,
+     "unrealized_krw": 0,
+     "gap_krw": 0.0
+    },
+    "p63_h60": {
+     "gap_krw": 100297.3037,
+     "why": "청산 실패 포지션 삭제 — 자본 대조가 맞지 않는다(63차 결함)"
+    }
+   }
+  },
+  {
+   "id": "V06",
+   "name": "V06 63차·64차 동일 체결의 비용 동일(비용 정의 불변)",
+   "pass": true,
+   "detail": {
+    "h15": {
+     "n_matched": 48,
+     "n_cost_diff": 0,
+     "examples": []
+    },
+    "h30": {
+     "n_matched": 48,
+     "n_cost_diff": 0,
+     "examples": []
+    },
+    "h60": {
+     "n_matched": 47,
+     "n_cost_diff": 0,
+     "examples": []
+    },
+    "h120": {
+     "n_matched": 45,
+     "n_cost_diff": 0,
+     "examples": []
+    }
+   }
+  },
+  {
+   "id": "V07",
+   "name": "V07 수신 가용률 단조성(교정=위반 0, 63차=비단조)",
+   "pass": true,
+   "detail": {
+    "p63_any_bar_pct": [
+     100.0,
+     86.04,
+     83.97,
+     74.5,
+     45.91,
+     30.59
+    ],
+    "fixed_any_bar_pct": [
+     100.0,
+     100.0,
+     100.0,
+     100.0,
+     100.0,
+     100.0
+    ],
+    "p63_tick_bar_pct": [
+     1.1,
+     6.35,
+     7.17,
+     7.23,
+     4.18,
+     2.06
+    ],
+    "fixed_tick_bar_pct": [
+     1.1,
+     15.26,
+     17.06,
+     21.25,
+     26.11,
+     26.57
+    ],
+    "p63_violations": 7,
+    "fixed_violations": 0
+   }
+  },
+  {
+   "id": "V08",
+   "name": "V08 원장 6시각: 키 존재 vs non-null 값 구분",
+   "pass": true,
+   "detail": {
+    "p63_receive_finalized_all_null": true,
+    "p63_audit_h60": {
+     "rows": 105,
+     "market_event_at": {
+      "key_present": 105,
+      "nonnull": 96,
+      "null": 9,
+      "null_pct": 8.6
+     },
+     "receive_at": {
+      "key_present": 105,
+      "nonnull": 0,
+      "null": 105,
+      "null_pct": 100.0
+     },
+     "finalized_at": {
+      "key_present": 105,
+      "nonnull": 0,
+      "null": 105,
+      "null_pct": 100.0
+     },
+     "decision_at": {
+      "key_present": 105,
+      "nonnull": 105,
+      "null": 0,
+      "null_pct": 0.0
+     },
+     "order_available_at": {
+      "key_present": 105,
+      "nonnull": 105,
+      "null": 0,
+      "null_pct": 0.0
+     },
+     "fill_exit_at": {
+      "key_present": 105,
+      "nonnull": 95,
+      "null": 10,
+      "null_pct": 9.5
+     },
+     "six_keys_all_present": true,
+     "six_keys_all_nonnull": false
+    },
+    "v64_receipt_path_nonnull_receive": 16,
+    "v64_receipt_path_nonnull_finalized": 16,
+    "v64_base_path_nonnull_receive": 0
+   }
+  },
+  {
+   "id": "V09",
+   "name": "V09 체결 프록시 분류·추가슬리피지 단조성",
+   "pass": true,
+   "detail": {
+    "h15": {
+     "bar_close": -0.5725,
+     "open+0": -0.4861,
+     "open+10": -0.6855,
+     "open+20": -0.8845,
+     "open+50": -1.4791,
+     "worst+10": -1.2179,
+     "slippage_monotone": true,
+     "worst_le_open10": true
+    },
+    "h30": {
+     "bar_close": 0.476,
+     "open+0": 0.2702,
+     "open+10": 0.0693,
+     "open+20": -0.1312,
+     "open+50": -0.7303,
+     "worst+10": -0.3569,
+     "slippage_monotone": true,
+     "worst_le_open10": true
+    },
+    "h60": {
+     "bar_close": 0.1089,
+     "open+0": 0.0813,
+     "open+10": -0.1192,
+     "open+20": -0.3194,
+     "open+50": -0.9173,
+     "worst+10": -0.6325,
+     "slippage_monotone": true,
+     "worst_le_open10": true
+    },
+    "h120": {
+     "bar_close": 0.4823,
+     "open+0": 0.5859,
+     "open+10": 0.3843,
+     "open+20": 0.1832,
+     "open+50": -0.4179,
+     "worst+10": -0.2323,
+     "slippage_monotone": true,
+     "worst_le_open10": true
+    },
+    "definitions": {
+     "NEXT_CLOSE_BAR_CLOSE": {
+      "executable": false,
+      "note": "1분봉 종가를 체결가로 쓰는 사후 프록시. 그 봉이 끝나야 가격을 안다(체결시각=봉종료, 보수 지연). 실행 가능 가격이 아니다.",
+      "name": "NEXT_CLOSE_BAR_CLOSE"
+     },
+     "NEXT_BAR_OPEN": {
+      "executable": true,
+      "note": "주문 직후 관측봉 시가 = 즉시 도달 가능한 실행 가격 프록시(호가 스프레드·충격은 비용 성분으로 따로 계상).",
+      "name": "NEXT_BAR_OPEN"
+     },
+     "BAR_HIGH_BUY_LOW_SELL": {
+      "executable": true,
+      "executable_bias": "worst_case",
+      "note": "매수=봉 고가, 매도=봉 저가. 왕복 최악 실행 상한(비관 경계).",
+      "name": "BAR_HIGH_BUY_LOW_SELL"
+     }
+    }
+   }
+  },
+  {
+   "id": "V10",
+   "name": "V10 원장 독립 재현(현금·실현·자본 일치)",
+   "pass": true,
+   "detail": {
+    "h15": {
+     "cash_diff": 0.0,
+     "realized_diff": 0.0,
+     "equity_diff": 0.0,
+     "n_trade_diffs": 0,
+     "examples": []
+    },
+    "h30": {
+     "cash_diff": -0.0,
+     "realized_diff": -0.0,
+     "equity_diff": -0.0,
+     "n_trade_diffs": 0,
+     "examples": []
+    },
+    "h60": {
+     "cash_diff": 0.0,
+     "realized_diff": 0.0,
+     "equity_diff": 0.0,
+     "n_trade_diffs": 0,
+     "examples": []
+    },
+    "h120": {
+     "cash_diff": -0.0,
+     "realized_diff": -0.0,
+     "equity_diff": -0.0,
+     "n_trade_diffs": 0,
+     "examples": []
+    }
+   }
+  },
+  {
+   "id": "V11",
+   "name": "V11 비용 분해 항등식(중복계상 0 / 트랙B light=A base / full>base)",
+   "pass": true,
+   "detail": {
+    "n_symbols": 300,
+    "identity_spread_plus_impact": true,
+    "trackA_base_eq_fee_plus_measured": true,
+    "trackB_light_eq_trackA_base": true,
+    "n_symbols_trackB_full_over_base": 300,
+    "mean_bps": {
+     "trackA_base_bps": 63.248,
+     "trackA_stress_bps": 66.427,
+     "trackB_full_bps": 108.83,
+     "trackB_light_bps": 63.248,
+     "trackB_full_minus_trackA_base_bps": 45.582
+    }
+   }
+  },
+  {
+   "id": "V12",
+   "name": "V12 트랙B 재산출 항등식(base − 63full = 스프레드 이중계상분)",
+   "pass": true,
+   "detail": {
+    "n_oos": 51,
+    "n_identity_violations": 0,
+    "examples": [],
+    "S0": {
+     "base(64 정의: 수수료+실측집행)": {
+      "mean": 0.507,
+      "ci95": [
+       -0.4703,
+       1.3594
+      ]
+     },
+     "stress(64 정의: 충격×√2)": {
+      "mean": 0.4775,
+      "ci95": [
+       -0.5024,
+       1.3198
+      ]
+     },
+     "63차 full(스프레드 이중계상)": {
+      "mean": 0.0993,
+      "ci95": [
+       -0.9156,
+       1.01
+      ]
+     }
+    },
+    "delta_S0": {
+     "base(64 정의: 수수료+실측집행)": 0.4077,
+     "stress(64 정의: 충격×√2)": 0.3782
+    }
+   }
+  },
+  {
+   "id": "V13",
+   "name": "V13 버전 분리·원본 무변경(2버전 동일조건 비교)",
+   "pass": true,
+   "detail": {
+    "frozen_watch_p61_sha256": "a337387448fd8b86d782b9eaaaee1b179f22a418e59556ee51aceed71f3a7b43",
+    "expected_from_p63_spec": "a337387448fd8b86d782b9eaaaee1b179f22a418e59556ee51aceed71f3a7b43",
+    "frozen_unchanged": true,
+    "watch_p63_parity_spec_sha256_recorded": "5450a77e1774883f18531ac76bbb2676d427698c1052e5856bc73c2a01a80e8a",
+    "watch_p63_parity_spec_sha256_now": "5450a77e1774883f18531ac76bbb2676d427698c1052e5856bc73c2a01a80e8a",
+    "spec_unchanged": true,
+    "two_versions_evaluated": [
+     "v_p63_parity",
+     "v_p61_legacy_repro"
+    ],
+    "comparison_conditions": "게이트 r5 정의(max_r5_30m vs 현재 r5)와 rs_pct 모집단(has 기준 vs 격자 VALID 기준)"
+   }
+  },
+  {
+   "id": "V14",
+   "name": "V14 보호 대상 무수정·신규 파일 위치",
+   "pass": true,
+   "detail": {
+    "protected_definitions": 23,
+    "modified_during_task": [],
+    "new_files_in_place": true,
+    "stray_p64_files": [],
+    "audit_opens_db_directly": false
+   }
+  },
+  {
+   "id": "V15",
+   "name": "V15 LIVE_SHADOW 표본 경고(성과 판정 금지)",
+   "pass": true,
+   "detail": {
+    "n_rows": 4,
+    "labels": [
+     "LIVE_SHADOW"
+    ],
+    "n_ticks": 4,
+    "performance_judgment": "금지 — 표본 4틱으로 성과 판정 불가(63차 리포트도 같은 한계를 적었다)"
+   }
+  },
+  {
+   "id": "V16",
+   "name": "V16 63차 원장 재현(같은 신호·비용 → 같은 수치)",
+   "pass": true,
+   "detail": {
+    "n_orders": 57,
+    "n_filled": 48,
+    "cash_end": 3077311.967483,
+    "realized_krw": 177609.271172,
+    "ref_n_orders": 57,
+    "ref_cash_end": 3077311.967483,
+    "ref_realized_krw": 177609.271172,
+    "exact_match": true
+   }
+  }
+ ],
+ "elapsed_sec": 1.1,
+ "note": "검증은 원장 JSON 에서 다시 계산한다(엔진 주장을 신뢰하지 않음)."
+}

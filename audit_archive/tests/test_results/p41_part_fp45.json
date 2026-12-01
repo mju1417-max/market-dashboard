@@ -1,0 +1,84 @@
+{
+ "engine": "verify_p41_fingerprint",
+ "at": "2026-11-21 07:00:03",
+ "part": "fp4,fp5",
+ "ok": true,
+ "passed": 2,
+ "total": 2,
+ "sec": 202.3,
+ "tests": [
+  {
+   "test": "P1-B4 과거 분봉 소급 적재: DEV 밖이면 입력 불변·커서 유지(채점 미사용)",
+   "ok": true,
+   "detail": {
+    "tamper": {
+     "symbol": "KRW-BTC",
+     "new_bar_ts": 1794178860,
+     "dev_start_day_i": 20766,
+     "inserted": 1
+    },
+    "panel_rows": 110468,
+    "ingest_cursor": 1795203120,
+    "fingerprint_changed": false,
+    "layer1_changed": false,
+    "layer1_cached": true,
+    "layer2_changed": false,
+    "layer2_digest": "39055fa661c3debc",
+    "layer1": "b7ff76c202592cc3",
+    "note": "DEV 밖 소급 봉은 평가 입력(Layer2)을 바꾸지 않는다 — 소급 채점 금지 규칙"
+   }
+  },
+  {
+   "test": "P1-B5 WAL 복제본/원본 워터마크 불일치를 실제로 검출",
+   "ok": true,
+   "detail": {
+    "wal_bytes": 8272,
+    "stale": {
+     "match": false,
+     "diff_sec": 60,
+     "origin": "2026-11-20T21:53:00Z",
+     "replica": "2026-11-20T21:52:00Z",
+     "replica_wal": true,
+     "verdict": "불일치 — 복제본 입력 금지"
+    },
+    "backup": {
+     "match": true,
+     "diff_sec": 0
+    }
+   }
+  }
+ ],
+ "detail": {
+  "fp4": {
+   "tamper": {
+    "symbol": "KRW-BTC",
+    "new_bar_ts": 1794178860,
+    "dev_start_day_i": 20766,
+    "inserted": 1
+   },
+   "panel_rows": 110468,
+   "ingest_cursor": 1795203120,
+   "fingerprint_changed": false,
+   "layer1_changed": false,
+   "layer1_cached": true,
+   "layer2_changed": false,
+   "layer2_digest": "39055fa661c3debc",
+   "layer1": "b7ff76c202592cc3"
+  },
+  "fp5": {
+   "wal_bytes": 8272,
+   "stale": {
+    "match": false,
+    "diff_sec": 60,
+    "origin": "2026-11-20T21:53:00Z",
+    "replica": "2026-11-20T21:52:00Z",
+    "replica_wal": true,
+    "verdict": "불일치 — 복제본 입력 금지"
+   },
+   "backup": {
+    "match": true,
+    "diff_sec": 0
+   }
+  }
+ }
+}

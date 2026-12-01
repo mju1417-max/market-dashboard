@@ -1,0 +1,121 @@
+{
+ "kind": "verify_p82_track_a",
+ "title": "제82차 트랙A 검증 증빙 — 기능 시험 · 복원 시험 · 운영 배포 · 실행 로그",
+ "generated_at": "2026-11-24T10:55:00+09:00",
+ "rule": "지시서 7항: 모든 시장에서 기능 시험 통과 / 운영 배포 / 예약 실제 실행 / 알림 서버 접수 / 신규 데이터 성과 입증을 **단계별로** 표시한다.",
+ "stages": {
+  "1_function_test": {
+   "us": [
+    {"item": "check.sh 창 절단 수정 단위시험", "artifact": "research/p82_track_a/us_window_start_test.json",
+     "result": "6/6 PASS", "cases": ["평소 5분", "경계 4시간(종전 유지)", "4시간+1초", "5시간", "3일", "10일(6일 상한)"],
+     "note": "수정본 check.sh 안의 파이썬 블록을 그대로 떼어 ast.parse 후 실행"},
+    {"item": "check.sh 문법", "command": "sh -n scheduled-actions/🇺🇸-미국주식-패턴-분석/check.sh", "result": "OK"},
+    {"item": "커버리지 감시 경량모드 실행시간", "measured_s": {"cold": 9.2, "warm": 1.8}, "result": "60초 예산 내(10분 1회, timeout 20)"},
+    {"item": "스캔 매니페스트 해시", "measured_s": 0.5, "result": "us_1m.db sha256 산출·고정"}
+   ],
+   "kr": [
+    {"item": "백업 검증", "artifact": "research/p82_track_a/kr_backup_verify_20261124T074528.json",
+     "result": "integrity ok · quick ok · fk 0 · 지문 일치 · 대표조회 일치(622,685=622,685)"},
+    {"item": "트림 검증", "artifact": "research/p82_track_a/kr_trim_20261124T101055.json",
+     "result": "종목별 지문 불일치 0 · integrity ok · 백업 보존 ok · 경계 중복 0"},
+    {"item": "통합조회 shim", "artifact": "research/p82_track_a/kr_history_selftest.json", "result": "5/5 PASS"},
+    {"item": "check.sh 문법", "command": "sh -n scheduled-actions/🇰🇷-한국주식-패턴-분석/check.sh", "result": "OK"},
+    {"item": "달력", "artifact": "research/krx_calendar.py", "result": "11-23 월요일 · 2026-11 이내 휴장 0 · 11-24 거래일 true · 다음 11-25"}
+   ]
+  },
+  "2_restore_test": {
+   "kr": {
+    "backup_method": "sqlite3.Connection.backup (온라인 백업 API)",
+    "backup_file": "scheduled-actions/🇰🇷-한국주식-패턴-분석/state/archive/kr_1m_full_20261110_20261123.db",
+    "integrity_check": "ok",
+    "quick_check": "ok",
+    "fingerprint": {"rows": 5308529, "symbols": 3157, "min_kst": "2026-11-10 09:00",
+                    "max_kst": "2026-11-23 15:44", "rows_match_source": true, "content_sha_match": true},
+    "representative_period_query": {"window": "2026-11-20 09:00~15:31 KST", "source_rows": 622685,
+                                    "copy_rows": 622685, "match": true},
+    "indexes_preserved": ["sqlite_autoindex_candles_1m_1", "sqlite_autoindex_fetch_log_1",
+                          "sqlite_autoindex_bar_receipts_1", "ix_bar_receipts_at"],
+    "post_trim_recovery": {
+     "method": "종목별 색인 조회로 라이브(최근 4거래일) 대조 + 백업에 과거 전량 보존 확인",
+     "symbol_level_mismatch": 0,
+     "trimmed_live_integrity": "ok",
+     "pre_cutoff_rows_left_then_removed": 52749,
+     "final_live_rows": 1640004,
+     "final_live_min_kst": "2026-11-19 09:00",
+     "final_quick_check": "ok"
+    },
+    "original_delete": "없음 — 원본은 전량 백업으로 보존(트림은 새 파일을 만들어 원자적 교체)"
+   },
+   "us": {
+    "backfill_idempotence": "INSERT OR IGNORE — 이미 있는 봉은 덮어쓰지 않고, bar_receipts는 최초 수신시각 보존",
+    "recover_time_recorded": "bar_receipts.received_at = 실제 복구시각(신규 144,256행), JSONL 원장과 동일",
+    "verification": "종목별 '남은 결손 <= 제공자 무응답 분' 불변식 불일치 0건(1,591/1,591 설명됨)"
+   }
+  },
+  "3_operation_deploy": {
+   "us_check_sh": {
+    "path": "scheduled-actions/🇺🇸-미국주식-패턴-분석/check.sh",
+    "original_sha256": "8fbbf5ba1dadaf87e1e5ccc9cbcaa8a5159303227972b63b7027729dd8cb5d89",
+    "original_backup": "research/p82_track_a/backup/check.sh.orig_20261124T0726",
+    "patched_only_sha256": "25045d5042ac96e24bf1e5ae3da87b69fce2814d4e34dc6349fde54109595567",
+    "deployed_sha256": "7c649103033149c26ce01ae5b7823d2ecf0d91ecd31b57db599ad011db664c66",
+    "changes": ["window_start() 창 절단 수정(WIDE_BACKFILL_MAX_SEC=6일)",
+                "커버리지 감시 10분 1회 연결(research/us_coverage_guard.py --light)",
+                "스캔 매니페스트 하루 1회 고정(research/us_scan_manifest.py)"],
+    "rollback": "research/p82_track_a/backup/check.sh.orig_20261124T0726 로 되돌리면 원상복구(nginx 불필요)"
+   },
+   "kr_check_sh": {
+    "path": "scheduled-actions/🇰🇷-한국주식-패턴-분석/check.sh",
+    "deployed_sha256": "4a3c97457eb602588680799f4bc781f56e0282c6fa4a5b98db6a72726143b330",
+    "changes": ["sqlite3.connect(timeout=30) + PRAGMA busy_timeout=30000 (장중 긴 읽기와 경합 흡수)",
+                "state/session_state.json — preopen/in_session/postclose/holiday + trading_day 기록",
+                "거래소 캘린더(research/krx_calendar.is_trading_day)로 휴장일 수집 시도 차단"],
+    "rollback": "위 두 변경은 각각 독립 patch — 되돌리려면 해당 블록만 제거"
+   },
+   "new_files": ["research/us_coverage_guard.py", "research/us_scan_manifest.py", "research/kr_history.py",
+                 "research/p82_track_a/us_backfill.py", "research/p82_track_a/us_baseline_snapshot.py",
+                 "research/p82_track_a/kr_backup_verify.py", "research/p82_track_a/kr_db_trim_final.py",
+                 "research/p82_track_a/kr_open_measure.py", "research/p82_track_a/kr_history_selftest.py"]
+  },
+  "4_execution_log": {
+   "us": [
+    {"at": "2026-11-24T07:26:01+09:00", "what": "수리 전 결손 스냅샷", "result": "1,582종목/1,488 결손/213,476 종목·분"},
+    {"at": "2026-11-24T07:27:45+09:00", "what": "패치 적용·백필 시작", "result": "윈도우 22:30 KST~현재, 0.3초 간격"},
+    {"at": "2026-11-24T07:42:50+09:00", "what": "1차 백필 완료", "result": "1,456종목 0오류 0×429, 143,793봉 삽입"},
+    {"at": "2026-11-24T08:38:00+09:00", "what": "scheduled-action check (US)", "result": "quiet / exit 1 (151종목 38초, 오류0)"},
+    {"at": "2026-11-24T08:41:47+09:00", "what": "커버리지 감시 첫 기록", "result": "WARN stale_p50 5502s (장외 정상)"},
+    {"at": "2026-11-24T08:42:58+09:00", "what": "스캔 매니페스트 생성", "result": "sha256 e67d3b39… 3,623,416봉"},
+    {"at": "2026-11-24T10:21:48+09:00", "what": "2차 보강 백필", "result": "11종목 + 124종목(미조회분) 추가, 오류0"},
+    {"at": "2026-11-24T10:36:00+09:00", "what": "복구·잔여 결손표 재생성", "result": "1,591/1,591 제공자 설명 완료"}
+   ],
+   "kr": [
+    {"at": "2026-11-24T07:45:28+09:00", "what": "일관 백업 + 복원 검증", "result": "485.97MiB, integrity ok, 지문 일치"},
+    {"at": "2026-11-24T09:05:47+09:00", "what": "개장 5분 실측", "result": "137종목 수신 / 351봉"},
+    {"at": "2026-11-24T09:16:51+09:00", "what": "개장 15분 실측", "result": "213종목 / 2,068봉"},
+    {"at": "2026-11-24T09:59:44+09:00", "what": "개장 60분 실측", "result": "418종목 / 10,990봉"},
+    {"at": "2026-11-24T09:59:54+09:00", "what": "check rc=2 database is locked (1/3)", "result": "원인: 내 검증의 긴 읽기 + 5초 기본 대기"},
+    {"at": "2026-11-24T10:02:19+09:00", "what": "rc=2 (2/3)", "result": "동일 원인"},
+    {"at": "2026-11-24T10:11:06+09:00", "what": "rc=2 (3/3)", "result": "동일 원인"},
+    {"at": "2026-11-24T10:14:05+09:00", "what": "트림 교체 완료", "result": "486.0MiB → 191.83MiB, delta 35,406봉"},
+    {"at": "2026-11-24T10:14:39+09:00", "what": "예약 회차 정상", "result": "fired 37초"},
+    {"at": "2026-11-24T10:16:46+09:00", "what": "busy_timeout 패치 후 check", "result": "quiet 36초"},
+    {"at": "2026-11-24T10:18:14+09:00", "what": "check 재확인", "result": "quiet 37초"},
+    {"at": "2026-11-24T10:20:30+09:00", "what": "session_state 기록 확인", "result": "in_session, trading_day true"},
+    {"at": "2026-11-24T10:17:00+09:00", "what": "수집 실적", "result": "09:00 이후 20,381봉/598종목, 마지막 봉 10:16"}
+   ]
+  },
+  "5_alert_receipt": {
+   "telegram": "이번 트랙에서 새 텔레그램 발송 없음(지시: 불필요 발송 자제). 기존 30분 정기·결산 경로 변경 없음.",
+   "coverage_alert_channel": "state/us_coverage_guard.json + .log (파일 증빙). 텔레그램 연결은 기존 정기 보고 경로를 통해서만."
+  },
+  "6_new_data_performance": {
+   "note": "이번 트랙은 수집 복구·인프라 수리라 신규 전략 성과 산출이 없다. 백필 봉은 실시간 추천 실적에서 제외하도록 복구시각을 남겼다(bar_receipts.received_at)."
+  }
+ },
+ "open_issues": [
+  {"id": "US-DB-512", "severity": "P0(사전)", "detail": "us_1m.db 401.5MB(383MiB, 512MiB의 74.8%). 하루 ~60MB 증가 → 2일 내 상한. KR과 같은 트림(최근 4~5거래일 유지, 나머지 전량 백업)이 필요하다. 이번 트랙 범위 밖."},
+  {"id": "KR-RESEARCH-WINDOW", "severity": "P1", "detail": "라이브 이력이 10거래일→4거래일로 줄었다. 전량은 백업에 있고 shim(research/kr_history.py)로 통합 조회 가능. 다만 11-18은 라이브에 일부만 있어(shim 사용 시 백업에서 보충) 라이브 단독 조회로는 얇다."},
+  {"id": "DAY-STR", "severity": "P2", "detail": "p78_common.day_str KR/UP 하루 전 표기. 분할·예산·예약 판단은 영향 없음(정수 인덱스·KST datetime 사용). 리포트 라벨·일자 키만 하루 앞당겨진다."},
+  {"id": "KR-30MIN-MEASURE", "severity": "P3", "detail": "개장 30분 실측 스냅샷을 ±3분 안에 남기지 못했다(역산값만 존재). 5·15·60분은 실측 확보."}
+ ]
+}

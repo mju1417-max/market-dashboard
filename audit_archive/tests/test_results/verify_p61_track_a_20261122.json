@@ -1,0 +1,167 @@
+{
+ "script": "research/verify_p61_track_a.py",
+ "target": "research/p61_track_a_audit.py",
+ "finished_kst": "2026-11-22T16:46:27+09:00",
+ "all_pass": true,
+ "n_checks": 10,
+ "n_pass": 10,
+ "checks": [
+  {
+   "check": "V1_protected_files_unchanged",
+   "ok": true,
+   "detail": {
+    "checked": 21,
+    "changed": []
+   }
+  },
+  {
+   "check": "V2_readonly_inputs_unchanged",
+   "ok": true,
+   "detail": {
+    "checked": 70,
+    "changed": []
+   }
+  },
+  {
+   "check": "V3_reproduce_p60",
+   "ok": true,
+   "detail": {
+    "blocks": {
+     "W3": {
+      "p60": {
+       "n_trades": 3,
+       "n_attempts": 9,
+       "n_no_trade": 110,
+       "net_total_pct": -8.1763
+      },
+      "p61_A_future": {
+       "n_trades": 3,
+       "n_attempts": 9,
+       "n_no_trade": 110,
+       "net_total_pct": -8.1763
+      },
+      "match": true
+     },
+     "OOS": {
+      "p60": {
+       "n_trades": 13,
+       "n_attempts": 75,
+       "n_no_trade": 351,
+       "net_total_pct": -34.807
+      },
+      "p61_A_future": {
+       "n_trades": 13,
+       "n_attempts": 75,
+       "n_no_trade": 351,
+       "net_total_pct": -34.8071
+      },
+      "match": true
+     }
+    },
+    "entry_pipeline_y_max_abs_diff": 5.2e-08
+   }
+  },
+  {
+   "check": "V4_ledger_identity",
+   "ok": true,
+   "detail": {
+    "identity": {
+     "watch_candidates": 364,
+     "below_threshold": 289,
+     "attempts": 75,
+     "unfilled_orders": 62,
+     "filled": 13,
+     "no_trade": 351
+    },
+    "ledger_rows": 13,
+    "ledger_sum": -34.807,
+    "p60_sim_sum": -34.807
+   }
+  },
+  {
+   "check": "V5_causality",
+   "ok": true,
+   "detail": {
+    "violation_functions": [
+     "simulate_one"
+    ],
+    "selection_future_refs": 0,
+    "feature_leak": [],
+    "causal_identical_trades": true,
+    "causal_net_diff_zero": true
+   }
+  },
+  {
+   "check": "V6_cost_double_count",
+   "ok": true,
+   "detail": {
+    "p57_note_mentions_mid": true,
+    "slip_over_spread_median": 0.5199,
+    "base_minus_full_pct": 5.776,
+    "spread_sum_pct": 5.776
+   }
+  },
+  {
+   "check": "V7_watch_frozen_verified",
+   "ok": true,
+   "detail": {
+    "features_match": true,
+    "p_max_abs_diff": 2.8e-08,
+    "anchor_mismatch": 0,
+    "selection_mismatch": 0,
+    "precision": 0.2308,
+    "recall": 0.3574,
+    "identities": {
+     "A_eq_both_plus_surge_only": true,
+     "mfe_eq_both_plus_mfe_only": true,
+     "mfe_only_eq_breakdown": true,
+     "gap_pp": 6.8681,
+     "gap_rows": 25,
+     "gap_explained": "MFE 기준이 +51행(30분 내 터치 20 · 이미 급등 중 14 · 30분 내 시작 0 · 스파이크 17 · 경계 0) · 사건 기준이 +26행(A는 창 안이나 진입가 대비 +5% 미달)"
+    },
+    "decomp": {
+     "touch_within_30min": 20,
+     "episode_started_before_t": 14,
+     "episode_within_30min_after_t": 0,
+     "no_episode_spike": 17,
+     "no_touch_float_boundary": 0
+    },
+    "scan_sec_per_tick": 7e-06
+   }
+  },
+  {
+   "check": "V8_equity_arithmetic",
+   "ok": true,
+   "detail": {
+    "pnl_from_trades_krw": -31800.0,
+    "equity_pnl_krw": -31800.0,
+    "cum_pct": -1.06,
+    "mdd_pct": -2.5205,
+    "mtm_mdd_pct": -7.08,
+    "p60_basis_pnl_krw": -348070.0,
+    "sum_net_fill_pct": -3.18
+   }
+  },
+  {
+   "check": "V9_boundary_no_orders",
+   "ok": true,
+   "detail": {
+    "order_hits": [],
+    "api_hits": [],
+    "n_write_calls": 11,
+    "write_targets_ok": true,
+    "bad_write": [],
+    "readonly_writes": []
+   }
+  },
+  {
+   "check": "V10_artifacts",
+   "ok": true,
+   "detail": {
+    "missing_files": [],
+    "missing_text": [],
+    "report_chars": 13854
+   }
+  }
+ ]
+}

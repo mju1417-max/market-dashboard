@@ -1,0 +1,609 @@
+{
+ "generated": "2026-11-23T22:28:31+0900",
+ "track": "P79-C",
+ "market": "UP",
+ "source": {
+  "tag": "UP90",
+  "rows": 122970,
+  "eligible_bars": 7822203,
+  "symbols": 300,
+  "archive": "<WORKSPACE>/research/.p64_long_data/bars",
+  "patterns": [
+   "P1_QUIET_BOTTOM",
+   "P2_PULLBACK",
+   "P3_REL_STRENGTH",
+   "P4_SQUEEZE_BREAKOUT",
+   "P5_QB_REL",
+   "B_GEN3"
+  ],
+  "cooldown_sec": 1800,
+  "primary_rule": "TP2_SL1.5_120",
+  "cost_pct": 0.2,
+  "path_minutes": 121,
+  "elapsed_sec": 109.0,
+  "created_utc": "2026-11-23T13:15:13+00:00"
+ },
+ "n_tests": 13,
+ "n_pass": 13,
+ "n_fail": 0,
+ "tests": [
+  {
+   "test": "T1_p78_2704_reproduced",
+   "pass_": true,
+   "detail": {
+    "F1": {
+     "repro": {
+      "n": 647,
+      "mean_net": -0.2879,
+      "equity_end": 53.316,
+      "mdd_pct": 47.6636
+     },
+     "published": {
+      "n": 647,
+      "mean_net": -0.2879,
+      "equity_end": 53.316,
+      "mdd_pct": 47.6636
+     },
+     "match": true
+    },
+    "F2": {
+     "repro": {
+      "n": 814,
+      "mean_net": -0.1778,
+      "equity_end": 61.0431,
+      "mdd_pct": 39.6829
+     },
+     "published": {
+      "n": 814,
+      "mean_net": -0.1778,
+      "equity_end": 61.0431,
+      "mdd_pct": 39.6829
+     },
+     "match": true
+    },
+    "F3": {
+     "repro": {
+      "n": 653,
+      "mean_net": -0.3809,
+      "equity_end": 43.2994,
+      "mdd_pct": 57.2155
+     },
+     "published": {
+      "n": 653,
+      "mean_net": -0.3809,
+      "equity_end": 43.2994,
+      "mdd_pct": 57.2155
+     },
+     "match": true
+    },
+    "F4": {
+     "repro": {
+      "n": 590,
+      "mean_net": -0.2389,
+      "equity_end": 62.0206,
+      "mdd_pct": 39.2841
+     },
+     "published": {
+      "n": 590,
+      "mean_net": -0.2389,
+      "equity_end": 62.0206,
+      "mdd_pct": 39.2841
+     },
+     "match": true
+    },
+    "total_filled": 2704
+   }
+  },
+  {
+   "test": "T2_all_patterns_includes_B_GEN3",
+   "pass_": true,
+   "detail": {
+    "F1": {
+     "all_patterns": 14612,
+     "p1_p5": 8988,
+     "gen3": 5624,
+     "sum": 14612,
+     "match": true
+    },
+    "F2": {
+     "all_patterns": 14723,
+     "p1_p5": 8850,
+     "gen3": 5873,
+     "sum": 14723,
+     "match": true
+    },
+    "F3": {
+     "all_patterns": 10466,
+     "p1_p5": 6101,
+     "gen3": 4365,
+     "sum": 10466,
+     "match": true
+    },
+    "F4": {
+     "all_patterns": 10245,
+     "p1_p5": 5548,
+     "gen3": 4697,
+     "sum": 10245,
+     "match": true
+    },
+    "ledger_rows_total": null
+   }
+  },
+  {
+   "test": "T3_synthetic_overlap_handcalc",
+   "pass_": true,
+   "detail": {
+    "hand": {
+     "notional_A": 50.0,
+     "notional_B": 50.0,
+     "notional_C": 52.5,
+     "pnl_A": 10.0,
+     "pnl_B": -5.0,
+     "pnl_C": 2.625,
+     "equity_end": 107.625
+    },
+    "engine": {
+     "notional_A": 50.0,
+     "notional_B": 50.0,
+     "notional_C": 52.5,
+     "pnl_A": 10.0,
+     "pnl_B": -5.0,
+     "pnl_C": 2.625,
+     "equity_end": 107.625
+    },
+    "old_engine": {
+     "notional_A": 50.0,
+     "notional_B": 55.0,
+     "notional_C": 52.25,
+     "equity_end": 107.1125,
+     "defect": "B가 진입한 뒤 A가 +20%로 청산되자 구버전은 B의 투자금을 110/2=55로 다시 계산(수량 2.75주). 신버전은 진입시점 100/2=50(2.5주) 고정."
+    },
+    "diff_old_minus_new": -0.5125
+   }
+  },
+  {
+   "test": "T4_input_order_invariance",
+   "pass_": true,
+   "detail": {
+    "runs": 21,
+    "max_abs_diff": 0.0,
+    "note": "입력 리스트 순서를 20회 무작위로 섞어도 체결·수량·최종잔고 동일"
+   }
+  },
+  {
+   "test": "T4b_exit_order_qty_fixed",
+   "pass_": true,
+   "detail": {
+    "base": [
+     [
+      "A",
+      50.0
+     ],
+     [
+      "B",
+      50.0
+     ]
+    ],
+    "swapped": [
+     [
+      "A",
+      50.0
+     ],
+     [
+      "B",
+      50.0
+     ]
+    ],
+    "note": "A 청산을 100→250분으로 늦춰도 A·B의 주문금액·수량 불변"
+   }
+  },
+  {
+   "test": "T4c_old_engine_qty_unstable",
+   "pass_": true,
+   "detail": {
+    "old_base": {
+     "A": 50.0,
+     "B": 55.0
+    },
+    "old_swapped": {
+     "B": 50.0,
+     "A": 47.5
+    },
+    "note": "A 청산을 B 이후로 옮기면 구버전 B 투자금 55→50, A 50→47.5로 변한다(청산 순서가 이미 체결한 수량을 바꿈). 신버전은 불변."
+   }
+  },
+  {
+   "test": "T5_real_overlap_handcalc",
+   "pass_": true,
+   "detail": {
+    "n_overlap_pairs": 771,
+    "n_entries_hand": 647,
+    "n_entries_engine": 647,
+    "max_abs_diff_amt_cash_qty": 0.0,
+    "hand_end": 53.22340746,
+    "engine_ledger_end": 53.22340746,
+    "full_ledger_sum_pnl": -46.77659255,
+    "examples": {
+     "gain_first": {
+      "A": {
+       "ev": "ENTRY",
+       "ts": 1791166140,
+       "symbol": "KRW-AKT",
+       "entry_px": 1034.0,
+       "notional": 33.80631416,
+       "qty": 0.03269469,
+       "equity_cost": 101.41894249,
+       "target": 33.80631416,
+       "cash_before": 33.87443992,
+       "cash_after": 0.06812576,
+       "open_after": 3,
+       "net_pct": 1.8,
+       "exit_ts": 1791168900
+      },
+      "B": {
+       "ev": "ENTRY",
+       "ts": 1791167460,
+       "symbol": "KRW-CHIP",
+       "entry_px": 67.2,
+       "notional": 33.26114989,
+       "qty": 0.49495759,
+       "equity_cost": 100.8449024,
+       "target": 33.61496747,
+       "cash_before": 33.26114989,
+       "cash_after": 0.0,
+       "open_after": 3,
+       "net_pct": -1.7,
+       "exit_ts": 1791170580
+      }
+     },
+     "loss_first": {
+      "A": {
+       "ev": "ENTRY",
+       "ts": 1791158460,
+       "symbol": "KRW-VVV",
+       "entry_px": 40720.0,
+       "notional": 33.33333333,
+       "qty": 0.0008186,
+       "equity_cost": 100.0,
+       "target": 33.33333333,
+       "cash_before": 33.33333333,
+       "cash_after": 0.0,
+       "open_after": 3,
+       "net_pct": -1.7,
+       "exit_ts": 1791164400
+      },
+      "B": {
+       "ev": "ENTRY",
+       "ts": 1791158940,
+       "symbol": "KRW-FLOCK",
+       "entry_px": 87.6,
+       "notional": 33.75695964,
+       "qty": 0.38535342,
+       "equity_cost": 101.27087892,
+       "target": 33.75695964,
+       "cash_before": 34.18058595,
+       "cash_after": 0.42362631,
+       "open_after": 3,
+       "net_pct": 0.25662100456622666,
+       "exit_ts": 1791166140
+      }
+     },
+     "n_overlap_pairs": 771
+    }
+   }
+  },
+  {
+   "test": "T6_stage_conservation",
+   "pass_": true,
+   "detail": "모든 폴드·변형에서 게이트 탈락 + 체결 = 후보"
+  },
+  {
+   "test": "T7_n_sent_denominator_fixed",
+   "pass_": true,
+   "detail": {
+    "F1": {
+     "old_n_sent": 14612,
+     "old_n_filled": 647,
+     "old_net_per_sent": -0.0127,
+     "new_n_sent": 647,
+     "new_n_filled": 647,
+     "new_pnl_per_sent": -0.072298,
+     "new_pnl_per_candidate": -0.003201,
+     "new_mean_net_per_trade": -0.2879
+    },
+    "F2": {
+     "old_n_sent": 14723,
+     "old_n_filled": 814,
+     "old_net_per_sent": -0.0098,
+     "new_n_sent": 814,
+     "new_n_filled": 814,
+     "new_pnl_per_sent": -0.047894,
+     "new_pnl_per_candidate": -0.002648,
+     "new_mean_net_per_trade": -0.1778
+    },
+    "F3": {
+     "old_n_sent": 10466,
+     "old_n_filled": 653,
+     "old_net_per_sent": -0.0238,
+     "new_n_sent": 653,
+     "new_n_filled": 653,
+     "new_pnl_per_sent": -0.086834,
+     "new_pnl_per_candidate": -0.005418,
+     "new_mean_net_per_trade": -0.3809
+    },
+    "F4": {
+     "old_n_sent": 10245,
+     "old_n_filled": 590,
+     "old_net_per_sent": -0.0138,
+     "new_n_sent": 590,
+     "new_n_filled": 590,
+     "new_pnl_per_sent": -0.064612,
+     "new_pnl_per_candidate": -0.003721,
+     "new_mean_net_per_trade": -0.2389
+    }
+   }
+  },
+  {
+   "test": "T8a_mtm_synthetic_handcalc",
+   "pass_": true,
+   "detail": {
+    "hand": {
+     "realized_mdd_pct": 0.0,
+     "mtm_mdd_pct": 10.0,
+     "equity_end": 104.0,
+     "curve": [
+      100.0,
+      95.0,
+      90.0,
+      98.0,
+      104.0
+     ]
+    },
+    "engine": {
+     "realized_mdd_pct": 0.0,
+     "mtm_mdd_pct": 10.0,
+     "equity_end": 104.0,
+     "mtm_points": 5
+    }
+   }
+  },
+  {
+   "test": "T8b_mtm_vs_realized_2metrics",
+   "pass_": true,
+   "detail": {
+    "pairs": {
+     "F1/all_patterns": {
+      "realized": 47.758,
+      "mtm": 47.9834,
+      "gap": 0.2254
+     },
+     "F1/p1_p5_only": {
+      "realized": 42.5653,
+      "mtm": 43.0629,
+      "gap": 0.4976
+     },
+     "F1/gen3_only": {
+      "realized": 25.719,
+      "mtm": 26.0888,
+      "gap": 0.3698
+     },
+     "F1/combined_actual": {
+      "realized": 47.758,
+      "mtm": 47.9834,
+      "gap": 0.2254
+     },
+     "F1/combined_dedup": {
+      "realized": 47.758,
+      "mtm": 47.9834,
+      "gap": 0.2254
+     },
+     "F1/lr_top10": {
+      "realized": 60.9534,
+      "mtm": 60.9383,
+      "gap": -0.0151
+     },
+     "F1/lr_top25": {
+      "realized": 61.8068,
+      "mtm": 61.7781,
+      "gap": -0.0287
+     },
+     "F2/all_patterns": {
+      "realized": 39.7094,
+      "mtm": 39.9313,
+      "gap": 0.2219
+     },
+     "F2/p1_p5_only": {
+      "realized": 54.5569,
+      "mtm": 54.7619,
+      "gap": 0.205
+     },
+     "F2/gen3_only": {
+      "realized": 50.9388,
+      "mtm": 51.1526,
+      "gap": 0.2138
+     },
+     "F2/combined_actual": {
+      "realized": 39.7094,
+      "mtm": 39.9313,
+      "gap": 0.2219
+     },
+     "F2/combined_dedup": {
+      "realized": 39.7094,
+      "mtm": 39.9313,
+      "gap": 0.2219
+     },
+     "F2/lr_top10": {
+      "realized": 63.8554,
+      "mtm": 63.9608,
+      "gap": 0.1054
+     },
+     "F2/lr_top25": {
+      "realized": 63.025,
+      "mtm": 63.2671,
+      "gap": 0.2421
+     },
+     "F3/all_patterns": {
+      "realized": 57.2162,
+      "mtm": 57.2743,
+      "gap": 0.0581
+     },
+     "F3/p1_p5_only": {
+      "realized": 50.0563,
+      "mtm": 50.2957,
+      "gap": 0.2394
+     },
+     "F3/gen3_only": {
+      "realized": 33.9955,
+      "mtm": 34.5362,
+      "gap": 0.5407
+     },
+     "F3/combined_actual": {
+      "realized": 57.2162,
+      "mtm": 57.2743,
+      "gap": 0.0581
+     },
+     "F3/combined_dedup": {
+      "realized": 57.2162,
+      "mtm": 57.2743,
+      "gap": 0.0581
+     },
+     "F3/lr_top10": {
+      "realized": 42.0305,
+      "mtm": 42.1896,
+      "gap": 0.1591
+     },
+     "F3/lr_top25": {
+      "realized": 62.4143,
+      "mtm": 62.6958,
+      "gap": 0.2815
+     },
+     "F4/all_patterns": {
+      "realized": 39.4045,
+      "mtm": 39.5562,
+      "gap": 0.1517
+     },
+     "F4/p1_p5_only": {
+      "realized": 39.4961,
+      "mtm": 39.8421,
+      "gap": 0.346
+     },
+     "F4/gen3_only": {
+      "realized": 32.6237,
+      "mtm": 33.4013,
+      "gap": 0.7776
+     },
+     "F4/combined_actual": {
+      "realized": 39.4045,
+      "mtm": 39.5562,
+      "gap": 0.1517
+     },
+     "F4/combined_dedup": {
+      "realized": 39.4045,
+      "mtm": 39.5562,
+      "gap": 0.1517
+     },
+     "F4/lr_top10": {
+      "realized": 64.8719,
+      "mtm": 64.8387,
+      "gap": -0.0332
+     },
+     "F4/lr_top25": {
+      "realized": 54.536,
+      "mtm": 54.7415,
+      "gap": 0.2055
+     }
+    },
+    "max_gap": 0.7776,
+    "min_gap": -0.0332,
+    "n_mtm_deeper": 25,
+    "n_realized_deeper": 3,
+    "note": "두 값은 서로 다른 곡선의 낙폭이다(MTM 곡선은 보유 중 평가손익을 반영하므로 실현 곡선보다 항상 낮다고 단정할 수 없다). 여기서는 두 값이 모두 산출되고 동일 포트폴리오에서 1%p 이내로 정합함을 확인한다."
+   }
+  },
+  {
+   "test": "T9_cash_nonnegative",
+   "pass_": true,
+   "detail": {
+    "neg_cash": 0,
+    "over_cash": 0,
+    "n_entries": 647
+   }
+  },
+  {
+   "test": "T10_metric_consistency",
+   "pass_": true,
+   "detail": {
+    "equity_end": 53.2234,
+    "total_pnl": -46.7766,
+    "pnl_per_sent_x_fills": -46.776806
+   }
+  }
+ ],
+ "real_examples": {
+  "gain_first": {
+   "A": {
+    "ev": "ENTRY",
+    "ts": 1791166140,
+    "symbol": "KRW-AKT",
+    "entry_px": 1034.0,
+    "notional": 33.80631416,
+    "qty": 0.03269469,
+    "equity_cost": 101.41894249,
+    "target": 33.80631416,
+    "cash_before": 33.87443992,
+    "cash_after": 0.06812576,
+    "open_after": 3,
+    "net_pct": 1.8,
+    "exit_ts": 1791168900
+   },
+   "B": {
+    "ev": "ENTRY",
+    "ts": 1791167460,
+    "symbol": "KRW-CHIP",
+    "entry_px": 67.2,
+    "notional": 33.26114989,
+    "qty": 0.49495759,
+    "equity_cost": 100.8449024,
+    "target": 33.61496747,
+    "cash_before": 33.26114989,
+    "cash_after": 0.0,
+    "open_after": 3,
+    "net_pct": -1.7,
+    "exit_ts": 1791170580
+   }
+  },
+  "loss_first": {
+   "A": {
+    "ev": "ENTRY",
+    "ts": 1791158460,
+    "symbol": "KRW-VVV",
+    "entry_px": 40720.0,
+    "notional": 33.33333333,
+    "qty": 0.0008186,
+    "equity_cost": 100.0,
+    "target": 33.33333333,
+    "cash_before": 33.33333333,
+    "cash_after": 0.0,
+    "open_after": 3,
+    "net_pct": -1.7,
+    "exit_ts": 1791164400
+   },
+   "B": {
+    "ev": "ENTRY",
+    "ts": 1791158940,
+    "symbol": "KRW-FLOCK",
+    "entry_px": 87.6,
+    "notional": 33.75695964,
+    "qty": 0.38535342,
+    "equity_cost": 101.27087892,
+    "target": 33.75695964,
+    "cash_before": 34.18058595,
+    "cash_after": 0.42362631,
+    "open_after": 3,
+    "net_pct": 0.25662100456622666,
+    "exit_ts": 1791166140
+   }
+  },
+  "n_overlap_pairs": 771
+ }
+}

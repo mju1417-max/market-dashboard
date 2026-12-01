@@ -1,0 +1,322 @@
+{
+ "generated_at": "2026-11-21T22:46:56+09:00",
+ "task": "verify p54 R2 (요구 5·8·9)",
+ "passed": 26,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "1. 산출물 존재(10개)",
+   "ok": true,
+   "detail": "all present"
+  },
+  {
+   "name": "2a. entry_at/entry_px 가 DB 1분봉과 일치(표본40)",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "name": "2b. 기준 +5/-3/60 gross 가 DB 독립계산·판넬과 일치",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "name": "2c. 비용식(fee 0.10 + spread×1.16 + impact) 재현",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "name": "3. 대안 청산 tp3_sl2_h60 DB 독립 재계산 일치(표본30)",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "name": "3. 대안 청산 tp5_sl3_h60_tstop15 DB 독립 재계산 일치(표본30)",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "name": "3. 대안 청산 tp5_sl3_h60_trend5 DB 독립 재계산 일치(표본30)",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "name": "3. 대안 청산 tp5_sl3_h60_trail2_15 DB 독립 재계산 일치(표본30)",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "name": "3. 대안 청산 tp5_sl3_h120 DB 독립 재계산 일치(표본30)",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "name": "4a. 학습 라벨(60분) 종료 <= OOS 시작",
+   "ok": true,
+   "detail": {
+    "last_fit": 1794605400,
+    "oos_start": 1794611100,
+    "gap_min": 95
+   }
+  },
+  {
+   "name": "4b. 학습/OOS 알림 풀 분리(겹침 0)",
+   "ok": true,
+   "detail": {
+    "train": 960,
+    "oos": 1920,
+    "overlap": 0
+   }
+  },
+  {
+   "name": "4c. 학습 풀 라벨시점이 학습구간 내",
+   "ok": true,
+   "detail": {
+    "max": "2026-11-14T05:30:00+09:00"
+   }
+  },
+  {
+   "name": "4d. OOS 알림 = 일자별 점수 상위 집합(라벨 미사용)",
+   "ok": true,
+   "detail": {
+    "n": 1920
+   }
+  },
+  {
+   "name": "5. 청산 대안 top3 가 학습 평균순손익 순위와 일치",
+   "ok": true,
+   "detail": {
+    "top3": [
+     "tp3_sl2_h60",
+     "tp5_sl3_h60_trend5",
+     "tp4_sl25_h60"
+    ],
+    "selected": [
+     "tp3_sl2_h60",
+     "tp5_sl3_h60_trend5",
+     "tp4_sl25_h60",
+     "base_tp5_sl3_h60"
+    ]
+   }
+  },
+  {
+   "name": "6. 계열 임계값이 학습구간 분위수와 일치",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "name": "6b. 계열 OOS 신호 수 재현",
+   "ok": true,
+   "detail": [
+    [
+     "trend_continuation",
+     1673,
+     1673
+    ],
+    [
+     "rs_breakout_turnover",
+     3861,
+     3861
+    ],
+    [
+     "post_crash_rebound",
+     755,
+     755
+    ],
+    [
+     "trend_persistence_volume",
+     20978,
+     20978
+    ]
+   ]
+  },
+  {
+   "name": "7. 슬롯 원장 재계산(체결·순손익·최종자본·MDD)",
+   "ok": true,
+   "detail": [
+    [
+     [
+      "prob",
+      3
+     ],
+     469,
+     469,
+     -374.91,
+     -374.91,
+     37.925,
+     38.172,
+     36.6
+    ],
+    [
+     [
+      "fifo",
+      1
+     ],
+     252,
+     252,
+     -195.94,
+     -195.94,
+     19.948,
+     20.125,
+     35.8
+    ],
+    [
+     [
+      "corr_aware",
+      5
+     ],
+     539,
+     539,
+     -465.5,
+     -465.5,
+     47.195,
+     47.237,
+     37.0
+    ]
+   ]
+  },
+  {
+   "name": "8a. 풀 = 체결 + 버림, 버린 사유 정산",
+   "ok": true,
+   "detail": {
+    "pools_same": true,
+    "sample": [
+     [
+      "fifo_s1",
+      1920,
+      252,
+      1668,
+      1668,
+      1920
+     ],
+     [
+      "fifo_s3",
+      1920,
+      483,
+      1437,
+      1437,
+      1920
+     ],
+     [
+      "fifo_s5",
+      1920,
+      545,
+      1375,
+      1375,
+      1920
+     ]
+    ]
+   }
+  },
+  {
+   "name": "8b. 5개 규칙 동일 알림 풀",
+   "ok": true,
+   "detail": {
+    "pool": 1920
+   }
+  },
+  {
+   "name": "9. 모든 청산 대안이 같은 비용식",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "name": "10. OOS 실패를 성공으로 표기하지 않음",
+   "ok": true,
+   "detail": {
+    "verdict": "all_failed_oos",
+    "oos_means": [
+     [
+      "trend_continuation",
+      -0.5785,
+      -0.5083
+     ],
+     [
+      "rs_breakout_turnover",
+      -0.6086,
+      -0.4822
+     ],
+     [
+      "post_crash_rebound",
+      -0.7025,
+      -0.3074
+     ],
+     [
+      "trend_persistence_volume",
+      -0.6396,
+      -0.5665
+     ]
+    ]
+   }
+  },
+  {
+   "name": "10b. 보고서에 실패·미체결·놓친 급등 절이 존재",
+   "ok": true,
+   "detail": {
+    "chars": 11179
+   }
+  },
+  {
+   "name": "11a. 라이브 코드 해시(p52 21:52 기준) 불변",
+   "ok": true,
+   "detail": [
+    [
+     "scheduled-actions/🔬-up-shadow-수신정렬-연구/check.sh",
+     "changed_since_p52",
+     "2026-11-21T22:29:16.385000+09:00"
+    ]
+   ]
+  },
+  {
+   "name": "11b. 운영 DB append-only(과거 봉 변조 없음)",
+   "ok": true,
+   "detail": {
+    "rows": [
+     1718068,
+     1725000
+    ],
+    "max_ts": [
+     "2026-11-21T21:48:00",
+     "2026-11-21T22:43:00"
+    ],
+    "probe_mismatch": []
+   }
+  },
+  {
+   "name": "11c. 내 산출물은 .p54_shadow/r2_* 및 지정 경로뿐",
+   "ok": true,
+   "detail": {
+    "p54": [
+     "r2_altstrats.json",
+     "r2_boundary.json",
+     "r2_boundary_first.json",
+     "r2_detector.json",
+     "r2_exits.json",
+     "r2_ledger_alt.jsonl",
+     "r2_ledger_exits.jsonl",
+     "r2_ledger_slots.jsonl",
+     "r2_scores.npz",
+     "r2_slots.json",
+     "r2_telegram.json"
+    ],
+    "report": "research/reports/gpt_extra10_r2_report_20261121.md",
+    "summary": "research/evaluation_summaries/gpt_extra10_r2_20261121.json"
+   }
+  },
+  {
+   "name": "12. 텔레그램 [변경적용 · 추가10요구 R2] 전송",
+   "ok": true,
+   "detail": {
+    "sent": true,
+    "reason": null,
+    "at": "2026-11-21T22:45:50+09:00",
+    "head": "<b>[변경적용 · 추가10요구 R2(청산·슬롯·대체전략)]</b>\n· 라이브 수집기·예산·D70c·동결모델·실거래 <b>무변경</b> · 승격"
+   }
+  }
+ ],
+ "sec": 9.9,
+ "caveats": [
+  "스프레드·호가충격은 11-21 1회 캡처 실측값을 시장별 상수 프록시로 사용(x1.16, 최악 x2.0 별도).",
+  "PASS 수는 수익성 근거가 아니다. OOS 순손익이 전부 음수/양수 판정은 본문 표를 따른다.",
+  "검증은 원자료 read-only 재계산이며 라이브 코드·동결모델·전진트랙은 건드리지 않았다."
+ ]
+}

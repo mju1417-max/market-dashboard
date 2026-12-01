@@ -1,0 +1,100 @@
+{
+ "kind": "kr_scan_recovery",
+ "schema": 1,
+ "as_of": "2026-12-01T16:25:52+09:00",
+ "date": "2026-12-01",
+ "cut": "15:45",
+ "baseline": {
+  "2026-11-24": 3085,
+  "2026-11-25": 2310,
+  "2026-11-26": 1400,
+  "note": "①봉 보유(15:45 컷) 실측. 11-24 13:43 개정 전/직후."
+ },
+ "fixed": {
+  "TIME_BUDGET_SEC": 42.0,
+  "prev_value": 20.0,
+  "prev_value_before_incident": 36.0,
+  "applied_at": "2026-11-27 07:55 KST",
+  "policy": "LRU 미처리 우선 순환 + 3초 부분 저장"
+ },
+ "current": {
+  "market": "KR",
+  "date": "2026-12-01",
+  "cut": "15:45",
+  "held_bars": 1784,
+  "ok": true,
+  "session_state": "postclose",
+  "target": 3230,
+  "target_snapshot": 3174,
+  "completed": 1784,
+  "completed_basis": "bars_in_session(candles_1m)",
+  "on_time": 274,
+  "fresh": 118,
+  "visited_today": 1821,
+  "visited_session": 1821,
+  "unprocessed": 1446,
+  "excluded": 1153,
+  "listed_raw": 4327,
+  "excluded_by_reason": {
+   "non_code": 439,
+   "price_under_1000": 130,
+   "etf_etn_spac_pref": 584
+  },
+  "quarantined": 5,
+  "quarantine_by_reason": {
+   "yahoo_404_no_bars": 5
+  },
+  "quarantine_symbols": [
+   "066410.KQ",
+   "121800.KQ",
+   "214610.KQ",
+   "265690.KS",
+   "377460.KQ"
+  ],
+  "quarantine_updated_at": "2026-12-01T15:44:24+09:00",
+  "quarantine_note": "야후 404 격리 종목 — 순환 재시도에서 제외(네이버 실시간 보강은 유지), 1·2·4·7일 간격으로 자동 재시도. 사유: 봉 0 + 404 / 연속 3회 404 / 유니버스 밖 잔존",
+  "coverage_pct": 55.2,
+  "unprocessed_pct": 44.8,
+  "completed_ledger": 1820,
+  "ledger_gap_note": "원장(방문) − 봉 기준 차이는 '방문했으나 봉 0' 종목이다",
+  "fetch_errors": 0,
+  "round": {
+   "visited": 37,
+   "rotation": 37,
+   "priority": 0,
+   "budget_s": 42.0,
+   "elapsed_s": 43.4,
+   "naver_seconds": 6.57,
+   "at": "2026-12-01T15:44:24+09:00",
+   "order_mode": "lru",
+   "pending_priority": 0
+  },
+  "source": "scheduled-actions/🇰🇷-한국주식-패턴-분석/state/{kr_1m.db,scan_coverage_round.json}",
+  "attribution": {
+   "visited_on_date": 1821,
+   "visited_error_on_date": 0,
+   "visited_quarantined_on_date": 0,
+   "missing_total": 1446,
+   "missing_unvisited": 1321,
+   "missing_error": 0,
+   "missing_quarantined": 0,
+   "missing_visited_no_bars": 125
+  }
+ },
+ "compare_cut": "15:45",
+ "cut_in_future": false,
+ "previous_day": {
+  "date": "2026-11-30",
+  "completed": 3127,
+  "completed_basis": "bars_in_session(window_probe)",
+  "target": 3230,
+  "coverage_pct": 96.8,
+  "unprocessed": 103,
+  "on_time": null,
+  "fresh": null
+ },
+ "delta_vs_prev": -1343,
+ "verdict": "unresolved",
+ "verdict_rule": "복구=①봉보유 ≥ 90% · 복구중 = 60~90% · 미해결 < 60% (분모=fetch_log 고유 종목). 개장 전에는 판정 보류(pending_preopen) — 전일 마감 컷과만 비교한다.",
+ "candidate_zero_suffix": "평가 범위 1,784/3,230(55.2%) · 미처리 1,446종목(44.8%) — 스캔 미완료 · 404 격리 5종목"
+}

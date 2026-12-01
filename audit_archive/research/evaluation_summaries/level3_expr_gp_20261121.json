@@ -1,0 +1,1220 @@
+{
+ "generated_at": "2026-11-21T04:40:48+09:00",
+ "version": "level3_expr_gp/1.0.0",
+ "grammar": {
+  "base": [
+   "ret5",
+   "ret15",
+   "ret60",
+   "z_vol",
+   "vol_ratio",
+   "vcontract",
+   "range_pos",
+   "n1_atr_ratio",
+   "n2_price_per_turnover",
+   "n3_tv_persist",
+   "n4_tv_accel",
+   "n5_compress_frac",
+   "n6_trend_pos",
+   "h3_clv_w15",
+   "n9_log_tv60",
+   "n7_breadth30"
+  ],
+  "unary": [
+   "neg",
+   "abs",
+   "log1p_abs",
+   "sign"
+  ],
+  "binary": [
+   "add",
+   "sub",
+   "mul",
+   "div",
+   "max",
+   "min"
+  ],
+  "max_depth": 3,
+  "max_nodes": 7,
+  "pop": 80,
+  "generations": 4
+ },
+ "protocol": {
+  "fitness": "DEV lift (신호>=60행, 케이스>=8건)",
+  "val_gate": "lift>=1.2 & p<0.05/가족크기",
+  "oos": "VAL 통과 후보만 1회",
+  "dedup": "정규화 AST 문자열 + 기존 특징 순위상관 |ρ|>0.95 제거"
+ },
+ "markets": {
+  "UP": {
+   "market": "UP",
+   "rows": {
+    "dev": 12832,
+    "val": 4195,
+    "oos": 5217
+   },
+   "cases": {
+    "dev": 121,
+    "val": 42,
+    "oos": 82
+   },
+   "generated_unique": 88,
+   "candidates_after_dev": 70,
+   "novelty_rejected": 31,
+   "novel_submitted_val": 10,
+   "val_alpha": 0.005,
+   "generations": [
+    {
+     "gen": 0,
+     "best": 1.6401,
+     "unique": 80,
+     "mean": 0.3015
+    },
+    {
+     "gen": 1,
+     "best": 1.6401,
+     "unique": 79,
+     "mean": 0.336
+    },
+    {
+     "gen": 2,
+     "best": 1.6401,
+     "unique": 76,
+     "mean": 0.2933
+    },
+    {
+     "gen": 3,
+     "best": 1.6401,
+     "unique": 77,
+     "mean": 0.3078
+    }
+   ],
+   "results": [
+    {
+     "expr": "((ret60-n6_trend_pos)*ret60)",
+     "dev": {
+      "direction": "high",
+      "threshold": 0.015116944051400938,
+      "lift": 5.08,
+      "n": 1336,
+      "k": 64
+     },
+     "max_corr_existing": 0.922,
+     "val": {
+      "n": 384,
+      "lift": 3.641,
+      "p": 4.448e-05,
+      "flagged_cases": 14,
+      "cases": 42,
+      "net": -0.7314,
+      "trades": 20
+     },
+     "oos": {
+      "n": 732,
+      "lift": 3.216,
+      "p": 1.2e-09,
+      "flagged_cases": 37,
+      "cases": 82,
+      "net": 0.8089,
+      "trades": 20
+     },
+     "val_pass": true
+    },
+    {
+     "expr": "log1p_abs(ret5)",
+     "dev": {
+      "direction": "high",
+      "threshold": 0.008547060562606098,
+      "lift": 3.776,
+      "n": 1320,
+      "k": 47
+     },
+     "max_corr_existing": 0.882,
+     "val": {
+      "n": 467,
+      "lift": 2.78,
+      "p": 0.001054,
+      "flagged_cases": 13,
+      "cases": 42,
+      "net": -1.4137,
+      "trades": 20
+     },
+     "oos": {
+      "n": 949,
+      "lift": 1.877,
+      "p": 0.001448,
+      "flagged_cases": 28,
+      "cases": 82,
+      "net": 0.0144,
+      "trades": 20
+     },
+     "val_pass": true
+    },
+    {
+     "expr": "neg(abs(ret5))",
+     "dev": {
+      "direction": "low",
+      "threshold": -0.008583690971136093,
+      "lift": 3.776,
+      "n": 1320,
+      "k": 47
+     },
+     "max_corr_existing": 0.881,
+     "val": {
+      "n": 467,
+      "lift": 2.78,
+      "p": 0.001054,
+      "flagged_cases": 13,
+      "cases": 42,
+      "net": -1.4137,
+      "trades": 20
+     },
+     "oos": {
+      "n": 949,
+      "lift": 1.877,
+      "p": 0.001448,
+      "flagged_cases": 28,
+      "cases": 82,
+      "net": 0.0144,
+      "trades": 20
+     },
+     "val_pass": true
+    },
+    {
+     "expr": "abs(ret15)",
+     "dev": {
+      "direction": "high",
+      "threshold": 0.01513240858912468,
+      "lift": 3.233,
+      "n": 1312,
+      "k": 40
+     },
+     "max_corr_existing": 0.524,
+     "val": {
+      "n": 490,
+      "lift": 1.835,
+      "p": 0.06116,
+      "flagged_cases": 9,
+      "cases": 42,
+      "net": -1.5497,
+      "trades": 20
+     },
+     "oos": {
+      "n": 896,
+      "lift": 2.13,
+      "p": 0.0001301,
+      "flagged_cases": 30,
+      "cases": 82,
+      "net": -0.0352,
+      "trades": 20
+     },
+     "val_pass": false
+    },
+    {
+     "expr": "(n2_price_per_turnover-neg(n1_atr_ratio))",
+     "dev": {
+      "direction": "high",
+      "threshold": 2.16432873159647,
+      "lift": 3.233,
+      "n": 1312,
+      "k": 40
+     },
+     "max_corr_existing": 0.697,
+     "val": {
+      "n": 436,
+      "lift": 2.291,
+      "p": 0.01371,
+      "flagged_cases": 10,
+      "cases": 42,
+      "net": -1.5941,
+      "trades": 20
+     },
+     "oos": {
+      "n": 894,
+      "lift": 1.637,
+      "p": 0.01657,
+      "flagged_cases": 23,
+      "cases": 82,
+      "net": 0.2037,
+      "trades": 20
+     },
+     "val_pass": false
+    },
+    {
+     "expr": "(abs(z_vol)mn2_price_per_turnover)",
+     "dev": {
+      "direction": "high",
+      "threshold": 0.6756740212440491,
+      "lift": 3.155,
+      "n": 1311,
+      "k": 39
+     },
+     "max_corr_existing": 0.939,
+     "val": {
+      "n": 417,
+      "lift": 2.635,
+      "p": 0.003699,
+      "flagged_cases": 11,
+      "cases": 42,
+      "net": -1.0862,
+      "trades": 20
+     },
+     "oos": {
+      "n": 864,
+      "lift": 1.62,
+      "p": 0.02076,
+      "flagged_cases": 22,
+      "cases": 82,
+      "net": -0.3283,
+      "trades": 20
+     },
+     "val_pass": true
+    },
+    {
+     "expr": "(abs(n2_price_per_turnover)*n3_tv_persist)",
+     "dev": {
+      "direction": "high",
+      "threshold": 1.2878382205963135,
+      "lift": 3.155,
+      "n": 1311,
+      "k": 39
+     },
+     "max_corr_existing": 0.829,
+     "val": {
+      "n": 427,
+      "lift": 2.807,
+      "p": 0.001488,
+      "flagged_cases": 12,
+      "cases": 42,
+      "net": -1.247,
+      "trades": 20
+     },
+     "oos": {
+      "n": 936,
+      "lift": 1.631,
+      "p": 0.01519,
+      "flagged_cases": 24,
+      "cases": 82,
+      "net": -0.154,
+      "trades": 20
+     },
+     "val_pass": true
+    },
+    {
+     "expr": "(abs(ret60)*n1_atr_ratio)",
+     "dev": {
+      "direction": "high",
+      "threshold": 0.03159280421441979,
+      "lift": 2.998,
+      "n": 1309,
+      "k": 37
+     },
+     "max_corr_existing": 0.607,
+     "val": {
+      "n": 456,
+      "lift": 1.533,
+      "p": 0.1765,
+      "flagged_cases": 7,
+      "cases": 42,
+      "net": -0.8093,
+      "trades": 20
+     },
+     "oos": {
+      "n": 855,
+      "lift": 2.53,
+      "p": 1.433e-06,
+      "flagged_cases": 34,
+      "cases": 82,
+      "net": -0.4037,
+      "trades": 20
+     },
+     "val_pass": false
+    },
+    {
+     "expr": "log1p_abs((ret15*vcontract))",
+     "dev": {
+      "direction": "high",
+      "threshold": 0.014181177252820771,
+      "lift": 2.998,
+      "n": 1309,
+      "k": 37
+     },
+     "max_corr_existing": 0.488,
+     "val": {
+      "n": 469,
+      "lift": 2.343,
+      "p": 0.008618,
+      "flagged_cases": 11,
+      "cases": 42,
+      "net": -1.395,
+      "trades": 20
+     },
+     "oos": {
+      "n": 840,
+      "lift": 2.121,
+      "p": 0.0002286,
+      "flagged_cases": 28,
+      "cases": 82,
+      "net": -0.3541,
+      "trades": 20
+     },
+     "val_pass": false
+    },
+    {
+     "expr": "log1p_abs((n1_atr_ratiomret60))",
+     "dev": {
+      "direction": "high",
+      "threshold": 0.032002729912854,
+      "lift": 2.993,
+      "n": 1311,
+      "k": 37
+     },
+     "max_corr_existing": 0.646,
+     "val": {
+      "n": 475,
+      "lift": 1.682,
+      "p": 0.1081,
+      "flagged_cases": 8,
+      "cases": 42,
+      "net": -1.6358,
+      "trades": 20
+     },
+     "oos": {
+      "n": 891,
+      "lift": 2.142,
+      "p": 0.0001182,
+      "flagged_cases": 30,
+      "cases": 82,
+      "net": -0.1859,
+      "trades": 20
+     },
+     "val_pass": false
+    }
+   ],
+   "baselines": {
+    "ZVOL2.5": {
+     "dev": {
+      "n": 99,
+      "lift": 1.071,
+      "p": 0.6086,
+      "net": -0.3607
+     },
+     "val": {
+      "n": 43,
+      "lift": 6.968,
+      "p": 0.009189,
+      "net": -0.8234
+     },
+     "oos": {
+      "n": 52,
+      "lift": 0.0,
+      "p": 1.0,
+      "net": -0.1907
+     }
+    },
+    "ACCEL": {
+     "dev": {
+      "n": 109,
+      "lift": 0.0,
+      "p": 1.0,
+      "net": -0.3728
+     },
+     "val": {
+      "n": 36,
+      "lift": 0.0,
+      "p": 1.0,
+      "net": -0.7303
+     },
+     "oos": {
+      "n": 77,
+      "lift": 0.0,
+      "p": 1.0,
+      "net": 0.1576
+     }
+    }
+   },
+   "verdict": "추가 예측력 있음",
+   "frontier_notes": "OOS는 서술용 1회. OOS 결과를 진화·문턱에 되먹이지 않았다."
+  },
+  "KR": {
+   "market": "KR",
+   "rows": {
+    "dev": 32041,
+    "val": 8125,
+    "oos": 6345
+   },
+   "cases": {
+    "dev": 120,
+    "val": 17,
+    "oos": 3
+   },
+   "generated_unique": 87,
+   "candidates_after_dev": 70,
+   "novelty_rejected": 29,
+   "novel_submitted_val": 10,
+   "val_alpha": 0.005,
+   "generations": [
+    {
+     "gen": 0,
+     "best": 1.1944,
+     "unique": 80,
+     "mean": 0.3879
+    },
+    {
+     "gen": 1,
+     "best": 1.1944,
+     "unique": 78,
+     "mean": 0.3654
+    },
+    {
+     "gen": 2,
+     "best": 1.1944,
+     "unique": 77,
+     "mean": 0.3455
+    },
+    {
+     "gen": 3,
+     "best": 1.195,
+     "unique": 71,
+     "mean": 0.4064
+    }
+   ],
+   "results": [
+    {
+     "expr": "log1p_abs(log1p_abs(ret15))",
+     "dev": {
+      "direction": "high",
+      "threshold": 0.010457707781721205,
+      "lift": 3.301,
+      "n": 3235,
+      "k": 40
+     },
+     "max_corr_existing": 0.21,
+     "val": {
+      "n": 1111,
+      "lift": 3.011,
+      "p": 0.009796,
+      "flagged_cases": 7,
+      "cases": 17,
+      "net": -1.3276,
+      "trades": 20
+     },
+     "oos": {
+      "n": 506,
+      "lift": 0.0,
+      "p": 1.0,
+      "flagged_cases": 0,
+      "cases": 3,
+      "net": -0.6834,
+      "trades": 10
+     },
+     "val_pass": false
+    },
+    {
+     "expr": "log1p_abs(ret15)",
+     "dev": {
+      "direction": "high",
+      "threshold": 0.010512580722658807,
+      "lift": 3.301,
+      "n": 3235,
+      "k": 40
+     },
+     "max_corr_existing": 0.21,
+     "val": {
+      "n": 1111,
+      "lift": 3.011,
+      "p": 0.009796,
+      "flagged_cases": 7,
+      "cases": 17,
+      "net": -1.3276,
+      "trades": 20
+     },
+     "oos": {
+      "n": 506,
+      "lift": 0.0,
+      "p": 1.0,
+      "flagged_cases": 0,
+      "cases": 3,
+      "net": -0.6834,
+      "trades": 10
+     },
+     "val_pass": false
+    },
+    {
+     "expr": "log1p_abs(abs(ret15))",
+     "dev": {
+      "direction": "high",
+      "threshold": 0.010512580722658807,
+      "lift": 3.301,
+      "n": 3235,
+      "k": 40
+     },
+     "max_corr_existing": 0.21,
+     "val": {
+      "n": 1111,
+      "lift": 3.011,
+      "p": 0.009796,
+      "flagged_cases": 7,
+      "cases": 17,
+      "net": -1.3276,
+      "trades": 20
+     },
+     "oos": {
+      "n": 506,
+      "lift": 0.0,
+      "p": 1.0,
+      "flagged_cases": 0,
+      "cases": 3,
+      "net": -0.6834,
+      "trades": 10
+     },
+     "val_pass": false
+    },
+    {
+     "expr": "(vol_ratio/(n7_breadth30/ret5))",
+     "dev": {
+      "direction": "high",
+      "threshold": 0.019196938195048703,
+      "lift": 3.211,
+      "n": 2744,
+      "k": 33
+     },
+     "max_corr_existing": 0.939,
+     "val": {
+      "n": 650,
+      "lift": 2.941,
+      "p": 0.04913,
+      "flagged_cases": 4,
+      "cases": 17,
+      "net": -1.6248,
+      "trades": 20
+     },
+     "oos": {
+      "n": 617,
+      "lift": 0.0,
+      "p": 1.0,
+      "flagged_cases": 0,
+      "cases": 3,
+      "net": -0.0531,
+      "trades": 10
+     },
+     "val_pass": false
+    },
+    {
+     "expr": "(ret15Mret5)",
+     "dev": {
+      "direction": "high",
+      "threshold": 0.0077574048191308975,
+      "lift": 3.14,
+      "n": 3231,
+      "k": 38
+     },
+     "max_corr_existing": 0.84,
+     "val": {
+      "n": 1123,
+      "lift": 3.405,
+      "p": 0.002906,
+      "flagged_cases": 8,
+      "cases": 17,
+      "net": -1.1796,
+      "trades": 20
+     },
+     "oos": {
+      "n": 522,
+      "lift": 0.0,
+      "p": 1.0,
+      "flagged_cases": 0,
+      "cases": 3,
+      "net": -0.7365,
+      "trades": 10
+     },
+     "val_pass": true
+    },
+    {
+     "expr": "((ret5-n3_tv_persist)/abs(n3_tv_persist))",
+     "dev": {
+      "direction": "high",
+      "threshold": -0.9967051071580499,
+      "lift": 3.077,
+      "n": 3037,
+      "k": 35
+     },
+     "max_corr_existing": 0.872,
+     "val": {
+      "n": 907,
+      "lift": 3.689,
+      "p": 0.003382,
+      "flagged_cases": 7,
+      "cases": 17,
+      "net": -1.0318,
+      "trades": 20
+     },
+     "oos": {
+      "n": 465,
+      "lift": 4.548,
+      "p": 0.1974,
+      "flagged_cases": 1,
+      "cases": 3,
+      "net": -0.277,
+      "trades": 10
+     },
+     "val_pass": true
+    },
+    {
+     "expr": "(abs(ret5)mn5_compress_frac)",
+     "dev": {
+      "direction": "high",
+      "threshold": 0.005889281630516052,
+      "lift": 2.893,
+      "n": 3230,
+      "k": 35
+     },
+     "max_corr_existing": 0.64,
+     "val": {
+      "n": 1034,
+      "lift": 3.698,
+      "p": 0.001759,
+      "flagged_cases": 8,
+      "cases": 17,
+      "net": -1.3806,
+      "trades": 20
+     },
+     "oos": {
+      "n": 453,
+      "lift": 0.0,
+      "p": 1.0,
+      "flagged_cases": 0,
+      "cases": 3,
+      "net": -0.6201,
+      "trades": 10
+     },
+     "val_pass": true
+    },
+    {
+     "expr": "log1p_abs(ret60)",
+     "dev": {
+      "direction": "high",
+      "threshold": 0.02275698625648622,
+      "lift": 2.813,
+      "n": 3227,
+      "k": 34
+     },
+     "max_corr_existing": 0.376,
+     "val": {
+      "n": 874,
+      "lift": 1.094,
+      "p": 0.5459,
+      "flagged_cases": 2,
+      "cases": 17,
+      "net": -1.3367,
+      "trades": 20
+     },
+     "oos": {
+      "n": 272,
+      "lift": 0.0,
+      "p": 1.0,
+      "flagged_cases": 0,
+      "cases": 3,
+      "net": -0.2375,
+      "trades": 10
+     },
+     "val_pass": false
+    },
+    {
+     "expr": "abs(ret60)",
+     "dev": {
+      "direction": "high",
+      "threshold": 0.023017901927232742,
+      "lift": 2.813,
+      "n": 3227,
+      "k": 34
+     },
+     "max_corr_existing": 0.376,
+     "val": {
+      "n": 874,
+      "lift": 1.094,
+      "p": 0.5459,
+      "flagged_cases": 2,
+      "cases": 17,
+      "net": -1.3367,
+      "trades": 20
+     },
+     "oos": {
+      "n": 272,
+      "lift": 0.0,
+      "p": 1.0,
+      "flagged_cases": 0,
+      "cases": 3,
+      "net": -0.2375,
+      "trades": 10
+     },
+     "val_pass": false
+    },
+    {
+     "expr": "(log1p_abs(n6_trend_pos)mlog1p_abs(ret15))",
+     "dev": {
+      "direction": "high",
+      "threshold": 0.008823586942138929,
+      "lift": 2.813,
+      "n": 3227,
+      "k": 34
+     },
+     "max_corr_existing": 0.599,
+     "val": {
+      "n": 1084,
+      "lift": 3.527,
+      "p": 0.002348,
+      "flagged_cases": 8,
+      "cases": 17,
+      "net": -1.4733,
+      "trades": 20
+     },
+     "oos": {
+      "n": 524,
+      "lift": 0.0,
+      "p": 1.0,
+      "flagged_cases": 0,
+      "cases": 3,
+      "net": -0.5428,
+      "trades": 10
+     },
+     "val_pass": true
+    }
+   ],
+   "baselines": {
+    "ZVOL2.5": {
+     "dev": {
+      "n": 106,
+      "lift": 7.557,
+      "p": 0.007607,
+      "net": -0.7023
+     },
+     "val": {
+      "n": 32,
+      "lift": 0.0,
+      "p": 1.0,
+      "net": 0.1586
+     },
+     "oos": {
+      "n": 6,
+      "lift": 0.0,
+      "p": 1.0,
+      "net": -1.8058
+     }
+    },
+    "ACCEL": {
+     "dev": {
+      "n": 30,
+      "lift": 0.0,
+      "p": 1.0,
+      "net": -0.8015
+     },
+     "val": {
+      "n": 7,
+      "lift": 0.0,
+      "p": 1.0,
+      "net": -0.8768
+     },
+     "oos": {
+      "n": 1,
+      "lift": 0.0,
+      "p": 1.0,
+      "net": NaN
+     }
+    }
+   },
+   "verdict": "추가 예측력 있음",
+   "frontier_notes": "OOS는 서술용 1회. OOS 결과를 진화·문턱에 되먹이지 않았다."
+  },
+  "US": {
+   "market": "US",
+   "rows": {
+    "dev": 26396,
+    "val": 17377,
+    "oos": 13908
+   },
+   "cases": {
+    "dev": 35,
+    "val": 35,
+    "oos": 9
+   },
+   "generated_unique": 85,
+   "candidates_after_dev": 63,
+   "novelty_rejected": 27,
+   "novel_submitted_val": 10,
+   "val_alpha": 0.005,
+   "generations": [
+    {
+     "gen": 0,
+     "best": 1.575,
+     "unique": 80,
+     "mean": 0.4296
+    },
+    {
+     "gen": 1,
+     "best": 1.6318,
+     "unique": 79,
+     "mean": 0.67
+    },
+    {
+     "gen": 2,
+     "best": 1.6318,
+     "unique": 75,
+     "mean": 0.7476
+    },
+    {
+     "gen": 3,
+     "best": 1.6318,
+     "unique": 76,
+     "mean": 0.5469
+    }
+   ],
+   "results": [
+    {
+     "expr": "((n1_atr_ratio+n2_price_per_turnover)+n1_atr_ratio)",
+     "dev": {
+      "direction": "high",
+      "threshold": 2.7193103916943073,
+      "lift": 5.113,
+      "n": 2655,
+      "k": 18
+     },
+     "max_corr_existing": 0.902,
+     "val": {
+      "n": 2032,
+      "lift": 2.443,
+      "p": 0.009359,
+      "flagged_cases": 10,
+      "cases": 35,
+      "net": -2.1771,
+      "trades": 20
+     },
+     "oos": {
+      "n": 1585,
+      "lift": 4.875,
+      "p": 0.004053,
+      "flagged_cases": 5,
+      "cases": 9,
+      "net": -1.0434,
+      "trades": 20
+     },
+     "val_pass": false
+    },
+    {
+     "expr": "((n6_trend_posmn7_breadth30)mabs(ret60))",
+     "dev": {
+      "direction": "high",
+      "threshold": 0.013953953050076962,
+      "lift": 5.113,
+      "n": 2655,
+      "k": 18
+     },
+     "max_corr_existing": 0.421,
+     "val": {
+      "n": 1102,
+      "lift": 4.055,
+      "p": 0.0004907,
+      "flagged_cases": 9,
+      "cases": 35,
+      "net": -2.2887,
+      "trades": 20
+     },
+     "oos": {
+      "n": 1063,
+      "lift": 7.269,
+      "p": 0.000722,
+      "flagged_cases": 5,
+      "cases": 9,
+      "net": -1.3139,
+      "trades": 20
+     },
+     "val_pass": true
+    },
+    {
+     "expr": "(n9_log_tv60/n2_price_per_turnover)",
+     "dev": {
+      "direction": "low",
+      "threshold": 46.82523058318461,
+      "lift": 4.922,
+      "n": 2605,
+      "k": 17
+     },
+     "max_corr_existing": 0.909,
+     "val": {
+      "n": 1811,
+      "lift": 2.467,
+      "p": 0.01252,
+      "flagged_cases": 9,
+      "cases": 35,
+      "net": -1.0512,
+      "trades": 20
+     },
+     "oos": {
+      "n": 1701,
+      "lift": 0.908,
+      "p": 0.6675,
+      "flagged_cases": 1,
+      "cases": 9,
+      "net": -1.6491,
+      "trades": 20
+     },
+     "val_pass": false
+    },
+    {
+     "expr": "(log1p_abs(n1_atr_ratio)/n2_price_per_turnover)",
+     "dev": {
+      "direction": "low",
+      "threshold": 1.479474511551508,
+      "lift": 4.922,
+      "n": 2605,
+      "k": 17
+     },
+     "max_corr_existing": 0.897,
+     "val": {
+      "n": 1730,
+      "lift": 2.296,
+      "p": 0.02601,
+      "flagged_cases": 8,
+      "cases": 35,
+      "net": -0.769,
+      "trades": 20
+     },
+     "oos": {
+      "n": 1476,
+      "lift": 0.0,
+      "p": 1.0,
+      "flagged_cases": 0,
+      "cases": 9,
+      "net": -1.5936,
+      "trades": 20
+     },
+     "val_pass": false
+    },
+    {
+     "expr": "((n1_atr_ratio+n2_price_per_turnover)Mn4_tv_accel)",
+     "dev": {
+      "direction": "high",
+      "threshold": 1.6448278725147247,
+      "lift": 4.831,
+      "n": 2654,
+      "k": 17
+     },
+     "max_corr_existing": 0.694,
+     "val": {
+      "n": 1858,
+      "lift": 1.336,
+      "p": 0.3209,
+      "flagged_cases": 5,
+      "cases": 35,
+      "net": -2.0708,
+      "trades": 20
+     },
+     "oos": {
+      "n": 1562,
+      "lift": 1.979,
+      "p": 0.2682,
+      "flagged_cases": 2,
+      "cases": 9,
+      "net": -1.3671,
+      "trades": 20
+     },
+     "val_pass": false
+    },
+    {
+     "expr": "log1p_abs(log1p_abs(ret60))",
+     "dev": {
+      "direction": "high",
+      "threshold": 0.015226897274238045,
+      "lift": 4.831,
+      "n": 2654,
+      "k": 17
+     },
+     "max_corr_existing": 0.423,
+     "val": {
+      "n": 1437,
+      "lift": 8.638,
+      "p": 1.177e-15,
+      "flagged_cases": 25,
+      "cases": 35,
+      "net": -2.0774,
+      "trades": 20
+     },
+     "oos": {
+      "n": 1280,
+      "lift": 4.829,
+      "p": 0.01018,
+      "flagged_cases": 4,
+      "cases": 9,
+      "net": -1.2403,
+      "trades": 20
+     },
+     "val_pass": true
+    },
+    {
+     "expr": "abs((ret60mvol_ratio))",
+     "dev": {
+      "direction": "high",
+      "threshold": 0.01546173170208931,
+      "lift": 4.831,
+      "n": 2654,
+      "k": 17
+     },
+     "max_corr_existing": 0.423,
+     "val": {
+      "n": 1437,
+      "lift": 8.638,
+      "p": 1.177e-15,
+      "flagged_cases": 25,
+      "cases": 35,
+      "net": -2.0774,
+      "trades": 20
+     },
+     "oos": {
+      "n": 1280,
+      "lift": 4.829,
+      "p": 0.01018,
+      "flagged_cases": 4,
+      "cases": 9,
+      "net": -1.2403,
+      "trades": 20
+     },
+     "val_pass": true
+    },
+    {
+     "expr": "(n9_log_tv60/n5_compress_frac)",
+     "dev": {
+      "direction": "high",
+      "threshold": 228.93517460420207,
+      "lift": 4.609,
+      "n": 2127,
+      "k": 13
+     },
+     "max_corr_existing": 0.148,
+     "val": {
+      "n": 1501,
+      "lift": 0.992,
+      "p": 0.5822,
+      "flagged_cases": 3,
+      "cases": 35,
+      "net": -1.4741,
+      "trades": 20
+     },
+     "oos": {
+      "n": 1367,
+      "lift": 2.261,
+      "p": 0.2219,
+      "flagged_cases": 2,
+      "cases": 9,
+      "net": -1.4428,
+      "trades": 20
+     },
+     "val_pass": false
+    },
+    {
+     "expr": "log1p_abs((n7_breadth30mret5))",
+     "dev": {
+      "direction": "high",
+      "threshold": 0.003831437051560867,
+      "lift": 4.548,
+      "n": 2653,
+      "k": 16
+     },
+     "max_corr_existing": 0.857,
+     "val": {
+      "n": 2005,
+      "lift": 5.448,
+      "p": 3.815e-10,
+      "flagged_cases": 22,
+      "cases": 35,
+      "net": -2.1678,
+      "trades": 20
+     },
+     "oos": {
+      "n": 1896,
+      "lift": 2.445,
+      "p": 0.1263,
+      "flagged_cases": 3,
+      "cases": 9,
+      "net": -1.8439,
+      "trades": 20
+     },
+     "val_pass": true
+    },
+    {
+     "expr": "(abs(ret15)/vcontract)",
+     "dev": {
+      "direction": "high",
+      "threshold": 0.0079205388820595,
+      "lift": 4.548,
+      "n": 2653,
+      "k": 16
+     },
+     "max_corr_existing": 0.377,
+     "val": {
+      "n": 2116,
+      "lift": 4.927,
+      "p": 5.339e-09,
+      "flagged_cases": 21,
+      "cases": 35,
+      "net": -2.3337,
+      "trades": 20
+     },
+     "oos": {
+      "n": 2124,
+      "lift": 2.183,
+      "p": 0.1603,
+      "flagged_cases": 3,
+      "cases": 9,
+      "net": -0.959,
+      "trades": 20
+     },
+     "val_pass": true
+    }
+   ],
+   "baselines": {
+    "ZVOL2.5": {
+     "dev": {
+      "n": 22,
+      "lift": 0.0,
+      "p": 1.0,
+      "net": -0.5125
+     },
+     "val": {
+      "n": 35,
+      "lift": 28.371,
+      "p": 0.002309,
+      "net": -1.2444
+     },
+     "oos": {
+      "n": 14,
+      "lift": 110.381,
+      "p": 0.009022,
+      "net": -0.5631
+     }
+    },
+    "ACCEL": {
+     "dev": {
+      "n": 7,
+      "lift": 0.0,
+      "p": 1.0,
+      "net": 1.9762
+     },
+     "val": {
+      "n": 14,
+      "lift": 0.0,
+      "p": 1.0,
+      "net": -1.1378
+     },
+     "oos": {
+      "n": 2,
+      "lift": 0.0,
+      "p": 1.0,
+      "net": -1.305
+     }
+    }
+   },
+   "verdict": "추가 예측력 있음",
+   "frontier_notes": "OOS는 서술용 1회. OOS 결과를 진화·문턱에 되먹이지 않았다."
+  }
+ }
+}

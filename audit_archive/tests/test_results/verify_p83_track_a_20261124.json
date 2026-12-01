@@ -1,0 +1,302 @@
+{
+ "kind": "verify_p83_track_a",
+ "title": "제83차 트랙A 검증 증빙 — 로그·지문·재현 명령",
+ "generated_at": "2026-11-24T14:07:09+09:00",
+ "boundary": {
+  "운영 DB 절체": "실행하지 않음(승인 전). us_1m.db/kr_1m.db/upbit_1m.db 교체·삭제 없음",
+  "보호 예약": "수정하지 않음",
+  "텔레그램 운영 채널": "테스트/probe 메시지 발송 0 — 모의 응답(mock)으로만 시험",
+  "실거래·D70c": "접근·변경 없음",
+  "github workflows 배포": "없음 — 초안만 research/.p83_track_a/gh/watchdog_draft.yml"
+ },
+ "checks": [
+  {
+   "id": "US-1",
+   "item": "US DB 크기·백업 일관성",
+   "command": "python3 research/.p83_track_a/p83_us_backup.py",
+   "artifact": "research/.p83_track_a/us_size_backup_20261124T132638.json",
+   "result": {
+    "bytes": 402522112,
+    "mib": 383.88,
+    "rows": 3630701,
+    "backup_sha256": "d1455fc331eb962cad5b97305b535487539607677b4339e9080b5d9562f5981d",
+    "integrity": "ok",
+    "quick": "ok",
+    "rows_match": true,
+    "backup_seconds": 12.36
+   },
+   "verdict": "PASS"
+  },
+  {
+   "id": "US-2",
+   "item": "격리 분할·키/지문/영수증/커서 대조",
+   "command": "python3 research/.p83_track_a/p83_us_split_test.py",
+   "artifact": "research/.p83_track_a/us_split_test/split_test_20261124T133113.json",
+   "result": {
+    "keys_match": true,
+    "keys_missing": 0,
+    "overlap": 0,
+    "content_sha_match": true,
+    "per_symbol_mismatch": 0,
+    "receipts": {
+     "source_receipts": 911272,
+     "live_receipts": 909103,
+     "archive_receipts": 2169,
+     "first_receipt_sample": 200,
+     "first_receipt_mismatch": 0,
+     "overlap_live_archive": 0
+    },
+    "cursor_mismatch": 0,
+    "restore_match": true,
+    "restore_integrity": "ok",
+    "live_mib": 211.3,
+    "archive_mib": 169.89
+   },
+   "verdict": "PASS"
+  },
+  {
+   "id": "US-3",
+   "item": "백필 3수치 대조·제공자 vs DB 키 분류",
+   "command": "python3 research/.p83_track_a/p83_us_backfill_reconcile.py",
+   "artifact": "research/.p83_track_a/us_backfill_reconcile_20261124T135817.json",
+   "result": {
+    "A_144256": 144256,
+    "B_139591": 139591,
+    "C_137474": 137474,
+    "A_minus_B": 4665,
+    "B_minus_C": 2117,
+    "identity": true,
+    "categories": {
+     "제공자 봉 없음(무응답)": 1071,
+     "제공자 반환했으나 DB 없음": 1,
+     "정상(결손 0)": 520
+    },
+    "not_queried": 1,
+    "violations": 1,
+    "sample_in_provider_not_db": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "id": "KR-1",
+   "item": "개장 5·15·30·60분 표·동시호가/종가·14:30 A/B",
+   "command": "python3 research/.p83_track_a/p83_kr_open_close.py",
+   "artifact": "research/.p83_track_a/kr_open_close_20261124T140129.json",
+   "result": {
+    "open_table": [
+     {
+      "minutes_after_open": 5,
+      "symbols_with_bar": 2918,
+      "symbols_ontime_at_least_one": 137,
+      "ontime_bar_ratio": 0.0307,
+      "symbols_with_hist_ge_60": 2861
+     },
+     {
+      "minutes_after_open": 15,
+      "symbols_with_bar": 2998,
+      "symbols_ontime_at_least_one": 213,
+      "ontime_bar_ratio": 0.064,
+      "symbols_with_hist_ge_60": 2918
+     },
+     {
+      "minutes_after_open": 30,
+      "symbols_with_bar": 3019,
+      "symbols_ontime_at_least_one": 344,
+      "ontime_bar_ratio": 0.0817,
+      "symbols_with_hist_ge_60": 2931
+     },
+     {
+      "minutes_after_open": 60,
+      "symbols_with_bar": 3036,
+      "symbols_ontime_at_least_one": 408,
+      "ontime_bar_ratio": 0.0865,
+      "symbols_with_hist_ge_60": 2937
+     }
+    ],
+    "auction_window_bars": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "close_bar_symbols": [
+     0,
+     0,
+     146,
+     142
+    ],
+    "ab": {
+     "after_1430": {
+      "signals": 2885,
+      "exited": 2585,
+      "no_clean_exit": 300,
+      "mean_pct": -0.033,
+      "win_rate_pct": 42.4
+     },
+     "before_1430": {
+      "signals": 72962,
+      "exited": 61679,
+      "no_clean_exit": 11283,
+      "mean_pct": -0.096,
+      "win_rate_pct": 40.6
+     },
+     "diff_pct_points": 0.063
+    }
+   },
+   "verdict": "PASS"
+  },
+  {
+   "id": "KR-2",
+   "item": "kr_history 연결 상태(읽기 전용 목록화·비파괴)",
+   "command": "python3 research/.p83_track_a/p83_kr_history_check.py",
+   "artifact": "research/.p83_track_a/kr_history_inventory_20261124T135640.json",
+   "result": {
+    "files": 58,
+    "classes": {
+     "MULTIDAY": 26,
+     "INTRADAY": 14,
+     "REVIEW": 18
+    },
+    "write_attempt": "OperationalError: attempt to write a readonly database",
+    "file_unchanged": true,
+    "union_equals_live_plus_archive_minus_overlap": true,
+    "temp_store_trap": "기존 스크립트는 connect 직후 `PRAGMA temp_store=MEMORY` 를 실행한다. SQLite 는 temp_store 변경 시 임시 객체를 전부 삭제하므로, 단순히 TEMP 뷰로 candles_1m "
+   },
+   "verdict": "PASS"
+  },
+  {
+   "id": "REC-1",
+   "item": "추천 파이프라인 자체시험(모의 발송 회귀 포함)",
+   "command": "python3 research/rec_pipeline.py --selftest",
+   "artifact": "research/.p83_track_a/rec_pipeline_selftest.json",
+   "result": {
+    "passed": 19,
+    "total": 19,
+    "all_pass": true
+   },
+   "verdict": "PASS"
+  },
+  {
+   "id": "REC-2",
+   "item": "3시장 매수 검토 가능 부재 사유",
+   "command": "python3 research/rec_pipeline.py --status",
+   "artifact": "research/.p83_track_a/rec_pipeline_status.json",
+   "result": {
+    "US": {
+     "tier": "전진검증 중",
+     "blocking": "forward_running(n=31)",
+     "strategies": [
+      {
+       "strategy": "US_GEN16",
+       "n": 31,
+       "mean": -0.1391,
+       "ci_low": -1.1888,
+       "ci_high": 0.9106
+      }
+     ]
+    },
+    "KR": {
+     "tier": "실험 후보",
+     "blocking": "forward_insufficient(n=0)",
+     "strategies": [
+      {
+       "strategy": "KR_S16",
+       "n": 0,
+       "mean": null,
+       "ci_low": null,
+       "ci_high": null
+      },
+      {
+       "strategy": "KR_VCP",
+       "n": 0,
+       "mean": null,
+       "ci_low": null,
+       "ci_high": null
+      }
+     ]
+    },
+    "UP": {
+     "tier": "전진검증 중",
+     "blocking": "forward_running(n=562)",
+     "strategies": [
+      {
+       "strategy": "UP_GEN3",
+       "n": 562,
+       "mean": 0.1093,
+       "ci_low": -0.1768,
+       "ci_high": 0.3955
+      }
+     ]
+    }
+   },
+   "verdict": "PASS"
+  },
+  {
+   "id": "USE-1",
+   "item": "사용량 277·278·306 대조",
+   "command": "python3 research/.p83_track_a/p83_usage_reconcile.py",
+   "artifact": "research/.p83_track_a/usage_reconcile_20261124T140423.json",
+   "result": {
+    "counter": "7개 액션(US·KR·UP모의·채점·UP Shadow·자가발전·POSID) 04:00 이후 누적 회차",
+    "277_at": "2026-11-24 07:43:11",
+    "278_at": "2026-11-24 07:44:03",
+    "306_at": "2026-11-24 08:06:08",
+    "seconds_277_to_278": 52.0,
+    "minutes_278_to_306": 22.08,
+    "conclusion": "277·278·306 은 서로 다른 집계 기준이 아니라 **같은 누적 계수의 서로 다른 조회 시각**이다. 277→278 은 52초 차이(회차 1개), 278→306 은 22분 차이(회차 28개). 따라서 '회차 수가 서로 다르다'는 불일치는 기준 시각 미기재에서 생긴 것이다."
+   },
+   "verdict": "PASS"
+  },
+  {
+   "id": "WD-1",
+   "item": "외부 감시 초안 로컬 dry-run(정상·장애·복구)",
+   "command": "python3 research/.p83_track_a/gh/watchdog_dryrun.py",
+   "artifact": "research/.p83_track_a/gh/watchdog_dryrun_20261124T140508.json",
+   "result": {
+    "live": "OK",
+    "transitions": [
+     [
+      56,
+      "지연"
+     ],
+     [
+      76,
+      "장애"
+     ],
+     [
+      101,
+      "복구"
+     ]
+    ],
+    "false_alarm": false,
+    "recovered": true,
+    "detection": {
+     "poll_period_min": 10,
+     "snapshot_freeze_to_stale_min": 15,
+     "snapshot_freeze_to_down_min": 35,
+     "worst_case_detect_down_min": 45,
+     "observed_detect_down_min": 36,
+     "note": "STALE(1차 경고)는 정지 후 15분, DOWN(장애)은 35분 안에 잡힌다. 10분 주기 러너 지연을 더해도 하한 45분."
+    }
+   },
+   "verdict": "PASS"
+  }
+ ],
+ "environment": {
+  "python": "3.12",
+  "sqlite_tmpdir": "<WORKSPACE>/.sqltmp (/tmp 은 128MB tmpfs)",
+  "ulimit_f": {
+   "soft": 536870912,
+   "hard": 536870912,
+   "mib": 512.0
+  },
+  "note": "SQLite 임시 파일이 /tmp 를 넘으면 'database or disk is full' — 워크스페이스로 돌려야 한다(실측)"
+ },
+ "finalized_at": "2026-11-24T14:12:00+09:00",
+ "today_1530_kr": {
+  "status": "NOT_YET_OBSERVABLE",
+  "as_of_kst": "2026-11-24T14:12:00+09:00",
+  "note": "오늘 KR 15:20~15:30·15:30 종가봉은 15:31 이후 별도 확인. 지난 4세션(11-18~11-23) 실측으로 판정."
+ },
+ "verdict": "ALL_PASS"
+}

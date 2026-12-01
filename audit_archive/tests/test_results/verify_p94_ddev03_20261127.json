@@ -1,0 +1,259 @@
+{
+ "task_id": "DDEV-20261127-03",
+ "at_kst": "2026-11-27T08:58:14+09:00",
+ "checks": [
+  {
+   "id": "V1_prereg_before_eval",
+   "pass": true,
+   "detail": {
+    "spec_mtime": "08:46:41",
+    "eval_mtime": "08:52:48"
+   }
+  },
+  {
+   "id": "V2_sample_counts",
+   "pass": true,
+   "detail": {
+    "A": 1942,
+    "B": 1373,
+    "days": 6,
+    "lgbm": {
+     "ok": true,
+     "fold": 3,
+     "model": "LGBMClassifier(fold3, frozen 2026-11-21)",
+     "scored": 3315,
+     "scored_pct": 100.0
+    }
+   }
+  },
+  {
+   "id": "V3_reproduces_p93",
+   "pass": true,
+   "detail": {
+    "A_SEQ": {
+     "alerts": {
+      "mine": 86,
+      "prev": 86,
+      "match": true
+     },
+     "captured": {
+      "mine": 17,
+      "prev": 17
+     },
+     "mean_pnl": {
+      "mine": -0.7015,
+      "prev": -0.7015
+     },
+     "match": true
+    },
+    "B_SEQ": {
+     "alerts": {
+      "mine": 90,
+      "prev": 90,
+      "match": true
+     },
+     "captured": {
+      "mine": 14,
+      "prev": 14
+     },
+     "mean_pnl": {
+      "mine": 0.0653,
+      "prev": 0.0653
+     },
+     "match": true
+    }
+   }
+  },
+  {
+   "id": "V4_arm_arithmetic",
+   "pass": true,
+   "detail": {
+    "A_SEQ": {
+     "alerts": 86,
+     "captures": 17,
+     "days_over_20": []
+    },
+    "B_SEQ": {
+     "alerts": 90,
+     "captures": 14,
+     "days_over_20": []
+    },
+    "C_GAPRS": {
+     "alerts": 89,
+     "captures": 18,
+     "days_over_20": []
+    },
+    "C_LGBM": {
+     "alerts": 77,
+     "captures": 6,
+     "days_over_20": []
+    },
+    "C_R1": {
+     "alerts": 74,
+     "captures": 12,
+     "days_over_20": []
+    }
+   }
+  },
+  {
+   "id": "V5_unused_slots",
+   "pass": true,
+   "detail": {
+    "A_SEQ": {
+     "unused": 34,
+     "alerts": 86
+    },
+    "B_SEQ": {
+     "unused": 30,
+     "alerts": 90
+    },
+    "C_GAPRS": {
+     "unused": 31,
+     "alerts": 89
+    },
+    "C_LGBM": {
+     "unused": 43,
+     "alerts": 77
+    },
+    "C_R1": {
+     "unused": 46,
+     "alerts": 74
+    }
+   }
+  },
+  {
+   "id": "V6_new_displaced_math",
+   "pass": true,
+   "detail": {
+    "C_GAPRS": {
+     "new_calc": 4,
+     "new_reported": 4,
+     "displaced_calc": 3,
+     "displaced_reported": 3
+    },
+    "C_LGBM": {
+     "new_calc": 4,
+     "new_reported": 4,
+     "displaced_calc": 15,
+     "displaced_reported": 15
+    },
+    "C_R1": {
+     "new_calc": 2,
+     "new_reported": 2,
+     "displaced_calc": 7,
+     "displaced_reported": 7
+    }
+   }
+  },
+  {
+   "id": "V7_frozen_thresholds",
+   "pass": true,
+   "detail": {
+    "frozen": {
+     "theta_A": 2.958,
+     "theta_B": 2.8571,
+     "theta_C_GAPRS": 2.897948,
+     "theta_C_LGBM": 0.822487,
+     "theta_C_R1": 3.8141
+    },
+    "eval": {
+     "theta_A": 2.958,
+     "theta_B": 2.8571,
+     "theta_C_GAPRS": 2.897948,
+     "theta_C_LGBM": 0.822487,
+     "theta_C_R1": 3.8141
+    }
+   }
+  },
+  {
+   "id": "V8_queue",
+   "pass": true,
+   "detail": {
+    "status": "done",
+    "steps": {
+     "plan": "ok",
+     "build": "ok",
+     "features": "ok",
+     "arms": "ok",
+     "metrics": "ok",
+     "decompose": "ok",
+     "publish": "ok"
+    },
+    "retests": {
+     "P91_KR_REBOUND_POPULATION_CAUSE_1": "waiting",
+     "P91_KR_REBOUND_EXIT_MISMATCH_CAUSE_2": "waiting",
+     "P91_US_REBOUND_SESSION_CAUSE_1": "waiting",
+     "P91_US_REBOUND_SAMPLE_CAUSE_2": "waiting",
+     "H-UP-MIX-COMPETE": "waiting",
+     "H-UP-MIX-LGBM-TAIL": "waiting"
+    }
+   }
+  },
+  {
+   "id": "V9_surfaces",
+   "pass": true,
+   "detail": {
+    "private_summary": "<WORKSPACE>/research/evaluation_summaries/daily_dev_latest.json",
+    "public_summary": "monitor/daily_dev_latest.json",
+    "same_task": true,
+    "block_has_task": true,
+    "block_has_mixed": true
+   }
+  },
+  {
+   "id": "V10_krus_hypotheses",
+   "pass": true,
+   "detail": {
+    "hypotheses": {
+     "P91_KR_REBOUND_POPULATION_CAUSE_1": "inconclusive",
+     "P91_KR_REBOUND_EXIT_MISMATCH_CAUSE_2": "inconclusive",
+     "P91_US_REBOUND_SESSION_CAUSE_1": "inconclusive",
+     "P91_US_REBOUND_SAMPLE_CAUSE_2": "inconclusive"
+    },
+    "kr_retests": 2,
+    "us_retests": 2,
+    "session_open_ep": {
+     "KR": 1795737600,
+     "US": 1795770000
+    },
+    "watch_state": "waiting",
+    "watch_due": []
+   }
+  },
+  {
+   "id": "V11_p91_shadow",
+   "pass": true,
+   "detail": {
+    "registered_at_utc": "2026-11-26T23:03:16.245949Z",
+    "last_tick": "2026-11-27T08:56:19",
+    "signals": 0,
+    "prospective": 0,
+    "catch_up": 0,
+    "fields_ok": true,
+    "verify_plan": {
+     "min_labelled": 200,
+     "min_days": 10,
+     "ci_lower_gt": 0.0,
+     "pf_gt": 1.05,
+     "excl_top3_gt": 0.0,
+     "note": "91차 사전등록 — 비거래 관측 전용, 승격 없음. live_enabled=false 유지."
+    }
+   }
+  },
+  {
+   "id": "V12_no_live_change",
+   "pass": true,
+   "detail": {
+    "p91": null,
+    "locks": {
+     "🚀-실시간-추천-발송-연결": null,
+     "📈-업비트-모의투자-분석": null
+    },
+    "note": "이 작업은 실주문·발송·동결 전략을 건드리지 않았다(코드 경로에 주문/발송 호출 없음)"
+   }
+  }
+ ],
+ "n_pass": 12,
+ "n_total": 12,
+ "result": "ALL_PASS"
+}

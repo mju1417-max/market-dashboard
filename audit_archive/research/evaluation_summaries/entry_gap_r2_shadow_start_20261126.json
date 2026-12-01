@@ -1,0 +1,309 @@
+{
+ "kind": "shadow_start_record",
+ "track": "UP_GEN3_ENTRY_GAP_R2",
+ "at_kst": "2026-11-26T18:57:16",
+ "directive": "research/directives/gpt_88th_shadow_and_recovery_20261126.md 1항",
+ "prereg": "research/.p88_track_b/shadow_prereg_UP_GEN3_ENTRY_GAP_R2.json",
+ "runner": {
+  "path": "research/shadow_entry_gap.py",
+  "sha256": "3ffb70b0636f732dff3f6895bf144623e9a1fad93277094af50ebcadfb7a496c",
+  "action_copy": "scheduled-actions/🔬-up-shadow-entry-gap-r2/runner/shadow_entry_gap.py",
+  "action_copy_identical": true
+ },
+ "action": {
+  "folder": "scheduled-actions/🔬-up-shadow-entry-gap-r2",
+  "registered": false,
+  "registration": "subagent not_available — main agent must run: scheduled-action register scheduled-actions/🔬-up-shadow-entry-gap-r2",
+  "schedule": "interval 5m + check.sh(AI 0원)",
+  "check_outcome": "quiet (exit 1)"
+ },
+ "first_cycle": {
+  "registered_at": "2026-11-26T17:10:00+09:00",
+  "measurement_from": "2026-11-26T17:10:00+09:00",
+  "first_cycle_at": "2026-11-26T18:50:16",
+  "first_cycle_is_this_run": false,
+  "n_candidates": 21,
+  "n_entered": {
+   "A": 20,
+   "B": 10,
+   "C": 9
+  },
+  "n_cancelled": 11,
+  "n_matured": 0,
+  "first_eval_due_kst": "2026-11-26T19:11:00",
+  "first_eval_basis": "가장 이른 모의 진입 + 120분(현행 만기)",
+  "status_at": "2026-11-26T18:56:32"
+ },
+ "first_cycle_research_copy": {
+  "registered_at": "2026-11-26T17:10:00+09:00",
+  "measurement_from": "2026-11-26T17:10:00+09:00",
+  "first_cycle_at": "2026-11-26T18:49:41",
+  "first_cycle_is_this_run": false,
+  "n_candidates": 21,
+  "n_entered": {
+   "A": 20,
+   "B": 10,
+   "C": 9
+  },
+  "n_cancelled": 11,
+  "n_matured": 0,
+  "first_eval_due_kst": "2026-11-26T19:11:00",
+  "first_eval_basis": "가장 이른 모의 진입 + 120분(현행 만기)",
+  "status_at": "2026-11-26T18:56:27"
+ },
+ "arms": {
+  "A": {
+   "entered": 20,
+   "n_matured": 0,
+   "mean_pct": null,
+   "pf": null
+  },
+  "B": {
+   "entered": 10,
+   "n_matured": 0,
+   "mean_pct": null,
+   "pf": null
+  },
+  "C": {
+   "entered": 9,
+   "n_matured": 0,
+   "mean_pct": null,
+   "pf": null
+  }
+ },
+ "cancelled": {
+  "n_cancelled": 11,
+  "n_cancelled_matured": 0,
+  "counterfactual_mean_pct": null,
+  "cancel_gap_mean_pct": 0.803
+ },
+ "judgement": {
+  "n_matured": 0,
+  "n_blocks": 0,
+  "days_elapsed": 1,
+  "matured_target": 200,
+  "min_blocks": 10,
+  "verdict": "running",
+  "interim_only": true,
+  "reasons": []
+ },
+ "diagnosis": {
+  "n_ledger_rows": 622,
+  "n_eligible": 21,
+  "n_usable": 21,
+  "n_entered_B": 10,
+  "n_cancelled_B": 11,
+  "ledger_last_run_at": "2026-11-26T18:55:06",
+  "ledger_new_signals_last_scan": 0,
+  "reason": "ok",
+  "detail": "후보 21건 → 모의 진입 10건(취소 11)"
+ },
+ "inputs": {
+  "gen3_rows": 622,
+  "eligible_since_registered": 21,
+  "receipt_verified": 21,
+  "n_unverified": 0,
+  "store_rows": 20,
+  "usable_pool": 21,
+  "n_unmatured_stale": 0
+ },
+ "sim_semantics": "cooldown_skip_no_slot | A:budget=20 fills | B:cancel_no_budget | C:cancel_uses_slot",
+ "measurement_note": "사전등록 확정 2026-11-26 17:10 KST 이후 신호만. 실제 5분 감시 가동(첫 회차)은 18:49~18:56. 17:10~18:49 신호도 규칙 설계 이후 Out-of-sample 이므로 포함(사전등록 logging 규칙).",
+ "mechanics_fixes": [
+  {
+   "what": "표본 저장소 신설",
+   "why": "GEN3 장부 CLOSED_KEEP=600(약 3.7일) → 저장소 없이는 10일 블록 판정 불가",
+   "how": "state/shadow_entry_gap.jsonl 에 신호 단위 행 보존(prereg logging.fields), 저장소∪장부로 측정, 원자 교체"
+  },
+  {
+   "what": "쿨다운 스킵 슬롯 회계 수정",
+   "why": "초안은 쿨다운으로 건너뛴 후보가 슬롯을 소모해 A팔이 20건을 못 채울 수 있었다",
+   "how": "쿨다운 스킵은 어떤 팔에서도 슬롯·예산을 쓰지 않음(A=체결20, C=후보슬롯20·취소는 슬롯 사용). 성숙 표본 0건 상태에서 고정",
+   "impact_today": "오늘 21건은 종목 중복이 없어 수치 영향 0"
+  },
+  {
+   "what": "취소군 반사실 손익 계산 정정",
+   "why": "미성숙 건이 pnl 0으로 섞여 반사실 평균이 0.0으로 나왔다",
+   "how": "성숙한 취소 건만 평균(n_cancelled_matured 별도 표기), 미성숙이면 null"
+  }
+ ],
+ "verification": {
+  "selftest": "9/9 PASS (budget_A·budget_B·cancel_slots_C·C_fewer_than_B·B_better_than_A·interim_not_verdict·final_needs_200_and_10·final_is_pass·cooldown_no_slot)",
+  "check_test": "scheduled-action check → outcome=quiet exit_code=1 (2회, 18:50:16·18:56:32)",
+  "verifier_branch_tests": {
+   "verdict_transition_pass": "exit 0 + 사실 출력",
+   "verdict_transition_stop": "exit 0 + 사실 출력",
+   "same_verdict_quiet": "exit 1",
+   "first_run": "exit 1",
+   "stale_status": "exit 3(경보)",
+   "empty_store_with_candidates": "exit 3(경보)"
+  },
+  "runtime_s": "1초 이내(60초 상한 대비 충분)"
+ },
+ "report_integration": {
+  "generator": "research/daily_report_generator.py",
+  "backup": "research/.bak_p88_pre_top3_20261126.py",
+  "generator_sha16": "7af424c7310d1b85",
+  "preview": {
+   "md": "tmp/preview_top3.md",
+   "json": "tmp/preview_top3.json",
+   "cutoff": "2026-11-27 04:00"
+  },
+  "lines": [
+   "**1) 첫 전진 표본 — 가동 중**: ENTRY_GAP R2 Shadow 후보 **21건**(영수증 검증 21·미검증 0) → 모의 진입 **B 10건** · A 20건 · 취소 11건(취소군 평균 갭 +0.803%) · 성숙 **0/200** · 블록 **0/10** · 판정 `running` · 첫 평가 예정 2026-11-26T19:11:00 · 마지막 회차 11-26 18:56(0분 전). 진단: 정상",
+   "**2) 멈춘 평가 재개 — 재개 안 됨**: UP 연구(자가발전) 마지막 평가 완료 **11-26 09:08**(`ROT_b2b2f72b0dd7`, 272시험·completed) 이후 평가 실행 **0건** · 그 뒤 회차 21회(partial 9 · no_new_data 8 · interrupted 3 · error 1) · 패널 적재 워터마크 11-26 17:32(원천 1분봉 최신 수신 2026-11-26 18:53) · 최근 회차 11-26 18:38 `no_new_data` — 마지막 평가 이후 약 8.4시간 입력 구간이 평가에 반영되지 않았다",
+   "**3) 추천 자격 차단 — 이중 잠김**: `live_enabled=false` · 승인 버전 0건 · 시장 개방 0/3 · 24h 실시간 추천 184건(UP 155·KR 28·US 1) → **발송 자격 0건** · 후보 게이트 (후보 1건, 11-26 18:46 회차): `version_approved` · `market_enabled` · `cost_adjusted_ci_low` · `baseline_improvement` · `cost_stress` · `latency_stress` · `drawdown_ok` · 시장별 이번 회차: 업비트 보낼 종목 없음 · 한국 보낼 종목 없음 · 미국 보낼 종목 없음"
+  ],
+  "raw": {
+   "entry_gap_r2": {
+    "state": "running",
+    "status_path": "<WORKSPACE>/scheduled-actions/🔬-up-shadow-entry-gap-r2/state/shadow_entry_gap_status.json",
+    "at_kst": "2026-11-26T18:56:32",
+    "input": {
+     "gen3_rows": 622,
+     "eligible_since_registered": 21,
+     "receipt_verified": 21,
+     "n_unverified": 0,
+     "store_rows": 20,
+     "usable_pool": 21,
+     "n_unmatured_stale": 0
+    },
+    "cycle": {
+     "registered_at": "2026-11-26T17:10:00+09:00",
+     "measurement_from": "2026-11-26T17:10:00+09:00",
+     "first_cycle_at": "2026-11-26T18:50:16",
+     "first_cycle_is_this_run": false,
+     "n_candidates": 21,
+     "n_entered": {
+      "A": 20,
+      "B": 10,
+      "C": 9
+     },
+     "n_cancelled": 11,
+     "n_matured": 0,
+     "first_eval_due_kst": "2026-11-26T19:11:00",
+     "first_eval_basis": "가장 이른 모의 진입 + 120분(현행 만기)"
+    },
+    "judgement": {
+     "n_matured": 0,
+     "n_blocks": 0,
+     "days_elapsed": 1,
+     "matured_target": 200,
+     "min_blocks": 10,
+     "verdict": "running",
+     "interim_only": true,
+     "reasons": []
+    },
+    "cancelled": {
+     "n_cancelled": 11,
+     "n_cancelled_matured": 0,
+     "counterfactual_mean_pct": null,
+     "cancel_gap_mean_pct": 0.803
+    },
+    "diagnosis": {
+     "n_ledger_rows": 622,
+     "n_eligible": 21,
+     "n_usable": 21,
+     "n_entered_B": 10,
+     "n_cancelled_B": 11,
+     "ledger_last_run_at": "2026-11-26T18:55:06",
+     "ledger_new_signals_last_scan": 0,
+     "reason": "ok",
+     "detail": "후보 21건 → 모의 진입 10건(취소 11)"
+    },
+    "arms": {
+     "A": {
+      "n": 0,
+      "entered": 20
+     },
+     "B": {
+      "n": 0,
+      "entered": 10
+     },
+     "C": {
+      "n": 0,
+      "entered": 9
+     }
+    }
+   },
+   "up_research_eval": {
+    "last_exec": {
+     "rotation_id": "ROT_b2b2f72b0dd7",
+     "evaluated_at": "2026-11-26 09:08:28",
+     "tested": 272,
+     "status": "completed"
+    },
+    "runs_after": 21,
+    "by_status": {
+     "error": 1,
+     "interrupted": 3,
+     "no_new_data": 8,
+     "partial": 9
+    },
+    "tested_after": 0,
+    "resumed": false,
+    "input_watermark": {
+     "last_bar_kst": "2026-11-26 17:32",
+     "updated_at": "2026-11-26 18:37:57"
+    },
+    "unevaluated_hours": 8.4,
+    "raw_1m_last_received": "2026-11-26 18:53",
+    "latest_run": {
+     "rotation_id": "ROT_b398b2e9b224",
+     "status": "no_new_data",
+     "run_status": "no_new_data",
+     "started_at": "2026-11-26 18:37:53",
+     "finished_at": "2026-11-26 18:38:04",
+     "deferred_steps": "[]"
+    }
+   },
+   "rec_gate": {
+    "at": "2026-11-26T18:56:34",
+    "live_enabled": false,
+    "approved_n": 0,
+    "gate_markets": {
+     "UP": false,
+     "KR": false,
+     "US": false
+    },
+    "recommendations_24h": {
+     "UP": 155,
+     "KR": 28,
+     "US": 1
+    },
+    "n_eligible_round": 0,
+    "categories": {
+     "UP": "보낼 종목 없음",
+     "KR": "보낼 종목 없음",
+     "US": "보낼 종목 없음"
+    },
+    "blocked_last_candidate_round": {
+     "version_approved": 1,
+     "market_enabled": 1,
+     "cost_adjusted_ci_low": 1,
+     "baseline_improvement": 1,
+     "cost_stress": 1,
+     "latency_stress": 1,
+     "drawdown_ok": 1
+    },
+    "last_candidate_round": {
+     "at": "2026-11-26T18:46:33",
+     "n_candidates": 1,
+     "n_ready": 1
+    },
+    "one_lines": [
+     "업비트: 보낼 종목 없음 — 평가 622건·실시간 후보 0 · 자격 0 (발송 비활성: live=False·승인 0건·mode=live)",
+     "한국주식: 보낼 종목 없음 — 평가 40건·실시간 후보 0 · 자격 0 (발송 비활성: live=False·승인 0건·mode=live)",
+     "미국주식: 보낼 종목 없음 — 평가 37건·실시간 후보 0 · 자격 0 (발송 비활성: live=False·승인 0건·mode=live)"
+    ]
+   }
+  }
+ },
+ "next": {
+  "first_eval_due_kst": "2026-11-26T19:11:00",
+  "matured_target": 200,
+  "blocks_target": 10,
+  "interim_days": 7,
+  "action": "등록 후 5분마다 자동 갱신. 성숙 200·블록 10 충족 시에만 판정. 7일은 중간 점검."
+ }
+}

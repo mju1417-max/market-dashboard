@@ -1,0 +1,271 @@
+{
+ "generated_at_kst": "2026-11-28T19:59:21",
+ "window": "최근 24h",
+ "markets": {
+  "UP": {
+   "evaluated_ledger": 649,
+   "candidates_24h": 335,
+   "ready": 4,
+   "eligible": 0,
+   "round_sent": 0,
+   "category": "발송 비활성·실패",
+   "reason": "실시간 후보 4·준비 4·자격 0 — 게이트 차단(version_approved,market_enabled,cost_adjusted_ci_low)",
+   "lock": "잠김(live_enabled=false·승인 0건·시장 닫힘)",
+   "tier_realtime": {
+    "실험 후보": 0,
+    "전진검증 중": 652,
+    "매수 검토 가능": 1,
+    "매수 부적합": 131
+   },
+   "signals_24h": 335,
+   "prospective_24h": 335,
+   "gate_evals_24h": 335,
+   "gate_failing_top": [
+    [
+     "version_approved",
+     335
+    ],
+    [
+     "market_enabled",
+     335
+    ],
+    [
+     "cost_adjusted_ci_low",
+     335
+    ],
+    [
+     "baseline_improvement",
+     335
+    ],
+    [
+     "cost_stress",
+     335
+    ],
+    [
+     "latency_stress",
+     335
+    ]
+   ],
+   "delivery_attempts_24h": 0,
+   "server_accepted_24h": 0,
+   "recv_lag_p50_sec": 295.0,
+   "recv_lag_p90_sec": 655.0,
+   "recv_lag_n": 335,
+   "zero_cause": "자격 0 — 335건 전부 게이트 탈락(승인·시장개방·비용차감 CI·기준선·스트레스·낙폭), 발송 잠금은 별도(잠김(live_enabled=false·승인 0건·시장 닫힘))"
+  },
+  "KR": {
+   "evaluated_ledger": 110,
+   "candidates_24h": 0,
+   "ready": 0,
+   "eligible": 0,
+   "round_sent": 0,
+   "category": "보낼 종목 없음",
+   "reason": "평가 110건·실시간 후보 0 · 자격 0 (발송 비활성: live=False·승인 0건·mode=live)",
+   "lock": "잠김(live_enabled=false·승인 0건·시장 닫힘)",
+   "tier_realtime": {
+    "실험 후보": 68,
+    "전진검증 중": 0,
+    "매수 검토 가능": 0,
+    "매수 부적합": 0
+   },
+   "signals_24h": 0,
+   "prospective_24h": 0,
+   "gate_evals_24h": 0,
+   "gate_failing_top": [],
+   "delivery_attempts_24h": 0,
+   "server_accepted_24h": 0,
+   "recv_lag_p50_sec": null,
+   "recv_lag_p90_sec": null,
+   "recv_lag_n": 0,
+   "zero_cause": "원장 신호 없음(장 마감·일봉 신호 0) → 후보 0 · 누적 등급은 실험 후보 68건"
+  },
+  "US": {
+   "evaluated_ledger": 37,
+   "candidates_24h": 0,
+   "ready": 0,
+   "eligible": 0,
+   "round_sent": 0,
+   "category": "보낼 종목 없음",
+   "reason": "평가 37건·실시간 후보 0 · 자격 0 (발송 비활성: live=False·승인 0건·mode=live)",
+   "lock": "잠김(live_enabled=false·승인 0건·시장 닫힘)",
+   "tier_realtime": {
+    "실험 후보": 0,
+    "전진검증 중": 1,
+    "매수 검토 가능": 0,
+    "매수 부적합": 0
+   },
+   "signals_24h": 0,
+   "prospective_24h": 0,
+   "gate_evals_24h": 0,
+   "gate_failing_top": [],
+   "delivery_attempts_24h": 0,
+   "server_accepted_24h": 0,
+   "recv_lag_p50_sec": null,
+   "recv_lag_p90_sec": null,
+   "recv_lag_n": 0,
+   "zero_cause": "원장 신호 소량(누적 37건) · 전략 미승인(1)"
+  }
+ },
+ "up_events": {
+  "n": 192,
+  "window": "2026-11-25~28",
+  "stage": {
+   "none": 159,
+   "post": 33
+  },
+  "data_in_hand": 84,
+  "data_in_hand_captured": 0,
+  "action_lag_p50_sec": 290.0,
+  "rise_left_p50_pct": 3.2395
+ },
+ "fixes": [
+  {
+   "id": "F1",
+   "what": "놓친 급등 귀속 정정 — 사건 시작 뒤에 받은 봉(음수 gap)을 '종목 선택'에서 '수집 지연'으로",
+   "before": "업비트 종목 선택 140건(그중 음수 gap 133건이 선택 실패로 둔갑)",
+   "after": "음수 gap은 수집 지연+사유 코드로 기록(선택 실패는 데이터가 손에 있던 건만)"
+  },
+  {
+   "id": "F2",
+   "what": "회차 '후보 0건' 사유 기록 — 원장 0행/커서 이후 신규 0을 구분해 원장에 남김",
+   "before": "'신규 신호 0 · 누적 N건'만 있어 0건 이유가 사라짐",
+   "after": "cycle_market.detail 에 '후보0 사유: 커서 이후 신규 원장 행 0(커서=…)' 기록"
+  }
+ ],
+ "shadow": {
+  "path": "scheduled-actions/🔬-p101c-급등-가속전조-shadow/state/shadow.json",
+  "rule": "P101C_UP_ACCEL_PRE_R1",
+  "n_signals": 2,
+  "n_filled": 1,
+  "n_closed": 0,
+  "pnl": null,
+  "ci_low": null,
+  "verdict": "전진검증 중 · 비거래",
+  "pre_capture_rate": 0.0,
+  "need": {
+   "labelled": "0/200",
+   "days": "0/10",
+   "ci_low": null
+  }
+ },
+ "ab": {
+  "A_gen3": {
+   "IS": {
+    "n_signals": 20,
+    "n_fillable": 18,
+    "fillable_rate": 0.9,
+    "n_no_bar": 0,
+    "n_expired": 2,
+    "n": 18,
+    "mean": 2.1608,
+    "ci_low": -1.789,
+    "ci_high": 6.1105,
+    "win": 0.6111,
+    "hit3": 0.1111,
+    "mfe_p50": 1.3527,
+    "mae_p50": -0.6466,
+    "delay_p50": 300
+   },
+   "OOS": {
+    "n_signals": 40,
+    "n_fillable": 35,
+    "fillable_rate": 0.875,
+    "n_no_bar": 0,
+    "n_expired": 5,
+    "n": 35,
+    "mean": -0.4322,
+    "ci_low": -0.9498,
+    "ci_high": 0.0855,
+    "win": 0.4,
+    "hit3": 0.0286,
+    "mfe_p50": 0.5263,
+    "mae_p50": -1.0152,
+    "delay_p50": 480
+   }
+  },
+  "B_p101c": {
+   "IS": {
+    "n_signals": 40,
+    "n_fillable": 13,
+    "fillable_rate": 0.325,
+    "n_no_bar": 0,
+    "n_expired": 27,
+    "n": 13,
+    "mean": 0.2141,
+    "ci_low": -0.8802,
+    "ci_high": 1.3085,
+    "win": 0.4615,
+    "hit3": 0.3077,
+    "mfe_p50": 2.2642,
+    "mae_p50": -1.5564,
+    "delay_p50": 240
+   },
+   "OOS": {
+    "n_signals": 40,
+    "n_fillable": 16,
+    "fillable_rate": 0.4,
+    "n_no_bar": 0,
+    "n_expired": 24,
+    "n": 16,
+    "mean": -0.9001,
+    "ci_low": -1.8029,
+    "ci_high": 0.0026,
+    "win": 0.25,
+    "hit3": 0.125,
+    "mfe_p50": 1.1719,
+    "mae_p50": -1.7095,
+    "delay_p50": 270
+   }
+  },
+  "capture_A": {
+   "IS": {
+    "events": 120,
+    "pre": 1,
+    "during": 0,
+    "post": 48,
+    "none": 71,
+    "pre_rate": 0.0083,
+    "lead_p50_min": 53.0
+   },
+   "OOS": {
+    "events": 72,
+    "pre": 0,
+    "during": 0,
+    "post": 16,
+    "none": 56,
+    "pre_rate": 0.0,
+    "lead_p50_min": null
+   }
+  },
+  "capture_B": {
+   "IS": {
+    "events": 120,
+    "pre": 4,
+    "during": 0,
+    "post": 50,
+    "none": 66,
+    "pre_rate": 0.0333,
+    "lead_p50_min": 29.0
+   },
+   "OOS": {
+    "events": 72,
+    "pre": 0,
+    "during": 0,
+    "post": 14,
+    "none": 58,
+    "pre_rate": 0.0,
+    "lead_p50_min": null
+   }
+  },
+  "cost_pct": 0.1999,
+  "budget": 20
+ },
+ "conclusion": {
+  "fixed": "놓친 급등 귀속 오분류(수집 지연→선택 실패)와 회차 0건 사유 미기록 2건을 고쳤다",
+  "actionable_candidates": "가속 전조 후보는 Shadow로 전진 중 — 현재 표본 2건/성숙 0건",
+  "cost_perf": "개선 미입증 — OOS 건당 GEN3 -0.4322%/건 vs 개선 -0.9001%/건 (진입 가능률 87.5% vs 40.0%, 같은 후보군·비용 0.1999%·하루 20건)",
+  "verdict": "승격 보류 — 비용 차감 CI 하한이 0을 넘지 못하고 진입 가능률이 3분의 1로 떨어짐",
+  "next_need": "개선안 성숙 200건·일 블록 10개·CI 하한>0 및 GEN3 대비 개선 확인"
+ },
+ "errors": []
+}

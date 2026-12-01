@@ -1,0 +1,325 @@
+{
+ "generated_at": "2026-11-23T19:55:04+09:00",
+ "n_checks": 34,
+ "n_pass": 34,
+ "n_fail": 0,
+ "verdict": "PASS",
+ "checks": [
+  {
+   "name": "manifest_8_files_sha",
+   "ok": true,
+   "detail": "8개 파일 SHA-256·크기 일치",
+   "evidence": null
+  },
+  {
+   "name": "gpt_unit_tests_11",
+   "ok": true,
+   "detail": "unittest 11/11 PASS (returncode=0)",
+   "evidence": [
+    "OK"
+   ]
+  },
+  {
+   "name": "us_premarket_repro",
+   "ok": true,
+   "detail": "선택 상한 2026-11-23T04:35:00-05:00 · 라벨 2026-11-23T16:00:00-05:00",
+   "evidence": null
+  },
+  {
+   "name": "preflight_read_only_flag",
+   "ok": true,
+   "detail": "read_only=True",
+   "evidence": null
+  },
+  {
+   "name": "gen3_scan_ratio_ge_90",
+   "ok": true,
+   "detail": "287/302 = 0.9503 · seed=True · truncated=False",
+   "evidence": null
+  },
+  {
+   "name": "gen3_distinct_runs_lt_12",
+   "ok": true,
+   "detail": "고유 회차 8회 (12회 요건 미달을 그대로 기록)",
+   "evidence": null
+  },
+  {
+   "name": "prod_signals_rows_and_null",
+   "ok": true,
+   "detail": "총 110행 · NULL 106행",
+   "evidence": {
+    "total": 110,
+    "null": 106
+   }
+  },
+  {
+   "name": "receipts_column_mismatch_reproduced",
+   "ok": true,
+   "detail": "upbit bar_receipts(symbol=?) → no such column: symbol",
+   "evidence": null
+  },
+  {
+   "name": "up_receipts_column_is_market",
+   "ok": true,
+   "detail": "columns=['market', 'bar_ts', 'received_at']",
+   "evidence": null
+  },
+  {
+   "name": "up_receipts_recoverable_40",
+   "ok": true,
+   "detail": "UP 75행 중 사후 조회 가능 40건 · 인과 위반 0건 · 지연 7~423초",
+   "evidence": {
+    "latency_min_s": 7,
+    "latency_max_s": 423,
+    "latency_median_s": 132
+   }
+  },
+  {
+   "name": "kr_panel_behind_collector",
+   "ok": true,
+   "detail": "KR 패널 최신봉 11-23 13:14 < 수집기 11-23 15:44 · 격차 2.50시간",
+   "evidence": {
+    "panel_rows": 117437,
+    "panel_max": 1795407240,
+    "collector_max": 1795416240
+   }
+  },
+  {
+   "name": "kr_next_stage_rotate",
+   "ok": true,
+   "detail": "next_stage={'KR': 'rotate', 'US': 'rotate', 'UP': 'shadow_settle'}",
+   "evidence": {
+    "KR": "rotate",
+    "US": "rotate",
+    "UP": "shadow_settle"
+   }
+  },
+  {
+   "name": "kr_s16_no_fill_decomposition",
+   "ok": true,
+   "detail": "skipped_slots 289 + pending 28 + duplicate 3 = 320",
+   "evidence": {
+    "statuses": {
+     "entered": 6,
+     "skipped_slots": 289,
+     "skipped_duplicate": 3,
+     "recovery_backfill": 6,
+     "pending": 28
+    }
+   }
+  },
+  {
+   "name": "kr_s16_identity_gap_9",
+   "ok": true,
+   "detail": "332 − (entries 3 + no_fill 320) = 9 (replay 제외 9건이 집계에서 누락)",
+   "evidence": null
+  },
+  {
+   "name": "kr_s16_no_run_on_1119",
+   "ok": true,
+   "detail": "runs/ = ['20261116T000915Z', '20261116T002502Z', '20261116T004001Z', '20261116T011025Z', '20261116T014020Z', '20261116T015502Z', '20261116T024001Z', '20261116T025528Z', '20261116T031012Z', '20261116T032509Z', '20261116T035514Z', '20261116T044004Z', '20261116T054022Z', '20261116T055525Z', '20261116T061020Z', '20261116T064013Z', '20261116T065452Z', '20261117T000258Z', '20261117T000744Z', '20261117T001237Z', '20261117T001808Z', '20261117T002253Z', '20261117T002723Z', '20261117T003244Z', '20261117T003740Z', '20261117T004240Z', '20261117T004803Z', '20261117T010255Z', '20261117T012243Z', '20261117T013008Z', '20261117T014255Z', '20261117T015743Z', '20261117T020305Z', '20261117T023239Z', '20261117T030208Z', '20261117T033200Z', '20261117T040137Z', '20261117T043208Z', '20261117T045149Z', '20261117T050202Z', '20261117T053148Z', '20261117T060134Z', '20261117T061657Z', '20261117T063153Z', '20261117T063641Z', '20261117T065122Z', '20261118T000451Z', '20261118T003422Z', '20261118T010451Z', '20261118T013450Z', '20261118T023423Z', '20261118T030554Z', '20261118T033604Z', '20261118T040437Z', '20261118T043104Z', '20261118T050628Z', '20261118T053125Z', '20261118T060605Z', '20261118T063631Z', '20261118T064900Z', '20261118T103932Z', '20261118T104537Z', '20261120T065104Z', '20261123T065128Z']",
+   "evidence": [
+    "20261116T000915Z",
+    "20261116T002502Z",
+    "20261116T004001Z",
+    "20261116T011025Z",
+    "20261116T014020Z",
+    "20261116T015502Z",
+    "20261116T024001Z",
+    "20261116T025528Z",
+    "20261116T031012Z",
+    "20261116T032509Z",
+    "20261116T035514Z",
+    "20261116T044004Z",
+    "20261116T054022Z",
+    "20261116T055525Z",
+    "20261116T061020Z",
+    "20261116T064013Z",
+    "20261116T065452Z",
+    "20261117T000258Z",
+    "20261117T000744Z",
+    "20261117T001237Z",
+    "20261117T001808Z",
+    "20261117T002253Z",
+    "20261117T002723Z",
+    "20261117T003244Z",
+    "20261117T003740Z",
+    "20261117T004240Z",
+    "20261117T004803Z",
+    "20261117T010255Z",
+    "20261117T012243Z",
+    "20261117T013008Z",
+    "20261117T014255Z",
+    "20261117T015743Z",
+    "20261117T020305Z",
+    "20261117T023239Z",
+    "20261117T030208Z",
+    "20261117T033200Z",
+    "20261117T040137Z",
+    "20261117T043208Z",
+    "20261117T045149Z",
+    "20261117T050202Z",
+    "20261117T053148Z",
+    "20261117T060134Z",
+    "20261117T061657Z",
+    "20261117T063153Z",
+    "20261117T063641Z",
+    "20261117T065122Z",
+    "20261118T000451Z",
+    "20261118T003422Z",
+    "20261118T010451Z",
+    "20261118T013450Z",
+    "20261118T023423Z",
+    "20261118T030554Z",
+    "20261118T033604Z",
+    "20261118T040437Z",
+    "20261118T043104Z",
+    "20261118T050628Z",
+    "20261118T053125Z",
+    "20261118T060605Z",
+    "20261118T063631Z",
+    "20261118T064900Z",
+    "20261118T103932Z",
+    "20261118T104537Z",
+    "20261120T065104Z",
+    "20261123T065128Z"
+   ]
+  },
+  {
+   "name": "gen3_closed_internal_consistency",
+   "ok": true,
+   "detail": "verify 시점 실제 청산 520건(원장 n_closed 520) · 평균 -0.1274% · 배열 547 (no_fill 27) · 보고 스냅숏 520건",
+   "evidence": {
+    "now_n_closed": 520,
+    "snapshot": {
+     "n_closed": 520,
+     "n_closed_stats": 520,
+     "avg_net_pct": -0.1274,
+     "sum_net_pct": -66.27,
+     "closed_array": 547,
+     "no_fill_in_closed": 27,
+     "last_run_at": "2026-11-23T19:49:52",
+     "captured_at": "2026-11-23T19:56+09:00"
+    },
+    "drift": 0
+   }
+  },
+  {
+   "name": "edge_cases_9_pass",
+   "ok": true,
+   "detail": "9/9 PASS",
+   "evidence": null
+  },
+  {
+   "name": "bench_equivalence",
+   "ok": true,
+   "detail": "2026-11-23T10:12:00 일치",
+   "evidence": null
+  },
+  {
+   "name": "bench_group_faster_than_global",
+   "ok": true,
+   "detail": "group 228.1ms < global 1366.4ms",
+   "evidence": null
+  },
+  {
+   "name": "bench_cold_incident_29s",
+   "ok": true,
+   "detail": "GROUP BY 콜드 29.854초 관측(2.5초 예산 초과 실증)",
+   "evidence": null
+  },
+  {
+   "name": "fresh_symbol_coverage_302",
+   "ok": true,
+   "detail": "302종목 중 15분 이내 신선 201 (66.6%) · 30분 264",
+   "evidence": null
+  },
+  {
+   "name": "mismatch_closed_overcount_26",
+   "ok": true,
+   "detail": "7트랙 대시보드 delta 0 · GEN3 closed 배열 26건 과대",
+   "evidence": null
+  },
+  {
+   "name": "p70_research_ledger_exists_6h_24h_72h",
+   "ok": true,
+   "detail": "tables=['predictions', 'outcomes', 'prediction_status', 'status_history', 'ticks', 'symbol_receipts', 'confirm_runs', 'run_meta', 'outcomes_tsl', 'pred_touch', 'status_change', 'pred_status_seed'] · predictions=1127",
+   "evidence": null
+  },
+  {
+   "name": "p70_live_receipt_proven_100",
+   "ok": true,
+   "detail": "P70 라이브 예측 1127건 중 receipt_proven=1 1127건",
+   "evidence": null
+  },
+  {
+   "name": "p70_live_2h_confirmed_299",
+   "ok": true,
+   "detail": "2h 확정 299건 평균 순손익 -0.582%",
+   "evidence": null
+  },
+  {
+   "name": "p70_live_6h24h72h_not_matured",
+   "ok": true,
+   "detail": "6h/24h/72h NOT_MATURED 1122/1122/1122",
+   "evidence": {
+    "24h:NOT_MATURED": 1122,
+    "24h:NO_DATA": 5,
+    "6h:NOT_MATURED": 1122,
+    "6h:NO_DATA": 5,
+    "72h:NOT_MATURED": 1122,
+    "72h:NO_DATA": 5
+   }
+  },
+  {
+   "name": "research_candidates_all_rejected",
+   "ok": true,
+   "detail": "candidate_trials 6256행 전부 rejected",
+   "evidence": null
+  },
+  {
+   "name": "no_write_in_production_connected.py",
+   "ok": true,
+   "detail": "원본 파일 내용만 검사(수정 없음)",
+   "evidence": null
+  },
+  {
+   "name": "no_write_in_research_universe.py",
+   "ok": true,
+   "detail": "원본 파일 내용만 검사(수정 없음)",
+   "evidence": null
+  },
+  {
+   "name": "p74_scripts_read_only",
+   "ok": true,
+   "detail": "보호 DB를 여는 스크립트 전부 mode=ro · rw/rwc 사용 0 · 예외(임시 합성 DB만 쓰는 스크립트): ['p74_collector_bench.py', 'p74_fresh_symbol_coverage.py', 'p74_signal_mismatch_reconcile.py', 'p74_universe_edge_tests.py', 'p74_build_bundle.py', 'verify_p74.py']",
+   "evidence": {
+    "writable_offenders": []
+   }
+  },
+  {
+   "name": "frozen_strategies_untouched",
+   "ok": true,
+   "detail": "동결 전략 파일 mtime 이 작업 시작(19:00) 이전",
+   "evidence": null
+  },
+  {
+   "name": "report_exists",
+   "ok": true,
+   "detail": "gpt_74th_report_20261123.md 31985 bytes",
+   "evidence": null
+  },
+  {
+   "name": "bundle_exists",
+   "ok": true,
+   "detail": "gpt_74th_bundle_20261123.json 66285 bytes",
+   "evidence": null
+  },
+  {
+   "name": "report_has_performance_table",
+   "ok": true,
+   "detail": "보고서 최상단에 3시장 비용차감 성과표 배치",
+   "evidence": null
+  }
+ ]
+}

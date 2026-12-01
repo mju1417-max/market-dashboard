@@ -1,0 +1,515 @@
+{
+ "generated_at": "2026-11-21 06:29:53",
+ "note": "코드·예산 변경 없음 — 측정·시뮬레이션만(US Hot 85·수집 예산 38초 불변)",
+ "plan_A_current": {
+  "queue_stats": {
+   "at": "2026-11-21T06:28:23.912136+09:00",
+   "processed": 203,
+   "cap": 250,
+   "tag_counts": {
+    "hot": 89,
+    "res": 45,
+    "rot": 69
+   },
+   "elapsed_s": 38.07,
+   "errors": 0,
+   "throttled": 0,
+   "avg_req_sec": 0.1252,
+   "next_symbol": "AFG",
+   "total_cycles": 107,
+   "research_n": 60,
+   "research_fetched": 60,
+   "research_source": "selfdev_prod_universe",
+   "lag_research_median_s": 0.0,
+   "lag_research_p90_s": 0.0,
+   "lag_other_median_s": 4504.7,
+   "lag_other_p90_s": 6486.9,
+   "lag_research_n": 60,
+   "lag_other_n": 1435
+  },
+  "cursor": {
+   "next_symbol": "AFG",
+   "next_idx": 771,
+   "total_cycles": 107,
+   "universe_size": 1500,
+   "last_batch_processed": 203,
+   "last_batch_errors": 0,
+   "fetch_cap": 250,
+   "last_avg_req_sec": 0.125,
+   "throttle_until": 0.0,
+   "last_run_at": "2026-11-21T06:28:23.912136+09:00"
+  },
+  "measured": {
+   "fetch_log_symbols": 2165,
+   "ages_known": 2165,
+   "research_n": 60,
+   "research_age": {
+    "n": 60,
+    "median": 89.833425,
+    "p90": 89.833425,
+    "max": 89.833425
+   },
+   "other_age": {
+    "n": 2105,
+    "median": 6120.610227,
+    "p90": 245846.607266,
+    "max": 371282.889443
+   },
+   "candles_1m_rows": 5166330,
+   "bad_timestamp_samples": [],
+   "bad_timestamp_n": 0,
+   "sample_last_fetched": [
+    "2026-11-21T06:28:23.912136+09:00",
+    "2026-11-21T06:28:23.912136+09:00"
+   ]
+  },
+  "rotation_cycle_min_p90": 4097.4,
+  "max_age_min": 6188.0,
+  "rotation_stale_ge_420s_pct": 0.9007,
+  "age_note": "최대 나이는 상장폐지·거래정지·dead_symbols(하루 단위 제외 목록)가 섞여 순환 주기를 대표하지 않는다 — 순환 주기는 회차 처리량(rot/회)으로 계산한다.",
+  "throughput": {
+   "processed_per_round": 203,
+   "cap": 250,
+   "elapsed_s": 38.07,
+   "util": 0.711,
+   "hot": 89,
+   "research": 45,
+   "rotation": 69
+  },
+  "projection": {
+   "research_refresh_min": 6.7,
+   "full_pool_cycle_min": 108.7
+  }
+ },
+ "plan_B_batch_api": {
+  "limit_probe": {
+   "20": {
+    "status": 200,
+    "bytes": 145861,
+    "sec": 0.107,
+    "head": "{\"NVDA\":{\"timestamp\":[1795185000,1795185060,1795185120,1795185180,1795185240,1795185300,1795185360,1795185420,1795185480"
+   },
+   "30": {
+    "status": 400,
+    "bytes": 0,
+    "sec": 0.069,
+    "head": "{\"spark\":{\"result\":null,\"error\":{\"code\":\"Bad Request\",\"description\":\"Number of symbols needs to be less than or equal to 20\"}}}"
+   },
+   "60": {
+    "status": 400,
+    "bytes": 0,
+    "sec": 0.058,
+    "head": "{\"spark\":{\"result\":null,\"error\":{\"code\":\"Bad Request\",\"description\":\"Number of symbols needs to be less than or equal to 20\"}}}"
+   }
+  },
+  "endpoints": {
+   "v7_quote": {
+    "status": 401,
+    "bytes": 0,
+    "sec": 0.07,
+    "head": "{\"finance\":{\"result\":null,\"error\":{\"code\":\"Unauthorized\",\"description\":\"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback\"}}}"
+   },
+   "v6_quote": {
+    "status": 404,
+    "bytes": 0,
+    "sec": 0.06,
+    "head": "{\"finance\":{\"result\":null,\"error\":{\"code\":\"Not Found\",\"description\":\"HTTP 404 Not Found\"}}}"
+   },
+   "v8_spark": {
+    "status": 200,
+    "bytes": 36414,
+    "sec": 0.08,
+    "head": "{\"NVDA\":{\"timestamp\":[1795185000,1795185060,1795185120,1795185180,1795185240,1795185300,1795185360,1795185420,1795185480"
+   },
+   "v7_spark": {
+    "status": 200,
+    "bytes": 41619,
+    "sec": 0.074,
+    "head": "{\"spark\":{\"result\":[{\"symbol\":\"MU\",\"response\":[{\"meta\":{\"currency\":\"USD\",\"symbol\":\"MU\",\"exchangeName\":\"NMS\",\"fullExchang"
+   },
+   "chart_1m_single": {
+    "status": 200,
+    "bytes": 52278,
+    "sec": 0.038,
+    "head": "{\"chart\":{\"result\":[{\"meta\":{\"currency\":\"USD\",\"symbol\":\"NVDA\",\"exchangeName\":\"NMS\",\"fullExchangeName\":\"NasdaqGS\",\"instru"
+   },
+   "screener": {
+    "status": 200,
+    "bytes": 75631,
+    "sec": 0.119,
+    "head": "{\"finance\":{\"result\":[{\"id\":\"ec5bebb9-b7b2-4474-9e5c-3e258b61cbe6\",\"title\":\"Day Gainers\",\"description\":\"Discover the equ"
+   }
+  },
+  "payload_fields": {
+   "note": "v7/v8 spark 는 close 만 준다(open/high/low/volume 없음) → 캔들 적재 불가, 감시·신선도 계층에만 사용 가능",
+   "source": "v7/finance/spark indicators.quote keys = ['close'], v8 spark fields = timestamp·close 등"
+  },
+  "verdict": {
+   "batch_available": true,
+   "max_batch": 20,
+   "quote_v7_unauthorized": true,
+   "can_replace_candles": false,
+   "can_accelerate_watch": true,
+   "recommendation": "계층형(감시=spark 20개 배치, 적재=chart 1종목/요청)은 **가능**. 연구 60종목 신선도 확인 비용은 60회→3회(약 1/20). 캔들 적재는 여전히 종목당 1회가 필요하므로 '수집 예산'을 줄이지는 않는다."
+  },
+  "research_60_via_batches": {
+   "calls": 3,
+   "ok": 3,
+   "statuses": [
+    200,
+    200,
+    200
+   ],
+   "bytes": 429557,
+   "sec": 0.284,
+   "per_symbol_req": 0.05
+  }
+ },
+ "plan_C_dynamic": {
+  "window": {
+   "from_ts": 1794950875,
+   "to_ts": "2026-11-20T21:27:55Z",
+   "days": 3,
+   "rows": 1599610,
+   "symbols": 1854,
+   "sql_sec": 4.19
+  },
+  "score": {
+   "weights": {
+    "surge": 0.45,
+    "volatility": 0.35,
+    "liquidity": 0.2
+   },
+   "definition": "surge=5봉(5분) 안 +5% 발생 횟수 log, volatility=(max high-min low)/avg close, liquidity=avg(close×volume) log — 3일 창, 60봉 이상 종목만"
+  },
+  "top20": [
+   {
+    "symbol": "ENVXW",
+    "score": 7.9392,
+    "surges": 94,
+    "range_pct": 1.8424,
+    "tv_musd": 0.0,
+    "in_research60": false
+   },
+   {
+    "symbol": "SOS",
+    "score": 7.4652,
+    "surges": 17,
+    "range_pct": 2.149,
+    "tv_musd": 0.0,
+    "in_research60": false
+   },
+   {
+    "symbol": "LVWR",
+    "score": 6.3442,
+    "surges": 107,
+    "range_pct": 1.1369,
+    "tv_musd": 0.1,
+    "in_research60": false
+   },
+   {
+    "symbol": "AKAN",
+    "score": 6.1867,
+    "surges": 94,
+    "range_pct": 1.0688,
+    "tv_musd": 0.2,
+    "in_research60": false
+   },
+   {
+    "symbol": "SLDPW",
+    "score": 5.7375,
+    "surges": 36,
+    "range_pct": 1.439,
+    "tv_musd": 0.0,
+    "in_research60": false
+   },
+   {
+    "symbol": "INHD",
+    "score": 4.9294,
+    "surges": 45,
+    "range_pct": 0.8844,
+    "tv_musd": 0.1,
+    "in_research60": false
+   },
+   {
+    "symbol": "CUE",
+    "score": 4.2876,
+    "surges": 51,
+    "range_pct": 0.6403,
+    "tv_musd": 0.0,
+    "in_research60": false
+   },
+   {
+    "symbol": "SNDK",
+    "score": 4.1419,
+    "surges": 0,
+    "range_pct": 1.3989,
+    "tv_musd": 22.5,
+    "in_research60": true
+   },
+   {
+    "symbol": "SKYA",
+    "score": 4.013,
+    "surges": 29,
+    "range_pct": 0.691,
+    "tv_musd": 0.0,
+    "in_research60": false
+   },
+   {
+    "symbol": "GMM",
+    "score": 3.8955,
+    "surges": 56,
+    "range_pct": 0.4998,
+    "tv_musd": 0.0,
+    "in_research60": false
+   },
+   {
+    "symbol": "OPENZ",
+    "score": 3.7318,
+    "surges": 36,
+    "range_pct": 0.7287,
+    "tv_musd": 0.0,
+    "in_research60": false
+   },
+   {
+    "symbol": "HIHO",
+    "score": 3.2897,
+    "surges": 31,
+    "range_pct": 0.4901,
+    "tv_musd": 0.0,
+    "in_research60": false
+   },
+   {
+    "symbol": "GDHG",
+    "score": 3.2844,
+    "surges": 8,
+    "range_pct": 0.8969,
+    "tv_musd": 0.0,
+    "in_research60": false
+   },
+   {
+    "symbol": "CLRO",
+    "score": 3.2783,
+    "surges": 16,
+    "range_pct": 0.5666,
+    "tv_musd": 0.1,
+    "in_research60": false
+   },
+   {
+    "symbol": "TROX",
+    "score": 3.2525,
+    "surges": 21,
+    "range_pct": 0.5015,
+    "tv_musd": 0.1,
+    "in_research60": false
+   },
+   {
+    "symbol": "SLS",
+    "score": 2.9394,
+    "surges": 10,
+    "range_pct": 0.498,
+    "tv_musd": 0.5,
+    "in_research60": false
+   },
+   {
+    "symbol": "OPENL",
+    "score": 2.9124,
+    "surges": 40,
+    "range_pct": 0.4163,
+    "tv_musd": 0.0,
+    "in_research60": false
+   },
+   {
+    "symbol": "MERC",
+    "score": 2.9117,
+    "surges": 37,
+    "range_pct": 0.3749,
+    "tv_musd": 0.0,
+    "in_research60": false
+   },
+   {
+    "symbol": "ERAS",
+    "score": 2.9004,
+    "surges": 21,
+    "range_pct": 0.333,
+    "tv_musd": 0.2,
+    "in_research60": false
+   },
+   {
+    "symbol": "TGE",
+    "score": 2.831,
+    "surges": 32,
+    "range_pct": 0.3996,
+    "tv_musd": 0.0,
+    "in_research60": false
+   }
+  ],
+  "sims": {
+   "85": {
+    "top_k": 85,
+    "rest": 1769,
+    "per_round_needed": 135,
+    "per_round_with_cap": 135,
+    "req_sec": 0.133,
+    "round_sec": 18.0,
+    "rest_cycle_h": 2.95,
+    "top_k_research_hit": 5,
+    "top_k_surge_share": 0.794,
+    "top_k_liquidity_share": 0.267
+   },
+   "120": {
+    "top_k": 120,
+    "rest": 1734,
+    "per_round_needed": 169,
+    "per_round_with_cap": 169,
+    "req_sec": 0.133,
+    "round_sec": 22.5,
+    "rest_cycle_h": 2.95,
+    "top_k_research_hit": 11,
+    "top_k_surge_share": 0.882,
+    "top_k_liquidity_share": 0.449
+   },
+   "150": {
+    "top_k": 150,
+    "rest": 1704,
+    "per_round_needed": 198,
+    "per_round_with_cap": 198,
+    "req_sec": 0.133,
+    "round_sec": 26.3,
+    "rest_cycle_h": 2.96,
+    "top_k_research_hit": 16,
+    "top_k_surge_share": 0.921,
+    "top_k_liquidity_share": 0.49
+   }
+  },
+  "coverage": {
+   "85": {
+    "events": 226,
+    "event_bars": 1523,
+    "covered_bars": 1210,
+    "coverage": 0.7945
+   },
+   "120": {
+    "events": 226,
+    "event_bars": 1523,
+    "covered_bars": 1343,
+    "coverage": 0.8818
+   },
+   "150": {
+    "events": 226,
+    "event_bars": 1523,
+    "covered_bars": 1403,
+    "coverage": 0.9212
+   }
+  },
+  "caveat": "점수는 3일 창 실측이라 레짐 변화에 민감하다 — 상위 k 고정이 아니라 '최소 순환 보장 + 점수 상위' 혼합이 안전하다. 호출 예산은 여전히 종목당 1회."
+ },
+ "universe_diff": {
+  "univ_39_150": {
+   "n": 150,
+   "version": "research_universe/1.0.0",
+   "cutoff": "2026-11-21T06:00:00+09:00",
+   "method": "컷오프 이전 누적 거래대금(close×volume) 내림차순, 가격 하한 미만 제외, 컷오프 이후 봉·미래 상장/생존정보 미사용"
+  },
+  "univ_current_60": {
+   "n": 60
+  },
+  "intersection": 60,
+  "only_150": [
+   "AAL",
+   "ABBV",
+   "ABNB",
+   "ABT",
+   "ACN",
+   "ADBE",
+   "ADI",
+   "ANET",
+   "APH",
+   "APP",
+   "ARM",
+   "AXP",
+   "BA",
+   "BLK",
+   "BMY",
+   "C",
+   "CB",
+   "CBOE",
+   "CBRS",
+   "CIEN",
+   "CLS",
+   "COF",
+   "COIN",
+   "COP",
+   "CVS",
+   "DE",
+   "DHR",
+   "ETN",
+   "FCX",
+   "FIX",
+   "GE",
+   "GLW",
+   "HOOD",
+   "HPE",
+   "HUM",
+   "HWM",
+   "IBM",
+   "IONQ",
+   "IREN",
+   "KDP",
+   "KLAC",
+   "LMT",
+   "LOW",
+   "MCD",
+   "MCK",
+   "MPC",
+   "MPWR",
+   "MRK",
+   "MRNA",
+   "MS",
+   "NEE",
+   "NEM",
+   "NKE",
+   "NOW",
+   "NU",
+   "NVO",
+   "NXPI",
+   "OXY",
+   "PEP",
+   "PFE",
+   "PM",
+   "PSX",
+   "PWR",
+   "RKLB",
+   "RTX",
+   "SCHW",
+   "SHOP",
+   "SHW",
+   "SMCI",
+   "SNOW",
+   "SO",
+   "SYK",
+   "T",
+   "TDG",
+   "TGT",
+   "TMO",
+   "TRV",
+   "TT",
+   "TTWO",
+   "TXN",
+   "UBER",
+   "UNP",
+   "UPS",
+   "VLO",
+   "VZ",
+   "WCN",
+   "WDC",
+   "WELL",
+   "WFC",
+   "XEL"
+  ],
+  "only_60": [],
+  "jaccard": 0.4,
+  "note": "39차 150종목은 컷오프까지 누적 거래대금 상위 — 60종목은 그 라인을 좁힌 부분집합 계열이지만 일부는 60에만 있다(수집·연구 중 추가된 종목·소급 상장 등)."
+ },
+ "sec": 9.1
+}

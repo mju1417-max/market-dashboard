@@ -1,0 +1,695 @@
+{
+ "kind": "gpt_91st_track_b_backdata",
+ "generated_at_kst": "2026-11-27T07:08:25+09:00",
+ "directive": "research/directives/gpt_91st_post04am_and_priority_20261127.md (items 1,3)",
+ "boundaries": {
+  "prod_db_writes": 0,
+  "live_trading_touched": false,
+  "telegram_sent": false,
+  "scheduled_action_files_modified": [],
+  "scratch_root": "research/.p91_track_b/"
+ },
+ "item1_up_split_precheck": {
+  "measured_at_kst": "2026-11-27T07:08:25+09:00",
+  "db_path": "scheduled-actions/📈-업비트-모의투자-분석/state/upbit_1m.db",
+  "bytes": 413286400,
+  "mib": 394.141,
+  "cap_bytes": 536870912,
+  "pct_of_cap": 76.98,
+  "trigger_bytes": 429496729,
+  "trigger_mib": 409.6,
+  "mib_to_trigger": 15.459,
+  "trigger_reached": false,
+  "aux": {
+   "journal": null,
+   "wal": 0,
+   "shm": 32768
+  },
+  "disk": {
+   "df_used_pct": 1,
+   "avail_reported_gib": 8589931542.9,
+   "note": "overlay 파일시스템 — 여유 2GiB 조건 통과"
+  },
+  "archive": {
+   "path": "scheduled-actions/📈-업비트-모의투자-분석/state/archive",
+   "files": 0,
+   "note": "첫 백업은 16:00 실행이 만든다"
+  },
+  "engine_workdir_exists": false,
+  "approval": {
+   "approval_no": "msg_19490",
+   "approved_at": "2026-11-27T06:42:49+09:00",
+   "approved_by": "moonjeongug4 (#18983 -> #19490)"
+  },
+  "schedule": {
+   "next_run_at_utc": "2026-11-27T07:00:00Z",
+   "next_run_at_kst": "2026-11-27T16:00:00+09:00",
+   "last_finished_run_at_utc": "2026-11-26T18:10:00Z",
+   "repeat": "once"
+  },
+  "engine": {
+   "path": "research/p88_up_split_v2.py",
+   "bytes": 41156,
+   "lines": 779,
+   "mtime_kst": "2026-11-26T19:52",
+   "compile": "OK",
+   "phases": [
+    "preflight",
+    "backup",
+    "build",
+    "verify",
+    "swap",
+    "post",
+    "manifest",
+    "rollback-test",
+    "inflow"
+   ],
+   "prod_guard": "--prod-approval 없으면 운영 경로 즉시 거부(실행 확인)"
+  },
+  "sandbox_preflight": {
+   "state_dir": "research/.p91_track_b/up_sbx/state",
+   "safe_to_proceed": true,
+   "guards": {
+    "no_rollback_journal": true,
+    "wal_checkpointed": true,
+    "quick_ok": true,
+    "headroom_ok": true,
+    "collector_idle": true
+   },
+   "rows": 2403390,
+   "markets": 303,
+   "receipts": 815302,
+   "fetch_log": 303,
+   "min_ts_kst": "2026-11-09T07:02:00",
+   "max_ts_kst": "2026-11-27T06:57:00",
+   "quick_check": "ok",
+   "journal_mode": "wal",
+   "freelist": 0,
+   "page_size": 4096,
+   "sha256": "c8b3b7a335b5c451f6a6366b5da680e3fe552451b27990c9823ccb471026bf5f",
+   "collector": {
+    "heartbeat": "2026-11-27 06:59:03 KST\tquiet\t29s\tsched_delay=54s\tcollect=backfill@end23.7s\tleft=210",
+    "age_sec": 390,
+    "idle_ok": true,
+    "db_mtime_age_sec": 393.8
+   }
+  },
+  "growth": {
+   "sample_0640_mib": 393.77,
+   "sample_0704_mib": 394.141,
+   "mib_per_hour": 1.0,
+   "projection_1600_mib": 403.0,
+   "headroom_at_1600_mib": 6.6,
+   "note": "추정 — 변동성·백필 구간에서는 더 빨라질 수 있음"
+  }
+ },
+ "item2_kr_coverage": {
+  "denominator": 3210,
+  "denominator_source": "kr_1m.db fetch_log 고유 종목",
+  "snapshot_universe_last_run": 3140,
+  "definitions": {
+   "stage1": "09:00~cut 1분봉 1개 이상",
+   "stage2": "봉시각+120초 이내 최초 수신 봉 1개 이상",
+   "stage3a": "cut 기준 마지막 봉 5분 이내",
+   "stage3b": "장마감 재탐색 surge PUBLISHED completed_count"
+  },
+  "daily": {
+   "2026-11-23": {
+    "held": 3098,
+    "on_time": 311,
+    "fresh": 116,
+    "rescan": null
+   },
+   "2026-11-24": {
+    "held": 3085,
+    "on_time": 244,
+    "fresh": 116,
+    "rescan": 3111
+   },
+   "2026-11-25": {
+    "held": 2310,
+    "on_time": 221,
+    "fresh": 0,
+    "rescan": null,
+    "note": "14:00 이후 예약 실행 공백(수집 61/81회차, 재탐색 로그 없음)"
+   },
+   "2026-11-26": {
+    "held": 1400,
+    "on_time": 266,
+    "fresh": 114,
+    "rescan": 3112
+   }
+  },
+  "compare_20261126_vs_20261125": {
+   "kind": "kr_coverage_compare",
+   "generated_at": "2026-11-27T07:07:24+09:00",
+   "db": "<WORKSPACE>/scheduled-actions/🇰🇷-한국주식-패턴-분석/state/kr_1m.db",
+   "definitions": {
+    "denominator": "fetch_log 고유 종목 수(감시 유니버스)",
+    "stage1_bars_held": "09:00~컷오프 사이 1분봉 1개 이상",
+    "stage2_on_time": "봉 시각+120s 이내 최초 수신 봉 1개 이상",
+    "stage3a_fresh": "컷오프 기준 마지막 봉이 5분 이내",
+    "stage3b_rescan_evaluated": "장마감 재탐색(surge) PUBLISHED round completed_count"
+   },
+   "universe": {
+    "fetch_log": 3210,
+    "snapshot_last_run": 3140
+   },
+   "latest_bar_date": "2026-11-26",
+   "current": {
+    "date": "2026-11-26",
+    "cut": "15:45",
+    "elapsed_min": 405,
+    "denominator": 3210,
+    "stage1_bars_held": 1400,
+    "stage2_on_time": 266,
+    "stage3a_fresh": 114,
+    "stage3b_rescan_evaluated": 3112,
+    "shares": {
+     "stage1_bars_held_pct": 43.6,
+     "stage2_on_time_pct": 8.3,
+     "stage3a_fresh_pct": 3.6
+    },
+    "bars_in_window": 179574,
+    "attribution": {
+     "visited_on_date": 1340,
+     "visited_error_on_date": 3,
+     "missing_total": 1811,
+     "missing_unvisited": 1758,
+     "missing_error": 3,
+     "missing_visited_no_bars": 50,
+     "delayed_but_held": 1134
+    },
+    "rescan": {
+     "status": "done",
+     "evaluated": 3112,
+     "universe": 3112,
+     "log": "surge_20261126_164701.log",
+     "at": "2026-11-26T16:47:20+09:00",
+     "experiment_id": "kr_20261126_8eb5dea3"
+    },
+    "attribution_reliable": true
+   },
+   "previous": {
+    "date": "2026-11-25",
+    "cut": "15:45",
+    "elapsed_min": 405,
+    "denominator": 3210,
+    "stage1_bars_held": 2310,
+    "stage2_on_time": 221,
+    "stage3a_fresh": 0,
+    "stage3b_rescan_evaluated": null,
+    "shares": {
+     "stage1_bars_held_pct": 72.0,
+     "stage2_on_time_pct": 6.9,
+     "stage3a_fresh_pct": 0.0
+    },
+    "bars_in_window": 340898,
+    "attribution": {
+     "visited_on_date": 1087,
+     "visited_error_on_date": 0,
+     "missing_total": 900,
+     "missing_unvisited": 847,
+     "missing_error": 0,
+     "missing_visited_no_bars": 53,
+     "delayed_but_held": 2089
+    },
+    "rescan": {
+     "status": "pending",
+     "evaluated": null,
+     "universe": null,
+     "log": null,
+     "at": null,
+     "progress_date": "2026-11-27",
+     "watermark": "2026-11-26"
+    },
+    "attribution_reliable": false
+   },
+   "delta": {
+    "steps": [
+     {
+      "key": "stage1_bars_held",
+      "label": "봉 보유",
+      "value": 1400,
+      "prev": 2310,
+      "delta": -910
+     },
+     {
+      "key": "stage2_on_time",
+      "label": "제때 수신",
+      "value": 266,
+      "prev": 221,
+      "delta": 45
+     },
+     {
+      "key": "stage3a_fresh",
+      "label": "장중 평가 가능",
+      "value": 114,
+      "prev": 0,
+      "delta": 114
+     }
+    ],
+    "drop_stage": "봉 보유",
+    "drop_delta": -910,
+    "prev_counts": {
+     "stage1_bars_held": 2310,
+     "stage2_on_time": 221,
+     "stage3a_fresh": 0
+    }
+   },
+   "notes": []
+  },
+  "compare_20261124_vs_20261123": {
+   "kind": "kr_coverage_compare",
+   "generated_at": "2026-11-27T07:07:41+09:00",
+   "db": "<WORKSPACE>/scheduled-actions/🇰🇷-한국주식-패턴-분석/state/kr_1m.db",
+   "definitions": {
+    "denominator": "fetch_log 고유 종목 수(감시 유니버스)",
+    "stage1_bars_held": "09:00~컷오프 사이 1분봉 1개 이상",
+    "stage2_on_time": "봉 시각+120s 이내 최초 수신 봉 1개 이상",
+    "stage3a_fresh": "컷오프 기준 마지막 봉이 5분 이내",
+    "stage3b_rescan_evaluated": "장마감 재탐색(surge) PUBLISHED round completed_count"
+   },
+   "universe": {
+    "fetch_log": 3210,
+    "snapshot_last_run": 3140
+   },
+   "latest_bar_date": "2026-11-26",
+   "current": {
+    "date": "2026-11-24",
+    "cut": "15:45",
+    "elapsed_min": 405,
+    "denominator": 3210,
+    "stage1_bars_held": 3085,
+    "stage2_on_time": 244,
+    "stage3a_fresh": 116,
+    "stage3b_rescan_evaluated": 3111,
+    "shares": {
+     "stage1_bars_held_pct": 96.1,
+     "stage2_on_time_pct": 7.6,
+     "stage3a_fresh_pct": 3.6
+    },
+    "bars_in_window": 560341,
+    "attribution": {
+     "visited_on_date": 717,
+     "visited_error_on_date": 2,
+     "missing_total": 125,
+     "missing_unvisited": 104,
+     "missing_error": 2,
+     "missing_visited_no_bars": 19,
+     "delayed_but_held": 2841
+    },
+    "rescan": {
+     "status": "done",
+     "evaluated": 3111,
+     "universe": 3111,
+     "log": "surge_20261124_164148.log",
+     "at": "2026-11-24T16:41:49+09:00",
+     "experiment_id": "kr_20261124_c0e93ec0"
+    },
+    "attribution_reliable": false
+   },
+   "previous": {
+    "date": "2026-11-23",
+    "cut": "15:45",
+    "elapsed_min": 405,
+    "denominator": 3210,
+    "stage1_bars_held": 3098,
+    "stage2_on_time": 311,
+    "stage3a_fresh": 116,
+    "stage3b_rescan_evaluated": null,
+    "shares": {
+     "stage1_bars_held_pct": 96.5,
+     "stage2_on_time_pct": 9.7,
+     "stage3a_fresh_pct": 3.6
+    },
+    "bars_in_window": 616687,
+    "attribution": {
+     "visited_on_date": 5,
+     "visited_error_on_date": 0,
+     "missing_total": 113,
+     "missing_unvisited": 113,
+     "missing_error": 0,
+     "missing_visited_no_bars": 0,
+     "delayed_but_held": 2787
+    },
+    "rescan": {
+     "status": "pending",
+     "evaluated": null,
+     "universe": null,
+     "log": null,
+     "at": null,
+     "progress_date": "2026-11-27",
+     "watermark": "2026-11-26"
+    },
+    "attribution_reliable": false
+   },
+   "delta": {
+    "steps": [
+     {
+      "key": "stage1_bars_held",
+      "label": "봉 보유",
+      "value": 3085,
+      "prev": 3098,
+      "delta": -13
+     },
+     {
+      "key": "stage2_on_time",
+      "label": "제때 수신",
+      "value": 244,
+      "prev": 311,
+      "delta": -67
+     },
+     {
+      "key": "stage3a_fresh",
+      "label": "장중 평가 가능",
+      "value": 116,
+      "prev": 116,
+      "delta": 0
+     }
+    ],
+    "drop_stage": "제때 수신",
+    "drop_delta": -67,
+    "prev_counts": {
+     "stage1_bars_held": 3098,
+     "stage2_on_time": 311,
+     "stage3a_fresh": 116
+    }
+   },
+   "notes": [
+    "측정일이 DB 최신 봉 날짜가 아니다 — 이후 5d 전량 백필이 그날 봉을 메울 수 있어 '순환 미방문' 집계는 당일 측정보다 과대할 수 있다."
+   ]
+  },
+  "attribution_20261126": {
+   "unvisited": 1758,
+   "error": 3,
+   "visited_no_bars": 50,
+   "visited_on_date": 1340,
+   "delayed_but_held": 1134,
+   "missing_total": 1811
+  },
+  "cause": {
+   "primary": "순환 미방문 (rotation starvation)",
+   "mechanism": "check.sh 회차 예산 20초 안에서 유니버스 수집+네이버 보강(8초)+급등 우선수집(최대 24종목)이 먼저 예산을 쓰고 전 종목 순환이 남은 시간만 돈다",
+   "code_evidence": {
+    "file": "scheduled-actions/🇰🇷-한국주식-패턴-분석/check.sh",
+    "mtime_kst": "2026-11-24T13:43",
+    "now": {
+     "TIME_BUDGET_SEC": 20.0,
+     "NAVER_BUDGET_SEC": 8.0,
+     "PRIORITY_MAX": 24,
+     "NAVER_MAX": 170,
+     "YAHOO_GAP_FULL_SEC": 21600
+    },
+    "before": {
+     "file": "state/check.sh.bak-20261118-1118",
+     "TIME_BUDGET_SEC": 42.0,
+     "priority_queue": null
+    }
+   },
+   "throughput_evidence": {
+    "cursor": {
+     "next_idx": 1804,
+     "total_cycles": 24,
+     "universe_size": 3140,
+     "last_batch_processed": 18,
+     "last_yahoo_requests": 18,
+     "last_yahoo_window": 1,
+     "last_yahoo_full": 17,
+     "last_yahoo_429": 0,
+     "last_naver_targets": 148,
+     "last_naver_symbols": 148,
+     "naver_errors": 0,
+     "naver_skipped": 0
+    },
+    "per_hour_distinct_symbols": {
+     "2026-11-24": {
+      "09": 567,
+      "10": 991,
+      "11": 944,
+      "12": 919,
+      "13": 643,
+      "14": 327,
+      "15": 326
+     },
+     "2026-11-25": {
+      "09": 383,
+      "10": 379,
+      "11": 383,
+      "12": 381,
+      "13": 354,
+      "14": 153
+     },
+     "2026-11-26": {
+      "09": 368,
+      "10": 340,
+      "11": 375,
+      "12": 369,
+      "13": 355,
+      "14": 304,
+      "15": 293
+     }
+    },
+    "ten_min_20261124_around_edit": {
+     "12:30": 370,
+     "12:40": 282,
+     "12:50": 221,
+     "13:00": 354,
+     "13:10": 217,
+     "13:20": 322,
+     "13:30": 92,
+     "13:40": 118,
+     "13:50": 164,
+     "14:00": 187,
+     "14:10": 173,
+     "14:20": 183,
+     "14:30": 171,
+     "14:40": 170,
+     "14:50": 162,
+     "15:00": 173,
+     "15:10": 185,
+     "15:20": 191
+    },
+    "per_run_before_after": {
+     "before": 82,
+     "after": 17.5,
+     "factor": 4.7
+    }
+   },
+   "secondary": "2026-11-25 14:00 이후 예약 실행 공백(수집기 하트비트 14시 1회 이후 없음, 일간 재탐색 14:xx 이후 0줄)",
+   "ruled_out": {
+    "request_failures": "fetch_log status='error' 3/3210, 429 0회, naver 148/148 성공",
+    "strategy_evaluation": "11-26 재탐색 3,112종목 평가(97%) — 평가 단계는 정상"
+   },
+   "latency_is_structural": true
+  },
+  "latency_20261126": {
+   "bars": 179574,
+   "p10": 189,
+   "p25": 364,
+   "p50": 4646,
+   "p75": 10146,
+   "p90": 15236,
+   "p99": 21931,
+   "share_le_120s": 0.0316,
+   "share_gt_1800s": 0.6617
+  },
+  "fix_options": [
+   {
+    "id": "A",
+    "change": "TIME_BUDGET_SEC 20→35~40",
+    "expected": "회차당 82 수준 복원, 하루 전 종목 1회 순환",
+    "risk": "회차 45초(60초 한도 내)",
+    "recommended": true
+   },
+   {
+    "id": "B",
+    "change": "우선수집 큐를 순환 뒤로 또는 PRIORITY_MAX 24→8",
+    "expected": "순환 처리량 확보",
+    "risk": "급등 실시간성 소폭 저하",
+    "recommended": true
+   },
+   {
+    "id": "C",
+    "change": "유니버스 축소(시총·거래대금 상위 1,500)",
+    "expected": "2배 순환",
+    "risk": "감시 범위 축소",
+    "recommended": false
+   },
+   {
+    "id": "D",
+    "change": "수집 주기 5분→2~3분",
+    "expected": "방문량 증가",
+    "risk": "429·부하",
+    "recommended": false
+   }
+  ],
+  "applied": false,
+  "applied_reason": "운영 코드 변경은 사용자 승인 필요"
+ },
+ "item3_kr_tool": {
+  "path": "research/kr_coverage_compare.py",
+  "read_only": true,
+  "opened_mode": "file:...?mode=ro + PRAGMA query_only=ON",
+  "validated_runs": [
+   {
+    "cmd": "--date 2026-11-26 --cut 15:45 --compare 2026-11-25",
+    "result": "1,400/266/114/3,112 vs 2,310 — 지시문 43.6% 재현"
+   },
+   {
+    "cmd": "--date 2026-11-26 --cut 10:30 --compare 2026-11-25",
+    "result": "1,400/211/948 vs 2,307/173/1,703"
+   },
+   {
+    "cmd": "--date 2026-11-24 --cut 15:45 --compare 2026-11-23",
+    "result": "3,085/244/116/3,111 vs 3,098/311/116"
+   },
+   {
+    "cmd": "(무인자, 07:00 개장 전)",
+    "result": "측정일 봉 0 → 개장 전 안내, 오류 없음"
+   }
+  ],
+  "limitations": [
+   "last_fetched_at 은 종목별 마지막 방문만 남아 과거 재구성 시 순환 미방문 과대 집계 가능(attribution_reliable 로 표시)",
+   "컷오프 이전 봉 기준이므로 '그 시각에 알았는지'가 아니라 '그 시각까지 봉이 있는지'"
+  ]
+ },
+ "item3_us": {
+  "union": {
+   "verified_at_kst": "2026-11-27T07:08:25+09:00",
+   "union_rows": 7481377,
+   "candles_1m_all": 7481377,
+   "bar_receipts_all": 2294564,
+   "live_rows": 1996960,
+   "live_receipts": 2001693,
+   "parts": [
+    {
+     "file": "us_1m_hist_pre20261116_20261124T150733.db",
+     "rows": 2319525,
+     "receipts": 0,
+     "dup_with_newer_parts": 0,
+     "dup_with_live": 0
+    },
+    {
+     "file": "us_1m_hist_pre20261119_20261124T145053.db",
+     "rows": 1855987,
+     "receipts": 2169,
+     "dup_with_newer_parts": 12,
+     "dup_with_live": 0
+    },
+    {
+     "file": "us_1m_hist_pre20261120_20261125T103246.db",
+     "rows": 576993,
+     "receipts": 2254,
+     "dup_with_newer_parts": 6,
+     "dup_with_live": 0
+    },
+    {
+     "file": "us_1m_hist_pre20261123_20261126T103958.db",
+     "rows": 731930,
+     "receipts": 288448,
+     "dup_with_newer_parts": 0,
+     "dup_with_live": 0
+    }
+   ],
+   "parts_rows_sum": 5484435,
+   "live_plus_parts": 7481395,
+   "part_overlap_keys": 18,
+   "arithmetic_check": "1,996,960 + 5,484,435 - 18 = 7,481,377",
+   "manifest_union_rows_total": 7481377,
+   "manifest_matches": true,
+   "receipts_arithmetic": "2,001,693 + 292,871 = 2,294,564",
+   "us_session": "2026-11-26 추수감사절 휴장(session_gate kind=holiday), 오늘 18:00 KST 재개"
+  },
+  "reinsert_test": {
+   "script": "research/us_reinsert_test_20261127.py",
+   "raw_result": "research/.p91_track_b/us_reinsert_idempotency.json",
+   "copy_state": "research/.p91_track_b/us_copy/state",
+   "prod_untouched": true,
+   "input": {
+    "live_batch_rows": 16856,
+    "live_batch_symbols": 40,
+    "part_batch_rows": 19,
+    "part_batch_symbols": 19,
+    "live_batch_et_date": "2026-11-25",
+    "part_batch_et_date": "2026-11-18",
+    "deleted_from_copy_live": 16856,
+    "deleted_from_copy_part": 19,
+    "note": "실제 봉 값을 입력으로 쓰고, 사본에서 같은 키를 지워 '아직 없는 백필' 상태를 만들었다(운영 무변경).",
+    "normalized_aligned_rows": 16860,
+    "partial_rows(sec!=0)": 15,
+    "duplicate_input_keys": 0
+   },
+   "pass1": {
+    "tag": "pass1",
+    "at_kst": "2026-11-27T07:02:47+09:00",
+    "live_inserted": 16856,
+    "archive_inserted": 4,
+    "archive_path": "us_1m_hist_pre20261123_20261126T103958.db",
+    "receipts_inserted_live": 9,
+    "route_fallback": false
+   },
+   "pass2": {
+    "tag": "pass2",
+    "at_kst": "2026-11-27T07:03:18+09:00",
+    "live_inserted": 0,
+    "archive_inserted": 0,
+    "archive_path": "us_1m_hist_pre20261123_20261126T103958.db",
+    "receipts_inserted_live": 0,
+    "route_fallback": false
+   },
+   "counts_after_pass1": {
+    "live_candles": 1996960,
+    "live_receipts": 2001702,
+    "part_candles": 731915,
+    "part_receipts": 288452,
+    "live_rcpt_sha": "3560c01f5571abd9607b7df7a388572658cb8b6d1f4b8c9cc78ab4aa30c4bc0e",
+    "part_rcpt_sha": "e91dee9b89a048da16c2de70d964fef6703859a1e6c163b515c8fd4f39fc8888"
+   },
+   "counts_after_pass2": {
+    "live_candles": 1996960,
+    "live_receipts": 2001702,
+    "part_candles": 731915,
+    "part_receipts": 288452,
+    "live_rcpt_sha": "3560c01f5571abd9607b7df7a388572658cb8b6d1f4b8c9cc78ab4aa30c4bc0e",
+    "part_rcpt_sha": "e91dee9b89a048da16c2de70d964fef6703859a1e6c163b515c8fd4f39fc8888"
+   },
+   "checks": {
+    "pass1_inserted_new_keys": true,
+    "pass2_inserted_rows_zero": true,
+    "pass2_receipts_inserted_zero": true,
+    "pass1_receipts_recorded": true,
+    "key_count_unchanged_pass2": true,
+    "receipt_count_unchanged_pass2": true,
+    "receipt_values_unchanged_pass2": true,
+    "no_duplicate_keys": true,
+    "no_duplicate_receipts": true,
+    "pass1_value_equal_input": true,
+    "pass1_part_value_equal_input": true,
+    "receipt_first_seen_preserved": true
+   },
+   "ALL_PASS": true,
+   "duplicates": {
+    "live_candles": 0,
+    "part_candles": 0,
+    "live_receipts": 0,
+    "part_receipts": 0
+   },
+   "seconds": 110.7
+  }
+ },
+ "artifacts": {
+  "report": "research/reports/gpt_91st_track_b_20261127.md",
+  "backdata": "research/evaluation_summaries/gpt_91st_track_b_20261127.json",
+  "kr_tool": "research/kr_coverage_compare.py",
+  "us_test": "research/us_reinsert_test_20261127.py",
+  "us_test_result": "research/.p91_track_b/us_reinsert_idempotency.json",
+  "up_sandbox": "research/.p88_track_d/work_sbx/state.json"
+ },
+ "next_actions": [
+  "KR 개선안 결정(권장 A+B) 후 적용·3일 후 재측정",
+  "16:00 UP 분할 예약 실행 결과 확인",
+  "18:00 US 재개 후 라이브 행 증가 → 절체 시 union_rows_total 재계산",
+  "11-25 예약 공백 재발 관찰"
+ ]
+}

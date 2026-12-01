@@ -1,0 +1,400 @@
+{
+ "generated_at": "2026-11-21T21:54:40+09:00",
+ "task": "verify_p52_track_b",
+ "summary": {
+  "total": 52,
+  "passed": 52,
+  "failed": 0,
+  "groups": 11
+ },
+ "groups": {
+  "data": {
+   "desc": "원천 DB 재계산(자격·특징·라벨·미래 미사용)",
+   "ok": true,
+   "n": 5,
+   "failed": []
+  },
+  "events": {
+   "desc": "사건 재계산·30분 쿨다운",
+   "ok": true,
+   "n": 2,
+   "failed": []
+  },
+  "shadow": {
+   "desc": "예산·쿨다운·동일 타임스탬프·팔 평균",
+   "ok": true,
+   "n": 8,
+   "failed": []
+  },
+  "pnl": {
+   "desc": "선택 알림 순손익 DB 재시뮬",
+   "ok": true,
+   "n": 1,
+   "failed": []
+  },
+  "cost": {
+   "desc": "비용식·스프레드 표 일치",
+   "ok": true,
+   "n": 2,
+   "failed": []
+  },
+  "causes": {
+   "desc": "손실원인 범주 재계산·분모 정합",
+   "ok": true,
+   "n": 4,
+   "failed": []
+  },
+  "stage1": {
+   "desc": "302×회차 분모·적격=판넬행",
+   "ok": true,
+   "n": 4,
+   "failed": []
+  },
+  "stage2": {
+   "desc": "as-of 진입·호가 지연 규칙",
+   "ok": true,
+   "n": 4,
+   "failed": []
+  },
+  "gate": {
+   "desc": "승격 게이트 산술·자동활성 금지",
+   "ok": true,
+   "n": 5,
+   "failed": []
+  },
+  "boundary": {
+   "desc": "라이브 불변·원장 불변",
+   "ok": true,
+   "n": 5,
+   "failed": []
+  },
+  "artifacts": {
+   "desc": "보고서·요약·프로토콜 동결",
+   "ok": true,
+   "n": 12,
+   "failed": []
+  }
+ },
+ "tests": [
+  {
+   "group": "data",
+   "name": "eligibility_recomputed_40rows",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "data",
+   "name": "features_recomputed_40rows_10cols",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "data",
+   "name": "labels_recomputed_40rows",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "data",
+   "name": "unlabeled_rows_present",
+   "ok": true,
+   "detail": "라벨 미관측 33행이 자격을 잃지 않았다"
+  },
+  {
+   "group": "data",
+   "name": "no_future_bars_in_features_10rows",
+   "ok": true,
+   "detail": "미래봉 삭제 후 불일치 0"
+  },
+  {
+   "group": "events",
+   "name": "sampled_events_recomputed_20",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "events",
+   "name": "cooldown_30min",
+   "ok": true,
+   "detail": "min gap 1800"
+  },
+  {
+   "group": "shadow",
+   "name": "selections_stored",
+   "ok": true,
+   "detail": "arms=['A_rule', 'A_v17', 'B_v17_quote_gate', 'C_two_stage', 'C_struct(진단)', 'C_expnet만(진단)']"
+  },
+  {
+   "group": "pnl",
+   "name": "sampled_alerts_resimulated_25x3",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "cost",
+   "name": "net_equals_gross_minus_cost_all_rows",
+   "ok": true,
+   "detail": "max diff 5.87e-08"
+  },
+  {
+   "group": "cost",
+   "name": "spread_table_consistency",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "causes",
+   "name": "assignments_recomputed_30",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "causes",
+   "name": "pool_reconciliation_100pct",
+   "ok": true,
+   "detail": "{\"total\": 497, \"categories\": 497, \"priced\": 497, \"unfilled\": 0}"
+  },
+  {
+   "group": "causes",
+   "name": "category_sum_equals_pool",
+   "ok": true,
+   "detail": "497 vs 497"
+  },
+  {
+   "group": "causes",
+   "name": "predecision_only_no_label_filter",
+   "ok": true,
+   "detail": "범주 정의는 결정시점 이전 특징만. 급등 여부는 설명용"
+  },
+  {
+   "group": "stage1",
+   "name": "all_302_every_cycle",
+   "ok": true,
+   "detail": "1096562 vs 3631 x 302 vs 1096562"
+  },
+  {
+   "group": "stage1",
+   "name": "eligible_equals_panel_rows",
+   "ok": true,
+   "detail": "335829 vs 335829"
+  },
+  {
+   "group": "stage1",
+   "name": "rounds_recomputed",
+   "ok": true,
+   "detail": "3631 vs 3631"
+  },
+  {
+   "group": "stage1",
+   "name": "eligibility_no_future_condition",
+   "ok": true,
+   "detail": "{\"rule\": \"past_60 관측분 >= 20 (미래 60분 미사용)\", \"hist_min\": 60, \"future_used_for_eligibility\": false, \"label_note\": \"라벨(다음 60분 +5%)은 **학습 목표로만** 쓴다. 표본 자격에는 쓰지 않는다.\"}"
+  },
+  {
+   "group": "stage2",
+   "name": "entry_after_decision_all_arms",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "stage2",
+   "name": "quote_lag_shifts_entry",
+   "ok": true,
+   "detail": "샘플 40건 중 27건 진입봉 이동"
+  },
+  {
+   "group": "stage2",
+   "name": "asof_rule_documented",
+   "ok": true,
+   "detail": "[5.0, 60.0, 130.0]"
+  },
+  {
+   "group": "stage2",
+   "name": "gate_separation_reported",
+   "ok": true,
+   "detail": "통과 -0.7253 vs 탈락 -0.4762"
+  },
+  {
+   "group": "shadow",
+   "name": "budget_15_per_day",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "shadow",
+   "name": "symbol_cooldown_60min",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "shadow",
+   "name": "decision_time_identical_function",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "shadow",
+   "name": "four_arms_present",
+   "ok": true,
+   "detail": [
+    "A_rule",
+    "A_v17",
+    "B_v17_quote_gate",
+    "C_two_stage",
+    "C_struct(진단)",
+    "C_expnet만(진단)",
+    "D_no_trade"
+   ]
+  },
+  {
+   "group": "shadow",
+   "name": "D_no_trade_zero",
+   "ok": true,
+   "detail": "{\"arm\": \"D_no_trade\", \"signals\": 0, \"priced\": 0, \"unfilled\": 0, \"per_day\": 0.0, \"net_mean_pct\": 0.0, \"net_sum_pct\": 0.0,"
+  },
+  {
+   "group": "shadow",
+   "name": "unfilled_kept_separate",
+   "ok": true,
+   "detail": "미체결·건너뜀을 삭제하지 않고 별도 집계: skipped ['B_v17_quote_gate', 'C_two_stage']"
+  },
+  {
+   "group": "shadow",
+   "name": "arm_means_match_selections",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "gate",
+   "name": "days_300_needs_20",
+   "ok": true,
+   "detail": "15/일 → 20일"
+  },
+  {
+   "group": "gate",
+   "name": "promotion_blocked",
+   "ok": true,
+   "detail": "승격 불가 — 14일, 전진 300건, CI 하한>0 미달"
+  },
+  {
+   "group": "gate",
+   "name": "no_auto_activation",
+   "ok": true,
+   "detail": "False"
+  },
+  {
+   "group": "gate",
+   "name": "priced_forward_counted_conservatively",
+   "ok": true,
+   "detail": "46 vs 직접체결 46, 이월 90"
+  },
+  {
+   "group": "gate",
+   "name": "not_registered_as_scheduled_action",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "boundary",
+   "name": "live_files_unchanged",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "boundary",
+   "name": "db_append_only",
+   "ok": true,
+   "detail": "rows 1718068 -> 1718068"
+  },
+  {
+   "group": "boundary",
+   "name": "unchanged_vs_prev_task_snapshot",
+   "ok": true,
+   "detail": "{\"ref\": \".p51_shadow/boundary_p51.json\", \"checked\": 16, \"all_same\": true, \"differing\": []}"
+  },
+  {
+   "group": "boundary",
+   "name": "readonly_ledgers_unchanged",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "boundary",
+   "name": "no_p52_artifacts_in_live_dirs",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "artifacts",
+   "name": "report_exists",
+   "ok": true,
+   "detail": "<WORKSPACE>/research/reports/gpt_52nd_track_b_report_20261121.md"
+  },
+  {
+   "group": "artifacts",
+   "name": "report_section:## 0. 한 줄",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "artifacts",
+   "name": "report_section:## 1. P3",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "artifacts",
+   "name": "report_section:## 2. P2 1단계",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "artifacts",
+   "name": "report_section:## 3. P2 2단계",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "artifacts",
+   "name": "report_section:## 4. P4",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "artifacts",
+   "name": "report_section:## 7. 재현",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "artifacts",
+   "name": "report_leads_with_pnl",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "artifacts",
+   "name": "summary_matches_shadow",
+   "ok": true,
+   "detail": "{'negative_pnl_improvement_per_trade_pct': 1.2885, 'negative_pnl_improvement_sum_pct': 171.32999999999998, 'avoided_loss_pct': 299.81, 'missed_profit_pct': 70.93, 'promotion_gap': {'days': 7.56, 'priced_forward': 46, 'ci_lower': -0.867, 'days_needed': 20}}"
+  },
+  {
+   "group": "artifacts",
+   "name": "protocol_frozen_before_eval",
+   "ok": true,
+   "detail": "3e1cd8c077954252f5d01c23500f19865bfbf89571785bad819ec85fe02b1b70"
+  },
+  {
+   "group": "artifacts",
+   "name": "forward_ledger_appended",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "artifacts",
+   "name": "no_pass_as_profit_claim",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

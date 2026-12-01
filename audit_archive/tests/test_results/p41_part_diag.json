@@ -1,0 +1,313 @@
+{
+ "engine": "verify_p41_checkpoint",
+ "at": "2026-11-21 06:53:07",
+ "part": "diag",
+ "ok": true,
+ "passed": 3,
+ "total": 3,
+ "sec": 79.7,
+ "tests": [
+  {
+   "test": "P1-A CANTOPEN 진단: 코드·경로상태·환경이 채워짐",
+   "ok": true,
+   "detail": {
+    "codes": {
+     "errorcode": 14,
+     "errorname": "SQLITE_CANTOPEN",
+     "base": "SQLITE_CANTOPEN",
+     "sub": "CANTOPEN",
+     "full": "SQLITE_CANTOPEN",
+     "extended_known": true,
+     "python_exc": "OperationalError"
+    },
+    "dir": {
+     "exists": false,
+     "error": "FileNotFoundError"
+    },
+    "env_keys": [
+     "mem_kb",
+     "open_fds",
+     "tmpdir",
+     "tmpdir_write",
+     "workspace"
+    ],
+    "contenders": 1
+   }
+  },
+  {
+   "test": "P1-A 잠금 진단: 코드·WAL·연결모드·경합단서가 채워짐",
+   "ok": true,
+   "detail": {
+    "codes": {
+     "errorcode": 5,
+     "errorname": "SQLITE_BUSY",
+     "base": "SQLITE_BUSY",
+     "sub": "BUSY",
+     "full": "SQLITE_BUSY",
+     "extended_known": true,
+     "python_exc": "OperationalError"
+    },
+    "conn": {
+     "journal_mode": "wal",
+     "busy_timeout": 100,
+     "temp_store": 0,
+     "synchronous": 2,
+     "page_count": 44417,
+     "freelist": 0,
+     "query_only": 0,
+     "databases": [
+      {
+       "name": "main",
+       "file": "locked.db"
+      }
+     ],
+     "in_transaction": true
+    },
+    "wal": {
+     "name": "locked.db-wal",
+     "exists": true,
+     "size": 0,
+     "mtime": 1795211586,
+     "mode": "0o644",
+     "uid": 1000,
+     "is_dir": false,
+     "readable": true,
+     "writable": true
+    },
+    "contenders": [
+     {
+      "pid": 2,
+      "cmd": "python3 research/verify_p41_checkpoint.py python3 research/verify_p41_fingerprint.py",
+      "age_s": 79.0
+     }
+    ]
+   }
+  },
+  {
+   "test": "P1-A 진단이 원장(rotation_errors.diag_json)에 남는다",
+   "ok": true,
+   "detail": {
+    "errorcode": 14,
+    "name": "SQLITE_CANTOPEN",
+    "failure_sql": "select * from research_panel",
+    "diag_keys": [
+     "at",
+     "codes",
+     "conn",
+     "contenders",
+     "db",
+     "env",
+     "errorcode",
+     "message",
+     "message_redacted",
+     "note",
+     "phase",
+     "sql",
+     "table",
+     "wal"
+    ],
+    "message": "OperationalError: unable to open database file"
+   }
+  }
+ ],
+ "detail": {
+  "diag": {
+   "cantopen": {
+    "at": "2026-11-21 06:53:02",
+    "phase": "connect",
+    "table": null,
+    "codes": {
+     "errorcode": 14,
+     "errorname": "SQLITE_CANTOPEN",
+     "base": "SQLITE_CANTOPEN",
+     "sub": "CANTOPEN",
+     "full": "SQLITE_CANTOPEN",
+     "extended_known": true,
+     "python_exc": "OperationalError"
+    },
+    "message": "unable to open database file",
+    "message_redacted": "unable to open database file",
+    "sql": "select 1",
+    "note": null,
+    "db": {
+     "db": {
+      "name": "x.db",
+      "exists": false,
+      "stat_error": "FileNotFoundError",
+      "readable": false,
+      "writable": false
+     },
+     "wal": {
+      "name": "x.db-wal",
+      "exists": false,
+      "stat_error": "FileNotFoundError",
+      "readable": false,
+      "writable": false
+     },
+     "shm": {
+      "name": "x.db-shm",
+      "exists": false,
+      "stat_error": "FileNotFoundError",
+      "readable": false,
+      "writable": false
+     },
+     "journal": {
+      "name": "x.db-journal",
+      "exists": false,
+      "stat_error": "FileNotFoundError",
+      "readable": false,
+      "writable": false
+     },
+     "dir": {
+      "exists": false,
+      "error": "FileNotFoundError"
+     }
+    },
+    "conn": {},
+    "wal": null,
+    "env": {
+     "workspace": {
+      "free_mb": 8796091346211.0,
+      "free_inodes": 0,
+      "writable": true
+     },
+     "tmpdir": {
+      "free_mb": 128.0,
+      "free_inodes": 321341,
+      "writable": true
+     },
+     "tmpdir_write": true,
+     "mem_kb": {
+      "MemTotal": 2570740,
+      "MemFree": 573264,
+      "MemAvailable": 1384180,
+      "Committed_AS": 1257916
+     },
+     "open_fds": 4
+    },
+    "contenders": [
+     {
+      "pid": 2,
+      "cmd": "python3 research/verify_p41_checkpoint.py python3 research/verify_p41_fingerprint.py",
+      "age_s": 75.1
+     }
+    ]
+   },
+   "busy": {
+    "at": "2026-11-21 06:53:06",
+    "phase": "write",
+    "table": "research_meta",
+    "codes": {
+     "errorcode": 5,
+     "errorname": "SQLITE_BUSY",
+     "base": "SQLITE_BUSY",
+     "sub": "BUSY",
+     "full": "SQLITE_BUSY",
+     "extended_known": true,
+     "python_exc": "OperationalError"
+    },
+    "message": "database is locked",
+    "message_redacted": "database is locked",
+    "sql": "insert into research_meta...",
+    "note": null,
+    "db": {
+     "db": {
+      "name": "locked.db",
+      "exists": true,
+      "size": 181932032,
+      "mtime": 1795211585,
+      "mode": "0o644",
+      "uid": 1000,
+      "is_dir": false,
+      "readable": true,
+      "writable": true
+     },
+     "wal": {
+      "name": "locked.db-wal",
+      "exists": true,
+      "size": 0,
+      "mtime": 1795211586,
+      "mode": "0o644",
+      "uid": 1000,
+      "is_dir": false,
+      "readable": true,
+      "writable": true
+     },
+     "shm": {
+      "name": "locked.db-shm",
+      "exists": true,
+      "size": 32768,
+      "mtime": 1795211586,
+      "mode": "0o644",
+      "uid": 1000,
+      "is_dir": false,
+      "readable": true,
+      "writable": true
+     },
+     "journal": {
+      "name": "locked.db-journal",
+      "exists": false,
+      "stat_error": "FileNotFoundError",
+      "readable": false,
+      "writable": false
+     },
+     "dir": {
+      "name": "diag",
+      "exists": true,
+      "mode": "0o755",
+      "writable": true,
+      "readable": true
+     }
+    },
+    "conn": {
+     "journal_mode": "wal",
+     "busy_timeout": 100,
+     "temp_store": 0,
+     "synchronous": 2,
+     "page_count": 44417,
+     "freelist": 0,
+     "query_only": 0,
+     "databases": [
+      {
+       "name": "main",
+       "file": "locked.db"
+      }
+     ],
+     "in_transaction": true
+    },
+    "wal": {
+     "error": "OperationalError",
+     "message": "database table is locked"
+    },
+    "env": {
+     "workspace": {
+      "free_mb": 8796091346211.0,
+      "free_inodes": 0,
+      "writable": true
+     },
+     "tmpdir": {
+      "free_mb": 128.0,
+      "free_inodes": 321341,
+      "writable": true
+     },
+     "tmpdir_write": true,
+     "mem_kb": {
+      "MemTotal": 2570740,
+      "MemFree": 381308,
+      "MemAvailable": 1318472,
+      "Committed_AS": 1257916
+     },
+     "open_fds": 9
+    },
+    "contenders": [
+     {
+      "pid": 2,
+      "cmd": "python3 research/verify_p41_checkpoint.py python3 research/verify_p41_fingerprint.py",
+      "age_s": 79.0
+     }
+    ]
+   }
+  }
+ },
+ "note": "격리 사본(tmp/p41_verify)·SIGKILL 장애주입. 운영 원장은 읽기전용 스냅숏으로만 사용."
+}

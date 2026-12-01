@@ -1,0 +1,631 @@
+{
+ "track": "85th-B",
+ "generated_at_kst": "2026-11-25T07:34:31",
+ "scope": [
+  "지시 3항 P0 US 달력·부분봉·대시보드",
+  "지시 5항 운영·사용량 3분할 및 원장↔GitHub 대조"
+ ],
+ "boundaries": {
+  "us_cutover_repeated": false,
+  "real_trading_or_orders": false,
+  "d70c_or_capital_change": false,
+  "github_extra_deploy": false,
+  "secrets_changed": false,
+  "paid_infra": false,
+  "index_html_deployed": false,
+  "source_partial_rows_overwritten": false
+ },
+ "documents": {
+  "report": "research/reports/gpt_85th_track_b_20261125.md",
+  "directive": "research/directives/gpt_85th_directive_20261125.md",
+  "workspace": "research/.p85_track_b/"
+ },
+ "files_sha256": {
+  "research/us_market_calendar.py": "bcd06b32ff4eae751d002a52efe3899bdf468e0b4375db23066cb1cbc046f8f2",
+  "research/export_dashboard_json.py": "297bf4037f368f46e06cdcd25c281ba6b7888d70c6bb9c9c4d3f60e84ca2a8b1",
+  "scheduled-actions/🇺🇸-미국주식-패턴-분석/check.sh": "4bf38815ea3add781a59e3ebca1ed1dc93c99a94446c25143b360f0b07cf3416",
+  "research/.p85_track_b/check_sh_pre_p85calendar.sh": "62adfc9651e242a52a700bfbac7f2bfdc52cce4c4d9284f161435fcb98b0e448",
+  "research/.p85_track_b/check_sh_pre_p85partial.sh": "5e3384814f41e6b37671d43b304ac58e559bd15f663485de9b81d33de6c53605",
+  "research/.p85_track_b/p85_calendar_patch.py": "f15c81974d7f0e719d7b407d2590ccf8e9da54cda39a72d2e39cfa1a22ea68e0",
+  "research/.p85_track_b/p85_partial_patch.py": "02b164611fd56196403fc05f18788a13780f7fe3405281492218150330afb754",
+  "research/.p85_track_b/p85_calendar_regression.py": "9b3fa866f1b59d0a8cacf9391d38bd18e2bee086a6e20db8ee79ec8f2e216fef",
+  "research/.p85_track_b/p85_gate_unit_test.py": "17e18629e8f103f0c7fb9771cdc6762b987e8f9b3275c01faacae7fe27c34d67",
+  "research/.p85_track_b/p85_partial_regression.py": "5bc6eff25780da2a729c907309ceeacdebc9ce2f46327f37b03c29de2719a978",
+  "research/.p85_track_b/p85_calendar_data_check.py": "b3a050ed88ab8f57b9a09c6cd2658f3fb92b948b74a38072ba4ba610536c65d1",
+  "research/.p85_track_b/p85_partial_bar_effect.py": "fc45f978cf08c6453cc7b0112de79dd6e3ef779f51075cca67ab9195f2d8cd09",
+  "research/.p85_track_b/p85_us_unified_refresh.py": "c5ceaf28436140dc0e6eb99ad56289b2943073b03e2a796a65f62e6d9d72b264",
+  "research/.p85_track_b/p85_github_recon.py": "ecd1cb622a4cb15e69587a9b625898b122f7903c8a3924abde101c8894639c60",
+  "research/.p85_track_b/dashboard_index_p85.html": "3f7769c2566f3b364318c82c3d0f0d23d3b4d0900bdfd7865449ffcd044cb311"
+ },
+ "tests": {
+  "calendar_regression": {
+   "pass": 43,
+   "total": 43,
+   "fail": 0,
+   "artifact": "research/.p85_track_b/calendar_regression.json"
+  },
+  "gate_unit_test_deployed": {
+   "pass": 8,
+   "total": 8,
+   "artifact": "research/.p85_track_b/gate_unit_test.json"
+  },
+  "partial_regression": {
+   "pass": 26,
+   "total": 26,
+   "fail": 0,
+   "artifact": "research/.p85_track_b/partial_regression.json"
+  },
+  "verdict": "PASS"
+ },
+ "calendar": {
+  "module": "research/us_market_calendar.py",
+  "deployed_into": "scheduled-actions/🇺🇸-미국주식-패턴-분석/check.sh (us_session_gate, 폴백 포함)",
+  "holiday_2026_11_26_et": {
+   "trading_day": false,
+   "old_gate_wrong_minutes": 976,
+   "new_gate_wrong_minutes": 0
+  },
+  "early_close_2026_11_27_et": {
+   "regular_close_et": "13:00",
+   "regular_close_kst": "2026-11-28T03:00",
+   "extended_close_et": "17:00",
+   "old_gate_extra_minutes": 180,
+   "new_gate_extra_minutes": 0
+  },
+  "dst": {
+   "2026-07_regular_open_kst": "22:30",
+   "2026-11_regular_open_kst": "23:30"
+  },
+  "real_data_minutes_per_et_day": {
+   "2026-11-18": {
+    "pre": 134,
+    "regular": 391,
+    "after": 163,
+    "close_bar_symbols": 1,
+    "range_et": [
+     "06:07",
+     "19:59"
+    ]
+   },
+   "2026-11-19": {
+    "pre": 330,
+    "regular": 391,
+    "after": 239,
+    "close_bar_symbols": 6,
+    "range_et": [
+     "04:00",
+     "19:59"
+    ]
+   },
+   "2026-11-20": {
+    "pre": 330,
+    "regular": 391,
+    "after": 239,
+    "close_bar_symbols": 8,
+    "range_et": [
+     "04:00",
+     "19:59"
+    ]
+   },
+   "2026-11-23": {
+    "pre": 330,
+    "regular": 391,
+    "after": 239,
+    "close_bar_symbols": 1,
+    "range_et": [
+     "04:00",
+     "19:59"
+    ]
+   },
+   "2026-11-24": {
+    "pre": 330,
+    "regular": 391,
+    "after": 63,
+    "close_bar_symbols": 1,
+    "range_et": [
+     "04:00",
+     "17:03"
+    ]
+   }
+  },
+  "first_production_round": {
+   "deployed_at_kst": "2026-11-25T07:05~07:07",
+   "first_round_heartbeat": "2026-11-25 07:07:26 KST quiet 43s",
+   "session_gate_state": {
+    "at_et": "2026-11-24T17:29:38.508752-05:00",
+    "at_kst": "2026-11-25T07:29:38.508752+09:00",
+    "date_et": "2026-11-24",
+    "kind": "after",
+    "reason": "에프터장",
+    "in_session": true,
+    "early_close": false,
+    "regular_close_et": "16:00",
+    "extended_close_et": "20:00",
+    "grace_min": 15,
+    "source": "calendar",
+    "checked_at": "2026-11-25T07:29:38.508752+09:00"
+   }
+  }
+ },
+ "partial_bars": {
+  "policy": "저장 시점 분 키 정규화 + 확정봉 우선(확정봉 소급 덮어쓰기 금지), 원천 행 무변경, 원천 시각은 bar_receipts·partial_bar_norm.jsonl 보존",
+  "source_partial_rows_untouched": 24466,
+  "provisional_minutes_pending": 59,
+  "evidence": {
+   "total": 215,
+   "partial_saved": 137,
+   "aligned_replaced": 78
+  },
+  "effect_2day_window": {
+   "window": {
+    "from": 1795385152,
+    "to": 1795557952,
+    "days": 2
+   },
+   "raw_rows": 1127836,
+   "partial_rows": 11499,
+   "symbols": 1811,
+   "signals_raw": 682,
+   "signals_norm": 671,
+   "signals_raw_only": null,
+   "span_raw_lt295": 0,
+   "span_norm_lt295": 0,
+   "span_raw_top": {
+    "300": 493,
+    "360": 75,
+    "420": 31,
+    "540": 27,
+    "480": 24,
+    "600": 16,
+    "369": 1,
+    "318": 1
+   },
+   "span_norm_top": {
+    "300": 490,
+    "360": 80,
+    "420": 32,
+    "540": 30,
+    "480": 25,
+    "600": 14
+   },
+   "duplicate_minute_rows": 11152,
+   "last_price_partial_symbols": 4,
+   "last_price_diff_max_pct": 0.7684,
+   "last_price_diff_over_0_1": 2
+  },
+  "schema_change": "candles_1m 컬럼 추가 없음, partial_minutes 테이블만 추가"
+ },
+ "dashboard": {
+  "script": "research/export_dashboard_json.py",
+  "live_retention_label": "candles_1m_scope=live_retention + 설명",
+  "published_now_kst": {
+   "generated_at": "2026-11-25T07:25:51+09:00",
+   "us_candles_1m_live": 2421243,
+   "us_candles_1m_scope": "live_retention",
+   "us_history": {
+    "scope": "live+archive (고유 분봉 키)",
+    "unified_bars": 6596743,
+    "unified_bars_is_exact": true,
+    "live_bars": 2421243,
+    "archive_bars": 4175512,
+    "overlap_rows": 12,
+    "overlap_checked_at": "2026-11-25T07:21:44",
+    "overlap_method": "exact_union",
+    "from": "2026-11-09T23:30:00",
+    "to": "2026-11-25T07:18:00",
+    "computed_at": "2026-11-25T07:22:36",
+    "cached": true,
+    "age_s": 197.7,
+    "seconds": 0.02
+   },
+   "totals_us_unified": 6596743,
+   "totals_us_unified_computed_at": "2026-11-25T07:22:36"
+  },
+  "runtime_measured": {
+   "build_status_total_s": [
+    2.66,
+    3.79
+   ],
+   "history_block_s": [
+    0.0,
+    0.04
+   ],
+   "offline_overlap_refresh_s": 68.21,
+   "push_budget_s": 25,
+   "push_round_after_fix": "2026-11-25 07:25:26 KST dash ok (streak 0)",
+   "push_round_steady": "2026-11-25 07:30:11 KST 17s (research skip, dash ok)"
+  },
+  "incident_and_repair": {
+   "first_version_failures": [
+    "07:15:49 dash=124 streak1",
+    "07:21:07 dash=124 streak2"
+   ],
+   "fix": [
+    "파일별 영구 캐시",
+    "6초 예산 가드",
+    "겹침 오프라인 분리"
+   ],
+   "recovered_at": "07:25:57 dash ok"
+  },
+  "hardcoded_5950226_removed": true,
+  "index_html": {
+   "status": "prepared_not_deployed",
+   "path": "research/.p85_track_b/dashboard_index_p85.html",
+   "delta_bytes": 726,
+   "reason": "지시 5항 GitHub 추가 배포 금지 — 승인 대기"
+  }
+ },
+ "github_ledger_reconciliation": {
+  "base_times_kst": {
+   "research_cache": "2026-11-25T06:40:34",
+   "live_tracks": "2026-11-25T06:55:12"
+  },
+  "github": {
+   "status_generated_at": "2026-11-25T06:55:07+09:00",
+   "status_totals": {
+    "candles_1m": 7002920,
+    "forward_signals": 1615,
+    "forward_closed": 1132,
+    "forward_wins": 501
+   },
+   "status_totals_source": "export_dashboard_json:forward_tracks(단일 스냅숏)",
+   "monitor_generated_at": "2026-11-25T06:55:12+09:00",
+   "monitor_totals": {
+    "candles_1m": 7002920,
+    "forward_signals": 1611,
+    "forward_closed": 1125,
+    "forward_wins": 501,
+    "forward_research_delta": {
+     "signals": 4,
+     "closed": 7
+    },
+    "research_snapshot_generated_at": "2026-11-25T06:40:34+09:00"
+   },
+   "monitor_consistency_mode": "signal_mismatch"
+  },
+  "reconstructed_ledger_sums": {
+   "at_cache_time": {
+    "signals": 1611,
+    "closed": 1125,
+    "wins": 498
+   },
+   "at_live_time": {
+    "signals": 1615,
+    "closed": 1132,
+    "wins": 501
+   }
+  },
+  "tracks": {
+   "UPBIT_GEN3": {
+    "ledger_stats_now": {
+     "signals_detected": 1149,
+     "n_closed": 1051,
+     "wins": 469
+    },
+    "ledger_at_0640_34": {
+     "signals": 1143,
+     "closed": 1033,
+     "wins": 462
+    },
+    "ledger_at_0655_12": {
+     "signals": 1147,
+     "closed": 1040,
+     "wins": 465
+    },
+    "github_status_0655": {
+     "signals": 1147,
+     "closed": 1040,
+     "wins": 465
+    },
+    "github_monitor_tracks_0655": {
+     "signals": 1147,
+     "closed": 1040,
+     "wins": 465
+    }
+   },
+   "UP_ZVOL_GATE": {
+    "ledger_stats_now": {
+     "signals_detected": 60,
+     "n_closed": 59,
+     "wins": 22
+    },
+    "ledger_at_0640_34": {
+     "signals": 60,
+     "closed": 59,
+     "wins": 22
+    },
+    "ledger_at_0655_12": {
+     "signals": 60,
+     "closed": 59,
+     "wins": 22
+    },
+    "github_status_0655": {
+     "signals": 60,
+     "closed": 59,
+     "wins": 22
+    },
+    "github_monitor_tracks_0655": {
+     "signals": 60,
+     "closed": 59,
+     "wins": 22
+    }
+   },
+   "UPBIT_GEN2": {
+    "ledger_stats_now": {
+     "signals_detected": 0,
+     "n_closed": 0,
+     "wins": 0
+    },
+    "ledger_at_0640_34": {
+     "signals": 0,
+     "closed": 0,
+     "wins": 0
+    },
+    "ledger_at_0655_12": {
+     "signals": 0,
+     "closed": 0,
+     "wins": 0
+    },
+    "github_status_0655": {
+     "signals": 0,
+     "closed": 0,
+     "wins": 0
+    },
+    "github_monitor_tracks_0655": {
+     "signals": 0,
+     "closed": 0,
+     "wins": 0
+    }
+   },
+   "KR_S16": {
+    "ledger_stats_now": {
+     "signals_detected": 370,
+     "n_closed": 0,
+     "wins": 0
+    },
+    "ledger_at_0640_34": {
+     "signals": 370,
+     "closed": 0,
+     "wins": 0
+    },
+    "ledger_at_0655_12": {
+     "signals": 370,
+     "closed": 0,
+     "wins": 0
+    },
+    "github_status_0655": {
+     "signals": 370,
+     "closed": 0,
+     "wins": 0
+    },
+    "github_monitor_tracks_0655": {
+     "signals": 370,
+     "closed": 0,
+     "wins": 0
+    }
+   },
+   "KR_VCP": {
+    "ledger_stats_now": {
+     "signals_detected": 2,
+     "n_closed": 0,
+     "wins": 0
+    },
+    "ledger_at_0640_34": {
+     "signals": 2,
+     "closed": 0,
+     "wins": 0
+    },
+    "ledger_at_0655_12": {
+     "signals": 2,
+     "closed": 0,
+     "wins": 0
+    },
+    "github_status_0655": {
+     "signals": 2,
+     "closed": 0,
+     "wins": 0
+    },
+    "github_monitor_tracks_0655": {
+     "signals": 2,
+     "closed": 0,
+     "wins": 0
+    }
+   },
+   "US_GEN16": {
+    "ledger_stats_now": {
+     "signals_detected": 34,
+     "n_closed": 31,
+     "wins": 13
+    },
+    "ledger_at_0640_34": {
+     "signals": 34,
+     "closed": 31,
+     "wins": 13
+    },
+    "ledger_at_0655_12": {
+     "signals": 34,
+     "closed": 31,
+     "wins": 13
+    },
+    "github_status_0655": {
+     "signals": 34,
+     "closed": 31,
+     "wins": 13
+    },
+    "github_monitor_tracks_0655": {
+     "signals": 34,
+     "closed": 31,
+     "wins": 13
+    }
+   },
+   "US_WAVE_RANK": {
+    "ledger_stats_now": {
+     "signals_detected": 2,
+     "n_closed": 2,
+     "wins": 1
+    },
+    "ledger_at_0640_34": {
+     "signals": 2,
+     "closed": 2,
+     "wins": 1
+    },
+    "ledger_at_0655_12": {
+     "signals": 2,
+     "closed": 2,
+     "wins": 1
+    },
+    "github_status_0655": {
+     "signals": 2,
+     "closed": 2,
+     "wins": 1
+    },
+    "github_monitor_tracks_0655": {
+     "signals": 2,
+     "closed": 2,
+     "wins": 1
+    }
+   }
+  },
+  "window_events": {
+   "signals": [
+    {
+     "id": "UPBIT_GEN3-01144",
+     "symbol": "KRW-CAP",
+     "decision_at": "2026-11-25T06:51:28",
+     "signal_bar_ts": "2026-11-25T06:38:00",
+     "status": "open"
+    },
+    {
+     "id": "UPBIT_GEN3-01147",
+     "symbol": "KRW-XPL",
+     "decision_at": "2026-11-25T06:55:05",
+     "signal_bar_ts": "2026-11-25T06:49:00",
+     "status": "open"
+    },
+    {
+     "id": "UPBIT_GEN3-01145",
+     "symbol": "KRW-CFG",
+     "decision_at": "2026-11-25T06:55:05",
+     "signal_bar_ts": "2026-11-25T06:48:00",
+     "status": "open"
+    },
+    {
+     "id": "UPBIT_GEN3-01146",
+     "symbol": "KRW-ELSA",
+     "decision_at": "2026-11-25T06:55:05",
+     "signal_bar_ts": "2026-11-25T06:53:00",
+     "status": "open"
+    }
+   ],
+   "closed": [
+    {
+     "id": "UPBIT_GEN3-01103",
+     "symbol": "KRW-NEAR",
+     "settled_at": "2026-11-25T06:45:21",
+     "exit_ts": "2026-11-25T06:37:00",
+     "exit_reason": "120분 만기",
+     "pnl_pct": 0.392
+    },
+    {
+     "id": "UPBIT_GEN3-01106",
+     "symbol": "KRW-ELSA",
+     "settled_at": "2026-11-25T06:51:28",
+     "exit_ts": "2026-11-25T06:43:00",
+     "exit_reason": "120분 만기",
+     "pnl_pct": -3.966
+    },
+    {
+     "id": "UPBIT_GEN3-01108",
+     "symbol": "KRW-ZRO",
+     "settled_at": "2026-11-25T06:51:28",
+     "exit_ts": "2026-11-25T06:42:00",
+     "exit_reason": "120분 만기",
+     "pnl_pct": 1.934
+    },
+    {
+     "id": "UPBIT_GEN3-01105",
+     "symbol": "KRW-CAP",
+     "settled_at": "2026-11-25T06:51:28",
+     "exit_ts": "2026-11-25T06:42:00",
+     "exit_reason": "120분 만기",
+     "pnl_pct": -0.992
+    },
+    {
+     "id": "UPBIT_GEN3-01112",
+     "symbol": "KRW-CASHCAT",
+     "settled_at": "2026-11-25T06:51:28",
+     "exit_ts": "2026-11-25T06:35:00",
+     "exit_reason": "120분 만기",
+     "pnl_pct": 0.784
+    },
+    {
+     "id": "UPBIT_GEN3-01114",
+     "symbol": "KRW-MON",
+     "settled_at": "2026-11-25T06:51:28",
+     "exit_ts": "2026-11-25T06:43:00",
+     "exit_reason": "120분 만기",
+     "pnl_pct": -2.485
+    },
+    {
+     "id": "UPBIT_GEN3-01113",
+     "symbol": "KRW-CFG",
+     "settled_at": "2026-11-25T06:55:05",
+     "exit_ts": "2026-11-25T06:52:00",
+     "exit_reason": "120분 만기",
+     "pnl_pct": -1.175
+    }
+   ],
+   "signals_n": 4,
+   "closed_n": 7
+  },
+  "verdict": {
+   "wins_note": "wins 는 원장 규칙(stats.wins)으로 집계 — pnl>0 재계산과 3건 차이가 날 수 있어 판정에서 제외",
+   "cache_matches_ledger_at_cache_time": true,
+   "status_matches_ledger_at_live_time": true,
+   "signal_delta": 4,
+   "closed_delta": 7,
+   "explained_by_cache_lag": true,
+   "residual_signals": 0,
+   "residual_closed": 0,
+   "cause": "연구 캐시(monitor_research_20261120.py)의 15~30분 TTL 스냅숏(06:40:34)과 전진 장부 실시간(06:55) 시각 차이. 데이터 오류가 아니다."
+  }
+ },
+ "usage": {
+  "python_runs_since_0400_kst": 292,
+  "python_runs_24h": 1803,
+  "ai_scheduled_runs_since_0400_kst": 1,
+  "ai_scheduled_runs_detail": [
+   {
+    "action": "🌅-매일-04시-종합-성과-리뷰-보고서",
+    "run": "20261124T190011Z",
+    "kst": "2026-11-25T04:00:11+09:00"
+   }
+  ],
+  "account_credit_usage": "도구로 읽을 수 없음(앱 일일 사용량 한도 화면에만 표시)",
+  "per_action_python_runs": {
+   "🇰🇷-한국장-일간-재탐색": 41,
+   "🇰🇷-한국주식-패턴-분석": 40,
+   "🇺🇸-미국주식-패턴-분석": 42,
+   "🏛️-우체국금융개발원-이전-감시": 41,
+   "📈-업비트-모의투자-분석": 40,
+   "📊-업비트-전진검증-채점": 41,
+   "🔬-up-shadow-수신정렬-연구": 40,
+   "🔬-자가발전-패턴-연구": 7
+  },
+  "caveat": "AI 검수 마커 없음은 AI 0회의 근거가 아니다"
+ },
+ "us_db_capacity": {
+  "bytes": 318918656,
+  "pct_of_512mib": 59.4,
+  "rows": 2442270,
+  "bytes_per_row": 130.6,
+  "max_ts_kst": "2026-11-25T07:28:00",
+  "receipts": 1474147,
+  "risk": "잔여 219MB. 최근 11.7MB/시간(백필 포함) → 약 18시간, 세션 기준 2.7세션. 절체 반복 금지로 미조치"
+ },
+ "observations_unrelated": [
+  "🔬-자가발전-패턴-연구 04:08·04:38·05:39·07:08 회차 rc=2(budget_stop)",
+  "monitor_research 캐시 갱신 18초 예산 초과 3회(07:15·07:21·07:25) → 수동 1회 16.7초 성공, 현재 07:26 캐시",
+  "US 라이브 6일 백필 재유입으로 봉 수 급증(06:55 2,342,225 → 07:29 2,432,612)"
+ ]
+}

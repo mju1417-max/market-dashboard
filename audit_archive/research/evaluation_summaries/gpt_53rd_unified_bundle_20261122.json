@@ -1,0 +1,2689 @@
+{
+  "meta": {
+    "round": "53rd",
+    "generated_at_kst": "2026-11-22T00:02:00+09:00",
+    "verification": {
+      "passed": 128,
+      "total": 128,
+      "track_a": {
+        "passed": 56,
+        "total": 56
+      },
+      "track_b": {
+        "passed": 72,
+        "total": 72
+      },
+      "verdict": "ALL PASS"
+    }
+  },
+  "track_b_candidates": {
+    "generated_at": "2026-11-21T22:39:04+09:00",
+    "task": "gpt_53rd_track_b",
+    "task_version": "p53-trackB/1.0.0",
+    "window": [
+      "2026-11-14T08:05:00+09:00",
+      "2026-11-21T21:35:00+09:00"
+    ],
+    "oos_days": 7.56,
+    "oos_rows": 207232,
+    "identical_conditions": {
+      "rounds_used": 186,
+      "arms_per_round_max": 3,
+      "receipt_ts": "모든 팔: 행의 as_of(회차 수신 타임스탬프) — 동일",
+      "decision_at": "모든 팔: as_of + 68s (수신 p50 21s + 처리 p50 47s)",
+      "entry_rule": "결정시각 이후 마감되는 첫 1분봉 종가(전 팔 동일)",
+      "budget": "15/일 · 종목 60분 쿨다운 · 전 팔 동일",
+      "cost": "net = gross - fee 0.10 - spread×1.0 - impact (전 팔 동일)",
+      "gate": "구조 필터: spread≤1.00% · impact≤0.30% · depth≥2000만원 · tv60≥1000만원 · obs60≥20 · age≤2.0분 · 과열/추격 배제"
+    },
+    "identity_52nd": {
+      "ref_arm": "52차 C_struct(진단) = 규칙+구조게이트",
+      "signals_52nd": 38,
+      "signals_53rd": 38,
+      "signals_equal": true,
+      "selection_equal": true,
+      "selection_diff": {
+        "only_52nd": [],
+        "only_53rd": []
+      },
+      "net_mean_52nd": 0.0646,
+      "net_mean_53rd": 0.0646,
+      "net_mean_delta": 0.0,
+      "net_sum_52nd": 2.46,
+      "net_sum_53rd": 2.46,
+      "win_52nd": 0.3947,
+      "win_53rd": 0.3947,
+      "ci_52nd": [
+        -0.8546,
+        0.9833
+      ],
+      "ci_53rd": [
+        -0.8546,
+        0.9833
+      ],
+      "ci_equal": true,
+      "no_threshold_retuning": true,
+      "thresholds_sha256": "3e1cd8c077954252f5d01c23500f19865bfbf89571785bad819ec85fe02b1b70",
+      "note": "문턱·게이트 정의·예산·쿨다운·비용식을 하나도 바꾸지 않았다. 53차는 52차 프로토콜 sha256 그대로 사용. 현재 손익이 플러스라는 이유로 문턱을 만지지 않는다.",
+      "identity_ok": true
+    },
+    "headline": {
+      "candidate1_net_mean_pct": 0.0646,
+      "candidate1_trades": 38,
+      "candidate1_ci": [
+        -0.8546,
+        0.9833
+      ],
+      "candidate2_net_mean_pct": -1.6943,
+      "candidate2_trades": 120,
+      "candidate2_ci": [
+        -2.2092,
+        -1.1062
+      ],
+      "baseline_net_mean_pct": -0.9548,
+      "baseline_trades": 90,
+      "candidate2_recall": 0.0745,
+      "reference_52nd_c_recall": 0.0
+    },
+    "arms": {
+      "A_rule": {
+        "label": "기준선 규칙(현행)",
+        "signals": 90,
+        "priced": 90,
+        "unfilled": 0,
+        "tradable_rate": 1.0,
+        "per_day_span": 11.97,
+        "net_mean_pct": -0.9548,
+        "net_sum_pct": -85.94,
+        "win_rate": 0.3111,
+        "recall": 0.1064,
+        "events_captured": 20,
+        "ci": {
+          "n": 90,
+          "groups": 47,
+          "mean": -0.9548,
+          "ci95": [
+            -1.5624,
+            -0.2642
+          ]
+        },
+        "cost_mean_pct": 0.5253
+      },
+      "C1_rule_struct": {
+        "label": "후보1: 규칙+구조적 위험 필터",
+        "signals": 38,
+        "priced": 38,
+        "unfilled": 0,
+        "tradable_rate": 1.0,
+        "per_day_span": 5.05,
+        "net_mean_pct": 0.0646,
+        "net_sum_pct": 2.46,
+        "win_rate": 0.3947,
+        "recall": 0.0372,
+        "events_captured": 7,
+        "ci": {
+          "n": 38,
+          "groups": 32,
+          "mean": 0.0646,
+          "ci95": [
+            -0.8546,
+            0.9833
+          ]
+        },
+        "cost_mean_pct": 0.3756
+      },
+      "C2_lgbm_struct": {
+        "label": "후보2: LightGBM 급등탐지+구조적 위험 필터",
+        "signals": 120,
+        "priced": 120,
+        "unfilled": 0,
+        "tradable_rate": 1.0,
+        "per_day_span": 16.01,
+        "net_mean_pct": -1.6943,
+        "net_sum_pct": -203.32,
+        "win_rate": 0.225,
+        "recall": 0.0745,
+        "events_captured": 14,
+        "ci": {
+          "n": 120,
+          "groups": 46,
+          "mean": -1.6943,
+          "ci95": [
+            -2.2092,
+            -1.1062
+          ]
+        },
+        "cost_mean_pct": 0.571
+      },
+      "D_no_trade": {
+        "label": "무거래",
+        "signals": 0,
+        "priced": 0,
+        "unfilled": 0,
+        "tradable_rate": null,
+        "per_day_span": 0.0,
+        "net_mean_pct": 0.0,
+        "net_sum_pct": 0.0,
+        "win_rate": null,
+        "recall": 0.0,
+        "events_captured": 0,
+        "ci": {
+          "n": 0,
+          "groups": 0,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "cost_mean_pct": 0.0
+      }
+    },
+    "M1": {
+      "A_rule": {
+        "events_captured": 20,
+        "events_evaluable": 188,
+        "recall": 0.1064,
+        "lead_median_min": 27.5,
+        "receipt_checked": 90,
+        "receipt_ok": 0,
+        "receipt_ok_share": 0.0,
+        "receipt_ok_relaxed": 0,
+        "receipt_ok_relaxed_share": 0.0,
+        "receipt_fail_no_record": 78,
+        "receipt_fail_late": 12,
+        "receipt_fail_incomplete": 10,
+        "receipt_verified_captures": 0,
+        "receipt_verified_captures_relaxed": 0,
+        "receipt_range": null,
+        "note": "사건은 5분 +5% 최초 돌파·30분 쿨다운·실제 as_of 타임스탬프로 매칭(horizon 60분). 실수신 확인은 bar_receipts(11-21 04:10 이후만 기록) 부분집합이다."
+      },
+      "C1_rule_struct": {
+        "events_captured": 7,
+        "events_evaluable": 188,
+        "recall": 0.0372,
+        "lead_median_min": 6.0,
+        "receipt_checked": 38,
+        "receipt_ok": 0,
+        "receipt_ok_share": 0.0,
+        "receipt_ok_relaxed": 0,
+        "receipt_ok_relaxed_share": 0.0,
+        "receipt_fail_no_record": 34,
+        "receipt_fail_late": 4,
+        "receipt_fail_incomplete": 3,
+        "receipt_verified_captures": 0,
+        "receipt_verified_captures_relaxed": 0,
+        "receipt_range": null,
+        "note": "사건은 5분 +5% 최초 돌파·30분 쿨다운·실제 as_of 타임스탬프로 매칭(horizon 60분). 실수신 확인은 bar_receipts(11-21 04:10 이후만 기록) 부분집합이다."
+      },
+      "C2_lgbm_struct": {
+        "events_captured": 14,
+        "events_evaluable": 188,
+        "recall": 0.0745,
+        "lead_median_min": 22.0,
+        "receipt_checked": 120,
+        "receipt_ok": 0,
+        "receipt_ok_share": 0.0,
+        "receipt_ok_relaxed": 0,
+        "receipt_ok_relaxed_share": 0.0,
+        "receipt_fail_no_record": 107,
+        "receipt_fail_late": 13,
+        "receipt_fail_incomplete": 3,
+        "receipt_verified_captures": 0,
+        "receipt_verified_captures_relaxed": 0,
+        "receipt_range": null,
+        "note": "사건은 5분 +5% 최초 돌파·30분 쿨다운·실제 as_of 타임스탬프로 매칭(horizon 60분). 실수신 확인은 bar_receipts(11-21 04:10 이후만 기록) 부분집합이다."
+      },
+      "_reference": {
+        "window_start": "2026-11-18T06:41:00+09:00",
+        "window_end": "2026-11-21T21:35:00+09:00",
+        "rows": 105443,
+        "ok_strict": 106,
+        "ok_relaxed": 6435,
+        "share_strict": 0.00101,
+        "share_relaxed": 0.06103,
+        "note": "수신기록이 남은 구간(11-18 06:41~)의 전체 판넬 행 기준. bar_receipts 는 일부 봉만 기록하므로 엄격(60분 전 봉 전부 기록+정시 수신)과 완화(기록된 봉의 최대 수신시각 기준)를 같이 낸다."
+      }
+    },
+    "M2": {
+      "A_rule": {
+        "trades": 90,
+        "unique_symbol_round": 90,
+        "duplicate_keys": 0,
+        "symbols": 47,
+        "max_trades_one_symbol": 6,
+        "priced": 90,
+        "unfilled": 0,
+        "tradable_rate": 1.0,
+        "trades_per_day": 11.9,
+        "trades_per_day_paper": 11.25,
+        "rounds_with_trade": 76,
+        "round_coverage": 0.0349
+      },
+      "C1_rule_struct": {
+        "trades": 38,
+        "unique_symbol_round": 38,
+        "duplicate_keys": 0,
+        "symbols": 32,
+        "max_trades_one_symbol": 3,
+        "priced": 38,
+        "unfilled": 0,
+        "tradable_rate": 1.0,
+        "trades_per_day": 5.02,
+        "trades_per_day_paper": 4.75,
+        "rounds_with_trade": 36,
+        "round_coverage": 0.0165
+      },
+      "C2_lgbm_struct": {
+        "trades": 120,
+        "unique_symbol_round": 120,
+        "duplicate_keys": 0,
+        "symbols": 46,
+        "max_trades_one_symbol": 10,
+        "priced": 120,
+        "unfilled": 0,
+        "tradable_rate": 1.0,
+        "trades_per_day": 15.87,
+        "trades_per_day_paper": 15.0,
+        "rounds_with_trade": 112,
+        "round_coverage": 0.0514
+      }
+    },
+    "M3": {
+      "A_rule": {
+        "trades": 90,
+        "net_mean_pct": -0.9548,
+        "net_meas_mean_pct": -1.0142,
+        "net_worst_mean_pct": -1.326,
+        "fee_mean_pct": 0.1,
+        "spread_mean_pct": 0.3711,
+        "impact_mean_pct": 0.0542,
+        "cost_mean_pct": 0.5253,
+        "gross_mean_pct": -0.4295,
+        "win_rate": 0.3111,
+        "win_rate_worst": 0.3111
+      },
+      "C1_rule_struct": {
+        "trades": 38,
+        "net_mean_pct": 0.0646,
+        "net_meas_mean_pct": 0.0223,
+        "net_worst_mean_pct": -0.1999,
+        "fee_mean_pct": 0.1,
+        "spread_mean_pct": 0.2645,
+        "impact_mean_pct": 0.011,
+        "cost_mean_pct": 0.3756,
+        "gross_mean_pct": 0.4402,
+        "win_rate": 0.3947,
+        "win_rate_worst": 0.3947
+      },
+      "C2_lgbm_struct": {
+        "trades": 120,
+        "net_mean_pct": -1.6943,
+        "net_meas_mean_pct": -1.7643,
+        "net_worst_mean_pct": -2.1316,
+        "fee_mean_pct": 0.1,
+        "spread_mean_pct": 0.4373,
+        "impact_mean_pct": 0.0337,
+        "cost_mean_pct": 0.571,
+        "gross_mean_pct": -1.1233,
+        "win_rate": 0.225,
+        "win_rate_worst": 0.175
+      }
+    },
+    "M4": {
+      "A_rule": {
+        "cost": [
+          {
+            "tag": "기준(fee 0.10%)",
+            "net_mean_pct": -0.9548,
+            "net_sum_pct": -85.94,
+            "win_rate": 0.3111,
+            "delta_vs_base": 0.0
+          },
+          {
+            "tag": "수수료 +50%(0.15%)",
+            "net_mean_pct": -1.0048,
+            "net_sum_pct": -90.44,
+            "win_rate": 0.3111,
+            "delta_vs_base": -0.05
+          },
+          {
+            "tag": "수수료 2배(0.20%)",
+            "net_mean_pct": -1.0548,
+            "net_sum_pct": -94.94,
+            "win_rate": 0.3111,
+            "delta_vs_base": -0.1
+          },
+          {
+            "tag": "스프레드 ×1.16(실측)",
+            "net_mean_pct": -1.0142,
+            "net_sum_pct": -91.28,
+            "win_rate": 0.3111,
+            "delta_vs_base": -0.0594
+          },
+          {
+            "tag": "스프레드 ×2.0(스트레스)",
+            "net_mean_pct": -1.326,
+            "net_sum_pct": -119.34,
+            "win_rate": 0.3111,
+            "delta_vs_base": -0.3712
+          }
+        ],
+        "lag": [
+          {
+            "tag": "기준 결정지연 68s",
+            "decision_lag_s": 68.0,
+            "n": 90,
+            "entry_shifted": 0,
+            "shifted_share": 0.0,
+            "net_mean_pct": -0.9548,
+            "win_rate": 0.3111
+          },
+          {
+            "tag": "수신 +60s → 81s",
+            "decision_lag_s": 81.0,
+            "n": 90,
+            "entry_shifted": 0,
+            "shifted_share": 0.0,
+            "net_mean_pct": -0.9548,
+            "win_rate": 0.3111
+          },
+          {
+            "tag": "수신 +130s → 151s",
+            "decision_lag_s": 151.0,
+            "n": 90,
+            "entry_shifted": 90,
+            "shifted_share": 1.0,
+            "net_mean_pct": -1.1824,
+            "win_rate": 0.2778
+          },
+          {
+            "tag": "실측 수신중앙 237.5s+47s → 284s",
+            "decision_lag_s": 284.5,
+            "n": 90,
+            "entry_shifted": 90,
+            "shifted_share": 1.0,
+            "net_mean_pct": -1.2029,
+            "win_rate": 0.2778
+          }
+        ],
+        "note": "비용은 같은 거래·같은 gross에서 수수료·스프레드만 올렸다. 지연은 결정시각을 늦춰 진입봉을 다시 골랐다(그 이후 마감되는 첫 1분봉). 다른 비용항·예산·게이트는 불변."
+      },
+      "C1_rule_struct": {
+        "cost": [
+          {
+            "tag": "기준(fee 0.10%)",
+            "net_mean_pct": 0.0646,
+            "net_sum_pct": 2.46,
+            "win_rate": 0.3947,
+            "delta_vs_base": 0.0
+          },
+          {
+            "tag": "수수료 +50%(0.15%)",
+            "net_mean_pct": 0.0146,
+            "net_sum_pct": 0.56,
+            "win_rate": 0.3947,
+            "delta_vs_base": -0.05
+          },
+          {
+            "tag": "수수료 2배(0.20%)",
+            "net_mean_pct": -0.0354,
+            "net_sum_pct": -1.34,
+            "win_rate": 0.3947,
+            "delta_vs_base": -0.1
+          },
+          {
+            "tag": "스프레드 ×1.16(실측)",
+            "net_mean_pct": 0.0223,
+            "net_sum_pct": 0.85,
+            "win_rate": 0.3947,
+            "delta_vs_base": -0.0423
+          },
+          {
+            "tag": "스프레드 ×2.0(스트레스)",
+            "net_mean_pct": -0.1999,
+            "net_sum_pct": -7.6,
+            "win_rate": 0.3947,
+            "delta_vs_base": -0.2645
+          }
+        ],
+        "lag": [
+          {
+            "tag": "기준 결정지연 68s",
+            "decision_lag_s": 68.0,
+            "n": 38,
+            "entry_shifted": 0,
+            "shifted_share": 0.0,
+            "net_mean_pct": 0.0646,
+            "win_rate": 0.3947
+          },
+          {
+            "tag": "수신 +60s → 81s",
+            "decision_lag_s": 81.0,
+            "n": 38,
+            "entry_shifted": 0,
+            "shifted_share": 0.0,
+            "net_mean_pct": 0.0646,
+            "win_rate": 0.3947
+          },
+          {
+            "tag": "수신 +130s → 151s",
+            "decision_lag_s": 151.0,
+            "n": 38,
+            "entry_shifted": 38,
+            "shifted_share": 1.0,
+            "net_mean_pct": -0.1803,
+            "win_rate": 0.4211
+          },
+          {
+            "tag": "실측 수신중앙 237.5s+47s → 284s",
+            "decision_lag_s": 284.5,
+            "n": 38,
+            "entry_shifted": 38,
+            "shifted_share": 1.0,
+            "net_mean_pct": -0.1878,
+            "win_rate": 0.3947
+          }
+        ],
+        "note": "비용은 같은 거래·같은 gross에서 수수료·스프레드만 올렸다. 지연은 결정시각을 늦춰 진입봉을 다시 골랐다(그 이후 마감되는 첫 1분봉). 다른 비용항·예산·게이트는 불변."
+      },
+      "C2_lgbm_struct": {
+        "cost": [
+          {
+            "tag": "기준(fee 0.10%)",
+            "net_mean_pct": -1.6943,
+            "net_sum_pct": -203.32,
+            "win_rate": 0.225,
+            "delta_vs_base": 0.0
+          },
+          {
+            "tag": "수수료 +50%(0.15%)",
+            "net_mean_pct": -1.7443,
+            "net_sum_pct": -209.32,
+            "win_rate": 0.2167,
+            "delta_vs_base": -0.05
+          },
+          {
+            "tag": "수수료 2배(0.20%)",
+            "net_mean_pct": -1.7943,
+            "net_sum_pct": -215.32,
+            "win_rate": 0.2167,
+            "delta_vs_base": -0.1
+          },
+          {
+            "tag": "스프레드 ×1.16(실측)",
+            "net_mean_pct": -1.7643,
+            "net_sum_pct": -211.71,
+            "win_rate": 0.2167,
+            "delta_vs_base": -0.07
+          },
+          {
+            "tag": "스프레드 ×2.0(스트레스)",
+            "net_mean_pct": -2.1316,
+            "net_sum_pct": -255.8,
+            "win_rate": 0.175,
+            "delta_vs_base": -0.4373
+          }
+        ],
+        "lag": [
+          {
+            "tag": "기준 결정지연 68s",
+            "decision_lag_s": 68.0,
+            "n": 120,
+            "entry_shifted": 0,
+            "shifted_share": 0.0,
+            "net_mean_pct": -1.6943,
+            "win_rate": 0.225
+          },
+          {
+            "tag": "수신 +60s → 81s",
+            "decision_lag_s": 81.0,
+            "n": 120,
+            "entry_shifted": 0,
+            "shifted_share": 0.0,
+            "net_mean_pct": -1.6943,
+            "win_rate": 0.225
+          },
+          {
+            "tag": "수신 +130s → 151s",
+            "decision_lag_s": 151.0,
+            "n": 120,
+            "entry_shifted": 119,
+            "shifted_share": 0.9917,
+            "net_mean_pct": -1.5602,
+            "win_rate": 0.25
+          },
+          {
+            "tag": "실측 수신중앙 237.5s+47s → 284s",
+            "decision_lag_s": 284.5,
+            "n": 120,
+            "entry_shifted": 120,
+            "shifted_share": 1.0,
+            "net_mean_pct": -1.6878,
+            "win_rate": 0.225
+          }
+        ],
+        "note": "비용은 같은 거래·같은 gross에서 수수료·스프레드만 올렸다. 지연은 결정시각을 늦춰 진입봉을 다시 골랐다(그 이후 마감되는 첫 1분봉). 다른 비용항·예산·게이트는 불변."
+      }
+    },
+    "M5": {
+      "A_rule": {
+        "trades": 90,
+        "priced_entered": 87,
+        "skipped_slots": 3,
+        "skipped_slots_detail": [
+          [
+            "KRW-NCT",
+            "2026-11-18T09:10:00+09:00",
+            -4.0434
+          ],
+          [
+            "KRW-ZKP",
+            "2026-11-19T09:05:00+09:00",
+            -3.4344
+          ],
+          [
+            "KRW-SANC",
+            "2026-11-20T09:05:00+09:00",
+            4.8109
+          ]
+        ],
+        "capital_krw": 3000000.0,
+        "slots": 3,
+        "slot_krw": 1000000.0,
+        "final_equity": 2167308.16,
+        "pnl_krw": -832691.84,
+        "return_pct": -27.7564,
+        "sum_all_trades_pct_on_slot": -85.94,
+        "mdd_pct": -28.8966,
+        "best_equity": 3048108.73,
+        "max_concurrent": 3,
+        "mean_concurrent": 0.036,
+        "slot_full_share": null,
+        "note": "진입 100만원 고정·3슬롯. 진입시각 순 점유, 만기·청산 후 슬롯 반환. 슬롯 부족으로 건너뛴 건은 삭제 않고 따로 셈. MDD 는 실현 자본곡선 기준(보유 중 미실현 손익 제외)."
+      },
+      "C1_rule_struct": {
+        "trades": 38,
+        "priced_entered": 38,
+        "skipped_slots": 0,
+        "skipped_slots_detail": [],
+        "capital_krw": 3000000.0,
+        "slots": 3,
+        "slot_krw": 1000000.0,
+        "final_equity": 3024551.76,
+        "pnl_krw": 24551.76,
+        "return_pct": 0.8184,
+        "sum_all_trades_pct_on_slot": 2.46,
+        "mdd_pct": -4.9662,
+        "best_equity": 3182607.07,
+        "max_concurrent": 3,
+        "mean_concurrent": 0.019,
+        "slot_full_share": null,
+        "note": "진입 100만원 고정·3슬롯. 진입시각 순 점유, 만기·청산 후 슬롯 반환. 슬롯 부족으로 건너뛴 건은 삭제 않고 따로 셈. MDD 는 실현 자본곡선 기준(보유 중 미실현 손익 제외)."
+      },
+      "C2_lgbm_struct": {
+        "trades": 120,
+        "priced_entered": 116,
+        "skipped_slots": 4,
+        "skipped_slots_detail": [
+          [
+            "KRW-CPOOL",
+            "2026-11-15T11:55:00+09:00",
+            -1.9501
+          ],
+          [
+            "KRW-SANC",
+            "2026-11-15T11:55:00+09:00",
+            -3.1891
+          ],
+          [
+            "KRW-NCT",
+            "2026-11-15T12:05:00+09:00",
+            -4.0434
+          ],
+          [
+            "KRW-KERNEL",
+            "2026-11-21T10:25:00+09:00",
+            -3.6008
+          ]
+        ],
+        "capital_krw": 3000000.0,
+        "slots": 3,
+        "slot_krw": 1000000.0,
+        "final_equity": 1094673.86,
+        "pnl_krw": -1905326.14,
+        "return_pct": -63.5109,
+        "sum_all_trades_pct_on_slot": -203.32,
+        "mdd_pct": -63.9419,
+        "best_equity": 3000000.0,
+        "max_concurrent": 3,
+        "mean_concurrent": 0.066,
+        "slot_full_share": null,
+        "note": "진입 100만원 고정·3슬롯. 진입시각 순 점유, 만기·청산 후 슬롯 반환. 슬롯 부족으로 건너뛴 건은 삭제 않고 따로 셈. MDD 는 실현 자본곡선 기준(보유 중 미실현 손익 제외)."
+      },
+      "D_no_trade": {
+        "trades": 0,
+        "entered": 0,
+        "priced_entered": 0,
+        "skipped_slots": 0,
+        "capital_krw": 3000000.0,
+        "slots": 3,
+        "final_equity": 3000000.0,
+        "pnl_krw": 0.0,
+        "return_pct": 0.0,
+        "mdd_pct": 0.0,
+        "best_equity": 3000000.0,
+        "max_concurrent": 0,
+        "mean_concurrent": 0.0,
+        "slot_full_share": null,
+        "sum_all_trades_pct_on_slot": 0.0,
+        "note": "0% 수익 · 0% 비용"
+      }
+    },
+    "M6": {
+      "gate_vs_baseline": {
+        "C1_rule_struct": {
+          "arm": "C1_rule_struct",
+          "base_signals": 90,
+          "kept": 34,
+          "rejected": 56,
+          "arm_signals": 38,
+          "admitted_beyond_base": 4,
+          "rejected_priced": 56,
+          "rejected_net_mean_pct": -1.4857,
+          "kept_net_mean_pct": -0.0805,
+          "avoided_loss_pct": 142.23,
+          "missed_profit_pct": 59.03,
+          "net_gain_pct": 83.2,
+          "missed_surges": 18,
+          "kept_surges": 7,
+          "missed_events": 13,
+          "kept_events": 7,
+          "reject_reason_mix": {
+            "spread": 1,
+            "impact": 7,
+            "depth": 0,
+            "tv60": 0,
+            "dry": 0,
+            "stale": 0,
+            "overext": 52
+          }
+        },
+        "C2_lgbm_struct": {
+          "arm": "C2_lgbm_struct",
+          "base_signals": 120,
+          "kept": 75,
+          "rejected": 45,
+          "arm_signals": 120,
+          "admitted_beyond_base": 45,
+          "rejected_priced": 45,
+          "rejected_net_mean_pct": -2.1501,
+          "kept_net_mean_pct": -1.7618,
+          "avoided_loss_pct": 128.15,
+          "missed_profit_pct": 31.4,
+          "net_gain_pct": 96.76,
+          "missed_surges": 12,
+          "kept_surges": 12,
+          "missed_events": 8,
+          "kept_events": 8,
+          "reject_reason_mix": {
+            "spread": 0,
+            "impact": 4,
+            "depth": 0,
+            "tv60": 0,
+            "dry": 0,
+            "stale": 2,
+            "overext": 42
+          }
+        }
+      },
+      "gate_rows": {
+        "oos_rows": 207232,
+        "pass_rows": 169661,
+        "reject_rows": 37571,
+        "pass_share": 0.8187,
+        "pass_net_mean_pct": -0.4537,
+        "reject_net_mean_pct": -0.5875,
+        "pass_surge_rate": 0.0253,
+        "reject_surge_rate": 0.0223,
+        "pass_net_sum_pct": -76959.67,
+        "reject_net_sum_pct": -22059.0
+      },
+      "gate_conditions": [
+        {
+          "reason": "spread",
+          "n_rejected": 1056,
+          "share": 0.0051,
+          "rejected_net_mean_pct": -1.54,
+          "passed_net_mean_pct": -0.4725,
+          "note": "조건 하나씩(중첩 허용)"
+        },
+        {
+          "reason": "impact",
+          "n_rejected": 6679,
+          "share": 0.0322,
+          "rejected_net_mean_pct": -0.8907,
+          "passed_net_mean_pct": -0.4642,
+          "note": "조건 하나씩(중첩 허용)"
+        },
+        {
+          "reason": "depth",
+          "n_rejected": 837,
+          "share": 0.004,
+          "rejected_net_mean_pct": -1.1298,
+          "passed_net_mean_pct": -0.4753,
+          "note": "조건 하나씩(중첩 허용)"
+        },
+        {
+          "reason": "tv60",
+          "n_rejected": 4020,
+          "share": 0.0194,
+          "rejected_net_mean_pct": -0.4977,
+          "passed_net_mean_pct": -0.4775,
+          "note": "조건 하나씩(중첩 허용)"
+        },
+        {
+          "reason": "dry",
+          "n_rejected": 0,
+          "share": 0.0,
+          "rejected_net_mean_pct": null,
+          "passed_net_mean_pct": -0.4779,
+          "note": "조건 하나씩(중첩 허용)"
+        },
+        {
+          "reason": "stale",
+          "n_rejected": 27095,
+          "share": 0.1307,
+          "rejected_net_mean_pct": -0.4867,
+          "passed_net_mean_pct": -0.4766,
+          "note": "조건 하나씩(중첩 허용)"
+        },
+        {
+          "reason": "lag",
+          "n_rejected": 0,
+          "share": 0.0,
+          "rejected_net_mean_pct": null,
+          "passed_net_mean_pct": -0.4779,
+          "note": "조건 하나씩(중첩 허용)"
+        },
+        {
+          "reason": "overext",
+          "n_rejected": 1109,
+          "share": 0.0054,
+          "rejected_net_mean_pct": -1.029,
+          "passed_net_mean_pct": -0.475,
+          "note": "조건 하나씩(중첩 허용)"
+        }
+      ]
+    },
+    "M7": {
+      "split_ts": "2026-11-19T15:08:00+09:00",
+      "split_frac": 0.7,
+      "declared_before_eval": true,
+      "selection_window": [
+        "2026-11-14T08:05:00+09:00",
+        "2026-11-19T15:08:00+09:00"
+      ],
+      "prospective_window": [
+        "2026-11-19T15:08:00+09:00",
+        "2026-11-21T21:35:00+09:00"
+      ],
+      "note": "앞 70%(선별 구간) = 후보 축소 판단에 해당하는 구간. 뒤 30%(분리 전진 구간) = 53차가 만들거나 고른 문턱·모델선택에 쓰이지 않은 구간. 후보1은 모델이 없고 게이트 문턱은 52차 학습구간(첫 40%)에서만 계산됐다. 후보2 점수는 폴드 모델이 평가행보다 최소 90분 앞에서 학습을 끝낸 값이다(purge 60분+embargo 30분). 52차 팔 비교에는 두 구간이 모두 포함됐다는 점은 숨기지 않는다 — 그래서 승격 판정은 이 CI가 아니라 §6 전진 게이트가 한다.",
+      "arms": {
+        "A_rule": {
+          "selection_block": {
+            "trades": 62,
+            "priced": 62,
+            "net_mean_pct": -0.8107,
+            "net_sum_pct": -50.26,
+            "win_rate": 0.3226,
+            "ci": {
+              "n": 62,
+              "groups": 36,
+              "mean": -0.8107,
+              "ci95": [
+                -1.539,
+                -0.0368
+              ]
+            },
+            "events_captured": 17,
+            "recall": 0.1349,
+            "events_evaluable": 126
+          },
+          "prospective_block": {
+            "trades": 28,
+            "priced": 28,
+            "net_mean_pct": -1.2741,
+            "net_sum_pct": -35.67,
+            "win_rate": 0.2857,
+            "ci": {
+              "n": 28,
+              "groups": 25,
+              "mean": -1.2741,
+              "ci95": [
+                -2.3774,
+                -0.0696
+              ]
+            },
+            "events_captured": 3,
+            "recall": 0.0484,
+            "events_evaluable": 62
+          },
+          "combined": {
+            "trades": 90,
+            "priced": 90,
+            "net_mean_pct": -0.9548,
+            "net_sum_pct": -85.94,
+            "win_rate": 0.3111,
+            "ci": {
+              "n": 90,
+              "groups": 47,
+              "mean": -0.9548,
+              "ci95": [
+                -1.5624,
+                -0.2642
+              ]
+            },
+            "events_captured": 20
+          }
+        },
+        "C1_rule_struct": {
+          "selection_block": {
+            "trades": 25,
+            "priced": 25,
+            "net_mean_pct": 0.4297,
+            "net_sum_pct": 10.74,
+            "win_rate": 0.44,
+            "ci": {
+              "n": 25,
+              "groups": 19,
+              "mean": 0.4297,
+              "ci95": [
+                -0.5878,
+                1.4989
+              ]
+            },
+            "events_captured": 7,
+            "recall": 0.0556,
+            "events_evaluable": 126
+          },
+          "prospective_block": {
+            "trades": 13,
+            "priced": 13,
+            "net_mean_pct": -0.6374,
+            "net_sum_pct": -8.29,
+            "win_rate": 0.3077,
+            "ci": {
+              "n": 13,
+              "groups": 13,
+              "mean": -0.6374,
+              "ci95": [
+                -2.3007,
+                1.1279
+              ]
+            },
+            "events_captured": 0,
+            "recall": 0.0,
+            "events_evaluable": 62
+          },
+          "combined": {
+            "trades": 38,
+            "priced": 38,
+            "net_mean_pct": 0.0646,
+            "net_sum_pct": 2.46,
+            "win_rate": 0.3947,
+            "ci": {
+              "n": 38,
+              "groups": 32,
+              "mean": 0.0646,
+              "ci95": [
+                -0.8546,
+                0.9833
+              ]
+            },
+            "events_captured": 7
+          }
+        },
+        "C2_lgbm_struct": {
+          "selection_block": {
+            "trades": 85,
+            "priced": 85,
+            "net_mean_pct": -1.809,
+            "net_sum_pct": -153.76,
+            "win_rate": 0.2,
+            "ci": {
+              "n": 85,
+              "groups": 38,
+              "mean": -1.809,
+              "ci95": [
+                -2.3408,
+                -1.1786
+              ]
+            },
+            "events_captured": 9,
+            "recall": 0.0714,
+            "events_evaluable": 126
+          },
+          "prospective_block": {
+            "trades": 35,
+            "priced": 35,
+            "net_mean_pct": -1.4158,
+            "net_sum_pct": -49.55,
+            "win_rate": 0.2857,
+            "ci": {
+              "n": 35,
+              "groups": 16,
+              "mean": -1.4158,
+              "ci95": [
+                -2.3054,
+                -0.3199
+              ]
+            },
+            "events_captured": 5,
+            "recall": 0.0806,
+            "events_evaluable": 62
+          },
+          "combined": {
+            "trades": 120,
+            "priced": 120,
+            "net_mean_pct": -1.6943,
+            "net_sum_pct": -203.32,
+            "win_rate": 0.225,
+            "ci": {
+              "n": 120,
+              "groups": 46,
+              "mean": -1.6943,
+              "ci95": [
+                -2.2092,
+                -1.1062
+              ]
+            },
+            "events_captured": 14
+          }
+        }
+      },
+      "prospective_events": 62,
+      "selection_events": 126,
+      "fold_gap": [
+        {
+          "fold": 2,
+          "train_end_ts": "2026-11-14T06:30:00+09:00",
+          "test_lo_ts": "2026-11-14T08:05:00+09:00",
+          "gap_min": 90,
+          "overlap_rows": 0
+        },
+        {
+          "fold": 3,
+          "train_end_ts": "2026-11-16T19:00:00+09:00",
+          "test_lo_ts": "2026-11-16T20:35:00+09:00",
+          "gap_min": 90,
+          "overlap_rows": 0
+        },
+        {
+          "fold": 4,
+          "train_end_ts": "2026-11-19T07:30:00+09:00",
+          "test_lo_ts": "2026-11-19T09:05:00+09:00",
+          "gap_min": 90,
+          "overlap_rows": 0
+        }
+      ],
+      "frozen_window": {
+        "model": {
+          "kind": "p48_frozen_lgbm_v16",
+          "features": [
+            "f_ret_5m",
+            "f_ret_15m",
+            "f_ret_30m",
+            "f_ret_60m",
+            "f_range_5m",
+            "f_range_15m",
+            "f_range_60m",
+            "f_rvol_15m",
+            "f_tv_accel",
+            "f_z_vol_5m",
+            "f_intraday_pos",
+            "f_dist_day_high",
+            "f_dist_day_low",
+            "f_atr14_pct",
+            "f_price_log10",
+            "f_log_tv_60m"
+          ],
+          "train_cutoff_iso": "2026-11-19 00:30:00",
+          "train_cutoff_ts": 1795015800,
+          "model_version": "p48-up-lgbm/v16-research",
+          "note": "동결모델 그대로. 재적합·재학습 없음. 절단 이후 구간만 진짜 전진이다."
+        },
+        "available": true,
+        "window": [
+          "2026-11-19T00:30:00+09:00",
+          "2026-11-21T21:35:00+09:00"
+        ],
+        "rows": 85967,
+        "arms": {
+          "A_rule": {
+            "arm": "A_rule",
+            "signals": 39,
+            "priced": 39,
+            "unfilled": 0,
+            "unfilled_rate": 0.0,
+            "tradable_rate": 1.0,
+            "per_day_span": 15.56,
+            "days_with_trades": 3,
+            "day_counts": {
+              "2026-11-19": 12,
+              "2026-11-20": 15,
+              "2026-11-21": 12
+            },
+            "precision": 0.359,
+            "fpr_event": 0.8462,
+            "recall": 0.0319,
+            "events_captured": 6,
+            "events_evaluable": 188,
+            "lead_median_min": 38.5,
+            "lead_p25_min": 35.75,
+            "lead_p90_min": 46.0,
+            "gross_mean_pct": -0.5246,
+            "net_mean_pct": -1.101,
+            "net_median_pct": -3.3033,
+            "net_sum_pct": -42.94,
+            "win_rate": 0.3077,
+            "net_meas_mean_pct": -1.1673,
+            "net_worst_mean_pct": -1.5159,
+            "cost_mean_pct": 0.5764,
+            "ci": {
+              "n": 39,
+              "groups": 31,
+              "mean": -1.101,
+              "ci95": [
+                -2.2385,
+                0.0987
+              ]
+            },
+            "exit_mix": {
+              "stop": 25,
+              "target": 10,
+              "timeout": 4
+            }
+          },
+          "C1_rule_struct": {
+            "arm": "C1_rule_struct",
+            "signals": 15,
+            "priced": 15,
+            "unfilled": 0,
+            "unfilled_rate": 0.0,
+            "tradable_rate": 1.0,
+            "per_day_span": 5.98,
+            "days_with_trades": 3,
+            "day_counts": {
+              "2026-11-19": 2,
+              "2026-11-20": 9,
+              "2026-11-21": 4
+            },
+            "precision": 0.2,
+            "fpr_event": 0.9333,
+            "recall": 0.0053,
+            "events_captured": 1,
+            "events_evaluable": 188,
+            "lead_median_min": 39.0,
+            "lead_p25_min": 39.0,
+            "lead_p90_min": 39.0,
+            "gross_mean_pct": -0.0779,
+            "net_mean_pct": -0.5324,
+            "net_median_pct": -2.1109,
+            "net_sum_pct": -7.99,
+            "win_rate": 0.3333,
+            "net_meas_mean_pct": -0.5873,
+            "net_worst_mean_pct": -0.8754,
+            "cost_mean_pct": 0.4545,
+            "ci": {
+              "n": 15,
+              "groups": 15,
+              "mean": -0.5324,
+              "ci95": [
+                -2.1486,
+                1.1561
+              ]
+            },
+            "exit_mix": {
+              "stop": 7,
+              "target": 3,
+              "timeout": 5
+            }
+          },
+          "C2_frozen_v16_struct": {
+            "arm": "C2_frozen_v16_struct",
+            "signals": 45,
+            "priced": 45,
+            "unfilled": 0,
+            "unfilled_rate": 0.0,
+            "tradable_rate": 1.0,
+            "per_day_span": 16.02,
+            "days_with_trades": 3,
+            "day_counts": {
+              "2026-11-19": 15,
+              "2026-11-20": 15,
+              "2026-11-21": 15
+            },
+            "precision": 0.0667,
+            "fpr_event": 1.0,
+            "recall": 0.0,
+            "events_captured": 0,
+            "events_evaluable": 188,
+            "lead_median_min": null,
+            "lead_p25_min": null,
+            "lead_p90_min": null,
+            "gross_mean_pct": 0.6143,
+            "net_mean_pct": -0.0667,
+            "net_median_pct": -0.1891,
+            "net_sum_pct": -3.0,
+            "win_rate": 0.3778,
+            "net_meas_mean_pct": -0.1573,
+            "net_worst_mean_pct": -0.6328,
+            "cost_mean_pct": 0.681,
+            "ci": {
+              "n": 45,
+              "groups": 23,
+              "mean": -0.0667,
+              "ci95": [
+                -0.5917,
+                0.4951
+              ]
+            },
+            "exit_mix": {
+              "timeout": 39,
+              "stop": 1,
+              "target": 5
+            }
+          }
+        },
+        "note": "동결 p48 v16을 **재적합 없이** 그대로 적용한 구간(진짜 전진). 후보2는 이 동결모델 + 같은 구조필터. 52차 같은 구간 참고: A_frozen_v16 -0.48%/건(45건) · B_quote -0.07%/건 · C_two_stage -0.45%/건(30건)."
+      }
+    },
+    "early_failures": {
+      "A_rule": {
+        "trades": 50,
+        "priced": 50,
+        "net_mean_pct": -0.8386,
+        "net_sum_pct": -41.93,
+        "win_rate": 0.32,
+        "avg_loss_pct": -2.9312,
+        "avg_win_pct": 3.6083,
+        "exit_mix": {
+          "target": 10,
+          "timeout": 16,
+          "stop": 24
+        },
+        "failure_causes": {
+          "post_surge_chasing": 19,
+          "low_liquidity_dry": 7,
+          "false_ignition": 6,
+          "excessive_spread_impact": 2
+        },
+        "window": [
+          "2026-11-14T08:05:00+09:00",
+          "2026-11-19T00:20:00+09:00"
+        ],
+        "days": 6
+      },
+      "C1_rule_struct": {
+        "trades": 38,
+        "priced": 38,
+        "net_mean_pct": 0.0646,
+        "net_sum_pct": 2.46,
+        "win_rate": 0.3947,
+        "avg_loss_pct": -2.3865,
+        "avg_win_pct": 3.823,
+        "exit_mix": {
+          "target": 9,
+          "timeout": 16,
+          "stop": 13
+        },
+        "failure_causes": {
+          "false_ignition": 10,
+          "low_liquidity_dry": 8,
+          "high_vol_drawdown": 4,
+          "post_surge_chasing": 1
+        },
+        "window": [
+          "2026-11-14T08:05:00+09:00",
+          "2026-11-21T20:35:00+09:00"
+        ],
+        "days": 8
+      },
+      "C2_lgbm_struct": {
+        "trades": 50,
+        "priced": 50,
+        "net_mean_pct": -1.8358,
+        "net_sum_pct": -91.79,
+        "win_rate": 0.18,
+        "avg_loss_pct": -2.6251,
+        "avg_win_pct": 1.7601,
+        "exit_mix": {
+          "timeout": 25,
+          "stop": 23,
+          "target": 2
+        },
+        "failure_causes": {
+          "other": 21,
+          "high_vol_drawdown": 13,
+          "low_liquidity_dry": 5,
+          "excessive_spread_impact": 1,
+          "post_surge_chasing": 1
+        },
+        "window": [
+          "2026-11-14T09:25:00+09:00",
+          "2026-11-17T09:10:00+09:00"
+        ],
+        "days": 4
+      },
+      "D_no_trade": null
+    },
+    "research_drop": [
+      "C2_lgbm_struct"
+    ],
+    "promotion_gate": {
+      "A_rule": {
+        "arm": "A_rule",
+        "label": "기준선 규칙(현행)",
+        "signals": 90,
+        "n_calendar_days": 8,
+        "frequency_per_day": 11.25,
+        "frequency_note": null,
+        "observed_days": 7.56,
+        "days_ok": false,
+        "min_priced_forward": 300,
+        "priced_forward": 0,
+        "priced_ok": false,
+        "priced_backtest": 90,
+        "ci_lower": -1.5624,
+        "ci_ok": false,
+        "days_needed_exact": 26.7,
+        "days_needed_at_own_frequency": 27,
+        "days_needed_at_budget_cap": 20,
+        "verdict": "승격 불가 — 14일, 전진 300건, CI 하한>0 미달",
+        "auto_activation": false
+      },
+      "C1_rule_struct": {
+        "arm": "C1_rule_struct",
+        "label": "후보1: 규칙+구조적 위험 필터",
+        "signals": 38,
+        "n_calendar_days": 8,
+        "frequency_per_day": 4.75,
+        "frequency_note": "후보1 동결값 38건/8일 = 4.75/일 — 지시문과 같은 산수",
+        "observed_days": 7.56,
+        "days_ok": false,
+        "min_priced_forward": 300,
+        "priced_forward": 0,
+        "priced_ok": false,
+        "priced_backtest": 38,
+        "ci_lower": -0.8546,
+        "ci_ok": false,
+        "days_needed_exact": 63.2,
+        "days_needed_at_own_frequency": 64,
+        "days_needed_at_budget_cap": 20,
+        "verdict": "승격 불가 — 14일, 전진 300건, CI 하한>0 미달",
+        "auto_activation": false
+      },
+      "C2_lgbm_struct": {
+        "arm": "C2_lgbm_struct",
+        "label": "후보2: LightGBM 급등탐지+구조적 위험 필터",
+        "signals": 120,
+        "n_calendar_days": 8,
+        "frequency_per_day": 15.0,
+        "frequency_note": null,
+        "observed_days": 7.56,
+        "days_ok": false,
+        "min_priced_forward": 300,
+        "priced_forward": 0,
+        "priced_ok": false,
+        "priced_backtest": 120,
+        "ci_lower": -2.2092,
+        "ci_ok": false,
+        "days_needed_exact": 20.0,
+        "days_needed_at_own_frequency": 20,
+        "days_needed_at_budget_cap": 20,
+        "verdict": "승격 불가 — 14일, 전진 300건, CI 하한>0 미달",
+        "auto_activation": false
+      },
+      "D_no_trade": {
+        "arm": "D_no_trade",
+        "label": "무거래",
+        "signals": 0,
+        "n_calendar_days": 8,
+        "frequency_per_day": 0.0,
+        "frequency_note": null,
+        "observed_days": 7.56,
+        "days_ok": false,
+        "min_priced_forward": 300,
+        "priced_forward": 0,
+        "priced_ok": false,
+        "priced_backtest": 0,
+        "ci_lower": 0.0,
+        "ci_ok": false,
+        "days_needed_exact": null,
+        "days_needed_at_own_frequency": null,
+        "days_needed_at_budget_cap": 20,
+        "verdict": "해당 없음(비교 기준선·자본 보존)",
+        "auto_activation": false
+      }
+    },
+    "candidate1_frequency": {
+      "trades": 38,
+      "days": 8,
+      "per_day": 4.75,
+      "days_to_300": 63.2,
+      "days_to_300_ceil": 64,
+      "note": "후보1 동결값(38건/8일)의 실제 빈도면 300건은 300/4.75 = 63.2일 ≈ **약 63일**(올림 64거래일)이다. 15/일 예산 상한에서 산술적으로 20일이지만, 구조게이트가 하루 15건을 채우지 못하므로 그 20일은 후보1의 사실이 아니다."
+    },
+    "days_20_is_wrong": {
+      "budget_cap_days": 20,
+      "candidate1_days": 63.2,
+      "reason": "예산 상한 15/일을 매일 꽉 채우는 가정은 후보1에서 관측되지 않았다(4.75~5.02/일). 20일은 후보2(15.0/일)에만 해당한다."
+    },
+    "boundary": {
+      "ok": true,
+      "changed_files": [],
+      "n_files": 16,
+      "external_drift": {
+        "final_snapshot_at": "2026-11-21T22:28:30+09:00",
+        "n_changed_after_final": 1,
+        "files": [
+          {
+            "file": "scheduled-actions/🔬-up-shadow-수신정렬-연구/check.sh",
+            "recorded_sha1": "64103c1138404cd696004310384fe3e7e2af00eb",
+            "now_sha1": "354969caa12c2265a0115be2288da53a1e7f2f90",
+            "recorded_mtime": "2026-11-21T17:10:23+09:00",
+            "now_mtime_iso": "2026-11-21T22:29:16+09:00",
+            "mentions_p53_track_b": false
+          }
+        ],
+        "mine": [],
+        "note": "내 코드가 쓰지 않는 파일이 바뀌면 병렬 작업의 변경이다. 내 쓰기 여부는 'p53_track_b' 흔적으로 구분한다."
+      },
+      "db_unchanged": true,
+      "db_append_only": true,
+      "db_rows": [
+        1722285,
+        1722285
+      ],
+      "db_max_ts": [
+        "2026-11-21T22:25:00",
+        "2026-11-21T22:25:00"
+      ],
+      "db_probe_checked": 200,
+      "db_probe_mismatch": [],
+      "p52_inputs_changed": [],
+      "readonly_dbs_unchanged": {
+        "research/.p48_shadow/p48_shadow.db": true
+      },
+      "prev_ref": ".p52_shadow/track_b_boundary_first.json",
+      "prev_checked": 16,
+      "prev_all_same": true,
+      "prev_diff": [],
+      "first_at": "2026-11-21T22:28:26+09:00",
+      "final_at": "2026-11-21T22:28:30+09:00"
+    },
+    "report": "<WORKSPACE>/research/reports/gpt_53rd_track_b_report_20261121.md",
+    "test_result": "<WORKSPACE>/research/test_results/verify_p53_track_b_20261121.json"
+  },
+  "track_a_infra": {
+    "generated_at": "2026-11-22T00:00:58+09:00",
+    "protocol": "p53-trackA/1.0.0",
+    "report": "reports/gpt_53rd_track_a_report_20261121.md",
+    "p0": {
+      "forward_counts": {
+        "A_52nd": 0,
+        "B_52nd": 46,
+        "B_group": 5,
+        "frozen_45": 45,
+        "replay_15": 15,
+        "shadow_27": 27
+      },
+      "spans": {
+        "historical_OOS": 7.5486,
+        "post_training_holdout": 2.8125,
+        "receipt_replay": 0.7257,
+        "true_prospective": 0.3213
+      },
+      "overlap": {
+        "v16_cutoff_iso": "2026-11-19 00:30:00",
+        "v16_window_start": "2026-11-19 00:30:00",
+        "v16_window_end": "2026-11-21 21:35:00",
+        "v16_window_days": 2.8785,
+        "v16_boundary_gap_min": 0,
+        "p52_trackA_fold4_test_lo": "2026-11-19 08:40",
+        "p52_trackA_fold4_test_hi": "2026-11-21 21:00",
+        "p52_trackB_folds": [
+          {
+            "fold": 2,
+            "train_end": "2026-11-14 06:35:00",
+            "test_lo": "2026-11-14 08:05:00",
+            "test_hi": "2026-11-16 20:30:00",
+            "gap_min": 90
+          },
+          {
+            "fold": 3,
+            "train_end": "2026-11-16 19:05:00",
+            "test_lo": "2026-11-16 20:35:00",
+            "test_hi": "2026-11-19 09:00:00",
+            "gap_min": 90
+          },
+          {
+            "fold": 4,
+            "train_end": "2026-11-19 07:35:00",
+            "test_lo": "2026-11-19 09:05:00",
+            "test_hi": "2026-11-21 21:35:00",
+            "gap_min": 90
+          }
+        ],
+        "purge_embargo_min": 90,
+        "verdict": "v16 전진 창 시작이 학습 절단과 같은 시각 → 라벨 60분이 겹친다. 첫 60분(11-19 00:30~01:30)은 전진이 아니므로 제외해야 한다. p52 폴드들은 학습 종료 후 90분 간격을 두므로 겹침 없음.",
+        "excluded_min_at_start": 60
+      },
+      "daily_average": {
+        "budget_per_day": 15,
+        "budget_days": 8,
+        "quota_alerts": 120,
+        "realized_priced_forward": 46,
+        "per_budget_day": 5.75,
+        "per_observed_day_52B": 6.08,
+        "per_observed_day_note": "52B 표기가 쓴 7.56일(관측일) — 예산일이 아니다",
+        "days_to_300_at_5_75": 52.2,
+        "days_to_300_old_claim": 20,
+        "fix": "알림 일평균은 **15.0/예산일**(할당 쿼터)이고, 실제 전진 가격확인은 5.75/예산일이다. 52B 승격 게이트의 '300건까지 20일'은 15/일 가정이므로 틀렸다 — 실측 5.75/일이면 약 52일이다."
+      },
+      "p48": {
+        "direct_trades": 46,
+        "both_receipt_le120": 5,
+        "both_quote_observed": 0,
+        "direct_entry_receipt_lat_s": {
+          "n": 35,
+          "p50": 253,
+          "p90": 286,
+          "max": 563,
+          "le120": 10,
+          "le300": 32
+        }
+      }
+    },
+    "p1": {
+      "window": [
+        "2026-11-21 22:39:40",
+        "2026-11-21 23:57:34"
+      ],
+      "target": {
+        "median_target_s": 60,
+        "p90_target_s": 120,
+        "median_ok": true,
+        "p90_ok": true,
+        "met": true,
+        "basis": "우선 72종목 · 캔들(마감봉 정확 종가) 경로"
+      },
+      "fast": {
+        "candle_path": {
+          "samples": 4005,
+          "markets": 72,
+          "market_median_p10": 24.89900004863739,
+          "market_median_p50": 30.111999988555908,
+          "market_median_p90": 33.293999910354614,
+          "markets_median_le60": 72,
+          "markets_median_le120": 72,
+          "raw_p50": 29.763999938964844,
+          "raw_p90": 55.34299993515015,
+          "raw_p99": 117.56699991226196,
+          "raw_p10": 4.497999906539917,
+          "raw_max": 240.00300002098083,
+          "over120": 21,
+          "burst": {
+            "n": 376,
+            "p50": 1.6389999389648438,
+            "p90": 3.1489999294281006,
+            "note": "분 경계 직후 즉시 6종목(0.3초 간격) — 교환소 공개 지연의 하한"
+          }
+        },
+        "ticker_path": {
+          "samples": 5547,
+          "p50": 14.099999904632568,
+          "p90": 87.0569999217987,
+          "p99": 203.38100004196167,
+          "note": "가격 지식 시점(폴링 상한). 정확한 마감 종가는 캔들 경로가 보장"
+        }
+      },
+      "baseline": {
+        "collector_coverage": {
+          "before": {
+            "windows": 18,
+            "mean": 177.2778,
+            "min": 95,
+            "max": 243
+          },
+          "during": {
+            "windows": 16,
+            "mean": 183.875,
+            "min": 94,
+            "max": 267
+          },
+          "runtime_s": {
+            "before": 46.4547,
+            "during": 50.5625
+          },
+          "note": "5분 창마다 수신된 고유 종목 수(수집기 커버리지)와 회차 소요초 — 프로브 전/중"
+        },
+        "all_market_24h": {
+          "markets": 300,
+          "p10": 155.0,
+          "p50": 237.0,
+          "p90": 346.5,
+          "note": "52B의 237.5초 기준선 재현(시장별 중앙값의 분포)"
+        },
+        "priority_24h_before": {
+          "markets": 72,
+          "p10": 151,
+          "p50": 157.5,
+          "p90": 202,
+          "note": "같은 72종목의 수집기 중앙값(프로브 이전 24h)"
+        },
+        "priority_during": {
+          "markets": 72,
+          "p10": 141.0,
+          "p50": 149,
+          "p90": 164,
+          "note": "프로브 창의 수집기 중앙값 — 악화 없으면 영향 0"
+        }
+      },
+      "api": {
+        "span_min": 77.9,
+        "calls": {
+          "ticker": 1303,
+          "orderbook": 1037,
+          "candles": 5319
+        },
+        "calls_total": 7659,
+        "calls_per_min": {
+          "ticker": 16.73,
+          "orderbook": 13.31,
+          "candles": 68.28
+        },
+        "peak_per_sec": 2,
+        "errors": {},
+        "remaining_sec_min": {
+          "ticker": 8,
+          "orderbook": 8
+        },
+        "limit_note": "업비트 공개 API 그룹 한도 600/분 · 9~10/초(응답 헤더 Remaining-Req 기준)"
+      },
+      "improvement": {
+        "baseline_p50_s": 157.5,
+        "fast_p50_s": 30.111999988555908,
+        "factor": 5.2,
+        "baseline_p90_s": 202,
+        "fast_p90_s": 33.293999910354614
+      }
+    },
+    "p3": {
+      "both_sides": 55,
+      "by_cohort": {
+        "contract60": {
+          "closed": 7,
+          "both_sides": 7,
+          "entry_quote": 7,
+          "exit_quote": 7,
+          "reasons": {
+            "expiry": 7
+          },
+          "net_mean_pct": -1.2491,
+          "win_rate": 0.0,
+          "entry_lat_p50": 3.87,
+          "entry_age_ms_p50": 359.8,
+          "exit_age_ms_p50": 462.4,
+          "coverage_p50": 1.0,
+          "coverage_p90": 1.0
+        },
+        "probe5": {
+          "closed": 48,
+          "both_sides": 48,
+          "entry_quote": 48,
+          "exit_quote": 48,
+          "reasons": {
+            "stop": 6,
+            "expiry": 42
+          },
+          "net_mean_pct": -0.7686,
+          "win_rate": 0.042,
+          "entry_lat_p50": 4.105,
+          "entry_age_ms_p50": 431.45,
+          "exit_age_ms_p50": 633.45,
+          "coverage_p50": 1.0,
+          "coverage_p90": 1.0
+        }
+      },
+      "incident": {
+        "kind": "collection_credit_gap",
+        "ranges": [
+          {
+            "start": "2026-11-21T18:59:43+09:00",
+            "end": "2026-11-21T21:04:22+09:00",
+            "minutes": 124
+          }
+        ],
+        "minutes": null,
+        "affected_alerts": 27,
+        "affected_priced": 18,
+        "realtime_exit_observed": 0,
+        "rule": "공백 구간의 봉은 백필이며 `price_source=backfill_reference` 로만 남긴다. both_sides_observed 승격 금지. 실시간 실행 성과로 인용 금지.",
+        "source": "research/.p51_shadow/forward_strict_p51.json credit_gap"
+      }
+    },
+    "boundary": {
+      "ok": true,
+      "changed_live_files": [],
+      "live_log_files": {
+        "scheduled-actions/🔬-up-shadow-수신정렬-연구/state/live_signals.jsonl": {
+          "bytes": [
+            233055,
+            332089
+          ],
+          "grew": true
+        },
+        "scheduled-actions/🔬-up-shadow-수신정렬-연구/state/p48_quotes.jsonl": {
+          "bytes": [
+            97225,
+            131735
+          ],
+          "grew": true
+        },
+        "scheduled-actions/📊-업비트-전진검증-채점/state/forward_trades_gen3.json": {
+          "bytes": [
+            960797,
+            960797
+          ],
+          "grew": true
+        }
+      },
+      "db_unchanged": false,
+      "db_append_only": true,
+      "db_rows": [
+        1722691,
+        1733250
+      ],
+      "db_max_ts": [
+        "2026-11-21T13:28:00",
+        "2026-11-21T14:53:00"
+      ],
+      "db_existing_rows_checksum_same": true,
+      "db_rowid_bound": 1722691,
+      "db_rows_at_snapshot_rows": [
+        1722691,
+        1722691
+      ],
+      "db_new_rows": 10559,
+      "db_probe_checked": 210,
+      "db_probe_mismatch": [],
+      "collector_http_429_total": [
+        92,
+        98
+      ],
+      "collector_last_unique_fetched": [
+        250,
+        231
+      ],
+      "n_files": 18,
+      "first_at": "2026-11-21T22:33:39+09:00",
+      "final_at": "2026-11-21T23:58:54+09:00"
+    },
+    "promotion": {
+      "days": 0.3213,
+      "realtime_both_sides": 55,
+      "verdict": "승격 없음 — 14일·300건·CI 미달",
+      "auto_activation": false
+    }
+  },
+  "verify_track_a": {
+    "generated_at": "2026-11-22T00:01:00+09:00",
+    "total": 56,
+    "passed": 56,
+    "groups": {
+      "A": {
+        "passed": 9,
+        "total": 9
+      },
+      "B": {
+        "passed": 10,
+        "total": 10
+      },
+      "C": {
+        "passed": 4,
+        "total": 4
+      },
+      "D": {
+        "passed": 7,
+        "total": 7
+      },
+      "E": {
+        "passed": 6,
+        "total": 6
+      },
+      "F": {
+        "passed": 10,
+        "total": 10
+      },
+      "G": {
+        "passed": 10,
+        "total": 10
+      }
+    },
+    "all_pass": true,
+    "checks": [
+      {
+        "group": "A",
+        "name": "p48 tracking total == report",
+        "pass_": true,
+        "got": 1905
+      },
+      {
+        "group": "A",
+        "name": "live_actionable == report",
+        "pass_": true,
+        "got": 240
+      },
+      {
+        "group": "A",
+        "name": "direct(db/db) == report 46",
+        "pass_": true,
+        "got": 46
+      },
+      {
+        "group": "A",
+        "name": "live_actionable both quotes == 0",
+        "pass_": true,
+        "got": [
+          0,
+          false
+        ]
+      },
+      {
+        "group": "A",
+        "name": "청산 호가 컬럼 부재가 보고됨",
+        "pass_": true,
+        "got": [
+          false,
+          false
+        ]
+      },
+      {
+        "group": "A",
+        "name": "entry receipt p50 재계산 일치",
+        "pass_": true,
+        "got": 253
+      },
+      {
+        "group": "A",
+        "name": "exit receipt p50 재계산 일치",
+        "pass_": true,
+        "got": 255
+      },
+      {
+        "group": "A",
+        "name": "both<=120 재계산 == 5",
+        "pass_": true,
+        "got": 5
+      },
+      {
+        "group": "A",
+        "name": "46건 순손익 +0.70%",
+        "pass_": true,
+        "got": 0.6977
+      },
+      {
+        "group": "B",
+        "name": "historical days 재계산",
+        "pass_": true,
+        "got": 7.5486
+      },
+      {
+        "group": "B",
+        "name": "holdout ⊂ historical",
+        "pass_": true,
+        "got": null
+      },
+      {
+        "group": "B",
+        "name": "replay 창이 historical과 96% 이상 겹침",
+        "pass_": true,
+        "got": 0.9665
+      },
+      {
+        "group": "B",
+        "name": "겹침 값 = holdout 일수(이중계산 방지 표기)",
+        "pass_": true,
+        "got": 2.8125
+      },
+      {
+        "group": "B",
+        "name": "historical 전용 + holdout = historical",
+        "pass_": true,
+        "got": [
+          4.7361,
+          2.8125,
+          7.5486
+        ]
+      },
+      {
+        "group": "B",
+        "name": "v16 창 시작-학습절단 간격 0분",
+        "pass_": true,
+        "got": 0
+      },
+      {
+        "group": "B",
+        "name": "holdout 시작 = 절단+60분",
+        "pass_": true,
+        "got": [
+          "2026-11-19 01:30:00",
+          "2026-11-19 00:30:00"
+        ]
+      },
+      {
+        "group": "B",
+        "name": "fold 2 학습/평가 간격 >= 90분",
+        "pass_": true,
+        "got": 90.0
+      },
+      {
+        "group": "B",
+        "name": "fold 3 학습/평가 간격 >= 90분",
+        "pass_": true,
+        "got": 90.0
+      },
+      {
+        "group": "B",
+        "name": "fold 4 학습/평가 간격 >= 90분",
+        "pass_": true,
+        "got": 90.0
+      },
+      {
+        "group": "C",
+        "name": "일평균 15/예산일",
+        "pass_": true,
+        "got": 15
+      },
+      {
+        "group": "C",
+        "name": "실제 5.75/예산일",
+        "pass_": true,
+        "got": 5.75
+      },
+      {
+        "group": "C",
+        "name": "300건 소요 52.2일",
+        "pass_": true,
+        "got": 52.2
+      },
+      {
+        "group": "C",
+        "name": "계수 정의 6종 존재",
+        "pass_": true,
+        "got": [
+          "A_52nd",
+          "B_52nd",
+          "B_group",
+          "frozen_45",
+          "replay_15",
+          "shadow_27"
+        ]
+      },
+      {
+        "group": "D",
+        "name": "캔들 표본 수 재계산",
+        "pass_": true,
+        "got": [
+          4005,
+          4005
+        ]
+      },
+      {
+        "group": "D",
+        "name": "시장별 중앙 p50 재계산 일치",
+        "pass_": true,
+        "got": [
+          30.111999988555908,
+          30.111999988555908
+        ]
+      },
+      {
+        "group": "D",
+        "name": "시장별 중앙 p90 재계산 일치",
+        "pass_": true,
+        "got": [
+          33.293999910354614,
+          33.293999910354614
+        ]
+      },
+      {
+        "group": "D",
+        "name": "목표 판정이 수치와 일치",
+        "pass_": true,
+        "got": {
+          "median_target_s": 60,
+          "p90_target_s": 120,
+          "median_ok": true,
+          "p90_ok": true,
+          "met": true,
+          "basis": "우선 72종목 · 캔들(마감봉 정확 종가) 경로"
+        }
+      },
+      {
+        "group": "D",
+        "name": "API 호출 수 재계산",
+        "pass_": true,
+        "got": [
+          {
+            "ticker": 1303,
+            "orderbook": 1037,
+            "candles": 5319
+          },
+          {
+            "ticker": 1303,
+            "orderbook": 1037,
+            "candles": 5319
+          }
+        ]
+      },
+      {
+        "group": "D",
+        "name": "429/오류 0",
+        "pass_": true,
+        "got": 0
+      },
+      {
+        "group": "D",
+        "name": "캔들 호출률 <= 2.5/s",
+        "pass_": true,
+        "got": 0.0
+      },
+      {
+        "group": "E",
+        "name": "라이브 코드·모델 변경 0",
+        "pass_": true,
+        "got": []
+      },
+      {
+        "group": "E",
+        "name": "DB 기존봉 체크섬 불변(rowid<=1722691)",
+        "pass_": true,
+        "got": [
+          1722691,
+          1722691
+        ]
+      },
+      {
+        "group": "E",
+        "name": "DB 행 증가(append-only)",
+        "pass_": true,
+        "got": [
+          1722691,
+          1733250
+        ]
+      },
+      {
+        "group": "E",
+        "name": "수집기 429 증가가 보고서에 기록됨(잔여 간섭, <=10)",
+        "pass_": true,
+        "got": 6
+      },
+      {
+        "group": "E",
+        "name": "수집기 커버리지 악화 없음(5분 창 평균)",
+        "pass_": true,
+        "got": [
+          177.2778,
+          183.875
+        ]
+      },
+      {
+        "group": "E",
+        "name": "수집기 지연 악화 없음(우선 72종목 p50)",
+        "pass_": true,
+        "got": [
+          157.5,
+          149
+        ]
+      },
+      {
+        "group": "F",
+        "name": "both_sides 수 재계산",
+        "pass_": true,
+        "got": [
+          55,
+          55
+        ]
+      },
+      {
+        "group": "F",
+        "name": "both_sides 는 양쪽 호가·live_book 만",
+        "pass_": true,
+        "got": []
+      },
+      {
+        "group": "F",
+        "name": "both_sides 진입호가 30초 예산 준수",
+        "pass_": true,
+        "got": []
+      },
+      {
+        "group": "F",
+        "name": "백필 레코드는 both_sides 아님",
+        "pass_": true,
+        "got": 0
+      },
+      {
+        "group": "F",
+        "name": "VWAP·커버리지 필드 존재",
+        "pass_": true,
+        "got": 55
+      },
+      {
+        "group": "F",
+        "name": "124분 공백 사건 기록",
+        "pass_": true,
+        "got": [
+          {
+            "start": "2026-11-21T18:59:43+09:00",
+            "end": "2026-11-21T21:04:22+09:00",
+            "minutes": 124
+          }
+        ]
+      },
+      {
+        "group": "F",
+        "name": "계측기 자기시험 PASS",
+        "pass_": true,
+        "got": true
+      },
+      {
+        "group": "F",
+        "name": "계측기 라이브 import 0",
+        "pass_": true,
+        "got": []
+      },
+      {
+        "group": "F",
+        "name": "계측기 라이브 모듈 import 0",
+        "pass_": true,
+        "got": []
+      },
+      {
+        "group": "F",
+        "name": "계측기 예약 액션 참조 0",
+        "pass_": true,
+        "got": false
+      },
+      {
+        "group": "G",
+        "name": "보고서 존재",
+        "pass_": true,
+        "got": "<WORKSPACE>/research/reports/gpt_53rd_track_a_report_20261121.md"
+      },
+      {
+        "group": "G",
+        "name": "보고서에 '전진 원장 재분류'",
+        "pass_": true,
+        "got": null
+      },
+      {
+        "group": "G",
+        "name": "보고서에 '빠른 수신'",
+        "pass_": true,
+        "got": null
+      },
+      {
+        "group": "G",
+        "name": "보고서에 'both_sides'",
+        "pass_": true,
+        "got": null
+      },
+      {
+        "group": "G",
+        "name": "보고서에 '124분'",
+        "pass_": true,
+        "got": null
+      },
+      {
+        "group": "G",
+        "name": "보고서에 '15건/예산일'",
+        "pass_": true,
+        "got": null
+      },
+      {
+        "group": "G",
+        "name": "요약 JSON 존재",
+        "pass_": true,
+        "got": true
+      },
+      {
+        "group": "G",
+        "name": "요약 승격 없음",
+        "pass_": true,
+        "got": "승격 없음 — 14일·300건·CI 미달"
+      },
+      {
+        "group": "G",
+        "name": "sha256 p53_track_a_infra.py",
+        "pass_": true,
+        "got": "6aab349b5b50e3b4"
+      },
+      {
+        "group": "G",
+        "name": "sha256 .p53_shadow/exit_quote_recorder.py",
+        "pass_": true,
+        "got": "08161722cd119447"
+      }
+    ]
+  },
+  "verify_track_b": {
+    "generated_at": "2026-11-21T22:39:17+09:00",
+    "task": "verify_p53_track_b",
+    "summary": {
+      "total": 72,
+      "passed": 72,
+      "failed": 0,
+      "groups": 10
+    },
+    "groups": {
+      "inputs": {
+        "desc": "52차 입력 해시·프로토콜 동결·판넬 정합",
+        "ok": true,
+        "n": 5,
+        "failed": []
+      },
+      "metrics": {
+        "desc": "M1~M7·초기 실패 산술 재계산",
+        "ok": true,
+        "n": 16,
+        "failed": []
+      },
+      "c2": {
+        "desc": "후보2 기대손익 게이트 미사용·점수 무변경",
+        "ok": true,
+        "n": 5,
+        "failed": []
+      },
+      "c1": {
+        "desc": "후보1 규칙+구조필터 재계산·52차 동일",
+        "ok": true,
+        "n": 4,
+        "failed": []
+      },
+      "budget": {
+        "desc": "예산 15/일·60분 쿨다운·중복 0",
+        "ok": true,
+        "n": 3,
+        "failed": []
+      },
+      "pnl": {
+        "desc": "원천 DB 재시뮬·비용식",
+        "ok": true,
+        "n": 4,
+        "failed": []
+      },
+      "equity": {
+        "desc": "300만원·3슬롯 포트폴리오 재계산",
+        "ok": true,
+        "n": 2,
+        "failed": []
+      },
+      "gate": {
+        "desc": "승격 게이트 산술·자동활성 금지",
+        "ok": true,
+        "n": 7,
+        "failed": []
+      },
+      "boundary": {
+        "desc": "라이브 불변·DB append-only·52차 입력 불변",
+        "ok": true,
+        "n": 8,
+        "failed": []
+      },
+      "artifacts": {
+        "desc": "보고서·요약·동결·수치 일치",
+        "ok": true,
+        "n": 18,
+        "failed": []
+      }
+    },
+    "tests": [
+      {
+        "group": "inputs",
+        "name": "52nd_artifacts_hash_match",
+        "ok": true,
+        "detail": "{}"
+      },
+      {
+        "group": "inputs",
+        "name": "protocol_sha_unchanged",
+        "ok": true,
+        "detail": "3e1cd8c077954252f5d01c23500f19865bfbf89571785bad819ec85fe02b1b70 vs 3e1cd8c077954252f5d01c23500f19865bfbf89571785bad819ec85fe02b1b70"
+      },
+      {
+        "group": "inputs",
+        "name": "thresholds_not_retuned",
+        "ok": true,
+        "detail": "52차 stage2 문턱 그대로(exp_net 0.10 은 남아 있되 후보2가 쓰지 않는다)"
+      },
+      {
+        "group": "inputs",
+        "name": "panel_shape",
+        "ok": true,
+        "detail": "335829 rows, 30 features"
+      },
+      {
+        "group": "inputs",
+        "name": "oos_rows_match",
+        "ok": true,
+        "detail": "207232 vs 207232"
+      },
+      {
+        "group": "metrics",
+        "name": "no_train_eval_overlap_purged",
+        "ok": true,
+        "detail": "fold gaps(min)=[90.0, 90.0, 90.0]"
+      },
+      {
+        "group": "c2",
+        "name": "selection_recomputed:A_rule",
+        "ok": true,
+        "detail": "보고 90 vs 재계산 90 · 차이 []"
+      },
+      {
+        "group": "c1",
+        "name": "selection_recomputed:C1_rule_struct",
+        "ok": true,
+        "detail": "보고 38 vs 재계산 38 · 차이 []"
+      },
+      {
+        "group": "c2",
+        "name": "selection_recomputed:C2_lgbm_struct",
+        "ok": true,
+        "detail": "보고 120 vs 재계산 120 · 차이 []"
+      },
+      {
+        "group": "c1",
+        "name": "matches_52nd_frozen_selection",
+        "ok": true,
+        "detail": "52차 38 vs 재계산 38"
+      },
+      {
+        "group": "c1",
+        "name": "c1_stats_match_52nd",
+        "ok": true,
+        "detail": "{\"n\": 38, \"groups\": 32, \"mean\": 0.0646, \"ci95\": [-0.8546, 0.9833]}"
+      },
+      {
+        "group": "c1",
+        "name": "c1_reported_equal_recomputed",
+        "ok": true,
+        "detail": "{\"n\": 38, \"groups\": 32, \"mean\": 0.0646, \"ci95\": [-0.8546, 0.9833]}"
+      },
+      {
+        "group": "c2",
+        "name": "expnet_gate_removed",
+        "ok": true,
+        "detail": "후보2 120건 중 기대손익 문턱 미달인 행 119건(게이트를 썼다면 0이어야 함)"
+      },
+      {
+        "group": "c2",
+        "name": "c2_uses_frozen_scores_unchanged",
+        "ok": true,
+        "detail": "점수는 52차 저장 scores(npz) 그대로 — 모델 재학습 없음"
+      },
+      {
+        "group": "c2",
+        "name": "same_structural_filter_both_candidates",
+        "ok": true,
+        "detail": "선택된 전 거래가 같은 gate=True"
+      },
+      {
+        "group": "budget",
+        "name": "budget_and_cooldown:A_rule",
+        "ok": true,
+        "detail": "max/day=15 · 쿨다운위반 0 · 중복 0"
+      },
+      {
+        "group": "budget",
+        "name": "budget_and_cooldown:C1_rule_struct",
+        "ok": true,
+        "detail": "max/day=9 · 쿨다운위반 0 · 중복 0"
+      },
+      {
+        "group": "budget",
+        "name": "budget_and_cooldown:C2_lgbm_struct",
+        "ok": true,
+        "detail": "max/day=15 · 쿨다운위반 0 · 중복 0"
+      },
+      {
+        "group": "pnl",
+        "name": "trades_resimulated_25x3",
+        "ok": true,
+        "detail": "[]"
+      },
+      {
+        "group": "pnl",
+        "name": "cost_formula_all_rows",
+        "ok": true,
+        "detail": "max diff 5.87e-08"
+      },
+      {
+        "group": "pnl",
+        "name": "cost_recompute_sampled",
+        "ok": true,
+        "detail": "[]"
+      },
+      {
+        "group": "pnl",
+        "name": "entry_after_decision",
+        "ok": true,
+        "detail": "0 위반"
+      },
+      {
+        "group": "metrics",
+        "name": "M1_recall_recomputed",
+        "ok": true,
+        "detail": "[]"
+      },
+      {
+        "group": "metrics",
+        "name": "M2_counts_match",
+        "ok": true,
+        "detail": "[]"
+      },
+      {
+        "group": "metrics",
+        "name": "M3_spread_stress_recomputed",
+        "ok": true,
+        "detail": "[]"
+      },
+      {
+        "group": "metrics",
+        "name": "M3_stress_formula",
+        "ok": true,
+        "detail": "×1.16 335778 / ×2.0 335778"
+      },
+      {
+        "group": "metrics",
+        "name": "M4_lag_sensitivity_recomputed_c1",
+        "ok": true,
+        "detail": "[]"
+      },
+      {
+        "group": "metrics",
+        "name": "M4_cost_base_matches",
+        "ok": true,
+        "detail": "[0.0646] vs 0.0646"
+      },
+      {
+        "group": "equity",
+        "name": "portfolio_recomputed_all_arms",
+        "ok": true,
+        "detail": "[]"
+      },
+      {
+        "group": "equity",
+        "name": "capital_and_slots_identical",
+        "ok": true,
+        "detail": "300만원·3슬롯·슬롯당 100만원"
+      },
+      {
+        "group": "metrics",
+        "name": "M6_gate_avoided_missed_recomputed",
+        "ok": true,
+        "detail": "{\"rejected\": 56, \"avoided\": 142.23, \"missed\": 59.03, \"missed_surge\": 18} vs {\"rejected\": 56, \"avoided_loss_pct\": 142.23, \"missed_profit_pct\": 59.03, \"missed_surges\": 18}"
+      },
+      {
+        "group": "metrics",
+        "name": "M6_gate_reject_does_not_delete_signals",
+        "ok": true,
+        "detail": "통과 34 + 대체유입 4 = 38"
+      },
+      {
+        "group": "metrics",
+        "name": "M7_split_predeclared_70_30",
+        "ok": true,
+        "detail": "split 2026-11-19T15:08:00+09:00 vs 2026-11-19T15:08:00+09:00"
+      },
+      {
+        "group": "metrics",
+        "name": "M7_c1_prospective_recomputed",
+        "ok": true,
+        "detail": "n=13 · 재계산 [-2.3007, 1.1279] vs 보고 [-2.3007, 1.1279]"
+      },
+      {
+        "group": "metrics",
+        "name": "M7_blocks_disjoint",
+        "ok": true,
+        "detail": "선별/전진 구간 교집합 0"
+      },
+      {
+        "group": "metrics",
+        "name": "M7_frozen_window_out_of_sample",
+        "ok": true,
+        "detail": "동결 v16 cut=2026-11-19 00:30:00 · window=['2026-11-19T00:30:00+09:00', '2026-11-21T21:35:00+09:00']"
+      },
+      {
+        "group": "gate",
+        "name": "candidate1_300_needs_63days",
+        "ok": true,
+        "detail": "{\"trades\": 38, \"days\": 8, \"per_day\": 4.75, \"days_to_300\": 63.2, \"days_to_300_ceil\": 64, \"note\": \"후보1 동결값(38건/8일)의 실제 빈도면 300건은 300/4.75 = 63.2일 ≈ **약 63일**(올림 64거래일)이다. 15/일 예산 상한에서 산술적으로 20일이지만, 구조게이"
+      },
+      {
+        "group": "gate",
+        "name": "c1_days_not_20",
+        "ok": true,
+        "detail": "후보1 300건 64일 (15/일 상한 가정 20일이 아니다)"
+      },
+      {
+        "group": "gate",
+        "name": "verdicts_blocked",
+        "ok": true,
+        "detail": "{\"A_rule\": \"승격 불가 — 14일, 전진 300건, CI 하한>0 미달\", \"C1_rule_struct\": \"승격 불가 — 14일, 전진 300건, CI 하한>0 미달\", \"C2_lgbm_struct\": \"승격 불가 — 14일, 전진 300건, CI 하한>0 미달\", \"D_no_trade\": \"해당 없음(비교 기준선·자본 보존)\"}"
+      },
+      {
+        "group": "gate",
+        "name": "no_auto_activation",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "group": "gate",
+        "name": "min_requirements_kept",
+        "ok": true,
+        "detail": "14일·300건·CI 하한>0"
+      },
+      {
+        "group": "gate",
+        "name": "not_registered_as_scheduled_action",
+        "ok": true,
+        "detail": "[]"
+      },
+      {
+        "group": "gate",
+        "name": "no_candidate_in_live_code",
+        "ok": true,
+        "detail": "[]"
+      },
+      {
+        "group": "metrics",
+        "name": "early_block_matches_arm: C1",
+        "ok": true,
+        "detail": "n=38 · 0.0646"
+      },
+      {
+        "group": "metrics",
+        "name": "early_block_first_50_chronological: C2",
+        "ok": true,
+        "detail": "-1.8358 vs -1.8358"
+      },
+      {
+        "group": "metrics",
+        "name": "research_drop_declared",
+        "ok": true,
+        "detail": "drop=['C2_lgbm_struct'] (수익성 기준, 라이브 승격 없음)"
+      },
+      {
+        "group": "boundary",
+        "name": "live_files_unchanged",
+        "ok": true,
+        "detail": "[]"
+      },
+      {
+        "group": "boundary",
+        "name": "db_append_only",
+        "ok": true,
+        "detail": "rows 1722285 -> 1722285"
+      },
+      {
+        "group": "boundary",
+        "name": "52nd_inputs_untouched",
+        "ok": true,
+        "detail": "[]"
+      },
+      {
+        "group": "boundary",
+        "name": "readonly_ledgers_unchanged",
+        "ok": true,
+        "detail": "[]"
+      },
+      {
+        "group": "boundary",
+        "name": "live_changes_in_my_window_zero",
+        "ok": true,
+        "detail": "first→final 불일치 0"
+      },
+      {
+        "group": "boundary",
+        "name": "changes_after_window_are_external",
+        "ok": true,
+        "detail": "[{\"file\": \"scheduled-actions/🔬-up-shadow-수신정렬-연구/check.sh\", \"mtime\": \"2026-11-21T22:29:16+09:00\", \"mentions_mine\": false}] · 파일을 쓰지 않는다는 증거는 코드에 그 경로가 없다는 것"
+      },
+      {
+        "group": "boundary",
+        "name": "post_snapshot_matches_now",
+        "ok": true,
+        "detail": "[]"
+      },
+      {
+        "group": "boundary",
+        "name": "no_p53_artifacts_in_live_dirs",
+        "ok": true,
+        "detail": "[]"
+      },
+      {
+        "group": "artifacts",
+        "name": "report_exists",
+        "ok": true,
+        "detail": "<WORKSPACE>/research/reports/gpt_53rd_track_b_report_20261121.md"
+      },
+      {
+        "group": "artifacts",
+        "name": "report_section:## 0. 한 줄",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "group": "artifacts",
+        "name": "report_section:### 0.1 4팔 동일조건 비교",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "group": "artifacts",
+        "name": "report_section:## 1. P2",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "group": "artifacts",
+        "name": "report_section:## 2. P4",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "group": "artifacts",
+        "name": "report_section:### M7",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "group": "artifacts",
+        "name": "report_section:## 3. 초기",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "group": "artifacts",
+        "name": "report_section:## 4. 승격 게이트",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "group": "artifacts",
+        "name": "report_section:## 6. 검증",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "group": "artifacts",
+        "name": "report_section:## 7. 재현",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "group": "artifacts",
+        "name": "page1_is_4arm_table_before_tests",
+        "ok": true,
+        "detail": "1면에 4팔 표, 검증 PASS 수는 뒤"
+      },
+      {
+        "group": "artifacts",
+        "name": "report_states_63days",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "group": "artifacts",
+        "name": "report_states_20_not_unconditional",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "group": "artifacts",
+        "name": "no_pass_as_profit_claim",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "group": "artifacts",
+        "name": "summary_matches_arms",
+        "ok": true,
+        "detail": "{\"candidate1_net_mean_pct\": 0.0646, \"candidate1_trades\": 38, \"candidate1_ci\": [-0.8546, 0.9833], \"candidate2_net_mean_pct\": -1.6943, \"candidate2_trades\": 120, \"candidate2_ci\": [-2.2092, -1.1062], \"baseline_net_mean_pct\": -0.9548, \"baseline_trades\": 90, \"candidate2_recall\": 0.0745, \"reference_52nd_c_"
+      },
+      {
+        "group": "artifacts",
+        "name": "summary_has_7_metrics",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "group": "artifacts",
+        "name": "identity_recorded",
+        "ok": true,
+        "detail": "{\"signals_equal\": true, \"selection_equal\": true, \"ci_equal\": true}"
+      },
+      {
+        "group": "artifacts",
+        "name": "all_artifacts_present",
+        "ok": true,
+        "detail": ""
+      }
+    ]
+  }
+}

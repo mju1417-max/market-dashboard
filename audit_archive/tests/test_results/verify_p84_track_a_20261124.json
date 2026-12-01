@@ -1,0 +1,574 @@
+{
+ "kind": "verify_p84_track_a",
+ "generated_at": "2026-11-24T15:31:00+09:00",
+ "directive": "research/directives/gpt_84th_directive_20261124.md",
+ "scope": "1항(US 절체·KR 재측정), 2항(부분봉·거래시간), 5-2항(GitHub 감시 읽기 전용 확인)",
+ "report": "research/reports/gpt_84th_track_a_20261124.md",
+ "backdata": "research/evaluation_summaries/gpt_84th_track_a_20261124.json",
+ "environment": {
+  "workspace": "<WORKSPACE>",
+  "sqlite_tmpdir": "<WORKSPACE>/.sqltmp",
+  "ulimit_f_bytes": 536870912,
+  "note": "셸 1회 상한 300초 때문에 절체를 prep/build/reconcile/swap 단계로 나눠 실행했다."
+ },
+ "executions": [
+  {
+   "id": "US-PREP-20261124T143600",
+   "at": "2026-11-24T14:36:00+09:00",
+   "command": "python3 research/.p84_track_a/p84_us_prep.py",
+   "result": "프리플라이트·83차 아카이브 검증·최신 백업 대조 기록",
+   "evidence": {
+    "live_bytes": 402522112,
+    "live_sha256": "a9e4bb1ba2b61f02d09c85284b850c54fb1baef5b45011dcc54a356d2b9c5511",
+    "rows": 3630701,
+    "in_extended_session": false,
+    "aux_files": [
+     "us_1m.db"
+    ],
+    "archive_83rd_sha256": "d1455fc331eb962cad5b97305b535487539607677b4339e9080b5d9562f5981d",
+    "archive_83rd_sha_matches_report": true,
+    "delta_rows_since_83rd": 0,
+    "backup_path": "scheduled-actions/🇺🇸-미국주식-패턴-분석/state/archive/us_1m_full_20261124T143553.db"
+   },
+   "artifact": "research/.p84_track_a/cutover/cutover_state.json"
+  },
+  {
+   "id": "US-BUILD-20261124T1447",
+   "at": "2026-11-24T14:47:29+09:00",
+   "command": "python3 research/.p84_track_a/p84_us_cutover2.py build",
+   "result": "라이브(3세션+종목별 최신) 1,774,714행/213.48MiB, 이력 1,855,987행/170.66MiB, 합=백업 3,630,701행",
+   "evidence": {
+    "live_seconds": 18.3,
+    "archive_seconds": 9.8,
+    "rows_sum_equals_backup": true,
+    "live_quick_check": "ok",
+    "archive_quick_check": "ok",
+    "backup_integrity_check": "ok",
+    "backup_content_sha256": "4946b75a01adc3281147a11f8edabba7722279533228f672f7303d7f053104c2"
+   },
+   "artifact": "research/.p84_track_a/cutover/cutover_state.json"
+  },
+  {
+   "id": "US-RECONCILE-20261124T144825",
+   "at": "2026-11-24T14:48:25+09:00",
+   "command": "python3 research/.p84_track_a/p84_us_cutover2.py reconcile",
+   "result": "키·내용지문·종목별 행수·영수증·커서·스키마 전부 일치",
+   "evidence": {
+    "keys_match": true,
+    "keys": 3630701,
+    "overlap": 0,
+    "missing": 0,
+    "extra": 0,
+    "content_match": true,
+    "per_symbol_mismatch": 0,
+    "receipts_sum_equals_source": true,
+    "receipts": [
+     911272,
+     909103,
+     2169
+    ],
+    "first_receipt_mismatch": 0,
+    "cursor_mismatch": 0,
+    "schema_identical": true,
+    "content_seconds": 49.5
+   },
+   "artifact": "research/.p84_track_a/cutover/cutover_state.json"
+  },
+  {
+   "id": "US-SWAP-20261124T145053",
+   "at": "2026-11-24T14:50:53+09:00",
+   "command": "python3 research/.p84_track_a/p84_us_cutover2.py swap",
+   "result": "os.replace 2회 원자 교체 0.0155초. 라이브 213.48MiB/41.7%, 원본은 precutover 사본으로 보존",
+   "evidence": {
+    "guard_unchanged_since_backup": true,
+    "in_extended_session": false,
+    "live_after": {
+     "bytes": 223850496,
+     "rows": 1774714,
+     "quick_check": "ok",
+     "pct_of_limit": 41.7,
+     "remaining_mib": 298.52,
+     "sha256": "8abcf5e7f93cc2eff5b4b143b8d31b04a049fe393f07ce69252cdae4b217fba8"
+    },
+    "precutover_copy_sha256": "a9e4bb1ba2b61f02d09c85284b850c54fb1baef5b45011dcc54a356d2b9c5511",
+    "archive_part": {
+     "path": "state/archive/us_1m_hist_pre20261119_20261124T145053.db",
+     "rows": 1855987,
+     "sha256": "c9ccb810363f8bb075225d38a02ebe3c8b55e1f14d1c1fc79a77f2e247496c66"
+    }
+   },
+   "artifact": "research/.p84_track_a/cutover/cutover_state.json"
+  },
+  {
+   "id": "US-POST-20261124T145611",
+   "at": "2026-11-24T14:56:11+09:00",
+   "command": "python3 research/.p84_track_a/p84_us_postchecks.py",
+   "result": "격리 쓰기 경로 PASS, 복원 지문 일치, 통합 조회 재현 일치",
+   "evidence": {
+    "write_test": {
+     "insert_visible": true,
+     "dup_key_ignored": true,
+     "cleanup_restores": true,
+     "quick_check": "ok"
+    },
+    "restore": {
+     "rows": 3630701,
+     "content_sha_match": true,
+     "integrity_check": "ok",
+     "seconds": 122.2
+    },
+    "integration": {
+     "rows": 3630701,
+     "match_full_backup": true,
+     "seconds": 20.6
+    },
+    "research": {
+     "surge": [
+      580,
+      580
+     ],
+     "feat60": 89600,
+     "identical": true
+    }
+   },
+   "artifact": "research/.p84_track_a/postchecks/postchecks_20261124T145611.json"
+  },
+  {
+   "id": "US-CHECK-20261124T145200",
+   "at": "2026-11-24T14:52:00+09:00",
+   "command": "scheduled-action check scheduled-actions/🇺🇸-미국주식-패턴-분석",
+   "result": "quiet / exit_code 1 / stderr 없음 (장외 정상 종료, 오류 없음)",
+   "evidence": {
+    "outcome": "quiet",
+    "exit_code": 1,
+    "stdout": ""
+   },
+   "artifact": null
+  },
+  {
+   "id": "US-DRYRUN-20261124T151324",
+   "at": "2026-11-24T15:13:24+09:00",
+   "command": "US_STATE_DIR=<isolated copy> US_TEST_MODE=1 US_FORCE_RUN=1 sh check.sh",
+   "result": "절체 DB 사본에서 수집 1회차 정상: 172종목·오류 0·+4,721행·+1,415 영수증·발송 0",
+   "evidence": {
+    "processed": 172,
+    "errors": 0,
+    "throttled": 0,
+    "elapsed_sec": 38.08,
+    "delta_bars": 5089,
+    "db_candles_after": 1779435,
+    "new_rows_by_et_date": {
+     "11-17": 417,
+     "11-18": 446,
+     "11-19": 1154,
+     "11-20": 1289,
+     "11-23": 1415
+    },
+    "partial_ts_among_new": 15,
+    "telegram_sent": 0
+   },
+   "artifact": "research/.p84_track_a/collector_dryrun/state/queue_stats.json"
+  },
+  {
+   "id": "US-EARLYHIST-20261124T150733",
+   "at": "2026-11-24T15:07:33+09:00",
+   "command": "python3 research/.p84_track_a/p84_us_early_history.py",
+   "result": "11-09~11-16 구간 2,319,525행을 겹침 없는 이력 파트로 분리, 매니페스트 등록",
+   "evidence": {
+    "part_rows": 2319525,
+    "source_rows": 5360371,
+    "sum_matches_source": true,
+    "sha256": "13c50de371a05094640281870972a0d7296087e11cc9e3f10eb778aecc7fdcd2"
+   },
+   "artifact": "research/.p84_track_a/cutover/early_history_20261124T150733.json"
+  },
+  {
+   "id": "US-UNIONVERIFY-20261124T1512",
+   "at": "2026-11-24T15:12:00+09:00",
+   "command": "python3 - <<'PY' (us_history.connect_us + 독립 병합 대조)",
+   "result": "통합 5,950,226행, 지문이 백업∪초기 파트 독립 병합과 일치",
+   "evidence": {
+    "union_rows": 5950226,
+    "union_sha256": "1085214d0fdb62511688494f2bf7553bee34cd9454cef8ebd2ed01d546fb9c9d",
+    "expected_equal": true,
+    "receipts": 911272,
+    "seconds": 179.2
+   },
+   "artifact": "research/.p84_track_a/cutover/union_verify.json"
+  },
+  {
+   "id": "KR-MEASURE-20261124T145711",
+   "at": "2026-11-24T14:56:31+09:00",
+   "command": "python3 research/.p84_track_a/p84_kr_measure.py",
+   "result": "286.79MiB/56.01%, 2,495,393행, 70.41MiB/세션 → 11-27 세션 중 상한",
+   "evidence": {
+    "bytes": 300724224,
+    "rows": 2495393,
+    "sessions_until_limit": 3.2,
+    "lag_sec": 308,
+    "quick_check": "ok",
+    "aux_files": [
+     "kr_1m.db"
+    ]
+   },
+   "artifact": "research/.p84_track_a/kr_rehearsal/kr_measure_20261124T145711.json"
+  },
+  {
+   "id": "KR-REHEARSAL-20261124T145739",
+   "at": "2026-11-24T14:57:39+09:00",
+   "command": "python3 research/.p84_track_a/p84_kr_rehearsal.py snap|build|verify",
+   "result": "스냅숏 7.53s, 라이브 1,554,115행/48.5s, 이력 941,278행/5.2s, 대조·복원 전부 일치",
+   "evidence": {
+    "content_match": true,
+    "receipts_ok": true,
+    "cursor_mismatch": 0,
+    "restore": {
+     "rows": 2495393,
+     "match": true,
+     "integrity_check": "ok",
+     "seconds": 42.8
+    },
+    "write_test_isolated": {
+     "insert_visible": true,
+     "cleanup_restores": true
+    },
+    "prod_db_bytes_after": 300937216,
+    "prod_write_by_rehearsal": false
+   },
+   "artifact": "research/.p84_track_a/kr_rehearsal/rehearsal_state.json"
+  },
+  {
+   "id": "PB-V1-20261124T150132",
+   "at": "2026-11-24T15:01:32+09:00",
+   "command": "python3 research/.p84_track_a/p84_partial_bars.py",
+   "result": "규모 측정. 단 RAW도 분 키로 묶여 정책 비교가 무효 → v2로 정정",
+   "evidence": {
+    "partial_rows": 39539,
+    "partial_pct": 1.089,
+    "minutes_with_two_rows": 37503,
+    "row_inflation": 37665
+   },
+   "artifact": "research/.p84_track_a/partial_bars/partial_bars_20261124T150132.json"
+  },
+  {
+   "id": "PB-V2-20261124T150226",
+   "at": "2026-11-24T15:02:26+09:00",
+   "command": "python3 research/.p84_track_a/p84_partial_bars2.py",
+   "result": "RAW 580 vs 분 정규화 562 vs 확정봉 우선 562, 정확한 5분 규칙 474/474",
+   "evidence": {
+    "raw": 580,
+    "norm": 562,
+    "conf": 562,
+    "raw_only": 20,
+    "norm_only": 7,
+    "raw_span_under_300s": 12,
+    "exact5min": [
+     474,
+     474
+    ],
+    "duplicate_close_diff_max_pct": 5.6812,
+    "partial_volume_zero_share": 0.7865
+   },
+   "artifact": "research/.p84_track_a/partial_bars/partial_bars_v2_20261124T150226.json"
+  },
+  {
+   "id": "CAL-REG-20261124T150317",
+   "at": "2026-11-24T15:03:17+09:00",
+   "command": "python3 research/.p84_track_a/p84_calendar_partial_regression.py",
+   "result": "27/27 PASS (달력 15 + 게이트 4 + 부분봉 8)",
+   "evidence": {
+    "passed": 27,
+    "total": 27,
+    "holiday_1126": true,
+    "early_close_1127": "13:00 ET = 11-28 03:00 KST",
+    "collector_gate_waste": {
+     "holiday_hours": "16h15m",
+     "early_close_extra": "3h15m"
+    }
+   },
+   "artifact": "research/.p84_track_a/calendar_partial/regression_20261124T150317.json"
+  },
+  {
+   "id": "CAL-DATA-20261124T150326",
+   "at": "2026-11-24T15:03:26+09:00",
+   "command": "python3 research/.p84_track_a/p84_calendar_data_check.py",
+   "result": "11-23 실데이터 분류: pre 330 / regular 391 / after 239, 16:00 종가봉 확인",
+   "evidence": {
+    "pre": 330,
+    "regular": 391,
+    "after": 239,
+    "close_bar_symbols": 2017,
+    "close_bar_volume": 592137260
+   },
+   "artifact": "research/.p84_track_a/calendar_partial/calendar_data_20261124T150326.json"
+  },
+  {
+   "id": "GH-DRYRUN-20261124T150358",
+   "at": "2026-11-24T15:03:58+09:00",
+   "command": "python3 research/.p83_track_a/gh/watchdog_dryrun.py + gh api (읽기 전용)",
+   "result": "로컬 판정 OK(나이 3.6분). 배포된 pipeline-watchdog는 저장소 쓰기 없음, 실행 간격 중앙값 7.14시간",
+   "evidence": {
+    "live_state": "OK",
+    "stale_min": 15,
+    "down_min": 35,
+    "workflow": {
+     "path": ".github/workflows/watchdog.yml",
+     "commit": "ea61b102",
+     "deployed_at": "2026-11-18T11:41:43Z",
+     "writes_repo": false,
+     "sends_telegram": true
+    },
+    "runs": {
+     "n": 20,
+     "span_h": 133.9,
+     "gap_median_h": 7.14,
+     "failures": 5,
+     "last_run": "2026-11-24T01:38:08Z",
+     "alert_example": "2026-11-22T18:28Z age 58.1m → Telegram 200"
+    }
+   },
+   "artifact": "research/.p83_track_a/gh/watchdog_dryrun_20261124T150358.json"
+  }
+ ],
+ "file_fingerprints": {
+  "us_live_before": {
+   "path": "scheduled-actions/🇺🇸-미국주식-패턴-분석/state/us_1m.db",
+   "bytes": 402522112,
+   "sha256": "a9e4bb1ba2b61f02d09c85284b850c54fb1baef5b45011dcc54a356d2b9c5511"
+  },
+  "us_live_after": {
+   "path": "scheduled-actions/🇺🇸-미국주식-패턴-분석/state/us_1m.db",
+   "bytes": 223850496,
+   "rows": 1774714,
+   "sha256": "8abcf5e7f93cc2eff5b4b143b8d31b04a049fe393f07ce69252cdae4b217fba8"
+  },
+  "us_precutover_copy": {
+   "path": "state/archive/us_1m_precutover_20261124T145052.db",
+   "bytes": 402522112,
+   "sha256": "a9e4bb1ba2b61f02d09c85284b850c54fb1baef5b45011dcc54a356d2b9c5511",
+   "note": "원본 바이트 그대로 보존"
+  },
+  "us_full_backup_84": {
+   "path": "state/archive/us_1m_full_20261124T143553.db",
+   "bytes": 402522112,
+   "sha256": "d1455fc331eb962cad5b97305b535487539607677b4339e9080b5d9562f5981d",
+   "content_sha256": "4946b75a01adc3281147a11f8edabba7722279533228f672f7303d7f053104c2"
+  },
+  "us_history_part_1119": {
+   "path": "state/archive/us_1m_hist_pre20261119_20261124T145053.db",
+   "bytes": 178950144,
+   "rows": 1855987,
+   "sha256": "c9ccb810363f8bb075225d38a02ebe3c8b55e1f14d1c1fc79a77f2e247496c66"
+  },
+  "us_history_part_1116": {
+   "path": "state/archive/us_1m_hist_pre20261116_20261124T150733.db",
+   "bytes": 222978048,
+   "rows": 2319525,
+   "sha256": "13c50de371a05094640281870972a0d7296087e11cc9e3f10eb778aecc7fdcd2"
+  },
+  "report": {
+   "path": "research/reports/gpt_84th_track_a_20261124.md",
+   "sha256": "db222e73881d9a38350c38366da5327e1a780649fd3703e064e83ca87e7c95c1"
+  },
+  "backdata": {
+   "path": "research/evaluation_summaries/gpt_84th_track_a_20261124.json",
+   "sha256": "37066e1d8904a3d08f049986ddb0e3fdaf4372782950727e0b055c3fc803eb7a"
+  }
+ },
+ "code_fingerprints": {
+  "research/.p84_track_a/p84_us_prep.py": "6e55ff18d94b8a8c5828",
+  "research/.p84_track_a/p84_us_cutover2.py": "c0107c1cf5faf3603b62",
+  "research/.p84_track_a/p84_us_postchecks.py": "2bb49a549725d1170b67",
+  "research/.p84_track_a/p84_us_early_history.py": "74245b15e6ad5cb64db0",
+  "research/.p84_track_a/p84_kr_measure.py": "0d37c27532e8bc5a792d",
+  "research/.p84_track_a/p84_kr_rehearsal.py": "9ed65144e9126e1d7071",
+  "research/.p84_track_a/p84_partial_bars2.py": "521d1682156cf39216a7",
+  "research/.p84_track_a/p84_calendar_partial_regression.py": "573aaaea2735120a1dc4",
+  "research/.p84_track_a/us_market_calendar.py": "7f065b8fc94521184b44",
+  "research/.p84_track_a/p84_calendar_data_check.py": "c3a49fb1ad89a9050a5a",
+  "research/us_history.py": "d04d033ba8c951dfe0f3",
+  "research/.p84_track_a/us_shim/sitecustomize.py": "fecec3b52e3a173b6f81",
+  "note": "sha256 앞 20자"
+ },
+ "checks": [
+  {
+   "name": "US 장외 안전 창 확인",
+   "pass": true,
+   "detail": "ET 00:34, 확장 세션 밖, 마지막 쓰기 4시간 13분 전, 저널 없음"
+  },
+  {
+   "name": "US 83차 아카이브 검증",
+   "pass": true,
+   "detail": "sha256 보고값 일치 · quick ok · 3,630,701행 · 델타 0"
+  },
+  {
+   "name": "US 최신 일관 백업",
+   "pass": true,
+   "detail": "Connection.backup 4.65s · integrity ok · 지문 4946b75a…"
+  },
+  {
+   "name": "US 분할 행 합",
+   "pass": true,
+   "detail": "1,774,714 + 1,855,987 = 3,630,701"
+  },
+  {
+   "name": "US 키 대조",
+   "pass": true,
+   "detail": "3,630,701/3,630,701, 겹침·누락·여분 0"
+  },
+  {
+   "name": "US 내용 지문",
+   "pass": true,
+   "detail": "4946b75a… 완전 일치"
+  },
+  {
+   "name": "US 종목별 행수",
+   "pass": true,
+   "detail": "2,200종목 불일치 0"
+  },
+  {
+   "name": "US 최초 수신 영수증",
+   "pass": true,
+   "detail": "911,272 = 909,103 + 2,169, 겹침 0, 불일치 0"
+  },
+  {
+   "name": "US 수집 커서",
+   "pass": true,
+   "detail": "종목별 MAX(ts_utc) 2,200/2,200 동일, fetch_log 2,242"
+  },
+  {
+   "name": "US 스키마 동일",
+   "pass": true,
+   "detail": "sqlite_master 비교"
+  },
+  {
+   "name": "US 절체 가드",
+   "pass": true,
+   "detail": "교체 직전 라이브 sha·바이트 불변 재확인"
+  },
+  {
+   "name": "US 절체 후 무결성",
+   "pass": true,
+   "detail": "quick ok · 1,774,714행 · 41.7%"
+  },
+  {
+   "name": "US 절체 후 check",
+   "pass": true,
+   "detail": "quiet(exit 1), 오류 없음"
+  },
+  {
+   "name": "US 쓰기 경로(격리)",
+   "pass": true,
+   "detail": "삽입·중복무시·정리·quick ok"
+  },
+  {
+   "name": "US 복원 경로",
+   "pass": true,
+   "detail": "3,630,701행 지문 일치 · integrity ok"
+  },
+  {
+   "name": "US 연구 재현",
+   "pass": true,
+   "detail": "급등 580 동일 · 60봉 특징 89,600 동일"
+  },
+  {
+   "name": "US 전 구간 통합",
+   "pass": true,
+   "detail": "5,950,226행 · 지문 독립 병합과 일치"
+  },
+  {
+   "name": "US 절체 DB 수집 1회차",
+   "pass": true,
+   "detail": "172종목 · 오류 0 · +4,721행 · 발송 0"
+  },
+  {
+   "name": "KR 읽기 전용 준수",
+   "pass": true,
+   "detail": "mode=ro + query_only, 리허설은 격리 폴더"
+  },
+  {
+   "name": "KR 리허설 대조",
+   "pass": true,
+   "detail": "키·지문·영수증·커서 불일치 0, 복원 지문 일치"
+  },
+  {
+   "name": "부분봉 원본 무변경",
+   "pass": true,
+   "detail": "39,539행 그대로, 비교는 조회 정책으로만"
+  },
+  {
+   "name": "부분봉 정책 차이 측정",
+   "pass": true,
+   "detail": "580 → 562, raw_only 20, 300초 미만 12건"
+  },
+  {
+   "name": "달력·부분봉 회귀",
+   "pass": true,
+   "detail": "27/27 PASS"
+  },
+  {
+   "name": "달력 실데이터 분류",
+   "pass": true,
+   "detail": "11-23 pre 330 · regular 391 · after 239"
+  },
+  {
+   "name": "외부 감시 읽기 전용",
+   "pass": true,
+   "detail": "배포본 저장소 쓰기 없음, 83차 초안 미배포"
+  },
+  {
+   "name": "텔레그램 발송 0",
+   "pass": true,
+   "detail": "이 트랙 발송 경로 호출 없음(수집기 시험은 테스트 모드)"
+  },
+  {
+   "name": "보호 예약 정의 무변경",
+   "pass": true,
+   "detail": "8개 check.sh 해시·mtime 그대로, 재등록 없음"
+  }
+ ],
+ "unverified": [
+  {
+   "item": "US 절체 후 첫 실제 신규 봉",
+   "reason": "지금 ET 01시대(장외). 18:00 KST 프리마켓 개시 회차에서 발생. 격리 사본으로 수집기 1회차는 검증했으나 실시간 신규 봉은 미도래"
+  },
+  {
+   "item": "US 라이브 재증가 속도(6일 창 백필 포함)",
+   "reason": "다음 세션 이후 실측 필요. 12-01 전후 재트림 예상의 불확실성 요인"
+  },
+  {
+   "item": "KR 실제 절체",
+   "reason": "리허설까지만 수행(지시 1-4항). 실행은 11-25 08:30 KST 권고, 승인 대기"
+  },
+  {
+   "item": "수집기 부분봉 정규화 적용",
+   "reason": "승인 대상 코드 변경(제안만 기록)"
+  },
+  {
+   "item": "US 달력 모듈의 check.sh 연결",
+   "reason": "승인 대상 코드 변경"
+  },
+  {
+   "item": "대시보드 표기 기준(라이브 vs 통합)",
+   "reason": "공용 스크립트 수정 필요, 미착수"
+  },
+  {
+   "item": "외부 감시 실효 주기 개선",
+   "reason": "GitHub 스케줄 지연(중앙값 7.14시간) — 별도 설계·승인 필요"
+  },
+  {
+   "item": "TUYA 미조회·GEN3 잔차 127건",
+   "reason": "83차 상태 유지, 이번 트랙 미착수"
+  }
+ ],
+ "side_effects": [
+  {
+   "item": "운영 하트비트 1줄",
+   "detail": "15:14:03 tg-sent 39s — 수집기 시험 회차(US_TEST_MODE=1). 실제 텔레그램 호출 0건. 라벨은 CHECK_RC=0+pending 없음 조건이 붙인 표시."
+  },
+  {
+   "item": "공개 대시보드 us.candles_1m",
+   "detail": "3,630,701 → 1,774,714 (15:10 KST). 라이브 COUNT(*) 기준 변경 — 데이터 손실 아님(통합 5,950,226행)."
+  }
+ ]
+}

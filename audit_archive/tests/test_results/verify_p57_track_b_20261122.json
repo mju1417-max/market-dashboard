@@ -1,0 +1,129 @@
+{
+ "verified_kst": "2026-11-22T13:37:15+09:00",
+ "target": "GPT 57차 트랙B (항목3 급등전패턴·대조군 / 항목4 15·30·60분 매매)",
+ "pass_": 23,
+ "total": 23,
+ "all_pass": true,
+ "script_sha256": "b9458679dedcca232a6e1cb6d7e3db26c61922d68cde71b085e22ca9414a679c",
+ "verify_sha256": "98d3122d81682c0e181752aa3b6fdba6319380926fc62674ccdcbe502b7b8e66",
+ "report_sha256": "de154b44704bda990482107bb4339837c97c4b494d3c0c3d4ccd2edc69d0e13c",
+ "summary_sha256": "b7730ac2dcea4662b6c53bbaf1ff69fc91edc104b1f56cda8e6febaf5542e0ba",
+ "checks": [
+  {
+   "check": "boundary_protected_sha256_unchanged",
+   "pass": true,
+   "detail": "보호 21개 중 변경 0개"
+  },
+  {
+   "check": "http_429_total_delta_zero",
+   "pass": true,
+   "detail": "기준 98 → 현재 98 (Δ0)"
+  },
+  {
+   "check": "rest_candle_calls_zero_and_no_order_code",
+   "pass": true,
+   "detail": "금지 패턴 없음 · 수집 runs 1건 중 REST 사용 0건"
+  },
+  {
+   "check": "item3a_three_surge_types_with_controls",
+   "pass": true,
+   "detail": "유형 ['E5(5분+3%)', 'E15(15분+5%)', 'E60(60분+5%)'] · 매칭 사건수 {'E5(5분+3%)': 261, 'E15(15분+5%)': 115, 'E60(60분+5%)': 70} · ①ret60 ②tvrel15 각 n≥20"
+  },
+  {
+   "check": "item3a_control_balance_after_matching",
+   "pass": true,
+   "detail": "E5(5분+3%): 매출 -0.0022·변동성 -0.0424; E15(15분+5%): 매출 0.0006·변동성 -0.0364; E60(60분+5%): 매출 -0.0002·변동성 -0.0173"
+  },
+  {
+   "check": "item3a_matched_coverage_honestly_reported",
+   "pass": true,
+   "detail": "매칭 커버리지 {'E5(5분+3%)': 0.217, 'E15(15분+5%)': 0.232, 'E60(60분+5%)': 0.182} — 미매칭 사건을 숨기지 않고 비율로 남김"
+  },
+  {
+   "check": "item3a_event_count_reproduced_from_db",
+   "pass": true,
+   "detail": "표본 6종목 5분+3% 재계산 일치"
+  },
+  {
+   "check": "item3b_orderflow_and_ladder_features_present",
+   "pass": true,
+   "detail": "③ofi300 n=3009 IC=0.0466 · ④aunexp/imb5/dimb n=[7634, 9472, 4519]"
+  },
+  {
+   "check": "item3b_small_sample_declared_not_invented",
+   "pass": true,
+   "detail": "사건 표본 부족 유형 [('E5(5분+3%)', 0), ('E15(15분+5%)', 0), ('E60(60분+5%)', 0)] · 한계 절 ['session_span', 'event_scarcity', 'label_proxy', 'imb5']"
+  },
+  {
+   "check": "item3b_event_counts_stated",
+   "pass": true,
+   "detail": "사건 수 {'E5(5분+3%)': 1, 'E15(15분+5%)': 0, 'E60(60분+5%)': 1, '탐색 5분+1.5%': 13, '탐색 15분+2.5%': 4}"
+  },
+  {
+   "check": "item4_detection_measured_separately",
+   "pass": true,
+   "detail": "정밀도 0.1504 (기준선 0.0346, lift 4.35) · 재현율 [('E5(5분+3%)', 0.708), ('E15(15분+5%)', 0.839), ('E60(60분+5%)', 0.878)]"
+  },
+  {
+   "check": "item4_hold_15_30_60_all_present",
+   "pass": true,
+   "detail": "보유기간 {15: True, 30: True, 60: True}"
+  },
+  {
+   "check": "item4_per_trade_and_per_attempt_reported",
+   "pass": true,
+   "detail": "거래당·시도당 동시 산출 39/39 팔"
+  },
+  {
+   "check": "item4_net_below_gross_for_all_arms",
+   "pass": true,
+   "detail": "풀링 비용 스프레드 40.3bps·매수 24.6bps·매도 25.0bps"
+  },
+  {
+   "check": "item4_ci_rule_applied",
+   "pass": true,
+   "detail": "승격가능=False · CI 하한>0 팔 존재=False · 최고팔 V3_accum_LIM6_30m (하한 -0.9423)"
+  },
+  {
+   "check": "item4_baseline_comparison_present",
+   "pass": true,
+   "detail": "P1 0.0646% · P2 -0.8621% · imb5(MKT15) -0.392% · 무조건진입 -0.6626%"
+  },
+  {
+   "check": "item4_micro_trade_simulation_sane",
+   "pass": true,
+   "detail": "신호 ['CHASE_E5', 'IMB5_TOP10', 'PRE30_OFI'] · |순수익|<50%·진입≤시도 확인"
+  },
+  {
+   "check": "imb5_single_signal_not_prioritized",
+   "pass": true,
+   "detail": "미시·보고서 모두 '탐색 특징 전용, 단독 우선 개발 제외' 표기"
+  },
+  {
+   "check": "report_and_summary_exist",
+   "pass": true,
+   "detail": "보고서 23829B · 요약 17295B"
+  },
+  {
+   "check": "report_has_required_sections",
+   "pass": true,
+   "detail": "절 확인 ['항목 3', '항목 4', '판정', '한계']"
+  },
+  {
+   "check": "summary_records_hashes_and_zero_orders",
+   "pass": true,
+   "detail": "승격 0 · 자동 False · 주문 0"
+  },
+  {
+   "check": "telegram_sent",
+   "pass": true,
+   "detail": "sent=True reason=None"
+  },
+  {
+   "check": "scheduler_untouched",
+   "pass": true,
+   "detail": "예약작업 폴더 신규 등록 없음(자동 주문·예약 미등록)"
+  }
+ ],
+ "note": "PASS 는 코드·수치·경계의 회귀 검증일 뿐 수익성 근거가 아니다."
+}

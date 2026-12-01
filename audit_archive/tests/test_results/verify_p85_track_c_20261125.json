@@ -1,0 +1,275 @@
+{
+ "generated_at": "2026-11-25T07:22:03.830867+09:00",
+ "tests": 24,
+ "passed": 24,
+ "failed": [],
+ "results": [
+  {
+   "id": "V01",
+   "test": "5시점 원장 재구성 vs GitHub 카운터(±3건)",
+   "result": "PASS",
+   "detail": {
+    "F1": {
+     "recon": 775,
+     "gh": 774,
+     "d": -1
+    },
+    "F2": {
+     "recon": 828,
+     "gh": 827,
+     "d": -1
+    },
+    "F3": {
+     "recon": 873,
+     "gh": 871,
+     "d": -2
+    },
+    "F4": {
+     "recon": 1014,
+     "gh": 1013,
+     "d": -1
+    },
+    "F5": {
+     "recon": 1040,
+     "gh": 1040,
+     "d": 0
+    }
+   }
+  },
+  {
+   "id": "V02",
+   "test": "04:00 이후 ID별 손익 정정 0건",
+   "result": "PASS",
+   "detail": {
+    "n": 0
+   }
+  },
+  {
+   "id": "V03",
+   "test": "만기 청산가 = exit_ts 봉 종가(불일치 1건은 TP 지정가)",
+   "result": "PASS",
+   "detail": 1
+  },
+  {
+   "id": "V04",
+   "test": "손익 재계산 차이 0건(>0.005%p)",
+   "result": "PASS",
+   "detail": 0
+  },
+  {
+   "id": "V05",
+   "test": "청산 분류 합 = 감사 건수",
+   "result": "PASS",
+   "detail": {
+    "classes": {
+     "expiry_exact": 327,
+     "expiry_stale_lastbar": 719,
+     "no_entry_or_exit_ts": 71,
+     "trigger_TP": 1
+    },
+    "n": 1118
+   }
+  },
+  {
+   "id": "V06",
+   "test": "TRUMP: 보유 60초·만기 00:01·정산 04:05, 시장 조기청산 아님",
+   "result": "PASS",
+   "detail": {
+    "hold_sec": 60,
+    "exit_ts": "2026-11-24T22:02:00",
+    "settled_at": "2026-11-25T04:05:03",
+    "window_end_expected": "2026-11-25 00:01:00"
+   }
+  },
+  {
+   "id": "V07",
+   "test": "장부 총합 = 확정+복구 합(오차 0.02%p 이내)",
+   "result": "PASS",
+   "detail": {
+    "settled": 38.484,
+    "recovered": -0.397,
+    "total": 38.087,
+    "ledger_stats_sum": 38.0973,
+    "ledger_stats_n_closed": 1047,
+    "n_check": 1048
+   }
+  },
+  {
+   "id": "V08",
+   "test": "상위 1건 제외 손익 산술",
+   "result": "PASS",
+   "detail": {
+    "sum": 38.087,
+    "top1": 49.85,
+    "excl": -11.763
+   }
+  },
+  {
+   "id": "V09",
+   "test": "대조군 커버리지 ≥ 90%",
+   "result": "PASS",
+   "detail": 0.9113
+  },
+  {
+   "id": "V10",
+   "test": "대조군 초과수익 CI 산출(일자 부트스트랩)",
+   "result": "PASS",
+   "detail": [
+    0.1611,
+    0.6939
+   ]
+  },
+  {
+   "id": "V11",
+   "test": "만기 재표기: 만기 정확 건수 + 지연(>60초) 건수 = 전체",
+   "result": "PASS",
+   "detail": {
+    "n": 1046,
+    "stale": 719,
+    "sum_rec": -11.7527,
+    "sum_true": -0.2391
+   }
+  },
+  {
+   "id": "V12",
+   "test": "고유 사건 수 ≤ 원 기록 수(중복 제거 단조)",
+   "result": "PASS",
+   "detail": {
+    "events": 37,
+    "records": 62
+   }
+  },
+  {
+   "id": "V13",
+   "test": "9/62는 exit 시각 기준에서만 재현(entry 기준 1/62)",
+   "result": "PASS",
+   "detail": {
+    "entry_based": 1,
+    "report": 9,
+    "records": 62
+   }
+  },
+  {
+   "id": "V14",
+   "test": "청산 실험: 규칙별 n + 측정불가 = 진입 수",
+   "result": "PASS",
+   "detail": 1047
+  },
+  {
+   "id": "V15",
+   "test": "derive/holdout 분리(같은 진입 중복 없음)",
+   "result": "PASS",
+   "detail": {
+    "H60": [
+     386,
+     190,
+     576
+    ]
+   }
+  },
+  {
+   "id": "V16",
+   "test": "83차 옛 식 재현(기록값과 일치)",
+   "result": "PASS",
+   "detail": {
+    "A": -172.7039,
+    "B": -66.608
+   }
+  },
+  {
+   "id": "V17",
+   "test": "같은 ID 집합에서 회계식만 교체한 결과 존재",
+   "result": "PASS",
+   "detail": {
+    "A": -84.8373,
+    "B": -55.9487
+   }
+  },
+  {
+   "id": "V18",
+   "test": "동결 기준선: 슬롯 제약으로 체결 수 < 진입 수",
+   "result": "PASS",
+   "detail": {
+    "n": 125,
+    "equity_end": 100.9486,
+    "return_pct": 0.9486,
+    "realized_mdd_pct": 5.493,
+    "slot_limited": true,
+    "sum_pnl_pct": 3.796,
+    "mean_pnl_pct": 0.0304
+   }
+  },
+  {
+   "id": "V19",
+   "test": "300초 유효: 300초 이내/초과 합 = 표본",
+   "result": "PASS",
+   "detail": {
+    "signals": 1149,
+    "entries": 1077,
+    "no_fill": 71,
+    "fill_rate": 0.9382,
+    "entry_after_decision_n": 950,
+    "le_300s": 863,
+    "gt_300s": 87,
+    "gt_300s_pct": 0.0916,
+    "p50_sec": 53.0,
+    "p90_sec": 292,
+    "note": "장부는 PENDING_MAX_SEC=900초까지 체결을 기다린다. 300초 유효로 바꾸면 300초 초과 체결분은 미체결이 된다."
+   }
+  },
+  {
+   "id": "V20",
+   "test": "3시장 모두 '매수 검토 가능' 아님 + 차단 사유 존재",
+   "result": "PASS",
+   "detail": {
+    "UP": "실전 발송 불가",
+    "KR": "실전 발송 불가",
+    "US": "실전 발송 불가"
+   }
+  },
+  {
+   "id": "V21",
+   "test": "KR S16 산술 불일치 기록",
+   "result": "PASS",
+   "detail": {
+    "signals": 370,
+    "entries": 6,
+    "no_fill": 355,
+    "pending": 38,
+    "open": 6,
+    "entries_plus_nofill_plus_pending": 399,
+    "diff_vs_signals": 29
+   }
+  },
+  {
+   "id": "V22",
+   "test": "동결 원장 지문 고정",
+   "result": "PASS",
+   "detail": "1d8629ddf257b115"
+  },
+  {
+   "id": "V23",
+   "test": "급등 사건 가용성 분류 합 = 고유 사건 수",
+   "result": "PASS",
+   "detail": {
+    "unique_events": 37,
+    "evaluable_with_receipts": 35,
+    "lost_to_receipt_gap": 2
+   }
+  },
+  {
+   "id": "V24",
+   "test": "공백 구간 급등 하한 산출(양수·야간 비교 병기)",
+   "result": "PASS",
+   "detail": {
+    "outage_events": 110,
+    "outage_hours": 12.65,
+    "outage_per_hour": 8.7,
+    "night_normal_events": 750,
+    "night_normal_hours": 31.0,
+    "night_normal_per_hour": 24.19,
+    "note": "공백 구간은 대부분 야간이라, 같은 야간(19~06시) 정상 수신 시간대와 비교했다."
+   }
+  }
+ ]
+}

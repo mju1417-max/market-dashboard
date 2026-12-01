@@ -1,0 +1,1651 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""🌟 3시장 일봉 스윙 통합 Shadow — P118 4공식 전진 관측 엔진 (비거래 · AI 호출 0).
+
+고정 규칙 (research/.p118/finalists.json 과 동일 · 이 파일에서 바꾸지 않는다)
+  KR_M  r5 <= -7.5%  & rs5 >= -3.0%  & gap1 >= +1.0%   → 10거래일 · +5% 지정가 · 비용 0.25%
+  KR_S  r5 <= -5.0%  & rs5 >= -5.0%  & gap1 >= +0.5%   → 10거래일 · +5% · 0.25%
+  US    r5 <= -5.0%  & rs5 >= -5.0%  & gap1 >= +2.0%   → 10거래일 · +5% · 0.15%
+  UP    hh60 >= -3.0% & vratio5 >= 1.6 & c_ma20 > 0 & idx_ma60 > 0 → 5거래일 · +5% · 0.45%
+  US_HGB_E  P120 HGB분류 예측확률 **일별 횡단면 상위 2%**   → 10거래일 · +10% 지정가 · 0.15%   [P120 E · 전진검증]
+            (research/.p120/models/p120_usd_hgb_clf.joblib · 피처 34개 ↔ lib118.compute_features 동일)
+
+정의 (P118 lib118.py 와 동일)
+  r5      = c[i]/c[i-5] - 1
+  rs5     = r5 - (지수 5일 수익률)      지수: UP=KRW-BTC, KR=^KS11, US=^GSPC
+  gap1    = o[i]/c[i-1] - 1
+  hh60    = c[i]/max(h[i-59..i]) - 1
+  vratio5 = mean(v[i-4..i]) / mean(v[i-19..i])
+  c_ma20  = c[i]/mean(c[i-19..i]) - 1
+  idx_ma60 = 지수/지수 60일선 - 1
+진입 = 신호일 t 의 **다음 거래일 시가**. 청산 = 목표가(당일 고가 도달 시 max(시가, 목표)) 또는 H번째 봉 종가.
+손절 없음(원 연구 결론). 손익은 왕복 비용 차감 후 = 순손익. 동시 5슬롯 · 종목당 자본 1/5.
+
+미래참조 금지: 신호는 t일 종가까지, t+1 봉은 확정된 시각 이후에만 쓴다(시장별 CONFIRM 상수).
+"""
+import argparse
+import json
+import math
+import os
+import sqlite3
+import sys
+import time
+import traceback
+from datetime import date, datetime, time as dtime, timedelta, timezone
+from pathlib import Path
+
+import numpy as np
+
+KST = timezone(timedelta(hours=9))
+ROOT = Path("<WORKSPACE>")
+P118 = ROOT / "research" / ".p118"
+BASE_DB = P118 / "daily_bars.db"
+FINALISTS = P118 / "finalists.json"
+P118_FEAT = P118 / "feat_US.npz"          # 셀프테스트 피처 대조용(읽기 전용)
+P120 = ROOT / "research" / ".p120"
+P120_MODELS = P120 / "models"
+
+VERSION = "swing_daily_shadow/v1"
+TIER = "전진검증 중 · 비거래"
+
+MARKETS = ("UP", "KR", "US")
+IDX_TICKER = {"UP": "KRW-BTC", "KR": "^KS11", "US": "^GSPC"}
+REF_KR = ("^KS11", "^KQ11")
+REF_US = ("^GSPC", "^IXIC")
+
+# 봉 날짜 D 의 데이터가 완전해지는 KST 시각
+#  UP: 업비트 일봉 = D 09:00 ~ D+1 09:00 → D+1 09:10
+#  KR: 정규장 D 15:30 마감 → D 15:50
+#  US: 정규장 D 16:00 ET = D+1 05~06시 KST → D+1 07:10
+CONFIRM = {"UP": ("next", 9 * 60 + 10), "KR": ("same", 15 * 60 + 50), "US": ("next", 7 * 60 + 10)}
+# 증분 갱신 창(그 안에서만 네트워크). 신호 다음 거래일 시가 진입이므로 하루 여유가 있다.
+WINDOW = {"UP": (9 * 60 + 15, 22 * 60 + 30), "KR": (15 * 60 + 50, 23 * 60 + 55), "US": (7 * 60 + 10, 15 * 60)}
+CHUNK = {"UP": 100, "KR": 100, "US": 100}
+YF_MAP = {"BRK.B": "BRK-B", "BF.B": "BF-B"}
+
+RULES = {
+    "KR_M": dict(market="KR", label="KR 급락반등 정밀", H=10, tp=0.05, cost=0.0025, rank=0,
+                 conds=[("r5", "<=", -0.075), ("rs5", ">=", -0.03), ("gap1", ">=", 0.01)]),
+    "KR_S": dict(market="KR", label="KR 급락반등 완화", H=10, tp=0.05, cost=0.0025, rank=1,
+                 conds=[("r5", "<=", -0.05), ("rs5", ">=", -0.05), ("gap1", ">=", 0.005)]),
+    "US": dict(market="US", label="US 급락반등", H=10, tp=0.05, cost=0.0015, rank=0,
+               conds=[("r5", "<=", -0.05), ("rs5", ">=", -0.05), ("gap1", ">=", 0.02)]),
+    "UP": dict(market="UP", label="UP 신고가 돌파", H=5, tp=0.05, cost=0.0045, rank=0,
+               conds=[("hh60", ">=", -0.03), ("vratio5", ">=", 1.6), ("c_ma20", ">", 0.0),
+                      ("idx_ma60", ">", 0.0)]),
+    # P120 방안 E — US 일봉 확정 봉 HGB 분류 확률의 **일별 횡단면 상위 2%**(절대확률 문턱 금지).
+    # 진입은 다음 거래일 시가, 청산은 P120 과 같은 10거래일·TP+10%·무손절. 체결 필터(갭>5%·락·진입봉 몸통≥25%)는
+    # P120 fill_ok_daily 와 같다(filters="daily").
+    "US_HGB_E": dict(market="US", label="US HGB분류 상위2%", H=10, tp=0.10, cost=0.0015, rank=1,
+                     conds=[], filters="daily",
+                     model=dict(key="p120_usd_hgb_clf", kind="clf", pct=2.0, lookback_bars=320,
+                                target="hit_flag", label=dict(H=10, TP=0.05)),
+                     p120="research/reports/p120_long_horizon_mlp_swing_20261129.md §7 E · §10",
+                     p120_oos="+2.03%/건 (CI +0.71~+3.24, 470건/221일, 승률 65.1%, 상위5일 제외 +1.62%, 5슬롯 +93% MDD −30.6%)"),
+}
+MODEL_RULES = tuple(k for k, v in RULES.items() if v.get("model"))
+P120_MAX_DAYS = 10         # 한 회차에 채점하는 일자 상한(밀린 경우 최근 10일부터)
+P120_LOOKBACK_BARS_D = 320 # 일봉 피처 최장 창 252봉 + 여유
+MAXGAP_D = 0.05            # P120 fill_ok_daily 와 같은 값
+MAXBAR_D = 0.25
+SLOTS = 5
+WEIGHT = 1.0 / SLOTS
+LOOKBACK_DAYS = 900
+MATURITY_CLOSED = 25
+MATURITY_DAYS = 21
+COVERAGE_MIN = 0.90      # 신호일 확정 커버리지(유니버스 대비) — 미달이면 커서를 넘기지 않는다
+
+
+# ------------------------------------------------------------------ 시간
+def now_kst():
+    return datetime.now(KST)
+
+
+def confirm_time(market, dstr):
+    d = date.fromisoformat(str(dstr)[:10])
+    mode, mins = CONFIRM[market]
+    if mode == "next":
+        d = d + timedelta(days=1)
+    return datetime.combine(d, dtime(mins // 60, mins % 60), KST)
+
+
+def is_confirmed(market, dstr, now=None):
+    return (now or now_kst()) >= confirm_time(market, dstr)
+
+
+def in_window(market, now):
+    lo, hi = WINDOW[market]
+    m = now.hour * 60 + now.minute
+    return lo <= m <= hi
+
+
+def state_paths(state_dir):
+    s = Path(state_dir)
+    return dict(dir=s, ledger=s / "swing_shadow.json", overlay=s / "overlay.db", log=s / "tick.log",
+                err=s / "runner.err", verdict=s / "verdict_pending.json",
+                archive=s / "closed_archive.jsonl", selftest=s / "selftest.json",
+                lock=s / "tick.lock")
+
+
+def atomic_json(path, obj):
+    p = Path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_suffix(p.suffix + ".tmp")
+    tmp.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    os.replace(tmp, p)
+
+
+def jload(path, default=None):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except Exception:
+        return default
+
+
+# ------------------------------------------------------------------ DB
+def open_overlay(state_dir):
+    s = state_paths(state_dir)
+    s["dir"].mkdir(parents=True, exist_ok=True)
+    con = sqlite3.connect(str(s["overlay"]), timeout=20)
+    con.execute("PRAGMA journal_mode=WAL")
+    con.executescript("""
+    CREATE TABLE IF NOT EXISTS bars(
+      market TEXT NOT NULL, symbol TEXT NOT NULL, date TEXT NOT NULL,
+      open REAL, high REAL, low REAL, close REAL, volume REAL, value REAL,
+      fetched_at TEXT, PRIMARY KEY(market, symbol, date));
+    CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);
+    """)
+    con.commit()
+    return con
+
+
+def _base_con():
+    return sqlite3.connect("file:%s?mode=ro" % BASE_DB, uri=True, timeout=10)
+
+
+def base_meta():
+    con = _base_con()
+    try:
+        syms = {}
+        mx = {}
+        for mk in MARKETS:
+            syms[mk] = [(r[0], r[1] or "") for r in
+                        con.execute("select symbol,name from symbols where market=? order by symbol", (mk,))]
+            mx[mk] = con.execute("select max(date) from bars where market=?", (mk,)).fetchone()[0]
+    finally:
+        con.close()
+    return syms, mx
+
+
+def base_through(market, mx_date, now=None):
+    now = now or now_kst()
+    d = date.fromisoformat(mx_date)
+    for _ in range(20):
+        if is_confirmed(market, d.isoformat(), now):
+            return d.isoformat()
+        d -= timedelta(days=1)
+    return d.isoformat()
+
+
+def load_series(market, overlay_con, now=None, lookback_days=LOOKBACK_DAYS):
+    """기준 DB + overlay 병합 → {symbol: dict(d, o,h,l,c,v,val, ts)}. overlay 가 덮는다."""
+    now = now or now_kst()
+    lo = (now.date() - timedelta(days=lookback_days)).isoformat()
+    rows = {}
+    con = _base_con()
+    try:
+        for sym, ds, o, h, l, c, v, val in con.execute(
+                "select symbol,date,open,high,low,close,volume,value from bars "
+                "where market=? and date>=? order by symbol,date", (market, lo)):
+            rows.setdefault(sym, {})[ds] = (o, h, l, c, v, val, 0.0)
+    finally:
+        con.close()
+    for sym, ds, o, h, l, c, v, val, fa in overlay_con.execute(
+            "select symbol,date,open,high,low,close,volume,value,fetched_at from bars "
+            "where market=? and date>=? order by symbol,date", (market, lo)):
+        rows.setdefault(sym, {})[ds] = (o, h, l, c, v, val, _epoch(fa))
+    out = {}
+    for sym, mp in rows.items():
+        ds = sorted(mp)
+        if len(ds) < 3:
+            continue
+        arr = np.array([mp[d] for d in ds], dtype=float)
+        out[sym] = dict(d=ds, o=arr[:, 0], h=arr[:, 1], l=arr[:, 2], c=arr[:, 3],
+                        v=arr[:, 4], val=arr[:, 5], ts=arr[:, 6])
+    return out
+
+
+def _epoch(s):
+    try:
+        return datetime.fromisoformat(s).timestamp()
+    except Exception:
+        return 0.0
+
+
+def _bar_complete(market, dstr, ts, base_last, now):
+    """봉이 확정 데이터인가 — overlay 로 확정시각 이후 받았거나, 기준 DB 의 확정 구간."""
+    if not is_confirmed(market, dstr, now):
+        return False
+    if ts and ts >= confirm_time(market, dstr).timestamp():
+        return True
+    return base_last is not None and dstr <= base_last
+
+
+# ------------------------------------------------------------------ 특징
+def roll_mean(a, n):
+    out = np.full(len(a), np.nan)
+    if len(a) >= n:
+        out[n - 1:] = np.mean(np.lib.stride_tricks.sliding_window_view(a, n), axis=1)
+    return out
+
+
+def roll_max(a, n):
+    out = np.full(len(a), np.nan)
+    if len(a) >= n:
+        out[n - 1:] = np.max(np.lib.stride_tricks.sliding_window_view(a, n), axis=1)
+    return out
+
+
+def _idx_asof(idx_dates, idx_vals, dates):
+    if not idx_dates:
+        return np.full(len(dates), np.nan)
+    arr = np.asarray(idx_vals, float)
+    pos = np.searchsorted(np.asarray(idx_dates), dates, side="right") - 1
+    out = np.full(len(dates), np.nan)
+    ok = pos >= 0
+    out[ok] = arr[pos[ok]]
+    return out
+
+
+def calc_feats(s, ref, idx_ticker, idx_ma=None):
+    """종목 1개 특징. 모든 값은 i번째 봉(그날 종가)까지의 정보만."""
+    c, o, h, v, val, ds = s["c"], s["o"], s["h"], s["v"], s["val"], s["d"]
+    n = len(c)
+    f = {}
+    r5 = np.full(n, np.nan)
+    if n > 5:
+        r5[5:] = c[5:] / c[:-5] - 1
+    gap = np.full(n, np.nan)
+    if n > 1:
+        gap[1:] = o[1:] / c[:-1] - 1
+    f["r5"] = r5
+    f["gap1"] = gap
+    f["hh60"] = c / roll_max(h, 60) - 1
+    with np.errstate(divide="ignore", invalid="ignore"):
+        f["vratio5"] = roll_mean(v, 5) / roll_mean(v, 20)
+    f["c_ma20"] = c / roll_mean(c, 20) - 1
+    f["liq20"] = np.log10(roll_mean(val, 20) + 1.0)
+    ir5 = np.full(n, np.nan)
+    if ref and idx_ticker in ref:
+        r = ref[idx_ticker]
+        iv = _idx_asof(r["d"], r["c"], ds)
+        iv5 = np.full(n, np.nan)
+        if n > 5:
+            with np.errstate(divide="ignore", invalid="ignore"):
+                iv5[5:] = iv[5:] / iv[:-5] - 1
+        ir5 = iv5
+    f["rs5"] = r5 - ir5
+    f["idx_ma60"] = (_idx_asof(idx_ma[0], idx_ma[1], ds) if idx_ma else np.full(n, np.nan))
+    return f
+
+
+def idx_regime(ref, ticker):
+    if not ref or ticker not in ref:
+        return None
+    r = ref[ticker]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        v = r["c"] / roll_mean(r["c"], 60) - 1
+    return (r["d"], v)
+
+
+OPS = {"<=": np.less_equal, ">=": np.greater_equal, ">": np.greater, "<": np.less}
+
+
+def sig_mask(feats, conds, n):
+    m = np.ones(n, bool)
+    for name, op, th in conds:
+        col = feats.get(name)
+        if col is None:
+            return np.zeros(n, bool)
+        m &= np.isfinite(col) & OPS[op](col, th)
+    return m
+
+
+def trade_at(s, i, H, tp):
+    """백테스트용: 신호일 i → i+1 시가 진입, i+1..i+H 봉 청산."""
+    n = len(s["c"])
+    if i + 1 >= n:
+        return None
+    entry = float(s["o"][i + 1])
+    if not np.isfinite(entry) or entry <= 0:
+        return None
+    tgt = entry * (1.0 + tp)
+    for k in range(1, H + 1):
+        j = i + k
+        if j >= n:
+            return None
+        hi, op, cl = float(s["h"][j]), float(s["o"][j]), float(s["c"][j])
+        if np.isfinite(hi) and hi >= tgt:
+            px = op if (np.isfinite(op) and op > tgt) else tgt
+            return dict(entry_idx=i + 1, entry=entry, exit_idx=j, exit=px, days=k, reason="tp", hit=True)
+        if k == H:
+            if not np.isfinite(cl):
+                return None
+            return dict(entry_idx=i + 1, entry=entry, exit_idx=j, exit=cl, days=k, reason="timeout", hit=False)
+    return None
+
+
+# ------------------------------------------------------------------ P120 (HGB 분류) 재현
+# research/.p118/lib118.py 의 compute_features 종목 1개 블록·시장 국면과 **같은 식·같은 float32** 다
+# (셀프테스트 `p120_feat_parity` 가 feat_US.npz 원행렬과 오차 0 을 확인한다).
+def _fit_nan(a):
+    a = np.asarray(a, float).copy()
+    bad = np.isnan(a)
+    if bad.any():
+        a[:int(np.argmax(~bad))] = 0.0
+    return a
+
+
+def dmean(a, n):
+    a = _fit_nan(a)
+    ok = ~np.isnan(a)
+    x = np.where(ok, a, 0.0)
+    out = np.full(len(a), np.nan, np.float64)
+    if len(a) < n:
+        return out
+    cs = np.concatenate([[0.0], np.cumsum(x)])
+    cc = np.concatenate([[0.0], np.cumsum(ok.astype(float))])
+    s = cs[n:] - cs[:-n]
+    k = cc[n:] - cc[:-n]
+    out[n - 1:] = np.where(k >= max(2, n // 2), s / np.maximum(k, 1), np.nan)
+    return out
+
+
+def dstd(a, n):
+    a = _fit_nan(a)
+    ok = ~np.isnan(a)
+    x = np.where(ok, a, 0.0)
+    out = np.full(len(a), np.nan, np.float64)
+    if len(a) < n:
+        return out
+    cs = np.concatenate([[0.0], np.cumsum(x)])
+    cs2 = np.concatenate([[0.0], np.cumsum(x * x)])
+    cc = np.concatenate([[0.0], np.cumsum(ok.astype(float))])
+    s = cs[n:] - cs[:-n]
+    s2 = cs2[n:] - cs2[:-n]
+    k = cc[n:] - cc[:-n]
+    kk = np.maximum(k, 1)
+    mean = s / kk
+    var = s2 / kk - mean * mean
+    out[n - 1:] = np.where(k >= max(3, n // 2), np.sqrt(np.maximum(var, 0)), np.nan)
+    return out
+
+
+def dmax(a, n):
+    out = np.full(len(a), np.nan)
+    if len(a) < n:
+        return out
+    out[n - 1:] = np.max(np.lib.stride_tricks.sliding_window_view(a, n), axis=1)
+    return out
+
+
+def dmin(a, n):
+    out = np.full(len(a), np.nan)
+    if len(a) < n:
+        return out
+    out[n - 1:] = np.min(np.lib.stride_tricks.sliding_window_view(a, n), axis=1)
+    return out
+
+
+def p120_idx_rows(uds, idx_map):
+    """lib118.compute_features 의 시장 국면(F[:,31..33]) — uds(시장 전체 거래일) 기준."""
+    if not idx_map or not uds:
+        return {}
+    ic = np.array([idx_map.get(d, np.nan) for d in uds], np.float64)
+    if (~np.isnan(ic)).sum() <= 80:
+        return {}
+    icf = ic.copy()
+    lastv = np.nan
+    for i in range(len(icf)):
+        if np.isnan(icf[i]):
+            icf[i] = lastv
+        else:
+            lastv = icf[i]
+    ma20 = np.full(len(icf), np.nan)
+    ma60 = np.full(len(icf), np.nan)
+    for i in range(len(icf)):
+        if i >= 19:
+            ma20[i] = icf[i - 19:i + 1].mean()
+        if i >= 59:
+            ma60[i] = icf[i - 59:i + 1].mean()
+    with np.errstate(divide="ignore", invalid="ignore"):
+        f60 = icf / ma60 - 1
+        f2060 = ma20 / ma60 - 1
+    r20 = np.full(len(icf), np.nan)
+    r20[20:] = icf[20:] / icf[:-20] - 1
+    return {d: (f60[i], f2060[i], r20[i]) for i, d in enumerate(uds)}
+
+
+def p120_feats_daily(ds, o, h, l, c, v, val, idx_map, idx_rows):
+    """lib118.compute_features 의 종목 1개 블록과 **같은 식·같은 float32**."""
+    m = len(c)
+    F = np.full((m, 34), np.nan, np.float32)
+    if m < 40:
+        return F
+    r1 = np.full(m, np.nan)
+    r1[1:] = c[1:] / c[:-1] - 1
+    r1[0] = 0.0
+    F[:, 0] = r1
+    for k, col in ((3, 1), (5, 2), (10, 3), (20, 4), (60, 5)):
+        x = np.full(m, np.nan)
+        x[k:] = c[k:] / c[:-k] - 1
+        F[:, col] = x
+    vol5, vol20, vol60 = dstd(r1, 5), dstd(r1, 20), dstd(r1, 60)
+    F[:, 6] = vol5
+    F[:, 7] = vol20
+    F[:, 8] = vol60
+    with np.errstate(divide="ignore", invalid="ignore"):
+        F[:, 9] = vol5 / vol20
+    tr = np.full(m, np.nan)
+    tr[1:] = np.maximum(h[1:] - l[1:], np.maximum(np.abs(h[1:] - c[:-1]), np.abs(l[1:] - c[:-1])))
+    tr[0] = h[0] - l[0]
+    F[:, 10] = dmean(tr, 14) / c
+    rmax20, rmin20 = dmax(h, 20), dmin(l, 20)
+    rng20 = (rmax20 - rmin20) / c
+    rmax5, rmin5 = dmax(h, 5), dmin(l, 5)
+    F[:, 11] = rng20
+    with np.errstate(divide="ignore", invalid="ignore"):
+        F[:, 12] = (rmax5 - rmin5) / c / rng20
+        F[:, 13] = c / dmax(h, 60) - 1
+        F[:, 14] = c / dmax(h, 252) - 1
+    ma20, ma60, ma120 = dmean(c, 20), dmean(c, 60), dmean(c, 120)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        F[:, 15] = c / ma20 - 1
+        F[:, 16] = c / ma60 - 1
+        F[:, 17] = ma20 / ma60 - 1
+        F[:, 18] = c / ma120 - 1
+    vm5, vm20, vm60 = dmean(v, 5), dmean(v, 20), dmean(v, 60)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        F[:, 19] = vm5 / vm20
+        F[:, 20] = vm20 / vm60
+        F[:, 21] = (c - rmin20) / (rmax20 - rmin20)
+        rmax60, rmin60 = dmax(h, 60), dmin(l, 60)
+        F[:, 22] = (c - rmin60) / (rmax60 - rmin60)
+    up = (r1 > 0).astype(np.float64)
+    up[0] = 0.0
+    F[:, 23] = dmean(up, 10)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        F[:, 24] = c / dmax(c, 60) - 1
+        F[:, 25] = c / dmax(c, 252) - 1
+    if idx_map:
+        iv = np.array([idx_map.get(x, np.nan) for x in ds], np.float64)
+        last = np.nan
+        for i in range(m):
+            if np.isnan(iv[i]):
+                iv[i] = last
+            else:
+                last = iv[i]
+        ir = np.full(m, np.nan)
+        ir[20:] = iv[20:] / iv[:-20] - 1
+        ir5 = np.full(m, np.nan)
+        ir5[5:] = iv[5:] / iv[:-5] - 1
+        F[:, 26] = F[:, 4] - ir
+        F[:, 27] = F[:, 2] - ir5
+    F[:, 28] = np.log10(dmean(val, 20) + 1)
+    g = np.full(m, np.nan)
+    g[1:] = o[1:] / c[:-1] - 1
+    F[:, 29] = g
+    with np.errstate(divide="ignore", invalid="ignore"):
+        F[:, 30] = (c - o) / np.maximum(h - l, 1e-12)
+    if idx_rows:
+        for i in range(m):
+            rr = idx_rows.get(ds[i])
+            if rr is not None:
+                F[i, 31], F[i, 32], F[i, 33] = rr
+    return F
+
+
+_MODELS = {}
+
+
+def p120_model(key):
+    m = _MODELS.get(key)
+    if m is None:
+        import warnings
+        os.environ.setdefault("LOKY_MAX_CPU_COUNT", "1")
+        with warnings.catch_warnings():      # loky 의 'physical cores' 경고가 runner.err 를 더럽히지 않게
+            warnings.simplefilter("ignore")
+            import joblib
+            m = joblib.load(str(P120_MODELS / (key + ".joblib")))
+        _MODELS[key] = m
+    return m
+
+
+def p120_score(key, F):
+    """deploy.py 와 같은 전처리(x=(f−median)/iqr, clip[−8,8], NaN→0) → 분류확률 [:,1]."""
+    m = p120_model(key)
+    X = F.astype(np.float32) - m["med"]
+    X = X / m["iqr"].astype(np.float32)
+    X = np.clip(np.nan_to_num(X, nan=0.0, posinf=8, neginf=-8), -8, 8)
+    return m["model"].predict_proba(X)[:, 1]
+
+
+def p120_rank_pct(sc, keys):
+    """같은 날 안에서 유효 점수만 백분위 0~1 — eval120.rank_pct 와 같은 규칙(최소 5종목, pct=r/(N−1))."""
+    sc = np.asarray(sc, float)
+    keys = np.asarray(keys, np.int64)
+    out = np.full(len(sc), np.nan, np.float32)
+    o = np.argsort(keys, kind="stable")
+    ks = keys[o]
+    bnd = np.r_[0, np.flatnonzero(np.diff(ks)) + 1, len(ks)]
+    sub = sc[o]
+    for a, b in zip(bnd[:-1], bnd[1:]):
+        v = sub[a:b]
+        v = v[np.isfinite(v)]
+        if len(v) < 5:
+            continue
+        r = np.argsort(np.argsort(v, kind="stable"), kind="stable").astype(np.float32)
+        fin = np.isfinite(sub[a:b])
+        tmp = np.full(b - a, np.nan, np.float32)
+        tmp[np.flatnonzero(fin)] = r / max(len(v) - 1, 1)
+        out[o[a:b]] = tmp
+    return out
+
+
+def _daily_anchor(ds, d, bars):
+    """채점일 d 에 앵커한 창 — d 까지의 마지막 N봉(미래 봉이 붙어도 같다)."""
+    i1 = int(np.searchsorted(ds, d, side="right"))
+    return max(0, i1 - int(bars)), i1
+
+
+def _detect_model_e(led, series, ref, now, notes, base_last, dth, latest):
+    """P120 방안 E — US 일봉 확정 봉 HGB 분류확률의 **일별 횡단면 상위 2%**.
+
+    절대 확률 문턱을 쓰지 않는다(P120 §2.2 선택방식 ①). 진입·청산·체결 필터·슬롯은 기존 경로
+    (process_market (b)·_resolve_trade·_assign_slots)를 그대로 쓴다.
+    """
+    rk = "US_HGB_E"
+    rv = RULES[rk]
+    mdl = rv["model"]
+    bars = int(mdl.get("lookback_bars") or P120_LOOKBACK_BARS_D)
+    days = set()
+    for sym, s in series.items():
+        ds = s["d"]
+        i0 = int(np.searchsorted(ds, dth, side="right"))
+        i1 = int(np.searchsorted(ds, latest, side="right"))
+        for i in range(i0, i1):
+            if _bar_complete("US", ds[i], s["ts"][i], base_last, now):
+                days.add(ds[i])
+    days = sorted(days)
+    if not days:
+        return 0
+    if len(days) > P120_MAX_DAYS:
+        led["p120_skip"] = int(led.get("p120_skip") or 0) + len(days) - P120_MAX_DAYS
+        days = days[-P120_MAX_DAYS:]
+    idx_map = {}
+    idx_src = (ref or {}).get(IDX_TICKER["US"])
+    if idx_src is not None:
+        idx_map = {d: float(c) for d, c in zip(idx_src["d"], idx_src["c"])}
+    uds = sorted({d for s in series.values() for d in s["d"]})
+    idx_rows = p120_idx_rows(uds, idx_map)
+    rows = []                      # (day, sym, i_global, Frow)
+    for sym, s in series.items():
+        ds = s["d"]
+        have = set(ds)
+        mine = [d for d in days if d in have]
+        for d in mine:
+            i0, i1 = _daily_anchor(ds, d, bars)
+            if i1 - i0 < 60:
+                continue
+            j = i0 + int(np.searchsorted(ds[i0:i1], d, side="left"))
+            if j >= len(ds) or ds[j] != d:
+                continue
+            F = p120_feats_daily(ds[i0:i1], s["o"][i0:i1], s["h"][i0:i1], s["l"][i0:i1],
+                                 s["c"][i0:i1], s["v"][i0:i1], s["val"][i0:i1], idx_map, idx_rows)
+            rows.append((d, sym, j, F[j - i0]))
+    if not rows:
+        return 0
+    base = np.array([np.isfinite(r[3]).sum() >= int(0.6 * 34) for r in rows], bool)
+    sc = np.full(len(rows), np.nan, float)
+    if base.any():
+        sc[base] = p120_score(mdl["key"], np.vstack([r[3] for r in rows])[base])
+    keys = np.array([date.fromisoformat(r[0]).toordinal() for r in rows], np.int64)
+    rp = p120_rank_pct(sc, keys)
+    n_by_d = {}
+    for k in range(len(rows)):
+        if np.isfinite(sc[k]):
+            n_by_d[rows[k][0]] = n_by_d.get(rows[k][0], 0) + 1
+    known = {(x["rule"], x["symbol"], x["sig_date"]) for x in led["signals"]}
+    open_syms = {x["symbol"] for x in led["signals"]
+                 if x.get("market") == "US" and x.get("status") in ("entered", "pending")}
+    hits = 0
+    for k, (d, sym, i, Frow) in enumerate(rows):
+        if not base[k] or not np.isfinite(rp[k]) or not (rp[k] >= 1 - mdl["pct"] / 100.0):
+            continue
+        if (rk, sym, d) in known or sym in open_syms:
+            continue
+        if (now.date() - date.fromisoformat(d)).days > 20:
+            continue
+        led["signals"].append(dict(
+            id="%s|%s|%s" % (rk, sym, d), market="US", rule=rk, symbol=sym,
+            name=(led["names"].get("US") or {}).get(sym, ""), sig_date=d, status="pending",
+            liq20=round(float(Frow[28]), 3) if np.isfinite(Frow[28]) else None,
+            model=dict(key=mdl["key"], score=round(float(sc[k]), 6), rank_pct=round(float(rp[k]), 5),
+                       n_rank=n_by_d.get(d, 0), pct=mdl["pct"]),
+            feat={nm: round(float(Frow[idx]), 5) for nm, idx in
+                  (("r5", 2), ("rs5", 27), ("hh60", 13), ("vratio5", 19), ("gap1", 29))
+                  if np.isfinite(Frow[idx])}))
+        known.add((rk, sym, d))
+        open_syms.add(sym)
+        hits += 1
+    return hits
+
+
+# ------------------------------------------------------------------ 통계
+def boot_ci(x, days, n_boot=1200, seed=7):
+    x = np.asarray(x, float)
+    if len(x) < 5:
+        return (float(np.mean(x)) if len(x) else math.nan, math.nan, math.nan)
+    uniq, inv = np.unique(np.asarray(days), return_inverse=True)
+    sums = np.zeros(len(uniq))
+    cnts = np.zeros(len(uniq))
+    np.add.at(sums, inv, x)
+    np.add.at(cnts, inv, 1)
+    rng = np.random.default_rng(seed)
+    m = len(uniq)
+    means = np.empty(n_boot)
+    for b in range(n_boot):
+        sel = rng.integers(0, m, m)
+        cc = cnts[sel].sum()
+        means[b] = sums[sel].sum() / cc if cc else np.nan
+    lo, hi = np.nanpercentile(means, [2.5, 97.5])
+    return float(np.mean(x)), float(lo), float(hi)
+
+
+def summarize(rows, top_k=5):
+    if not rows:
+        return dict(n=0)
+    net = np.array([r["net"] for r in rows], float)
+    days = np.array([r["sig_date"] for r in rows])
+    mean, lo, hi = boot_ci(net, days)
+    uniq, inv = np.unique(days, return_inverse=True)
+    contrib = np.zeros(len(uniq))
+    np.add.at(contrib, inv, net)
+    if len(uniq) > top_k:
+        drop = set(np.argsort(contrib)[-top_k:].tolist())
+        keep = ~np.isin(inv, list(drop))
+        ex5 = float(np.mean(net[keep])) if keep.sum() else float(np.mean(net))
+    else:
+        ex5 = float(np.mean(net))
+    gains = float(net[net > 0].sum())
+    losses = float(-net[net < 0].sum())
+    return dict(n=int(len(net)), mean=mean, median=float(np.median(net)), win=float((net > 0).mean()),
+                ci_lo=lo, ci_hi=hi, sum=float(net.sum()), mean_ex_top5=ex5,
+                pf=(float(gains / losses) if losses > 0 else None),
+                tp_hit=float(np.mean([bool(r.get("hit")) for r in rows])),
+                avg_days=float(np.mean([r["days"] for r in rows])),
+                worst=float(net.min()), best=float(net.max()), days=int(len(uniq)),
+                trades_per_day=float(len(net) / max(len(uniq), 1)),
+                first_sig=min(days), last_sig=max(days))
+
+
+# ------------------------------------------------------------------ 수집
+class Limiter:
+    def __init__(self, rate=8.0):
+        import threading
+        self.rate, self.lock, self.next = rate, threading.Lock(), time.time()
+
+    def wait(self):
+        with self.lock:
+            t = time.time()
+            self.next = max(self.next, t)
+            self.next += 1.0 / self.rate
+            d = self.next - t
+        if d > 0:
+            time.sleep(d)
+
+
+def fetch_up(symbols, count=6, budget_s=35.0):
+    import urllib.request
+    from concurrent.futures import ThreadPoolExecutor
+    lim = Limiter(8.0)
+    t0 = time.time()
+
+    def one(sym):
+        if time.time() - t0 > budget_s:
+            return sym, None
+        lim.wait()
+        url = "https://api.upbit.com/v1/candles/days?market=%s&count=%d" % (sym, count)
+        for attempt in range(3):
+            try:
+                req = urllib.request.Request(url, headers={"Accept": "application/json",
+                                                           "User-Agent": "PickleSwingShadow/1.0"})
+                with urllib.request.urlopen(req, timeout=10) as resp:
+                    js = json.loads(resp.read().decode("utf-8"))
+                rows = [(x["candle_date_time_kst"][:10], float(x["opening_price"]), float(x["high_price"]),
+                         float(x["low_price"]), float(x["trade_price"]),
+                         float(x["candle_acc_trade_volume"]), float(x["candle_acc_trade_price"])) for x in js]
+                return sym, rows
+            except Exception:
+                if attempt == 2:
+                    return sym, None
+                time.sleep(0.5 * (attempt + 1))
+
+    out = {}
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        for sym, rows in ex.map(one, symbols):
+            if rows:
+                out[sym] = rows
+    return out
+
+
+def fetch_yf(symbols, period="6mo", budget_s=40.0):
+    import yfinance as yf
+    out = {}
+    if not symbols:
+        return out
+    yf_syms = [YF_MAP.get(s, s) for s in symbols]
+    back = {YF_MAP.get(s, s): s for s in symbols}
+    t0 = time.time()
+    B = 60
+    for j in range(0, len(yf_syms), B):
+        if time.time() - t0 > budget_s:
+            break
+        batch = yf_syms[j:j + B]
+        try:
+            df = yf.download(tickers=batch, period=period, interval="1d", auto_adjust=True,
+                             threads=8, progress=False, group_by="column", actions=False)
+        except Exception:
+            continue
+        if df is None or len(df) == 0:
+            continue
+        for ys in batch:
+            try:
+                sub = df.xs(ys, axis=1, level=1) if getattr(df.columns, "nlevels", 1) > 1 else df
+                sub = sub.dropna(how="all")
+                rows = []
+                for idx, r in sub.iterrows():
+                    o, h, l, c, v = (float(r["Open"]), float(r["High"]), float(r["Low"]),
+                                     float(r["Close"]), float(r.get("Volume", 0) or 0))
+                    if not all(np.isfinite(x) for x in (o, h, l, c)) or c <= 0 or o <= 0:
+                        continue
+                    rows.append((idx.strftime("%Y-%m-%d"), o, h, l, c, v, c * v))
+                if rows:
+                    out[back[ys]] = rows
+            except Exception:
+                continue
+    return out
+
+
+def write_rows(overlay_con, market, data, fetched_at):
+    rows = [(market, sym, d, o, h, l, c, v, val, fetched_at)
+            for sym, bars in data.items() for (d, o, h, l, c, v, val) in bars]
+    if rows:
+        overlay_con.executemany(
+            "insert or replace into bars(market,symbol,date,open,high,low,close,volume,value,fetched_at) "
+            "values(?,?,?,?,?,?,?,?,?,?)", rows)
+        overlay_con.commit()
+    return len(rows)
+
+
+# ------------------------------------------------------------------ 원장
+def _rule_spec(v):
+    return dict(market=v["market"], label=v["label"], H=v["H"], tp=v["tp"], cost=v["cost"],
+                conds=[list(c) for c in v["conds"]], filters=v.get("filters"),
+                p120=v.get("p120"), p120_oos=v.get("p120_oos"),
+                model=(dict(v["model"]) if v.get("model") else None))
+
+
+def sync_spec(led):
+    """룰 사양을 원장에 반영 — 기존 항목·신호·커서는 건드리지 않고 빠진 항목만 더한다."""
+    sp = led.get("spec")
+    if not isinstance(sp, dict):
+        sp = led["spec"] = {}
+    for rk, v in RULES.items():
+        if rk not in sp:
+            sp[rk] = _rule_spec(v)
+        elif v.get("model"):
+            sp[rk].update(model=dict(v["model"]), p120=v.get("p120"), p120_oos=v.get("p120_oos"),
+                          filters=v.get("filters"))
+    led["spec_synced_at"] = now_kst().isoformat(timespec="seconds")
+
+
+def new_ledger(now):
+    syms, mx = base_meta()
+    bt = {mk: base_through(mk, mx[mk], now) for mk in MARKETS}
+    return dict(
+        version=VERSION, created_at=now.isoformat(timespec="seconds"), tier=TIER,
+        spec={k: _rule_spec(v) for k, v in RULES.items()},
+        slots=SLOTS, weight=round(WEIGHT, 6),
+        universe={mk: [s for s, _ in syms[mk]] for mk in MARKETS},
+        names={mk: {s: nm for s, nm in syms[mk]} for mk in MARKETS},
+        base_last=mx, base_through=bt, detected_through=dict(bt),
+        refresh={mk: dict(day=None, next_idx=0, fetched=0, errors=0, complete_day=None, last_error=None)
+                 for mk in MARKETS},
+        signals=[], latest_confirmed={}, verdict_marker={}, verdict_created_at=None,
+        last_tick_at=None, last_status={"code": 1, "note": "init"})
+
+
+def universe_for(led, market):
+    return list(led["universe"].get(market) or [])
+
+
+# ------------------------------------------------------------------ tick
+def cmd_tick(state_dir, verbose=False):
+    s = state_paths(state_dir)
+    now = now_kst()
+    led = jload(s["ledger"], None)
+    if not isinstance(led, dict) or led.get("version") != VERSION:
+        led = new_ledger(now)
+    sync_spec(led)
+    lock = s["lock"]
+    try:
+        if lock.exists() and time.time() - lock.stat().st_mtime < 120:
+            return 1
+    except Exception:
+        pass
+    try:
+        lock.write_text(str(os.getpid()), encoding="utf-8")
+    except Exception:
+        pass
+    overlay = open_overlay(state_dir)
+    notes = []
+    t_start = time.time()
+
+    for mk in MARKETS:
+        if not in_window(mk, now):
+            continue
+        budget = max(5.0, 36.0 - (time.time() - t_start))
+        try:
+            got = refresh_chunk(led, overlay, mk, now, verbose, budget)
+            if got:
+                notes.append("%s+%d" % (mk, got))
+        except Exception as exc:
+            led["refresh"][mk]["last_error"] = "%s:%s" % (type(exc).__name__, str(exc)[:160])
+            notes.append("%s_err" % mk)
+
+    proc_err = 0
+    led.pop("p120_fail", None)
+    for mk in MARKETS:
+        try:
+            process_market(led, overlay, mk, now, notes)
+        except Exception:
+            proc_err += 1
+            tb = traceback.format_exc().strip().splitlines()[-1]
+            led.setdefault("errors", []).append({"at": now.isoformat(timespec="seconds"),
+                                                 "market": mk, "error": tb[:300]})
+            led["errors"] = led["errors"][-15:]
+            notes.append("%s_proc_err" % mk)
+
+    st = compute_stats(led, now)
+    led["stats"] = st["stats"]
+    led["portfolio"] = st["portfolio"]
+    overlay.close()
+
+    rc = 1
+    verdict = maybe_verdict(led, now)
+    if verdict:
+        atomic_json(s["verdict"], verdict)
+        rc = 0
+    stale = {mk: v for mk, v in (st["stats"].get("stale_days") or {}).items() if v is not None and v > 2}
+    if stale:
+        notes.append("stale:" + ",".join("%s=%s" % kv for kv in stale.items()))
+        if not verdict:
+            rc = 2
+    if proc_err:
+        notes.append("proc_err=%d" % proc_err)
+        if not verdict:
+            rc = 2
+    if led.pop("p120_fail", None):        # 신경망 규칙(E) 채점 실패 = 수리 턴
+        notes.append("p120_e_err")
+        if not verdict:
+            rc = 2
+
+    led["last_tick_at"] = now.isoformat(timespec="seconds")
+    led["last_status"] = {"code": rc, "note": " ".join(notes)[:400]}
+    atomic_json(s["ledger"], led)
+    _trim(s)
+    with open(s["log"], "a", encoding="utf-8") as fh:
+        fh.write("%s rc=%d %s | %s\n" % (now.strftime("%Y-%m-%dT%H:%M"), rc,
+                                         _short(led), " ".join(notes)[:180]))
+    if rc == 0 and verdict:
+        print(json.dumps(dict(kind="verdict", at=verdict["at"], fired_for=verdict["fired_for"],
+                              maturity=verdict["maturity"],
+                              rules={k: {kk: v.get(kk) for kk in
+                                         ("n_closed", "mean", "win", "ci_lo", "ci_hi", "mean_ex_top5")}
+                                     for k, v in (st["stats"].get("rules") or {}).items()},
+                              portfolio=st["portfolio"]), ensure_ascii=False))
+    elif rc == 2:
+        print("problem: " + " ".join(notes)[:400], file=sys.stderr)
+    return rc
+
+
+def _short(led):
+    rs = (led.get("stats") or {}).get("rules") or {}
+    bits = ["%s:%d" % (k, v.get("n_closed", 0)) for k, v in rs.items()]
+    return "closed[" + " ".join(bits) + "]"
+
+
+def _trim(s):
+    try:
+        p = s["err"]
+        if p.exists() and p.stat().st_size > 1_000_000:
+            lines = p.read_text(encoding="utf-8", errors="replace").splitlines()[-400:]
+            p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    except Exception:
+        pass
+
+
+def refresh_chunk(led, overlay, market, now, verbose=False, budget=35.0):
+    rg = led["refresh"][market]
+    today = now.date().isoformat()
+    if market == "UP" and rg.get("uniq_day") != today:
+        try:
+            import urllib.request
+            req = urllib.request.Request("https://api.upbit.com/v1/market/all?isDetails=false",
+                                         headers={"Accept": "application/json"})
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                mkts = json.loads(resp.read().decode("utf-8"))
+            cur = [m for m in mkts if m["market"].startswith("KRW-")]
+            cur_set = {m["market"] for m in cur}
+            new = cur_set - set(led["universe"]["UP"])
+            if new:
+                led["universe"]["UP"] = sorted(set(led["universe"]["UP"]) | new)
+                for m in cur:
+                    if m["market"] in new:
+                        led["names"]["UP"][m["market"]] = m.get("korean_name", "")
+            rg["uniq_day"] = today
+        except Exception:
+            pass
+
+    syms = universe_for(led, market)
+    if not syms:
+        return 0
+    if rg.get("complete_day") == today:
+        return 0
+    if rg.get("day") != today:
+        rg.update(day=today, next_idx=0, fetched=0, errors=0, passes=1)
+    i0 = int(rg.get("next_idx") or 0)
+    if i0 >= len(syms):
+        rg["complete_day"] = today
+        rg["next_idx"] = 0
+        return 0
+    chunk = syms[i0:i0 + CHUNK[market]]
+    fetched_at = now.isoformat(timespec="seconds")
+    t0 = time.time()
+    data = fetch_up(chunk, budget_s=budget) if market == "UP" else fetch_yf(chunk, budget_s=budget)
+    got = write_rows(overlay, market, data, fetched_at)
+    miss = [x for x in chunk if x not in data]
+    rg["next_idx"] = i0 + len(chunk)
+    rg["fetched"] = int(rg.get("fetched") or 0) + len(data)
+    rg["errors"] = int(rg.get("errors") or 0) + len(miss)
+    if rg["next_idx"] >= len(syms):
+        rg["complete_day"] = today
+        rg["next_idx"] = 0
+    # 지수 갱신(같은 창에서 시장당 1회)
+    idx = REF_KR if market == "KR" else (REF_US if market == "US" else ())
+    if idx and rg.get("ref_day") != today:
+        try:
+            write_rows(overlay, "REF", fetch_yf(list(idx), budget_s=min(15.0, budget)), fetched_at)
+            rg["ref_day"] = today
+        except Exception:
+            pass
+    if verbose:
+        print("%s chunk %d..%d got=%d miss=%d %.1fs" % (market, i0, i0 + len(chunk), len(data),
+                                                        len(miss), time.time() - t0))
+    return len(data)
+
+
+def process_market(led, overlay, market, now, notes):
+    series = load_series(market, overlay, now=now)
+    if not series:
+        return
+    ref = load_series("REF", overlay, now=now)
+    base_last = led["base_through"].get(market)
+    idx_src = series if market == "UP" else ref          # UP 지수 = KRW-BTC(같은 시장 봉)
+    idx_ma = idx_regime(idx_src, IDX_TICKER[market])
+    rules = {k: v for k, v in RULES.items() if v["market"] == market}
+    dth = led["detected_through"].get(market) or "0000-00-00"
+
+    # 확정된 마지막 봉과 커버리지
+    latest, n_ver = None, 0
+    for sym, s in series.items():
+        for j in range(len(s["d"]) - 1, -1, -1):
+            if _bar_complete(market, s["d"][j], s["ts"][j], base_last, now):
+                if latest is None or s["d"][j] > latest:
+                    latest = s["d"][j]
+                break
+    if latest is None:
+        return
+    n_syms = max(1, len(universe_for(led, market)))
+    for sym, s in series.items():
+        last_complete = None
+        for j in range(len(s["d"]) - 1, -1, -1):
+            if _bar_complete(market, s["d"][j], s["ts"][j], base_last, now):
+                last_complete = s["d"][j]
+                break
+        if last_complete == latest:
+            n_ver += 1
+    led["latest_confirmed"][market] = latest
+    led["coverage"] = led.get("coverage") or {}
+    led["coverage"][market] = dict(date=latest, verified=n_ver, universe=n_syms,
+                                   ratio=round(n_ver / n_syms, 4))
+    # 커버리지 미달 + 오늘 수집을 마쳤다면 한 번 더 전체를 훑는다(데이터 지연 대비, 하루 2패스)
+    _rg = led["refresh"][market]
+    if (n_ver / n_syms) < COVERAGE_MIN and _rg.get("complete_day") == now.date().isoformat() \
+            and int(_rg.get("passes") or 1) < 2:
+        _rg.update(complete_day=None, next_idx=0, passes=int(_rg.get("passes") or 1) + 1)
+        notes.append("%s_repasse" % market)
+
+    # (a) 신호 탐지 — 커버리지가 충분할 때만 커서를 넘긴다(멱등: 중복 방지)
+    if latest > dth:
+        known = {(s["rule"], s["symbol"], s["sig_date"]) for s in led["signals"]}
+        open_by_rule = {}
+        for sg in led["signals"]:
+            if sg["market"] == market and sg.get("status") in ("entered", "pending"):
+                open_by_rule.setdefault(sg["rule"], set()).add(sg["symbol"])
+        new_n = 0
+        for sym, s in series.items():
+            i_from = _first_idx_after(s["d"], dth)
+            if i_from >= len(s["d"]):
+                continue
+            feats = calc_feats(s, idx_src, IDX_TICKER[market], idx_ma)
+            for rk, rv in rules.items():
+                if rv.get("model"):      # 신경망 규칙(E)은 _detect_model_e 가 따로 처리한다
+                    continue
+                m = sig_mask(feats, rv["conds"], len(s["c"]))
+                for i in np.flatnonzero(m):
+                    d = s["d"][int(i)]
+                    if d <= dth or d > latest:
+                        continue
+                    if not _bar_complete(market, d, s["ts"][int(i)], base_last, now):
+                        continue
+                    if (rk, sym, d) in known:
+                        continue
+                    if sym in open_by_rule.get(rk, set()):
+                        continue
+                    led["signals"].append(dict(
+                        id="%s|%s|%s" % (rk, sym, d), market=market, rule=rk, symbol=sym,
+                        name=(led["names"].get(market) or {}).get(sym, ""), sig_date=d,
+                        status="pending", liq20=round(float(feats["liq20"][int(i)]), 3),
+                        feat={k: round(float(feats[k][int(i)]), 5) for k in
+                              ("r5", "rs5", "gap1", "hh60", "vratio5", "c_ma20", "idx_ma60")
+                              if np.isfinite(feats[k][int(i)])}))
+                    known.add((rk, sym, d))
+                    open_by_rule.setdefault(rk, set()).add(sym)
+                    new_n += 1
+        ratio = n_ver / n_syms
+        if new_n:
+            notes.append("%s_sig+%d" % (market, new_n))
+        if market == "US" and "US_HGB_E" in RULES:
+            try:
+                n_e = _detect_model_e(led, series, ref, now, notes, base_last, dth, latest)
+                if n_e:
+                    notes.append("US_E_sig+%d" % n_e)
+                led["p120"] = dict(led.get("p120") or {},
+                                   last_ok_at=now.isoformat(timespec="seconds"), last_error=None)
+                led.pop("p120_fail", None)
+            except Exception as exc:
+                led["p120"] = dict(led.get("p120") or {},
+                                   last_error="%s:%s" % (type(exc).__name__, str(exc)[:160]),
+                                   last_error_at=now.isoformat(timespec="seconds"))
+                led["p120_fail"] = True
+                notes.append("US_E_err")
+            if led.get("p120_skip"):
+                notes.append("US_E_skip=%d" % led.pop("p120_skip"))
+        if ratio >= COVERAGE_MIN or (now.date() - date.fromisoformat(latest)).days > 3:
+            led["detected_through"][market] = latest
+        else:
+            notes.append("%s_cov=%.2f" % (market, ratio))
+
+    # (b) 진입·청산 (확정 봉만, 멱등 재계산)
+    for sg in led["signals"]:
+        if sg["market"] != market or sg.get("status") not in ("pending", "entered"):
+            continue
+        s = series.get(sg["symbol"])
+        if s is None:
+            continue
+        rv = RULES[sg["rule"]]
+        tr = _resolve_trade(market, s, sg["sig_date"], rv, base_last, now)
+        if tr is None:
+            if (now.date() - date.fromisoformat(sg["sig_date"])).days > 20:
+                sg["status"] = "no_entry"
+                sg["closed_at"] = now.date().isoformat()
+            continue
+        if tr.get("void"):
+            sg.update(status="no_fill_" + tr["void"], closed_at=now.date().isoformat(),
+                      note="P120 체결 필터 %s" % tr["void"])
+            sg.pop("mtm", None)
+            continue
+        sg.update(entry_date=tr["entry_date"], entry=round(tr["entry"], 6),
+                  tgt=round(tr["tgt"], 6), days_held=tr["days"])
+        if tr.get("exit_date"):
+            sg.update(status="closed", exit_date=tr["exit_date"], exit_px=round(tr["exit"], 6),
+                      reason=tr["reason"], hit=bool(tr["hit"]), days=tr["days"],
+                      gross=round(tr["gross"], 6),
+                      net=round(tr["gross"] - RULES[sg["rule"]]["cost"], 6),
+                      closed_at=now.date().isoformat())
+            sg.pop("mtm", None)
+        elif tr.get("last_date") and (now.date() - date.fromisoformat(tr["last_date"])).days > 10:
+            sg.update(status="closed", exit_date=tr["last_date"],
+                      exit_px=round(tr["last_close"], 6), reason="stale_exit", hit=False,
+                      days=tr["days"], gross=round(tr["last_close"] / tr["entry"] - 1.0, 6),
+                      net=round(tr["last_close"] / tr["entry"] - 1.0 - RULES[sg["rule"]]["cost"], 6),
+                      closed_at=now.date().isoformat())
+            sg.pop("mtm", None)
+        else:
+            sg["status"] = "entered"
+            sg["mtm"] = (round(tr["last_close"] / tr["entry"] - 1.0, 6)
+                         if tr.get("last_close") else 0.0)
+
+    # (c) 5슬롯 (결정은 최초 1회 고정 — 과거 판정이 나중에 뒤집히지 않는다)
+    _assign_slots(led, market)
+
+
+def _first_idx_after(dates, dth):
+    for i, d in enumerate(dates):
+        if d > dth:
+            return i
+    return len(dates)
+
+
+def _resolve_trade(market, s, sig_date, rv, base_last, now):
+    ds = s["d"]
+    pos = int(np.searchsorted(ds, sig_date))
+    if pos >= len(ds) or ds[pos] != sig_date:
+        return None
+    H, tp = rv["H"], rv["tp"]
+    j0 = pos + 1
+    if j0 >= len(ds) or not _bar_complete(market, ds[j0], s["ts"][j0], base_last, now):
+        return None
+    entry = float(s["o"][j0])
+    if not np.isfinite(entry) or entry <= 0:
+        return None
+    # P120 fill_ok_daily — 신호봉 종가 대비 진입(시가) 갭 +5% 초과 · 진입봉 가격고정(상한가·정지 락) ·
+    # 진입봉 몸통 +25% 이상은 그 신호를 '미체결'로 확정한다(진입봉은 이미 마감돼 있으므로 미래참조가 아니다).
+    if rv.get("filters") == "daily":
+        c_sig = float(s["c"][pos])
+        if np.isfinite(c_sig) and c_sig > 0 and entry / c_sig - 1 > MAXGAP_D:
+            return dict(void="gap_gt_5pct")
+        if float(s["o"][j0]) == float(s["h"][j0]) == float(s["l"][j0]):
+            return dict(void="locked_price")
+        if float(s["c"][j0]) / entry - 1 >= MAXBAR_D:
+            return dict(void="entry_body_ge_25pct")
+    tgt = entry * (1.0 + tp)
+    out = dict(entry_date=ds[j0], entry=entry, tgt=tgt, days=0, exit_date=None,
+               last_date=ds[j0], last_close=float(s["c"][j0]) if np.isfinite(s["c"][j0]) else None)
+    for k in range(1, H + 1):
+        j = pos + k
+        if j >= len(ds) or not _bar_complete(market, ds[j], s["ts"][j], base_last, now):
+            break
+        hi, op, cl = float(s["h"][j]), float(s["o"][j]), float(s["c"][j])
+        out["days"] = k
+        if np.isfinite(cl):
+            out["last_close"] = cl
+            out["last_date"] = ds[j]
+        if np.isfinite(hi) and hi >= tgt:
+            px = op if (np.isfinite(op) and op > tgt) else tgt
+            out.update(exit_date=ds[j], exit=px, reason="tp", hit=True, gross=px / entry - 1.0)
+            return out
+        if k == H:
+            if not np.isfinite(cl):
+                break
+            out.update(exit_date=ds[j], exit=cl, reason="timeout", hit=False, gross=cl / entry - 1.0)
+            return out
+    return out
+
+
+def _assign_slots(led, market):
+    """시장당 5슬롯 · 종목당 1포지션 · 진입일 거래대금 상위 우선. 결정은 최초 1회 고정."""
+    rows = [s for s in led["signals"] if s["market"] == market and s.get("entry_date")
+            and s.get("status") in ("entered", "closed")]
+    reps = {}
+    for s in rows:
+        key = (s["symbol"], s["entry_date"])
+        prev = reps.get(key)
+        if prev is None or RULES[s["rule"]]["rank"] < RULES[prev["rule"]]["rank"]:
+            reps[key] = s
+    decided = {id(s) for s in rows if s.get("slot_status")}
+    open_pos = [(s["symbol"], s.get("exit_date") or s.get("hold_until") or "9999-12-31")
+                for s in rows if s.get("slot_status") == "filled"]
+    todo = sorted((s for k, s in reps.items() if not s.get("slot_status")),
+                  key=lambda r: (r["entry_date"], -float(r.get("liq20") or 0), r["symbol"]))
+    # 같은 진입일의 비대표(규칙 중복)는 dup_symbol 로 표시
+    for s in rows:
+        if not s.get("slot_status") and reps.get((s["symbol"], s["entry_date"])) is not s:
+            s["slot_status"] = "dup_symbol"
+    for s in todo:
+        d = s["entry_date"]
+        open_pos = [(sym, xd) for (sym, xd) in open_pos if xd >= d]
+        occupied = {sym for sym, _ in open_pos}
+        if s["symbol"] in occupied:
+            s["slot_status"] = "dup_symbol"
+            continue
+        if len(open_pos) >= SLOTS:
+            s["slot_status"] = "skipped_slot"
+            continue
+        s["slot_status"] = "filled"
+        s["hold_until"] = s.get("exit_date") or (
+            date.fromisoformat(d) + timedelta(days=2 * RULES[s["rule"]]["H"])).isoformat()
+        open_pos.append((s["symbol"], s.get("exit_date") or s["hold_until"]))
+
+
+# ------------------------------------------------------------------ 통계
+def compute_stats(led, now):
+    rules_out = {}
+    for rk in RULES:
+        sigs = [s for s in led["signals"] if s["rule"] == rk]
+        closed = [s for s in sigs if s.get("status") == "closed"]
+        entries = [s for s in sigs if s.get("entry_date")]
+        opened = [s for s in sigs if s.get("status") == "entered"]
+        st = summarize(closed) if closed else dict(n=0)
+        st.update(n_sig=len(sigs), n_entries=len(entries), n_open=len(opened), n_closed=len(closed),
+                  n_filled=len([s for s in entries if s.get("slot_status") == "filled"]),
+                  n_skip_slot=len([s for s in entries if s.get("slot_status") == "skipped_slot"]),
+                  n_void=len([s for s in sigs if str(s.get("status", "")).startswith("no_fill")]))
+        if closed:
+            fc = [s for s in closed if s.get("slot_status") == "filled"]
+            f = summarize(fc) if fc else dict(n=0)
+            st["slot5"] = {k: f.get(k) for k in ("n", "mean", "win", "ci_lo", "ci_hi", "sum", "mean_ex_top5")}
+        rules_out[rk] = st
+
+    port = {}
+    for mk in MARKETS:
+        filled = [s for s in led["signals"] if s["market"] == mk and s.get("slot_status") == "filled"
+                  and s.get("entry_date")]
+        skipped = [s for s in led["signals"] if s["market"] == mk and s.get("slot_status") == "skipped_slot"]
+        if not filled:
+            port[mk] = dict(slots=SLOTS, n_filled=0, n_skip=len(skipped), max_concurrent=0,
+                            return_pct=0.0, mdd_pct=0.0, n_closed=0, trades_per_day=None, days=0)
+            continue
+        days_sorted = sorted({s["entry_date"] for s in filled} |
+                             {(s.get("exit_date") or s["entry_date"]) for s in filled})
+        maxc = 0
+        for d in days_sorted:
+            live = [s for s in filled if s["entry_date"] <= d and (s.get("exit_date") or "9999") >= d]
+            maxc = max(maxc, len(live))
+        curve = []
+        for d in days_sorted:
+            eq = 100.0
+            for s in filled:
+                if s["entry_date"] > d:
+                    continue
+                if s.get("exit_date") and s["exit_date"] <= d:
+                    eq += 100.0 * WEIGHT * float(s["net"])
+                else:
+                    eq += 100.0 * WEIGHT * float(s.get("mtm") or 0.0)
+            curve.append((d, eq))
+        peak, mdd = -1e18, 0.0
+        for _, eq in curve:
+            peak = max(peak, eq)
+            mdd = max(mdd, (peak - eq) / peak) if peak > 0 else mdd
+        closed = [s for s in filled if s.get("status") == "closed"]
+        realized = sum(float(s["net"]) for s in closed)
+        span = _days(min(s["entry_date"] for s in filled),
+                     max((s.get("exit_date") or s["entry_date"]) for s in filled))
+        port[mk] = dict(slots=SLOTS, n_filled=len(filled), n_skip=len(skipped), n_closed=len(closed),
+                        max_concurrent=maxc, return_pct=round(100.0 * WEIGHT * realized, 3),
+                        mdd_pct=round(100.0 * mdd, 3),
+                        trades_per_day=(round(len(closed) / span, 3) if span else None), days=span,
+                        capital_model="초기자본 100 · 슬롯5 · 종목당 20% · 비복리 · 실현+보유평가")
+
+    stale = {}
+    for mk in MARKETS:
+        last = (led.get("latest_confirmed") or {}).get(mk)
+        stale[mk] = _stale(market=mk, last=last, today=now.date())
+    closed_all = [s for s in led["signals"] if s.get("status") == "closed"]
+    return dict(stats=dict(rules=rules_out,
+                           total=dict(n_closed=len(closed_all),
+                                      mean=(float(np.mean([s["net"] for s in closed_all]))
+                                            if closed_all else None)),
+                           maturity=maturity_state(led, rules_out, now), stale_days=stale,
+                           coverage=led.get("coverage") or {},
+                           started_at=led["created_at"],
+                           forward_days=(now.date() - date.fromisoformat(led["created_at"][:10])).days,
+                           detected_through=led["detected_through"],
+                           latest_confirmed=led.get("latest_confirmed")),
+                portfolio=port)
+
+
+def _stale(market, last, today):
+    """마지막 확정 봉이 얼마나 낡았는가. UP 은 24시간 시장이라 달력일, KR·US 는 평일 수."""
+    if not last:
+        return None
+    d0 = date.fromisoformat(last)
+    if today <= d0:
+        return 0
+    if market == "UP":
+        return (today - d0).days
+    n, d = 0, d0
+    while d < today:
+        d += timedelta(days=1)
+        if d.weekday() < 5:
+            n += 1
+    return n
+
+
+def _days(a, b):
+    try:
+        return max(1, (date.fromisoformat(b) - date.fromisoformat(a)).days)
+    except Exception:
+        return 1
+
+
+def maturity_state(led, rules_out, now):
+    days = (now.date() - date.fromisoformat(led["created_at"][:10])).days
+    need = "청산 %d건 · %d일" % (MATURITY_CLOSED, MATURITY_DAYS)
+    ready = [rk for rk, v in rules_out.items() if v.get("n_closed", 0) >= MATURITY_CLOSED]
+    per = {rk: v.get("n_closed", 0) for rk, v in rules_out.items()}
+    if days < MATURITY_DAYS or not ready:
+        return dict(state="미성숙", need=need, days=days, per_rule=per)
+    return dict(state="판정 가능", need=need, days=days, ready_rules=ready, per_rule=per)
+
+
+def maybe_verdict(led, now):
+    mat = (led.get("stats") or {}).get("maturity") or {}
+    if mat.get("state") != "판정 가능":
+        return None
+    marker = led.setdefault("verdict_marker", {})
+    fired = []
+    for rk in mat.get("ready_rules") or []:
+        n = (led["stats"]["rules"].get(rk) or {}).get("n_closed", 0)
+        prev = marker.get(rk)
+        if prev is None or n >= int(prev) + 25:
+            fired.append(rk)
+    last_at = led.get("verdict_created_at")
+    if not fired and last_at:
+        try:
+            if (now - datetime.fromisoformat(last_at)).days >= 30:
+                fired = ["정기"]
+        except Exception:
+            pass
+    if not fired:
+        return None
+    for rk in mat.get("ready_rules") or []:
+        marker[rk] = (led["stats"]["rules"].get(rk) or {}).get("n_closed", 0)
+    led["verdict_created_at"] = now.isoformat(timespec="seconds")
+    return dict(kind="verdict", at=now.isoformat(timespec="seconds"), fired_for=fired, maturity=mat,
+                stats=led["stats"], portfolio=led["portfolio"],
+                note="전진 표본 성숙 — 규칙별 성과를 04시 보고 형식으로 정리한다(승격·실거래 없음).")
+
+
+# ------------------------------------------------------------------ 자체 검증
+def cmd_selftest(state_dir):
+    now = now_kst()
+    overlay = open_overlay(state_dir)
+    fin = jload(FINALISTS, {}) or {}
+    res = dict(at=now.isoformat(timespec="seconds"), checks={})
+
+    parity = {}
+    for rk, rv in RULES.items():
+        if rv.get("model"):            # 신경망 규칙(E)은 아래 p120 검사에서 따로 본다
+            continue
+        mk = rv["market"]
+        series = load_series(mk, overlay, now=now, lookback_days=1400)
+        ref = load_series("REF", overlay, now=now, lookback_days=1400)
+        idx_ma = idx_regime(series if mk == "UP" else ref, IDX_TICKER[mk])
+        rows, info = _backtest(mk, series, ref, idx_ma, rv)
+        fk = next((k for k in fin if fin[k].get("market") == mk and fin[k].get("name") == _fin_name(rk)), None)
+        design = "H%d_tp%d" % (rv["H"], round(rv["tp"] * 100))
+        refstat = ((fin.get(fk) or {}).get("designs") or {}).get(design, {}).get("oos", {}) if fk else {}
+        got = summarize(rows) if rows else dict(n=0)
+        ok = bool(got.get("n") and refstat.get("n")
+                  and abs(got["n"] - refstat["n"]) <= max(3, 0.02 * refstat["n"])
+                  and abs(got["mean"] - refstat["mean"]) <= 0.006
+                  and abs(got["win"] - refstat["win_rate"]) <= 0.02)
+        parity[rk] = dict(design=design, split=info["split"], n_raw=info["n_raw"],
+                          got={k: got.get(k) for k in ("n", "mean", "win", "median", "ci_lo", "ci_hi",
+                                                       "mean_ex_top5", "pf")},
+                          ref=dict(n=refstat.get("n"), mean=refstat.get("mean"),
+                                   win=refstat.get("win_rate")), pass_=ok)
+    res["checks"]["parity"] = parity
+
+    causal = {}
+    rng = np.random.default_rng(11)
+    for rk, rv in RULES.items():
+        if rv.get("model"):            # 신경망 규칙은 점수 비트 불변성으로 따로 본다
+            continue
+        mk = rv["market"]
+        series = load_series(mk, overlay, now=now, lookback_days=700)
+        ref = load_series("REF", overlay, now=now, lookback_days=700)
+        idx_ma = idx_regime(series if mk == "UP" else ref, IDX_TICKER[mk])
+        diffs = checked = 0
+        syms = [x for x in sorted(series) if len(series[x]["d"]) > 120]
+        pick = list(rng.choice(syms, size=min(4, len(syms)), replace=False)) if syms else []
+        for sym in pick:
+            s = series[sym]
+            n = len(s["d"])
+            full = sig_mask(calc_feats(s, ref, IDX_TICKER[mk], idx_ma), rv["conds"], n)
+            for cut in rng.integers(80, n - 2, size=3):
+                cut = int(cut)
+                sub = {k: s[k][:cut + 1] for k in ("o", "h", "l", "c", "v", "val", "ts")}
+                sub["d"] = s["d"][:cut + 1]
+                tr = sig_mask(calc_feats(sub, ref, IDX_TICKER[mk], idx_ma), rv["conds"], cut + 1)
+                checked += 1
+                if not np.array_equal(full[:cut + 1], tr):
+                    diffs += 1
+        causal[rk] = dict(checked=checked, diffs=int(diffs), pass_=diffs == 0)
+    res["checks"]["causality"] = causal
+    res["checks"]["slots"] = _slot_selftest()
+    res["checks"]["p120"] = _p120_selftest()
+    res["checks"]["p120_rank"] = _rank_selftest()
+    res["pass"] = (all(v["pass_"] for v in parity.values()) and all(v["pass_"] for v in causal.values())
+                   and res["checks"]["slots"]["pass_"]
+                   and res["checks"]["p120"]["pass_"] and res["checks"]["p120_rank"]["pass_"])
+    atomic_json(state_paths(state_dir)["selftest"], res)
+    overlay.close()
+
+    brief = dict(parity={k: dict(n=v["got"]["n"], mean=v["got"]["mean"], ref_n=v["ref"]["n"],
+                                 ref_mean=v["ref"]["mean"], win=v["got"]["win"],
+                                 ref_win=v["ref"]["win"], pass_=v["pass_"])
+                         for k, v in parity.items()},
+                 causality=causal, slots=res["checks"]["slots"], p120=res["checks"]["p120"],
+                 p120_rank=res["checks"]["p120_rank"], pass_=res["pass"])
+    print(json.dumps(brief, ensure_ascii=False, indent=1))
+    return 0 if res["pass"] else 3
+
+
+def _p120_selftest():
+    """방안 E 의 피처 34개·전처리·HGB 추론을 P120 원 계산(feat_US.npz + 직렬화 모델)과 대조한다.
+
+    · 피처: base DB 에서 다시 계산한 마지막 봉 행 ↔ feat_US.npz 원행렬 (오차 0 요구, 상한 1e-6)
+    · 추론: 같은 모델·전처리로 npz 행과 재계산 행의 확률이 비트 동일한가
+    · 절단 불변성: 같은 날의 미래 봉을 붙였을 때 확률이 비트 동일한가
+    """
+    rv = RULES["US_HGB_E"]
+    mdl = rv["model"]
+    out = dict(key=mdl["key"], pct=mdl["pct"], lookback_bars=mdl.get("lookback_bars"))
+    mp = P120_MODELS / (mdl["key"] + ".joblib")
+    miss = [str(p) for p in (P118_FEAT, mp) if not p.exists()]
+    if miss:
+        out.update(pass_=False, missing=miss)
+        return out
+    z = np.load(P118_FEAT, allow_pickle=True)
+    Fref, dayref, symref, names = z["F"], z["day"], z["sym"], z["names"]
+    st = np.flatnonzero(np.r_[True, symref[1:] != symref[:-1]])
+    en = np.r_[st[1:], len(symref)]
+    rng_of = {str(names[symref[a]]): (int(a), int(b)) for a, b in zip(st, en)}
+    bars = int(mdl.get("lookback_bars") or P120_LOOKBACK_BARS_D)
+    con = _base_con()
+    try:
+        idx_map = dict(con.execute("select date,close from bars where market='REF' and symbol=?",
+                                   (IDX_TICKER["US"],)).fetchall())
+        rng = np.random.default_rng(19)
+        syms = sorted(rng_of)
+        pick = [syms[i] for i in rng.permutation(len(syms))[:10]]
+        feat_max, nan_mis, sc_max = 0.0, 0, 0.0
+        worst = None
+        n_feat = n_sc = 0
+        caus = dict(checked=0, diffs=0)
+        for sym in pick:
+            a, b = rng_of[sym]
+            rows = con.execute("select date,open,high,low,close,volume,value from bars "
+                               "where market='US' and symbol=? order by date", (sym,)).fetchall()
+            if len(rows) < 300:
+                continue
+            ds = [r[0] for r in rows]
+            arr = np.array([(r[1], r[2], r[3], r[4], r[5],
+                             (r[6] if r[6] is not None else r[4] * r[5])) for r in rows], float)
+            d_last = str(np.datetime64(int(dayref[b - 1]), "D"))
+            if ds[-1] != d_last:
+                continue
+            i0, i1 = _daily_anchor(ds, d_last, bars)
+            uds = sorted(set(ds))
+            ir = p120_idx_rows(uds, idx_map)
+            F = p120_feats_daily(ds[i0:i1], arr[i0:i1, 0], arr[i0:i1, 1], arr[i0:i1, 2],
+                                 arr[i0:i1, 3], arr[i0:i1, 4], arr[i0:i1, 5], idx_map, ir)
+            got, want = F[-1], Fref[b - 1]
+            dd = float(np.abs(np.nan_to_num(got - want, nan=0.0)).max())
+            nan_mis += int((np.isnan(got) != np.isnan(want)).sum())
+            if dd > feat_max:
+                feat_max = dd
+                worst = (sym, int(np.argmax(np.abs(np.nan_to_num(got - want, nan=0.0)))))
+            n_feat += 1
+            sl = float(p120_score(mdl["key"], got[None, :])[0])
+            sr = float(p120_score(mdl["key"], want[None, :])[0])
+            sc_max = max(sc_max, abs(sl - sr))
+            n_sc += 1
+            # 절단 불변상 — 같은 날 d_mid 에서 끝낸 창 vs 미래 봉 포함
+            k_mid = int(len(ds) * 0.8)
+            d_mid = ds[k_mid]
+            j0, j1 = _daily_anchor(ds, d_mid, bars)
+            if j1 - j0 < 100:
+                continue
+            Fa = p120_feats_daily(ds[j0:j1], arr[j0:j1, 0], arr[j0:j1, 1], arr[j0:j1, 2],
+                                  arr[j0:j1, 3], arr[j0:j1, 4], arr[j0:j1, 5], idx_map, ir)
+            Fb = p120_feats_daily(ds[j0:i1], arr[j0:i1, 0], arr[j0:i1, 1], arr[j0:i1, 2],
+                                  arr[j0:i1, 3], arr[j0:i1, 4], arr[j0:i1, 5], idx_map, ir)
+            pos = int(np.searchsorted(ds[j0:i1], d_mid))
+            sa = float(p120_score(mdl["key"], Fa[-1][None, :])[0])
+            sb = float(p120_score(mdl["key"], Fb[pos][None, :])[0])
+            caus["checked"] += 1
+            if not (sa == sb and np.array_equal(np.nan_to_num(Fa[-1], nan=-9),
+                                                np.nan_to_num(Fb[pos], nan=-9))):
+                caus["diffs"] += 1
+    finally:
+        con.close()
+    out.update(feat_max_abs_diff=feat_max, feat_nan_mismatch=nan_mis, feat_rows=n_feat,
+               feature_worst=worst, score_max_abs_diff=sc_max, score_rows=n_sc, causality=caus)
+    out["pass_"] = bool(n_feat >= 5 and feat_max <= 1e-6 and nan_mis == 0 and sc_max <= 1e-6
+                        and caus["checked"] >= 3 and caus["diffs"] == 0)
+    return out
+
+
+def _rank_selftest():
+    """순위 규칙 — pct=r/(N−1)·최소 5종목·절대확률 문턱 없음(점수를 10배 해도 선택 동일)."""
+    sc = np.array([0.1, 0.2, 0.3, 0.4, 0.5, 0.6], float)
+    keys = np.zeros(6, np.int64)
+    rp = p120_rank_pct(sc, keys)
+    ok_form = bool(np.allclose(rp, np.arange(6) / 5.0, atol=1e-6))
+    ok_sel = bool(np.flatnonzero(rp >= 0.98).tolist() == [5])
+    ok_min = bool(np.all(~np.isfinite(p120_rank_pct(sc[:4], keys[:4]))))
+    ok_scale = bool(np.array_equal(p120_rank_pct(sc * 10.0, keys) >= 0.98, rp >= 0.98))
+    sc2 = np.array([0.1, 0.2, 0.3, 0.4, 0.5, 0.9], float)
+    k2 = np.array([0, 0, 0, 0, 0, 1], np.int64)
+    rp2 = p120_rank_pct(sc2, k2)
+    ok_key = bool(np.isnan(rp2[5]) and np.isfinite(rp2[4]))
+    return dict(formula=ok_form, select=ok_sel, min5=ok_min, scale_free=ok_scale,
+                per_day=ok_key, pass_=bool(ok_form and ok_sel and ok_min and ok_scale and ok_key))
+
+
+def _fin_name(rk):
+    return {"KR_M": "KR_DROPGAP_M", "KR_S": "KR_DROPGAP_S", "US": "US_DROPGAP", "UP": "UP_BREAK60"}[rk]
+
+
+def _backtest(market, series, ref, idx_ma, rv):
+    """전체 이력 → P118 과 같은 65% 분할 OOS 구간 신호 (규칙 내 종목 중복 진입 제거)."""
+    sigs = []
+    for sym, s in series.items():
+        if len(s["d"]) < 70:
+            continue
+        feats = calc_feats(s, ref, IDX_TICKER[market], idx_ma)
+        m = sig_mask(feats, rv["conds"], len(s["c"]))
+        for i in np.flatnonzero(m):
+            tr = trade_at(s, int(i), rv["H"], rv["tp"])
+            if not tr:
+                continue
+            sigs.append(dict(symbol=sym, sig_date=s["d"][int(i)], exit_date=s["d"][tr["exit_idx"]],
+                             days=tr["days"], hit=tr["hit"],
+                             net=tr["exit"] / tr["entry"] - 1.0 - rv["cost"]))
+    all_days = sorted({d for sym in series for d in series[sym]["d"]})
+    split = all_days[int(len(all_days) * 0.65)] if all_days else None
+    n_raw = len(sigs)
+    if split:
+        sigs = [r for r in sigs if r["sig_date"] >= split]
+    out, free = [], {}
+    for r in sorted(sigs, key=lambda x: (x["sig_date"], x["symbol"])):
+        if free.get(r["symbol"]) and r["sig_date"] < free[r["symbol"]]:
+            continue
+        out.append(r)
+        free[r["symbol"]] = r["exit_date"]
+    return out, dict(split=split, n_raw=n_raw)
+
+
+def _slot_selftest():
+    led = dict(signals=[])
+    d1 = "2026-01-05"
+    for i in range(7):
+        led["signals"].append(dict(market="KR", rule="KR_M", symbol="S%02d" % i, sig_date=d1,
+                                   entry_date=d1, exit_date=d1, liq20=2.0 + i * 0.01,
+                                   status="closed", net=0.01 * (i + 1), slot_status=None))
+    led["signals"].append(dict(market="KR", rule="KR_S", symbol="S06", sig_date=d1, entry_date=d1,
+                               exit_date=d1, liq20=1.0, status="closed", net=0.02, slot_status=None))
+    _assign_slots(led, "KR")
+    filled = [s for s in led["signals"] if s.get("slot_status") == "filled"]
+    skipped = [s for s in led["signals"] if s.get("slot_status") == "skipped_slot"]
+    ok_n = len(filled) == SLOTS and len(skipped) == 2
+    ok_rank = {s["symbol"] for s in filled} == {"S06", "S05", "S04", "S03", "S02"}
+    realized = sum(float(s["net"]) for s in filled)
+    ok_pnl = abs(100 * WEIGHT * realized - 20.0 * realized) < 1e-9
+    # 고정성: 재계산해도 같은 결과
+    before = {s["symbol"]: s["slot_status"] for s in led["signals"]}
+    _assign_slots(led, "KR")
+    ok_stable = before == {s["symbol"]: s["slot_status"] for s in led["signals"]}
+    return dict(filled=len(filled), skipped=len(skipped), symbols=sorted(s["symbol"] for s in filled),
+                pass_=bool(ok_n and ok_rank and ok_pnl and ok_stable))
+
+
+# ------------------------------------------------------------------ 기타
+def cmd_summary(state_dir):
+    led = jload(state_paths(state_dir)["ledger"], {}) or {}
+    print(json.dumps(dict(last_tick_at=led.get("last_tick_at"), tier=led.get("tier"),
+                          stats=led.get("stats"), portfolio=led.get("portfolio"),
+                          refresh=led.get("refresh"), last_status=led.get("last_status")),
+                     ensure_ascii=False, indent=1))
+    return 0
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=("tick", "selftest", "summary", "init"))
+    ap.add_argument("--state", default=None)
+    ap.add_argument("--verbose", action="store_true")
+    a = ap.parse_args(argv)
+    state_dir = a.state or str(Path(__file__).resolve().parents[1] / "state")
+    Path(state_dir).mkdir(parents=True, exist_ok=True)
+    if a.cmd == "tick":
+        lock = state_paths(state_dir)["lock"]
+        try:
+            return cmd_tick(state_dir, a.verbose)
+        except Exception:
+            traceback.print_exc()
+            return 2
+        finally:
+            try:
+                if lock.read_text(encoding="utf-8").strip() == str(os.getpid()):
+                    lock.unlink()
+            except Exception:
+                pass
+    if a.cmd == "selftest":
+        return cmd_selftest(state_dir)
+    if a.cmd == "summary":
+        return cmd_summary(state_dir)
+    led = new_ledger(now_kst())
+    atomic_json(state_paths(state_dir)["ledger"], led)
+    print(json.dumps({k: led[k] for k in ("version", "base_through", "detected_through")},
+                     ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,332 @@
+{
+ "generated_at": "2026-11-23T17:01:27+09:00",
+ "n_pass": 22,
+ "n": 22,
+ "checks": [
+  {
+   "id": "V1",
+   "name": "원본 백업 + unified diff 4건 산출",
+   "pass": true,
+   "detail": {
+    "diffs": {
+     "p70_track_b_confirm.py": 33265,
+     "p70_track_b_live_fast.py": 5756,
+     "p70_track_b_state.py": 13961,
+     "p70_track_a_common.py": 1365
+    },
+    "orig_sha256": {
+     "p70_track_b_confirm.py": "a56296aa60a8afe5108285915cef0513ebcfd2ed062a0b3d7d078f008f84b49b",
+     "p70_track_b_live_fast.py": "c17111ecbf22a80bfbc5b1c48920c3f8b8689fe787f1da734398c22c8b2a123d",
+     "p70_track_b_state.py": "7867c26bc32cb6a6c90a3a14748c5113b1e217900d4e1669b03350a32dd16dbd",
+     "p70_track_a_common.py": "137c3cdc87612d61331fc4a09b334218722199e942247433e104008e7cdd318e"
+    }
+   }
+  },
+  {
+   "id": "V2",
+   "name": "운영 수집기·예약 정의(action.md/check.sh/*.py) 최근 2시간 변경 0(경계 준수)",
+   "pass": true,
+   "detail": {
+    "touched": [],
+    "n_touched": 0,
+    "files_checked": 25
+   }
+  },
+  {
+   "id": "V3",
+   "name": "P0-A 4사례(SL→TP·TP→SL·동일봉·미도달) 판정 일치",
+   "pass": true,
+   "detail": {
+    "SL→TP": "SL_FIRST",
+    "TP→SL": "TP_FIRST",
+    "동일봉": "AMBIGUOUS_BOTH",
+    "미도달": "NEITHER"
+   }
+  },
+  {
+   "id": "V4",
+   "name": "GPT 재현 사례: tp_first=0·sl_first=1 로 교정",
+   "pass": true,
+   "detail": "SL_FIRST"
+  },
+  {
+   "id": "V5",
+   "name": "무작위 400건: 구현 = 독립 참조 구현(불일치 0)",
+   "pass": true,
+   "detail": {
+    "mismatch": 0,
+    "n": 400
+   }
+  },
+  {
+   "id": "V6",
+   "name": "동일봉 양쪽: 보수 SL(-5.63%)·낙관 TP(+4.37%) 별도 컬럼",
+   "pass": true,
+   "detail": {
+    "cons": -5.6325,
+    "opt": 4.3675
+   }
+  },
+  {
+   "id": "V7",
+   "name": "299 확정 전수: 재계산 = 저장값(불일치 0)",
+   "pass": true,
+   "detail": {
+    "rows": 299,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "V8",
+   "name": "299 확정 전수: 기존(제70차) 분류 대비 변경 건수 재측정",
+   "pass": true,
+   "detail": {
+    "changed_touch": 2,
+    "note": "제70차는 SL만 먼저 온 2건을 NEITHER로 기록"
+   }
+  },
+  {
+   "id": "V9",
+   "name": "hit5 NULL(미관측) 표현이 재계산과 일치(보존)",
+   "pass": true,
+   "detail": {
+    "ok": true
+   }
+  },
+  {
+   "id": "V10",
+   "name": "outcomes_tsl 무결성 11개 조건(TP/SL 순서·AMBIGUOUS·NULL·분리 보존)",
+   "pass": true,
+   "detail": {
+    "rows": 299,
+    "hit5_without_tp": 0,
+    "tp_without_hit5": 0,
+    "ambiguous_not_equal": 0,
+    "tp_first_order": 0,
+    "sl_first_order": 0,
+    "hit_null_touch": 0,
+    "path_unknown_gap0": 0,
+    "cons_rule": 0,
+    "cons_lt_opt": 0,
+    "close_vs_tsl_separate": 0,
+    "legacy_filled": 0
+   }
+  },
+  {
+   "id": "V11",
+   "name": "2예측×4기간×10회 → 고유 2 / 상태 8 / 이력 8(중복 0)",
+   "pass": true,
+   "detail": {
+    "predictions": 2,
+    "status": 8,
+    "history": 8,
+    "touch": [
+     20,
+     18
+    ],
+    "new_per_run": [
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "hist_per_run": [
+     8,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "V12",
+   "name": "같은 상태 재기록 이력 0건·실제 변경만 1건",
+   "pass": true,
+   "detail": {
+    "h0": 8,
+    "after_same": 8,
+    "after_change": 9
+   }
+  },
+  {
+   "id": "V13",
+   "name": "트랙A·트랙B pred_id 동일 함수·제70차 트랙A 값 불변",
+   "pass": true,
+   "detail": {
+    "track_a": "p70-17a05867e98d50706a129155",
+    "track_b": "p70-17a05867e98d50706a129155"
+   }
+  },
+  {
+   "id": "V14",
+   "name": "SIGKILL 3회(배열 2/4/6개) → 이전 세대 일관 로드·부분 세대 미공개",
+   "pass": true,
+   "detail": {
+    "kills": [
+     {
+      "after": 2,
+      "signal": 9
+     },
+     {
+      "after": 4,
+      "signal": 9
+     },
+     {
+      "after": 6,
+      "signal": 9
+     }
+    ],
+    "loaded": "1795420885659-6-4bbecb",
+    "expected": "1795420885659-6-4bbecb"
+   }
+  },
+  {
+   "id": "V15",
+   "name": "최신 세대 훼손 → 이전 세대 자동복구·매니페스트 복구기록",
+   "pass": true,
+   "detail": {
+    "recovered": {
+     "from": "1795420885659-6-4bbecb",
+     "to": "1795420885446-6-61a59c",
+     "problems": [
+      {
+       "gen": "1795420885659-6-4bbecb",
+       "reason": "SHA_MISMATCH:l"
+      }
+     ]
+    },
+    "loaded": "1795420885446-6-61a59c"
+   }
+  },
+  {
+   "id": "V16",
+   "name": "실제 3시장 상태 캐시: 매니페스트·SHA·형상·봉컷오프 검증 통과",
+   "pass": true,
+   "detail": {
+    "UP": {
+     "gen": "1795420770992-4-14bb1d",
+     "B": 3085,
+     "arrays": 6
+    },
+    "KR": {
+     "gen": "1795420544359-5-518bb9",
+     "B": 3835,
+     "arrays": 6
+    },
+    "US": {
+     "gen": "1795420545092-5-29f2e5",
+     "B": 3661,
+     "arrays": 6
+    }
+   }
+  },
+  {
+   "id": "V17",
+   "name": "세대 혼합 0(매니페스트 SHA = 파일 SHA 전 배열)",
+   "pass": true,
+   "detail": {
+    "mixed": []
+   }
+  },
+  {
+   "id": "V18",
+   "name": "제70차 제외 미완결 봉: 95행·95봉·95예측(전부 UP)",
+   "pass": true,
+   "detail": {
+    "rows": 95,
+    "bars": 95,
+    "predictions": 95,
+    "by_market": {
+     "UP": 95
+    }
+   }
+  },
+  {
+   "id": "V19",
+   "name": "현재 원천 재계산 299행: COMPLETE_PATH 299(당시 공백은 이후 수집으로 해소)",
+   "pass": true,
+   "detail": {
+    "COMPLETE_PATH": 299
+   }
+  },
+  {
+   "id": "V20",
+   "name": "as-of(확정시각) 기준 영향 범위: 늦게 도착 봉 포함 예측 수·마지막봉 비율 측정",
+   "pass": true,
+   "detail": {
+    "asof_rows_with_incomplete_path": 126,
+    "asof_predictions_with_incomplete_path": 126,
+    "asof_unknown_bin_instances": 134,
+    "asof_rows_where_unknown_bin_is_last": 126,
+    "legacy_hit5_false_negative": {
+     "tp_touched_in_unknown_but_hit5_0": 0,
+     "sl_touched_in_unknown": 0,
+     "rows_with_any_touch_in_unknown": 2
+    },
+    "r_close_impact": {
+     "n_compared": 95,
+     "mean_abs_delta_pct": 0.2877,
+     "max_abs_delta_pct": 1.5152,
+     "n_sign_flip": 33
+    },
+    "new_rule_classification": {
+     "DATA_STALE(재시도, 수집소급 한도 내)": 95
+    }
+   }
+  },
+  {
+   "id": "V21",
+   "name": "원장 불변식: outcomes 299 유지·예측 ID 중복 0·변조/삭제 차단·상태이력 중복 0",
+   "pass": true,
+   "detail": {
+    "outcomes": 299,
+    "predictions": 1127,
+    "distinct_pred_id": 1127,
+    "dup_hist": 0,
+    "outcomes_update_blocked": true,
+    "outcomes_delete_blocked": true,
+    "predictions_delete_blocked": true
+   }
+  },
+  {
+   "id": "V22",
+   "name": "완료 통지 1회 발송 + 중복 가드 기록",
+   "pass": true,
+   "detail": {
+    "at": "2026-11-23T16:59:50+09:00",
+    "sent": {
+     "sent": true,
+     "status": 200
+    },
+    "text": "[제71차 코드수정 완료]\n· P0-A TP/SL 선도달: 299건 전수 재계산 → 변경 2건(NEITHER→SL_FIRST)·hit5 변경 0 · 4사례 시험 8/8\n· P1-A LIVE 이력: 10회 처리 80→8건(중복 0) · 실운영 2회차 dup 115·이력 +0\n· P1-B 캐시: 세대별 원자 저장+SHA·SIGKILL 11/11 · 3시장 이관 SHA 동일\n· P1-C 미완결 봉: 제외 95봉=95예측(UP), 확정 후 도착 126예측 — 0 대신 UNKNOWN 보존\n· pred_id 트랙A·B 통일 · 독립검증 22/22 · 운영 수집기·예약·실거래 변경 0",
+    "tag": "[제71차 코드수정 완료]"
+   }
+  }
+ ],
+ "manifest": {
+  "research/p70_track_b_confirm.py": "79f7fa251d5e099529b70b88e24626bb95046d4f59ff96010db60a288810cd98",
+  "research/p70_track_b_live_fast.py": "9efec69d0f535b1a3ad0070afdbf3f14b189483f8a2fd544c0943e8f0267a64c",
+  "research/p70_track_b_state.py": "004b0e9dc7c7c6fa13501f4b712d3b2a84ee87bd42b2524e7ae5968cd9489ddf",
+  "research/p70_track_a_common.py": "e14d1737daa0e8721ec498d69f30e6c02bab95003c6fc2250a3f8bdcd75b0743",
+  "research/p71_ledger_ext.py": "ad93f0fcfc635a145903449d674c868e99fb3d029b57d071aa4e5d61cc3e80e5"
+ },
+ "artifacts": {
+  "report": "research/reports/gpt_71st_code_fixes_20261123.md",
+  "backdata": "research/evaluation_summaries/gpt_71st_code_fixes_20261123.json",
+  "verify": "research/test_results/verify_p71_code_fixes_20261123.json",
+  "diffs": "research/.p71_fixes/diffs",
+  "logs": "research/.p71_fixes/logs"
+ }
+}

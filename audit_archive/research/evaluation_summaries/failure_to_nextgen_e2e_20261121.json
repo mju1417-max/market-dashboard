@@ -1,0 +1,639 @@
+{
+ "generated_at": "2026-11-21T04:43:56+09:00",
+ "version": "failure_to_nextgen_e2e/1.0.0",
+ "A_classifier": {
+  "F01_학습구간과최적화": {
+   "unit": "strategy_lab OOS 셀(n>=30) 중 IS 양수·OOS 음수",
+   "count": 3100,
+   "detail": "IS/OOS 분리는 코드에 있으나 후보 수·문턱이 IS에 맞춰진다",
+   "per_market": {
+    "UP": {
+     "oos_cells": 1133,
+     "oos_ev_neg": 1021,
+     "oos_pos_by_one_day": 0,
+     "no_positive_day": 344
+    },
+    "KR": {
+     "oos_cells": 1080,
+     "oos_ev_neg": 978,
+     "oos_pos_by_one_day": 2,
+     "no_positive_day": 308
+    },
+    "US": {
+     "oos_cells": 1232,
+     "oos_ev_neg": 1101,
+     "oos_pos_by_one_day": 0,
+     "no_positive_day": 96
+    }
+   },
+   "evidence": "strategy_lab_*.json"
+  },
+  "F02_미래검증성능붕괴": {
+   "unit": "strategy_lab OOS 셀(n>=30) EV<0",
+   "count": 3100,
+   "per_market": {
+    "UP": 1021,
+    "KR": 978,
+    "US": 1101
+   },
+   "evidence": "strategy_lab_*.json"
+  },
+  "F03_거래비용초과": {
+   "unit": "패널39 판단행(지평60·진입지연0·왕복비용 차감 후 순손실)",
+   "count": 79935,
+   "mfe_below_cost": 37843,
+   "per_market": {
+    "UP": {
+     "rows": 21650,
+     "mfe_below_cost": 5975,
+     "mfe_pos_net_neg": 13232,
+     "share_mfe_below_cost": 0.276
+    },
+    "KR": {
+     "rows": 42853,
+     "mfe_below_cost": 15133,
+     "mfe_pos_net_neg": 30125,
+     "share_mfe_below_cost": 0.3531
+    },
+    "US": {
+     "rows": 53733,
+     "mfe_below_cost": 16735,
+     "mfe_pos_net_neg": 36578,
+     "share_mfe_below_cost": 0.3114
+    }
+   },
+   "fixable": "높음",
+   "evidence": "panel39 net60_d0/mfe60"
+  },
+  "F04_지연": {
+   "unit": "prod_signals 35건 중 late/catch_up",
+   "count": 35,
+   "total": 35,
+   "evidence": "prod_signals.capture_class"
+  },
+  "F05_후행포착": {
+   "unit": "prod_signals 중 사건이 결정보다 먼저 일어난 신호(event_vs_decision_sec>0)",
+   "count": 0,
+   "with_event_ts": 2,
+   "total": 35,
+   "evidence": "prod_signals.event_vs_decision_sec",
+   "note": "39차 재집계: chase_high 코드는 현재 원장에 0건(청산 코드만 기록)"
+  },
+  "F06_거래량만증가": {
+   "unit": "패널39: ZVOL2.5 신호 중 가격반응(N2) 하위40%",
+   "count": 186,
+   "per_market": {
+    "UP": {
+     "zvol_rows": 195,
+     "low_price_response": 78,
+     "low_price_response_share": 0.4,
+     "low_response_net_mean": -0.6286
+    },
+    "KR": {
+     "zvol_rows": 181,
+     "low_price_response": 73,
+     "low_price_response_share": 0.403,
+     "low_response_net_mean": -0.6173
+    },
+    "US": {
+     "zvol_rows": 87,
+     "low_price_response": 35,
+     "low_price_response_share": 0.402,
+     "low_response_net_mean": -0.8398
+    }
+   },
+   "evidence": "panel39 z_vol·ret5·n2, failure_patterns(게이트 836행)"
+  },
+  "F07_시장국면취약": {
+   "unit": "OOS 양수일 0인 셀",
+   "count": 748,
+   "per_market": {
+    "UP": 344,
+    "KR": 308,
+    "US": 96
+   }
+  },
+  "F08_종목날짜의존": {
+   "unit": "OOS 양수 셀 중 max_day_share>0.5",
+   "count": 2,
+   "per_market": {
+    "UP": 0,
+    "KR": 2,
+    "US": 0
+   }
+  },
+  "F09_누출": {
+   "unit": "확정 누출",
+   "count": 0,
+   "note": "31차 감사 이후 신규 누출 0(가정값 availability_assumed는 별도)"
+  },
+  "F10_표본부족_다중검정": {
+   "unit": "candidate_trials reason=too_few_selected",
+   "count": 1288,
+   "precision_fail": 4424,
+   "trials_total": 5712,
+   "trials_on_most_common_dev": 4352,
+   "share_on_most_common_dev": 0.7619,
+   "runs_on_most_common_dev": 16,
+   "runs_total": 21,
+   "dev_signature": "n14053",
+   "bonferroni_example": 8.75e-06
+  },
+  "F11_데이터품질": {
+   "unit": "건",
+   "count": 4,
+   "items": [
+    "KR 11-19 09시 봉 공백(38차)",
+    "UP 카운터 차이 19,360행",
+    "세대ID 중복 UP-G003",
+    "1분 연속률 UP 60.9%·KR 78.3%·US 85.9%(39차 재측정)"
+   ]
+  },
+  "F12_운영미완주": {
+   "unit": "회차 평가 도달",
+   "count": null,
+   "generations": [
+    {
+     "market": "UP",
+     "gen": 1,
+     "feature_version": "panel/1.0.0",
+     "grid_version": "grid/1.0.0",
+     "n_generated": 272,
+     "n_passed": 0
+    },
+    {
+     "market": "UP",
+     "gen": 2,
+     "feature_version": "panel/1.0.0",
+     "grid_version": "grid/1.0.0",
+     "n_generated": 272,
+     "n_passed": 0
+    },
+    {
+     "market": "UP",
+     "gen": 3,
+     "feature_version": "panel/1.0.0",
+     "grid_version": "grid/1.0.0",
+     "n_generated": 272,
+     "n_passed": 0
+    },
+    {
+     "market": "KR",
+     "gen": 1,
+     "feature_version": "panel/1.0.0",
+     "grid_version": "grid/1.0.0",
+     "n_generated": 272,
+     "n_passed": 0
+    },
+    {
+     "market": "US",
+     "gen": 1,
+     "feature_version": "panel/1.0.0",
+     "grid_version": "grid/1.0.0",
+     "n_generated": 272,
+     "n_passed": 0
+    },
+    {
+     "market": "UP",
+     "gen": 4,
+     "feature_version": "panel/1.0.0",
+     "grid_version": "grid/1.0.0",
+     "n_generated": 272,
+     "n_passed": 0
+    }
+   ],
+   "note": "세대별 feature_version·grid_version 불변 = Level2 반영 0의 직접 증거"
+  }
+ },
+ "B_F03": {
+  "failure": "F03",
+  "hypothesis": "KR H=60 → H=120/240 확대 시 비용 차감 후 순EV가 양수로 전환",
+  "design": {
+   "market": "KR",
+   "rules": [
+    "ZVOL2_5",
+    "ACCEL",
+    "N2상위10",
+    "N1압축하위10"
+   ],
+   "horizons": [
+    60,
+    120,
+    240
+   ],
+   "delay": 0,
+   "selection": "DEV 순EV 최대(사전조건 n>=100·lift>=1.2)",
+   "dev_days": 1,
+   "val_days": 2,
+   "oos_days": 3
+  },
+  "dev_grid": [
+   {
+    "label": "ZVOL2_5|H60|d0",
+    "n": 42,
+    "lift": 12.715,
+    "net": -0.7023,
+    "p": 0.01093
+   },
+   {
+    "label": "ZVOL2_5|H120|d0",
+    "n": 39,
+    "lift": 13.693,
+    "net": -1.7998,
+    "p": 0.00948
+   },
+   {
+    "label": "N2상위10|H60|d0",
+    "n": 50,
+    "lift": 0.0,
+    "net": -0.5945,
+    "p": 1.0
+   },
+   {
+    "label": "N2상위10|H120|d0",
+    "n": 50,
+    "lift": 0.0,
+    "net": -0.6191,
+    "p": 1.0
+   },
+   {
+    "label": "N2상위10|H240|d0",
+    "n": 50,
+    "lift": 0.0,
+    "net": -1.0644,
+    "p": 1.0
+   },
+   {
+    "label": "N1압축하위10|H60|d0",
+    "n": 50,
+    "lift": 0.0,
+    "net": -0.4536,
+    "p": 1.0
+   },
+   {
+    "label": "N1압축하위10|H120|d0",
+    "n": 50,
+    "lift": 0.0,
+    "net": -0.525,
+    "p": 1.0
+   },
+   {
+    "label": "N1압축하위10|H240|d0",
+    "n": 50,
+    "lift": 0.0,
+    "net": -0.9122,
+    "p": 1.0
+   }
+  ],
+  "frozen": null,
+  "val": null,
+  "oos": null,
+  "decision": "기각(DEV 후보 없음)",
+  "reason": "DEV에서 표본·lift 조건을 만족하는 (규칙,지평)이 없다"
+ },
+ "B_F06": {
+  "UP": {
+   "market": "UP",
+   "threshold_dev_q90": 1.02949,
+   "base_dev": {
+    "n": 57,
+    "hits": 1,
+    "precision": 0.0175,
+    "base_rate": 0.0094,
+    "lift": 1.861,
+    "p": 0.4173,
+    "net_mean": -0.3607,
+    "win": 0.3889,
+    "pos_days": 6,
+    "n_days": 6,
+    "n_events": 121,
+    "label": "ZVOL2.5",
+    "net_key": "net60_d0"
+   },
+   "hyp_dev": {
+    "n": 7,
+    "hits": 0,
+    "precision": 0.0,
+    "base_rate": 0.0094,
+    "lift": 0.0,
+    "p": 1.0,
+    "net_mean": -1.3823,
+    "win": 0.2857,
+    "pos_days": 2,
+    "n_days": 6,
+    "n_events": 121,
+    "label": "ZVOL2.5+N2",
+    "net_key": "net60_d0"
+   },
+   "base_val": {
+    "n": 20,
+    "hits": 3,
+    "precision": 0.15,
+    "base_rate": 0.01,
+    "lift": 14.982,
+    "p": 0.001007,
+    "net_mean": -0.8234,
+    "win": 0.35,
+    "pos_days": 2,
+    "n_days": 2,
+    "n_events": 42,
+    "label": "ZVOL2.5",
+    "net_key": "net60_d0"
+   },
+   "hyp_val": {
+    "n": 6,
+    "hits": 0,
+    "precision": 0.0,
+    "base_rate": 0.01,
+    "lift": 0.0,
+    "p": 1.0,
+    "net_mean": 0.2615,
+    "win": 0.4,
+    "pos_days": 1,
+    "n_days": 2,
+    "n_events": 42,
+    "label": "ZVOL2.5+N2",
+    "net_key": "net60_d0"
+   },
+   "val_gate": {
+    "rule": "VAL precision > 기준선 precision & n>=30",
+    "passed": false
+   },
+   "decision": "기각(VAL 게이트 실패)",
+   "frozen_hash": "51360b90b6db9d1c"
+  },
+  "KR": {
+   "market": "KR",
+   "threshold_dev_q90": 0.75094,
+   "base_dev": {
+    "n": 43,
+    "hits": 2,
+    "precision": 0.0465,
+    "base_rate": 0.0037,
+    "lift": 12.419,
+    "p": 0.01144,
+    "net_mean": -0.7023,
+    "win": 0.2381,
+    "pos_days": 4,
+    "n_days": 5,
+    "n_events": 120,
+    "label": "ZVOL2.5",
+    "net_key": "net60_d0"
+   },
+   "hyp_dev": {
+    "n": 10,
+    "hits": 0,
+    "precision": 0.0,
+    "base_rate": 0.0037,
+    "lift": 0.0,
+    "p": 1.0,
+    "net_mean": -0.3378,
+    "win": 0.375,
+    "pos_days": 2,
+    "n_days": 5,
+    "n_events": 120,
+    "label": "ZVOL2.5+N2",
+    "net_key": "net60_d0"
+   },
+   "base_val": {
+    "n": 19,
+    "hits": 0,
+    "precision": 0.0,
+    "base_rate": 0.0021,
+    "lift": 0.0,
+    "p": 1.0,
+    "net_mean": 0.1586,
+    "win": 0.4706,
+    "pos_days": 2,
+    "n_days": 2,
+    "n_events": 17,
+    "label": "ZVOL2.5",
+    "net_key": "net60_d0"
+   },
+   "hyp_val": {
+    "n": 2,
+    "hits": 0,
+    "precision": 0.0,
+    "base_rate": 0.0021,
+    "lift": 0.0,
+    "p": 1.0,
+    "net_mean": -1.5294,
+    "win": 0.0,
+    "pos_days": 0,
+    "n_days": 2,
+    "n_events": 17,
+    "label": "ZVOL2.5+N2",
+    "net_key": "net60_d0"
+   },
+   "val_gate": {
+    "rule": "VAL precision > 기준선 precision & n>=30",
+    "passed": false
+   },
+   "decision": "기각(VAL 게이트 실패)",
+   "frozen_hash": "6fba21db2e2a5bd8"
+  },
+  "US": {
+   "market": "US",
+   "threshold_dev_q90": 0.40734,
+   "base_dev": {
+    "n": 17,
+    "hits": 0,
+    "precision": 0.0,
+    "base_rate": 0.0013,
+    "lift": 0.0,
+    "p": 1.0,
+    "net_mean": -0.5125,
+    "win": 0.5,
+    "pos_days": 3,
+    "n_days": 3,
+    "n_events": 35,
+    "label": "ZVOL2.5",
+    "net_key": "net60_d0"
+   },
+   "hyp_dev": {
+    "n": 16,
+    "hits": 0,
+    "precision": 0.0,
+    "base_rate": 0.0013,
+    "lift": 0.0,
+    "p": 1.0,
+    "net_mean": -0.8767,
+    "win": 0.375,
+    "pos_days": 3,
+    "n_days": 3,
+    "n_events": 35,
+    "label": "ZVOL2.5+N2",
+    "net_key": "net60_d0"
+   },
+   "base_val": {
+    "n": 15,
+    "hits": 0,
+    "precision": 0.0,
+    "base_rate": 0.002,
+    "lift": 0.0,
+    "p": 1.0,
+    "net_mean": -1.2444,
+    "win": 0.0,
+    "pos_days": 0,
+    "n_days": 2,
+    "n_events": 35,
+    "label": "ZVOL2.5",
+    "net_key": "net60_d0"
+   },
+   "hyp_val": {
+    "n": 13,
+    "hits": 0,
+    "precision": 0.0,
+    "base_rate": 0.002,
+    "lift": 0.0,
+    "p": 1.0,
+    "net_mean": -1.2539,
+    "win": 0.0,
+    "pos_days": 0,
+    "n_days": 2,
+    "n_events": 35,
+    "label": "ZVOL2.5+N2",
+    "net_key": "net60_d0"
+   },
+   "val_gate": {
+    "rule": "VAL precision > 기준선 precision & n>=30",
+    "passed": false
+   },
+   "decision": "기각(VAL 게이트 실패)",
+   "frozen_hash": "5c24005688ee66c4"
+  }
+ },
+ "ledger": [
+  {
+   "stage": "F03:identify",
+   "input": "classifier",
+   "output": {
+    "unit": "패널39 판단행(지평60·진입지연0·왕복비용 차감 후 순손실)",
+    "count": 79935,
+    "mfe_below_cost": 37843,
+    "per_market": {
+     "UP": {
+      "rows": 21650,
+      "mfe_below_cost": 5975,
+      "mfe_pos_net_neg": 13232,
+      "share_mfe_below_cost": 0.276
+     },
+     "KR": {
+      "rows": 42853,
+      "mfe_below_cost": 15133,
+      "mfe_pos_net_neg": 30125,
+      "share_mfe_below_cost": 0.3531
+     },
+     "US": {
+      "rows": 53733,
+      "mfe_below_cost": 16735,
+      "mfe_pos_net_neg": 36578,
+      "share_mfe_below_cost": 0.3114
+     }
+    },
+    "fixable": "높음",
+    "evidence": "panel39 net60_d0/mfe60"
+   },
+   "at": "2026-11-21T04:43:57+09:00"
+  },
+  {
+   "stage": "F06:identify",
+   "input": "classifier",
+   "output": {
+    "unit": "패널39: ZVOL2.5 신호 중 가격반응(N2) 하위40%",
+    "count": 186,
+    "per_market": {
+     "UP": {
+      "zvol_rows": 195,
+      "low_price_response": 78,
+      "low_price_response_share": 0.4,
+      "low_response_net_mean": -0.6286
+     },
+     "KR": {
+      "zvol_rows": 181,
+      "low_price_response": 73,
+      "low_price_response_share": 0.403,
+      "low_response_net_mean": -0.6173
+     },
+     "US": {
+      "zvol_rows": 87,
+      "low_price_response": 35,
+      "low_price_response_share": 0.402,
+      "low_response_net_mean": -0.8398
+     }
+    },
+    "evidence": "panel39 z_vol·ret5·n2, failure_patterns(게이트 836행)"
+   },
+   "at": "2026-11-21T04:43:57+09:00"
+  },
+  {
+   "stage": "F03:hypothesis",
+   "input": "F03 count>0",
+   "output": "KR H=60 → H=120/240 확대 시 비용 차감 후 순EV가 양수로 전환"
+  },
+  {
+   "stage": "F03:design",
+   "input": {
+    "market": "KR",
+    "rules": [
+     "ZVOL2_5",
+     "ACCEL",
+     "N2상위10",
+     "N1압축하위10"
+    ],
+    "horizons": [
+     60,
+     120,
+     240
+    ],
+    "delay": 0,
+    "selection": "DEV 순EV 최대(사전조건 n>=100·lift>=1.2)",
+    "dev_days": 1,
+    "val_days": 2,
+    "oos_days": 3
+   },
+   "output": "grid=8"
+  },
+  {
+   "stage": "F03:frozen",
+   "input": "DEV grid",
+   "output": null
+  },
+  {
+   "stage": "F03:val",
+   "input": "frozen",
+   "output": null
+  },
+  {
+   "stage": "F03:oos",
+   "input": "val pass",
+   "output": null
+  },
+  {
+   "stage": "F03:decision",
+   "input": "val/oos",
+   "output": "기각(DEV 후보 없음)"
+  },
+  {
+   "stage": "F06:UP:decision",
+   "input": {
+    "thr": 1.02949
+   },
+   "output": "기각(VAL 게이트 실패)"
+  },
+  {
+   "stage": "F06:KR:decision",
+   "input": {
+    "thr": 0.75094
+   },
+   "output": "기각(VAL 게이트 실패)"
+  },
+  {
+   "stage": "F06:US:decision",
+   "input": {
+    "thr": 0.40734
+   },
+   "output": "기각(VAL 게이트 실패)"
+  }
+ ]
+}

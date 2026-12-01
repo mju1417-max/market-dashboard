@@ -1,0 +1,112 @@
+{
+  "kind": "gpt_97th_0031_audit_check",
+  "schema": 1,
+  "created_at_kst": "2026-11-28T01:00:00+09:00",
+  "report_path": "research/reports/gpt_97th_0031_audit_check_20261128.md",
+  "audit_target": {
+    "delivered_at_kst": "2026-11-28T00:31:00+09:00",
+    "public_snapshot_at_kst": "2026-11-27T23:03:51+09:00",
+    "github_commits": ["9c82ca43", "e2de45f6"],
+    "documents": ["data/status.json (generated_at 2026-11-27T23:03:47+09:00)", "monitor/latest.json (document_generated_at 2026-11-27T23:03:51+09:00)"]
+  },
+  "boundary": {
+    "db_open_mode": "ro",
+    "production_code_changes": 0,
+    "schedule_changes": 0,
+    "external_sends": 0,
+    "read_only_recomputations": ["research/scan_coverage.py --date 2026-11-27 --cut 23:00 --json --no-write --no-queue --quiet"],
+    "write_targets": ["research/reports/gpt_97th_0031_audit_check_20261128.md", "research/evaluation_summaries/gpt_97th_0031_audit_check_20261128.json", "research/evaluation_summaries/gpt_97th_0031_scan_coverage_recompute_20261128.json"]
+  },
+  "verdicts": [
+    {"no": 1, "claim": "UP 원천 DB 936,213 vs 수집 로그 차이 409,021, 절체 1,567,429봉 이동, 삭제/유실 여부", "verdict": "LOSS_ZERO", "summary": "삭제·유실 0건. 409,021은 fetch_log.candles_saved(시장별 마지막 수집 시점 COUNT)의 절체 전 잔존값 차이"},
+    {"no": 2, "claim": "상위 집계 'UP 고유 행 수 미확인' vs 상세 936,213 / 캐시 608초", "verdict": "INCONSISTENCY_CONFIRMED_CODE_FIX_NEEDED / CACHE_NORMAL", "summary": "불일치는 사실. collab_ledger.py 하드코딩이 원인. 608초는 TTL 1,200·트리거 900 주기의 정상 중간값"},
+    {"no": 3, "claim": "3시장 실제 분석 종목 수 미확인", "verdict": "FIELD_ABSENT", "summary": "null이 아니라 필드 부재. 공개 시장 블록에 분석 완료 종목 필드가 없음"},
+    {"no": 4, "claim": "UP 추가 6건·3승·+2.207%p (1,607→1,613)", "verdict": "MATCH", "summary": "원장 settled_at 창 6건·3승·+2.206%p (게시 반올림 +2.207%p)"}
+  ],
+  "up_db_preservation": {
+    "measured_at_kst": "2026-11-28T00:55:17+09:00",
+    "live": {"file": "scheduled-actions/📈-업비트-모의투자-분석/state/upbit_1m.db", "rows": 951963, "markets": 304, "min_ts_kst": "2026-11-16T13:15:00", "max_ts_kst": "2026-11-28T00:49:00", "bytes": 192479232, "mib": 183.56, "quick_check": "ok"},
+    "hist_part": {"file": "scheduled-actions/📈-업비트-모의투자-분석/state/archive/upbit_1m_hist_pre20261121_20261127T160659.db", "rows": 1567429, "markets": 302, "min_ts_kst": "2026-11-09T07:02:00", "max_ts_kst": "2026-11-20T23:59:00", "bytes": 244412416, "mib": 233.09, "sha256": "36cf55a9ed8b36c6e7edfc0c34629b781a678b418c01936f3e1d33e686eae246", "quick_check": "ok"},
+    "precutover_copy": {"file": "scheduled-actions/📈-업비트-모의투자-분석/state/archive/upbit_1m_precutover_20261127T160659_old.db", "rows": 2461676, "markets": 304, "bytes": 425070592, "mib": 405.38, "sha256": "9cc831963338e1b3f06f1d5ead24a6c41c2e5f909d7f9425be60837ea1950f4c", "quick_check": "ok"},
+    "union": {"rows": 2519392, "markets": 304, "overlap_live_hist": 0, "duplicate_keys_live": 0},
+    "reverify_vs_precutover": {"missing_from_union": 0, "content_mismatch": 0, "extra_in_union": 57716, "extra_explained_by_new_live_rows": 57716, "receipts": {"live": 929155, "hist": 2149, "src": 873588, "missing_from_union": 0, "extra": 57716}},
+    "markets_only_in_live": [{"market": "KRW-HAEDAL", "first_ts_kst": "2026-11-27T12:25:00"}, {"market": "KRW-ON", "first_ts_kst": "2026-11-24T14:05:00"}],
+    "live_rows_before_11_21": {"rows": 2, "markets": 2, "reason": "시장별 최신 봉 1개 보존(휴면 종목)"},
+    "recheck_after_recovery": {"measured_at_kst": "2026-11-28T00:57:17+09:00", "live_rows": 952535, "hist_rows": 1567429, "src_rows": 2461676, "union_rows": 2519964, "missing_from_union": 0, "content_mismatch": 0, "sum_candles_saved": 1254153, "delta": 301618, "note": "이어받기 후 독립 재실행. 라이브가 00:55 대비 +572 증가했고 유실·불일치는 여전히 0. 카운터 차이는 301,823→301,618로 줄어드는 중(정정 진행)."}
+  },
+  "split_2026_11_27_1607": {
+    "state_file": "research/.p88_track_d/work_prod/state.json",
+    "backup_16_00_33_rows": 2461106,
+    "split": {"live_rows": 893677, "archive_rows": 1567429, "rows_sum_equals_backup": true, "receipts_sum_equals_backup": true},
+    "verify": {"keys": {"live": 893677, "arch": 1567429, "src": 2461106, "sum_equals_src": true}, "overlap_live_arch": 0, "missing_from_both": 0, "extra_in_parts": 0, "content_sha_union": "d094c1dc9fdd6d54aa72c3e069b595405c9aa896e860a2ee61146bcb01680425", "content_sha_src": "d094c1dc9fdd6d54aa72c3e069b595405c9aa896e860a2ee61146bcb01680425", "content_sha_equal": true, "receipts": {"live": 870869, "arch": 2149, "src": 873018, "sum_equals_src": true, "overlap": 0, "sha_equal": true, "first_receipt_mismatch": 0}, "fetch_log": {"live": 304, "src": 304}, "ddl_live_equal_src": true, "quick_check": {"live": "ok", "arch": "ok"}, "write_test": "PASS", "ALL_PASS": true},
+    "swap": {"performed": true, "at_kst": "2026-11-27T16:07:00+09:00", "swap_seconds": 0.0426, "wal_before": 0, "old_live_sha256": "9cc831963338e1b3f06f1d5ead24a6c41c2e5f909d7f9425be60837ea1950f4c", "hist_sha256": "36cf55a9ed8b36c6e7edfc0c34629b781a678b418c01936f3e1d33e686eae246"},
+    "inflow_merge": {"watermark": "2026-11-27T15:57:00", "candles": 570, "receipts": 570, "missing_after_merge": 0},
+    "post": {"rows": 894247, "markets": 304, "receipts": 871439, "quick_check": "ok"},
+    "identity": "894247 (live after) + 1567429 (part) = 2461676 (precutover rows)"
+  },
+  "candles_saved_delta": {
+    "at_publication_23_03": {"up": {"count_star": 936213, "sum_candles_saved": 1345234, "delta": -409021}, "kr": {"count_star": 1691232, "sum_candles_saved": 3585670, "delta": -1894438}, "us": {"count_star": 2087524, "sum_candles_saved": 2088675, "delta": -1151}},
+    "current_00_55": {"live_rows": 951963, "sum_candles_saved": 1253786, "delta": -301823, "mismatch_markets": 74, "pre_split_stale_markets": 44, "pre_split_stale_gap": 303780, "post_split_net": -1957},
+    "mechanism": "check.sh(647~653행)가 시장 수집 시 fetch_log.candles_saved = SELECT COUNT(*) FROM candles_1m WHERE market=? 로 덮어쓴다. 절체 후 갱신되지 않은 시장은 절체 전(아카이브 포함) 행 수가 남는다. 시계열: sum 1,345,234→1,253,786(감소) while COUNT 936,213→951,963(증가) → 누적 카운터 아님.",
+    "examples": [{"market": "KRW-BTC", "candles_saved": 22001, "count_star": 9214, "last_fetched_at": "2026-11-24T13:43:27"}, {"market": "KRW-XRP", "candles_saved": 22000, "count_star": 9216, "last_fetched_at": "2026-11-24T13:43:27"}, {"market": "KRW-SOL", "candles_saved": 25139, "count_star": 9129, "last_fetched_at": "2026-11-27T14:03:28"}],
+    "code_ref": "scheduled-actions/📈-업비트-모의투자-분석/check.sh lines ~647-657"
+  },
+  "monitor_inconsistency": {
+    "publication_23_03": {
+      "totals.candles_1m_unique_rows": "미확인",
+      "totals.candles_1m_unique_reason": "UP 원천 DB 의 COUNT(*) 를 수집 회차에서 중단했다(60초 타임아웃 유발). 게시되는 봉 수는 수집 로그 합계이며 고유 행 수는 미확인으로 남긴다",
+      "totals.candles_1m_label": "시장별 합계 — UP·US 는 수집 로그 합계(SUM(fetch_log.candles_saved)), KR 은 원천 고유 행 수(COUNT(*)). 정의가 섞여 있으므로 UP 원천 DB 의 고유 행 수는 미확인으로 둔다",
+      "markets.upbit.candles_1m": 936213,
+      "markets.upbit.candles_1m_query": "COUNT(*)",
+      "markets.upbit.candles_1m_unique_rows": 936213,
+      "candle_count_audit.upbit.bars_actual": {"bars": 936213, "sym_bars": 304, "first": "2026-11-16T13:15:00", "last": "2026-11-27T23:00:00", "seconds": 1.8},
+      "totals.candles_1m": 4714969,
+      "markets_sum": 4714969,
+      "markets_queries": {"upbit": "COUNT(*)", "kr": "COUNT(*)", "us": "COUNT(*)"}
+    },
+    "cause": {"file": "research/collab_ledger.py", "function": "build_latest()", "lines": "268-271 (시장별 계산은 139-145에서 정상 수행)", "document_note": "'미확인' 문자열과 936,213은 monitor/latest.json 기준. 같은 회차 data/status.json의 동일 필드(totals.candles_1m_unique_rows, markets.upbit.candles_1m_unique_rows)는 null로 실린다 — 두 문서가 같은 원인을 다르게 표기.", "detail": "totals의 label/unique_rows/unique_reason을 시장 값과 무관하게 고정 문자열로 기록", "secondary": "research/export_dashboard_json.py _bars_count()가 COUNT(*)를 2.5초 Timer+interrupt로 끊음(푸시 예산 보호). 성공 회차에만 상세에 값이 실려 불일치가 드러남. 문구의 '60초'는 대시보드 예산(2.5초)과 불일치"},
+    "cache": {"ttl_sec": 1200, "refresh_trigger_sec": 900, "code_ref": "scheduled-actions/📊-업비트-전진검증-채점/check.sh lines 30-52", "observations": [{"at_kst": "2026-11-27T23:03:51", "age_sec": 608, "snapshot": "2026-11-27T22:53:43", "stale": false}, {"at_kst": "2026-11-27T23:08:53", "age_sec": 910, "snapshot": "2026-11-27T22:53:43", "stale": false}, {"at_kst": "2026-11-27T23:14:05", "age_sec": 20, "snapshot": "2026-11-27T23:13:45", "stale": false}, {"at_kst": "2026-11-28T00:44:37", "age_sec": 662, "snapshot": "2026-11-28T00:33:35", "stale": false}, {"at_kst": "2026-11-28T00:53:51", "age_sec": 0, "snapshot": "2026-11-28T00:53:51", "stale": false}], "health": {"consecutive_failures": 0, "last_error": null, "attempt_unfinished": false}, "verdict": "NORMAL_CYCLE"}
+  },
+  "analyzed_symbols": {
+    "public_field_status": {"monitor_latest_markets": "스캔/분석 종목 필드 없음 (label, db_ok, candles_1m, symbols, universe, last_candle 등)", "status_json_markets": "last_scan 필드 없음 (universe, symbols_with_candles, candles_1m 등)", "verdict": "FIELD_ABSENT_NOT_NULL"},
+    "published_23_03": {"upbit": {"symbols": 304, "universe": 304, "symbols_with_candles": 304}, "kr": {"symbols": 3123, "universe": 3218, "symbols_with_candles": 3123}, "us": {"symbols": 2360, "universe": 2396, "symbols_with_candles": 2360}},
+    "fresh_recompute": {"as_of_kst": "2026-11-28T00:54:44+09:00", "cut": "23:00", "source_file": "research/evaluation_summaries/gpt_97th_0031_scan_coverage_recompute_20261128.json", "markets": {"UP": {"target": 304, "completed": 298, "unprocessed": 6, "coverage_pct": 98.0}, "KR": {"target": 3218, "completed": 3099, "unprocessed": 119, "coverage_pct": 96.3}, "US": {"target": 1400, "completed": 480, "unprocessed": 920, "coverage_pct": 34.3, "note": "정규장 진행 중 스냅숏"}}},
+    "scan_coverage_latest_file": {"as_of_kst": "2026-11-27T11:47:48+09:00", "staleness_at_23_03": "11시간 이상", "values": {"UP": {"target": 303, "completed": 301, "coverage_pct": 99.3}, "KR": {"target": 3216, "completed": 2813, "coverage_pct": 87.5}, "US": {"target": 1400, "completed": 1397, "coverage_pct": 99.8}}},
+    "daily_report_11_27_0400_table": {"UP": {"target": 303, "completed": 301, "excluded": 0, "unprocessed": 2}, "KR": {"target": 3210, "completed": 1431, "excluded": 5, "unprocessed": 1774}, "US": {"target": 2378, "completed": 1726, "excluded": 0, "unprocessed": 652}}
+  },
+  "up_forward_6_trades": {
+    "publication_pairs": [
+      {"at_kst": "2026-11-27T22:13:29+09:00", "commit": "5283f79e", "UP_ZVOL_GATE": {"closed": 89, "wins": 35, "sum_pnl_pct": -9.152}, "UPBIT_GEN3": {"closed": 1518, "wins": 669, "sum_pnl_pct": -42.611}, "UP_total": {"closed": 1607, "wins": 704, "sum_pnl_pct": -51.763}},
+      {"at_kst": "2026-11-27T23:03:51+09:00", "commit": "e2de45f6", "UP_ZVOL_GATE": {"closed": 89, "wins": 35, "sum_pnl_pct": -9.152}, "UPBIT_GEN3": {"closed": 1524, "wins": 672, "sum_pnl_pct": -40.404}, "UP_total": {"closed": 1613, "wins": 707, "sum_pnl_pct": -49.556}}
+    ],
+    "delta": {"closed": 6, "wins": 3, "sum_pnl_pct_publication": 2.207},
+    "ledger": {"file": "scheduled-actions/📊-업비트-전진검증-채점/state/forward_trades_gen3.json", "basis": "settled_at in (22:13:29, 23:03:51]", "rows": [
+      {"id": "UPBIT_GEN3-01600", "symbol": "KRW-WAXP", "exit_ts": "2026-11-27T22:10:00", "settled_at": "2026-11-27T22:18:44", "pnl_pct": 0.644, "win": true},
+      {"id": "UPBIT_GEN3-01601", "symbol": "KRW-PROM", "exit_ts": "2026-11-27T22:15:00", "settled_at": "2026-11-27T22:23:43", "pnl_pct": -0.2, "win": false},
+      {"id": "UPBIT_GEN3-01602", "symbol": "KRW-MNT", "exit_ts": "2026-11-27T22:06:00", "settled_at": "2026-11-27T22:38:40", "pnl_pct": -0.003, "win": false},
+      {"id": "UPBIT_GEN3-01603", "symbol": "KRW-CAP", "exit_ts": "2026-11-27T22:18:00", "settled_at": "2026-11-27T22:38:40", "pnl_pct": 0.605, "win": true},
+      {"id": "UPBIT_GEN3-01604", "symbol": "KRW-LSK", "exit_ts": "2026-11-27T22:28:00", "settled_at": "2026-11-27T22:38:40", "pnl_pct": 1.36, "win": true},
+      {"id": "UPBIT_GEN3-01605", "symbol": "KRW-BLUR", "exit_ts": "2026-11-27T22:44:00", "settled_at": "2026-11-27T22:48:34", "pnl_pct": -0.2, "win": false}
+    ], "count": 6, "wins": 3, "sum_pnl_pct": 2.206, "zvol_rows": 0, "gen2_rows": 0},
+    "rounding_note": "게시 합계는 3자리 반올림으로 +2.207%p, 원장 행 합은 +2.206%p (차 0.001%p)",
+    "exit_time_basis": {"window": "exit_ts in (2026-11-27T22:13:29, 2026-11-27T23:03:51]", "count": 5, "wins": 3, "sum_pnl_pct": 1.583, "ids": ["UPBIT_GEN3-01601", "UPBIT_GEN3-01603", "UPBIT_GEN3-01604", "UPBIT_GEN3-01606", "UPBIT_GEN3-01605"], "rows": [{"id": "UPBIT_GEN3-01601", "symbol": "KRW-PROM", "exit_ts": "2026-11-27T22:15:00", "settled_at": "2026-11-27T22:23:43", "pnl_pct": -0.2}, {"id": "UPBIT_GEN3-01603", "symbol": "KRW-CAP", "exit_ts": "2026-11-27T22:18:00", "settled_at": "2026-11-27T22:38:40", "pnl_pct": 0.605}, {"id": "UPBIT_GEN3-01604", "symbol": "KRW-LSK", "exit_ts": "2026-11-27T22:28:00", "settled_at": "2026-11-27T22:38:40", "pnl_pct": 1.36}, {"id": "UPBIT_GEN3-01606", "symbol": "KRW-POD", "exit_ts": "2026-11-27T22:28:00", "settled_at": "2026-11-27T23:08:33", "pnl_pct": 0.018}, {"id": "UPBIT_GEN3-01605", "symbol": "KRW-BLUR", "exit_ts": "2026-11-27T22:44:00", "settled_at": "2026-11-27T22:48:34", "pnl_pct": -0.2}], "excluded_from_exit_basis": [{"id": "UPBIT_GEN3-01600", "symbol": "KRW-WAXP", "exit_ts": "2026-11-27T22:10:00", "settled_at": "2026-11-27T22:18:44", "reason": "청산이 창 시작(22:13:29) 이전"}, {"id": "UPBIT_GEN3-01602", "symbol": "KRW-MNT", "exit_ts": "2026-11-27T22:06:00", "settled_at": "2026-11-27T22:38:40", "reason": "청산이 창 시작 이전"}], "included_only_in_exit_basis": [{"id": "UPBIT_GEN3-01606", "symbol": "KRW-POD", "settled_at": "2026-11-27T23:08:33", "reason": "청산 22:28은 창 안, 정산이 23:03:51 게시 이후"}], "note": "정산(settled_at) 기준 6건·+2.206%p가 게시 카운터(+6건·+2.207%p)와 일치한다. 사건(exit_ts) 기준으로는 WAXP·MNT가 빠지고 POD가 들어와 5건·+1.583%p. 두 기준을 섞으면 표본이 달라지므로 감사 문구 '추가 청산 6건'은 정산 기준으로만 정확하다."},
+    "denominator_note": "1,613은 청산(closed) 합계. forward_split_by_market.upbit=1,707은 신호(signals) 합계(1,617+90)로 분모가 다르다"
+  },
+  "proposed_fixes": [
+    {"id": "A", "file": "research/collab_ledger.py", "where": "build_latest() ~267-274", "change": "totals.candles_1m_unique_rows/label을 markets.* 값에서 파생. 실패 시에만 부분 미확인/미확인", "risk": "낮음(표시 계층)", "applied": false},
+    {"id": "B", "file": "research/export_dashboard_json.py / research/collab_ledger.py / research/daily_report_generator.py", "where": "docstring 128-140, label 140-150·267, 3525 부근", "change": "candles_saved를 '시장별 마지막 수집 시점 COUNT, 절체 전 값 잔존 가능'으로 정정하고 candle_count_delta_reason 신설", "risk": "낮음", "applied": false},
+    {"id": "C", "file": "research/export_dashboard_json.py", "where": "build_status() 시장 블록", "change": "scan_coverage_latest.json 1개를 읽어 시장별 scan_coverage(as_of,target,completed,unprocessed,coverage_pct,stale) 게시", "risk": "낮음(JSON 1회 읽기). 선행: scan_coverage_latest 갱신 주체 확인(13시간 정지)", "applied": false},
+    {"id": "D", "file": "업비트 수집 경로", "where": "fetch_log upsert", "change": "봉만 적재하고 fetch_log를 갱신하지 않는 경로 조사·수정, 게시물에 counter_as_of 추가", "risk": "원인 경로 확정 전 변경 금지", "applied": false},
+    {"id": "E", "file": "research/collab_ledger.py", "where": "unique_reason", "change": "'60초 타임아웃' → '대시보드 COUNT 예산 2.5초 초과(interrupt)'", "risk": "낮음", "applied": false}
+  ],
+  "limitations": [
+    "23:03 시점 DB 파일이 남아 있지 않아 그 시각 fetch_log 상태를 직접 재구성할 수 없다. 공개값·현재 실측·코드·시계열로 메커니즘을 확정했다.",
+    "6건 중 2건은 정산 지연분(exit < 창). 정산 기준 6건, 사건 시각 기준 5건.",
+    "US 커버리지 34.3%는 정규장 진행 중 스냅숏.",
+    "로컬 dashboard-repo는 11-26 19:06에서 멈춰 있어 GitHub 커밋을 공개본으로 사용했다."
+  ],
+  "side_observations": [
+    {"item": "fetch_log.last_fetched_at 정지", "detail": "KRW-BTC·ETH·XRP 등 주요 종목이 last_fetched_at 11-24인데 라이브 봉은 00:49까지 최신. 봉은 적재되나 fetch_log 갱신이 누락되는 경로가 의심된다.", "impact": "SUM(candles_saved) 영구 왜곡, 스캔 신선도 판정 왜곡"},
+    {"item": "KR 카운터 차이", "detail": "KR의 SUM(candles_saved) − COUNT(*) = −1,894,438로 UP(−409,021)보다 크다. 같은 원인.", "impact": "UP만 고치면 다음 감사에서 KR이 같은 지적으로 재등장"}
+  ]
+}

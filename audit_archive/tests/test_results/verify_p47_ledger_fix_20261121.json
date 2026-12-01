@@ -1,0 +1,58 @@
+{
+ "verified_at": "2026-11-21T15:11:19+09:00",
+ "file": "research/knowledge_ledger.py",
+ "line": 259,
+ "change": "int(r[1]) > last_ts -> int(r[1]) >= last_ts",
+ "passed": 6,
+ "total": 6,
+ "verdict": "ALL PASS",
+ "checks": [
+  {
+   "name": "signal_ledger_primary_key_unique",
+   "passed": true,
+   "ddl": "CREATE TABLE \"signal_ledger\"(\n      rule_id TEXT NOT NULL, market TEXT NOT NULL, symbol TEXT NOT NULL, bar_ts INTEGER NOT NULL,\n      first_received_at INTEGER, confirmed_at INTEGER, first_received_exact INTEGER,\n      first_recv_lag_sec INTEGER, is_online_selected INTEGER NOT NULL DEFAULT 0,\n      eval_label TEXT NOT NULL CHECK(eval_label IN ('verified_live','delayed_observation','replay','censored','unverified')),\n      eval_note TEXT, score REAL, trade_day TEXT, source_dataset TEXT, inserted_at TEXT NOT NULL,\n      PRIMARY KEY(rule_id, market, symbol, bar_ts))"
+  },
+  {
+   "name": "step1_initial_2_rows",
+   "passed": true,
+   "stats": {
+    "signal_rows_considered_UP": 2,
+    "signal_rows_inserted_UP": 2
+   }
+  },
+  {
+   "name": "step2_same_minute_late_2_rows_inserted",
+   "passed": true,
+   "stats": {
+    "signal_rows_considered_UP": 4,
+    "signal_rows_inserted_UP": 2
+   }
+  },
+  {
+   "name": "step3_re_run_zero_duplicates",
+   "passed": true,
+   "stats": {
+    "signal_rows_considered_UP": 4,
+    "signal_rows_inserted_UP": 0
+   }
+  },
+  {
+   "name": "step4_next_minute_checkpoint_advances",
+   "passed": true,
+   "stats": {
+    "signal_rows_considered_UP": 5,
+    "signal_rows_inserted_UP": 1
+   },
+   "ckpt_ts": 1795200060,
+   "expected_t1": 1795200060
+  },
+  {
+   "name": "step5_total_unique_rows_exact_5",
+   "passed": true,
+   "total_rows": [
+    5,
+    5
+   ]
+  }
+ ]
+}

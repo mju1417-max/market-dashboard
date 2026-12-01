@@ -1,0 +1,1648 @@
+{
+ "schema": "gpt0848-audit-verification/1.0.0",
+ "generated_at": "2026-11-29T09:05:04+09:00",
+ "basis": {
+  "audit": "2026-11-29 08:48 KST GPT 독립감사 · 최신 확보 자료 07:43 KST",
+  "public_status": "data/status.json @ 2026-11-29T07:43:48+09:00 (commit bd0ff06)",
+  "public_monitor": "monitor/latest.json @ 2026-11-29T07:43:52+09:00 (research cache 07:33:43)",
+  "mode": "읽기 전용(mode=ro). 실거래·자동주문·동결 전략·예약 액션 변경 없음."
+ },
+ "verdicts": {
+  "1_미시구조_추가예측력": "부분 성립 — 확보 표본 안에서는 유의(+0.0438 AUC), 전체·비용차감 손익은 미입증",
+  "2_수집률_92→83": "사실 아님(두 단일 버킷 비교) — 실측 평균 98.8%, 최근6h 96.4%",
+  "3_analyzed_symbols_정의": "감사 지적 성립 — 분봉 보유 수이며 모델 평가 수가 아님",
+  "4_UP_15건_7승": "15건·7승 맞음, −0.294%p 는 틀림 — 거래 단위 합계 −5.941%p",
+  "5_신규예측_3건_정체": "원인은 조건이 아니라 실행 정지 — KR 스캔 11-25 09:08 이후 0회",
+  "6_비교표": "Recall@K·선행시간·상승률 오차는 여전히 대부분 미측정 — 사유와 함께 표로 공개"
+ },
+ "item1": {
+  "incremental": {
+   "source": "research/.p107_micro/dataset.pkl",
+   "cost_roundtrip_pct": 0.53,
+   "label": "fmax_1800 >= +5% (30분 내 최고 종가 기준)",
+   "split": {
+    "is": [
+     "2026-11-27 20:47",
+     "2026-11-28 07:30"
+    ],
+    "oos": [
+     "2026-11-28 08:30",
+     "2026-11-29 06:07"
+    ],
+    "is_rows": 23556,
+    "oos_rows": 50679,
+    "is_buckets": 97,
+    "oos_buckets": 205,
+    "is_event_rate": 0.0025,
+    "oos_event_rate": 0.0073
+   },
+   "tick_coverage": {
+    "rows": 76571,
+    "has_tick": 26162,
+    "has_tick_pct": 34.17,
+    "buckets": 314
+   },
+   "auc": {
+    "base": {
+     "auc": 0.7017,
+     "ci": [
+      0.6709,
+      0.7392
+     ],
+     "n": 50679
+    },
+    "base+micro": {
+     "auc": 0.7122,
+     "ci": [
+      0.6817,
+      0.7467
+     ],
+     "n": 50679
+    },
+    "base+micro+missing_flags": {
+     "auc": 0.7122,
+     "ci": [
+      0.6817,
+      0.7467
+     ],
+     "n": 50679
+    },
+    "micro_only": {
+     "auc": 0.7429,
+     "ci": [
+      0.7114,
+      0.7736
+     ],
+     "n": 50679
+    },
+    "delta base → base+micro": {
+     "delta": 0.0104,
+     "ci": [
+      -0.0055,
+      0.0292
+     ]
+    },
+    "delta base → base+micro+missing_flag": {
+     "delta": 0.0104,
+     "ci": [
+      -0.0055,
+      0.0292
+     ]
+    },
+    "tick_subset": {
+     "n_is": 8255,
+     "n_oos": 17103,
+     "base": {
+      "auc": 0.7904,
+      "ci": [
+       0.7545,
+       0.8257
+      ],
+      "n": 17103
+     },
+     "base+micro": {
+      "auc": 0.8342,
+      "ci": [
+       0.8039,
+       0.8682
+      ],
+      "n": 17103
+     },
+     "delta": {
+      "delta": 0.0438,
+      "ci": [
+       0.022,
+       0.0663
+      ]
+     }
+    }
+   },
+   "topk": {
+    "base/hold30m": {
+     "n": 615,
+     "buckets": 205,
+     "mean_net_pct": -0.8742,
+     "ci95": [
+      -1.0822,
+      -0.6737
+     ],
+     "win_rate": 0.2927,
+     "sum_net_pct": -537.659,
+     "top3_share_of_gross": -0.054
+    },
+    "base+micro/hold30m": {
+     "n": 615,
+     "buckets": 205,
+     "mean_net_pct": -0.7085,
+     "ci95": [
+      -0.9184,
+      -0.5495
+     ],
+     "win_rate": 0.3057,
+     "sum_net_pct": -435.73,
+     "top3_share_of_gross": -0.083
+    },
+    "base/hold15m": {
+     "n": 615,
+     "buckets": 205,
+     "mean_net_pct": -0.7124,
+     "ci95": [
+      -0.869,
+      -0.5521
+     ],
+     "win_rate": 0.3041,
+     "sum_net_pct": -438.115,
+     "top3_share_of_gross": -0.041
+    },
+    "base+micro/hold15m": {
+     "n": 615,
+     "buckets": 205,
+     "mean_net_pct": -0.536,
+     "ci95": [
+      -0.6887,
+      -0.3928
+     ],
+     "win_rate": 0.3252,
+     "sum_net_pct": -329.656,
+     "top3_share_of_gross": -0.062
+    },
+    "base/has_tick": {
+     "n": 600,
+     "buckets": 200,
+     "mean_net_pct": -0.8935,
+     "ci95": [
+      -1.1282,
+      -0.7016
+     ],
+     "win_rate": 0.2883,
+     "sum_net_pct": -536.107,
+     "top3_share_of_gross": -0.054
+    },
+    "base/no_tick": {
+     "n": 612,
+     "buckets": 205,
+     "mean_net_pct": -0.8033,
+     "ci95": [
+      -0.9397,
+      -0.6751
+     ],
+     "win_rate": 0.1961,
+     "sum_net_pct": -491.625,
+     "top3_share_of_gross": -0.055
+    }
+   },
+   "missingness": {
+    "has_tick": {
+     "rows": 26162,
+     "markets": 130,
+     "event5_rate": 0.0102,
+     "event3_rate": 0.0265,
+     "median_turn_30m_krw": 33697123.69565544,
+     "median_spread_bp": 32.0,
+     "median_stale_s": 120.0,
+     "p99_event5": 0.051
+    },
+    "no_tick": {
+     "rows": 50409,
+     "markets": 294,
+     "event5_rate": 0.0033,
+     "event3_rate": 0.0078,
+     "median_turn_30m_krw": 2307263.11337592,
+     "median_spread_bp": 42.0,
+     "median_stale_s": 1020.0,
+     "p99_event5": 0.027
+    }
+   },
+   "micro_edge_by_volume_rank": {
+    "Q1": {
+     "rows": 12714,
+     "has_tick_pct": 5.8,
+     "event5_rate": 0.0035,
+     "median_turn_30m_krw": 168773.05740041
+    },
+    "Q2": {
+     "rows": 12519,
+     "has_tick_pct": 12.7,
+     "event5_rate": 0.0031,
+     "median_turn_30m_krw": 1816605.769111442
+    },
+    "Q3": {
+     "rows": 12535,
+     "has_tick_pct": 28.7,
+     "event5_rate": 0.0031,
+     "median_turn_30m_krw": 6238507.16782074
+    },
+    "Q4": {
+     "rows": 12519,
+     "has_tick_pct": 60.0,
+     "event5_rate": 0.0034,
+     "median_turn_30m_krw": 19586193.126581002
+    },
+    "Q5": {
+     "rows": 12641,
+     "has_tick_pct": 89.8,
+     "event5_rate": 0.0165,
+     "median_turn_30m_krw": 109895093.77314198
+    }
+   }
+  },
+  "signal_overlay": {
+   "trades": 693,
+   "micro_available": 380,
+   "micro_window_s": 600,
+   "net_definition": "pnl_pct (원장이 이미 왕복비용 차감 후 — entry 89.8→exit 89.0, pnl −1.089 = raw −0.891 − 0.198)",
+   "groups": [
+    {
+     "group": "all",
+     "n": 589,
+     "mean_net_pct": -0.233,
+     "ci95": [
+      -0.503,
+      0.044
+     ],
+     "win_rate": 0.433,
+     "median_net_pct": -0.2,
+     "track": "GEN3"
+    },
+    {
+     "group": "micro_available",
+     "n": 365,
+     "mean_net_pct": -0.457,
+     "ci95": [
+      -0.846,
+      -0.062
+     ],
+     "win_rate": 0.408,
+     "median_net_pct": -0.2,
+     "track": "GEN3"
+    },
+    {
+     "group": "no_micro",
+     "n": 224,
+     "mean_net_pct": 0.133,
+     "ci95": [
+      -0.191,
+      0.48
+     ],
+     "win_rate": 0.473,
+     "median_net_pct": -0.138,
+     "track": "GEN3"
+    },
+    {
+     "group": "spread<=median",
+     "n": 183,
+     "mean_net_pct": -0.5,
+     "ci95": [
+      -1.238,
+      0.281
+     ],
+     "win_rate": 0.393,
+     "median_net_pct": -0.402,
+     "track": "GEN3"
+    },
+    {
+     "group": "spread>median",
+     "n": 182,
+     "mean_net_pct": -0.414,
+     "ci95": [
+      -0.722,
+      -0.136
+     ],
+     "win_rate": 0.423,
+     "median_net_pct": -0.2,
+     "track": "GEN3"
+    },
+    {
+     "group": "buy_ratio<=0.5",
+     "n": 150,
+     "mean_net_pct": -0.808,
+     "ci95": [
+      -1.715,
+      0.191
+     ],
+     "win_rate": 0.34,
+     "median_net_pct": -0.607,
+     "track": "GEN3"
+    },
+    {
+     "group": "buy_ratio>0.5",
+     "n": 70,
+     "mean_net_pct": -0.521,
+     "ci95": [
+      -0.995,
+      -0.049
+     ],
+     "win_rate": 0.414,
+     "median_net_pct": -0.308,
+     "track": "GEN3"
+    },
+    {
+     "group": "bid_depth>ask_depth",
+     "n": 80,
+     "mean_net_pct": -0.195,
+     "ci95": [
+      -0.565,
+      0.174
+     ],
+     "win_rate": 0.463,
+     "median_net_pct": -0.2,
+     "track": "GEN3"
+    },
+    {
+     "group": "bid_depth<=ask_depth",
+     "n": 62,
+     "mean_net_pct": -0.165,
+     "ci95": [
+      -0.525,
+      0.223
+     ],
+     "win_rate": 0.339,
+     "median_net_pct": -0.2,
+     "track": "GEN3"
+    },
+    {
+     "group": "spread<=med & buy<=0.5",
+     "n": 83,
+     "mean_net_pct": -0.676,
+     "ci95": [
+      -2.165,
+      0.955
+     ],
+     "win_rate": 0.337,
+     "median_net_pct": -0.591,
+     "track": "GEN3"
+    },
+    {
+     "group": "rest of micro",
+     "n": 282,
+     "mean_net_pct": -0.393,
+     "ci95": [
+      -0.621,
+      -0.174
+     ],
+     "win_rate": 0.429,
+     "median_net_pct": -0.2,
+     "track": "GEN3"
+    },
+    {
+     "group": "all",
+     "n": 104,
+     "mean_net_pct": -0.489,
+     "ci95": [
+      -1.14,
+      0.16
+     ],
+     "win_rate": 0.346,
+     "median_net_pct": -3.145,
+     "track": "ZVOL"
+    },
+    {
+     "group": "micro_available",
+     "n": 15,
+     "mean_net_pct": -2.781,
+     "ci95": [
+      -3.145,
+      -2.054
+     ],
+     "win_rate": 0.067,
+     "median_net_pct": -3.145,
+     "track": "ZVOL"
+    },
+    {
+     "group": "no_micro",
+     "n": 89,
+     "mean_net_pct": -0.103,
+     "ci95": [
+      -0.863,
+      0.622
+     ],
+     "win_rate": 0.393,
+     "median_net_pct": -1.184,
+     "track": "ZVOL"
+    }
+   ],
+   "by_track": {
+    "GEN3": {
+     "all": {
+      "group": "all",
+      "n": 589,
+      "mean_net_pct": -0.233,
+      "ci95": [
+       -0.503,
+       0.044
+      ],
+      "win_rate": 0.433,
+      "median_net_pct": -0.2
+     },
+     "micro": {
+      "group": "micro_available",
+      "n": 365,
+      "mean_net_pct": -0.457,
+      "ci95": [
+       -0.846,
+       -0.062
+      ],
+      "win_rate": 0.408,
+      "median_net_pct": -0.2
+     },
+     "no_micro": {
+      "group": "no_micro",
+      "n": 224,
+      "mean_net_pct": 0.133,
+      "ci95": [
+       -0.191,
+       0.48
+      ],
+      "win_rate": 0.473,
+      "median_net_pct": -0.138
+     },
+     "spread_low": {
+      "group": "spread<=median",
+      "n": 183,
+      "mean_net_pct": -0.5,
+      "ci95": [
+       -1.238,
+       0.281
+      ],
+      "win_rate": 0.393,
+      "median_net_pct": -0.402
+     },
+     "spread_high": {
+      "group": "spread>median",
+      "n": 182,
+      "mean_net_pct": -0.414,
+      "ci95": [
+       -0.722,
+       -0.136
+      ],
+      "win_rate": 0.423,
+      "median_net_pct": -0.2
+     },
+     "buy_ratio_low": {
+      "group": "buy_ratio<=0.5",
+      "n": 150,
+      "mean_net_pct": -0.808,
+      "ci95": [
+       -1.715,
+       0.191
+      ],
+      "win_rate": 0.34,
+      "median_net_pct": -0.607
+     },
+     "buy_ratio_high": {
+      "group": "buy_ratio>0.5",
+      "n": 70,
+      "mean_net_pct": -0.521,
+      "ci95": [
+       -0.995,
+       -0.049
+      ],
+      "win_rate": 0.414,
+      "median_net_pct": -0.308
+     },
+     "depth_pos": {
+      "group": "bid_depth>ask_depth",
+      "n": 80,
+      "mean_net_pct": -0.195,
+      "ci95": [
+       -0.565,
+       0.174
+      ],
+      "win_rate": 0.463,
+      "median_net_pct": -0.2
+     },
+     "depth_neg": {
+      "group": "bid_depth<=ask_depth",
+      "n": 62,
+      "mean_net_pct": -0.165,
+      "ci95": [
+       -0.525,
+       0.223
+      ],
+      "win_rate": 0.339,
+      "median_net_pct": -0.2
+     },
+     "filter_combo": {
+      "group": "spread<=med & buy<=0.5",
+      "n": 83,
+      "mean_net_pct": -0.676,
+      "ci95": [
+       -2.165,
+       0.955
+      ],
+      "win_rate": 0.337,
+      "median_net_pct": -0.591
+     },
+     "remainder": {
+      "group": "rest of micro",
+      "n": 282,
+      "mean_net_pct": -0.393,
+      "ci95": [
+       -0.621,
+       -0.174
+      ],
+      "win_rate": 0.429,
+      "median_net_pct": -0.2
+     },
+     "median_spread_bp": 43.1,
+     "median_buy_ratio": 0.3406
+    },
+    "ZVOL": {
+     "all": {
+      "group": "all",
+      "n": 104,
+      "mean_net_pct": -0.489,
+      "ci95": [
+       -1.14,
+       0.16
+      ],
+      "win_rate": 0.346,
+      "median_net_pct": -3.145
+     },
+     "micro": {
+      "group": "micro_available",
+      "n": 15,
+      "mean_net_pct": -2.781,
+      "ci95": [
+       -3.145,
+       -2.054
+      ],
+      "win_rate": 0.067,
+      "median_net_pct": -3.145
+     },
+     "no_micro": {
+      "group": "no_micro",
+      "n": 89,
+      "mean_net_pct": -0.103,
+      "ci95": [
+       -0.863,
+       0.622
+      ],
+      "win_rate": 0.393,
+      "median_net_pct": -1.184
+     }
+    }
+   }
+  },
+  "missingness_auc": {
+   "has_tick": 0.6198,
+   "log_turn_30m": 0.6615,
+   "log_n_trades": 0.6797,
+   "has_quote": 0.5,
+   "n_oos": 50679,
+   "events": 372,
+   "note": "단일 지표 AUC(OOS, fmax_1800>=+5%). 결측 여부 자체는 유동성·활동량의 대리변수이고, 방향은 \"체결강도 확보 = 급등 확률 높음\"(1.02% vs 0.33%)이다. 즉 결측은 급등 종목에 몰리지 않는다."
+  }
+ },
+ "item2": {
+  "runs": 351,
+  "span_kst": [
+   "2026-11-27 20:47",
+   "2026-11-29 08:57"
+  ],
+  "definition": "체결강도 수집률 = n_tick_ok / 100 (당일 거래대금 상위 100종목 대상). n_tick_ok=0 회차는 06:00·08:30 창의 의도적 호가전용(--skip-ticks) 회차다.",
+  "overall": {
+   "runs": 351,
+   "active_runs": 346,
+   "mean_ok": 98.76,
+   "median_ok": 100.0,
+   "mean_ok_pct": 98.76,
+   "budget_hit_runs": 31,
+   "budget_hit_pct": 9.0,
+   "mean_ok_when_budget": 86.77,
+   "mean_ok_when_no_budget": 99.94,
+   "fail_total": 21,
+   "rounds_under_90": 12,
+   "rounds_full_100": 295,
+   "elapsed_p50_s": 14.26,
+   "elapsed_p90_s": 16.39
+  },
+  "last24h": {
+   "runs": 192,
+   "mean_ok": 98.03,
+   "mean_ok_pct": 98.03,
+   "min_ok": 64,
+   "max_ok": 100,
+   "budget_hit_pct": 15.6
+  },
+  "last6h": {
+   "runs": 56,
+   "mean_ok": 96.36,
+   "mean_ok_pct": 96.36,
+   "min_ok": 64,
+   "max_ok": 100,
+   "budget_hit_pct": 32.1
+  },
+  "hourly": [
+   {
+    "hour": "11-27 20",
+    "runs": 6,
+    "mean_ok": 92.3,
+    "budget_hit_pct": 17.0
+   },
+   {
+    "hour": "11-27 21",
+    "runs": 17,
+    "mean_ok": 99.9,
+    "budget_hit_pct": 0.0
+   },
+   {
+    "hour": "11-27 22",
+    "runs": 12,
+    "mean_ok": 100.0,
+    "budget_hit_pct": 0.0
+   },
+   {
+    "hour": "11-27 23",
+    "runs": 12,
+    "mean_ok": 100.0,
+    "budget_hit_pct": 0.0
+   },
+   {
+    "hour": "11-28 00",
+    "runs": 14,
+    "mean_ok": 99.9,
+    "budget_hit_pct": 0.0
+   },
+   {
+    "hour": "11-28 01",
+    "runs": 12,
+    "mean_ok": 100.0,
+    "budget_hit_pct": 0.0
+   },
+   {
+    "hour": "11-28 02",
+    "runs": 12,
+    "mean_ok": 100.0,
+    "budget_hit_pct": 0.0
+   },
+   {
+    "hour": "11-28 03",
+    "runs": 12,
+    "mean_ok": 100.0,
+    "budget_hit_pct": 0.0
+   },
+   {
+    "hour": "11-28 04",
+    "runs": 12,
+    "mean_ok": 99.9,
+    "budget_hit_pct": 0.0
+   },
+   {
+    "hour": "11-28 05",
+    "runs": 12,
+    "mean_ok": 99.9,
+    "budget_hit_pct": 0.0
+   },
+   {
+    "hour": "11-28 06",
+    "runs": 11,
+    "mean_ok": 100.0,
+    "budget_hit_pct": 0.0
+   },
+   {
+    "hour": "11-28 07",
+    "runs": 12,
+    "mean_ok": 99.9,
+    "budget_hit_pct": 0.0
+   },
+   {
+    "hour": "11-28 08",
+    "runs": 10,
+    "mean_ok": 100.0,
+    "budget_hit_pct": 0.0
+   },
+   {
+    "hour": "11-28 09",
+    "runs": 11,
+    "mean_ok": 100.0,
+    "budget_hit_pct": 0.0
+   },
+   {
+    "hour": "11-28 10",
+    "runs": 12,
+    "mean_ok": 100.0,
+    "budget_hit_pct": 0.0
+   },
+   {
+    "hour": "11-28 11",
+    "runs": 12,
+    "mean_ok": 99.8,
+    "budget_hit_pct": 0.0
+   },
+   {
+    "hour": "11-28 12",
+    "runs": 9,
+    "mean_ok": 99.9,
+    "budget_hit_pct": 0.0
+   },
+   {
+    "hour": "11-28 13",
+    "runs": 12,
+    "mean_ok": 100.0,
+    "budget_hit_pct": 0.0
+   },
+   {
+    "hour": "11-28 14",
+    "runs": 10,
+    "mean_ok": 99.7,
+    "budget_hit_pct": 10.0
+   },
+   {
+    "hour": "11-28 15",
+    "runs": 11,
+    "mean_ok": 99.9,
+    "budget_hit_pct": 0.0
+   },
+   {
+    "hour": "11-28 16",
+    "runs": 16,
+    "mean_ok": 96.7,
+    "budget_hit_pct": 19.0
+   },
+   {
+    "hour": "11-28 17",
+    "runs": 12,
+    "mean_ok": 99.6,
+    "budget_hit_pct": 8.0
+   },
+   {
+    "hour": "11-28 18",
+    "runs": 12,
+    "mean_ok": 98.8,
+    "budget_hit_pct": 8.0
+   },
+   {
+    "hour": "11-28 19",
+    "runs": 15,
+    "mean_ok": 94.5,
+    "budget_hit_pct": 33.0
+   },
+   {
+    "hour": "11-28 20",
+    "runs": 4,
+    "mean_ok": 96.5,
+    "budget_hit_pct": 25.0
+   },
+   {
+    "hour": "11-29 04",
+    "runs": 10,
+    "mean_ok": 97.9,
+    "budget_hit_pct": 30.0
+   },
+   {
+    "hour": "11-29 05",
+    "runs": 12,
+    "mean_ok": 97.2,
+    "budget_hit_pct": 33.0
+   },
+   {
+    "hour": "11-29 06",
+    "runs": 11,
+    "mean_ok": 97.7,
+    "budget_hit_pct": 18.0
+   },
+   {
+    "hour": "11-29 07",
+    "runs": 12,
+    "mean_ok": 95.2,
+    "budget_hit_pct": 42.0
+   },
+   {
+    "hour": "11-29 08",
+    "runs": 11,
+    "mean_ok": 93.9,
+    "budget_hit_pct": 36.0
+   }
+  ],
+  "rows": {
+   "total": 106002,
+   "tick": 29477,
+   "tick_pct": 27.81,
+   "buckets": 351,
+   "markets": 302
+  },
+  "top100_crosstab": {
+   "top100=0/has_tick=0": {
+    "rows": 40157,
+    "markets": 273,
+    "event5_rate": 0.0033,
+    "event3_rate": 0.0071,
+    "median_turn_30m_krw": 1111318.7167933134
+   },
+   "top100=0/has_tick=1": {
+    "rows": 5067,
+    "markets": 120,
+    "event5_rate": 0.0057,
+    "event3_rate": 0.016,
+    "median_turn_30m_krw": 2520486.47796353
+   },
+   "top100=1/has_tick=0": {
+    "rows": 10252,
+    "markets": 285,
+    "event5_rate": 0.0033,
+    "event3_rate": 0.0103,
+    "median_turn_30m_krw": 12997346.18467537
+   },
+   "top100=1/has_tick=1": {
+    "rows": 21095,
+    "markets": 128,
+    "event5_rate": 0.0112,
+    "event3_rate": 0.0291,
+    "median_turn_30m_krw": 45953670.602653116
+   }
+  },
+  "event_rows": {
+   "n": 431,
+   "has_tick_pct": 61.72,
+   "in_top100_pct": 62.88,
+   "base_has_tick_pct": 34.17
+  },
+  "coverage_by_rank": {
+   "1-50": {
+    "rows": 15700,
+    "tick_pct": 86.3,
+    "event5_rate": 0.014
+   },
+   "51-83": {
+    "rows": 10330,
+    "tick_pct": 56.1,
+    "event5_rate": 0.0033
+   },
+   "84-100": {
+    "rows": 5317,
+    "tick_pct": 33.0,
+    "event5_rate": 0.0032
+   },
+   "101-150": {
+    "rows": 15106,
+    "tick_pct": 17.5,
+    "event5_rate": 0.003
+   },
+   "151-200": {
+    "rows": 11186,
+    "tick_pct": 7.7,
+    "event5_rate": 0.0035
+   },
+   "201-300": {
+    "rows": 5289,
+    "tick_pct": 3.7,
+    "event5_rate": 0.0032
+   }
+  },
+  "gaps_over_10min": [
+   {
+    "from": "2026-11-28T08:25+09:00",
+    "to": "2026-11-28T08:41+09:00",
+    "minutes": 16
+   },
+   {
+    "from": "2026-11-28T09:00+09:00",
+    "to": "2026-11-28T09:11+09:00",
+    "minutes": 11
+   },
+   {
+    "from": "2026-11-28T20:17+09:00",
+    "to": "2026-11-29T04:03+09:00",
+    "minutes": 466
+   }
+  ],
+  "verdict": "92%→83% 하락은 단일 버킷 두 점 비교로 성립하지 않는다(평균 98.76%, 최근24h 98.03%). 실제 악화는 (a) 최근 6h 예산도달 32%, (b) 11-28 20:17~11-29 04:03 466분 전면 공백이다."
+ },
+ "item3": {
+  "analyzed_symbols_definition": "completed = 그 세션(장중) 1분봉을 가진 종목 · target = 수집기 fetch_log 고유 종목 (research/scan_coverage.py · research/export_dashboard_json.py:scan_coverage_block)",
+  "up": {
+   "watch": 304,
+   "bars_today": 302,
+   "model_scanned_last_round": 289,
+   "dense": 270,
+   "source": "forward_trades_gen3.json last_scan"
+  },
+  "kr": {
+   "watch": 3218,
+   "session_state": "holiday(주말)",
+   "bars_today": 0,
+   "last_round_visited": 112,
+   "round_at": "2026-11-27T15:45:57+09:00",
+   "budget_s": 42.0
+  },
+  "us": {
+   "fetch_log_rows": 2449,
+   "symbols_with_candles": 2419,
+   "universe_pool": 1400,
+   "bars_last_session": 1398,
+   "collector_cycle": 1500,
+   "universe_base": 1400,
+   "universe_dynamic": 100,
+   "candidates": 4675,
+   "market_cap_floor_usd": 6901164646.0,
+   "dollar_volume_floor_usd": 44.84,
+   "build_rule": "시총 상위 1,100 + 나머지에서 price×volume 상위 300 = 1,400 (CORE_US_SYMBOLS 우선)",
+   "explanation": "2,449 = fetch_log 누적 고유 종목(과거 유니버스 포함). 1,400 = 현재 감시 풀. 2,419 = 그중 분봉을 1개라도 가진 종목. 1,398 = 감시 풀 중 마지막 세션 봉 보유."
+  }
+ },
+ "item4": {
+  "current": {
+   "closed": 1993,
+   "wins": 857,
+   "sum_pnl_pct": -258.1662
+  },
+  "by_track": {
+   "UPBIT_GEN3": {
+    "n_closed": 1889,
+    "wins": 821,
+    "sum_pnl_pct": -207.2859,
+    "avg_pnl_pct": -0.1097
+   },
+   "UP_ZVOL_GATE": {
+    "n_closed": 104,
+    "wins": 36,
+    "sum_pnl_pct": -50.8803,
+    "avg_pnl_pct": -0.4892
+   },
+   "UPBIT_GEN2": {
+    "n_closed": 0,
+    "wins": 0,
+    "sum_pnl_pct": 0.0,
+    "avg_pnl_pct": null
+   }
+  },
+  "window_15": {
+   "rank_from": 1958,
+   "rank_to": 1972,
+   "n": 15,
+   "wins": 7,
+   "sum_pnl_pct": -5.941,
+   "mean_pnl_pct": -0.3961,
+   "first_exit": "2026-11-29T05:40:00",
+   "last_exit": "2026-11-29T07:25:00",
+   "by_strategy": {
+    "GEN3": {
+     "n": 13,
+     "wins": 7,
+     "sum_pnl_pct": 0.349
+    },
+    "ZVOL": {
+     "n": 2,
+     "wins": 0,
+     "sum_pnl_pct": -6.29
+    },
+    "GEN2": {
+     "n": 0,
+     "wins": 0,
+     "sum_pnl_pct": 0
+    }
+   },
+   "trades": [
+    {
+     "id": "UP_ZVOL_GATE-00102",
+     "strategy": "ZVOL",
+     "symbol": "KRW-WLFI",
+     "entry_ts": "2026-11-29T05:17:00",
+     "exit_ts": "2026-11-29T05:40:00",
+     "exit_reason": "SL",
+     "pnl_pct": -3.145,
+     "rank": 1958
+    },
+    {
+     "id": "UPBIT_GEN3-01945",
+     "strategy": "GEN3",
+     "symbol": "KRW-ELF",
+     "entry_ts": "2026-11-29T04:04:00",
+     "exit_ts": "2026-11-29T06:00:00",
+     "exit_reason": "120분 만기",
+     "pnl_pct": 0.114,
+     "rank": 1959
+    },
+    {
+     "id": "UPBIT_GEN3-01944",
+     "strategy": "GEN3",
+     "symbol": "KRW-AXIS",
+     "entry_ts": "2026-11-29T04:04:00",
+     "exit_ts": "2026-11-29T06:02:00",
+     "exit_reason": "120분 만기",
+     "pnl_pct": -3.096,
+     "rank": 1960
+    },
+    {
+     "id": "UPBIT_GEN3-01943",
+     "strategy": "GEN3",
+     "symbol": "KRW-ARX",
+     "entry_ts": "2026-11-29T04:04:00",
+     "exit_ts": "2026-11-29T06:04:00",
+     "exit_reason": "120분 만기",
+     "pnl_pct": 3.549,
+     "rank": 1961
+    },
+    {
+     "id": "UPBIT_GEN3-01946",
+     "strategy": "GEN3",
+     "symbol": "KRW-O",
+     "entry_ts": "2026-11-29T04:04:00",
+     "exit_ts": "2026-11-29T06:04:00",
+     "exit_reason": "120분 만기",
+     "pnl_pct": -4.261,
+     "rank": 1962
+    },
+    {
+     "id": "UPBIT_GEN3-01947",
+     "strategy": "GEN3",
+     "symbol": "KRW-PIEVERSE",
+     "entry_ts": "2026-11-29T04:29:00",
+     "exit_ts": "2026-11-29T06:29:00",
+     "exit_reason": "120분 만기",
+     "pnl_pct": -0.2,
+     "rank": 1963
+    },
+    {
+     "id": "UPBIT_GEN3-01948",
+     "strategy": "GEN3",
+     "symbol": "KRW-MMT",
+     "entry_ts": "2026-11-29T04:39:00",
+     "exit_ts": "2026-11-29T06:38:00",
+     "exit_reason": "120분 만기",
+     "pnl_pct": -1.911,
+     "rank": 1964
+    },
+    {
+     "id": "UP_ZVOL_GATE-00103",
+     "strategy": "ZVOL",
+     "symbol": "KRW-WCT",
+     "entry_ts": "2026-11-29T06:39:00",
+     "exit_ts": "2026-11-29T06:41:00",
+     "exit_reason": "SL",
+     "pnl_pct": -3.145,
+     "rank": 1965
+    },
+    {
+     "id": "UPBIT_GEN3-01949",
+     "strategy": "GEN3",
+     "symbol": "KRW-CVC",
+     "entry_ts": "2026-11-29T04:49:00",
+     "exit_ts": "2026-11-29T06:49:00",
+     "exit_reason": "120분 만기",
+     "pnl_pct": 2.54,
+     "rank": 1966
+    },
+    {
+     "id": "UPBIT_GEN3-01950",
+     "strategy": "GEN3",
+     "symbol": "KRW-BSB",
+     "entry_ts": "2026-11-29T04:58:00",
+     "exit_ts": "2026-11-29T06:52:00",
+     "exit_reason": "120분 만기",
+     "pnl_pct": -0.093,
+     "rank": 1967
+    },
+    {
+     "id": "UPBIT_GEN3-01951",
+     "strategy": "GEN3",
+     "symbol": "KRW-ON",
+     "entry_ts": "2026-11-29T04:57:00",
+     "exit_ts": "2026-11-29T06:52:00",
+     "exit_reason": "120분 만기",
+     "pnl_pct": -0.2,
+     "rank": 1968
+    },
+    {
+     "id": "UPBIT_GEN3-01952",
+     "strategy": "GEN3",
+     "symbol": "KRW-TFUEL",
+     "entry_ts": "2026-11-29T04:59:00",
+     "exit_ts": "2026-11-29T06:58:00",
+     "exit_reason": "120분 만기",
+     "pnl_pct": 0.542,
+     "rank": 1969
+    },
+    {
+     "id": "UPBIT_GEN3-01960",
+     "strategy": "GEN3",
+     "symbol": "KRW-MET2",
+     "entry_ts": "2026-11-29T05:35:00",
+     "exit_ts": "2026-11-29T07:07:00",
+     "exit_reason": "120분 만기",
+     "pnl_pct": 0.639,
+     "rank": 1970
+    },
+    {
+     "id": "UPBIT_GEN3-01953",
+     "strategy": "GEN3",
+     "symbol": "KRW-HAEDAL",
+     "entry_ts": "2026-11-29T05:09:00",
+     "exit_ts": "2026-11-29T07:09:00",
+     "exit_reason": "120분 만기",
+     "pnl_pct": 1.241,
+     "rank": 1971
+    },
+    {
+     "id": "UPBIT_GEN3-01955",
+     "strategy": "GEN3",
+     "symbol": "KRW-OPG",
+     "entry_ts": "2026-11-29T05:26:00",
+     "exit_ts": "2026-11-29T07:25:00",
+     "exit_reason": "120분 만기",
+     "pnl_pct": 1.485,
+     "rank": 1972
+    }
+   ]
+  },
+  "trade_level_cum_pnl_pct": {
+   "1957": -255.6112,
+   "1958": -258.7562,
+   "1968": -265.4592,
+   "1972": -261.5522,
+   "1977": -259.2552,
+   "1979": -261.8662
+  },
+  "published_series": [
+   {
+    "snapshot_kst": "2026-11-29 06:03",
+    "closed": 1958,
+    "wins": 840,
+    "sum_pnl_pct": -258.756
+   },
+   {
+    "snapshot_kst": "2026-11-29 06:58",
+    "closed": 1968,
+    "wins": 843,
+    "sum_pnl_pct": -265.458
+   },
+   {
+    "snapshot_kst": "2026-11-29 07:28",
+    "closed": 1972,
+    "wins": 847,
+    "sum_pnl_pct": -255.904
+   },
+   {
+    "snapshot_kst": "2026-11-29 07:33",
+    "closed": 1972,
+    "wins": 847,
+    "sum_pnl_pct": -255.904
+   },
+   {
+    "snapshot_kst": "2026-11-29 07:38",
+    "closed": 1977,
+    "wins": 849,
+    "sum_pnl_pct": -259.255
+   },
+   {
+    "snapshot_kst": "2026-11-29 07:43",
+    "closed": 1979,
+    "wins": 849,
+    "sum_pnl_pct": -261.867
+   }
+  ],
+  "published_minus_tradelevel_at_1972": 5.6482,
+  "ops_research_delta": {
+   "signals": 3,
+   "closed": 7,
+   "wins": 2,
+   "research_snapshot": "2026-11-29T07:33:43+09:00",
+   "cache_age_sec": 609,
+   "ops_snapshot": "2026-11-29T07:43:48+09:00",
+   "seven_closed_ids": [
+    "UPBIT_GEN3-01956",
+    "UP_ZVOL_GATE-00105",
+    "UPBIT_GEN3-01957",
+    "UPBIT_GEN3-01959",
+    "UPBIT_GEN3-01958",
+    "UPBIT_GEN3-01954",
+    "UPBIT_GEN3-01961"
+   ],
+   "seven_closed_wins": 2
+  }
+ },
+ "item5": {
+  "track": "KR 사전등록 Shadow P_PREREG_KR (rule_id PREREG_H60_MOMVOL)",
+  "registered_at": "2026-11-20T22:46:44+09:00",
+  "conditions": "ret60 >= +1.7114% & vcontract >= 1.27803 (사전등록·사후 변경 금지)",
+  "verify_plan": {
+   "min_labelled": 20,
+   "min_days": 2,
+   "reject_precision_below": 0.15,
+   "reject_mean_net_below": -0.5,
+   "fee_pct": 0.41
+  },
+  "prospective": {
+   "n": 3,
+   "tp": 1,
+   "fp": 2,
+   "precision": 0.3333,
+   "wilson95": [
+    0.0615,
+    0.7923
+   ],
+   "all_recorded_at": [
+    "2026-11-25T09:08:18+09:00"
+   ],
+   "signals": [
+    {
+     "symbol": "090710.KQ",
+     "bar_ts": 1795564800,
+     "decision_at": 1795565298,
+     "staleness_sec": 438,
+     "entry_price": 7110.0,
+     "net_pct": 4.59,
+     "fwd_max_pct": 0.0,
+     "price_gain_err_pct": 5.0,
+     "lab": 0,
+     "code": "tp"
+    },
+    {
+     "symbol": "108490.KQ",
+     "bar_ts": 1795564800,
+     "decision_at": 1795565298,
+     "staleness_sec": 438,
+     "entry_price": 292500.0,
+     "net_pct": -1.4356,
+     "fwd_max_pct": 0.1678,
+     "price_gain_err_pct": 4.8322,
+     "lab": 0,
+     "code": "time"
+    },
+    {
+     "symbol": "278470.KS",
+     "bar_ts": 1795564800,
+     "decision_at": 1795565298,
+     "staleness_sec": 438,
+     "entry_price": 272500.0,
+     "net_pct": 4.59,
+     "fwd_max_pct": 7.4545,
+     "price_gain_err_pct": 2.4545,
+     "lab": 1,
+     "code": "tp"
+    }
+   ]
+  },
+  "late_observation": 10,
+  "scan_runs_total": 15,
+  "last_scan_at": "2026-11-25T09:08:18+09:00",
+  "prod_state": {
+   "next_stage": "rotate",
+   "last_scan_at": "2026-11-25T09:08:18+09:00",
+   "last_scan_added": "13"
+  },
+  "us_prod_state": {
+   "next_stage": "rotate",
+   "last_scan_at": "2026-11-24T05:38:39+09:00"
+  },
+  "kr_panel": {
+   "rows": 145963,
+   "last_bar_kst": "2026-11-25T13:59:00+09:00"
+  },
+  "rule_base_rate": {
+   "panel_rows_since_1115": 95464,
+   "rows_meeting_both": 273,
+   "rate": 0.00286
+  },
+  "recent_runs": [
+   {
+    "at": "2026-11-25T12:07:57+09:00",
+    "stage": "shadow_evaluate",
+    "sec": 0.04,
+    "status": "ok"
+   },
+   {
+    "at": "2026-11-25T10:37:48+09:00",
+    "stage": "shadow_settle",
+    "sec": 0.2,
+    "status": "ok"
+   },
+   {
+    "at": "2026-11-25T09:08:18+09:00",
+    "stage": "shadow_scan",
+    "sec": 9.87,
+    "status": "ok"
+   },
+   {
+    "at": "2026-11-25T07:08:16+09:00",
+    "stage": "shadow_sync",
+    "sec": 0.12,
+    "status": null
+   },
+   {
+    "at": "2026-11-24T09:08:16+09:00",
+    "stage": "shadow_evaluate",
+    "sec": 0.07,
+    "status": "ok"
+   }
+  ],
+  "cause": "KR rotate 가 ingest_partial 로 끝나 next_stage=rotate 에 고정 → shadow_scan 단계로 진행하지 못함. KR 연구 패널 마지막 봉 2026-11-25 13:59 이후 신규 적재 없음."
+ },
+ "item6": {
+  "note": "요구된 열을 그대로 채우되, 측정되지 않은 칸은 0으로 덮지 않고 \"미측정\"과 사유를 적는다. 비용 차감 손익은 원장 pnl_pct(이미 왕복비용 차감) 또는 각 Shadow 의 net 기준이다.",
+  "columns": [
+   "전략",
+   "상태·근거",
+   "n(청산)",
+   "비용차감 평균(%/건)",
+   "95% CI",
+   "승률(%)",
+   "PF",
+   "Recall@K",
+   "선행시간",
+   "상승률 예측오차",
+   "상위 거래 의존도",
+   "24h/72h OOS 성숙",
+   "판정"
+  ],
+  "rows": [
+   {
+    "strategy": "GEN3 (UP_MR120) 현행 전진",
+    "status": "운영 전진검증(비거래)",
+    "n": 1889,
+    "net_mean_pct": -0.1097,
+    "ci95": "최근 보관창 589건 -0.233 [-0.503, +0.044]",
+    "win_rate": 43.5,
+    "pf": null,
+    "recall_at_k": "미측정",
+    "lead_time": "미측정",
+    "upside_error": "미측정",
+    "top_dependence": "최근 창 상위3 제외 -0.603%(2x2 A 기준)",
+    "oos": "11일(11-18~)",
+    "verdict": "손실 지속",
+    "source": "state/forward_trades_gen3.json stats / latest.json 07:43"
+   },
+   {
+    "strategy": "ZVOL gate",
+    "status": "운영 전진검증(비거래)",
+    "n": 104,
+    "net_mean_pct": -0.489,
+    "ci95": "[-1.14, +0.16]",
+    "win_rate": 34.6,
+    "pf": null,
+    "recall_at_k": "미측정",
+    "lead_time": "미측정",
+    "upside_error": "미측정",
+    "top_dependence": "미측정",
+    "oos": "11일",
+    "verdict": "손실 지속",
+    "source": "state/forward_trades_zvol.json"
+   },
+   {
+    "strategy": "GEN2",
+    "status": "운영(신호 0)",
+    "n": 0,
+    "net_mean_pct": null,
+    "ci95": null,
+    "win_rate": null,
+    "pf": null,
+    "recall_at_k": "미측정",
+    "lead_time": "미측정",
+    "upside_error": "미측정",
+    "top_dependence": "미측정",
+    "oos": "없음",
+    "verdict": "표본 없음",
+    "source": "forward_trades_gen2.json"
+   },
+   {
+    "strategy": "P100 R2 장세게이트",
+    "status": "Shadow(11-28 09:34 등록)",
+    "n": 285,
+    "net_mean_pct": -0.618,
+    "ci95": "미산출(전진 2일) · B−A +0.0786",
+    "win_rate": 33.7,
+    "pf": 0.334,
+    "recall_at_k": "미측정(차단 게이트)",
+    "lead_time": "미측정",
+    "upside_error": "미측정",
+    "top_dependence": "미측정",
+    "oos": "전진 2일 + 과거 11일(1,708건 Δ+0.0876)",
+    "verdict": "관측 중(승격 조건 200건·5일 미충족)",
+    "source": "🔬-p100-장세게이트-r2-shadow/state/*.json"
+   },
+   {
+    "strategy": "GEN3 2x2 D15/H24",
+    "status": "Shadow(11-28 15:14 등록)",
+    "n": 442,
+    "net_mean_pct": -0.556,
+    "ci95": "[-0.646, -0.471] (C: -0.502 [-0.861,-0.055] n=128)",
+    "win_rate": 31.5,
+    "pf": 0.375,
+    "recall_at_k": "미측정",
+    "lead_time": "미측정",
+    "upside_error": "미측정",
+    "top_dependence": "상위3 제외 -0.603%",
+    "oos": "2일(24h 팔은 미청산)",
+    "verdict": "손실 · 24h 팔 미성숙",
+    "source": "🔬-gen3-2x2-.../state/gen3_2x2_shadow.json"
+   },
+   {
+    "strategy": "GEN3 A/B 눌림제거",
+    "status": "Shadow(11-28 17:00 등록)",
+    "n": 4,
+    "net_mean_pct": 0.6,
+    "ci95": "미산출(성숙 4건)",
+    "win_rate": 25.0,
+    "pf": null,
+    "recall_at_k": "미측정",
+    "lead_time": "55.1분(n=1)",
+    "upside_error": "미측정",
+    "top_dependence": "미측정",
+    "oos": "1일",
+    "verdict": "표본부족",
+    "source": "🔬-gen3-a-b-눌림제거-shadow/state/gen3_ab_shadow.json"
+   },
+   {
+    "strategy": "GEN3 트레일3 청산 A/B",
+    "status": "Shadow(11-28 18:01 등록)",
+    "n": 100,
+    "net_mean_pct": -1.121,
+    "ci95": "[-1.130, -1.070] (A 만기 -1.26)",
+    "win_rate": 23.0,
+    "pf": 0.2,
+    "recall_at_k": "미측정",
+    "lead_time": "미측정",
+    "upside_error": "미측정",
+    "top_dependence": "미측정",
+    "oos": "2일",
+    "verdict": "열등",
+    "source": "🔬-gen3-트레일3-청산-ab-shadow/state/*.json"
+   },
+   {
+    "strategy": "P91 상승지속(눌림 재개)",
+    "status": "Shadow(11-27 07:57 등록)",
+    "n": 34,
+    "net_mean_pct": -0.922,
+    "ci95": "미산출(34건)",
+    "win_rate": 26.5,
+    "pf": null,
+    "recall_at_k": "미측정",
+    "lead_time": "행동가능 창 중앙 -139초",
+    "upside_error": "실현 +2.04% vs 참조 3.38%(예측식 없음)",
+    "top_dependence": "미측정",
+    "oos": "2일",
+    "verdict": "집행 불가(수신 지연)",
+    "source": "🔬-p91-up-상승지속-shadow/state/p91_up_shadow.json"
+   },
+   {
+    "strategy": "P110 C3 (TP3/60m)",
+    "status": "Shadow(11-29 07:39 등록)",
+    "n": 1,
+    "net_mean_pct": 2.814,
+    "ci95": "과거 3일 23건 +0.360 [+0.280, +0.426] / Shadow 1건",
+    "win_rate": 100.0,
+    "pf": null,
+    "recall_at_k": "미측정",
+    "lead_time": "미측정(관측 지연 139초)",
+    "upside_error": "미측정",
+    "top_dependence": "미측정",
+    "oos": "3일(과거)+수시간(전진)",
+    "verdict": "HOLD(다중비교 105회·표본 23건)",
+    "source": "🔬-p110-c3-tp3-60m-shadow/state/*.json · p110 리포트"
+   },
+   {
+    "strategy": "P101 깊은할인 트레일12",
+    "status": "Shadow(11-28 14:36 등록)",
+    "n": 0,
+    "net_mean_pct": null,
+    "ci95": null,
+    "win_rate": null,
+    "pf": null,
+    "recall_at_k": "미측정",
+    "lead_time": "미측정",
+    "upside_error": "미측정",
+    "top_dependence": "미측정",
+    "oos": "없음",
+    "verdict": "실행 정지(ticks 4, obs 0)",
+    "source": "🔬-p101-깊은할인-트레일-shadow/state/*.json"
+   },
+   {
+    "strategy": "P101c 급급 가속전조",
+    "status": "Shadow(실행 중)",
+    "n": 0,
+    "net_mean_pct": null,
+    "ci95": null,
+    "win_rate": null,
+    "pf": null,
+    "recall_at_k": "미측정",
+    "lead_time": "미측정",
+    "upside_error": "미측정",
+    "top_dependence": "미측정",
+    "oos": "없음",
+    "verdict": "신호 0건",
+    "source": "🔬-p101c-급등-가속전조-shadow/state/shadow.json"
+   },
+   {
+    "strategy": "ENTRY_GAP R2",
+    "status": "Shadow(11-26 17:10 등록)",
+    "n": 80,
+    "net_mean_pct": 0.683,
+    "ci95": "[-0.107, +0.921] (C +0.998 [+0.079, +1.505] n=40)",
+    "win_rate": 73.7,
+    "pf": 2.257,
+    "recall_at_k": "미측정",
+    "lead_time": "미측정",
+    "upside_error": "미측정",
+    "top_dependence": "상위3 제외 +0.311%",
+    "oos": "80/200 성숙 · 4/10 일블록",
+    "verdict": "진행 중(중간값)",
+    "source": "🔬-up-shadow-entry-gap-r2/state/shadow_entry_gap_status.json"
+   },
+   {
+    "strategy": "P1/P2 독립 Shadow",
+    "status": "운영 연결 Shadow",
+    "n": 23,
+    "net_mean_pct": -0.855,
+    "ci95": "미산출(P1 -1.983 n=7 · P2 -0.855 n=16)",
+    "win_rate": 23.0,
+    "pf": null,
+    "recall_at_k": "미측정",
+    "lead_time": "판단→수신 지연 중앙 78초",
+    "upside_error": "미측정",
+    "top_dependence": "미측정",
+    "oos": "7일(원장) · 인과위반 거부 102건",
+    "verdict": "표본부족·손실",
+    "source": "🔬-p1-p2-독립-shadow-전진/state/prospective_shadow.db"
+   },
+   {
+    "strategy": "P78 패턴",
+    "status": "Shadow(전진)",
+    "n": 58,
+    "net_mean_pct": -0.722,
+    "ci95": "미산출",
+    "win_rate": 29.3,
+    "pf": null,
+    "recall_at_k": "미측정",
+    "lead_time": "미측정",
+    "upside_error": "미측정",
+    "top_dependence": "미측정",
+    "oos": "수일",
+    "verdict": "손실",
+    "source": "🔬-p78-shadow-전진/state/p78_shadow.db exits"
+   },
+   {
+    "strategy": "미시구조 규칙(P107 280조합)",
+    "status": "연구(6시간 표본)",
+    "n": 164,
+    "net_mean_pct": -0.03,
+    "ci95": "최고 규칙 -0.03 [-0.56, +0.53] · CI 하한>0 0/560",
+    "win_rate": 39.8,
+    "pf": null,
+    "recall_at_k": "Recall@20 3.31%(갭+RS) vs 무작위 1.24%",
+    "lead_time": "미측정",
+    "upside_error": "미측정",
+    "top_dependence": "상위3 제외 -10.028%p(94차 GEN3)",
+    "oos": "33시간(1시간 퍼지)",
+    "verdict": "매수 자동화 REJECT",
+    "source": "research/reports/p107_upbit_micro_cross_section_20261129.md"
+   }
+  ],
+  "still_unmeasured": [
+   "Recall@K: 전략별 사전 후보 원장이 없어 분모가 정의되지 않음(전진 원장은 체결만 기록)",
+   "선행시간: P91(음수)·GEN3 A/B(55.1분, n=1) 외 미측정",
+   "상승률 예측오차: 신호별 예상상승률 모델이 없음(P91 참조값만 존재)",
+   "상위 거래 의존도: 장기 표본이 있는 GEN3/P107 에서만 계산 가능",
+   "24h/72h 성숙 OOS: 등록 1~4일짜리 Shadow 가 대부분"
+  ]
+ },
+ "discrepancies": [
+  {
+   "audit": "체결강도 수집률 92%→83% 하락(-9%p)",
+   "fact": "실측 평균 98.8%(346회차) · 최근24h 98.0% · 최근6h 96.4%. 92와 83은 서로 다른 단일 버킷 값이며 하락 추세가 아니다.",
+   "verdict": "사실 아님(표현 오류)",
+   "evidence": "micro_runs 351회차"
+  },
+  {
+   "audit": "미시구조 100,868행(+6,946)",
+   "fact": "07:43 공개 시점 stats 값과 일치. 08:57 현재 106,002행.",
+   "verdict": "맞음"
+  },
+  {
+   "audit": "UP 청산 1,957→1,972 · -0.294%p",
+   "fact": "1,972는 07:28·07:33 스냅숏이고 07:43은 1,979/849/-261.867. 15건의 거래 단위 합계는 -5.941%p.",
+   "verdict": "건수·승수 맞음 / 손익 차분 틀림",
+   "evidence": "item4"
+  },
+  {
+   "audit": "신규 독립 미래 예측 3건(적중1·오탐2)",
+   "fact": "KR P_PREREG_KR 사전등록 Shadow. 3건 모두 11-25 09:08 한 회차 기록.",
+   "verdict": "맞음"
+  },
+  {
+   "audit": "analyzed_symbols는 분봉 확보 여부",
+   "fact": "정의 그대로(scan_coverage completed).",
+   "verdict": "맞음"
+  },
+  {
+   "audit": "운영·연구 장부 신호3·청산7·승리2 차이",
+   "fact": "연구 캐시(07:33:43, 609초 전) vs 운영(07:43). 7건은 07:26~07:39 청산분과 일치. 실제 불일치 아님.",
+   "verdict": "맞음(원인=TTL 시차)"
+  },
+  {
+   "audit": "US 2,449 vs 1,400",
+   "fact": "2,449=fetch_log 누적 고유, 1,400=현재 감시 풀(시총 상위 1,100+거래대금 상위 300).",
+   "verdict": "맞음(설명 보강)"
+  },
+  {
+   "audit": "미시구조 예산 도달 지속",
+   "fact": "346회차 중 31회(9.0%), 최근 6h 32.1%. 예산 도달 회차 평균 86.8%.",
+   "verdict": "맞음(최근 악화)"
+  },
+  {
+   "audit": "UP 원천 DB 고유 행 수 측정 시간 초과",
+   "fact": "공개 장부 candles_1m_query_by_market upbit=SUM(candles_saved), COUNT(*)는 kr/us만 — 정의 혼합이 필드에 그대로 표기됨.",
+   "verdict": "맞음"
+  }
+ ]
+}

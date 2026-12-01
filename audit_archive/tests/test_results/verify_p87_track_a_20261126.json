@@ -1,0 +1,279 @@
+{
+ "kind": "verify_p87_track_a_20261126",
+ "at_kst": "2026-11-26T10:27:00+09:00",
+ "total": 22,
+ "pass": 22,
+ "fail": 0,
+ "tests": [
+  {
+   "id": "V01",
+   "name": "라이브 실측: 374.63MiB·2,728,890행·보조저장 없음·quick_check ok",
+   "ok": true,
+   "detail": {
+    "bytes": 392826880,
+    "mib": 374.63,
+    "rows": 2728890,
+    "journal_mode": "delete",
+    "aux": [],
+    "quick_check": "ok"
+   }
+  },
+  {
+   "id": "V02",
+   "name": "수집기 쓰기 정지 실측: 마지막 쓰기 10:14:19, 이후 10:16:46~10:19:12 무변화",
+   "ok": true,
+   "detail": {
+    "last_write_kst": "2026-11-26T10:14:19+09:00",
+    "gate_end_kst": "2026-11-26T10:15:00+09:00",
+    "stable_samples": [
+     "10:16:46",
+     "10:17:48",
+     "10:19:12"
+    ],
+    "safe_start": "10:16"
+   }
+  },
+  {
+   "id": "V03",
+   "name": "백업 일관성: 6.26s, 행수·내용·수신기록 지문",
+   "ok": true,
+   "detail": {
+    "seconds": 6.26,
+    "rows": 2674896,
+    "receipts": 2235614,
+    "content_sha256": "4d06594a628f3d1c5d9d2c3ad3414e4f930480f9af05afdaa8389d0367eb07ae",
+    "receipts_sha256": "7fe5a1cccd7895953c5567688e3cc930c4cc36f696ca356755d4139f30cd5ccc"
+   }
+  },
+  {
+   "id": "V04",
+   "name": "분할 합계 = 원본",
+   "ok": true,
+   "detail": {
+    "live": 1942966,
+    "archive": 731930,
+    "source": 2674896
+   }
+  },
+  {
+   "id": "V05",
+   "name": "고유 키: 겹침 0·누락 0·초과 0",
+   "ok": true,
+   "detail": {
+    "overlap": 0,
+    "missing": 0,
+    "extra": 0,
+    "union": 2674896
+   }
+  },
+  {
+   "id": "V06",
+   "name": "내용 지문 일치(전체 행)",
+   "ok": true,
+   "detail": {
+    "rows": 2674896,
+    "sha": "4d06594a628f3d1c",
+    "seconds": 32.7
+   }
+  },
+  {
+   "id": "V07",
+   "name": "종목별 커서 보존",
+   "ok": true,
+   "detail": {
+    "symbols": 2362,
+    "cursor_mismatch": 0
+   }
+  },
+  {
+   "id": "V08",
+   "name": "최초 수신 기록 보존",
+   "ok": true,
+   "detail": {
+    "symbols": 1973,
+    "first_mismatch": 0,
+    "receipts_sum_ok": true,
+    "overlap": 0
+   }
+  },
+  {
+   "id": "V09",
+   "name": "스키마 동일·quick_check ok",
+   "ok": true,
+   "detail": {
+    "schema": true,
+    "tables": true,
+    "quick": true
+   }
+  },
+  {
+   "id": "V10",
+   "name": "쓰기 시험",
+   "ok": true,
+   "detail": {
+    "rows_before": 1942966,
+    "rows_after": 1942967,
+    "receipts_before": 1947166,
+    "receipts_after": 1947167,
+    "dup_ignored": true,
+    "first_value_kept": true,
+    "cleanup_restores": true,
+    "quick_check": "ok"
+   }
+  },
+  {
+   "id": "V11",
+   "name": "직전 유입 병합 500+100·손실 0",
+   "ok": true,
+   "detail": {
+    "attempts": [
+     {
+      "attempt": 0,
+      "candles": 500,
+      "receipts": 500,
+      "at_kst": "2026-11-26T09:36:55+09:00"
+     },
+     {
+      "attempt": 1,
+      "candles": 100,
+      "receipts": 100,
+      "at_kst": "2026-11-26T09:36:58+09:00"
+     }
+    ],
+    "reconcile": {
+     "candles": 0,
+     "receipts": 0,
+     "seconds": 24.2
+    }
+   }
+  },
+  {
+   "id": "V12",
+   "name": "재조정이 아카이브 행을 라이브로 되돌리지 않음",
+   "ok": true,
+   "detail": {
+    "reconcile_candles": 0
+   }
+  },
+  {
+   "id": "V13",
+   "name": "원자 교체",
+   "ok": true,
+   "detail": {
+    "swap_seconds": 0.018,
+    "old_live_bytes": 384614400,
+    "hist_mib": 82.703
+   }
+  },
+  {
+   "id": "V14",
+   "name": "원복(백업 복원) 지문 일치",
+   "ok": true,
+   "detail": {
+    "restored_path": "<WORKSPACE>/research/.p87_track_a/work_dry/restored.db",
+    "rows": 2674896,
+    "content_sha_matches_backup": true,
+    "receipts_sha_matches_backup": true,
+    "quick_check": "ok",
+    "file_sha_matches_backup": true,
+    "PASS": true
+   }
+  },
+  {
+   "id": "V15",
+   "name": "교체 후 첫 정상 수집(실제 수집기 1회)",
+   "ok": true,
+   "detail": {
+    "exit_code": 1,
+    "seconds": 38.4,
+    "rows_added": 1476,
+    "receipts_added": 1586,
+    "dup": 0,
+    "qc": "ok"
+   }
+  },
+  {
+   "id": "V16",
+   "name": "절체 후 예상 용량",
+   "ok": true,
+   "detail": {
+    "live_mib": 292.012,
+    "live_rows": 1996960,
+    "hist_mib": 82.703,
+    "headroom_mib": 219.99
+   }
+  },
+  {
+   "id": "V17",
+   "name": "512MiB 백업: quick_check·integrity_check 통과",
+   "ok": true,
+   "detail": {
+    "quick_check": "ok(1.2s)",
+    "integrity_check": "ok(17.3s)",
+    "page_count": 131072,
+    "bytes": 536870912
+   }
+  },
+  {
+   "id": "V18",
+   "name": "512MiB 백업: 전 페이지 도달·손상 0",
+   "ok": true,
+   "detail": {
+    "reachable_pages": 131072,
+    "pages_in_file": 131072,
+    "bad": 0,
+    "candles_cells": 5360371,
+    "tail_orphan": 0
+   }
+  },
+  {
+   "id": "V19",
+   "name": "457종목 분류: ①457/②0/③0",
+   "ok": true,
+   "detail": {
+    "summary": {
+     "①복구분": 457
+    },
+    "bars_reg": 143701
+   }
+  },
+  {
+   "id": "V20",
+   "name": "457종목 백필 +49,711행·중복 0·457/457 보유",
+   "ok": true,
+   "detail": {
+    "inserted": 49711,
+    "skipped": 93990,
+    "rows_after": 2728890,
+    "dup": 0,
+    "qc": "ok",
+    "live_1125_reg_bars": 584271
+   }
+  },
+  {
+   "id": "V21",
+   "name": "오래된 백필 아카이브 적재 격리 시험",
+   "ok": true,
+   "detail": {
+    "to_live": 4054,
+    "to_archive": 2875,
+    "live_delta_rows": 4054,
+    "live_delta_bytes": 634880,
+    "dup_live": 0,
+    "new_overlap": 0,
+    "note": null
+   }
+  },
+  {
+   "id": "V22",
+   "name": "트랙B/C 수치 교차",
+   "ok": true,
+   "detail": {
+    "B": 17701,
+    "C": 17426,
+    "cursor_rows": 295,
+    "actual_reinsert": 17406
+   }
+  }
+ ]
+}

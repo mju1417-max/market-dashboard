@@ -1,0 +1,466 @@
+{
+ "generated_at": "2026-12-01T20:51:24+09:00",
+ "note": "동결 전략의 상태 원본에서 spec/config/verify_plan 만 뽑은 스냅숏. 전체 상태는 forward/ 아래 각 파일.",
+ "daily_swing": {
+  "spec": {
+   "KR_M": {
+    "market": "KR",
+    "label": "KR 급락반등 정밀",
+    "H": 10,
+    "tp": 0.05,
+    "cost": 0.0025,
+    "conds": [
+     [
+      "r5",
+      "<=",
+      -0.075
+     ],
+     [
+      "rs5",
+      ">=",
+      -0.03
+     ],
+     [
+      "gap1",
+      ">=",
+      0.01
+     ]
+    ]
+   },
+   "KR_S": {
+    "market": "KR",
+    "label": "KR 급락반등 완화",
+    "H": 10,
+    "tp": 0.05,
+    "cost": 0.0025,
+    "conds": [
+     [
+      "r5",
+      "<=",
+      -0.05
+     ],
+     [
+      "rs5",
+      ">=",
+      -0.05
+     ],
+     [
+      "gap1",
+      ">=",
+      0.005
+     ]
+    ]
+   },
+   "US": {
+    "market": "US",
+    "label": "US 급락반등",
+    "H": 10,
+    "tp": 0.05,
+    "cost": 0.0015,
+    "conds": [
+     [
+      "r5",
+      "<=",
+      -0.05
+     ],
+     [
+      "rs5",
+      ">=",
+      -0.05
+     ],
+     [
+      "gap1",
+      ">=",
+      0.02
+     ]
+    ]
+   },
+   "UP": {
+    "market": "UP",
+    "label": "UP 신고가 돌파",
+    "H": 5,
+    "tp": 0.05,
+    "cost": 0.0045,
+    "conds": [
+     [
+      "hh60",
+      ">=",
+      -0.03
+     ],
+     [
+      "vratio5",
+      ">=",
+      1.6
+     ],
+     [
+      "c_ma20",
+      ">",
+      0.0
+     ],
+     [
+      "idx_ma60",
+      ">",
+      0.0
+     ]
+    ]
+   },
+   "US_HGB_E": {
+    "market": "US",
+    "label": "US HGB분류 상위2%",
+    "H": 10,
+    "tp": 0.1,
+    "cost": 0.0015,
+    "conds": [],
+    "filters": "daily",
+    "p120": "research/reports/p120_long_horizon_mlp_swing_20261129.md §7 E · §10",
+    "p120_oos": "+2.03%/건 (CI +0.71~+3.24, 470건/221일, 승률 65.1%, 상위5일 제외 +1.62%, 5슬롯 +93% MDD −30.6%)",
+    "model": {
+     "key": "p120_usd_hgb_clf",
+     "kind": "clf",
+     "pct": 2.0,
+     "lookback_bars": 320,
+     "target": "hit_flag",
+     "label": {
+      "H": 10,
+      "TP": 0.05
+     }
+    }
+   }
+  },
+  "slots": 5,
+  "weight": 0.2
+ },
+ "kr_1h_swing": {
+  "spec": {
+   "KR_INDEXDIP_RANGE": {
+    "label": "KR 주력 시장급락+레인지",
+    "role": "주력",
+    "H": 72,
+    "tp": 0.1,
+    "cost": 0.0025,
+    "conds": [
+     [
+      "idx_r24",
+      "<=",
+      -0.035364
+     ],
+     [
+      "rng24",
+      ">=",
+      0.21448
+     ]
+    ],
+    "p119": "research/reports/p119_intraday_swing_long_discovery_20261129.md §6.1",
+    "p119_oos": "+2.02%/건 (CI +0.48~+3.38, 3,917건/83일, 승률 62%, 5슬롯 +80% MDD −17%)"
+   },
+   "KR_BREAK_VR25": {
+    "label": "KR 돌파+거래량",
+    "role": "후보(전진검증)",
+    "H": 72,
+    "tp": 0.1,
+    "cost": 0.0025,
+    "conds": [
+     [
+      "hh120",
+      ">=",
+      -0.005
+     ],
+     [
+      "vr6_24",
+      ">=",
+      2.5
+     ]
+    ],
+    "p119": "research/reports/p119_intraday_swing_long_discovery_20261129.md §6.3",
+    "p119_oos": "+2.37%/건 (CI +0.57~+4.08, 133건/93일, 승률 60%, 5슬롯 +82% MDD −10%)"
+   },
+   "KR_PARAB_H72": {
+    "label": "KR 파라볼릭 모멘텀",
+    "role": "후보(전진검증)",
+    "H": 72,
+    "tp": 0.1,
+    "cost": 0.0025,
+    "conds": [
+     [
+      "rng24",
+      ">=",
+      0.21448
+     ],
+     [
+      "hh24",
+      ">=",
+      -0.0046083
+     ]
+    ],
+    "p119": "research/reports/p119_intraday_swing_long_discovery_20261129.md §6.4",
+    "p119_oos": "+1.36%/건 (CI +0.18~+2.46, 660건/184일, 승률 57%, 5슬롯 +143% MDD −40%)"
+   },
+   "KR_INDEXDIP_MLP_A": {
+    "label": "KR 급락∩MLP알파 상위1%",
+    "role": "P120 A(전진검증)",
+    "H": 72,
+    "tp": 0.1,
+    "cost": 0.0025,
+    "conds": [
+     [
+      "idx_r24",
+      "<=",
+      -0.035364
+     ],
+     [
+      "rng24",
+      ">=",
+      0.21448
+     ]
+    ],
+    "p119": null,
+    "p119_oos": null,
+    "p120": "research/reports/p120_long_horizon_mlp_swing_20261129.md §7 A · §10",
+    "p120_oos": "+3.39%/건 (CI +1.74~+4.89, 406건/74일, 승률 67.2%, 상위5일 제외 +2.23%, 5슬롯 +144% MDD −20.7%) · 규칙 단독 +1.99% 대비 +1.40%p",
+    "model": {
+     "key": "p120_kr1h_mlp_alpha",
+     "kind": "mlp_alpha",
+     "pct": 1.0,
+     "lookback_bars": 520,
+     "target": "day_neutral_payoff",
+     "label": {
+      "H": 72,
+      "TP": 0.1
+     }
+    }
+   }
+  },
+  "slots": 5
+ },
+ "us_1h_mlp": {
+  "spec": {
+   "US_1H_HGB_Z": {
+    "label": "US P121 알파 상위1%",
+    "role": "P121 Z(경계 후보 · 전진검증)",
+    "H": 72,
+    "tp": 0.1,
+    "cost": 0.0015,
+    "pct": 1.0,
+    "min_n": 50,
+    "lookback_bars": 520,
+    "model": {
+     "key": "p121_us1h_alpha4810",
+     "pct": 1.0,
+     "min_n": 50,
+     "lookback_bars": 520
+    },
+    "p121": "research/reports/p121_us_1h_mlp_swing_20261130.md §7·§9",
+    "p121_oos": "A(하루 전체 순위) +0.71%/건 (CI +0.01~+1.36, 1,424건/252일) · B(봉 마감 누적 순위, 이 액션) +0.55%/건 (CI −0.11~+1.21, 1,284건/249일, 상위5일 제외 +0.29%, 5슬롯 +64% MDD −40%)"
+   }
+  },
+  "slots": 5
+ },
+ "p110_c3": {
+  "rule_id": "P108_WATCH_TP3_60M",
+  "config": {
+   "conditions": [
+    {
+     "feature": "dist_high60",
+     "op": "<=",
+     "thr": -0.012048192322254181
+    },
+    {
+     "feature": "ret60",
+     "op": ">=",
+     "thr": 0.010204081423580647
+    },
+    {
+     "feature": "ret15",
+     "op": ">=",
+     "thr": 0.012121211737394333
+    }
+   ],
+   "condition_text": "dist_high60 ≤ −1.2048% & ret60 ≥ +1.0204% & ret15 ≥ +1.2121%",
+   "entry": "판단 시각(실수신) 이후 첫 1분봉 시가 · 5분 내 봉 없으면 EXPIRED_NO_FILL",
+   "exit": "+3.00% 지정 매도(터치=체결 가정) · 미체결 시 60분 시점 종가 · 손절 없음",
+   "cost": "실측 스프레드(수신 가능 스냅숏) + 왕복 0.10%; 없으면 직전 24시간 스프레드 중앙값 + 0.10%",
+   "budget_per_day": 10,
+   "cooldown_min": 30,
+   "universe": "업비트 KRW 전 종목(fetch_log, 스테이블 제외)",
+   "note": "비거래·관측 전용. 실주문·추천발송·예산집행 없음."
+  },
+  "verdict_plan": {
+   "maturity": "청산 표본 ≥100건 또는 경과 14일 중 먼저 오는 쪽, 그리고 관측일 ≥5일",
+   "pass_": "일 블록 95% CI 하한 > 0 AND 일평균 t-CI 하한 > 0 AND 상위 3건 제외 평균 > 0",
+   "reject": "누적 평균 < 0 또는 CI 상한 < 0 또는 연속 10일 일평균 < 0",
+   "record": "건당 손실 꼬리(최악 5건)·동시 보유 최대·일별 체결 수·실측 스프레드 비중"
+  }
+ },
+ "p113": {
+  "rule_id": "P108_P113_TP5_120M",
+  "config": {
+   "conditions": [
+    {
+     "feature": "ret_from_open",
+     "op": ">=",
+     "thr": 0.032188840210437775
+    },
+    {
+     "feature": "ret60",
+     "op": ">=",
+     "thr": 0.046296294778585434
+    }
+   ],
+   "condition_text": "ret_from_open ≥ 3.2189% & ret60 ≥ 4.6296%",
+   "feature_def": "ret60 = c[i]/c[i-60]-1 · ret_from_open = c[i]/c[anchor]-1 · anchor = 같은 세션(3분 초과 공백 분리)에서 KST 자정 이후 첫 봉 (엔진 dsys 동일)",
+   "entry": "판단 시각(실수신) 이후 첫 1분봉 시가 · 3분 내 봉 없으면 EXPIRED_NO_FILL",
+   "exit": "+5.00% 지정 매도(터치=체결 가정) · 미터치 시 120분 시점 종가 · 손절 없음",
+   "cost": "실측 스프레드(micro → HF) + 왕복 0.10%; 없으면 보수 0.60%(엔진 규약)",
+   "budget_per_day": 10,
+   "cooldown_min": 30,
+   "slots": 3,
+   "universe": "업비트 KRW 전 종목(fetch_log, 스테이블 제외)",
+   "note": "비거래·관측 전용. 실주문·추천발송·예산집행 없음."
+  },
+  "verdict_plan": {
+   "maturity": "청산 표본 ≥100건 또는 경과 14일 중 먼저 오는 쪽, 그리고 관측일 ≥5일",
+   "pass_": "거래 일블록 95% CI 하한 > 0 AND 일평균 t-CI 하한 > 0 AND 에피소드 95% CI 하한 > 0 AND 상위 3건 제외 평균 > 0",
+   "reject": "누적 평균 < 0 또는 CI 상한 < 0 또는 연속 10일 일평균 < 0",
+   "record": "건당 손실 꼬리(최악 5건)·동시 보유 최대·일별 체결 수·실측 스프레드 비중·TP 적중률·보수 대안(120분 종가) 평균·MAE"
+  }
+ },
+ "p101c": {
+  "rule_id": "P101C_UP_ACCEL_PRE_R1",
+  "summary": {
+   "at": "2026-11-29T07:21:26",
+   "rule": "P101C_UP_ACCEL_PRE_R1",
+   "version": "p101c/1.0.0",
+   "tier": "전진검증 중 · 비거래",
+   "n_signals": 4,
+   "n_filled": 4,
+   "n_unfilled": 0,
+   "n_closed": 2,
+   "fills_in_900": 4,
+   "fillable_rate": 1.0,
+   "hit_target_rate": 0.0,
+   "mfe_p50_pct": 0.4878,
+   "cost_pct": 0.2,
+   "pnl_per_trade_pct": -2.3483,
+   "ci_low": -3.8741,
+   "ci_high": -0.8226,
+   "win_rate": 0.0,
+   "n_days": 1,
+   "day_blocks": [
+    {
+     "day": "2026-11-29",
+     "n": 2,
+     "mean": -2.3483
+    }
+   ],
+   "events": {
+    "n": 1,
+    "PRE": 0,
+    "DURING": 0,
+    "NONE": 1
+   },
+   "pre_capture_rate": 0.0,
+   "lead_p50_min": null,
+   "verdict": "전진검증 중 · 비거래",
+   "verdict_need": {
+    "labelled": "2/200",
+    "days": "1/10",
+    "ci_low": -3.8741
+   },
+   "verify_plan": {
+    "min_labelled": 200,
+    "min_days": 10,
+    "ci_lower_gt": 0.0,
+    "vs_baseline": "기존 GEN3 원장(같은 창) 비용 차감 손익 대비 개선",
+    "note": "101차 사전등록 — 비거래 관측 전용. live_enabled=false 유지, 승격 없음."
+   },
+   "expected_rise": {
+    "per_signal_model": "미측정",
+    "reference_max_rise_pct": 1.46,
+    "reference_version": "P101C_EXPUP_REF1",
+    "reference_basis": "101차 과거재생(11-25~28) — 신호 후 진입~60분 실현 최고가 상승폭 중앙값 1.46%",
+    "note": "신호별 예측식 없음 — 판단 시점 값은 미측정으로 남기고 참조·실현만 비교한다."
+   }
+  }
+ },
+ "gen3_2x2": {
+  "rule_id": "GEN3_2X2_D15_H24",
+  "config": {
+   "universe": "업비트 KRW 전 종목(fetch_log, KRW-USDT/USDC 제외)",
+   "gen3": "pos<=0.15 (KST 00:00 누적 레인지) & ret60<=-1.5% & 60분거래대금>=1,000만원, 30분 쿨다운",
+   "highs": "직전 1,440분 고점(신호봉 제외) — t 까지 마감·최초수신 봉만",
+   "filter_pct": -15.0,
+   "excluded": [
+    "-10%",
+    "-20%",
+    "R2 결합"
+   ],
+   "entry": "판단 이후 시작 첫 1분봉 시가, 15분 내 미체결은 no_fill",
+   "hold_a_min": 120,
+   "hold_b_min": 1440,
+   "cost": "수수료 0.05%/편도 + 슬리피지 0.05%/편도(호가 관측 시 스프레드 절반과 max, 중복차감 없음)",
+   "order_krw_assumed": 1000000.0,
+   "slot_caps": [
+    3
+   ],
+   "initial_capital": 100.0,
+   "alert_budgets": [
+    1,
+    3,
+    5,
+    10
+   ],
+   "book_source": "upbit_micro.db:micro_5m(5분) — 매도잔량 미저장, 매수5단 깊이를 프록시로 사용"
+  },
+  "verify_plan": {
+   "min_common_matured": 200,
+   "min_time_blocks": 10,
+   "progress_check_days": 7,
+   "criteria": [
+    "① 공통 성숙 후보 200건 이상(D 체결 표본 포함)",
+    "② 독립 시간 블록(KST 일) 10개 이상",
+    "③ D − A 일블록 부트스트랩 95% CI 하한 > 0",
+    "④ D 비용 차감 평균 > 0",
+    "⑤ D 미체결률 50% 미만(체결 표본이 결론을 지탱)"
+   ],
+   "note": "7일은 진행 점검용. D 의 체결 표본이 부족하면 판정을 유보한다. +2.81%(−15%·24h)는 149건의 **과거 모의** 결과이며 전진 근거가 아니다."
+  }
+ },
+ "gen3_trail3": {
+  "rule_id": "GEN3_EXIT_AB_TRAIL3",
+  "definition": {
+   "A": "현행 GEN3 만기 청산 — 진입 후 최대 120분, 만기 봉 종가(현행 마지막 가용 봉)",
+   "B": "진입 후 분봉 종가 고점 대비 −3% 하락 시 청산, 최대 120분",
+   "entry": "동일 신규 GEN3(UP_MR120) — pos≤0.15 & ret60≤−1.5% & 거래대금60분≥1,000만원, 종목별 30분 쿨다운, 판단 후 첫 봉 시가 진입, 15분 내 미체결은 no_fill",
+   "cost_bid": "매수 ask·매도 bid(호가 관측) — 미관측이면 0.05% 슬리피지",
+   "cost_flat": "원장과 같은 왕복 0.20%(수수료 0.05%×2 + 슬리피지 0.05%×2)",
+   "slots": "동일 초기자본 100.0% · 3슬롯 · 비복리 · 건당 자본/3",
+   "excluded": "R2·pos 차단 없음(이번 비교 범위 밖)"
+  }
+ },
+ "gen3_ab": {
+  "rule_id": "GEN3_AB_NO_RET60",
+  "config": {
+   "universe": "업비트 KRW 전 종목(fetch_log, KRW-USDT/USDC 제외)",
+   "arm_a": "pos<=0.15 (KST 00:00 누적 레인지) & ret60<=-1.5% & 60분거래대금>=1,000만원",
+   "arm_b": "pos<=0.15 & 60분거래대금>=1,000만원  (A 에서 ret60 조건만 제거)",
+   "rank": "회차 안 60분 거래대금 내림차순(동률 종목명) — 두 팔 동일 척도",
+   "cooldown_sec": 1800,
+   "budgets": [
+    5,
+    10
+   ],
+   "allocation": "온라인 순차 — 회차 도착 순서, 회차 안 순위 순서, 그 KST 일자 K건 도달 시까지",
+   "entry": "판단 시각(봉 마감·최초 수신 중 늦은 시각) 이후 시작하는 첫 1분봉 시가, 15분 내 미체결은 no_fill",
+   "checkpoints_min": [
+    15,
+    30,
+    60
+   ],
+   "cost": "수수료 0.05%/편도 + 슬리피지 0.05%/편도(호가 관측 시 스프레드 절반과 max, 중복차감 없음)",
+   "book_source": "upbit_micro.db:micro_5m 양방향(매수·매도 5단 잔량·스프레드)",
+   "capture_rule": "추격 = 신호봉 종가가 직전 60봉 최저가 대비 +2.0% 이상 **또는** 60분 수익률 +1.5% 이상(이미 오르는 중). 그 외 = 사전포착. 단계(phase): pullback=ret60≤−1.5% · neutral=−1.5%<ret60<+1.5% · rising=추격",
+   "surge_rule": "급등 사건 = 고가 ≥ 직전 60봉 최저가×1.05 첫 터치(종목별 30분 중복 제거). 포착 = 같은 종목 알림이 [기저−30분, 발생+3분] 안 + 진입가 ≤ 기저×1.05.",
+   "order_krw_assumed": 1000000.0
+  }
+ }
+}

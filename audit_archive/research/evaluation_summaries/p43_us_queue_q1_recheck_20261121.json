@@ -1,0 +1,1199 @@
+{
+ "version": "us_queue_walkforward_q1/1.0.0",
+ "generated_at": "2026-11-21 09:52:57 KST",
+ "question": "Q1: 미국 동적 큐 — 시간순 워크포워드에서 안 A/B/C/B+C 중 무엇이 사전포착에 유리한가",
+ "window": {
+  "since": "2026-11-18 09:48:00",
+  "until": "2026-11-21 09:43:00",
+  "rounds": 864,
+  "round_min": 5,
+  "receipt_from": "2026-11-21 04:08:07",
+  "receipt_to": "2026-11-21 09:49:20",
+  "bars_loaded": 1536824,
+  "receipts": 256920,
+  "pool_loaded": 1500,
+  "pool_size_declared": 1500,
+  "note": "워크포워드 창은 봉 데이터 구간(최근 3.0일)이다. 수신 기록(bar_receipts)은 약 5.7시간치만 보존되어 **지연 실측·모델 검증**에만 썼다."
+ },
+ "collection_lag": {
+  "source": "bar_receipts: (종목, 수신시각) 묶음에서 가장 새 봉의 마감 대비 지연",
+  "n": 10011,
+  "median_s": 68,
+  "p10_s": 20,
+  "p90_s": 3203,
+  "p99_s": 7426,
+  "within_60s": 0.4492,
+  "within_300s": 0.7406,
+  "meaning": "방문 직후 받은 봉은 중앙 68s 만에 손에 들어온다 → '방문 시각에 봉을 본다'는 모델의 근거."
+ },
+ "model_check": {
+  "window": [
+   "2026-11-21 04:08:07",
+   "2026-11-21 09:49:20"
+  ],
+  "research60_real_gap_median_s": 300,
+  "research60_sim_gap_median_s": 300.0,
+  "sim_visit_to_nearest_real_receipt": {
+   "n": 4020,
+   "median_s": 265.0,
+   "p90_s": 867
+  },
+  "note": "시뮬레이션 A 의 방문 시각과 실제 수신 묶음 시각의 차이(초). 작을수록 방문 모델이 실제 수집기와 맞다."
+ },
+ "budget": {
+  "req_per_round": 220,
+  "source": "queue_stats 실측 처리량 기반(정책별 총 요청 동일)",
+  "chart_sec": 0.09,
+  "spark_sec": 0.121
+ },
+ "design": {
+  "event_definition": "5분 수익률(close/close[-5]-1) ≥ +5% 첫 돌파, 가격 ≥ $1, 거래량 > 0, 종목별 30분 독립",
+  "pre_signal_rule": "5분 수익률 ≥ +3% (모든 정책 동일 규칙). 사건 시작 30분 전 구간에서만 사전 신호로 인정",
+  "detection": "정책이 그 봉을 **실제로 fetch 한 라운드 시각**. 봉 마감 전에는 볼 수 없다(봉 마감 ≤ 방문 시각)",
+  "pre_capture": "감지 시각 < 사건 봉 마감 시각 (엄격 비교). 상위 k 목록 포함은 감지로 세지 않는다",
+  "policies": {
+   "A": "Hot85(스크리너 movers) + 연구60 + 일반 순환, cap 280",
+   "B": "spark 20종목 배치로 전 종목 감시(close 전용) + chart는 연구60·움직인 종목, cap 280",
+   "C": "관측분 기반 동적 점수 상위 120 + 최소순환 3h 보장 + 연구60 + 나머지 순환",
+   "BC": "spark 전 종목 감시 + 동적 점수 상위 120 chart 적재"
+  },
+  "no_leakage": "미래 누출 0: 정책의 특징량·점수는 **자기 마지막 방문 시각까지**의 봉만 쓴다. 미방문 구간은 모른다. 정답 사건만 전체 봉에서 계산하고, 감지는 관측분으로만 판정한다.",
+  "simulated": "4종 큐의 방문 순서·감지·포착률은 **시뮬레이션**이다(운영 코드·예산 무변경)"
+ },
+ "measured": {
+  "api": {
+   "chart_1": {
+    "status": 200,
+    "bytes": 37077,
+    "sec": 0.09
+   },
+   "spark_20": {
+    "status": 200,
+    "bytes": 166482,
+    "sec": 0.121
+   },
+   "chart_bytes_measured": 37077,
+   "chart_sec_measured": 0.09,
+   "spark_bytes_per_symbol": 8324.1,
+   "spark_sec_per_call": 0.121
+  },
+  "chart_sec": 0.09,
+  "chart_bytes": 37077,
+  "spark_sec": 0.121,
+  "spark_bytes_per_symbol": 8324.1,
+  "queue_stats": {
+   "processed": 220,
+   "cap": 250,
+   "tag_counts": {
+    "hot": 86,
+    "res": 47,
+    "rot": 87
+   },
+   "elapsed_s": 38.06,
+   "avg_req_sec": 0.1121,
+   "lag_research_median_s": 0.0,
+   "lag_other_p90_s": 6330.3
+  },
+  "bars_in_db": 5263402,
+  "db_span": [
+   "2026-11-09 23:30:00",
+   "2026-11-21 09:47:59"
+  ]
+ },
+ "results": {
+  "A": {
+   "events_total_eligible": 44,
+   "events_after_window_start": 44,
+   "events_evaluable": 44,
+   "events_unevaluable": 0,
+   "events_pre_captured": 14,
+   "pre_capture_rate": 0.3182,
+   "lead_capture_rate": {
+    "5m": 0.2955,
+    "10m": 0.25,
+    "15m": 0.2045,
+    "30m": 0.0
+   },
+   "late_detected": 27,
+   "missed": 3,
+   "first_detection_delay": {
+    "n": 41,
+    "median_s": 120,
+    "mean_s": 425.9,
+    "p90_s": 3120,
+    "min_s": -1740,
+    "max_s": 3420,
+    "negative_note": "음수 = 사건 시작 전에 감지(사전포착). 양수 = 사건이 이미 시작된 뒤에 감지."
+   },
+   "lead_stats": {
+    "n": 14,
+    "median_s": 1110.0,
+    "max_s": 1740
+   },
+   "api": {
+    "rounds": 864,
+    "requests": 190080,
+    "bytes_total": 7148484576,
+    "runtime_s": 17146.1,
+    "req_per_round": 220.0,
+    "runtime_per_round_s": 19.84,
+    "within_budget": true,
+    "sim_wall_s": 0.9
+   },
+   "symbol_max_gap": {
+    "n": 1500,
+    "median_s": 5700.0,
+    "p90_s": 5700,
+    "max_s": 6000
+   },
+   "research60_freshness": {
+    "n": 60,
+    "median_gap_s": 300.0,
+    "p90_gap_s": 300,
+    "max_gap_s": 300,
+    "note": "연구 60종목의 **방문 간격**(초). 신선도=간격이 작을수록 좋다. 420초 게이트 통과 여부는 간격≤420."
+   },
+   "pool_coverage": {
+    "pool_size": 1500,
+    "symbols_per_round_mean": 217,
+    "full_cycle_min": 95.0,
+    "full_cycle_basis": "종목별 방문 간격의 중앙값(현실적 순환 주기)",
+    "observed_at_least_once": 1500,
+    "coverage_ratio": 1.0
+   }
+  },
+  "B": {
+   "events_total_eligible": 44,
+   "events_after_window_start": 44,
+   "events_evaluable": 44,
+   "events_unevaluable": 0,
+   "events_pre_captured": 2,
+   "pre_capture_rate": 0.0455,
+   "lead_capture_rate": {
+    "5m": 0.0455,
+    "10m": 0.0227,
+    "15m": 0.0227,
+    "30m": 0.0
+   },
+   "late_detected": 4,
+   "missed": 38,
+   "first_detection_delay": {
+    "n": 6,
+    "median_s": 360.0,
+    "mean_s": 470,
+    "p90_s": 2280,
+    "min_s": -1560,
+    "max_s": 2280,
+    "negative_note": "음수 = 사건 시작 전에 감지(사전포착). 양수 = 사건이 이미 시작된 뒤에 감지."
+   },
+   "lead_stats": {
+    "n": 2,
+    "median_s": 1020.0,
+    "max_s": 1560
+   },
+   "api": {
+    "rounds": 864,
+    "requests": 190080,
+    "bytes_total": 15433040160.0,
+    "runtime_s": 19116.0,
+    "req_per_round": 220.0,
+    "runtime_per_round_s": 22.12,
+    "within_budget": true,
+    "sim_wall_s": 0.6
+   },
+   "symbol_max_gap": {
+    "n": 1500,
+    "median_s": 96000.0,
+    "p90_s": 158700,
+    "max_s": 160200
+   },
+   "research60_freshness": {
+    "n": 60,
+    "median_gap_s": 300.0,
+    "p90_gap_s": 300,
+    "max_gap_s": 300,
+    "note": "연구 60종목의 **방문 간격**(초). 신선도=간격이 작을수록 좋다. 420초 게이트 통과 여부는 간격≤420."
+   },
+   "pool_coverage": {
+    "pool_size": 1500,
+    "symbols_per_round_mean": 145,
+    "full_cycle_min": 1600.0,
+    "full_cycle_basis": "종목별 방문 간격의 중앙값(현실적 순환 주기)",
+    "observed_at_least_once": 1500,
+    "coverage_ratio": 1.0
+   }
+  },
+  "C": {
+   "events_total_eligible": 44,
+   "events_after_window_start": 44,
+   "events_evaluable": 44,
+   "events_unevaluable": 0,
+   "events_pre_captured": 20,
+   "pre_capture_rate": 0.4545,
+   "lead_capture_rate": {
+    "5m": 0.3636,
+    "10m": 0.3182,
+    "15m": 0.2955,
+    "30m": 0.0
+   },
+   "late_detected": 17,
+   "missed": 7,
+   "first_detection_delay": {
+    "n": 37,
+    "median_s": -60,
+    "mean_s": -42.2,
+    "p90_s": 2220,
+    "min_s": -1740,
+    "max_s": 3600,
+    "negative_note": "음수 = 사건 시작 전에 감지(사전포착). 양수 = 사건이 이미 시작된 뒤에 감지."
+   },
+   "lead_stats": {
+    "n": 20,
+    "median_s": 1290.0,
+    "max_s": 1740
+   },
+   "api": {
+    "rounds": 864,
+    "requests": 190080,
+    "bytes_total": 7047596160,
+    "runtime_s": 17107.2,
+    "req_per_round": 220.0,
+    "runtime_per_round_s": 19.8,
+    "within_budget": true,
+    "sim_wall_s": 1.1
+   },
+   "symbol_max_gap": {
+    "n": 1500,
+    "median_s": 8700.0,
+    "p90_s": 9300,
+    "max_s": 11100
+   },
+   "research60_freshness": {
+    "n": 60,
+    "median_gap_s": 300.0,
+    "p90_gap_s": 300,
+    "max_gap_s": 300,
+    "note": "연구 60종목의 **방문 간격**(초). 신선도=간격이 작을수록 좋다. 420초 게이트 통과 여부는 간격≤420."
+   },
+   "pool_coverage": {
+    "pool_size": 1500,
+    "symbols_per_round_mean": 220,
+    "full_cycle_min": 145.0,
+    "full_cycle_basis": "종목별 방문 간격의 중앙값(현실적 순환 주기)",
+    "observed_at_least_once": 1500,
+    "coverage_ratio": 1.0
+   }
+  },
+  "BC": {
+   "events_total_eligible": 44,
+   "events_after_window_start": 44,
+   "events_evaluable": 44,
+   "events_unevaluable": 0,
+   "events_pre_captured": 2,
+   "pre_capture_rate": 0.0455,
+   "lead_capture_rate": {
+    "5m": 0.0455,
+    "10m": 0.0227,
+    "15m": 0.0227,
+    "30m": 0.0
+   },
+   "late_detected": 4,
+   "missed": 38,
+   "first_detection_delay": {
+    "n": 6,
+    "median_s": 360.0,
+    "mean_s": 470,
+    "p90_s": 2280,
+    "min_s": -1560,
+    "max_s": 2280,
+    "negative_note": "음수 = 사건 시작 전에 감지(사전포착). 양수 = 사건이 이미 시작된 뒤에 감지."
+   },
+   "lead_stats": {
+    "n": 2,
+    "median_s": 1020.0,
+    "max_s": 1560
+   },
+   "api": {
+    "rounds": 864,
+    "requests": 190080,
+    "bytes_total": 15433040160.0,
+    "runtime_s": 19116.0,
+    "req_per_round": 220.0,
+    "runtime_per_round_s": 22.12,
+    "within_budget": true,
+    "sim_wall_s": 0.9
+   },
+   "symbol_max_gap": {
+    "n": 1500,
+    "median_s": 96000.0,
+    "p90_s": 158700,
+    "max_s": 160200
+   },
+   "research60_freshness": {
+    "n": 60,
+    "median_gap_s": 300.0,
+    "p90_gap_s": 300,
+    "max_gap_s": 300,
+    "note": "연구 60종목의 **방문 간격**(초). 신선도=간격이 작을수록 좋다. 420초 게이트 통과 여부는 간격≤420."
+   },
+   "pool_coverage": {
+    "pool_size": 1500,
+    "symbols_per_round_mean": 145,
+    "full_cycle_min": 1600.0,
+    "full_cycle_basis": "종목별 방문 간격의 중앙값(현실적 순환 주기)",
+    "observed_at_least_once": 1500,
+    "coverage_ratio": 1.0
+   }
+  }
+ },
+ "results_watch_channel": {
+  "B": {
+   "channel": "spark 전 종목 감시(close 전용)",
+   "events_evaluable": 44,
+   "events_pre_captured": 23,
+   "pre_capture_rate": 0.5227,
+   "lead_capture_rate": {
+    "5m": 0.4318,
+    "10m": 0.3636,
+    "15m": 0.3182,
+    "30m": 0.0
+   },
+   "first_detection_delay": {
+    "n": 44,
+    "median_s": -60.0,
+    "p90_s": 120,
+    "min_s": -1740,
+    "max_s": 240
+   },
+   "caveat": "close 만 보므로 거래량·OHLC 조건을 못 쓰고, 캔들 적재도 못 한다(감지≠검증 가능한 신호)."
+  },
+  "BC": {
+   "channel": "spark 전 종목 감시(close 전용)",
+   "events_evaluable": 44,
+   "events_pre_captured": 23,
+   "pre_capture_rate": 0.5227,
+   "lead_capture_rate": {
+    "5m": 0.4318,
+    "10m": 0.3636,
+    "15m": 0.3182,
+    "30m": 0.0
+   },
+   "first_detection_delay": {
+    "n": 44,
+    "median_s": -60.0,
+    "p90_s": 120,
+    "min_s": -1740,
+    "max_s": 240
+   },
+   "caveat": "close 만 보므로 거래량·OHLC 조건을 못 쓰고, 캔들 적재도 못 한다(감지≠검증 가능한 신호)."
+  }
+ },
+ "events": {
+  "total": 44,
+  "after_window_start": 44,
+  "detail": [
+   {
+    "sym": "SLS",
+    "event_at": "2026-11-19 00:11:00",
+    "px": 20.065,
+    "ret5": 0.0516,
+    "det": {
+     "A": "2026-11-19 00:13:00",
+     "B": null,
+     "C": "2026-11-19 00:13:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": -120,
+     "B": null,
+     "C": -120,
+     "BC": null
+    }
+   },
+   {
+    "sym": "SLS",
+    "event_at": "2026-11-19 01:22:00",
+    "px": 20.36,
+    "ret5": 0.061,
+    "det": {
+     "A": "2026-11-19 01:23:00",
+     "B": null,
+     "C": "2026-11-19 01:23:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": -60,
+     "B": null,
+     "C": -60,
+     "BC": null
+    }
+   },
+   {
+    "sym": "GMM",
+    "event_at": "2026-11-19 01:30:00",
+    "px": 1.86,
+    "ret5": 0.0695,
+    "det": {
+     "A": "2026-11-19 01:23:00",
+     "B": null,
+     "C": "2026-11-19 01:23:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": 420,
+     "B": null,
+     "C": 420,
+     "BC": null
+    }
+   },
+   {
+    "sym": "AKAN",
+    "event_at": "2026-11-19 01:51:00",
+    "px": 3.47,
+    "ret5": 0.071,
+    "det": {
+     "A": "2026-11-19 01:38:00",
+     "B": null,
+     "C": "2026-11-19 02:18:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": 780,
+     "B": null,
+     "C": -1620,
+     "BC": null
+    }
+   },
+   {
+    "sym": "AKAN",
+    "event_at": "2026-11-19 02:32:00",
+    "px": 3.635,
+    "ret5": 0.0659,
+    "det": {
+     "A": "2026-11-19 02:28:00",
+     "B": null,
+     "C": "2026-11-19 02:28:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": 240,
+     "B": null,
+     "C": 240,
+     "BC": null
+    }
+   },
+   {
+    "sym": "AKAN",
+    "event_at": "2026-11-19 03:07:00",
+    "px": 4.02,
+    "ret5": 0.0521,
+    "det": {
+     "A": "2026-11-19 02:38:00",
+     "B": null,
+     "C": "2026-11-19 02:38:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": 1740,
+     "B": null,
+     "C": 1740,
+     "BC": null
+    }
+   },
+   {
+    "sym": "AKAN",
+    "event_at": "2026-11-19 03:53:00",
+    "px": 4.01,
+    "ret5": 0.0665,
+    "det": {
+     "A": "2026-11-19 03:28:00",
+     "B": null,
+     "C": "2026-11-19 03:28:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": 1500,
+     "B": null,
+     "C": 1500,
+     "BC": null
+    }
+   },
+   {
+    "sym": "AKAN",
+    "event_at": "2026-11-19 04:45:00",
+    "px": 4.27,
+    "ret5": 0.0921,
+    "det": {
+     "A": "2026-11-19 04:28:00",
+     "B": null,
+     "C": "2026-11-19 04:28:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": 1020,
+     "B": null,
+     "C": 1020,
+     "BC": null
+    }
+   },
+   {
+    "sym": "AKAN",
+    "event_at": "2026-11-19 05:25:00",
+    "px": 4.47,
+    "ret5": 0.0517,
+    "det": {
+     "A": "2026-11-19 04:58:00",
+     "B": null,
+     "C": "2026-11-19 04:58:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": 1620,
+     "B": null,
+     "C": 1620,
+     "BC": null
+    }
+   },
+   {
+    "sym": "SLS",
+    "event_at": "2026-11-19 23:34:00",
+    "px": 16.135,
+    "ret5": 0.0546,
+    "det": {
+     "A": "2026-11-20 00:18:00",
+     "B": null,
+     "C": "2026-11-19 23:08:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": -2640,
+     "B": null,
+     "C": 1560,
+     "BC": null
+    }
+   },
+   {
+    "sym": "BRBR",
+    "event_at": "2026-11-19 23:36:00",
+    "px": 14.04,
+    "ret5": 0.0517,
+    "det": {
+     "A": "2026-11-19 23:38:00",
+     "B": null,
+     "C": null,
+     "BC": null
+    },
+    "lead_s": {
+     "A": -120,
+     "B": null,
+     "C": null,
+     "BC": null
+    }
+   },
+   {
+    "sym": "WMG",
+    "event_at": "2026-11-19 23:36:00",
+    "px": 33.18,
+    "ret5": 0.0584,
+    "det": {
+     "A": "2026-11-20 00:33:00",
+     "B": "2026-11-19 23:43:00",
+     "C": "2026-11-19 23:38:00",
+     "BC": "2026-11-19 23:43:00"
+    },
+    "lead_s": {
+     "A": -3420,
+     "B": -420,
+     "C": -120,
+     "BC": -420
+    }
+   },
+   {
+    "sym": "INHD",
+    "event_at": "2026-11-19 23:37:00",
+    "px": 3.12,
+    "ret5": 0.054,
+    "det": {
+     "A": "2026-11-19 23:48:00",
+     "B": null,
+     "C": "2026-11-19 23:38:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": -660,
+     "B": null,
+     "C": -60,
+     "BC": null
+    }
+   },
+   {
+    "sym": "VVV",
+    "event_at": "2026-11-19 23:43:00",
+    "px": 36.495,
+    "ret5": 0.0511,
+    "det": {
+     "A": "2026-11-19 23:43:00",
+     "B": null,
+     "C": "2026-11-20 00:33:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": 0,
+     "B": null,
+     "C": -3000,
+     "BC": null
+    }
+   },
+   {
+    "sym": "SVRA",
+    "event_at": "2026-11-19 23:50:00",
+    "px": 5.035,
+    "ret5": 0.0511,
+    "det": {
+     "A": "2026-11-19 23:43:00",
+     "B": null,
+     "C": "2026-11-20 00:13:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": 420,
+     "B": null,
+     "C": -1380,
+     "BC": null
+    }
+   },
+   {
+    "sym": "INSM",
+    "event_at": "2026-11-20 00:05:00",
+    "px": 128.03,
+    "ret5": 0.0556,
+    "det": {
+     "A": "2026-11-20 00:18:00",
+     "B": null,
+     "C": null,
+     "BC": null
+    },
+    "lead_s": {
+     "A": -780,
+     "B": null,
+     "C": null,
+     "BC": null
+    }
+   },
+   {
+    "sym": "SEAT",
+    "event_at": "2026-11-20 00:35:00",
+    "px": 1.869,
+    "ret5": 0.0614,
+    "det": {
+     "A": "2026-11-20 00:13:00",
+     "B": "2026-11-20 01:13:00",
+     "C": null,
+     "BC": "2026-11-20 01:13:00"
+    },
+    "lead_s": {
+     "A": 1320,
+     "B": -2280,
+     "C": null,
+     "BC": -2280
+    }
+   },
+   {
+    "sym": "AKAN",
+    "event_at": "2026-11-20 00:52:00",
+    "px": 3.695,
+    "ret5": 0.0788,
+    "det": {
+     "A": null,
+     "B": null,
+     "C": "2026-11-20 00:48:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": null,
+     "B": null,
+     "C": 240,
+     "BC": null
+    }
+   },
+   {
+    "sym": "GMM",
+    "event_at": "2026-11-20 00:58:00",
+    "px": 2.091,
+    "ret5": 0.0843,
+    "det": {
+     "A": "2026-11-20 00:48:00",
+     "B": null,
+     "C": "2026-11-20 00:48:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": 600,
+     "B": null,
+     "C": 600,
+     "BC": null
+    }
+   },
+   {
+    "sym": "GMM",
+    "event_at": "2026-11-20 02:09:00",
+    "px": 1.58,
+    "ret5": 0.0823,
+    "det": {
+     "A": "2026-11-20 01:43:00",
+     "B": null,
+     "C": "2026-11-20 01:43:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": 1560,
+     "B": null,
+     "C": 1560,
+     "BC": null
+    }
+   },
+   {
+    "sym": "SEAT",
+    "event_at": "2026-11-20 02:48:00",
+    "px": 1.97,
+    "ret5": 0.0531,
+    "det": {
+     "A": "2026-11-20 03:08:00",
+     "B": null,
+     "C": "2026-11-20 02:23:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": -1200,
+     "B": null,
+     "C": 1500,
+     "BC": null
+    }
+   },
+   {
+    "sym": "GMM",
+    "event_at": "2026-11-20 02:53:00",
+    "px": 1.791,
+    "ret5": 0.0535,
+    "det": {
+     "A": "2026-11-20 02:33:00",
+     "B": null,
+     "C": "2026-11-20 02:28:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": 1200,
+     "B": null,
+     "C": 1500,
+     "BC": null
+    }
+   },
+   {
+    "sym": "SEAT",
+    "event_at": "2026-11-20 04:09:00",
+    "px": 1.905,
+    "ret5": 0.0824,
+    "det": {
+     "A": "2026-11-20 04:38:00",
+     "B": null,
+     "C": "2026-11-20 04:13:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": -1740,
+     "B": null,
+     "C": -240,
+     "BC": null
+    }
+   },
+   {
+    "sym": "AKAN",
+    "event_at": "2026-11-20 04:19:00",
+    "px": 3.14,
+    "ret5": 0.0753,
+    "det": {
+     "A": "2026-11-20 04:58:00",
+     "B": "2026-11-20 03:53:00",
+     "C": "2026-11-20 03:53:00",
+     "BC": "2026-11-20 03:53:00"
+    },
+    "lead_s": {
+     "A": -2340,
+     "B": 1560,
+     "C": 1560,
+     "BC": 1560
+    }
+   },
+   {
+    "sym": "AKAN",
+    "event_at": "2026-11-20 05:30:00",
+    "px": 3.639,
+    "ret5": 0.0607,
+    "det": {
+     "A": null,
+     "B": null,
+     "C": "2026-11-20 05:08:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": null,
+     "B": null,
+     "C": 1320,
+     "BC": null
+    }
+   },
+   {
+    "sym": "GAP",
+    "event_at": "2026-11-20 23:31:00",
+    "px": 21.11,
+    "ret5": 0.0619,
+    "det": {
+     "A": "2026-11-20 23:33:00",
+     "B": null,
+     "C": null,
+     "BC": null
+    },
+    "lead_s": {
+     "A": -120,
+     "B": null,
+     "C": null,
+     "BC": null
+    }
+   },
+   {
+    "sym": "AKAN",
+    "event_at": "2026-11-20 23:35:00",
+    "px": 5.125,
+    "ret5": 0.0523,
+    "det": {
+     "A": "2026-11-20 23:18:00",
+     "B": null,
+     "C": "2026-11-20 23:18:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": 1020,
+     "B": null,
+     "C": 1020,
+     "BC": null
+    }
+   },
+   {
+    "sym": "EVH",
+    "event_at": "2026-11-20 23:36:00",
+    "px": 3.772,
+    "ret5": 0.0535,
+    "det": {
+     "A": "2026-11-20 23:38:00",
+     "B": null,
+     "C": null,
+     "BC": null
+    },
+    "lead_s": {
+     "A": -120,
+     "B": null,
+     "C": null,
+     "BC": null
+    }
+   },
+   {
+    "sym": "NTLA",
+    "event_at": "2026-11-20 23:36:00",
+    "px": 9.953,
+    "ret5": 0.0565,
+    "det": {
+     "A": "2026-11-20 23:38:00",
+     "B": null,
+     "C": "2026-11-20 23:43:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": -120,
+     "B": null,
+     "C": -420,
+     "BC": null
+    }
+   },
+   {
+    "sym": "OPEN",
+    "event_at": "2026-11-20 23:36:00",
+    "px": 1.475,
+    "ret5": 0.0573,
+    "det": {
+     "A": "2026-11-20 23:48:00",
+     "B": null,
+     "C": "2026-11-20 23:38:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": -720,
+     "B": null,
+     "C": -120,
+     "BC": null
+    }
+   },
+   {
+    "sym": "POST",
+    "event_at": "2026-11-20 23:36:00",
+    "px": 84.475,
+    "ret5": 0.0944,
+    "det": {
+     "A": "2026-11-20 23:38:00",
+     "B": null,
+     "C": "2026-11-20 23:53:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": -120,
+     "B": null,
+     "C": -1020,
+     "BC": null
+    }
+   },
+   {
+    "sym": "UTI",
+    "event_at": "2026-11-20 23:36:00",
+    "px": 20.55,
+    "ret5": 0.0689,
+    "det": {
+     "A": "2026-11-20 23:38:00",
+     "B": null,
+     "C": "2026-11-21 00:13:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": -120,
+     "B": null,
+     "C": -2220,
+     "BC": null
+    }
+   },
+   {
+    "sym": "SVRA",
+    "event_at": "2026-11-20 23:37:00",
+    "px": 4.49,
+    "ret5": 0.0602,
+    "det": {
+     "A": "2026-11-21 00:03:00",
+     "B": null,
+     "C": "2026-11-20 23:13:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": -1560,
+     "B": null,
+     "C": 1440,
+     "BC": null
+    }
+   },
+   {
+    "sym": "BLTE",
+    "event_at": "2026-11-20 23:38:00",
+    "px": 130.805,
+    "ret5": 0.0549,
+    "det": {
+     "A": "2026-11-21 00:33:00",
+     "B": null,
+     "C": "2026-11-21 00:38:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": -3300,
+     "B": null,
+     "C": -3600,
+     "BC": null
+    }
+   },
+   {
+    "sym": "BSP",
+    "event_at": "2026-11-20 23:38:00",
+    "px": 43.92,
+    "ret5": 0.0787,
+    "det": {
+     "A": "2026-11-21 00:33:00",
+     "B": null,
+     "C": "2026-11-21 00:38:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": -3300,
+     "B": null,
+     "C": -3600,
+     "BC": null
+    }
+   },
+   {
+    "sym": "GVA",
+    "event_at": "2026-11-20 23:38:00",
+    "px": 115.0,
+    "ret5": 0.0514,
+    "det": {
+     "A": null,
+     "B": "2026-11-20 23:43:00",
+     "C": null,
+     "BC": "2026-11-20 23:43:00"
+    },
+    "lead_s": {
+     "A": null,
+     "B": -300,
+     "C": null,
+     "BC": -300
+    }
+   },
+   {
+    "sym": "ABVX",
+    "event_at": "2026-11-20 23:59:00",
+    "px": 71.495,
+    "ret5": 0.0762,
+    "det": {
+     "A": "2026-11-21 00:18:00",
+     "B": null,
+     "C": "2026-11-21 00:23:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": -1140,
+     "B": null,
+     "C": -1440,
+     "BC": null
+    }
+   },
+   {
+    "sym": "INHD",
+    "event_at": "2026-11-21 00:11:00",
+    "px": 2.31,
+    "ret5": 0.0845,
+    "det": {
+     "A": "2026-11-21 01:03:00",
+     "B": "2026-11-21 00:03:00",
+     "C": "2026-11-21 00:03:00",
+     "BC": "2026-11-21 00:03:00"
+    },
+    "lead_s": {
+     "A": -3120,
+     "B": 480,
+     "C": 480,
+     "BC": 480
+    }
+   },
+   {
+    "sym": "SEAT",
+    "event_at": "2026-11-21 00:34:00",
+    "px": 1.74,
+    "ret5": 0.0576,
+    "det": {
+     "A": "2026-11-21 01:28:00",
+     "B": null,
+     "C": "2026-11-21 00:33:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": -3240,
+     "B": null,
+     "C": 60,
+     "BC": null
+    }
+   },
+   {
+    "sym": "CAPR",
+    "event_at": "2026-11-21 00:39:00",
+    "px": 7.89,
+    "ret5": 0.0534,
+    "det": {
+     "A": "2026-11-21 00:43:00",
+     "B": null,
+     "C": "2026-11-21 00:38:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": -240,
+     "B": null,
+     "C": 60,
+     "BC": null
+    }
+   },
+   {
+    "sym": "ABVX",
+    "event_at": "2026-11-21 00:44:00",
+    "px": 69.745,
+    "ret5": 0.0501,
+    "det": {
+     "A": "2026-11-21 00:18:00",
+     "B": null,
+     "C": "2026-11-21 00:23:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": 1560,
+     "B": null,
+     "C": 1260,
+     "BC": null
+    }
+   },
+   {
+    "sym": "NUAI",
+    "event_at": "2026-11-21 00:52:00",
+    "px": 3.705,
+    "ret5": 0.0579,
+    "det": {
+     "A": "2026-11-21 01:18:00",
+     "B": "2026-11-21 01:23:00",
+     "C": "2026-11-21 00:53:00",
+     "BC": "2026-11-21 01:23:00"
+    },
+    "lead_s": {
+     "A": -1560,
+     "B": -1860,
+     "C": -60,
+     "BC": -1860
+    }
+   },
+   {
+    "sym": "GMM",
+    "event_at": "2026-11-21 00:57:00",
+    "px": 1.475,
+    "ret5": 0.0575,
+    "det": {
+     "A": "2026-11-21 00:58:00",
+     "B": null,
+     "C": "2026-11-21 00:58:00",
+     "BC": null
+    },
+    "lead_s": {
+     "A": -60,
+     "B": null,
+     "C": -60,
+     "BC": null
+    }
+   },
+   {
+    "sym": "GPN",
+    "event_at": "2026-11-21 03:29:00",
+    "px": 89.99,
+    "ret5": 0.0616,
+    "det": {
+     "A": "2026-11-21 03:38:00",
+     "B": null,
+     "C": null,
+     "BC": null
+    },
+    "lead_s": {
+     "A": -540,
+     "B": null,
+     "C": null,
+     "BC": null
+    }
+   }
+  ]
+ },
+ "baseline_current": {
+  "note": "안 A 는 현행 운영 구조 그대로다. 이 표의 A 값이 '지금 구조의 워크포워드 성적'이다."
+ },
+ "caveats": [
+  "bar_receipts 는 2026-11-18 이후만 있어 창이 약 2~3일이다 — 표본이 짧고 시장 국면 하나다.",
+  "정답 사건은 전체 봉에서 계산했지만, 정책의 감지는 관측분만 쓴다(누출 0).",
+  "bounded: 한국·업비트에는 이 수신 기록이 없어 같은 실험을 US 에서만 했다.",
+  "B 의 spark 감시는 close 만 준다 → 거래량 조건을 못 쓰고, 캔들 적재도 못 한다(41차 실측)."
+ ],
+ "elapsed_s": 45.0
+}

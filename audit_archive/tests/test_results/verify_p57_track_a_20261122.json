@@ -1,0 +1,291 @@
+{
+ "script": "research/verify_p57_track_a.py",
+ "generated_kst": "2026-11-22T13:35:55+09:00",
+ "elapsed_s": 0.27,
+ "pass": 53,
+ "fail": 0,
+ "total": 53,
+ "results": [
+  {
+   "name": "A1 운영 check.sh 무변경(56차 기록 해시와 동일)",
+   "ok": true,
+   "detail": "432e9419ee3f968be1f403cae674100e3673172d8496b9fd59f6a6d9db32fa0e"
+  },
+  {
+   "name": "A2 패치 파일 존재·해시 일치",
+   "ok": true,
+   "detail": "<WORKSPACE>/research/.p57_track_a/check_sh_flock.patch"
+  },
+  {
+   "name": "A3 git apply --check 통과",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "A4 적용 결과 == 스테이징 본(바이트 동일)",
+   "ok": true,
+   "detail": "{'rc': 0, 'applied': 'ebdb7b8feb6f227c03b4c2b211765075e030eb59b5aab841a34244388045797f', 'staged': 'ebdb7b8feb6f227c03b4c2b211765075e030eb59b5aab841a34244388045797f'}"
+  },
+  {
+   "name": "A5 sh -n 문법 통과",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "A6 스테이징 본에 고정 이름(.tick_stdout.json/$LOG.tmp) 없음",
+   "ok": true,
+   "detail": "code-only 검사"
+  },
+  {
+   "name": "A7 mktemp·flock·trap cleanup 사용(운영본에는 없음)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "A8 runner·watchdog 호출 줄이 운영본과 동일(래퍼만 변경)",
+   "ok": true,
+   "detail": "['timeout 26 python3 <WORKSPACE>/research/p55_prospective_shadow_runner.py --tick \\\\', 'WATCH=$(python3 <WORKSPACE>/research/p55_shadow_watchdog.py --state-dir \"$STATE\" --runner-rc \"$RC\" \\\\']"
+  },
+  {
+   "name": "A9 잠금대기+runner timeout+여유 ≤ 60초(check 상한)",
+   "ok": true,
+   "detail": "{'budget_s': 51}"
+  },
+  {
+   "name": "A10 stderr 를 /dev/null 로 삼키지 않음(수정된 exec)",
+   "ok": true,
+   "detail": "exec 9>\"$LOCK\" 만 사용"
+  },
+  {
+   "name": "B1 ticks.jsonl 스냅샷 구간 행 수 = 기록값(현재 파일 재계산)",
+   "ok": true,
+   "detail": "{'until': '2026-11-22T13:32:30+09:00', 'recount': 71, 'recorded': 71}"
+  },
+  {
+   "name": "B2 오류 tick 0(현재 재계산)",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "B3 중복 회차 차단(round_already_evaluated) 재계산 일치",
+   "ok": true,
+   "detail": "{'now': 26, 'recorded': 26}"
+  },
+  {
+   "name": "B4 실제 tick 구간 겹침 0",
+   "ok": true,
+   "detail": "{'overlaps': 0}"
+  },
+  {
+   "name": "B5 runner.log 에 database is locked 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "B6 원장 무결성 ok · append-only 트리거 12 · event_id 중복 0",
+   "ok": true,
+   "detail": "{'integrity': 'ok', 'triggers': 12, 'dup_event': 0}"
+  },
+  {
+   "name": "B7 DB tick 수 ≥ ticks.jsonl 행 수(기록 누락 없음)",
+   "ok": true,
+   "detail": "{'db': 71, 'jsonl': 71}"
+  },
+  {
+   "name": "B8 동결·수집기 무변경(운영 check.sh mtime 이 작업 시작 전)",
+   "ok": true,
+   "detail": "2026-11-22T11:14:57.117000+09:00"
+  },
+  {
+   "name": "C1 변경 후 텔레메트리 8줄 · 전부 잠금 획득",
+   "ok": true,
+   "detail": "{'lines': 8}"
+  },
+  {
+   "name": "C2 변경 후 실행별 출력파일 고유(8/8)",
+   "ok": true,
+   "detail": "['.tick_stdout.20261122T133125-157.fPkr6Y', '.tick_stdout.20261122T133125-158.Pt63um', '.tick_stdout.20261122T133125-159.aCchyq']"
+  },
+  {
+   "name": "C3 변경 후 실행구간 겹침 0(직렬화 실측)",
+   "ok": true,
+   "detail": "{'overlap_pairs': 0}"
+  },
+  {
+   "name": "C4 변경 후 잠금 대기 발생(직렬화가 실제로 일어남)",
+   "ok": true,
+   "detail": "[0, 1, 2, 3, 4, 5, 6, 7]"
+  },
+  {
+   "name": "C5 변경 후 임시파일 잔여 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "C6 변경 전: 고유 출력 < 8(충돌 재현)",
+   "ok": true,
+   "detail": "{'printed_distinct': 2, 'ids': ['stub-83-883432', 'stub-75-883436', 'stub-83-883432', 'stub-75-883436', 'stub-83-883432', 'stub-83-883432', 'stub-75-883436', 'stub-75-883436']}"
+  },
+  {
+   "name": "C7 변경 전: 8동시 전부 겹침(28쌍)",
+   "ok": true,
+   "detail": "28"
+  },
+  {
+   "name": "C8 변경 후: 고유 출력 8/8 · 겹침 0",
+   "ok": true,
+   "detail": "{'before_unique_outputs': '2/8', 'after_unique_outputs': '8/8', 'before_overlap_pairs': 28, 'after_overlap_pairs': 0, 'before_db_rows': 8, 'after_db_rows': 8, 'before_lock_errors': 0, 'after_lock_errors': 0, 'before_temp_leftovers': ['.tick_stdout.json'], 'after_temp_leftovers': [], 'after_lock_waited_runs': 7, 'after_max_lock_wait_s': 7.0}"
+  },
+  {
+   "name": "C9 잠금 15초 초과 시 exit 2 + lock_timeout 기록",
+   "ok": true,
+   "detail": "{'second_rc': 2, 'second_elapsed_s': 15.1, 'second_stderr': 'lock_timeout:15s (다른 tick 이 진행 중)', 'telemetry_states': ['lock_timeout'], 'lock_timeout_recorded': True, 'holder_rc': 1, 'note': '15초 대기 후에도 잠금을 못 잡으면 회차를 평가하지 못한 것이므로 exit 2(경보)로 올린다.'}"
+  },
+  {
+   "name": "C10 래퍼 오버헤드 중앙값 0.3초 미만",
+   "ok": true,
+   "detail": "{'delta_s': 0.024, 'before_patch': {'n': 20, 'median_s': 0.46, 'min_s': 0.4, 'max_s': 0.576}, 'after_patch': {'n': 20, 'median_s': 0.484, 'min_s': 0.441, 'max_s': 0.647}}"
+  },
+  {
+   "name": "C11 flock 부재 시: 잠금 없이 진행하되 locked=0 기록(조용한 통과 아님)",
+   "ok": true,
+   "detail": "{'rc': 1, 'stdout': 'shadow-tick rc=0 elapsed=0s source=manual_check lock_wait=0s locked=0 tick=stub-1326-934431 watchdog_rc=0 watchdog={\"verdict\": \"ok\", \"reasons\": [], \"evidence\": {\"consecutive_errors\": 0, \"last_error\": null, \"gap_min\": null, \"last_tick_age_min\": 0.01, \"expect_tick_id\": \"stub-1326-934431\", \"tick_in_sta', 'flock_visible': False, 'telemetry_locked': [0], 'note': 'flock 부재 시 잠금 없이 진행하되 locked=0 을 남긴다.'}"
+  },
+  {
+   "name": "C12 state 쓰기 불가 시 mktemp_failed + exit 2",
+   "ok": true,
+   "detail": "{'rc': 2, 'stderr': 'mktemp_failed', 'note': 'state/ 에 쓸 수 없으면 mktemp_failed 로 exit 2.'}"
+  },
+  {
+   "name": "D1 shell 300초 상한: 600초 요청이 280~300초에서 강제 종료(요약 없음)",
+   "ok": true,
+   "detail": "{'last_elapsed_s': 285.15}"
+  },
+  {
+   "name": "D2 강제 종료 직전까지 수신 지속(last_msg_ago ≤ 1초)",
+   "ok": true,
+   "detail": "{'pid': 3, 'mono': 19985.039, 'elapsed': 285.15, 'wall': 1795321032.234, 'msgs_total': 58651, 'last_msg_ago': 0.01, 'note': 'alive'}"
+  },
+  {
+   "name": "D3 예약 check 60초 상한: 75초 요청이 58~62초에서 끊김(done.json 없음)",
+   "ok": true,
+   "detail": "{'last_elapsed_s': 59.05}"
+  },
+  {
+   "name": "D4 스케줄러가 60초 초과를 명시(failure_summary)",
+   "ok": true,
+   "detail": "check.sh exceeded the 60s wall clock"
+  },
+  {
+   "name": "D5 예약 샌드박스에 flock·mktemp 존재, dash(·sh) 환경",
+   "ok": true,
+   "detail": "['flock=/usr/bin/flock', 'mktemp=/usr/bin/mktemp', 'sh=/usr/bin/dash']"
+  },
+  {
+   "name": "D6 샌드박스에서 sh flock 실제 획득 + python fcntl.flock 가능",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "D7 백그라운드 &/setsid 는 셸 종료와 함께 중단(요약 없음)",
+   "ok": true,
+   "detail": "{'nohup': {'last_beat_vs_shell_exit_s': -0.95, 'no_beat_after': 49.0, 'summary': False}, 'setsid': {'last_beat_vs_shell_exit_s': -0.95, 'no_beat_after': 49.0, 'summary': False}}"
+  },
+  {
+   "name": "D8 300종목 5단 호가·체결·1분봉 수신: 200 msg/s 이상 · 오류 0",
+   "ok": true,
+   "detail": "{'codes': 300, 'msgs_per_sec': 208.74, 'errors': []}"
+  },
+  {
+   "name": "D9 구독 워밍업: 3초 안에 300종목 첫 호가 도착",
+   "ok": true,
+   "detail": "{'t1': 24, 't3': 300, 'p50_ms': 1176.0}"
+  },
+  {
+   "name": "D10 280초 청크 실측 공백비율 5% 미만 · 최대 공백 30초 이하",
+   "ok": true,
+   "detail": "{'segments': 15, 'gap_median_s': 5.0, 'gap_max_s': 28.0, 'gap_ratio': 0.0267, 'coverage': 0.9738}"
+  },
+  {
+   "name": "D11 600초 단일 연속 실행 불가(실측 최장 < 600초)",
+   "ok": true,
+   "detail": "285.14"
+  },
+  {
+   "name": "E1 모드별 관측 커버리지·저장량 산술 일치",
+   "ok": true,
+   "detail": "[{'name': '현행 5분 1회 tick(동결 원형 평가)', 'cov': 0.0293, 'cov_calc': 0.0293, 'store_mb': 174.9, 'store_calc': 174.7}, {'name': '예약 청크 1분 주기(check 60초 상한, 수집 50초)', 'cov': 0.8333, 'cov_calc': 0.8333, 'store_mb': 4969.5, 'store_calc': 4969.3}, {'name': '예약 청크 5분 주기(수집 50초)', 'cov': 0.1667, 'cov_calc': 0.1667, 'store_mb': 993.9, 'store_calc': 994.1}, {'name': '셸/서브에이전트 청크 280초(현 환경 최대 단일 실행)', 'cov': 0.9722, 'cov_calc': 0.9722, 'store_mb': 5797.8, 'store_calc': 5797.7}, {'name': '상주 호스트 24시간 연속', 'cov': 1.0, 'cov_calc': 1.0, 'store_mb': 5963.4, 'store_calc': 5963.4}, {'name': '상주 호스트 24시간 연속(디스크 55GB)', 'cov': 1.0, 'cov_calc': 1.0, 'store_mb': 5963.4, 'store_calc': 5963.4}, {'name': '상주 호스트 24시간 연속(무료 티어)', 'cov': 1.0, 'cov_calc': 1.0, 'store_mb': 5963.4, 'store_calc': 5963.4}]"
+  },
+  {
+   "name": "E2 1분 청크 커버리지 = 50/60",
+   "ok": true,
+   "detail": "{'name': '예약 청크 1분 주기(check 60초 상한, 수집 50초)', 'host': '이 환경(무료 플랜)', 'cycle_s': 60, 'collected_s_per_cycle': 50, 'coverage': 0.8333, 'gap_s_per_cycle': 10, 'gap_s_per_day': 14400.0, 'collected_s_per_day': 72000.0, 'book_msgs_lost_per_day': 2591360.0, 'trade_msgs_lost_per_day': 246720.0, 'storage_mb_per_day_raw': 4969.5, 'storage_gb_per_day_raw': 4.97, 'storage_gb_per_day_gz': 0.451, 'storage_gb_per_30d_gz': 13.54, 'cost_krw_month': 0, 'notes': '공백 동안 5단 호가·체결은 영구 미관측(사후 복구 불가).'}"
+  },
+  {
+   "name": "E3 상주 모드는 공백 0 · 저장 5~6GB/일(원시)",
+   "ok": true,
+   "detail": "[{'name': '상주 호스트 24시간 연속', 'gb': 5.963, 'krw': 6750}, {'name': '상주 호스트 24시간 연속(디스크 55GB)', 'gb': 5.963, 'krw': 13500}, {'name': '상주 호스트 24시간 연속(무료 티어)', 'gb': 5.963, 'krw': 0}]"
+  },
+  {
+   "name": "E4 상주 유료 옵션 비용 > 0 · 무료 티어 0원 구분",
+   "ok": true,
+   "detail": "[{'name': '상주 호스트 24시간 연속', 'krw': 6750}, {'name': '상주 호스트 24시간 연속(디스크 55GB)', 'krw': 13500}, {'name': '상주 호스트 24시간 연속(무료 티어)', 'krw': 0}]"
+  },
+  {
+   "name": "E5 '10분 단일 연속 불가' 결론이 실측과 일치",
+   "ok": true,
+   "detail": "{'shell_tool': 300, 'scheduled_check': 60, 'background_survives_shell_exit': False, 'measured_max_continuous_s': 285.14}"
+  },
+  {
+   "name": "E6 스트림별 복구 가능성: 봉=복구가능 · 호가/체결=불가(공백이 영구 손실)",
+   "ok": true,
+   "detail": "{'median': 313.0, 'min': 19, 'max': 1441, 'markets': 300, 'of_1440': 0.217}"
+  },
+  {
+   "name": "F1 14일 아카이브 DB 존재·구축(행 있음)",
+   "ok": true,
+   "detail": "{'meta': 4, 'prune_ctx': 0, 'events': 3, 'event_identity': 3, 'event_features': 27, 'quote_snapshots': 64, 'fills': 6, 'rejections': 2, 'prune_log': 1}"
+  },
+  {
+   "name": "F2 아카이브 자동 적재 미가동(예약 액션 참조 0)",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "F3 아카이브 mtime = 마지막 수동 구축 시각(자동 증가 없음)",
+   "ok": true,
+   "detail": "2026-11-22T10:56:23.381000+09:00"
+  },
+  {
+   "name": "F4 5분 Shadow·장시간 WS·WS v3 원장 경로가 모두 다름",
+   "ok": true,
+   "detail": "{'5분 Shadow 실측 원장': '<WORKSPACE>/scheduled-actions/🔬-p1-p2-독립-shadow-전진/state/prospective_shadow.db', '장시간 WS 연구 원장(p55)': '<WORKSPACE>/research/.p55_ws/forward_ws.db', 'WS 특징 연구 원장 v3(p56)': '<WORKSPACE>/research/.p56_track_a/ws_v3_ledger.db'}"
+  },
+  {
+   "name": "F5 5분 원장만 표준 손익 컬럼(entry_price/exit_price/realized_return) 보유",
+   "ok": true,
+   "detail": "{'5분 Shadow 실측 원장': True, '장시간 WS 연구 원장(p55)': False, 'WS 특징 연구 원장 v3(p56)': False}"
+  },
+  {
+   "name": "F6 5분 runner 가 연구 원장을 참조/합산하지 않음(aggregation_refs 0) · 5분 원장에 ws_행 0",
+   "ok": true,
+   "detail": "{'aggregation_refs': [], 'ws_rows': 0}"
+  }
+ ],
+ "evidence": {
+  "p57_archive.json": 1923,
+  "p57_duration.json": 8660,
+  "p57_ledger_separation.json": 2002,
+  "p57_ops_before.json": 1867,
+  "p57_options.json": 6880,
+  "p57_patch.json": 1810,
+  "p57_stress.json": 3385
+ },
+ "hashes": {
+  "prod_check_sh": "432e9419ee3f968be1f403cae674100e3673172d8496b9fd59f6a6d9db32fa0e",
+  "staged_check_sh": "ebdb7b8feb6f227c03b4c2b211765075e030eb59b5aab841a34244388045797f",
+  "patch": "27c0c96a5fdbc71abbb21a496c5ccc1cb786dbeb2c9599ee826a90404ed3917f",
+  "infra_script": "011393e8589778a29591877c10dabcb1c4eba0a9845e9f7a1c0379aca68017c1",
+  "verify_script": "66741abcb9590d10e3424a479e99a685225580bdb1094ef989243eada5f4bf0d"
+ }
+}

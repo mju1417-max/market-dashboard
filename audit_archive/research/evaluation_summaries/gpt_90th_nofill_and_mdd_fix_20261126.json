@@ -1,0 +1,315 @@
+{
+ "meta": {
+  "kind": "gpt_90th_nofill_shadow_mdd_fix",
+  "directive": "research/directives/gpt_90th_nofill_and_mdd_fix_20261126.md",
+  "directive_id": "#19217",
+  "directive_at_kst": "2026-11-26 22:44",
+  "generated_at_kst": "2026-11-26 23:17:00",
+  "boundaries": {
+   "live_trading": false,
+   "auto_orders": false,
+   "live_enabled": false,
+   "approved_versions": 0,
+   "market_enabled": {
+    "UP": false,
+    "KR": false,
+    "US": false
+   },
+   "telegram_sent_by_this_work": 0,
+   "scope": "record fields + report rendering only; 체결·매매·신호 생성·발송 자격 로직 변경 없음"
+  },
+  "backups": [
+   "research/backups_89th/forward_tracker.py.pre_p93_nofill_20261126_2254",
+   "research/backups_89th/daily_report_generator.py.pre_p93_mdd_20261126_2254",
+   "research/backups_89th/early_capture.py.pre_p93_timing_20261126_2254",
+   "research/backups_89th/shadow_entry_gap.py.pre_p93_timing_20261126_2254"
+  ],
+  "sha256_16": {
+   "research/forward_tracker.py": "fe9cd2cb97ff266c",
+   "research/daily_report_generator.py": "da41ea363601c627",
+   "scheduled-actions/🔬-up-shadow-entry-gap-r2/runner/early_capture.py": "8d0ab97f2404fed2",
+   "scheduled-actions/🔬-up-shadow-entry-gap-r2/runner/shadow_entry_gap.py": "ed3a41fa5a010063",
+   "scheduled-actions/🔬-up-shadow-entry-gap-r2/action.md": "2a77e14f0a466582",
+   "scheduled-actions/🌅-매일-04시-종합-성과-리뷰-보고서/action.md": "8a7e0b0b5df1e6d5"
+  }
+ },
+ "task1_no_fill": {
+  "record_path_found": "research/forward_tracker.py :: fill_pending() (UPBIT_GEN3/UP_ZVOL_GATE/UPBIT_GEN2 공용). 'upbit_sim' 모듈은 없고, 모의 포트폴리오(state/portfolio.json)에는 no_fill 개념이 없다. rec 파이프라인의 'unfilled'는 별개 경로로 건드리지 않았다.",
+  "fields": [
+   "signal_id",
+   "decision_ts",
+   "expire_ts",
+   "no_fill_reason"
+  ],
+  "field_rules": {
+   "signal_id": "장부 id 와 같은 고유 신호 ID",
+   "decision_ts": "판단 확정 시각 ISO(decision_at 과 같은 값)",
+   "expire_ts": "decision + PENDING_MAX_SEC(900초)",
+   "no_fill_reason": "생성 시 None, 무체결 확정 시 사유 문자열"
+  },
+  "existing_counts": {
+   "stats_no_fill": 76,
+   "window_closed_no_fill": 13,
+   "archive_no_fill": 63,
+   "identity_ok": true,
+   "four_fields_complete_existing": 0,
+   "with_reason_string": 76,
+   "with_decision_time": 75,
+   "policy": "기존 63건은 미확인 유지 — 소급 추론·필드 생성 없음"
+  },
+  "verification": {
+   "selftest_forward_tracker": {
+    "ok": true,
+    "new_checks": [
+     "신규 신호 4필드 존재",
+     "signal_id==id",
+     "expire_ts==decision+900",
+     "pre-patch pending no_fill 4필드 + no_fill_fields_backfilled 플래그",
+     "stats.no_fill 증가"
+    ]
+   },
+   "copy_run_no_fill": {
+    "instance": "UPBIT_GEN3-01457 (KRW-ZZZNONE 강제)",
+    "status": "no_fill",
+    "decision_ts": "2026-11-26T22:00:00",
+    "expire_ts": "2026-11-26T22:15:00",
+    "no_fill_reason": "확정 후 900초 안에 체결할 새 봉이 없음",
+    "no_fill_fields_backfilled": true
+   },
+   "real_run": {
+    "at_kst": [
+     "2026-11-26T23:03:53",
+     "2026-11-26T23:03:55",
+     "2026-11-26T23:03:57"
+    ],
+    "tracks": {
+     "UP_ZVOL_GATE": 0,
+     "UPBIT_GEN2": 0,
+     "UPBIT_GEN3": 0
+    },
+    "stderr_bytes": 0,
+    "gen3_last_status_ok": true,
+    "pending_after": 0
+   },
+   "real_records_stamped": {
+    "UPBIT_GEN3-01457": "open/backfilled",
+    "UPBIT_GEN3-01458": "open/backfilled"
+   },
+   "native_new_signal": {
+    "id": "UPBIT_GEN3-01459",
+    "decision_ts": "2026-11-26T22:55:48",
+    "expire_ts": "2026-11-26T23:10:48",
+    "no_fill_reason": null,
+    "record_fields_backfilled": null
+   }
+  }
+ },
+ "task2_shadow_split": {
+  "status_path": "scheduled-actions/🔬-up-shadow-entry-gap-r2/state/shadow_entry_gap_status.json",
+  "key": "entry_timing",
+  "definition": {
+   "pre_onset": "onset > entry (급등 시작 전 진입, 사전 포착)",
+   "at_or_after_onset": "onset <= entry (급등 시점·이후 진입)",
+   "no_surge": "연결 급등 없음(채점 후 미포착)",
+   "unmeasured": "채점 전(+2h 미경과) 또는 onset 미상 — 0으로 계상하지 않음",
+   "receipt": "bar_receipts 에 신호봉 수신 기록이 있는 진입"
+  },
+  "at_kst": "2026-11-26T23:14:19",
+  "GEN3": {
+   "n_entries": 20,
+   "pre_onset": {
+    "n": 1,
+    "matured": 1,
+    "mean_pnl_pct": 21.539,
+    "receipt_verified": 1
+   },
+   "at_or_after_onset": {
+    "n": 0,
+    "matured": 0,
+    "mean_pnl_pct": null,
+    "receipt_verified": 0
+   },
+   "no_surge": {
+    "n": 13,
+    "matured": 13,
+    "mean_pnl_pct": 0.4602,
+    "receipt_verified": 13
+   },
+   "unmeasured": {
+    "n": 6,
+    "matured": 6,
+    "mean_pnl_pct": -0.54,
+    "receipt_verified": 6
+   },
+   "receipt_verified": 20,
+   "receipt_rate_pct": 100.0,
+   "expected_upside": {
+    "measured": 0,
+    "unmeasured": 20,
+    "median_pct": null
+   },
+   "basis": "A_baseline(GEN3) 진입 중 R2 사전등록(2026-11-26 17:10) 이후"
+  },
+  "EARLY_CAPTURE_R1": {
+   "n_entries": 13,
+   "pre_onset": {
+    "n": 0
+   },
+   "at_or_after_onset": {
+    "n": 0
+   },
+   "no_surge": {
+    "n": 4
+   },
+   "unmeasured": {
+    "n": 9,
+    "receipt_verified": 8
+   },
+   "receipt_verified": 12,
+   "receipt_rate_pct": 92.3,
+   "expected_upside": {
+    "measured": 0,
+    "unmeasured": 13,
+    "median_pct": null
+   },
+   "capture_evaluated": 4,
+   "matured": 0,
+   "note": "사전등록 21:05 — 23:14 회차에 채점 4건 시작(연결 급등 없음), 나머지 9건은 채점 전. 첫 진입 120분 청산봉(23:12)이 아직 미수집"
+  },
+  "prediction_fields": {
+   "expected_upside_pct": null,
+   "expected_upside_state": "unmeasured",
+   "horizon_min": 120,
+   "horizon_state": "rule_fixed",
+   "horizon_basis": "사전등록 보유 120분(규칙 고정) — 예측 도달시간(eta) 아님"
+  },
+  "store_fields_added": {
+   "early_capture": [
+    "received_at",
+    "received_epoch",
+    "recv_verified",
+    "entry_vs_onset",
+    "expected_upside_pct",
+    "expected_upside_state",
+    "horizon_min",
+    "horizon_state"
+   ],
+   "shadow_entry_gap": [
+    "expected_upside_pct",
+    "expected_upside_state",
+    "horizon_min",
+    "horizon_state"
+   ]
+  },
+  "latent_bug_found_and_fixed": {
+   "where": "runner/early_capture.py :: surge_near()",
+   "symptom": "pandas Series 에서 .tz_localize(None) 호출 → TypeError('index is not a valid DatetimeIndex')",
+   "impact_if_unfixed": "진입 +2시간 포착 채점이 시작되는 23:05 부터 F팔 measure() 가 예외로 중단(장부는 남지만 포착·성숙 판정 갱신 불가)",
+   "fix": ".dt.tz_localize(None) 로 수정",
+   "post_fix": "실제 회차 23:14:19 선 F capture_evaluated=4 예외 없음(GEN3 20건도 정상), 실패 0"
+  },
+  "verification": {
+   "selftest_early_capture": {
+    "total": 21,
+    "fails": 0
+   },
+   "selftest_shadow_entry_gap": {
+    "total": 42,
+    "fails": 0
+   },
+   "check_sh": {
+    "at_kst": "2026-11-26 22:58:38 / 23:14:19",
+    "exit": 1,
+    "outcome": "quiet",
+    "elapsed_s": 4,
+    "status_has_entry_timing": true,
+    "early_capture_error": null
+   }
+  }
+ },
+ "task3_04am_report": {
+  "generator": "research/daily_report_generator.py",
+  "preview": {
+   "cutoff": "2026-11-27 04:00",
+   "generated_at_kst": "2026-11-26 23:16:47",
+   "md": "research/reports/preview_20261127_0400_p93.md",
+   "json": "research/evaluation_summaries/preview_20261127_0400_p93.json",
+   "lines": 575,
+   "failure_lines": {
+    "count": 0,
+    "markers": [
+     "실패:",
+     "블록 실패",
+     "Traceback",
+     "읽기 오류"
+    ]
+   },
+   "up_confirmed_in_window": 184
+  },
+  "reject_counts": {
+   "total": 11,
+   "fail": 6,
+   "uncertain": 1,
+   "pass": 4,
+   "gate_failing_keys": 7,
+   "root_cause": "요약 카운터가 gate_eval.failing 문자열(7개)을 그대로 세었고, 그 안에 계산 불가로 ok=false 인 baseline_improvement 가 포함돼 있었다. 표는 같은 항목을 미확정으로 판정 → 6 탈락.",
+   "fix": "표 판정에서 탈락/미확정/통과를 집계(raw.reject_counts). 요약줄·미발송 사유줄·백데이터가 같은 수를 쓴다. failing 7개 키라는 사실과 이유도 한 줄로 남긴다."
+  },
+  "mdd": {
+   "gate_recorded": -205.377,
+   "gate_recorded_source": "gate_eval.checks_json.drawdown_ok.detail (inputs_json 에는 max_dd_pct 없음)",
+   "recomputed": {
+    "n": 587,
+    "sum_pct": -72.932,
+    "linear_dd_pct": -205.377
+   },
+   "formula": "rec_market_link.max_drawdown(): 거래 순서대로 손익(%p)을 단순 합산한 곡선의 peak-to-trough",
+   "unit": "%p (퍼센트포인트 누적) — 자본 대비 % 아님",
+   "mismatch": "게이트 임계 -25 는 자본 대비 % 인데 값은 %p 누적. 계산은 재현되므로 산식 오류가 아니라 단위·모형 불일치.",
+   "capital_basis": {
+    "1slot": {
+     "capital_ret_pct": -61.7119,
+     "mdd_pct": 89.202
+    },
+    "3slot": {
+     "mdd_pct": 7.842
+    }
+   },
+   "verdict": "탈락 유지 — 게이트 기록(-205.377%p)과 1슬롯(89.202%) 모두 -25% 한도 초과. 3슬롯 모형(7.842%)에서는 한도 안이므로 자본 모형 명시 없이는 판정이 뒤집힌다.",
+   "correction_decision": "게이트 로직(발송 자격)은 이번 기록 범위 밖이라 변경하지 않음. 자본 모형·단위 명시 정정은 별도 승인 과제로 남김."
+  },
+  "entry_day_consistency": {
+   "source": "research/.p90_early/detail.json :: day_basis_sensitivity.*.'진입일(정본)'",
+   "GEN3": {
+    "settle_day_mean_pct": 0.4062,
+    "settle_day_captured": 13,
+    "entry_day_mean_pct": 0.0672,
+    "entry_day_captured": 7
+   },
+   "EARLY_CAPTURE_R1": {
+    "signal_day_mean_pct": 0.1911,
+    "signal_day_captured": 23,
+    "entry_day_mean_pct": 0.157,
+    "entry_day_captured": 24
+   },
+   "check_line": "정합: … 아래 표·①의 팔 성적과 같다(한 원천)"
+  },
+  "first_maturity": {
+   "matured_store": 0,
+   "matured_status_file": 0,
+   "first_due_kst": "2026-11-26 23:12",
+   "note": "23:14 회차에 청산봉 미수집 — 다음 회차에 채워짐",
+   "consistency_line": "①의 성숙·대기 수는 상단 ⏫ 표와 같은 저장소(shadow_early_capture.jsonl)에서 계산"
+  },
+  "promotion_gate_unchanged": {
+   "matured_target": 200,
+   "min_blocks": 10
+  },
+  "no_fill_note_in_report": "누적 76건 = 창 안 13 + 아카이브 63 · 4필드 완비 기존 0건 · 사유 보유 76건 · 판단시각 보유 75건 · 기존 63건 미확인 유지"
+ },
+ "open_items": [
+  "게이트 drawdown: 자본 모형(1슬롯/3슬롯)·단위(%p vs %) 명시 정정 여부 — 별도 승인 필요(이번엔 기록·표기만)",
+  "EARLY_CAPTURE_R1 첫 성숙(23:12) 이후 성숙 표본·포착 분해가 채워지는지 다음 회차 확인",
+  "기존 F 저장소 13행은 expected_upside_state/horizon 필드가 null(미측정) — 신규 행부터 기록"
+ ]
+}

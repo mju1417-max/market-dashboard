@@ -1,0 +1,442 @@
+{
+ "kind": "verify_p88_track_c",
+ "at": "2026-11-26T14:45:44",
+ "passed": 51,
+ "total": 51,
+ "all_pass": true,
+ "checks": [
+  {
+   "name": "A1 판단 기록 1행 생성",
+   "ok": true,
+   "detail": 1
+  },
+  {
+   "name": "A2 예상 상승폭 미산출 → NULL",
+   "ok": true,
+   "detail": {
+    "v": null,
+    "s": "unmeasured"
+   }
+  },
+  {
+   "name": "A3 +2/+3/+5% 확률 미산출 → NULL",
+   "ok": true,
+   "detail": {
+    "p_up2": null,
+    "p_up3": null,
+    "p_up5": null
+   }
+  },
+  {
+   "name": "A4 도달 시간(목표별) 미산출 → NULL",
+   "ok": true,
+   "detail": {
+    "eta2_sec": null,
+    "eta3_sec": null,
+    "eta5_sec": null
+   }
+  },
+  {
+   "name": "A5 전략·예측 버전 고정",
+   "ok": true,
+   "detail": {
+    "strategy": "T_A/V1",
+    "pred": "T_A/V1"
+   }
+  },
+  {
+   "name": "A6 산출물이 있으면 값+상태(estimated) 기록",
+   "ok": true,
+   "detail": {
+    "exp_rise_pct": 2.5,
+    "exp_rise_state": "estimated",
+    "p_up3": 0.3,
+    "pred_version": "MODEL/v9"
+   }
+  },
+  {
+   "name": "A7 같은 rec_id 재기록은 무시(멱등)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A8 판단 기록은 수정 금지(append-only 트리거)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A9 요약이 항목별 측정/추정/미측정을 센다",
+   "ok": true,
+   "detail": {
+    "p_up3": {
+     "measured": 0,
+     "estimated": 1,
+     "filled": 1,
+     "unmeasured": 1
+    },
+    "exp_rise_pct": {
+     "measured": 0,
+     "estimated": 1,
+     "filled": 1,
+     "unmeasured": 1
+    }
+   }
+  },
+  {
+   "name": "A10 전략 평균은 개별 예측으로 기록되지 않음(NULL)",
+   "ok": true,
+   "detail": {
+    "exp_rise_pct": null,
+    "exp_rise_state": "unmeasured"
+   }
+  },
+  {
+   "name": "B1 재채점 행 별도 저장",
+   "ok": true,
+   "detail": 1
+  },
+  {
+   "name": "B2 최초 채점 행은 그대로",
+   "ok": true,
+   "detail": {
+    "first_max": 1.0,
+    "after_max": 1.0
+   }
+  },
+  {
+   "name": "B3 최초 대비 변화(%p) 계산",
+   "ok": true,
+   "detail": {
+    "dmax": 1.5,
+    "dend": -0.5
+   }
+  },
+  {
+   "name": "B4 재채점 기록 수정 금지",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "B5 재채점 요약이 최초와 분리 집계",
+   "ok": true,
+   "detail": {
+    "n": 1
+   }
+  },
+  {
+   "name": "C1 지연 9행 정정 기록 존재",
+   "ok": true,
+   "detail": 9
+  },
+  {
+   "name": "C2 정정값=실측(23·23·35·27·27·28·82·1·1)",
+   "ok": true,
+   "detail": [
+    "23",
+    "23",
+    "35",
+    "27",
+    "27",
+    "28",
+    "82",
+    "1",
+    "1"
+   ]
+  },
+  {
+   "name": "C3 원장 9행 값(98.1) 무변경",
+   "ok": true,
+   "detail": {
+    "before": [
+     [
+      1,
+      "2026-11-22T19:21:38+09:00",
+      "2026-11-22T19:21:15+09:00",
+      98.1
+     ],
+     [
+      2,
+      "2026-11-22T19:21:38+09:00",
+      "2026-11-22T19:21:15+09:00",
+      98.1
+     ]
+    ],
+    "after": [
+     [
+      1,
+      "2026-11-22T19:21:38+09:00",
+      "2026-11-22T19:21:15+09:00",
+      98.1
+     ],
+     [
+      2,
+      "2026-11-22T19:21:38+09:00",
+      "2026-11-22T19:21:15+09:00",
+      98.1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "C4 KR 66건 정정 행",
+   "ok": true,
+   "detail": 66
+  },
+  {
+   "name": "C5 정정 분포 11-23 28 · 11-24 38",
+   "ok": true,
+   "detail": {
+    "2026-11-23": 28,
+    "2026-11-24": 38
+   }
+  },
+  {
+   "name": "C6 원장 signal_ts 뷰가 같은 분포",
+   "ok": true,
+   "detail": {
+    "2026-11-23": 28,
+    "2026-11-24": 38
+   }
+  },
+  {
+   "name": "C7 86차 보고서 문장 정정(11-23 28·11-24 38 명시)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "D1 다섯 축 라벨 존재",
+   "ok": true,
+   "detail": [
+    "backfill",
+    "realtime_research",
+    "dispatch_eligibility",
+    "dispatch_lock",
+    "telegram_acceptance"
+   ]
+  },
+  {
+   "name": "D2 시장별 등급·자격·잠금·수락 분리",
+   "ok": true,
+   "detail": [
+    "UP",
+    "KR",
+    "US"
+   ]
+  },
+  {
+   "name": "D3 과거재생 등급은 자격 0 고정",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "D4 five_lines 3시장",
+   "ok": true,
+   "detail": [
+    "업비트 — [과거 재생 등급] n=181 실험 후보 0 · 전진검증 중 141 · 매수 검토 가능 40 · 매수 부적합 0 (실시간 자격 아님) | [실시간 연구 등급] n=222 실험 후보 0 · 전진검증 중 183 · 매수 검토 가능 1 · 매수 부적합 38 | [발송 자격] 0건 (자격 0 — 후보 1·준비 1·게이트 차단(version_approved,market_enabled,cost_adjusted_ci_low,baseline_improvement)) | [발송 잠금] 잠김(live_enabled=false·승인 0건·시장 닫힘) | [텔레그램 수락] 0건"
+   ]
+  },
+  {
+   "name": "D5 잠금은 live_enabled=false 로 표기",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "D6 텔레그램 수락은 별도 축(등급과 분리)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "D7 대시보드 블록에 다섯 축",
+   "ok": true,
+   "detail": true
+  },
+  {
+   "name": "D8 04시 요약에 모의매매 블록(30분 보고 없이)",
+   "ok": true,
+   "detail": {
+    "UP": 119,
+    "KR": 0,
+    "US": 0
+   }
+  },
+  {
+   "name": "D9 공개 감사 요약에 five_axes·grades",
+   "ok": true,
+   "detail": [
+    "source_ts",
+    "published_at",
+    "live_enabled",
+    "approved_versions",
+    "send_gate_markets",
+    "five_axes"
+   ]
+  },
+  {
+   "name": "E1 격리 생애주기 시험 전부 통과",
+   "ok": true,
+   "detail": {
+    "pass": 25,
+    "total": 25
+   }
+  },
+  {
+   "name": "E2 승인 버전에서 자격 통과",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "E3 새 승인 없이 같은 회차 즉시(모의) 발송",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "E4 철회가 같은 rec_id·사유로 연결",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "E5 조건 변경이 같은 rec_id·사유로 연결",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "E6 모의 응답만 사용(운영 채널 0)",
+   "ok": true,
+   "detail": 5
+  },
+  {
+   "name": "E7 운영 게이트 파일 무변경(격리 경로만 사용)",
+   "ok": true,
+   "detail": {
+    "gate": [
+     "1331053273d48698bb32e3591ad69b88",
+     "1331053273d48698bb32e3591ad69b88"
+    ],
+    "approved": [
+     "1aaa63ae7babf0f4ae396342b306b686",
+     "1aaa63ae7babf0f4ae396342b306b686"
+    ]
+   }
+  },
+  {
+   "name": "F1 체크리스트 7항목",
+   "ok": true,
+   "detail": [
+    "KR 채점 실측",
+    "UP ID 대조",
+    "DB 보존",
+    "3시장 추천 자격·실발송",
+    "독립 전진 표본",
+    "기준선 대비 개선",
+    "커밋·메시지 ID"
+   ]
+  },
+  {
+   "name": "F2 항목마다 판정·근거",
+   "ok": true,
+   "detail": [
+    "FAIL",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PARTIAL",
+    "FAIL",
+    "PARTIAL"
+   ]
+  },
+  {
+   "name": "F3 KR 채점·기준선 항목이 실제 실패를 숨기지 않음",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "F4 04시 보고 본문에 체크리스트 절",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "F6 04시 보고 본문에 다섯 축·모의매매 절",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "F5 04시 보고 백데이터에 rec_checklist",
+   "ok": true,
+   "detail": [
+    "at",
+    "title",
+    "items",
+    "counts",
+    "note"
+   ]
+  },
+  {
+   "name": "F7 04시 보고 백데이터에 다섯 축·모의매매",
+   "ok": true,
+   "detail": [
+    "one_lines",
+    "five_lines",
+    "mock_trades",
+    "at"
+   ]
+  },
+  {
+   "name": "G1 live_enabled=false 유지",
+   "ok": true,
+   "detail": false
+  },
+  {
+   "name": "G2 승인 버전 0건 유지",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "G3 운영 대기열 0",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "name": "G4 추천 메시지 ID 0건",
+   "ok": true,
+   "detail": {
+    "rec_event": 0,
+    "delivery": 0
+   }
+  },
+  {
+   "name": "G5 운영 자격 통과 0건",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "name": "G6 실거래·자동주문 0(이 작업에서 주문 코드 미실행)",
+   "ok": true,
+   "detail": "verify 스크립트는 주문 API를 호출하지 않는다"
+  }
+ ],
+ "artifacts": {
+  "lifecycle_test": {
+   "passed": 25,
+   "total": 25,
+   "tmp": "<WORKSPACE>/research/.p85_track_e/lifecycle_test/run20261126T144509",
+   "failed": []
+  },
+  "checklist": {
+   "FAIL": 2,
+   "PASS": 3,
+   "PARTIAL": 2
+  }
+ },
+ "boundary": {
+  "gate_md5": [
+   "1331053273d48698bb32e3591ad69b88",
+   "1331053273d48698bb32e3591ad69b88"
+  ],
+  "approved_md5": [
+   "1aaa63ae7babf0f4ae396342b306b686",
+   "1aaa63ae7babf0f4ae396342b306b686"
+  ],
+  "live_enabled": false,
+  "approved": []
+ }
+}

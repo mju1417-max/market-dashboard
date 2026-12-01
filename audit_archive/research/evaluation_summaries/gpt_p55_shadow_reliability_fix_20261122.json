@@ -1,0 +1,484 @@
+{
+ "generated_at": "2026-11-22T10:49:52+09:00",
+ "task": "제55차 P1·P2 Shadow 등록 결과 검토에 따른 7대 신뢰성 수정(#11585)",
+ "run_tag": "p55-prospective-shadow/1.0.0",
+ "schema": "p55-prospective-ledger/1.0.0",
+ "items": [
+  {
+   "n": 1,
+   "name": "SHA-256 불일치 규명·일치",
+   "status": "done",
+   "cause": "요약 해시 채집(09:58:52 KST) 후 runner(10:01:19)·verify(10:00:55) 추가 수정, 패키지만 10:03:19 재빌드",
+   "old_summary_runner_sha256": "b51b40e9f220d772c7feab4ea2fb2466d80bba5539fd379d0117f64653d7a6ba",
+   "packaged_runner_sha256_at_the_time": "5d12816706f4b335bf30c43e62f3f05accb429c976ec493c7b00a5fbacbde810",
+   "now_runner_sha256": "f8a0a17d5e53a5d761c046d4059786ce8b71a161b7055890bc94e0fa65778e5a",
+   "checks": [
+    "Q_hash 30/30",
+    "all_zip_members_byte_identical_to_source"
+   ]
+  },
+  {
+   "n": 2,
+   "name": "매 tick 독립 청산 평가",
+   "status": "done",
+   "design": "tick 진입점 최우선, 회차중복·수집지연·후보0건과 무관, 4초 WS 호가",
+   "tests": "N_independent_exit 5/5",
+   "live_open_positions": 0,
+   "live_independent_ticks": 0
+  },
+  {
+   "n": 3,
+   "name": "연구용 WS → 특징 연결 실측",
+   "status": "done",
+   "summary": {
+    "closed_bars": 133,
+    "messages": null,
+    "replayed": true,
+    "collector_had_bar": 126,
+    "collector_value_equal": 126,
+    "ws_latency_s": {
+     "n": 133,
+     "p50": 5.08,
+     "p90": 35.08,
+     "max": 58.08
+    },
+    "collector_receipt_lag_s": {
+     "n": 126,
+     "p50": 82.0,
+     "p90": 268.0,
+     "min": 2.0,
+     "max": 302.0
+    },
+    "feature_checks": 62,
+    "comparable_same_asof": 52,
+    "availability_gaps": 10,
+    "ws_available_before_decision": 62,
+    "db_row_present_at_decision": 32,
+    "feature_max_abs_diff_when_comparable": 0.0,
+    "rule_score_equal_when_comparable": 52,
+    "ops_429_before": 98,
+    "ops_429_after": 98,
+    "ops_429_delta": 0,
+    "rest_calls": 0
+   }
+  },
+  {
+   "n": 4,
+   "name": "누락 봉·불완전 봉·오래된 호가 분리 차단",
+   "status": "done",
+   "reason_codes": [
+    "missing_bar",
+    "incomplete_bar",
+    "stale_quote",
+    "insufficient_depth"
+   ],
+   "recorded_in": [
+    "rejections.stage/reason",
+    "ticks 신규 카운터",
+    "pipeline_diagnostics.jsonl"
+   ],
+   "tests": "L_bar_quality 10/10"
+  },
+  {
+   "n": 5,
+   "name": "100만원 잔량 부족 시 가상 전량체결 금지",
+   "status": "done",
+   "statuses": [
+    "filled_ws_ask_vwap",
+    "partial_fill_insufficient_depth",
+    "unfilled_insufficient_depth",
+    "exit_insufficient_depth(deferral)"
+   ],
+   "tests": "회귀 9건 + R_entry_integration 6/6 + M_depth_fill 9/9"
+  },
+  {
+   "n": 6,
+   "name": "신규 미래 Shadow 실측",
+   "status": "reported",
+   "live_ledger": {
+    "ok": true,
+    "db": "<WORKSPACE>/scheduled-actions/🔬-p1-p2-독립-shadow-전진/state/prospective_shadow.db",
+    "db_sha256": "ff794f9e94e1c556d0f4d2beff0aee019092e4d017994a49ee3a0b1c76a09c19",
+    "bytes": 81920,
+    "registered_at": "2026-11-22T09:52:36+09:00",
+    "prospective_start_at": "2026-11-22T09:56:22+09:00",
+    "frozen_code_sha256": "3eb0854ca54424de323cfcbc267bd716446aef9240d07c4b36ab42858c0d0a32",
+    "schema_version": "p55-prospective-ledger/1.0.0",
+    "ticks": {
+     "n": 27,
+     "first_run_at": "2026-11-22T09:56:22+09:00",
+     "last_run_at": "2026-11-22T10:48:52+09:00",
+     "normal_rounds": 12,
+     "error_ticks": 0,
+     "gap_min": {
+      "n": 26,
+      "p50": 1.02,
+      "max": 5.55,
+      "gaps_over_12min": 0
+     },
+     "blocking_reason_counts": {
+      "round_already_evaluated": 15
+     },
+     "exit_eval_independent_ticks": 0,
+     "last_5": [
+      {
+       "tick_id": "tk-20261122T104520-a7e96b",
+       "run_at": "2026-11-22T10:45:20+09:00",
+       "round_at": "2026-11-22T10:40:00+09:00",
+       "decision_at": "2026-11-22T10:41:38+09:00",
+       "decision_age_s": 222.2,
+       "universe": 0,
+       "bars_at_round": 0,
+       "rows_built": 0,
+       "rule_candidates": 0,
+       "gate_pass_frozen": 0,
+       "causality_checked": 0,
+       "causality_violations": 0,
+       "missing_bar_blocked": 0,
+       "incomplete_bar_blocked": 0,
+       "stale_quote_blocked": 0,
+       "insufficient_depth_blocked": 0,
+       "partial_fill_entries": 0,
+       "signals_emitted": 0,
+       "entries_filled": 0,
+       "exits_checked": 0,
+       "exits_filled": 0,
+       "open_positions": 0,
+       "exit_eval_independent": 0,
+       "blocking_reason": "round_already_evaluated",
+       "errors": "[]",
+       "elapsed_ms": 1307.0,
+       "tick_gap_min": 2.52
+      },
+      {
+       "tick_id": "tk-20261122T104635-2f0b0f",
+       "run_at": "2026-11-22T10:46:35+09:00",
+       "round_at": "2026-11-22T10:40:00+09:00",
+       "decision_at": "2026-11-22T10:41:38+09:00",
+       "decision_age_s": 297.5,
+       "universe": 0,
+       "bars_at_round": 0,
+       "rows_built": 0,
+       "rule_candidates": 0,
+       "gate_pass_frozen": 0,
+       "causality_checked": 0,
+       "causality_violations": 0,
+       "missing_bar_blocked": 0,
+       "incomplete_bar_blocked": 0,
+       "stale_quote_blocked": 0,
+       "insufficient_depth_blocked": 0,
+       "partial_fill_entries": 0,
+       "signals_emitted": 0,
+       "entries_filled": 0,
+       "exits_checked": 0,
+       "exits_filled": 0,
+       "open_positions": 0,
+       "exit_eval_independent": 0,
+       "blocking_reason": "round_already_evaluated",
+       "errors": "[]",
+       "elapsed_ms": 1310.0,
+       "tick_gap_min": 1.26
+      },
+      {
+       "tick_id": "tk-20261122T104736-d20a35",
+       "run_at": "2026-11-22T10:47:36+09:00",
+       "round_at": "2026-11-22T10:45:00+09:00",
+       "decision_at": "2026-11-22T10:46:38+09:00",
+       "decision_age_s": 58.5,
+       "universe": 302,
+       "bars_at_round": 77,
+       "rows_built": 57,
+       "rule_candidates": 0,
+       "gate_pass_frozen": 52,
+       "causality_checked": 0,
+       "causality_violations": 0,
+       "missing_bar_blocked": 0,
+       "incomplete_bar_blocked": 0,
+       "stale_quote_blocked": 0,
+       "insufficient_depth_blocked": 0,
+       "partial_fill_entries": 0,
+       "signals_emitted": 0,
+       "entries_filled": 0,
+       "exits_checked": 0,
+       "exits_filled": 0,
+       "open_positions": 0,
+       "exit_eval_independent": 0,
+       "blocking_reason": null,
+       "errors": "[]",
+       "elapsed_ms": 8874.0,
+       "tick_gap_min": 1.03
+      },
+      {
+       "tick_id": "tk-20261122T104746-cb789e",
+       "run_at": "2026-11-22T10:47:46+09:00",
+       "round_at": "2026-11-22T10:45:00+09:00",
+       "decision_at": "2026-11-22T10:46:38+09:00",
+       "decision_age_s": 68.1,
+       "universe": 0,
+       "bars_at_round": 0,
+       "rows_built": 0,
+       "rule_candidates": 0,
+       "gate_pass_frozen": 0,
+       "causality_checked": 0,
+       "causality_violations": 0,
+       "missing_bar_blocked": 0,
+       "incomplete_bar_blocked": 0,
+       "stale_quote_blocked": 0,
+       "insufficient_depth_blocked": 0,
+       "partial_fill_entries": 0,
+       "signals_emitted": 0,
+       "entries_filled": 0,
+       "exits_checked": 0,
+       "exits_filled": 0,
+       "open_positions": 0,
+       "exit_eval_independent": 0,
+       "blocking_reason": "round_already_evaluated",
+       "errors": "[]",
+       "elapsed_ms": 1246.0,
+       "tick_gap_min": 0.17
+      },
+      {
+       "tick_id": "tk-20261122T104852-e3dc44",
+       "run_at": "2026-11-22T10:48:52+09:00",
+       "round_at": "2026-11-22T10:45:00+09:00",
+       "decision_at": "2026-11-22T10:46:38+09:00",
+       "decision_age_s": 134.9,
+       "universe": 0,
+       "bars_at_round": 0,
+       "rows_built": 0,
+       "rule_candidates": 0,
+       "gate_pass_frozen": 0,
+       "causality_checked": 0,
+       "causality_violations": 0,
+       "missing_bar_blocked": 0,
+       "incomplete_bar_blocked": 0,
+       "stale_quote_blocked": 0,
+       "insufficient_depth_blocked": 0,
+       "partial_fill_entries": 0,
+       "signals_emitted": 0,
+       "entries_filled": 0,
+       "exits_checked": 0,
+       "exits_filled": 0,
+       "open_positions": 0,
+       "exit_eval_independent": 0,
+       "blocking_reason": "round_already_evaluated",
+       "errors": "[]",
+       "elapsed_ms": 1465.0,
+       "tick_gap_min": 1.12
+      }
+     ]
+    },
+    "rounds_evaluated": 12,
+    "ledger": {
+     "rows": 0,
+     "priced": 0,
+     "exited": 0,
+     "realized_sum": null,
+     "realized_avg": null,
+     "net_sum": null,
+     "net_avg": null,
+     "winners": 0,
+     "notional_sum_krw": null,
+     "partial_fill_entries": 0,
+     "by_fill_status": {},
+     "by_exit_reason": {}
+    },
+    "rejections": {},
+    "rejects_total": 0,
+    "note": "실측 원장의 raw 집계. 표본이 0이면 0으로 보고하며 어떤 기대치도 넣지 않는다.",
+    "generated_at": "2026-11-22T10:49:52+09:00"
+   }
+  },
+  {
+   "n": 7,
+   "name": "저비용 오류·실행누락 감지",
+   "status": "done",
+   "thresholds": {
+    "max_consecutive_errors": 3,
+    "max_gap_min": 12,
+    "max_tick_age_min": 12
+   },
+   "exit_codes": {
+    "normal": 1,
+    "alert": 2
+   },
+   "tests": "O_watchdog 8/8"
+  }
+ ],
+ "hashes": {
+  "runner": {
+   "path": "<WORKSPACE>/research/p55_prospective_shadow_runner.py",
+   "sha256": "f8a0a17d5e53a5d761c046d4059786ce8b71a161b7055890bc94e0fa65778e5a"
+  },
+  "verify": {
+   "path": "<WORKSPACE>/research/verify_p55_prospective_shadow.py",
+   "sha256": "fb8a957763f47bada2c66b9ef929cb8bbee1010e5db68a359e1d495736b2bf54"
+  },
+  "bridge": {
+   "path": "<WORKSPACE>/research/p55_ws_feature_bridge.py",
+   "sha256": "66f1324c7740deba81472100247bd641cb94f7f218d07b4bc2ad0e32a30cfd05"
+  },
+  "watchdog": {
+   "path": "<WORKSPACE>/research/p55_shadow_watchdog.py",
+   "sha256": "aa1a2e6d9e74a9e596abdbf511e5729b856dcfa510749d9e3396b064b1453105"
+  },
+  "p54_source": {
+   "path": "<WORKSPACE>/research/p54_track_b_precursor_chasing.py",
+   "sha256": "3eb0854ca54424de323cfcbc267bd716446aef9240d07c4b36ab42858c0d0a32"
+  },
+  "check_sh": {
+   "path": "<WORKSPACE>/scheduled-actions/🔬-p1-p2-독립-shadow-전진/check.sh",
+   "sha256": "5c070109e59a43fbdd7b8b3342605d7bf4d7d449146919fd96b88a0159412ed5"
+  },
+  "action_md": {
+   "path": "<WORKSPACE>/scheduled-actions/🔬-p1-p2-독립-shadow-전진/action.md",
+   "sha256": "f43093ae3d5cd4d0a968895cdf73e23cf7ab4c78e5ec44b095bd751f5a9c53e8"
+  },
+  "zip_sha256": "b0b51185dbe5832fd034742e9f44c2b1255b135c8ea425f8e8277064db9f8cbc"
+ },
+ "regression": {
+  "pass_": 24,
+  "fail": 0,
+  "db_sha256": "0e95fe5f2048af85418b7de0b87226d76c571a042eb979332c7e7667f260949c",
+  "tests": [
+   "late_arrival_KRW-POD",
+   "late_arrival_KRW-PUFFER",
+   "event_id_deterministic",
+   "append_only_insert_or_ignore",
+   "append_only_delete_blocked",
+   "append_only_decision_immutable",
+   "append_only_no_rejection_delete",
+   "append_only_rejection_immutable",
+   "event_onset_null_at_insert",
+   "event_onset_equals_cutoff_blocked",
+   "realized_requires_both_prices",
+   "net_requires_realized",
+   "bar_price_source_forbidden",
+   "physical_separation",
+   "no_replay_promotion",
+   "depth_full_fill",
+   "depth_partial_fill_amount",
+   "depth_unfilled_below_floor",
+   "stale_quote_blocks_entry",
+   "bar_quality_clean",
+   "bar_quality_missing_bar",
+   "bar_quality_incomplete_bar",
+   "exit_depth_shortfall_no_fake_fill",
+   "exit_fills_when_depth_sufficient"
+  ]
+ },
+ "verify": {
+  "pass_": 207,
+  "fail": 0,
+  "total": 207,
+  "sections": {
+   "A_artifacts": {
+    "n": 21,
+    "passed": 21
+   },
+   "B_schema": {
+    "n": 17,
+    "passed": 17
+   },
+   "C_causality": {
+    "n": 7,
+    "passed": 7
+   },
+   "D_regression": {
+    "n": 8,
+    "passed": 8
+   },
+   "E_quotes_p3": {
+    "n": 14,
+    "passed": 14
+   },
+   "F_append_only": {
+    "n": 7,
+    "passed": 7
+   },
+   "G_separation": {
+    "n": 6,
+    "passed": 6
+   },
+   "H_privacy": {
+    "n": 1,
+    "passed": 1
+   },
+   "I_package": {
+    "n": 13,
+    "passed": 13
+   },
+   "J_scheduled": {
+    "n": 15,
+    "passed": 15
+   },
+   "K_report": {
+    "n": 21,
+    "passed": 21
+   },
+   "L_bar_quality": {
+    "n": 10,
+    "passed": 10
+   },
+   "M_depth_fill": {
+    "n": 9,
+    "passed": 9
+   },
+   "N_independent_exit": {
+    "n": 5,
+    "passed": 5
+   },
+   "O_watchdog": {
+    "n": 8,
+    "passed": 8
+   },
+   "P_ws_bridge": {
+    "n": 7,
+    "passed": 7
+   },
+   "Q_hash": {
+    "n": 31,
+    "passed": 31
+   },
+   "R_entry_integration": {
+    "n": 7,
+    "passed": 7
+   }
+  }
+ },
+ "live_ledger": {
+  "ticks": 27,
+  "first_run_at": "2026-11-22T09:56:22+09:00",
+  "last_run_at": "2026-11-22T10:48:52+09:00",
+  "normal_rounds": 12,
+  "error_ticks": 0,
+  "gap_min": {
+   "n": 26,
+   "p50": 1.02,
+   "max": 5.55,
+   "gaps_over_12min": 0
+  },
+  "rows": 0,
+  "priced": 0,
+  "exited": 0,
+  "net_sum": null,
+  "rejections": {},
+  "rounds_evaluated": 12,
+  "db_sha256": "ff794f9e94e1c556d0f4d2beff0aee019092e4d017994a49ee3a0b1c76a09c19"
+ },
+ "extra_defect": {
+  "name": "진입 호가 필드가 원장 INSERT에서 누락",
+  "impact": "첫 실제 신호부터 entry_price NULL → 실현손익 영구 불가",
+  "exposed": "등록 이후 신호 0건이라 미노출",
+  "fixed": "rec 에 **entry 포함(12필드), R_entry_integration 6/6"
+ },
+ "boundaries": {
+  "ops_files_unchanged": true,
+  "rest_calls": 0,
+  "ops_429_delta": 0,
+  "frozen_params_changed": false,
+  "auto_orders": false,
+  "track_a_files_readonly": true
+ },
+ "note": "실측 원장의 raw 집계. 표본이 0이면 0으로 적는다."
+}

@@ -1,0 +1,134 @@
+{
+ "ok": true,
+ "at": "2026-11-28T16:19:54+09:00",
+ "db": "scheduled-actions/🔬-자가발전-패턴-연구/state/knowledge.db",
+ "backup": "<WORKSPACE>/research/.queue_backups/knowledge.db.bak_p103queue_20261128_161954",
+ "inserted": [
+  "P103_A_BN_SIMULTANEOUS_CONFIRM",
+  "P103_C_BN_3MIN_2PCT_CHASE_BAN"
+ ],
+ "skipped": [],
+ "retests": [
+  {
+   "retest_id": "RT-P103-9bf5b19e",
+   "hypothesis_id": "P103_A_BN_SIMULTANEOUS_CONFIRM",
+   "status": "waiting"
+  },
+  {
+   "retest_id": "RT-P103-cea46f2a",
+   "hypothesis_id": "P103_C_BN_3MIN_2PCT_CHASE_BAN",
+   "status": "waiting"
+  }
+ ],
+ "rows": [
+  {
+   "hypothesis_id": "P103_A_BN_SIMULTANEOUS_CONFIRM",
+   "version": "p103/1.0.0",
+   "market": "UP",
+   "status": "queued",
+   "created_at": "2026-11-28T16:19:54+09:00"
+  },
+  {
+   "hypothesis_id": "P103_C_BN_3MIN_2PCT_CHASE_BAN",
+   "version": "p103/1.0.0",
+   "market": "UP",
+   "status": "queued",
+   "created_at": "2026-11-28T16:19:54+09:00"
+  }
+ ],
+ "plan": [
+  {
+   "hypothesis_id": "P103_A_BN_SIMULTANEOUS_CONFIRM",
+   "market": "UP",
+   "status": "queued",
+   "spec": {
+    "kind": "filter_hypothesis_not_a_trading_rule",
+    "not_a_trading_rule": true,
+    "market": "UP",
+    "base_signal": "업비트 KRW 1분봉 +1.0% 이상 상승(직전 봉 종가 대비)",
+    "filter": "같은 분(±60초) 바이낸스 USDT 1분봉 수익률 >= +0.5%",
+    "decision_time": "신호 봉 마감 직후(트레일링만 사용, 미래 봉 없음)",
+    "metric": [
+     "60분 내 +5% 도달률(동반 vs 미동반)",
+     "60분 평균 수익률 − 왕복비용 34bp",
+     "동반 여부별 AUC·이항 p(다중비교 Bonferroni)"
+    ],
+    "data": "업비트 1분봉(운영 upbit_1m.db) + 바이낸스 klines(data-api.binance.vision, api.binance.com은 451 차단)",
+    "falsifier": "동반/미동반 도달률 차이의 95% CI가 0을 포함하거나, 비용 34bp 차감 후 기대수익이 미동반보다 낮으면 기각",
+    "cost_bps": 34,
+    "pilot_evidence": {
+     "note": "3일 파일럿(1분 정렬 4,314분·60종목)",
+     "reach5_within60_pct": 26.2,
+     "reach5_within60_pct_unconfirmed": 20.6,
+     "lift": 1.27,
+     "mean60_with": -0.44,
+     "mean60_without": -0.66
+    },
+    "caution": "동반군도 60분 평균이 −0.44%다 — **단독 매매 신호가 아니라 기존 신호의 필터**로만 검증한다.",
+    "retest_condition": {
+     "type": "forward_filter_eval",
+     "market": "UP",
+     "min_new_base_signals": 300,
+     "window_days": 14,
+     "cost_bps": 34,
+     "needs": "필터 적용/미적용 두 팔의 전진 표본이 300건 이상 쌓이면 재판정"
+    },
+    "pilot_report": "research/reports/p103_external_lead_sources_pilot_20261128.md"
+   },
+   "retest": {
+    "type": "forward_filter_eval",
+    "market": "UP",
+    "min_new_base_signals": 300,
+    "window_days": 14,
+    "cost_bps": 34,
+    "needs": "필터 적용/미적용 두 팔의 전진 표본이 300건 이상 쌓이면 재판정"
+   }
+  },
+  {
+   "hypothesis_id": "P103_C_BN_3MIN_2PCT_CHASE_BAN",
+   "market": "UP",
+   "status": "queued",
+   "spec": {
+    "kind": "avoid_rule_hypothesis",
+    "not_a_trading_rule": true,
+    "market": "UP",
+    "trigger": "바이낸스 USDT 3분 수익률 >= +2.0%(업비트 3분 수익률 < +2.0%인 구간만)",
+    "action": "그 시점 신규 진입 금지(보유 중이면 청산 후보)",
+    "metric": [
+     "발동 시점 이후 업비트 60분 수익률",
+     "발동 회피로 피한 손실 vs 놓친 수익",
+     "회피 규칙 적용/미적용 두 팔의 비용 차감 순수익"
+    ],
+    "data": "업비트 1분봉 + 바이낸스 klines(data-api.binance.vision)",
+    "falsifier": "발동 구간 이후 60분 평균 수익률이 0 이상으로 바뀌면(또는 기존 진입보다 좋으면) 기각",
+    "cost_bps": 34,
+    "pilot_evidence": {
+     "note": "3일 파일럿",
+     "n": 193,
+     "mean60": -0.218,
+     "t60": -2.13,
+     "mean60_excess_vs_control": -1.58,
+     "t_excess": -3.59
+    },
+    "caution": "청산·회피 규칙 후보다 — 진입 신호로 쓰지 않는다.",
+    "retest_condition": {
+     "type": "forward_avoid_eval",
+     "market": "UP",
+     "min_new_triggers": 150,
+     "window_days": 14,
+     "cost_bps": 34,
+     "needs": "발동 150건 이상 누적 뒤 회피 손익 비교로 재판정"
+    },
+    "pilot_report": "research/reports/p103_external_lead_sources_pilot_20261128.md"
+   },
+   "retest": {
+    "type": "forward_avoid_eval",
+    "market": "UP",
+    "min_new_triggers": 150,
+    "window_days": 14,
+    "cost_bps": 34,
+    "needs": "발동 150건 이상 누적 뒤 회피 손익 비교로 재판정"
+   }
+  }
+ ]
+}

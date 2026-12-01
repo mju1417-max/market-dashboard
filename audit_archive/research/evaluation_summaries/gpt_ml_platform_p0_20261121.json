@@ -1,0 +1,1090 @@
+{
+ "title": "3시장 통합 ML 연구환경 P0 구축·벤치마크",
+ "kind": "gpt_ml_platform_p0",
+ "generated_at": "2026-11-21 09:36:28",
+ "generated_by": "research/p0_ml_env_benchmark_20261121.py",
+ "env": {
+  "measured_at": "2026-11-21 09:35:12",
+  "python": "3.12.16",
+  "python_path": "<WORKSPACE>/.venv_research/bin/python",
+  "platform": "Linux-6.12.8+-x86_64-with-glibc2.41",
+  "machine": "x86_64",
+  "cpu_count": 2,
+  "loadavg": [
+   "2.89",
+   "2.62",
+   "2.52"
+  ],
+  "mem_total_mb": 3022.5,
+  "mem_available_mb": 1675.2,
+  "swap_total_mb": 0.0,
+  "disk_total_gb": 9223372036.85,
+  "disk_used_gb": 1765.42,
+  "disk_free_gb": 9223370271.43,
+  "venv_path": "<WORKSPACE>/.venv_research",
+  "venv_files": 12023,
+  "venv_size_mb": 844.1,
+  "site_packages_size_mb": 844.0,
+  "packages": {
+   "duckdb": "2.0.1",
+   "polars": "2.1.0",
+   "pyarrow": "26.0.1",
+   "scikit-learn": "1.9.1",
+   "lightgbm": "4.7.0",
+   "matplotlib": "3.11.2",
+   "hdbscan": "0.8.44",
+   "river": "0.27.0",
+   "numpy": "2.5.5",
+   "scipy": "1.18.1"
+  },
+  "package_dirs_mb": {
+   "_polars_runtime_32": 177.6,
+   "pyarrow": 175.3,
+   "scipy": 107.5,
+   "sklearn": 46.0,
+   "numpy": 40.7,
+   "matplotlib": 33.7,
+   "scipy.libs": 31.2,
+   "fontTools": 28.2,
+   "hdbscan": 26.7,
+   "numpy.libs": 23.8,
+   "pillow.libs": 14.7,
+   "pip": 11.0
+  },
+  "package_size_mb": {
+   "duckdb": 71.3,
+   "scikit-learn": 46.0,
+   "polars": 186.7,
+   "matplotlib": 33.7,
+   "pyarrow": 175.3,
+   "lightgbm": 10.2,
+   "hdbscan": 26.7,
+   "river": 8.3,
+   "numpy": 64.6,
+   "scipy": 138.7
+  },
+  "system_python_packages": 56,
+  "system_python_has": {
+   "duckdb": false,
+   "polars": false,
+   "pyarrow": false,
+   "lightgbm": false,
+   "sklearn": false,
+   "numpy": true,
+   "pandas": true
+  },
+  "isolation": "venv(별도 site-packages) — 운영 스크립트는 시스템 파이썬(/usr/local/bin/python3)을 그대로 사용",
+  "note_disk": "워크스페이스는 네트워크 마운트(8EB 표기)로 디스크가 제약이 아니었다. 실제 증가분은 venv 크기."
+ },
+ "data": {
+  "upbit": {
+   "file": "scheduled-actions/📈-업비트-모의투자-분석/state/upbit_1m.replica.db",
+   "bytes": 252960768,
+   "rows": 1627805,
+   "count_sec": 1.32,
+   "symbols": 302,
+   "min_ts": "2026-11-09T07:02:00",
+   "max_ts": "2026-11-21T09:24:00",
+   "schema": "CREATE TABLE candles_1m ( market TEXT NOT NULL, ts_utc TEXT NOT NULL, ts_kst TEXT NOT NULL, open REAL NOT NULL, high REAL NOT NULL, low REAL NOT NULL, close REAL NOT NULL, volume REAL NOT NULL, trade_price REAL NOT NULL, PRIMARY KEY (market, ts_utc) )",
+   "receipts_rows": 5872,
+   "receipt_range": [
+    1795201685,
+    1795202038
+   ],
+   "receipt_span_min": 5.9,
+   "bars_in_window": [
+    654536,
+    302
+   ]
+  },
+  "kr": {
+   "file": "scheduled-actions/🇰🇷-한국주식-패턴-분석/state/kr_1m.db",
+   "bytes": 398364672,
+   "rows": 4688350,
+   "count_sec": 1.75,
+   "symbols": 3156,
+   "min_ts": "2026-11-10T09:00:00",
+   "max_ts": "2026-11-20T15:44:00",
+   "schema": "CREATE TABLE candles_1m ( symbol TEXT NOT NULL, ts_utc INTEGER NOT NULL, ts_kst TEXT NOT NULL, open REAL NOT NULL, high REAL NOT NULL, low REAL NOT NULL, close REAL NOT NULL, volume REAL NOT NULL, PRIMARY KEY (symbol, ts_utc) )",
+   "receipts_rows": 0,
+   "receipt_range": [
+    null,
+    null
+   ],
+   "receipt_span_min": 0,
+   "bars_in_window": [
+    1834541,
+    3149
+   ]
+  },
+  "us": {
+   "file": "scheduled-actions/🇺🇸-미국주식-패턴-분석/state/us_1m.db",
+   "bytes": 522780672,
+   "rows": 5261623,
+   "count_sec": 1.18,
+   "symbols": 2171,
+   "min_ts": "2026-11-09T23:30:00",
+   "max_ts": "2026-11-21T09:27:58",
+   "schema": "CREATE TABLE candles_1m ( symbol TEXT NOT NULL, ts_utc INTEGER NOT NULL, ts_kst TEXT NOT NULL, open REAL NOT NULL, high REAL NOT NULL, low REAL NOT NULL, close REAL NOT NULL, volume REAL NOT NULL, PRIMARY KEY (symbol, ts_utc) )",
+   "receipts_rows": 269722,
+   "receipt_range": [
+    1795201687,
+    1795220953
+   ],
+   "receipt_span_min": 321.1,
+   "bars_in_window": [
+    2011522,
+    2168
+   ]
+  },
+  "shards": {
+   "dir": "research/sparse_shards",
+   "n_shards": 11,
+   "rows": 4653960,
+   "bytes": 404267008,
+   "statuses": [
+    [
+     "pruned",
+     9
+    ],
+    [
+     "verified",
+     2
+    ]
+   ],
+   "windows": [
+    "dev",
+    "hold"
+   ]
+  },
+  "ledgers": {
+   "UP": {
+    "forward_trades_gen2.json": {
+     "track": "UPBIT_GEN2",
+     "closed": 0,
+     "pending": 0,
+     "open": 0,
+     "signals": 0,
+     "pnl_pct": 0.0,
+     "last_run_at": "2026-11-21T09:29:48"
+    },
+    "forward_trades_gen3.json": {
+     "track": "UPBIT_GEN3",
+     "closed": 417,
+     "pending": 6,
+     "open": 0,
+     "signals": 0,
+     "pnl_pct": -103.1891,
+     "last_run_at": "2026-11-21T09:29:50"
+    },
+    "forward_trades_zvol.json": {
+     "track": "UP_ZVOL_GATE",
+     "closed": 24,
+     "pending": 2,
+     "open": 2,
+     "signals": 0,
+     "pnl_pct": -14.2879,
+     "last_run_at": "2026-11-21T09:29:46"
+    }
+   },
+   "KR": {
+    "forward_trades_kr_s16.json": {
+     "track": "KR_S16",
+     "closed": 0,
+     "pending": 58,
+     "open": 0,
+     "signals": 304,
+     "pnl_pct": 0.0,
+     "last_run_at": "2026-11-20T23:55:48+09:00"
+    },
+    "forward_trades_kr_vcp.json": {
+     "track": "KR_VCP",
+     "closed": 0,
+     "pending": 1,
+     "open": 1,
+     "signals": 2,
+     "pnl_pct": 0,
+     "last_run_at": "2026-11-20T20:21:08+09:00"
+    }
+   },
+   "US": {
+    "forward_trades_gen16.json": {
+     "track": "US_GEN16",
+     "closed": 34,
+     "pending": 0,
+     "open": 0,
+     "signals": 0,
+     "pnl_pct": -4.3109,
+     "last_run_at": "2026-11-21T09:29:14"
+    },
+    "forward_trades_wave.json": {
+     "track": "US_WAVE_RANK",
+     "closed": 2,
+     "pending": 0,
+     "open": 0,
+     "signals": 0,
+     "pnl_pct": 3.8866,
+     "last_run_at": "2026-11-21T09:29:14"
+    }
+   }
+  },
+  "receipt_columns": {
+   "upbit_1m": {
+    "exists": true,
+    "tables": 3,
+    "receipt_columns": {
+     "fetch_log": [
+      "last_fetched_at"
+     ],
+     "bar_receipts": [
+      "received_at"
+     ]
+    }
+   },
+   "kr_1m": {
+    "exists": true,
+    "tables": 3,
+    "receipt_columns": {
+     "fetch_log": [
+      "last_fetched_at"
+     ],
+     "bar_receipts": [
+      "received_at"
+     ]
+    }
+   },
+   "us_1m": {
+    "exists": true,
+    "tables": 3,
+    "receipt_columns": {
+     "fetch_log": [
+      "last_fetched_at"
+     ],
+     "bar_receipts": [
+      "received_at"
+     ]
+    }
+   },
+   "kr_s16_data": {
+    "exists": true,
+    "tables": 4,
+    "receipt_columns": {
+     "supply": [
+      "first_available_at"
+     ]
+    }
+   },
+   "knowledge_up": {
+    "exists": true,
+    "tables": 6,
+    "receipt_columns": {
+     "signal_ledger": [
+      "first_received_at",
+      "first_received_exact",
+      "first_recv_lag_sec"
+     ]
+    }
+   },
+   "knowledge_research": {
+    "exists": true,
+    "tables": 32,
+    "receipt_columns": {
+     "signal_ledger": [
+      "first_received_at"
+     ],
+     "shadow_signals": [
+      "first_received_ts",
+      "first_received_exact"
+     ],
+     "prod_signals": [
+      "first_received_ts",
+      "collector_received_at"
+     ],
+     "prod_late_observations": [
+      "collector_received_at"
+     ]
+    }
+   }
+  },
+  "window": {
+   "start_kst": "2026-11-14T00:00:00",
+   "end_kst": "2026-11-19T00:00:00",
+   "days": 5.0
+  }
+ },
+ "engine_benchmark": {
+  "window": {
+   "start_kst": "2026-11-14T00:00:00",
+   "end_kst": "2026-11-19T00:00:00",
+   "days": 5.0
+  },
+  "grid_rows_expected": 2174400,
+  "runs": {
+   "sqlite_raw": [
+    {
+     "engine": "sqlite_raw",
+     "n_grid": 2174400,
+     "n_markets": 302,
+     "n_sig": 8379,
+     "n_zvol_valid": 2156582,
+     "sum_r5": -105.07031515487557,
+     "sum_tv5": 28384025726068.01,
+     "sum_zvol_sig": 9.646773490230034e+17,
+     "max_zvol": 5.733427621593842e+16,
+     "sec_features": 4.0,
+     "sec_total": 4.0,
+     "peak_rss_kb": 48196,
+     "rep": 0,
+     "wall": 4.65,
+     "exit_ok": true
+    },
+    {
+     "engine": "sqlite_raw",
+     "n_grid": 2174400,
+     "n_markets": 302,
+     "n_sig": 8379,
+     "n_zvol_valid": 2156582,
+     "sum_r5": -105.07031515487557,
+     "sum_tv5": 28384025726068.01,
+     "sum_zvol_sig": 9.646773490230034e+17,
+     "max_zvol": 5.733427621593842e+16,
+     "sec_features": 4.24,
+     "sec_total": 4.24,
+     "peak_rss_kb": 48032,
+     "rep": 1,
+     "wall": 4.61,
+     "exit_ok": true
+    }
+   ],
+   "sqlite_shard": [
+    {
+     "engine": "sqlite_shard",
+     "n_grid": 2174400,
+     "n_markets": 302,
+     "n_sig": 8409,
+     "n_zvol_valid": 2158674,
+     "sum_r5": -111.15060850784685,
+     "sum_tv5": 28397448976608.383,
+     "sum_zvol_sig": 9.646773490230139e+17,
+     "max_zvol": 5.733427621593833e+16,
+     "sec_features": 1.05,
+     "sec_total": 1.05,
+     "peak_rss_kb": 27804,
+     "shards_used": 5,
+     "days": [
+      "2026-11-14",
+      "2026-11-15",
+      "2026-11-16",
+      "2026-11-17",
+      "2026-11-18"
+     ],
+     "rep": 0,
+     "wall": 1.17,
+     "exit_ok": true
+    },
+    {
+     "engine": "sqlite_shard",
+     "n_grid": 2174400,
+     "n_markets": 302,
+     "n_sig": 8409,
+     "n_zvol_valid": 2158674,
+     "sum_r5": -111.15060850784685,
+     "sum_tv5": 28397448976608.383,
+     "sum_zvol_sig": 9.646773490230139e+17,
+     "max_zvol": 5.733427621593833e+16,
+     "sec_features": 1.0,
+     "sec_total": 1.0,
+     "peak_rss_kb": 27784,
+     "shards_used": 5,
+     "days": [
+      "2026-11-14",
+      "2026-11-15",
+      "2026-11-16",
+      "2026-11-17",
+      "2026-11-18"
+     ],
+     "rep": 1,
+     "wall": 1.14,
+     "exit_ok": true
+    }
+   ],
+   "duckdb_parquet": [
+    {
+     "engine": "duckdb_parquet",
+     "n_grid": 2174400,
+     "n_markets": 302,
+     "n_sig": 8379,
+     "n_zvol_valid": 2156582,
+     "sum_r5": -105.07031515487928,
+     "sum_tv5": 28384025726071.15,
+     "sum_zvol_sig": 9.646773490229734e+17,
+     "max_zvol": 5.7334276215938456e+16,
+     "sec_features": 2.9,
+     "sec_total": 2.9,
+     "peak_rss_kb": 714852,
+     "rep": 0,
+     "wall": 3.28,
+     "exit_ok": true
+    },
+    {
+     "engine": "duckdb_parquet",
+     "n_grid": 2174400,
+     "n_markets": 302,
+     "n_sig": 8379,
+     "n_zvol_valid": 2156582,
+     "sum_r5": -105.07031515488109,
+     "sum_tv5": 28384025726068.484,
+     "sum_zvol_sig": 9.646773490229686e+17,
+     "max_zvol": 5.7334276215938456e+16,
+     "sec_features": 3.13,
+     "sec_total": 3.13,
+     "peak_rss_kb": 716716,
+     "rep": 1,
+     "wall": 3.64,
+     "exit_ok": true
+    }
+   ],
+   "duckdb_sqlite": [
+    {
+     "engine": "duckdb_sqlite",
+     "n_grid": 2174400,
+     "n_markets": 302,
+     "n_sig": 8379,
+     "n_zvol_valid": 2156582,
+     "sum_r5": -105.07031515487988,
+     "sum_tv5": 28384025726069.734,
+     "sum_zvol_sig": 9.646773490229743e+17,
+     "max_zvol": 5.7334276215938456e+16,
+     "sec_features": 4.0,
+     "sec_total": 4.0,
+     "peak_rss_kb": 721300,
+     "rep": 0,
+     "wall": 4.55,
+     "exit_ok": true
+    },
+    {
+     "engine": "duckdb_sqlite",
+     "n_grid": 2174400,
+     "n_markets": 302,
+     "n_sig": 8379,
+     "n_zvol_valid": 2156582,
+     "sum_r5": -105.07031515488373,
+     "sum_tv5": 28384025726068.773,
+     "sum_zvol_sig": 9.646773490229766e+17,
+     "max_zvol": 5.7334276215938456e+16,
+     "sec_features": 4.02,
+     "sec_total": 4.02,
+     "peak_rss_kb": 722224,
+     "rep": 1,
+     "wall": 4.34,
+     "exit_ok": true
+    }
+   ],
+   "polars_parquet": [
+    {
+     "engine": "polars_parquet",
+     "n_grid": 2174400,
+     "n_markets": 302,
+     "n_sig": 8379,
+     "n_zvol_valid": 2156582,
+     "sum_r5": -105.07031515487556,
+     "sum_tv5": 28384025726068.03,
+     "sum_zvol_sig": 9.646773490230057e+17,
+     "max_zvol": 5.733427621593845e+16,
+     "sec_features": 1.64,
+     "sec_total": 1.64,
+     "peak_rss_kb": 774276,
+     "rep": 0,
+     "wall": 3.13,
+     "exit_ok": true
+    },
+    {
+     "engine": "polars_parquet",
+     "n_grid": 2174400,
+     "n_markets": 302,
+     "n_sig": 8379,
+     "n_zvol_valid": 2156582,
+     "sum_r5": -105.07031515487553,
+     "sum_tv5": 28384025726068.027,
+     "sum_zvol_sig": 9.646773490230054e+17,
+     "max_zvol": 5.733427621593845e+16,
+     "sec_features": 2.01,
+     "sec_total": 2.01,
+     "peak_rss_kb": 772260,
+     "rep": 1,
+     "wall": 2.95,
+     "exit_ok": true
+    }
+   ]
+  },
+  "export": {
+   "window_5d": {
+    "target": "window_5d",
+    "sec": 3.53,
+    "bytes": 12618777,
+    "rows": 654536,
+    "peak_rss_kb": 217612
+   },
+   "full": {
+    "target": "full",
+    "sec": 2.73,
+    "bytes": 31557644,
+    "rows": 1627805,
+    "peak_rss_kb": 335644,
+    "sqlite_bytes": 252960768,
+    "ratio_vs_sqlite": 0.125,
+    "deleted_after_measure": true
+   }
+  },
+  "data_source": {
+   "sqlite_file": "scheduled-actions/📈-업비트-모의투자-분석/state/upbit_1m.replica.db",
+   "sqlite_bytes": 252837888,
+   "live_sqlite_bytes": 254885888,
+   "parquet_5d_bytes": 12618777,
+   "parquet_5d_rows": 654536,
+   "source_rows_in_window": 654536
+  },
+  "parity": {
+   "duckdb_parquet": {
+    "n_grid": {
+     "ref": 2174400,
+     "got": 2174400,
+     "delta": 0
+    },
+    "n_sig": {
+     "ref": 8379,
+     "got": 8379,
+     "delta": 0
+    },
+    "n_zvol_valid": {
+     "ref": 2156582,
+     "got": 2156582,
+     "delta": 0
+    },
+    "sum_r5": {
+     "ref": -105.07,
+     "got": -105.07,
+     "rel": 0.0
+    },
+    "sum_tv5": {
+     "ref": 28384025726068.01,
+     "got": 28384025726071.15,
+     "rel": 0.0
+    },
+    "sum_zvol_sig": {
+     "ref": 9.646773490230034e+17,
+     "got": 9.646773490229734e+17,
+     "rel": 0.0
+    }
+   },
+   "polars_parquet": {
+    "n_grid": {
+     "ref": 2174400,
+     "got": 2174400,
+     "delta": 0
+    },
+    "n_sig": {
+     "ref": 8379,
+     "got": 8379,
+     "delta": 0
+    },
+    "n_zvol_valid": {
+     "ref": 2156582,
+     "got": 2156582,
+     "delta": 0
+    },
+    "sum_r5": {
+     "ref": -105.07,
+     "got": -105.07,
+     "rel": 0.0
+    },
+    "sum_tv5": {
+     "ref": 28384025726068.01,
+     "got": 28384025726068.03,
+     "rel": 0.0
+    },
+    "sum_zvol_sig": {
+     "ref": 9.646773490230034e+17,
+     "got": 9.646773490230057e+17,
+     "rel": 0.0
+    }
+   },
+   "duckdb_sqlite": {
+    "n_grid": {
+     "ref": 2174400,
+     "got": 2174400,
+     "delta": 0
+    },
+    "n_sig": {
+     "ref": 8379,
+     "got": 8379,
+     "delta": 0
+    },
+    "n_zvol_valid": {
+     "ref": 2156582,
+     "got": 2156582,
+     "delta": 0
+    },
+    "sum_r5": {
+     "ref": -105.07,
+     "got": -105.07,
+     "rel": 0.0
+    },
+    "sum_tv5": {
+     "ref": 28384025726068.01,
+     "got": 28384025726069.734,
+     "rel": 0.0
+    },
+    "sum_zvol_sig": {
+     "ref": 9.646773490230034e+17,
+     "got": 9.646773490229743e+17,
+     "rel": 0.0
+    }
+   },
+   "sqlite_shard": {
+    "n_grid": {
+     "ref": 2174400,
+     "got": 2174400,
+     "delta": 0
+    },
+    "n_sig": {
+     "ref": 8379,
+     "got": 8409,
+     "delta": 30
+    },
+    "n_zvol_valid": {
+     "ref": 2156582,
+     "got": 2158674,
+     "delta": 2092
+    },
+    "sum_r5": {
+     "ref": -105.07,
+     "got": -111.151,
+     "rel": 0.057868803
+    },
+    "sum_tv5": {
+     "ref": 28384025726068.01,
+     "got": 28397448976608.383,
+     "rel": 0.000472916
+    },
+    "sum_zvol_sig": {
+     "ref": 9.646773490230034e+17,
+     "got": 9.646773490230139e+17,
+     "rel": 0.0
+    }
+   }
+  },
+  "summary": [
+   {
+    "engine": "sqlite_raw",
+    "wall_best": 4.61,
+    "wall_med": 4.630000000000001,
+    "sec_features_best": 4.0,
+    "peak_rss_mb": 47.1,
+    "n_sig": 8379,
+    "n_grid": 2174400
+   },
+   {
+    "engine": "sqlite_shard",
+    "wall_best": 1.14,
+    "wall_med": 1.1549999999999998,
+    "sec_features_best": 1.0,
+    "peak_rss_mb": 27.2,
+    "n_sig": 8409,
+    "n_grid": 2174400
+   },
+   {
+    "engine": "duckdb_parquet",
+    "wall_best": 3.28,
+    "wall_med": 3.46,
+    "sec_features_best": 2.9,
+    "peak_rss_mb": 699.9,
+    "n_sig": 8379,
+    "n_grid": 2174400
+   },
+   {
+    "engine": "duckdb_sqlite",
+    "wall_best": 4.34,
+    "wall_med": 4.445,
+    "sec_features_best": 4.0,
+    "peak_rss_mb": 705.3,
+    "n_sig": 8379,
+    "n_grid": 2174400
+   },
+   {
+    "engine": "polars_parquet",
+    "wall_best": 2.95,
+    "wall_med": 3.04,
+    "sec_features_best": 1.64,
+    "peak_rss_mb": 756.1,
+    "n_sig": 8379,
+    "n_grid": 2174400
+   }
+  ]
+ },
+ "ml_experiment": {
+  "sample": {
+   "markets": 302,
+   "grid_rows": 2174400,
+   "rows_with_history": 2156280,
+   "rows_with_future": 456200,
+   "rows_all_valid": 447408,
+   "dropped_no_history": 18120,
+   "dropped_no_future": 1700080,
+   "dropped_nan_feature": 8792,
+   "events_total": 1159,
+   "pos_rows": 17024,
+   "build_sec": 108.01,
+   "samples": 447408,
+   "markets_with_samples": 257,
+   "parquet_bytes": 16122492,
+   "peak_rss_kb": 359648,
+   "train_end_kst": "2026-11-17T00:00:00"
+  },
+  "split": {
+   "train_range_kst": [
+    "2026-11-14 01:00",
+    "2026-11-16 23:59"
+   ],
+   "val_range_kst": [
+    "2026-11-17 00:00",
+    "2026-11-18 23:29"
+   ],
+   "train_rows": 283648,
+   "val_rows": 163760,
+   "train_pos": 9374,
+   "val_pos": 6939,
+   "train_event_rows": 9374,
+   "val_event_rows": 6939,
+   "note": "시간순 분할(과거→미래). 검증 구간은 특징·규칙 선택에도 쓰였으므로 독립 OOS가 아니다.",
+   "train_events": 712,
+   "val_events": 430,
+   "neg_controls_train": 274274,
+   "neg_controls_val": 156821
+  },
+  "models": {
+   "logistic": {
+    "pr_auc": 0.224359,
+    "roc_auc": 0.811873,
+    "prevalence": 0.042373,
+    "n": 163760,
+    "topk": 1644,
+    "topk_rate": 0.010039,
+    "precision_at_k": 0.414234,
+    "recall_at_k": 0.098141,
+    "lift_at_k": 9.776,
+    "fit_sec": 0.72,
+    "peak_rss_mb": 406.4
+   },
+   "lightgbm": {
+    "pr_auc": 0.187735,
+    "roc_auc": 0.824837,
+    "prevalence": 0.042373,
+    "n": 163760,
+    "topk": 1644,
+    "topk_rate": 0.010039,
+    "precision_at_k": 0.319951,
+    "recall_at_k": 0.075803,
+    "lift_at_k": 7.551,
+    "fit_sec": 4.21,
+    "peak_rss_mb": 406.4,
+    "top_features": [
+     {
+      "f": "range15",
+      "gain": 76920.8
+     },
+     {
+      "f": "log_tv60",
+      "gain": 55610.4
+     },
+     {
+      "f": "r60",
+      "gain": 41820.7
+     },
+     {
+      "f": "vol15",
+      "gain": 40229.9
+     },
+     {
+      "f": "active60",
+      "gain": 38489.2
+     },
+     {
+      "f": "log_tv5",
+      "gain": 13919.8
+     }
+    ]
+   },
+   "rule_up_zvol_gate": {
+    "pr_auc": 0.248175,
+    "prevalence": 0.042373,
+    "n": 163760,
+    "roc_auc": null,
+    "note": "이진 규칙은 PR-AUC=AUC가 단일 임계 정밀도와 같다",
+    "alerts_train": 2227,
+    "alerts_val": 1644,
+    "alert_rate_val": 0.010039,
+    "precision_val": 0.248175,
+    "recall_val": 0.058798,
+    "tp_val": 408
+   }
+  },
+  "event_level": {
+   "rule": {
+    "events": 430,
+    "event_recall_60m": 0.469767,
+    "event_recall_5m": 0.12093,
+    "pred_pos": 1644,
+    "pred_pos_in_prewindow": 562,
+    "pred_pos_in_prewindow_5m": 118,
+    "event_precision": 0.341849,
+    "event_precision_5m": 0.071776
+   },
+   "logistic": {
+    "events": 430,
+    "event_recall_60m": 0.265116,
+    "event_recall_5m": 0.130233,
+    "pred_pos": 1644,
+    "pred_pos_in_prewindow": 902,
+    "pred_pos_in_prewindow_5m": 195,
+    "event_precision": 0.548662,
+    "event_precision_5m": 0.118613
+   },
+   "lightgbm": {
+    "events": 430,
+    "event_recall_60m": 0.439535,
+    "event_recall_5m": 0.165116,
+    "pred_pos": 1644,
+    "pred_pos_in_prewindow": 704,
+    "pred_pos_in_prewindow_5m": 142,
+    "event_precision": 0.428224,
+    "event_precision_5m": 0.086375
+   }
+  },
+  "k_rate_matched": 1644,
+  "window": {
+   "start_kst": "2026-11-14T00:00:00",
+   "end_kst": "2026-11-19T00:00:00",
+   "train_end_kst": "2026-11-17T00:00:00",
+   "horizon_min": 60,
+   "tp_pct": 5.0,
+   "min_future_bars": 30
+  },
+  "features": [
+   "r5",
+   "p15",
+   "r15",
+   "r60",
+   "zvol",
+   "log_tv5",
+   "log_tv60",
+   "tv5_ratio",
+   "active60",
+   "mslt",
+   "vol15",
+   "range15",
+   "pos15",
+   "ret1"
+  ],
+  "rule_definition": "zvol>=2.5 & r5>=0.01 (research/sparse_grid.py:815 와 동일)",
+  "failure_reasons": [
+   "사용 구간이 사건 정의·특징 탐색에도 쓰였다 → 독립 OOS 아님(전진검증 필요)",
+   "수집 지연(recv) 미반영: 봉 시각 기준으로만 라벨·특징을 정렬했다"
+  ],
+  "runtime": {
+   "total_peak_rss_mb": 406.4
+  }
+ },
+ "verdicts": [
+  {
+   "id": 1,
+   "q": "DuckDB가 현재 SQLite 샤드보다 실제로 우수한가?",
+   "verdict": "부분 찬성 — '원본 재계산'은 이기지만 '샤드 조회'에는 진다. DB 전면 교체 근거는 없다",
+   "evidence": {
+    "sqlite_raw_wall_s": 4.61,
+    "duckdb_parquet_wall_s": 3.28,
+    "duckdb_direct_sqlite_wall_s": 4.34,
+    "sqlite_shard_wall_s": 1.14,
+    "polars_wall_s": 2.95,
+    "speedup_vs_sqlite_raw": {
+     "duckdb_parquet": 1.41,
+     "polars": 1.56,
+     "shard": 4.04
+    },
+    "shard_vs_duckdb_speedup": 2.88,
+    "peak_rss_mb": {
+     "sqlite_raw": 47.1,
+     "sqlite_shard": 27.2,
+     "duckdb_parquet": 699.9,
+     "polars_parquet": 756.1
+    },
+    "parquet_export_sec_once": 3.53,
+    "parquet_bytes_5d": 12618777,
+    "full_parquet_bytes": 31557644,
+    "full_sqlite_bytes": 252960768,
+    "full_parquet_vs_sqlite_pct": 12.5,
+    "n_sig_same_across_raw_engines": {
+     "duckdb_parquet": 0,
+     "polars_parquet": 0,
+     "duckdb_sqlite": 0,
+     "sqlite_shard": 30
+    }
+   },
+   "detail": "같은 5일·302종목(2,174,400 격자행)에서 원본 SQLite(+numpy) 4.61초, DuckDB(Parquet) 3.28초(1.41배), Polars 2.95초(1.56배), DuckDB가 SQLite를 직접 읽으면 4.34초, 그리고 **우리 일별 샤드 조회는 1.14초(원본 대비 4.04배 빠름)** 였다. 즉 DuckDB는 원본 재계산 경로를 1.41배 빠르게 만들 뿐, 이미 특징량이 계산된 우리 샤드보다는 2.88배 느리다. 대신 최대 RSS가 699.9MB로 SQLite(47.1MB)의 약 14.9배다. 결론: SQLite 전면 교체가 아니라 **Parquet 사본을 두고 전체기간·백필 스캔만 DuckDB로** 하는 혼용이 맞다."
+  },
+  {
+   "id": 2,
+   "q": "Polars가 현행 특징량 계산에서 필요한가?",
+   "verdict": "불필요 — DuckDB와 동급이고, 최대 RSS는 오히려 가장 크다",
+   "evidence": {
+    "polars_wall_s": 2.95,
+    "duckdb_parquet_wall_s": 3.28,
+    "sqlite_numpy_wall_s": 4.61,
+    "peak_rss_mb": {
+     "sqlite_raw": 47.1,
+     "sqlite_shard": 27.2,
+     "duckdb_parquet": 699.9,
+     "polars_parquet": 756.1
+    },
+    "polars_vs_sqlite_rss_ratio": 16.1
+   },
+   "detail": "Polars 2.95초 / DuckDB 3.28초 — 차이는 실행 변동(같은 엔진 2회 반복에서도 ±30%) 수준이다. 최대 RSS는 Polars 756.1MB > DuckDB 699.9MB > SQLite 47.1MB 순으로, 메모리가 가장 좁은 이 컨테이너에서는 불리하다. 필요한 일(전체기간 스캔·증분 특징량·학습행렬)은 각각 DuckDB SQL·샤드 증분빌더·numpy가 이미 맡고 있다. → 설치만 해두고 표준 경로로 쓰지 않는다."
+  },
+  {
+   "id": 3,
+   "q": "LightGBM이 규칙 기반 연구보다 새로운 정보를 제공하는가?",
+   "verdict": "부분 찬성 — 같은 알림량에서 정밀도는 올라가지만 사건 재현율·PR-AUC는 규칙을 넘지 못했다. 이번 표본의 최선은 LightGBM이 아니라 로지스틱 회귀였다",
+   "evidence": {
+    "pr_auc": {
+     "rule_up_zvol_gate": 0.248175,
+     "logistic": 0.224359,
+     "lightgbm": 0.187735
+    },
+    "precision_at_matched_k": {
+     "rule": 0.248175,
+     "logistic": 0.414234,
+     "lightgbm": 0.319951
+    },
+    "matched_k": 1644,
+    "prevalence": 0.042373,
+    "event_recall_60m": {
+     "rule": 0.469767,
+     "logistic": 0.265116,
+     "lightgbm": 0.439535
+    },
+    "event_recall_5m": {
+     "rule": 0.12093,
+     "logistic": 0.130233,
+     "lightgbm": 0.165116
+    },
+    "event_precision": {
+     "rule": 0.341849,
+     "logistic": 0.548662,
+     "lightgbm": 0.428224
+    },
+    "val_events": 430,
+    "val_rows": 163760
+   },
+   "detail": "동일 표본·동일 알림 수(1644건, 검증의 1.0%)로 자른 비교다. 정밀도는 규칙 0.248175 → LightGBM 0.319951 → 로지스틱 0.414234 로 모델이 1.3~1.7배 높다. 그런데 PR-AUC는 규칙 0.248175 > 로지스틱 0.224359 > LightGBM 0.187735 로 역전된다 — 규칙은 이진 점수라 AP가 곧 그 임계점의 정밀도이고, 모델은 상위 구간을 제외하면 정밀도가 급격히 떨어지기 때문이다. 사건 단위로 보면 60분 전 포착률은 규칙 0.469767 > LightGBM 0.439535 > 로지스틱 0.265116, 5분 전은 LightGBM 0.165116 > 로지스틱 0.130233 > 규칙 0.12093 로 뒤집힌다. 정리: LightGBM은 '알림을 적게 낼 때의 정밀도'와 '직전 5분 포착'에서 이득이 있고, '60분 전 미리 잡기'에서는 규칙이 낫다. 새로운 정보를 준다고 단정할 수 없고, 운영 승격 조건은 독립 기간에서 사건 재현율 개선이 확인되는 것이다."
+  },
+  {
+   "id": 4,
+   "q": "HDBSCAN이 현재 사건 표본 수에서 의미 있는가?",
+   "verdict": "반대 — 표본이 아니라 라벨 정의가 병목이다. 사건 500건 이상에서 재검토",
+   "evidence": {
+    "train_events": 712,
+    "val_events": 430,
+    "samples": 447408,
+    "markets_with_samples": 257,
+    "features": 14,
+    "install": "0.8.44",
+    "size_mb": 26.7
+   },
+   "detail": "검증 구간 독립 사건이 430건, 학습 712건이다. 차원 14에서 min_cluster_size를 20~50으로 잡으면 군집 하나가 사건 2~5건이 되어 해석이 불가능하다. 설치 자체는 문제없다(manylinux 휠, 빌드 실패 없음). HDBSCAN은 P1에서 5·15·30·60·120분 창별 사건 수를 확정하고 전 시장으로 넓힌 뒤에만 의미가 생긴다."
+  },
+  {
+   "id": 5,
+   "q": "River를 도입할 만큼 온라인 학습의 이점이 충분한가?",
+   "verdict": "조건부 반대 — 필요한 것은 온라인 갱신이 아니라 '지연 라벨 배치 재학습'이다",
+   "evidence": {
+    "river": "0.27.0",
+    "size_mb": null,
+    "label_horizon_min": 60,
+    "lightgbm_fit_sec": 4.21,
+    "logistic_fit_sec": 0.72,
+    "cpu": 2,
+    "mem_available_mb": 1690.7
+   },
+   "detail": "라벨이 60분 뒤에 확정되므로 30분 주기로 데이터를 밀어 넣어도 절반은 라벨이 미확정이다. 재학습 비용이 로지스틱 0.72초·LightGBM 4.21초라서 온라인 학습으로 아낄 것이 거의 없고, 2 vCPU에서 상시 프로세스는 수집·결산과 CPU를 다툰다. River의 진짜 값어치(드리프트 감지)는 이미 세대교체·전진검증이 담당한다. → 설치만 하고, P5에서 '모델 성능 저하 감지'를 배치 지표로 먼저 만든 뒤 비교한다."
+  },
+  {
+   "id": 6,
+   "q": "기존 모델과 모의투자 원장을 어떻게 안전하게 연결할 것인가?",
+   "verdict": "찬성(설계 확정) — 원장은 읽기 전용, 모델 출력은 shadow 원장까지만",
+   "evidence": {
+    "ledger_tracks": {
+     "UP": {
+      "forward_trades_gen2.json": "UPBIT_GEN2",
+      "forward_trades_gen3.json": "UPBIT_GEN3",
+      "forward_trades_zvol.json": "UP_ZVOL_GATE"
+     },
+     "KR": {
+      "forward_trades_kr_s16.json": "KR_S16",
+      "forward_trades_kr_vcp.json": "KR_VCP"
+     },
+     "US": {
+      "forward_trades_gen16.json": "US_GEN16",
+      "forward_trades_wave.json": "US_WAVE_RANK"
+     }
+    },
+    "read_mode": "mode=ro (URI)",
+    "live_orders": 0,
+    "join_key": "(market, 후보 시각 t 또는 recv_ts)",
+    "promotion_gate": "shadow 원장 → 표본 20건 이상 + 독립기간 사건 재현율 개선 + 사람 승인"
+   },
+   "detail": "연결 고리는 (시장, 후보 시각 t) 하나로 고정한다. 특징은 t 이하 봉, 라벨은 t+1~t+60 봉. 원장에 recv_ts가 있으면 판단 가능 시각을 t가 아니라 recv_ts로 잡아 보수적으로 본다(UP bar_receipts는 최근 몇 분만 남아 있어 장기 지연 분석에는 별도 보존이 필요하다). 모델 신호는 prod_signals(shadow)에만 쓰고, forward_trades_*.json 과 주문 경로에는 쓰기 권한을 주지 않는다. 전진 트랙 승격은 표본 20건 이상·독립기간 재현율 개선·사람 승인의 3단 관문을 코드로 강제한다."
+  },
+  {
+   "id": 7,
+   "q": "낮은 서버 자원(2 vCPU·~1.5GB)에서 가장 경제적인 자동화 방식은?",
+   "verdict": "현행 유지 + 야간 1회 배치 — 상시 ML 루프는 자원·사용량 모두 손해",
+   "evidence": {
+    "cpu": 2,
+    "mem_available_mb": 1690.7,
+    "peak_rss_mb": {
+     "sqlite_raw": 47.1,
+     "sqlite_shard": 27.2,
+     "duckdb_parquet": 699.9,
+     "polars_parquet": 756.1,
+     "ml_pipeline": 406.4
+    },
+    "wall_s": {
+     "sqlite": 4.61,
+     "duckdb": 3.28,
+     "polars": 2.95,
+     "shard": 1.14
+    },
+    "ml_build_sec": 108.01,
+    "lightgbm_fit_sec": 4.21,
+    "venv_mb": 844.1
+   },
+   "detail": "이 컨테이너에서 DuckDB가 쓰는 최대 RSS는 699.9MB, ML 파이프라인 전체는 406.4MB다. 여유 메모리(1690.7MB) 안쪽이지만 수집기·결산과 겹치면 위험하고, 2 vCPU에서 특징량 생성에만 108.01초가 걸린다. 가장 경제적인 구조는 (1) 낮에는 수집·전진검증만(현행 check.sh, AI 0원) (2) 야간 1회 '특징량 스냅숏 + 재학습 + 평가' 배치 (3) 결과는 텔레그램·대시보드로만. DuckDB는 그 배치 안에서만 쓰고 상주시키지 않는다."
+  }
+ ],
+ "outputs": {
+  "telegram": {
+   "attempted": true,
+   "ok": true,
+   "reason": null,
+   "chars": 862,
+   "sent_at": "2026-11-21 09:35:35"
+  }
+ },
+ "limits": [
+  "모든 수치는 이 컨테이너(2 vCPU, MemAvailable ~1.4GB) 1회 실측이며 ±변동이 있다(2회 반복 중 최선/중앙값 병기).",
+  "Page cache 상태에 따라 두 번째 실행이 빠르다 — 엔진 순서 효과를 없애지 못했다(동일 순서 2회 반복으로 완화).",
+  "ML 표본은 특징·사건 정의를 고른 구간과 같은 구간이다. 독립 OOS가 아니다.",
+  "원본 DB는 mode=ro 로만 열었다. 운영 코드·스케줄·DB 는 수정하지 않았다.",
+  "실측 중 1분봉 trade_price 열이 가격이 아니라 거래대금임을 확인하고 계산을 고쳤다(수정 전 수치는 폐기)."
+ ]
+}

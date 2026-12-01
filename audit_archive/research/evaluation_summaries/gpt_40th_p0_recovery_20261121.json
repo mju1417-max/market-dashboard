@@ -1,0 +1,519 @@
+{
+ "report": "research/reports/gpt_40th_p0_recovery_report_20261121.md",
+ "generated_at": "2026-11-21T05:09:51+0900",
+ "selfdev": {
+  "first_failure": {
+   "evidence": "rotation_errors 3건(원장)",
+   "items": [
+    {
+     "id": 1,
+     "rotation_id": "ROT_649286f30dde",
+     "phase": "engine",
+     "step_name": "evaluate_candidates",
+     "exc_type": "OperationalError",
+     "exc_message": "OperationalError: unable to open database file",
+     "sqlite_errorcode": 14,
+     "sqlite_errorname": "SQLITE_CANTOPEN",
+     "started_at": "2026-11-20 23:29:23",
+     "elapsed_s": 7.164
+    },
+    {
+     "id": 2,
+     "rotation_id": "ROT_dfd5634fbcc8",
+     "phase": "engine",
+     "step_name": "evaluate_candidates",
+     "exc_type": "OperationalError",
+     "exc_message": "OperationalError: unable to open database file",
+     "sqlite_errorcode": 14,
+     "sqlite_errorname": "SQLITE_CANTOPEN",
+     "started_at": "2026-11-20 23:59:09",
+     "elapsed_s": 8.125
+    },
+    {
+     "id": 3,
+     "rotation_id": "ROT_c85af258b9ee",
+     "phase": "engine",
+     "step_name": "evaluate_candidates",
+     "exc_type": "OperationalError",
+     "exc_message": "OperationalError: unable to open database file",
+     "sqlite_errorcode": 14,
+     "sqlite_errorname": "SQLITE_CANTOPEN",
+     "started_at": "2026-11-21 00:29:15",
+     "elapsed_s": 5.731
+    }
+   ],
+   "interpretation": "ledger/source DB CANTOPEN(14) = 샌드박스 임시파일 불가 + 회차 중복/잠금 경합. 이후(00:59~04:00)는 timeout 에 SIGKILL되어 예외조차 남지 않았다(no-json).",
+   "timeout_window": "2026-11-20 21:30~2026-11-21 04:37 no-json 11회 / rc=2 9회"
+  },
+  "before": {
+   "rounds": 19,
+   "ok": 6,
+   "failed": 13,
+   "kinds": {
+    "timeout no-json": 10,
+    "rc=2": 3
+   },
+   "elapsed": [
+    "47s",
+    "41s",
+    "44s",
+    "35s",
+    "27s",
+    "42s",
+    "45s",
+    "41s",
+    "38s",
+    "53s",
+    "53s",
+    "52s",
+    "42s"
+   ]
+  },
+  "window": "2026-11-20 21:30 ~ 2026-11-21 04:37",
+  "after_window": "2026-11-21 04:37 ~",
+  "after": {
+   "rounds": 26,
+   "ok": 19,
+   "non_ok": 7,
+   "non_ok_detail": [
+    {
+     "at": "2026-11-21 04:51:13 KST",
+     "state": "timeout no-json",
+     "elapsed": "55s",
+     "line": "state\tresearch=ro\tno-json\tprod=None/None/None sig=0 exp=0 settled=0 gen=None"
+    },
+    {
+     "at": "2026-11-21 04:55:42 KST",
+     "state": "rc=2",
+     "elapsed": "43s",
+     "line": "state\tresearch=ro\tstatus=budget_stop new=0 panel=110236 tested=0 passed=0 frozen=0 sec=13.12 ingest=True rot=budget_stop gen=4 shadow=0 ckpt=error def=-\tprod=US/rotate/ok sig=0 exp"
+    },
+    {
+     "at": "2026-11-21 04:56:06 KST",
+     "state": "rc=2",
+     "elapsed": "22s",
+     "line": "state\tresearch=ro\tstatus=budget_stop new=0 panel=110236 tested=0 passed=0 frozen=0 sec=12.16 ingest=True rot=budget_stop gen=4 shadow=0 ckpt=error def=-\tprod=KR/shadow_scan/ok sig="
+    },
+    {
+     "at": "2026-11-21 04:56:27 KST",
+     "state": "rc=2",
+     "elapsed": "20s",
+     "line": "state\tresearch=ro\tstatus=budget_stop new=0 panel=110236 tested=0 passed=0 frozen=0 sec=12.78 ingest=True rot=budget_stop gen=4 shadow=0 ckpt=error def=-\tprod=US/shadow_sync/ok sig="
+    },
+    {
+     "at": "2026-11-21 04:59:34 KST",
+     "state": "rc=2",
+     "elapsed": "28s",
+     "line": "state\tresearch=ro\tstatus=ingest_partial new=0 panel=110236 tested=0 passed=0 frozen=0 sec=26.36 ingest=False rot=ingest_partial gen=4 shadow=None ckpt=partial_checkpoint def=6,7,8\t"
+    },
+    {
+     "at": "2026-11-21 05:04:09 KST",
+     "state": "rc=2",
+     "elapsed": "40s",
+     "line": "state\tresearch=ro\tstatus=ingest_partial new=0 panel=110257 tested=0 passed=0 frozen=0 sec=18.92 ingest=False rot=ingest_partial gen=4 shadow=0 ckpt=ok def=-\tprod=US/rotate/ok sig=0"
+    },
+    {
+     "at": "2026-11-21 05:05:33 KST",
+     "state": "rc=2",
+     "elapsed": "50s",
+     "line": "state\tresearch=ro\tstatus=budget_stop new=0 panel=110287 tested=0 passed=0 frozen=0 sec=13.29 ingest=True rot=budget_stop gen=4 shadow=0 ckpt=partial_checkpoint def=-\tprod=None/None"
+    }
+   ],
+   "elapsed": [
+    "34s",
+    "33s",
+    "55s",
+    "24s",
+    "21s",
+    "20s",
+    "30s",
+    "43s",
+    "22s",
+    "20s",
+    "21s",
+    "24s",
+    "25s",
+    "28s",
+    "33s",
+    "21s",
+    "21s",
+    "42s",
+    "20s",
+    "35s",
+    "40s",
+    "18s",
+    "50s",
+    "30s",
+    "17s",
+    "16s"
+   ]
+  },
+  "checkpoint_status": {
+   "(null)": 60,
+   "error": 3,
+   "ok": 28,
+   "partial_checkpoint": 4
+  },
+  "rotation_runs": {
+   "budget_stop": 7,
+   "completed": 3,
+   "error": 7,
+   "ingest_partial": 22,
+   "interrupted": 16,
+   "no_new_data": 40
+  },
+  "evidence": {
+   "latest_rotation_status": {
+    "at": "2026-11-21 05:09:37 KST",
+    "status": "no_new_data",
+    "checkpoint_status": "ok",
+    "deferred_steps": [],
+    "budget": {
+     "total_s": 24.0,
+     "engine_s": 16.0,
+     "used_s": 14.75,
+     "remaining_s": 9.25
+    }
+   },
+   "engine": {
+    "status": "no_new_data",
+    "new_rows": 30,
+    "panel_total": 110317,
+    "tested": 0,
+    "passed": 0,
+    "sec": 10.87,
+    "sec_ingest": 3.98,
+    "sec_eval": 6.89,
+    "ingest_done": true
+   },
+   "production": {
+    "market": "US",
+    "stage": "shadow_sync",
+    "status": "ok",
+    "sec": 0.05,
+    "detail": {
+     "candidates": 0,
+     "registered": 0,
+     "prod_ids": []
+    }
+   },
+   "generation": 4,
+   "up_panel_rows": 110317
+  },
+  "resume_test": {
+   "isolated": true,
+   "case": "--total-budget 7 → deferred=[6,7,8] → 다음 회차 resumed 로 ⑤~⑦ 수행",
+   "source": "research/generation_rotation.py rotate() + state/rotation_checkpoint.json"
+  },
+  "optimizations": {
+   "preserve_step": "6.7s+2~3s(전체 110k행) → 0.02~0.25s(기준선 300표본)",
+   "day_stats": "6.6s×3 → 0.01s(ix_panel_market_day + 회차 메모)",
+   "dev_content_hash": "7.8s → 0.07s(SQL 지문 캐시)",
+   "ingest_count": "1.66s/청크 → 0s(삽입 건수 누적)"
+  }
+ },
+ "us_priority_queue": {
+  "research_universe": "prod_universe_US.json → 60종목",
+  "isolated_test": {
+   "method": "us_1m.db 일관 스냅숏(489MB) + state 복제, US_STATE_DIR/US_TEST_MODE=1",
+   "budget_32s": {
+    "processed": 138,
+    "hot": 85,
+    "res": 46,
+    "rot": 7,
+    "verdict": "32초에서는 일반 풀 순환이 사실상 정지(rot 7/회) → 반영 보류"
+   },
+   "budget_38s": {
+    "processed": 162,
+    "hot": 85,
+    "res": 46,
+    "rot": 31
+   }
+  },
+  "applied": {
+   "file": "scheduled-actions/🇺🇸-미국주식-패턴-분석/check.sh",
+   "changes": [
+    "연구 60 우선 큐(res)",
+    "TIME_BUDGET_SEC 32→38",
+    "요청 타임아웃 10→7초",
+    "전진 트랙 게이트 46/50→53/56초",
+    "queue_stats.json 신설"
+   ],
+   "stale_gate": {
+    "value": 420,
+    "hash": "f0c02b728ca0c7c1",
+    "unchanged": true
+   }
+  },
+  "before": {
+   "processed": 177,
+   "hot": 85,
+   "res": 0,
+   "rot": 92,
+   "elapsed_s": 32.06,
+   "errors": 0,
+   "throttled": 0,
+   "avg_req_sec": 0.1182,
+   "research_staleness_median_s": 3095,
+   "research_staleness_note": "60종목 전부 3,095초(51.6분) 동일",
+   "total_round_s": 39
+  },
+  "after": {
+   "rounds": [
+    {
+     "at": "2026-11-21T05:08:12.303926+09:00",
+     "processed": 194,
+     "cap": 250,
+     "tag_counts": {
+      "hot": 85,
+      "res": 46,
+      "rot": 63
+     },
+     "elapsed_s": 38.12,
+     "errors": 0,
+     "throttled": 0,
+     "avg_req_sec": 0.1345,
+     "next_symbol": "SHOP",
+     "total_cycles": 107,
+     "research_n": 60,
+     "research_fetched": 60,
+     "research_source": "selfdev_prod_universe",
+     "lag_research_median_s": 0.0,
+     "lag_research_p90_s": 0.0,
+     "lag_other_median_s": 1675.2,
+     "lag_other_p90_s": 3886.5,
+     "lag_research_n": 60,
+     "lag_other_n": 1440
+    }
+   ],
+   "research_fetched": "60/60",
+   "errors": 0,
+   "throttled": 0,
+   "total_round_s": [
+    "46s",
+    "46s",
+    "46s",
+    "44s",
+    "45s",
+    "45s"
+   ]
+  },
+  "freshness_now": {
+   "receipts_latest_lag_sec": {
+    "research_n": 60,
+    "research_median": 93,
+    "research_p90": 97,
+    "research_max": 97,
+    "other_n": 1209,
+    "other_median": 123
+   },
+   "candles_now_staleness_sec": {
+    "research_n": 60,
+    "research_median": 171,
+    "research_max": 171
+   }
+  },
+  "rotation_period": {
+   "before_minutes": 81.5,
+   "after_minutes": "91~105 (rot 71~82/회)"
+  }
+ },
+ "monitor_fix": {
+  "symptom": "monitor/latest.json 3시장 shadow_status=query_error:OperationalError + prospective 합계 0",
+  "root_cause": "shadow_block 이 sqlite3.Error 타입명만 저장하고 지표를 0으로 집계. 실패 지점은 원장 prod_signals 조회(ORDER BY bar_ts) — 같은 시점 다른 경로가 같은 원장에 쓰면서 잠금/임시파일 경합.",
+  "fixes": [
+   "_ro_db busy_timeout+temp_store=MEMORY",
+   "_query_retry(3회)",
+   "열 프로브 폴백(없는 열 NULL)",
+   "query_error + error_detail(exc/SQL/DB·table·columns)",
+   "지표 null(0 금지)",
+   "_tables(strict)",
+   "consistency·totals null 전파 + shadow_query_error_markets"
+  ],
+  "regression_test": {
+   "path": "research/p40_monitor_fix_test_20261121.py",
+   "passed": 11,
+   "total": 11,
+   "items": [
+    {
+     "test": "T1a shadow_block 조회 실패 → status=query_error + 지표 null",
+     "ok": true
+    },
+    {
+     "test": "T1b 실패 원문(예외·SQL·DB/테이블/열)이 기록된다",
+     "ok": true
+    },
+    {
+     "test": "T1c connection 지표도 0 이 아니라 null",
+     "ok": true
+    },
+    {
+     "test": "T2 열 누락 원장에서 죽지 않고 측정(Nullable 폴백)",
+     "ok": true
+    },
+    {
+     "test": "T2b 누락 열은 schema.columns_missing 에 남는다",
+     "ok": true
+    },
+    {
+     "test": "T3a 사전포착 0건이면 prospective MAE·순성과는 null",
+     "ok": true
+    },
+    {
+     "test": "T3b 지연 관측 성과는 late_observation_performance 로 분리",
+     "ok": true
+    },
+    {
+     "test": "T4 조회 실패 시 연구 Shadow 합계는 null(0 아님) + 오류 시장 기록",
+     "ok": true
+    },
+    {
+     "test": "T4b consistency 에도 오류 시장이 남는다",
+     "ok": true
+    },
+    {
+     "test": "T5a 같은 시각 재계산 → 실시간 장부 합계와 정확히 일치",
+     "ok": true
+    },
+    {
+     "test": "T5b 차이는 캐시 스냅숏(TTL) 때문 — 캐시 값 ≠ 현재 값이면 캐시 지연",
+     "ok": true
+    }
+   ]
+  },
+  "current_shadow_status": {
+   "upbit": "registered_late_only",
+   "kr": "registered_no_signal",
+   "us": "registered_late_only"
+  },
+  "prospective_vs_late": {
+   "upbit": {
+    "prospective": 0,
+    "prospective_mae": null,
+    "prospective_net": null,
+    "late_n": 8,
+    "late_mae": 4.7031,
+    "late_net": -2.9745
+   },
+   "us": {
+    "prospective": 0,
+    "prospective_mae": null,
+    "prospective_net": null,
+    "late_n": 27,
+    "late_mae": 1.8318,
+    "late_net": -2.5165
+   }
+  }
+ },
+ "forward_reconcile": {
+  "path": "research/evaluation_summaries/p40_forward_reconcile_20261121.json",
+  "cache": {
+   "generated_at": "2026-11-21T04:29:55+09:00",
+   "source": "monitor_research_20261120.json (채점 액션 state)",
+   "ttl_sec": 900,
+   "per_market": {
+    "upbit": {
+     "forward_signals_observed": 434,
+     "forward_closed": 408,
+     "shadow_status": "registered_late_only"
+    },
+    "kr": {
+     "forward_signals_observed": 306,
+     "forward_closed": 0,
+     "shadow_status": "registered_no_signal"
+    },
+    "us": {
+     "forward_signals_observed": 28,
+     "forward_closed": 25,
+     "shadow_status": "registered_late_only"
+    }
+   },
+   "signals_sum": 768,
+   "closed_sum": 433
+  },
+  "live": 770,
+  "live_closed": 434,
+  "fresh": {
+   "per_market": {
+    "upbit": {
+     "signals": 434,
+     "closed": 409,
+     "wins": 173
+    },
+    "kr": {
+     "signals": 306,
+     "closed": 0,
+     "wins": 0
+    },
+    "us": {
+     "signals": 30,
+     "closed": 25,
+     "wins": 8
+    }
+   },
+   "signals_sum": 770,
+   "closed_sum": 434
+  },
+  "delta": {
+   "signals": 2,
+   "closed": 1,
+   "signals_by_market": {
+    "upbit": 0,
+    "kr": 0,
+    "us": 2
+   },
+   "closed_by_market": {
+    "upbit": 1,
+    "kr": 0,
+    "us": 0
+   }
+  },
+  "items": [
+   {
+    "kind": "closed",
+    "market": "upbit",
+    "bucket": "closed",
+    "track": "UP_ZVOL_GATE",
+    "id": "UP_ZVOL_GATE-00023",
+    "symbol": "KRW-ELSA",
+    "signal_bar_ts": "2026-11-21T03:27:00",
+    "exit_ts": "2026-11-21T04:30:00",
+    "exit_reason": "60분 만기",
+    "net_pct": null
+   },
+   {
+    "kind": "signal",
+    "market": "us",
+    "bucket": "pending",
+    "track": "US_GEN16",
+    "id": "US_GEN16-00027",
+    "symbol": "CSIQ",
+    "signal_bar_ts": "2026-11-21T04:39:00",
+    "exit_ts": null,
+    "exit_reason": null,
+    "net_pct": null
+   },
+   {
+    "kind": "signal",
+    "market": "us",
+    "bucket": "pending",
+    "track": "US_GEN16",
+    "id": "US_GEN16-00028",
+    "symbol": "LVWR",
+    "signal_bar_ts": "2026-11-21T04:39:00",
+    "exit_ts": null,
+    "exit_reason": null,
+    "net_pct": null
+   }
+  ],
+  "verdict": {
+   "single_snapshot_exact_match": true,
+   "cache_lag_explains_delta": true,
+   "forward_totals_exact_match": true,
+   "conclusion": "집계 결함이 아니라 **research 캐시(최대 900초 TTL)와 실시간 장부의 스냅숏 차이**다. 같은 시각에 다시 계산하면 770=770(신호)·434=434(청산)로 정확히 일치한다.",
+   "pre_fix_state": {
+    "note": "수정 전에는 latest.json 이 이 차이를 consistency_mode='signal_mismatch' 로만 표시하고 원인(캐시 TTL)을 분리하지 않았다. 이제 forward_signal_delta / forward_closed_delta / research_snapshot_generated_at 으로 남긴다."
+   }
+  }
+ }
+}

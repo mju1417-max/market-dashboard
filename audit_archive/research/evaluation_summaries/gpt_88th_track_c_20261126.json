@@ -1,0 +1,912 @@
+{
+ "meta": {
+  "round": "제88차 통합 지시 4항·6항(트랙C)",
+  "date": "2026-11-26",
+  "at": "2026-11-26T14:43:06",
+  "directive": "research/directives/gpt_88th_directive_20261126.md",
+  "boundary": {
+   "live_enabled": false,
+   "approved": [],
+   "real_trades": 0,
+   "auto_orders": 0,
+   "telegram_real_send": 0,
+   "frozen_strategies_untouched": true
+  },
+  "dashboard_published": {
+   "repo": "mju1417-max/market-dashboard",
+   "commit": "acc9172",
+   "generated_at": "2026-11-26 14:40:15 KST",
+   "evidence": "data/status.json.recommendations.markets.UP.dispatch_lock = locked:true"
+  }
+ },
+ "db_counts": {
+  "recommendation": 470,
+  "judgment_record": 470,
+  "shadow_handoff": 69,
+  "shadow_rescore": 50,
+  "correction_record": 68,
+  "outbox": 0,
+  "rec_event": 358,
+  "dual_time_eval": 300,
+  "outcome": 119
+ },
+ "judgment_freeze": {
+  "judgments": {
+   "realtime": {
+    "scope": "realtime",
+    "n": 223,
+    "model_prob_measured": 0,
+    "horizon_measured": 223,
+    "eta_measured": 0,
+    "pred_scored": 0,
+    "model_prob_unmeasured": 223,
+    "eta_unmeasured": 223,
+    "prediction_fields": {
+     "exp_rise_pct": {
+      "measured": 2,
+      "estimated": 0,
+      "filled": 2,
+      "unmeasured": 221
+     },
+     "p_up2": {
+      "measured": 0,
+      "estimated": 0,
+      "filled": 0,
+      "unmeasured": 223
+     },
+     "p_up3": {
+      "measured": 0,
+      "estimated": 0,
+      "filled": 0,
+      "unmeasured": 223
+     },
+     "p_up5": {
+      "measured": 0,
+      "estimated": 0,
+      "filled": 0,
+      "unmeasured": 223
+     },
+     "eta2_sec": {
+      "measured": 0,
+      "estimated": 0,
+      "filled": 0,
+      "unmeasured": 223
+     },
+     "eta3_sec": {
+      "measured": 0,
+      "estimated": 0,
+      "filled": 0,
+      "unmeasured": 223
+     },
+     "eta5_sec": {
+      "measured": 0,
+      "estimated": 0,
+      "filled": 0,
+      "unmeasured": 223
+     }
+    },
+    "predictions_filled": 1,
+    "note": "model_prob·exp_rise·p_up2/3/5·eta 는 실제 산출물이 없으면 미측정(NULL)으로 남긴다(상수·휴리스틱 대입 금지). horizon_sec 는 예측 기간이다."
+   },
+   "backfill": {
+    "scope": "backfill",
+    "n": 247,
+    "model_prob_measured": 0,
+    "horizon_measured": 247,
+    "eta_measured": 0,
+    "pred_scored": 0,
+    "model_prob_unmeasured": 247,
+    "eta_unmeasured": 247,
+    "prediction_fields": {
+     "exp_rise_pct": {
+      "measured": 0,
+      "estimated": 0,
+      "filled": 0,
+      "unmeasured": 247
+     },
+     "p_up2": {
+      "measured": 0,
+      "estimated": 0,
+      "filled": 0,
+      "unmeasured": 247
+     },
+     "p_up3": {
+      "measured": 0,
+      "estimated": 0,
+      "filled": 0,
+      "unmeasured": 247
+     },
+     "p_up5": {
+      "measured": 0,
+      "estimated": 0,
+      "filled": 0,
+      "unmeasured": 247
+     },
+     "eta2_sec": {
+      "measured": 0,
+      "estimated": 0,
+      "filled": 0,
+      "unmeasured": 247
+     },
+     "eta3_sec": {
+      "measured": 0,
+      "estimated": 0,
+      "filled": 0,
+      "unmeasured": 247
+     },
+     "eta5_sec": {
+      "measured": 0,
+      "estimated": 0,
+      "filled": 0,
+      "unmeasured": 247
+     }
+    },
+    "predictions_filled": 0,
+    "note": "model_prob·exp_rise·p_up2/3/5·eta 는 실제 산출물이 없으면 미측정(NULL)으로 남긴다(상수·휴리스틱 대입 금지). horizon_sec 는 예측 기간이다."
+   }
+  },
+  "schema": [
+   "pred_version",
+   "exp_rise_pct",
+   "exp_rise_state",
+   "p_up2/3/5(_state)",
+   "eta2/3/5_sec(_state)"
+  ],
+  "note": "값이 없으면 NULL+unmeasured. 전략 평균(exp_return_pct)은 개별 예측으로 기록하지 않는다(A10)."
+ },
+ "evaluation": {
+  "at": "2026-11-26T14:42:25",
+  "db": ".p88_track_c/snap_rec2.db",
+  "source": "rec_live.db(읽기 전용)",
+  "definition": {
+   "precision": "실시간 추천 K건 중 예측 기간 안 +2/+3/+5% 도달 비율(1분봉 고저 사후 채점)",
+   "recall": "같은 창 +5% 급등 사건 중 급등 1시간 전 추천이 **발생**한 비율(missed_surge)",
+   "budget": "K = 실제 실시간 추천 수(시장별). 기준선은 같은 K 무작위 선택의 기대 정밀도",
+   "lead": "추천 시각 → +3% 첫 도달(분)",
+   "rise_error": "예상 상승률(전략 평균) − 실현 최대",
+   "fillability": "이중 시각 평가: 판단 시각/발송 시각 체결가능 비율"
+  },
+  "markets": {
+   "UP": {
+    "market": "UP",
+    "k_actual": 222,
+    "window": {
+     "start": "2026-11-24T15:00:15",
+     "end": "2026-11-26T14:41:42",
+     "start_ts": 1795500015,
+     "end_ts": 1795671702
+    },
+    "scored": {
+     "n": 216,
+     "of": 222,
+     "reason": null
+    },
+    "precision_at_k": {
+     "gt_2": {
+      "hits": 64,
+      "k": 216,
+      "precision": 0.2963,
+      "ci95": [
+       0.2394,
+       0.3603
+      ]
+     },
+     "gt_3": {
+      "hits": 39,
+      "k": 216,
+      "precision": 0.1806,
+      "ci95": [
+       0.135,
+       0.2373
+      ]
+     },
+     "gt_5": {
+      "hits": 15,
+      "k": 216,
+      "precision": 0.0694,
+      "ci95": [
+       0.0425,
+       0.1114
+      ]
+     }
+    },
+    "rise_error": {
+     "n": 216,
+     "mean_signed": -2.254,
+     "mae": 2.3089,
+     "note": "'예상 상승률'은 전략 평균(rec_state.exp_return_pct)이라 개별 신호 예측이 아니다 — 오차가 큰 이유이기도 하다."
+    },
+    "lead_time": {
+     "n": 14,
+     "median_min": 15.7,
+     "mean_min": 13.2,
+     "note": "추천 시각 → 처음 +3%를 넘은 1분봉까지(추천 진입 기준가 대비)"
+    },
+    "fillability": {
+     "n": 208,
+     "judged_fillable_rate": 0.8558,
+     "sent_fillable_rate": null,
+     "note": "판단 시각 체결가능/발송 시각 체결가능(발송 0이면 후자는 0)"
+    },
+    "recall_at_k": {
+     "events": 68,
+     "with_recommendation": 5,
+     "dispatched_captured": 0,
+     "recall_recommendation": 0.0735,
+     "recall_dispatch": 0.0,
+     "ci95_recommendation": [
+      0.0318,
+      0.1609
+     ],
+     "classes": {
+      "수집지연": 0,
+      "종목선택": 63,
+      "발송지연": 5
+     },
+     "note": "분모는 같은 창·시장의 +5% 급등 사건(missed_surge). recall_recommendation 은 급등 1시간 전 추천이 **발생**한 비율(전략의 종목 선택+신호 능력), recall_dispatch 는 그 추천이 실제로 **나간** 비율(지금은 발송 잠금으로 0 — 전략 성과가 아니다). 미포착 사유는 class_code."
+    },
+    "baseline_random": {
+     "ok": true,
+     "rows": 246261,
+     "buckets": 228201,
+     "hits": 17983,
+     "base_rate": 0.078803,
+     "threshold_pct": 5.0,
+     "window_min": 60,
+     "note": "(종목, 60분 구간) 단위 발생률 — 무작위 K 선택의 기대 정밀도(동일 예산 기준선)",
+     "k": 222,
+     "expected_precision": 0.078803,
+     "sim_ci95": [
+      0.045045,
+      0.112613
+     ],
+     "actual_precision_gt5": 0.0694,
+     "verdict": "무작위와 구분 안 됨(95% 구간 안)"
+    },
+    "backfill_reference": {
+     "n": 181,
+     "note": "과거 재생 — 실시간 성과 집계에서 제외(참고 전용)"
+    }
+   },
+   "KR": {
+    "market": "KR",
+    "k_actual": 0,
+    "window": {
+     "start": null,
+     "end": null
+    },
+    "scored": {
+     "n": 0,
+     "of": 0,
+     "reason": "사후 채점 표본 없음(지평 미도래·자료 공백)"
+    },
+    "precision_at_k": {
+     "gt_2": {
+      "hits": 0,
+      "k": 0,
+      "precision": null,
+      "ci95": null
+     },
+     "gt_3": {
+      "hits": 0,
+      "k": 0,
+      "precision": null,
+      "ci95": null
+     },
+     "gt_5": {
+      "hits": 0,
+      "k": 0,
+      "precision": null,
+      "ci95": null
+     }
+    },
+    "rise_error": {
+     "n": 0,
+     "note": "판단 시점 예상 상승폭 산출물 없음(미측정)"
+    },
+    "lead_time": {
+     "n": 0,
+     "median_min": null,
+     "mean_min": null,
+     "note": "추천 시각 → 처음 +3%를 넘은 1분봉까지(추천 진입 기준가 대비)"
+    },
+    "fillability": {
+     "n": 0,
+     "note": "이중 시각 평가 없음(미측정)"
+    },
+    "recall_at_k": {
+     "events": null,
+     "with_recommendation": null,
+     "dispatched_captured": null,
+     "recall_recommendation": null,
+     "recall_dispatch": null,
+     "reason": "실시간 추천 0건 — 분모/분자 모두 미측정"
+    },
+    "baseline_random": {
+     "ok": false,
+     "reason": "실시간 추천 0건 — 동일 예산 없음"
+    },
+    "backfill_reference": {
+     "n": 66,
+     "note": "과거 재생 — 실시간 성과 집계에서 제외(참고 전용)"
+    }
+   },
+   "US": {
+    "market": "US",
+    "k_actual": 1,
+    "window": {
+     "start": "2026-11-26T05:41:28",
+     "end": "2026-11-26T05:41:28",
+     "start_ts": 1795639288,
+     "end_ts": 1795639288
+    },
+    "scored": {
+     "n": 1,
+     "of": 1,
+     "reason": null
+    },
+    "precision_at_k": {
+     "gt_2": {
+      "hits": 0,
+      "k": 1,
+      "precision": 0.0,
+      "ci95": [
+       0.0,
+       0.7935
+      ]
+     },
+     "gt_3": {
+      "hits": 0,
+      "k": 1,
+      "precision": 0.0,
+      "ci95": [
+       0.0,
+       0.7935
+      ]
+     },
+     "gt_5": {
+      "hits": 0,
+      "k": 1,
+      "precision": 0.0,
+      "ci95": [
+       0.0,
+       0.7935
+      ]
+     }
+    },
+    "rise_error": {
+     "n": 1,
+     "mean_signed": -0.8987,
+     "mae": 0.8987,
+     "note": "'예상 상승률'은 전략 평균(rec_state.exp_return_pct)이라 개별 신호 예측이 아니다 — 오차가 큰 이유이기도 하다."
+    },
+    "lead_time": {
+     "n": 0,
+     "median_min": null,
+     "mean_min": null,
+     "note": "추천 시각 → 처음 +3%를 넘은 1분봉까지(추천 진입 기준가 대비)"
+    },
+    "fillability": {
+     "n": 1,
+     "judged_fillable_rate": 1.0,
+     "sent_fillable_rate": null,
+     "note": "판단 시각 체결가능/발송 시각 체결가능(발송 0이면 후자는 0)"
+    },
+    "recall_at_k": {
+     "events": 0,
+     "with_recommendation": 0,
+     "dispatched_captured": 0,
+     "recall_recommendation": null,
+     "recall_dispatch": null,
+     "ci95_recommendation": null,
+     "classes": {
+      "수집지연": 0,
+      "종목선택": 0,
+      "발송지연": 0
+     },
+     "note": "분모는 같은 창·시장의 +5% 급등 사건(missed_surge). recall_recommendation 은 급등 1시간 전 추천이 **발생**한 비율(전략의 종목 선택+신호 능력), recall_dispatch 는 그 추천이 실제로 **나간** 비율(지금은 발송 잠금으로 0 — 전략 성과가 아니다). 미포착 사유는 class_code."
+    },
+    "baseline_random": {
+     "ok": false,
+     "reason": "no_bars_in_window",
+     "rows": 0
+    },
+    "backfill_reference": {
+     "n": 0,
+     "note": "과거 재생 — 실시간 성과 집계에서 제외(참고 전용)"
+    }
+   }
+  },
+  "failure_to_next": [
+   {
+    "market": "UP",
+    "cause": "종목 선택",
+    "events": 63,
+    "action": "종목 선정 특징(거래대금 가속·상대강도) 확장",
+    "next_test": "놓친 급등 사건의 급등 전 특징을 비급등 대조군과 비교 → 순차 선정 A/B"
+   },
+   {
+    "market": "UP",
+    "cause": "발송 지연",
+    "events": 5,
+    "action": "판단→발송 경로 단축(대기열 즉시 발송·게이트 캐시)",
+    "next_test": "판단 시각 기준 체결가능 표본과 발송 시각 기준 표본의 순손익 차이(지연 비용) 측정"
+   },
+   {
+    "market": "KR",
+    "cause": "사후 채점 표본 없음",
+    "events": null,
+    "action": "채점 경로 점검(지평 도래·1분봉 결측)",
+    "next_test": "같은 창에서 채점 대기(PENDING) 수와 봉 결측률을 먼저 닫는다"
+   }
+  ]
+ },
+ "rescore": {
+  "summary": {
+   "n": 50,
+   "by_horizon": [
+    {
+     "horizon_sec": 3600,
+     "n": 50,
+     "hit_target": 14,
+     "hit_stop": 19,
+     "hit_target_rate": 0.28,
+     "hit_stop_rate": 0.38,
+     "avg_delta_max_pct": 0.3586,
+     "avg_delta_end_pct": -0.305,
+     "max_up_improved": 10,
+     "end_down_worse": 25
+    }
+   ],
+   "note": "지평+1시간 재채점은 늦게 도착한 봉을 반영한 **별도 기록**이다. 최초 채점을 대체하지 않는다."
+  },
+  "first_pass": [
+   {
+    "horizon_sec": 3600,
+    "scope": "realtime",
+    "n": 62,
+    "hit_target": 13,
+    "hit_stop": 13,
+    "hit_target_rate": 0.2097,
+    "hit_stop_rate": 0.2097,
+    "avg_max_pct": 2.3315,
+    "avg_min_pct": -1.3443,
+    "avg_end_pct": -0.04,
+    "avg_bars": 42.6
+   }
+  ],
+  "delta_impact": {
+   "avg_max_pp": 0.368,
+   "avg_end_pp": -0.317,
+   "max_improved": 9,
+   "max_worse": 0,
+   "end_improved": 19,
+   "end_worse": 23
+  },
+  "same_47_rows": {
+   "n": 47,
+   "first": {
+    "hit_target": 8,
+    "hit_stop": 11,
+    "avg_max_pct": 1.9454,
+    "avg_end_pct": -0.1566,
+    "avg_bars": 43.3
+   },
+   "plus1h": {
+    "hit_target": 12,
+    "hit_stop": 18,
+    "avg_max_pct": 2.3134,
+    "avg_end_pct": -0.4731,
+    "avg_bars": 87.2
+   },
+   "delta": {
+    "avg_max_pp": 0.368,
+    "avg_end_pp": -0.317,
+    "max_improved": 9,
+    "max_worse": 0,
+    "end_improved": 19,
+    "end_worse": 23
+   },
+   "note": "최초 채점은 지평에서 잘려 늦은 봉을 못 본다. +1시간 재채점은 목표 적중을 8→12로 늘리지만 손절 적중을 11→18로 더 늘리고 종가 수익을 −0.16→−0.47%로 낮춘다(낙관 편향 교정)."
+  },
+  "rows_total": 50
+ },
+ "corrections": {
+  "total": 68,
+  "by_scope": {
+   "prediction_label": 2,
+   "signal_date": 66
+  },
+  "by_method": {
+   "recomputed": 68
+  },
+  "fields": {
+   "prediction_label": {
+    "exp_rise_pct": 2
+   },
+   "signal_date": {
+    "signal_date": 66
+   }
+  },
+  "note": "정정은 원본 행을 바꾸지 않고 correction_record 에만 남긴다(append-only)."
+ },
+ "five_axes": {
+  "labels": {
+   "backfill": "과거 재생 등급(연구 재생·실시간 자격 아님)",
+   "realtime_research": "실시간 연구 등급(전략 단위)",
+   "dispatch_eligibility": "발송 자격(후보 단위 11조건)",
+   "dispatch_lock": "발송 잠금(3중)",
+   "telegram_acceptance": "텔레그램 수락(서버 접수)"
+  },
+  "markets": {
+   "UP": {
+    "backfill": {
+     "label": "과거 재생 등급(연구 재생)",
+     "tiers": {
+      "실험 후보": 0,
+      "전진검증 중": 141,
+      "매수 검토 가능": 40,
+      "매수 부적합": 0
+     },
+     "n": 181,
+     "dispatch_eligible": 0,
+     "note": "data_provenance<>'prospective_shadow' — 실시간 후보·자격·발송 경로를 타지 않는다"
+    },
+    "realtime_research": {
+     "label": "실시간 연구 등급(전략 단위)",
+     "tiers": {
+      "실험 후보": 0,
+      "전진검증 중": 183,
+      "매수 검토 가능": 1,
+      "매수 부적합": 38
+     },
+     "n": 222,
+     "review": 1,
+     "note": "전략 등급이다. '매수 검토 가능'이어도 발송 자격과 같지 않다"
+    },
+    "dispatch_eligibility": {
+     "label": "발송 자격",
+     "n": 0,
+     "reason": "자격 0 — 후보 1·준비 1·게이트 차단(version_approved,market_enabled,cost_adjusted_ci_low,baseline_improvement)",
+     "failing": [
+      "version_approved",
+      "market_enabled",
+      "cost_adjusted_ci_low",
+      "baseline_improvement"
+     ]
+    },
+    "dispatch_lock": {
+     "label": "발송 잠금",
+     "locked": true,
+     "live_enabled": false,
+     "approved_n": 0,
+     "market_enabled": false,
+     "send_mode": "live",
+     "reasons": [
+      "live_enabled=false",
+      "승인 0건",
+      "시장 닫힘"
+     ],
+     "short": "잠김(live_enabled=false·승인 0건·시장 닫힘)"
+    },
+    "telegram_acceptance": {
+     "label": "텔레그램 수락",
+     "accepted": 0,
+     "confirmed": 0,
+     "message_ids": 0,
+     "visible": false,
+     "note": "서버 접수(outbox)·확인(CONFIRMED)·message_id 기록 수"
+    }
+   },
+   "KR": {
+    "backfill": {
+     "label": "과거 재생 등급(연구 재생)",
+     "tiers": {
+      "실험 후보": 66,
+      "전진검증 중": 0,
+      "매수 검토 가능": 0,
+      "매수 부적합": 0
+     },
+     "n": 66,
+     "dispatch_eligible": 0,
+     "note": "data_provenance<>'prospective_shadow' — 실시간 후보·자격·발송 경로를 타지 않는다"
+    },
+    "realtime_research": {
+     "label": "실시간 연구 등급(전략 단위)",
+     "tiers": {
+      "실험 후보": 0,
+      "전진검증 중": 0,
+      "매수 검토 가능": 0,
+      "매수 부적합": 0
+     },
+     "n": 0,
+     "review": 0,
+     "note": "전략 등급이다. '매수 검토 가능'이어도 발송 자격과 같지 않다"
+    },
+    "dispatch_eligibility": {
+     "label": "발송 자격",
+     "n": 0,
+     "reason": "자격 0 — 후보 0·준비 0·게이트 차단(기록 없음)",
+     "failing": []
+    },
+    "dispatch_lock": {
+     "label": "발송 잠금",
+     "locked": true,
+     "live_enabled": false,
+     "approved_n": 0,
+     "market_enabled": false,
+     "send_mode": "live",
+     "reasons": [
+      "live_enabled=false",
+      "승인 0건",
+      "시장 닫힘"
+     ],
+     "short": "잠김(live_enabled=false·승인 0건·시장 닫힘)"
+    },
+    "telegram_acceptance": {
+     "label": "텔레그램 수락",
+     "accepted": 0,
+     "confirmed": 0,
+     "message_ids": 0,
+     "visible": false,
+     "note": "서버 접수(outbox)·확인(CONFIRMED)·message_id 기록 수"
+    }
+   },
+   "US": {
+    "backfill": {
+     "label": "과거 재생 등급(연구 재생)",
+     "tiers": {
+      "실험 후보": 0,
+      "전진검증 중": 0,
+      "매수 검토 가능": 0,
+      "매수 부적합": 0
+     },
+     "n": 0,
+     "dispatch_eligible": 0,
+     "note": "data_provenance<>'prospective_shadow' — 실시간 후보·자격·발송 경로를 타지 않는다"
+    },
+    "realtime_research": {
+     "label": "실시간 연구 등급(전략 단위)",
+     "tiers": {
+      "실험 후보": 0,
+      "전진검증 중": 1,
+      "매수 검토 가능": 0,
+      "매수 부적합": 0
+     },
+     "n": 1,
+     "review": 0,
+     "note": "전략 등급이다. '매수 검토 가능'이어도 발송 자격과 같지 않다"
+    },
+    "dispatch_eligibility": {
+     "label": "발송 자격",
+     "n": 0,
+     "reason": "자격 0 — 후보 0·준비 0·게이트 차단(기록 없음)",
+     "failing": []
+    },
+    "dispatch_lock": {
+     "label": "발송 잠금",
+     "locked": true,
+     "live_enabled": false,
+     "approved_n": 0,
+     "market_enabled": false,
+     "send_mode": "live",
+     "reasons": [
+      "live_enabled=false",
+      "승인 0건",
+      "시장 닫힘"
+     ],
+     "short": "잠김(live_enabled=false·승인 0건·시장 닫힘)"
+    },
+    "telegram_acceptance": {
+     "label": "텔레그램 수락",
+     "accepted": 0,
+     "confirmed": 0,
+     "message_ids": 0,
+     "visible": false,
+     "note": "서버 접수(outbox)·확인(CONFIRMED)·message_id 기록 수"
+    }
+   }
+  },
+  "totals": {
+   "backfill_n": 247,
+   "realtime_research_n": 223,
+   "dispatch_eligible": 0,
+   "dispatch_locked": true,
+   "telegram_accepted": 0
+  },
+  "lines": [
+   "업비트 — [과거 재생 등급] n=181 실험 후보 0 · 전진검증 중 141 · 매수 검토 가능 40 · 매수 부적합 0 (실시간 자격 아님) | [실시간 연구 등급] n=222 실험 후보 0 · 전진검증 중 183 · 매수 검토 가능 1 · 매수 부적합 38 | [발송 자격] 0건 (자격 0 — 후보 1·준비 1·게이트 차단(version_approved,market_enabled,cost_adjusted_ci_low,baseline_improvement)) | [발송 잠금] 잠김(live_enabled=false·승인 0건·시장 닫힘) | [텔레그램 수락] 0건",
+   "한국주식 — [과거 재생 등급] n=66 실험 후보 66 · 전진검증 중 0 · 매수 검토 가능 0 · 매수 부적합 0 (실시간 자격 아님) | [실시간 연구 등급] n=0 실험 후보 0 · 전진검증 중 0 · 매수 검토 가능 0 · 매수 부적합 0 | [발송 자격] 0건 (자격 0 — 후보 0·준비 0·게이트 차단(기록 없음)) | [발송 잠금] 잠김(live_enabled=false·승인 0건·시장 닫힘) | [텔레그램 수락] 0건",
+   "미국주식 — [과거 재생 등급] n=0 실험 후보 0 · 전진검증 중 0 · 매수 검토 가능 0 · 매수 부적합 0 (실시간 자격 아님) | [실시간 연구 등급] n=1 실험 후보 0 · 전진검증 중 1 · 매수 검토 가능 0 · 매수 부적합 0 | [발송 자격] 0건 (자격 0 — 후보 0·준비 0·게이트 차단(기록 없음)) | [발송 잠금] 잠김(live_enabled=false·승인 0건·시장 닫힘) | [텔레그램 수락] 0건"
+  ],
+  "note": "다섯 축은 서로 다른 것이다. 과거 재생 등급·실시간 연구 등급은 **전략 등급**이고, 발송 자격은 **후보 단위 11조건**, 발송 잠금은 **전역 3중 잠금**, 텔레그램 수락은 **서버 접수 기록**이다. 하나를 다른 것으로 읽지 않는다."
+ },
+ "five_lines": [
+  "업비트 — [과거 재생 등급] n=181 실험 후보 0 · 전진검증 중 141 · 매수 검토 가능 40 · 매수 부적합 0 (실시간 자격 아님) | [실시간 연구 등급] n=222 실험 후보 0 · 전진검증 중 183 · 매수 검토 가능 1 · 매수 부적합 38 | [발송 자격] 0건 (자격 0 — 후보 1·준비 1·게이트 차단(version_approved,market_enabled,cost_adjusted_ci_low,baseline_improvement)) | [발송 잠금] 잠김(live_enabled=false·승인 0건·시장 닫힘) | [텔레그램 수락] 0건",
+  "한국주식 — [과거 재생 등급] n=66 실험 후보 66 · 전진검증 중 0 · 매수 검토 가능 0 · 매수 부적합 0 (실시간 자격 아님) | [실시간 연구 등급] n=0 실험 후보 0 · 전진검증 중 0 · 매수 검토 가능 0 · 매수 부적합 0 | [발송 자격] 0건 (자격 0 — 후보 0·준비 0·게이트 차단(기록 없음)) | [발송 잠금] 잠김(live_enabled=false·승인 0건·시장 닫힘) | [텔레그램 수락] 0건",
+  "미국주식 — [과거 재생 등급] n=0 실험 후보 0 · 전진검증 중 0 · 매수 검토 가능 0 · 매수 부적합 0 (실시간 자격 아님) | [실시간 연구 등급] n=1 실험 후보 0 · 전진검증 중 1 · 매수 검토 가능 0 · 매수 부적합 0 | [발송 자격] 0건 (자격 0 — 후보 0·준비 0·게이트 차단(기록 없음)) | [발송 잠금] 잠김(live_enabled=false·승인 0건·시장 닫힘) | [텔레그램 수락] 0건"
+ ],
+ "one_lines": [
+  "업비트: 발송 비활성·실패 — 실시간 후보 1·준비 1·자격 0 — 게이트 차단(version_approved,market_enabled,cost_adjusted_ci_low)",
+  "한국주식: 분석 공백 — KR_VCP: 수신·평가 불가 — 원장 정체 168159초(2026-11-24T15:59:03) · KR_S16: 수신·평가 불가 — 원장 정체 146278초(2026-11-24T22:03:44)",
+  "미국주식: 보낼 종목 없음 — 평가 37건·실시간 후보 0 · 자격 0 (발송 비활성: live=False·승인 0건·mode=live)"
+ ],
+ "mock_trades": {
+  "UP": {
+   "n": 119,
+   "wins": 43,
+   "losses": 76,
+   "mean_realized_pct": -0.5767,
+   "realtime": 0,
+   "backfill": 119,
+   "judged_fillable": 215,
+   "sent_fillable": 0,
+   "note": "개별 모의매매는 내부 원장(outcome·dual_time_eval)에만 기록한다. 30분 정기 보고는 중단 상태이며 이 요약은 04시 보고가 읽는다.",
+   "dual_time_n": 261,
+   "dual_time_realtime": 0,
+   "dual_time_backfill": 261
+  },
+  "KR": {
+   "n": 0,
+   "wins": 0,
+   "losses": 0,
+   "mean_realized_pct": null,
+   "realtime": 0,
+   "backfill": 0,
+   "judged_fillable": 0,
+   "sent_fillable": 0,
+   "note": "개별 모의매매는 내부 원장(outcome·dual_time_eval)에만 기록한다. 30분 정기 보고는 중단 상태이며 이 요약은 04시 보고가 읽는다.",
+   "dual_time_n": 38,
+   "dual_time_realtime": 0,
+   "dual_time_backfill": 38
+  },
+  "US": {
+   "n": 0,
+   "wins": 0,
+   "losses": 0,
+   "mean_realized_pct": null,
+   "realtime": 0,
+   "backfill": 0,
+   "judged_fillable": 1,
+   "sent_fillable": 0,
+   "note": "개별 모의매매는 내부 원장(outcome·dual_time_eval)에만 기록한다. 30분 정기 보고는 중단 상태이며 이 요약은 04시 보고가 읽는다.",
+   "dual_time_n": 1,
+   "dual_time_realtime": 0,
+   "dual_time_backfill": 1
+  }
+ },
+ "signal_dates": {
+  "KR": {
+   "backfill": {
+    "2026-11-23": 28,
+    "2026-11-24": 38
+   }
+  },
+  "UP": {
+   "backfill": {
+    "2026-11-24": 140,
+    "2026-11-25": 40,
+    "2026-11-26": 1
+   },
+   "realtime": {
+    "2026-11-24": 1,
+    "2026-11-25": 116,
+    "2026-11-26": 105
+   }
+  },
+  "US": {
+   "realtime": {
+    "2026-11-26": 1
+   }
+  },
+  "note": "recommend_ts 는 재생(백필) 시각이고 signal_ts 는 신호일이다. 보고는 signal_ts 기준으로 한다."
+ },
+ "dispatch_isolation": {
+  "lifecycle": {
+   "passed": 25,
+   "total": 25,
+   "tmp": "<WORKSPACE>/research/.p85_track_e/lifecycle_test/run20261126T143727",
+   "failed": []
+  },
+  "boundary": {
+   "gate_md5": [
+    "1331053273d48698bb32e3591ad69b88",
+    "1331053273d48698bb32e3591ad69b88"
+   ],
+   "approved_md5": [
+    "1aaa63ae7babf0f4ae396342b306b686",
+    "1aaa63ae7babf0f4ae396342b306b686"
+   ],
+   "live_enabled": false,
+   "approved": []
+  },
+  "note": "임시 게이트(승인 버전·live)로 격리 시험. 운영 rec_send_gate.json·승인 목록 MD5 동일."
+ },
+ "checklist": {
+  "at": "2026-11-26T14:43:06",
+  "title": "11-27 04시 보고 입증 체크리스트(7항목)",
+  "items": [
+   {
+    "item": "KR 채점 실측",
+    "status": "FAIL",
+    "value": "KR 신호 66건(11-23 28·11-24 38) · 실시간 추천 0 · 마지막 채점 146357초 전",
+    "evidence": "<WORKSPACE>/scheduled-actions/🇰🇷-한국주식-패턴-분석/state/forward_trades_kr_{vcp,s16}.json",
+    "note": "KR 장부는 11-24 15:59/22:03 이후 갱신 없음 — 11-25·11-26 거래일 채점 실측이 없다(분석 공백). 확정 청산 0건이라 성과 집계 보류(지시 1항)."
+   },
+   {
+    "item": "UP ID 대조",
+    "status": "PASS",
+    "value": "실시간 rec 222(과거재생 181) · handoff 69 · dual 221 · outbox 0 · 고아 0/0/0/0",
+    "evidence": "<WORKSPACE>/scheduled-actions/🚀-실시간-추천-발송-연결/state/rec_live.db",
+    "note": "실시간 rec_id 가 원장·채점(shadow_handoff)·이중시각·발송기록에서 같은 키다. 고아 0이면 대조 통과. 채점 표본 62/222 · 과거재생 181건은 발송 경로를 타지 않는다."
+   },
+   {
+    "item": "DB 보존",
+    "status": "PASS",
+    "value": "UP 378.2MiB(여유 133.8) · KR 323.2MiB(여유 188.8) · US 292.0MiB(여유 220.0)",
+    "evidence": "<WORKSPACE>/scheduled-actions/📈-업비트-모의투자-분석/state/upbit_1m.db·<WORKSPACE>/scheduled-actions/🇰🇷-한국주식-패턴-분석/state/kr_1m.db·<WORKSPACE>/scheduled-actions/🇺🇸-미국주식-패턴-분석/state/us_1m.db",
+    "note": "단일 파일 512MiB 한도 대비 여유. 아카이브 분할·삭제는 하지 않았다(지시 5항은 다른 트랙). 세부:{\"UP\": {\"exists\": true, \"mib\": 378.2, \"headroom_mib\": 133.8, \"wal_mib\": 0.0, \"last_bar_utc\": \"2026-11-26T05:37:00\"}, \"KR\": {\"exists\": true, \"mib\": 323.2, \"headroom_mib\": 188.8, \"wal_mib\": 0, \"last_bar_utc\": 1795671480}, \"US\": {\"exists\": true, \"mib\": 292.0, \"headroom_mib\": 220.0, \"wal_mib\": 0, \"last_bar_utc\": 1795654740}}"
+   },
+   {
+    "item": "3시장 추천 자격·실발송",
+    "status": "PASS",
+    "value": "자격 0 · 수락 0 · 잠금 잠김 · 실시간연구등급 223 · 과거재생등급 247",
+    "evidence": "<WORKSPACE>/scheduled-actions/🚀-실시간-추천-발송-연결/state/rec_daily_status.json · five_axes",
+    "note": "발송 잠금 유지(live_enabled=false·승인 0). 자격 0·텔레그램 수락 0 — 실전 발송 없음이 정상. 다섯 축은 서로 다른 값이다(등급 ≠ 자격)."
+   },
+   {
+    "item": "독립 전진 표본",
+    "status": "PARTIAL",
+    "value": "UP UP_GEN3/V3.1 실시간 222건(장부 표본 571) · US US_GEN16/V16 실시간 1건(장부 표본 31)",
+    "evidence": "<WORKSPACE>/scheduled-actions/🚀-실시간-추천-발송-연결/state/rec_live.db",
+    "note": "전진 표본 100 미만 전략은 발송 자격을 받을 수 없다(게이트 independent_forward_n). Shadow 채점 표본: {\"UP\": 62}"
+   },
+   {
+    "item": "기준선 대비 개선",
+    "status": "FAIL",
+    "value": "UP P@3 0.1806·P@5 0.0694 · 무작위 P@5 0.078803(95% [0.045045, 0.112613]) → 무작위와 구분 안 됨(95% 구간 안) · 상승폭 오차 -2.254%p(MAE 2.3089)",
+    "evidence": "<WORKSPACE>/research/.p88_track_c/artifacts/eval_live.json",
+    "note": "기준선은 **같은 K 무작위 선택**의 기대 정밀도다. '무작위와 구분 안 됨'이면 예측·수익 개선이 입증되지 않은 것이다(제84차 기준: 비용차감 CI 하한 양수 없음). 수익 개선은 KEEP/KILL 판정과 별개로 발송 잠금 때문에 실현 수익은 0이다."
+   },
+   {
+    "item": "커밋·메시지 ID",
+    "status": "PARTIAL",
+    "value": "원격 main acc9172c3afa · 로컬 HEAD a7d10d9 2026-11-18 20:25:17 +0900 Auto snapshot 2026-11-18 20:25 KST · 보고서 커밋 4592e3c 2026-11-25 14:02:30 +0900 · rec_event message_id 0건 · delivery ok 0건",
+    "evidence": "dashboard-repo/.p88_tb_repo HEAD · rec_live.db",
+    "note": "추천 실발송이 0이라 **추천 메시지 ID는 0건**이다 — 11-27 보고에서는 이 0을 '발송 잠금'의 증거로 쓴다. 보고서 커밋이 없으면 PARTIAL: 04시 보고서를 공개 저장소에 게시한 커밋 SHA가 있어야 PASS다."
+   }
+  ],
+  "counts": {
+   "FAIL": 2,
+   "PASS": 3,
+   "PARTIAL": 2
+  },
+  "note": "각 항목은 실측값과 근거 경로를 함께 남긴다. UNMEASURED/FAIL 을 0이나 성공으로 바꾸지 않는다."
+ },
+ "verification": {
+  "passed": 51,
+  "total": 51,
+  "regressions": {
+   "rec_ledger_selftest": "40/40",
+   "rec_market_link_selftest": "23/23",
+   "lifecycle": "25/25",
+   "p55_shadow_regression": "35/35"
+  },
+  "live_round": {
+   "at": "2026-11-26T14:41:42",
+   "status": "OK",
+   "elapsed_ms": 17156,
+   "rescore_in_round": 3
+  }
+ },
+ "files": {
+  "report": "research/reports/gpt_88th_track_c_20261126.md",
+  "backdata": "research/evaluation_summaries/gpt_88th_track_c_20261126.json",
+  "verify": "research/test_results/verify_p88_track_c_20261126.json",
+  "eval": "research/.p88_track_c/artifacts/eval_live.json",
+  "rescore": "research/.p88_track_c/artifacts/rescore_pass.json",
+  "corrections": "research/.p88_track_c/artifacts/corrections_applied.json",
+  "checklist": "research/.p88_track_c/artifacts/checklist.json",
+  "backup": "research/.p88_track_c/backup/"
+ }
+}

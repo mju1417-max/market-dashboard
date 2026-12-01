@@ -1,0 +1,114 @@
+{
+ "kind": "gpt_85th_gap_reconcile",
+ "generated_kst": "2026-11-25T10:23:45+09:00",
+ "source_track_a": "research/evaluation_summaries/gpt_85th_track_a_20261125.json",
+ "source_track_a_generated_kst": "2026-11-25T07:40:53+09:00",
+ "gap_window": {
+  "g0_epoch": 1795525433,
+  "g1_epoch": 1795547028,
+  "g0_kst": "11-24 22:03:53",
+  "g1_kst": "11-25 04:03:48",
+  "minutes": 359
+ },
+ "reported_values": {
+  "track_a_json_gap_minutes_with_any_bar": 0,
+  "track_a_json_symbols_with_gap_bars": 0,
+  "track_a_markdown_recovered_minutes": 34,
+  "track_a_markdown_recovered_bars": 1992,
+  "track_a_markdown_recovered_symbols": "201/303",
+  "track_a_markdown_unqueried_minutes": 325
+ },
+ "type_root_cause": {
+  "UP": {
+   "ts_utc_typeof": "text",
+   "sample": "2026-11-08T22:02:00",
+   "buggy_query_rows_distinct": 0
+  },
+  "KR": {
+   "ts_utc_typeof": "integer",
+   "sample": "1795132800",
+   "buggy_query_rows_distinct": 0
+  },
+  "US": {
+   "ts_utc_typeof": "integer",
+   "sample": "1795103880",
+   "buggy_query_rows_distinct": 360
+  }
+ },
+ "up_recheck": {
+  "measured_at_kst": "2026-11-25T10:23:45+09:00",
+  "window_kst": [
+   "2026-11-24T22:04:00",
+   "2026-11-25T04:03:00"
+  ],
+  "minutes_with_any_bar": 360,
+  "bars": 28011,
+  "symbols": 301,
+  "bars_per_minute_median": 73.0,
+  "baseline_after_0404_bars_per_minute_median": 78.0,
+  "capped_200_markets": 36,
+  "capped_head_missing_minutes": {
+   "median": 94.0,
+   "min": 4,
+   "max": 160
+  },
+  "under_cap_markets": 265,
+  "under_cap_bars_median": 68,
+  "realtime_bars_lag_le_300s": 154,
+  "receipts_in_gap": 28011,
+  "receipts_first_kst": "11-25 04:03:48",
+  "receipts_last_kst": "11-25 04:28:39",
+  "special_symbols": {
+   "KRW-BTC": {
+    "bars": 200,
+    "first_kst": "2026-11-25T00:44:00",
+    "last_kst": "2026-11-25T04:03:00"
+   },
+   "KRW-ETH": {
+    "bars": 200,
+    "first_kst": "2026-11-25T00:41:00",
+    "last_kst": "2026-11-25T04:03:00"
+   },
+   "KRW-XRP": {
+    "bars": 200,
+    "first_kst": "2026-11-25T00:44:00",
+    "last_kst": "2026-11-25T04:03:00"
+   },
+   "KRW-SOL": {
+    "bars": 200,
+    "first_kst": "2026-11-25T00:37:00",
+    "last_kst": "2026-11-25T04:03:00"
+   }
+  }
+ },
+ "kr": {
+  "db_latest_bar_kst": "2026-11-25T10:22:00",
+  "bars_since_open": 17934,
+  "minutes_since_open": 286,
+  "symbols_since_open": 444,
+  "measured_at_kst": "2026-11-25T10:23:45+09:00"
+ },
+ "us": {},
+ "classification": {
+  "outage_minutes": 359,
+  "outage_window_kst": [
+   "11-24 22:03",
+   "11-25 04:03"
+  ],
+  "backfilled_now": {
+   "minutes_with_any_bar": 360,
+   "bars": 28011,
+   "symbols": 301,
+   "note": "봉은 전량 04:03~04:28 최초 수신(실시간 아님·백필). 종목별로는 200봉 API 상한이 적용됐다."
+  },
+  "unqueried_now": {
+   "capped_200_markets": 36,
+   "head_missing_minutes_median": 94.0,
+   "head_missing_minutes_max": 160,
+   "note": "200봉 상한에 걸린 종목은 공백 앞구간이 비어 있다(고유동성 종목일수록 길다)."
+  },
+  "provider_unreturned": "미확정 — Upbit 1분봉 API 의 to= 파라미터가 먹지 않아 그 구간 제공 여부를 확증하지 못했다.",
+  "reported_0_cause": "candles_1m.ts_utc 가 TEXT(ISO)인데 epoch 정수와 비교해 조건이 성립하지 않음(UP만 TEXT, US·KR은 INTEGER).",
+  "reported_34_status": "재현 불가 — 현재 같은 DB에서 분 단위로는 공백 창 전 구간에 봉이 있다. 원 조회 조건이 파일로 남아 있지 않다."
+ }
+}

@@ -1,0 +1,146 @@
+{
+ "engine": "verify_p41_checkpoint",
+ "at": "2026-11-21 06:37:07",
+ "part": "B",
+ "ok": true,
+ "passed": 3,
+ "total": 3,
+ "sec": 117.0,
+ "tests": [
+  {
+   "test": "B1 같은 run_key 재실행 → 원장 중복 0",
+   "ok": true,
+   "detail": {
+    "status": "no_new_data",
+    "before": {
+     "trials": 272,
+     "trial_ids": 272,
+     "registry": 816,
+     "registry_dups": 0,
+     "panel": 358150,
+     "panel_dups": 0,
+     "links": 2,
+     "link_dups": 0,
+     "dg": "7cf0d52fb7c71d5d"
+    },
+    "after": {
+     "trials": 272,
+     "trial_ids": 272,
+     "registry": 816,
+     "registry_dups": 0,
+     "panel": 358150,
+     "panel_dups": 0,
+     "links": 2,
+     "link_dups": 0,
+     "dg": "7cf0d52fb7c71d5d"
+    }
+   }
+  },
+  {
+   "test": "B2 체크포인트 중복 읽기 → 동일 결과·부작용 없음",
+   "ok": true,
+   "detail": {
+    "keys": [
+     "at",
+     "checkpoint_status",
+     "data_cutoff",
+     "deferred_steps",
+     "dropped",
+     "engine",
+     "input_snapshot_id",
+     "market"
+    ],
+    "mtime_same": true
+   }
+  },
+  {
+   "test": "B3 동일 데이터 재적재 → new_rows 0·패널 불변",
+   "ok": true,
+   "detail": {
+    "engine": {
+     "status": "no_new_data",
+     "new_rows": 0,
+     "panel_total": 110860,
+     "tested": 0,
+     "passed": 0,
+     "rejected": 0,
+     "frozen": [],
+     "run_key": "0b8ebd0eb98daad2",
+     "data_sig": "0b8ebd0eb98daad2",
+     "panel_gen": 3,
+     "split": {
+      "dev_start": "2026-11-09",
+      "dev_end": "2026-11-19",
+      "hold_start": "2026-11-20",
+      "hold_end": "2026-11-20",
+      "frozen_at": "2026-11-21 04:00:11",
+      "split_version": "split/2.0.0",
+      "dev_day_i_start": 20766,
+      "dev_day_i_end": 20776,
+      "hold_day_i_start": 20777,
+      "hold_day_i_end": 20777,
+      "split_cycle": 2
+     },
+     "cycle_due": false,
+     "sec": 8.04,
+     "sec_ingest": 2.57,
+     "sec_eval": 5.47,
+     "ingest_done": true,
+     "note": "DEV 입력 동일(95516행·내용 d8ceb330e1de8bb0) — 기존 run 0b8ebd0eb98daad2 상태 completed, 재평가/중복 적재 생략"
+    },
+    "panel_before": 358150,
+    "panel_after": 358150
+   }
+  }
+ ],
+ "detail": {
+  "B": {
+   "tamper": {
+    "symbol": "KRW-BTC",
+    "bar_ts": 1794178920,
+    "f0_before": 0.002423010766506195,
+    "f0_after": 0.3724230107665062
+   },
+   "run_key": "0b8ebd0eb98daad2",
+   "settle": [
+    {
+     "i": 0,
+     "status": "completed",
+     "new_rows": 0,
+     "ckst": "ok",
+     "sec": 29.7
+    }
+   ],
+   "before": {
+    "trials": 272,
+    "trial_ids": 272,
+    "registry": 816,
+    "registry_dups": 0,
+    "panel": 358150,
+    "panel_dups": 0,
+    "links": 2,
+    "link_dups": 0,
+    "dg": "7cf0d52fb7c71d5d"
+   },
+   "after": {
+    "trials": 272,
+    "trial_ids": 272,
+    "registry": 816,
+    "registry_dups": 0,
+    "panel": 358150,
+    "panel_dups": 0,
+    "links": 2,
+    "link_dups": 0,
+    "dg": "7cf0d52fb7c71d5d"
+   },
+   "second": {
+    "status": "no_new_data"
+   },
+   "third": {
+    "status": "no_new_data",
+    "new_rows": 0
+   }
+  }
+ },
+ "note": "격리 사본(tmp/p41_verify)·SIGKILL 장애주입. 운영 원장은 읽기전용 스냅숏으로만 사용."
+}

@@ -1,0 +1,790 @@
+{
+ "meta": {
+  "track": "85차 트랙E",
+  "issue": "#16933 1~5항",
+  "generated_at": "2026-11-25T07:49:08+09:00",
+  "db": "<WORKSPACE>/scheduled-actions/🚀-실시간-추천-발송-연결/state/rec_live.db",
+  "db_mode": "ro",
+  "boundary": "실거래·자동주문·D70c·투자금 변경 0 / 운영 텔레그램 실발송 0 / 승인 기준 변경 0"
+ },
+ "conclusions": [
+  [
+   "1",
+   "후보 기록",
+   "종목명·코드, first_received_ts, 전략 버전, 판단 근거, 검토 가격 범위, 유효시간이 후보 1건마다 원장에 남는다(85차 후보 119건 전부).",
+   "EXECUTED"
+  ],
+  [
+   "2",
+   "준비/자격 분리",
+   "readiness(READY 40·WAITING 79)와 eligibility(자격 0)를 별도 판정. 자격 미충족 시 11개 조건별 차단 사유를 gate_eval 에 남긴다.",
+   "VERIFIED"
+  ],
+  [
+   "3",
+   "동일 rec_id 조건변경·철회",
+   "4개 트리거(가격 이탈·상승 근거 약화·하락 위험·데이터 노후)+유효시간 만료. 실제 발송된 추천만 알림, 미발송은 내부 기록만. 실데이터 1건(골렘) 발생.",
+   "VERIFIED"
+  ],
+  [
+   "4",
+   "판단/발송 이중 평가",
+   "판단 시각·발송 시각 각각의 진입 가능가·가정 체결가·지연·비용차감 모의손익·실제 상승·급등·미체결·만료를 dual_time_eval 에 저장(78건).",
+   "VERIFIED"
+  ],
+  [
+   "5",
+   "실패 6분류·놓친 급등",
+   "6분류 누적 76건(전부 백필, 실시간 0) · 놓친 급등 483사건 귀속. 재학습 내보내기 JSON 생성(연구 전용, 자동 적용 금지).",
+   "VERIFIED"
+  ],
+  [
+   "6",
+   "생애주기 종단",
+   "후보 발견→기준 통과→대기열→모의 서버접수→조건 변경→철회→결과 확정을 동일 rec_id 로 연결한 회귀 25/25 PASS.",
+   "VERIFIED"
+  ],
+  [
+   "7",
+   "실제 예약 회차 연결",
+   "5분 회차 액션을 준비·검증(8회차, 1.6~19.7초). 04시용 시장별 1줄 요약을 state/rec_daily_status.json 으로 생성. 등록은 메인 판단 대기.",
+   "PREPARED"
+  ],
+  [
+   "8",
+   "실전 발송",
+   "3중 잠금( live_enabled·승인 버전·시장 enabled+게이트 11조건 ) 모두 잠김 → 발송 0. 트랙C 판정대로 3시장 모두 자격 미달.",
+   "BLOCKED(설계대로)"
+  ]
+ ],
+ "candidate_record": {
+  "n_candidates_85th": 119,
+  "by_market": {
+   "KR": 38,
+   "UP": 81
+  },
+  "by_tier": {
+   "실험 후보": 38,
+   "전진검증 중": 81
+  },
+  "fields": {
+   "symbol_name_item": 248,
+   "first_received_ts_item": 119,
+   "entry_zone_item": 248,
+   "valid_sec_item": 248,
+   "rationale_item": 248
+  },
+  "example": {
+   "rec_id": "ca134dff7f5e51307820",
+   "symbol": "KRW-GLM",
+   "name": "골렘",
+   "tier": "전진검증 중",
+   "tier_reason": "forward_running(n=555)",
+   "first_received_ts": 1795559997,
+   "observed_price": 124.0,
+   "zone_low": 123.752,
+   "zone_high": 124.248,
+   "valid_until": 1795560897,
+   "rationale": "UP_GEN3 전진 장부 신호 · 60분 -1.587 · 당일위치 0.0 · 60분거래대금 18546292.0"
+  }
+ },
+ "readiness_eligibility": {
+  "readiness": {
+   "READY": 40,
+   "WAITING": 79
+  },
+  "readiness_by_strategy": {
+   "KR_S16/READY": 38,
+   "UP_GEN3/READY": 2,
+   "UP_GEN3/WAITING": 79
+  },
+  "eligibility_true": 0,
+  "gate_failing_counts": {
+   "version_approved": 119,
+   "market_enabled": 119,
+   "cost_adjusted_ci_low": 119,
+   "baseline_improvement": 119,
+   "drawdown_ok": 81,
+   "freshness_ok": 80,
+   "valid_window": 79,
+   "independent_forward_n": 38,
+   "cost_stress": 38,
+   "latency_stress": 38
+  },
+  "gate_required": [
+   "version_approved",
+   "market_enabled",
+   "independent_forward_n",
+   "cost_adjusted_ci_low",
+   "baseline_improvement",
+   "cost_stress",
+   "latency_stress",
+   "drawdown_ok",
+   "price_valid",
+   "freshness_ok",
+   "valid_window"
+  ],
+  "live_lock": {
+   "live_enabled": false,
+   "approved": [],
+   "markets_enabled": {
+    "UP": false,
+    "KR": false,
+    "US": false
+   }
+  }
+ },
+ "condition_events": {
+  "triggers": [
+   "① 가격 검토 범위 이탈",
+   "② 상승 근거 약화(판단 시점 60분 수익률 대비 -2%p 또는 -5% 이하)",
+   "③ 하락 위험 증가(손절 절반 도달=변경, 손절 도달=철회)",
+   "④ 데이터 노후(허용 절반=변경, 초과=철회)",
+   "⑤ 유효시간 경과(철회)"
+  ],
+  "precedence": "유효시간 > 하락 위험 > 가격 범위 > 데이터 노후 > 상승 근거 약화",
+  "visibility_rule": "원 추천이 실제 발송(SERVER_ACCEPTED/CONFIRMED + message_id)된 경우에만 사용자 알림. 미발송 후보는 내부 이벤트만(visible_to_user=0).",
+  "cooldown_sec": 600,
+  "events": [
+   {
+    "rec_id": "ca134dff7f5e51307820",
+    "kind": "change",
+    "reason": "price_range_up",
+    "visible": 0,
+    "at": "2026-11-25T07:44:37"
+   }
+  ],
+  "real_example": {
+   "rec_id": "ca134dff7f5e51307820",
+   "symbol": "KRW-GLM",
+   "reason": "price_range_up",
+   "last_px": "125.0",
+   "zone": "124.75-125.25",
+   "message": "없음",
+   "visible": 0
+  }
+ },
+ "dual_time": {
+  "basis": "판단=전략 decision epoch, 발송=서버 접수 시각. 가격은 시장 1분봉(당시 관측 가능 봉).",
+  "settle_basis_counts": {
+   "BAR_CLOSE_1M": 39,
+   "PARTIAL_BARS": 1,
+   "unmeasured": 38
+  },
+  "by_provenance": {
+   "prospective": {
+    "n": 1,
+    "judged_fillable": null,
+    "sent_fillable": null,
+    "unfilled": null,
+    "expired": null
+   },
+   "backfill": {
+    "n": 77,
+    "judged_fillable": 35,
+    "sent_fillable": null,
+    "unfilled": 4,
+    "expired": 4
+   }
+  },
+  "example": {
+   "rec_id": "ca134dff7f5e51307820",
+   "judged_fillable": null,
+   "sent_fillable": null,
+   "judged_fill_px": null,
+   "judged_pnl_pct": -0.2,
+   "actual_max_pct": 0.8065,
+   "settle_basis": "PARTIAL_BARS",
+   "detail": "{\"last_bar\": \"2026-11-25T07:45:00\", \"covered_to\": \"2026-11-25T07:49:04\", \"partial_bars\": true, \"bars\": 2, \"zone\": [123.752, 124.248], \"horizon_sec\": 3600, \"cost_bp\": 20.0}"
+  },
+  "formula": "가정 체결가 = 유효창 안에서 검토 범위에 닿은 첫 봉의 시가(범위 밖이면 범위 경계), 모의손익 = (보유기간 종료 종가/체결가-1)*100 - 왕복비용bp/100."
+ },
+ "failure_6class": {
+  "classes": [
+   "종목 선택",
+   "수집 지연",
+   "발송 지연",
+   "가격 이탈·미체결",
+   "진입 후 반전",
+   "청산 판단"
+  ],
+  "definition": {
+   "수집 지연": "신호 대비 최초 수신 지연 >120초",
+   "발송 지연": "판단→발송 지연 >300초, 또는 판단 시각엔 체결 가능했으나 발송 시각엔 불가",
+   "가격 이탈·미체결": "검토 범위에 닿지 못함/장부 미체결",
+   "청산 판단": "목표 도달(mfe≥목표) 후 실현이 목표의 절반 미만(반납)",
+   "진입 후 반전": "상승 후 손실 전환(고점≥목표 절반 또는 손절 도달)",
+   "종목 선택": "상승 없이 손실(고점<목표 절반, 손절 미도달)"
+  },
+  "counts": [
+   {
+    "class_code": "발송 지연",
+    "scope": "backfill",
+    "n": 1
+   },
+   {
+    "class_code": "수집 지연",
+    "scope": "backfill",
+    "n": 29
+   },
+   {
+    "class_code": "종목 선택",
+    "scope": "backfill",
+    "n": 42
+   },
+   {
+    "class_code": "진입 후 반전",
+    "scope": "backfill",
+    "n": 4
+   }
+  ],
+  "realtime_total": 0,
+  "backfill_total": 76,
+  "rule": "백필(is_backfill=1)은 재학습 입력으로만 쓰고 실시간 포착·발송 실적에 소급 계상하지 않는다."
+ },
+ "missed_surges": {
+  "window": "최근 24시간(수집 시각 기준)",
+  "source": "3시장 surge_patterns.json 고유 사건(같은 종목 30분 병합)",
+  "total": 483,
+  "captured": 0,
+  "by_market_class": [
+   {
+    "market": "KR",
+    "class_code": "종목 선택",
+    "n": 249
+   },
+   {
+    "market": "UP",
+    "class_code": "종목 선택",
+    "n": 33
+   },
+   {
+    "market": "US",
+    "class_code": "수집 지연",
+    "n": 11
+   },
+   {
+    "market": "US",
+    "class_code": "종목 선택",
+    "n": 190
+   }
+  ],
+  "attribution": {
+   "추천 없음+수신 기록 없음": "종목 선택(감시 대상 아님)",
+   "추천 없음+수신 공백>허용": "수집 지연",
+   "추천 있음+게이트 차단": "발송 지연(gate_blocked=1)",
+   "추천 있음+발송됨": "포착"
+  },
+  "limit": "급등 감지 로그의 사건 정의(30분 병합)에 의존하며, 미수집 종목은 '종목 선택'으로 귀속된다."
+ },
+ "relearn": {
+  "path": "<WORKSPACE>/scheduled-actions/🚀-실시간-추천-발송-연결/state/relearn_export.json",
+  "sha256": "fee3e653acf6c619e8117052891294386844996776ff66daf20a545096ffbe0f",
+  "scope": "research_only — 자동 적용 금지, 독립 전진검증 통과 후 승인 절차 필요",
+  "failure_by_class": {
+   "발송 지연": {
+    "realtime": 0,
+    "backfill": 1
+   },
+   "수집 지연": {
+    "realtime": 0,
+    "backfill": 29
+   },
+   "종목 선택": {
+    "realtime": 0,
+    "backfill": 42
+   },
+   "진입 후 반전": {
+    "realtime": 0,
+    "backfill": 4
+   }
+  },
+  "candidate_actions": [
+   {
+    "class_code": "종목 선택",
+    "action": "종목 선정 특징(거래대금 가속·상대강도) 확장",
+    "next_test": "놓친 급등 사건의 급등 전 특징을 비급등 대조군과 비교 → 순차 선정 A/B",
+    "status": "research_candidate",
+    "requires_independent_forward": true
+   },
+   {
+    "class_code": "수집 지연",
+    "action": "수신 지연 구간·우선 감시 종목의 수집 주기 단축",
+    "next_test": "동일 창에서 수집 지연 사건을 제외한 포착률 재계산 → 지연 <120초 구간만의 성과 비교",
+    "status": "research_candidate",
+    "requires_independent_forward": true
+   },
+   {
+    "class_code": "발송 지연",
+    "action": "판단→발송 경로 단축(대기열 즉시 발송·게이트 캐시)",
+    "next_test": "판단 시각 기준 체결가능 표본과 발송 시각 기준 표본의 순손익 차이(지연 비용) 측정",
+    "status": "research_candidate",
+    "requires_independent_forward": true
+   },
+   {
+    "class_code": "가격 이탈·미체결",
+    "action": "검토 범위·유효시간 재설계(동적 범위)",
+    "next_test": "가격 이탈률 vs 범위 폭의 곡선을 독립 구간에서 비교(체결률·순손익 동시)",
+    "status": "research_candidate",
+    "requires_independent_forward": true
+   },
+   {
+    "class_code": "진입 후 반전",
+    "action": "진입 필터(60분 기울기·당일 위치) 강화 후보",
+    "next_test": "반전 손실 표본의 진입 시점 특징을 대조군과 비교 → 새 독립 구간 A/B",
+    "status": "research_candidate",
+    "requires_independent_forward": true
+   },
+   {
+    "class_code": "청산 판단",
+    "action": "청산 규칙(고정 만기 vs 동적) 비교",
+    "next_test": "사전등록한 청산 규칙을 새 Shadow 데이터에서 검증(85차 트랙C 규약 준수)",
+    "status": "research_candidate",
+    "requires_independent_forward": true
+   }
+  ],
+  "note": "개선 후보는 실행 지시가 아니라 **검증 대기 후보**다. 독립 전진검증 통과 전에는 적용하지 않는다."
+ },
+ "lifecycle_e2e": {
+  "passed": 25,
+  "total": 25,
+  "all_pass": true,
+  "checks": [
+   {
+    "name": "종단: 후보 발견·기록",
+    "ok": true
+   },
+   {
+    "name": "종단: 준비 상태 READY(자료 충족)",
+    "ok": true
+   },
+   {
+    "name": "종단: 자격 미충족(게이트) 차단 사유 기록",
+    "ok": true
+   },
+   {
+    "name": "종단: 자격 없으면 대기열·발송 0",
+    "ok": true
+   },
+   {
+    "name": "종단: first_received_ts 원장 기록",
+    "ok": true
+   },
+   {
+    "name": "종단: 종목명 '(이름/코드)' 원장 기록",
+    "ok": true
+   },
+   {
+    "name": "종단: 게이트 전 조건 통과 시에만 자격",
+    "ok": true
+   },
+   {
+    "name": "종단: 자격 후 새 승인 없이 모의 서버접수",
+    "ok": true
+   },
+   {
+    "name": "종단: 같은 rec_id 가 대기열→서버접수로 연결",
+    "ok": true
+   },
+   {
+    "name": "종단: 이중 시각 평가 저장",
+    "ok": true
+   },
+   {
+    "name": "종단: 판단/발송 시각 진입 가능성 분리",
+    "ok": true
+   },
+   {
+    "name": "종단: 철회 사유=가격 검토 범위 이탈",
+    "ok": true
+   },
+   {
+    "name": "종단: 철회 메시지 같은 rec_id·모의 접수",
+    "ok": true
+   },
+   {
+    "name": "종단: 조건 변경 사유=상승 근거 약화",
+    "ok": true
+   },
+   {
+    "name": "종단: 변경 메시지 종목명 포함",
+    "ok": true
+   },
+   {
+    "name": "종단: 미발송 추천은 철회 알림 없이 내부 기록만",
+    "ok": true
+   },
+   {
+    "name": "종단: 결과 확정·원장 연결(CONFIRMED)",
+    "ok": true
+   },
+   {
+    "name": "종단: 실패 6분류 누적(진입 후 반전)",
+    "ok": true
+   },
+   {
+    "name": "종단: 실시간 포착은 백필로 계상하지 않음",
+    "ok": true
+   },
+   {
+    "name": "종단: 재학습 내보내기(연구 전용·해시)",
+    "ok": true
+   },
+   {
+    "name": "종단: 04시 요약 '발송' 표시",
+    "ok": true
+   },
+   {
+    "name": "종단: 04시 요약 '분석 공백' 표시",
+    "ok": true
+   },
+   {
+    "name": "종단: 04시 요약 '발송 비활성·실패' 표시",
+    "ok": true
+   },
+   {
+    "name": "종단: 운영 텔레그램 원장 무변경",
+    "ok": true
+   },
+   {
+    "name": "종단: 모의 응답만 사용",
+    "ok": true
+   }
+  ],
+  "mock_sent": 5,
+  "tmp": "<WORKSPACE>/research/.p85_track_e/lifecycle_test/run20261125T074900"
+ },
+ "scheduled_round": {
+  "action_path": "scheduled-actions/🚀-실시간-추천-발송-연결",
+  "registered": false,
+  "register_command": "scheduled-action register 'scheduled-actions/🚀-실시간-추천-발송-연결'",
+  "schedule": "interval 5m (check.sh, AI 호출 0)",
+  "rounds": [
+   {
+    "round_id": 1,
+    "at": "2026-11-25T07:32:05",
+    "trigger": "manual_verify",
+    "send_mode": "off",
+    "status": "OK",
+    "n_candidates": 78,
+    "n_ready": 38,
+    "n_eligible": 0,
+    "n_sent": 0,
+    "n_changed": 0,
+    "n_retracted": 40,
+    "elapsed_ms": 17343
+   },
+   {
+    "round_id": 2,
+    "at": "2026-11-25T07:32:51",
+    "trigger": "manual_verify2",
+    "send_mode": "off",
+    "status": "OK",
+    "n_candidates": 40,
+    "n_ready": 1,
+    "n_eligible": 0,
+    "n_sent": 0,
+    "n_changed": 0,
+    "n_retracted": 0,
+    "elapsed_ms": 8749
+   },
+   {
+    "round_id": 3,
+    "at": "2026-11-25T07:35:41",
+    "trigger": "scheduled",
+    "send_mode": "live",
+    "status": "OK",
+    "n_candidates": 0,
+    "n_ready": 0,
+    "n_eligible": 0,
+    "n_sent": 0,
+    "n_changed": 0,
+    "n_retracted": 0,
+    "elapsed_ms": 13700
+   },
+   {
+    "round_id": 4,
+    "at": "2026-11-25T07:36:06",
+    "trigger": "scheduled",
+    "send_mode": "live",
+    "status": "OK",
+    "n_candidates": 0,
+    "n_ready": 0,
+    "n_eligible": 0,
+    "n_sent": 0,
+    "n_changed": 0,
+    "n_retracted": 0,
+    "elapsed_ms": 1566
+   },
+   {
+    "round_id": 5,
+    "at": "2026-11-25T07:42:54",
+    "trigger": "scheduled",
+    "send_mode": "live",
+    "status": "OK",
+    "n_candidates": 1,
+    "n_ready": 1,
+    "n_eligible": 0,
+    "n_sent": 0,
+    "n_changed": 1,
+    "n_retracted": 0,
+    "elapsed_ms": 5550
+   },
+   {
+    "round_id": 6,
+    "at": "2026-11-25T07:44:37",
+    "trigger": "scheduled",
+    "send_mode": "live",
+    "status": "OK",
+    "n_candidates": 0,
+    "n_ready": 0,
+    "n_eligible": 0,
+    "n_sent": 0,
+    "n_changed": 1,
+    "n_retracted": 0,
+    "elapsed_ms": 18318
+   },
+   {
+    "round_id": 7,
+    "at": "2026-11-25T07:45:38",
+    "trigger": "scheduled",
+    "send_mode": "live",
+    "status": "OK",
+    "n_candidates": 0,
+    "n_ready": 0,
+    "n_eligible": 0,
+    "n_sent": 0,
+    "n_changed": 0,
+    "n_retracted": 0,
+    "elapsed_ms": 1971
+   },
+   {
+    "round_id": 8,
+    "at": "2026-11-25T07:46:03",
+    "trigger": "scheduled",
+    "send_mode": "live",
+    "status": "OK",
+    "n_candidates": 0,
+    "n_ready": 0,
+    "n_eligible": 0,
+    "n_sent": 0,
+    "n_changed": 0,
+    "n_retracted": 0,
+    "elapsed_ms": 1716
+   },
+   {
+    "round_id": 9,
+    "at": "2026-11-25T07:47:17",
+    "trigger": "scheduled",
+    "send_mode": "live",
+    "status": "OK",
+    "n_candidates": 0,
+    "n_ready": 0,
+    "n_eligible": 0,
+    "n_sent": 0,
+    "n_changed": 0,
+    "n_retracted": 0,
+    "elapsed_ms": 1748
+   },
+   {
+    "round_id": 10,
+    "at": "2026-11-25T07:47:22",
+    "trigger": "scheduled",
+    "send_mode": "live",
+    "status": "OK",
+    "n_candidates": 0,
+    "n_ready": 0,
+    "n_eligible": 0,
+    "n_sent": 0,
+    "n_changed": 0,
+    "n_retracted": 0,
+    "elapsed_ms": 1758
+   },
+   {
+    "round_id": 11,
+    "at": "2026-11-25T07:48:13",
+    "trigger": "scheduled",
+    "send_mode": "live",
+    "status": "OK",
+    "n_candidates": 0,
+    "n_ready": 0,
+    "n_eligible": 0,
+    "n_sent": 0,
+    "n_changed": 0,
+    "n_retracted": 0,
+    "elapsed_ms": 1584
+   },
+   {
+    "round_id": 12,
+    "at": "2026-11-25T07:48:47",
+    "trigger": "scheduled",
+    "send_mode": "live",
+    "status": "OK",
+    "n_candidates": 0,
+    "n_ready": 0,
+    "n_eligible": 0,
+    "n_sent": 0,
+    "n_changed": 0,
+    "n_retracted": 0,
+    "elapsed_ms": 3803
+   },
+   {
+    "round_id": 13,
+    "at": "2026-11-25T07:49:04",
+    "trigger": "scheduled",
+    "send_mode": "live",
+    "status": "OK",
+    "n_candidates": 0,
+    "n_ready": 0,
+    "n_eligible": 0,
+    "n_sent": 0,
+    "n_changed": 0,
+    "n_retracted": 0,
+    "elapsed_ms": 3396
+   }
+  ],
+  "totals": {
+   "rounds": 13,
+   "candidates": 119,
+   "ready": 40,
+   "eligible": 0,
+   "sent": 0,
+   "elapsed_ms_min": 1566,
+   "elapsed_ms_max": 18318
+  },
+  "daily_status": {
+   "json": "<WORKSPACE>/scheduled-actions/🚀-실시간-추천-발송-연결/state/rec_daily_status.json",
+   "md": "<WORKSPACE>/scheduled-actions/🚀-실시간-추천-발송-연결/state/rec_daily_status.md",
+   "one_lines": [
+    "업비트: 보낼 종목 없음 — 평가 616건·실시간 후보 0 · 자격 0 (발송 비활성: live=False·승인 0건·mode=live)",
+    "한국주식: 보낼 종목 없음 — 평가 46건·실시간 후보 0 · 자격 0 (발송 비활성: live=False·승인 0건·mode=live)",
+    "미국주식: 보낼 종목 없음 — 평가 36건·실시간 후보 0 · 자격 0 (발송 비활성: live=False·승인 0건·mode=live)"
+   ],
+   "categories": {
+    "보낼 종목 없음": "분석 정상·실시간 후보 0",
+    "분석 공백": "원장 정체/판독 불가(DATA_GAP)",
+    "발송 비활성·실패": "후보·자격은 있으나 발송 꺼짐/실패"
+   }
+  },
+  "note": "수동 검증 회차 2건(manual_verify·manual_verify2)은 규칙 수정 전 기록이다. 회차 1의 n_retracted=40은 백필 후보 만료 이벤트였고 규칙 수정 후 삭제했다(사용자 알림 0)."
+ },
+ "boundaries": {
+  "production_tg_send": 0,
+  "production_ledger_fingerprint": "15683:1795559774",
+  "live_orders": 0,
+  "d70c_changed": false,
+  "capital_changed": false,
+  "strategy_rules_changed": false,
+  "approval_thresholds_changed": false,
+  "read_only_sources": [
+   "전진 장부 5개",
+   "1분봉 DB 3개(mode=ro)",
+   "급등 감지 로그 3개",
+   "텔레그램 발송 원장"
+  ]
+ },
+ "verification": {
+  "path": "<WORKSPACE>/research/test_results/verify_p85_track_e_20261125.json",
+  "passed": 21,
+  "total": 21,
+  "all_pass": true,
+  "checks": [
+   {
+    "name": "rec_ledger selftest",
+    "ok": true
+   },
+   {
+    "name": "rec_pipeline selftest",
+    "ok": true
+   },
+   {
+    "name": "rec_lifecycle selftest",
+    "ok": true
+   },
+   {
+    "name": "rec_market_link selftest",
+    "ok": true
+   },
+   {
+    "name": "생애주기 종단(동일 rec_id)",
+    "ok": true
+   },
+   {
+    "name": "생애주기 시험 25항목",
+    "ok": true
+   },
+   {
+    "name": "예약 check 실행(quiet·AI 회차 없음)",
+    "ok": true
+   },
+   {
+    "name": "state/scheduled_rounds.jsonl 존재·최근 회차 기록",
+    "ok": true
+   },
+   {
+    "name": "04시 요약 one_lines 3시장",
+    "ok": true
+   },
+   {
+    "name": "live 3중 잠금 미충족 시 발송자 미생성",
+    "ok": true
+   },
+   {
+    "name": "off 모드는 발송자 없음",
+    "ok": true
+   },
+   {
+    "name": "mock 모드는 격리 응답",
+    "ok": true
+   },
+   {
+    "name": "운영 텔레그램 원장 지문",
+    "ok": true
+   },
+   {
+    "name": "운영 발송 코드·원장 파일 해시 기록",
+    "ok": true
+   },
+   {
+    "name": "생애주기 테이블 전부 존재",
+    "ok": true
+   },
+   {
+    "name": "85차 기록분 추천 ↔ 상태 원장 일치",
+    "ok": true
+   },
+   {
+    "name": "first_received_ts 기록 건수",
+    "ok": true
+   },
+   {
+    "name": "백필/실시간 provenance 분리",
+    "ok": true
+   },
+   {
+    "name": "실제 발송 없는 철회·변경 알림 0",
+    "ok": true
+   },
+   {
+    "name": "6분류 백필 분리 기록",
+    "ok": true
+   },
+   {
+    "name": "예약 회차 최근 기록",
+    "ok": true
+   }
+  ]
+ },
+ "files_sha256": {
+  "research/rec_market_link.py": "feabf325fb69fc6fc754bca309adc6b41c83db06dd38132bca473f39f76292dc",
+  "research/rec_lifecycle.py": "e73f49bead92e72f7883364d9fc89684af9fe7c727061156f4d84ec120fbc523",
+  "research/rec_pipeline.py": "99c02a1ca4a7ef6d11ea1f33caf25bcfa0a6abffb1a2dab59945b077f139679e",
+  "research/rec_ledger.py": "36c8129e392613605dae2246776f28c8ff65dfdcd75829cbdfbe37dd83fa5817",
+  "research/rec_daily_status.py": "945ce910a8ca8d2e02d2b2b03a7232ea8fb4a504c288f77c8c80c1a7ed8f4615",
+  "research/verify_p85_track_e.py": "b8757879a1b0fc618152b355221af1eef514559af99096a6f393dccc414a5846",
+  "scheduled-actions/🚀-실시간-추천-발송-연결/action.md": "44610b38edde836a3d8cdf1568bab4cba27fb7f516e88aeb00ecea215810c0d8",
+  "scheduled-actions/🚀-실시간-추천-발송-연결/check.sh": "70c4a8aa581f8ed7a2bada613a33b8c0d3eecb36ec7b7c7e0d66b1dfc5ce73ec",
+  "research/.p84_track_b/rec_send_gate.json": "7a20819846a335cc87040a164dfccc92d680ecb4c7fffa855e454a4c3be03c14",
+  "research/.p84_track_b/rec_approved_versions.json": "32a2006d0c180737fef6fa5b7be4d02f711c67f72fcc2859dbc0cbaf75b32a74"
+ }
+}

@@ -1,0 +1,1197 @@
+{
+ "meta": {
+  "task": "제70차 트랙A — 진입가격 시간적 인과성·LIVE 중복 방지·운영 복구 사전 점검",
+  "generated_at": "2026-11-23T16:19:22+09:00",
+  "market": "UP/KR/US",
+  "boundary": {
+   "operational_change": 0,
+   "scheduled_action_change": 0,
+   "github_push": 0,
+   "auto_trade": 0,
+   "original_delete": 0
+  },
+  "paths": {
+   "work": "research/.p70_track_a/",
+   "code": "research/p70_track_a_*.py",
+   "report": "<WORKSPACE>/research/reports/gpt_70th_track_a_20261123.md",
+   "backdata": "<WORKSPACE>/research/evaluation_summaries/gpt_70th_track_a_20261123.json",
+   "verify": "<WORKSPACE>/research/test_results/verify_p70_track_a_20261123.json"
+  }
+ },
+ "item2_entry_causality": {
+  "audit": {
+   "generated_at": "2026-11-23T15:36:16+09:00",
+   "by_market": {
+    "UP": {
+     "HISTORICAL_REPLAY": {
+      "n": 98985,
+      "with_entry": 98985,
+      "entry_before_decision": 78786,
+      "entry_before_decision_pct": 79.59,
+      "entry_before_created": 98985,
+      "entry_before_created_pct": 100.0,
+      "entry_before_receipt": 43615,
+      "gap_s_decision": {
+       "min": 98,
+       "p50": 98.0,
+       "max": 98
+      },
+      "gap_s_created": {
+       "min": 2423,
+       "p50": 117921.0,
+       "max": 216901
+      },
+      "created_minus_decision_s": {
+       "min": 2325,
+       "p50": 118123.0,
+       "max": 216803
+      },
+      "quote_receipt_coverage": 48.51
+     },
+     "LIVE_PROSPECTIVE_SHADOW": {
+      "n": 191,
+      "with_entry": 45,
+      "entry_before_decision": 44,
+      "entry_before_decision_pct": 97.78,
+      "entry_before_created": 45,
+      "entry_before_created_pct": 100.0,
+      "entry_before_receipt": 44,
+      "gap_s_decision": {
+       "min": 98,
+       "p50": 99.0,
+       "max": 129
+      },
+      "gap_s_created": {
+       "min": 360,
+       "p50": 360.0,
+       "max": 360
+      },
+      "created_minus_decision_s": {
+       "min": 104,
+       "p50": 262.0,
+       "max": 3128
+      },
+      "quote_receipt_coverage": 100.0
+     }
+    },
+    "KR": {
+     "HISTORICAL_REPLAY": {
+      "n": 15548,
+      "with_entry": 15548,
+      "entry_before_decision": 15544,
+      "entry_before_decision_pct": 99.97,
+      "entry_before_created": 15548,
+      "entry_before_created_pct": 100.0,
+      "entry_before_receipt": 3077,
+      "gap_s_decision": {
+       "min": 120,
+       "p50": 120.0,
+       "max": 120
+      },
+      "gap_s_created": {
+       "min": 248462,
+       "p50": 264963.0,
+       "max": 353457
+      },
+      "created_minus_decision_s": {
+       "min": 248342,
+       "p50": 264843.0,
+       "max": 353337
+      },
+      "quote_receipt_coverage": 19.79
+     },
+     "LIVE_PROSPECTIVE_SHADOW": {
+      "n": 124,
+      "with_entry": 69,
+      "entry_before_decision": 69,
+      "entry_before_decision_pct": 100.0,
+      "entry_before_created": 69,
+      "entry_before_created_pct": 100.0,
+      "entry_before_receipt": 69,
+      "gap_s_decision": {
+       "min": 120,
+       "p50": 120.0,
+       "max": 333
+      },
+      "gap_s_created": {
+       "min": 360,
+       "p50": 360.0,
+       "max": 360
+      },
+      "created_minus_decision_s": {
+       "min": 27,
+       "p50": 113.0,
+       "max": 713
+      },
+      "quote_receipt_coverage": 100.0
+     }
+    },
+    "US": {
+     "HISTORICAL_REPLAY": {
+      "n": 19997,
+      "with_entry": 19997,
+      "entry_before_decision": 19997,
+      "entry_before_decision_pct": 100.0,
+      "entry_before_created": 19997,
+      "entry_before_created_pct": 100.0,
+      "entry_before_receipt": 188,
+      "gap_s_decision": {
+       "min": 120,
+       "p50": 120.0,
+       "max": 120
+      },
+      "gap_s_created": {
+       "min": 217276,
+       "p50": 368776.0,
+       "max": 389769
+      },
+      "created_minus_decision_s": {
+       "min": 217156,
+       "p50": 368656.0,
+       "max": 389649
+      },
+      "quote_receipt_coverage": 0.94
+     },
+     "LIVE_PROSPECTIVE_SHADOW": {
+      "n": 0
+     }
+    }
+   },
+   "totals": {
+    "HISTORICAL_REPLAY": {
+     "n": 134530,
+     "with_entry": 134530,
+     "entry_before_decision": 114327,
+     "entry_before_created": 134530,
+     "entry_before_receipt": 46880
+    },
+    "LIVE_PROSPECTIVE_SHADOW": {
+     "n": 315,
+     "with_entry": 114,
+     "entry_before_decision": 113,
+     "entry_before_created": 114,
+     "entry_before_receipt": 113
+    }
+   },
+   "rule": {
+    "replay": "entry_ts >= decision_ts",
+    "live": "entry_ts >= actual_created_utc 및 호가 수신 이후"
+   },
+   "entry_source": "p69 원장 last_bar_ts → p69 데이터셋 nxt(다음 가용 5분봉) 시가 시각"
+  },
+  "live_check": {
+   "generated_at": "2026-11-23T15:58:13+09:00",
+   "by_market": {
+    "UP": {
+     "n": 191,
+     "viol_entry_before_created": 149,
+     "viol_entry_before_receipt": 118,
+     "causal_entry_missing": 0,
+     "causal_entry_exists": 191,
+     "entry_plan_shift_s_p50": 600.0
+    },
+    "KR": {
+     "n": 124,
+     "viol_entry_before_created": 124,
+     "viol_entry_before_receipt": 124,
+     "causal_entry_missing": 0,
+     "causal_entry_exists": 124,
+     "entry_plan_shift_s_p50": 600.0
+    },
+    "US": {
+     "n": 0
+    }
+   },
+   "totals": {
+    "n": 315,
+    "viol_entry_before_created": 273,
+    "viol_entry_before_receipt": 242,
+    "causal_entry_missing": 0,
+    "causal_entry_exists": 315
+   }
+  },
+  "table": {
+   "KR/2h": {
+    "cost_bps": 28.0,
+    "before_n": 10179,
+    "after_n": 9950,
+    "dropped_by_causal_entry": 231,
+    "before": {
+     "topk_net_pct": -1.933,
+     "topk_precision_pct": 4.9505,
+     "topk_winrate_pct": 23.7624,
+     "topk_mdd_daily_pct": -3.85,
+     "base_hit5_pct": 2.8687
+    },
+    "anchor_only": {
+     "topk_net_pct": -1.933,
+     "topk_precision_pct": 4.9505,
+     "topk_winrate_pct": 23.7624,
+     "topk_mdd_daily_pct": -3.85
+    },
+    "after": {
+     "topk_net_pct": -1.6416,
+     "topk_precision_pct": 4.0404,
+     "topk_winrate_pct": 28.2828,
+     "topk_mdd_daily_pct": -3.2,
+     "base_hit5_pct": 2.9347
+    },
+    "paired": {
+     "n": 9948,
+     "mean_delta_r_pct": 0.0211,
+     "median_delta_r_pct": 0.0,
+     "winrate_v1_pct": 33.2529,
+     "winrate_v2_pct": 33.5545,
+     "hit5_v1_pct": 2.9755,
+     "hit5_v2_pct": 2.9353
+    },
+    "receipt_proven_subset": null,
+    "mean_entry_shift_s": 300.0
+   },
+   "KR/6h": {
+    "cost_bps": 28.0,
+    "before_n": 319,
+    "after_n": 223,
+    "dropped_by_causal_entry": 96,
+    "before": {
+     "topk_net_pct": -3.7242,
+     "topk_precision_pct": 10.0,
+     "topk_winrate_pct": 10.0,
+     "topk_mdd_daily_pct": -3.72,
+     "base_hit5_pct": 4.7022
+    },
+    "anchor_only": {
+     "topk_net_pct": -3.7242,
+     "topk_precision_pct": 10.0,
+     "topk_winrate_pct": 10.0,
+     "topk_mdd_daily_pct": -3.72
+    },
+    "after": {
+     "topk_net_pct": -3.0576,
+     "topk_precision_pct": 0.0,
+     "topk_winrate_pct": 10.0,
+     "topk_mdd_daily_pct": -3.06,
+     "base_hit5_pct": 4.4843
+    },
+    "paired": {
+     "n": 223,
+     "mean_delta_r_pct": -0.033,
+     "median_delta_r_pct": 0.0049,
+     "winrate_v1_pct": 12.5561,
+     "winrate_v2_pct": 10.3139,
+     "hit5_v1_pct": 4.9327,
+     "hit5_v2_pct": 4.4843
+    },
+    "receipt_proven_subset": null,
+    "mean_entry_shift_s": 300.0
+   },
+   "KR/24h": {
+    "cost_bps": 28.0,
+    "before_n": 4664,
+    "after_n": 4532,
+    "dropped_by_causal_entry": 134,
+    "before": {
+     "topk_net_pct": -3.0871,
+     "topk_precision_pct": 28.2609,
+     "topk_winrate_pct": 21.7391,
+     "topk_mdd_daily_pct": -3.09,
+     "base_hit5_pct": 15.8448
+    },
+    "anchor_only": {
+     "topk_net_pct": -3.0871,
+     "topk_precision_pct": 28.2609,
+     "topk_winrate_pct": 21.7391,
+     "topk_mdd_daily_pct": -3.09
+    },
+    "after": {
+     "topk_net_pct": -2.9822,
+     "topk_precision_pct": 28.8889,
+     "topk_winrate_pct": 17.7778,
+     "topk_mdd_daily_pct": -2.98,
+     "base_hit5_pct": 16.0194
+    },
+    "paired": {
+     "n": 4530,
+     "mean_delta_r_pct": -0.0161,
+     "median_delta_r_pct": -0.0084,
+     "winrate_v1_pct": 19.3819,
+     "winrate_v2_pct": 19.3157,
+     "hit5_v1_pct": 16.0265,
+     "hit5_v2_pct": 16.0265
+    },
+    "receipt_proven_subset": null,
+    "mean_entry_shift_s": 300.0
+   },
+   "KR/72h": {
+    "cost_bps": 28.0,
+    "before_n": 6179,
+    "after_n": 6092,
+    "dropped_by_causal_entry": 152,
+    "before": {
+     "topk_net_pct": -3.0026,
+     "topk_precision_pct": 29.5082,
+     "topk_winrate_pct": 37.7049,
+     "topk_mdd_daily_pct": -3.0,
+     "base_hit5_pct": 3.6899
+    },
+    "anchor_only": {
+     "topk_net_pct": -3.0026,
+     "topk_precision_pct": 29.5082,
+     "topk_winrate_pct": 37.7049,
+     "topk_mdd_daily_pct": -3.0
+    },
+    "after": {
+     "topk_net_pct": -2.8845,
+     "topk_precision_pct": 28.3333,
+     "topk_winrate_pct": 40.0,
+     "topk_mdd_daily_pct": -2.88,
+     "base_hit5_pct": 3.677
+    },
+    "paired": {
+     "n": 6027,
+     "mean_delta_r_pct": 0.0184,
+     "median_delta_r_pct": 0.0151,
+     "winrate_v1_pct": 7.2341,
+     "winrate_v2_pct": 7.3503,
+     "hit5_v1_pct": 3.7,
+     "hit5_v2_pct": 3.7
+    },
+    "receipt_proven_subset": null,
+    "mean_entry_shift_s": 300.0
+   },
+   "US/2h": {
+    "cost_bps": 10.0,
+    "before_n": 13097,
+    "after_n": 12797,
+    "dropped_by_causal_entry": 300,
+    "before": {
+     "topk_net_pct": -1.9704,
+     "topk_precision_pct": 2.3077,
+     "topk_winrate_pct": 30.7692,
+     "topk_mdd_daily_pct": -2.19,
+     "base_hit5_pct": 0.1909
+    },
+    "anchor_only": {
+     "topk_net_pct": -1.9704,
+     "topk_precision_pct": 2.3077,
+     "topk_winrate_pct": 30.7692,
+     "topk_mdd_daily_pct": -2.19
+    },
+    "after": {
+     "topk_net_pct": -1.823,
+     "topk_precision_pct": 2.3622,
+     "topk_winrate_pct": 33.8583,
+     "topk_mdd_daily_pct": -1.99,
+     "base_hit5_pct": 0.1797
+    },
+    "paired": {
+     "n": 12797,
+     "mean_delta_r_pct": -0.0056,
+     "median_delta_r_pct": 0.0004,
+     "winrate_v1_pct": 34.5237,
+     "winrate_v2_pct": 34.133,
+     "hit5_v1_pct": 0.1954,
+     "hit5_v2_pct": 0.1797
+    },
+    "receipt_proven_subset": null,
+    "mean_entry_shift_s": 300.0
+   },
+   "US/6h": {
+    "cost_bps": 10.0,
+    "before_n": 829,
+    "after_n": 679,
+    "dropped_by_causal_entry": 150,
+    "before": {
+     "topk_net_pct": -7.9117,
+     "topk_precision_pct": 0.0,
+     "topk_winrate_pct": 0.0,
+     "topk_mdd_daily_pct": -7.91,
+     "base_hit5_pct": 1.6888
+    },
+    "anchor_only": {
+     "topk_net_pct": -7.9117,
+     "topk_precision_pct": 0.0,
+     "topk_winrate_pct": 0.0,
+     "topk_mdd_daily_pct": -7.91
+    },
+    "after": {
+     "topk_net_pct": -7.8001,
+     "topk_precision_pct": 10.0,
+     "topk_winrate_pct": 0.0,
+     "topk_mdd_daily_pct": -7.8,
+     "base_hit5_pct": 1.62
+    },
+    "paired": {
+     "n": 679,
+     "mean_delta_r_pct": -0.0936,
+     "median_delta_r_pct": -0.1566,
+     "winrate_v1_pct": 5.3019,
+     "winrate_v2_pct": 4.1237,
+     "hit5_v1_pct": 1.9146,
+     "hit5_v2_pct": 1.62
+    },
+    "receipt_proven_subset": null,
+    "mean_entry_shift_s": 300.0
+   },
+   "US/24h": {
+    "cost_bps": 10.0,
+    "before_n": 18293,
+    "after_n": 18139,
+    "dropped_by_causal_entry": 300,
+    "before": {
+     "topk_net_pct": -7.1551,
+     "topk_precision_pct": 2.1978,
+     "topk_winrate_pct": 2.1978,
+     "topk_mdd_daily_pct": -9.58,
+     "base_hit5_pct": 6.1827
+    },
+    "anchor_only": {
+     "topk_net_pct": -7.1551,
+     "topk_precision_pct": 2.1978,
+     "topk_winrate_pct": 2.1978,
+     "topk_mdd_daily_pct": -9.58
+    },
+    "after": {
+     "topk_net_pct": -7.1471,
+     "topk_precision_pct": 2.7624,
+     "topk_winrate_pct": 2.7624,
+     "topk_mdd_daily_pct": -9.51,
+     "base_hit5_pct": 6.2407
+    },
+    "paired": {
+     "n": 17993,
+     "mean_delta_r_pct": -0.0203,
+     "median_delta_r_pct": -0.0181,
+     "winrate_v1_pct": 23.3758,
+     "winrate_v2_pct": 23.0034,
+     "hit5_v1_pct": 6.2191,
+     "hit5_v2_pct": 6.2191
+    },
+    "receipt_proven_subset": null,
+    "mean_entry_shift_s": 300.0
+   },
+   "UP/2h": {
+    "cost_bps": 63.248,
+    "before_n": 74958,
+    "after_n": 74659,
+    "dropped_by_causal_entry": 7885,
+    "before": {
+     "topk_net_pct": -2.1557,
+     "topk_precision_pct": 36.9826,
+     "topk_winrate_pct": 37.6502,
+     "topk_mdd_daily_pct": -5.06,
+     "base_hit5_pct": 4.2184
+    },
+    "anchor_only": {
+     "topk_net_pct": -2.1557,
+     "topk_precision_pct": 37.5167,
+     "topk_winrate_pct": 37.6502,
+     "topk_mdd_daily_pct": -5.06
+    },
+    "after": {
+     "topk_net_pct": -1.9645,
+     "topk_precision_pct": 38.2038,
+     "topk_winrate_pct": 38.4718,
+     "topk_mdd_daily_pct": -4.58,
+     "base_hit5_pct": 4.4241
+    },
+    "paired": {
+     "n": 67073,
+     "mean_delta_r_pct": 0.0057,
+     "median_delta_r_pct": 0.0,
+     "winrate_v1_pct": 44.5604,
+     "winrate_v2_pct": 44.6707,
+     "hit5_v1_pct": 4.8544,
+     "hit5_v2_pct": 4.8499
+    },
+    "receipt_proven_subset": {
+     "n": 33744,
+     "topk": 337,
+     "topk_net_pct": -3.4848,
+     "topk_precision_pct": 43.6202,
+     "topk_winrate_pct": 33.8279,
+     "all_net_pct": -0.6641
+    },
+    "mean_entry_shift_s": 302.2703
+   },
+   "UP/6h": {
+    "cost_bps": 63.248,
+    "before_n": 67531,
+    "after_n": 67179,
+    "dropped_by_causal_entry": 7728,
+    "before": {
+     "topk_net_pct": -1.5354,
+     "topk_precision_pct": 48.7407,
+     "topk_winrate_pct": 38.0741,
+     "topk_mdd_daily_pct": -5.41,
+     "base_hit5_pct": 13.9329
+    },
+    "anchor_only": {
+     "topk_net_pct": -1.5354,
+     "topk_precision_pct": 49.037,
+     "topk_winrate_pct": 38.0741,
+     "topk_mdd_daily_pct": -5.41
+    },
+    "after": {
+     "topk_net_pct": -1.0116,
+     "topk_precision_pct": 47.0939,
+     "topk_winrate_pct": 43.2191,
+     "topk_mdd_daily_pct": -4.3,
+     "base_hit5_pct": 14.2336
+    },
+    "paired": {
+     "n": 59803,
+     "mean_delta_r_pct": 0.0117,
+     "median_delta_r_pct": 0.0,
+     "winrate_v1_pct": 48.0812,
+     "winrate_v2_pct": 48.2518,
+     "hit5_v1_pct": 15.24,
+     "hit5_v2_pct": 15.3236
+    },
+    "receipt_proven_subset": {
+     "n": 29944,
+     "topk": 299,
+     "topk_net_pct": -1.8955,
+     "topk_precision_pct": 52.8428,
+     "topk_winrate_pct": 38.796,
+     "all_net_pct": -0.6664
+    },
+    "mean_entry_shift_s": 302.9206
+   },
+   "UP/24h": {
+    "cost_bps": 63.248,
+    "before_n": 44257,
+    "after_n": 44003,
+    "dropped_by_causal_entry": 6442,
+    "before": {
+     "topk_net_pct": -2.7272,
+     "topk_precision_pct": 55.2036,
+     "topk_winrate_pct": 45.0226,
+     "topk_mdd_daily_pct": -2.89,
+     "base_hit5_pct": 38.1567
+    },
+    "anchor_only": {
+     "topk_net_pct": -2.7272,
+     "topk_precision_pct": 55.4299,
+     "topk_winrate_pct": 45.0226,
+     "topk_mdd_daily_pct": -2.89
+    },
+    "after": {
+     "topk_net_pct": -2.7167,
+     "topk_precision_pct": 55.9091,
+     "topk_winrate_pct": 44.5455,
+     "topk_mdd_daily_pct": -2.88,
+     "base_hit5_pct": 38.3474
+    },
+    "paired": {
+     "n": 37815,
+     "mean_delta_r_pct": 0.0172,
+     "median_delta_r_pct": 0.0,
+     "winrate_v1_pct": 56.2951,
+     "winrate_v2_pct": 56.4617,
+     "hit5_v1_pct": 39.6113,
+     "hit5_v2_pct": 39.7091
+    },
+    "receipt_proven_subset": {
+     "n": 19136,
+     "topk": 191,
+     "topk_net_pct": -2.8102,
+     "topk_precision_pct": 66.4921,
+     "topk_winrate_pct": 56.5445,
+     "all_net_pct": 0.5462
+    },
+    "mean_entry_shift_s": 302.1271
+   }
+  },
+  "entry_meta": {
+   "UP": {
+    "market": "UP",
+    "n_pred": 99176,
+    "missing_symbol_bars": 0,
+    "d_end_replay_bin": 3044,
+    "d_end_live_bin": 3072,
+    "nxt_matches_p69": 99030,
+    "elapsed_s": 87.0,
+    "built_at": "2026-11-23T16:07:17+09:00",
+    "rule": "causal entry = first 5m bar with open_ts >= decision_ts(재생)/actual_created_utc(LIVE), gap<=12 bars"
+   },
+   "KR": {
+    "market": "KR",
+    "n_pred": 15672,
+    "missing_symbol_bars": 0,
+    "d_end_replay_bin": 3800,
+    "d_end_live_bin": 3824,
+    "nxt_matches_p69": 15617,
+    "elapsed_s": 9.8,
+    "built_at": "2026-11-23T16:07:45+09:00",
+    "rule": "causal entry = first 5m bar with open_ts >= decision_ts(재생)/actual_created_utc(LIVE), gap<=12 bars"
+   },
+   "US": {
+    "market": "US",
+    "n_pred": 19997,
+    "missing_symbol_bars": 0,
+    "d_end_replay_bin": 3005,
+    "d_end_live_bin": 3005,
+    "nxt_matches_p69": 19997,
+    "elapsed_s": 52.1,
+    "built_at": "2026-11-23T16:08:37+09:00",
+    "rule": "causal entry = first 5m bar with open_ts >= decision_ts(재생)/actual_created_utc(LIVE), gap<=12 bars"
+   }
+  },
+  "definition": {
+   "replay": "entry_ts >= decision_ts (decision_ts = 봉마감 + 시장 지연)",
+   "live": "entry_ts >= actual_created_utc 이고 entry_ts >= 영수증 수신시각",
+   "causal_entry": "decision/created 이후 첫 가용 5분봉 시가(개장시각 >= 기준시각, ≤12봉)"
+  }
+ },
+ "item3_dedup": {
+  "pred_id_rule": "p70- + sha256('market|symbol|decision_bar_ts|model_version')[:24]",
+  "tests": {
+   "generated_at": "2026-11-23T16:07:30+09:00",
+   "n_pass": 9,
+   "n": 9,
+   "checks": [
+    {
+     "id": "D1",
+     "name": "동일 입력 10회 반복 → 최초 예측 1건·중복 0건",
+     "pass": true,
+     "detail": {
+      "n_input": 154,
+      "rows": 154,
+      "first": {
+       "n_new": 154,
+       "n_dup": 0,
+       "n_rev": 0,
+       "n_err": 0
+      },
+      "rest_new": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "touch": {
+       "n_seen_min": 10,
+       "n_seen_max": 10,
+       "sum_dup": 1386
+      },
+      "revisions": 0
+     }
+    },
+    {
+     "id": "D2",
+     "name": "예약 재시도(2회) → 신규 0건",
+     "pass": true,
+     "detail": {
+      "retry1": {
+       "n_new": 0,
+       "n_dup": 154,
+       "n_rev": 0,
+       "n_err": 0
+      },
+      "retry2": {
+       "n_new": 0,
+       "n_dup": 154,
+       "n_rev": 0,
+       "n_err": 0
+      },
+      "rows": 154
+     }
+    },
+    {
+     "id": "D3",
+     "name": "SIGKILL 중단 → 부분 커밋 0·무결성 ok·재실행 1건",
+     "pass": true,
+     "detail": {
+      "child_said": [
+       "HALF 77",
+       "PAUSED"
+      ],
+      "child_stderr": "",
+      "rc": -9,
+      "integrity_after_kill": "ok",
+      "rows_after_kill": 77,
+      "expected_after_kill": 77,
+      "after_rerun": 154,
+      "dups": 0,
+      "rerun_stat": {
+       "n_new": 77,
+       "n_dup": 77,
+       "n_rev": 0,
+       "n_err": 0
+      },
+      "integrity_final": "ok"
+     }
+    },
+    {
+     "id": "D4",
+     "name": "동시 프로세스 4개(같은 400키) → 행=400·중복 0·무결성 ok",
+     "pass": true,
+     "detail": {
+      "input": 154,
+      "rows": 154,
+      "unique": 154,
+      "sum_new": 154,
+      "integrity": "ok",
+      "procs": [
+       {
+        "rc": 0,
+        "out": "{\"n_new\": 0, \"n_dup\": 154, \"n_rev\": 0, \"n_err\": 0}",
+        "err": ""
+       },
+       {
+        "rc": 0,
+        "out": "{\"n_new\": 154, \"n_dup\": 0, \"n_rev\": 0, \"n_err\": 0}",
+        "err": ""
+       },
+       {
+        "rc": 0,
+        "out": "{\"n_new\": 0, \"n_dup\": 154, \"n_rev\": 0, \"n_err\": 0}",
+        "err": ""
+       },
+       {
+        "rc": 0,
+        "out": "{\"n_new\": 0, \"n_dup\": 154, \"n_rev\": 0, \"n_err\": 0}",
+        "err": ""
+       }
+      ]
+     }
+    },
+    {
+     "id": "D5",
+     "name": "확률 변경분은 revisions 별도 테이블·최초 원장 불변·동일 변경 재전송 중복 0",
+     "pass": true,
+     "detail": {
+      "first_row_sha_unchanged": true,
+      "revisions": 3,
+      "second_send_new_revisions": 0,
+      "update_blocked": true
+     }
+    },
+    {
+     "id": "D6",
+     "name": "중복이 평가 n·수익률을 부풀리지 않음(중복 제거 = 원 표본)",
+     "pass": true,
+     "detail": {
+      "unique_live_rows_with_2h": 173,
+      "hot_rows_duplicated_3x": 44,
+      "naive_rows": 305,
+      "n_inflation_pct": 76.3006,
+      "mean_r_unique_pct": 0.3818,
+      "mean_r_naive_pct": 0.331,
+      "mean_shift_pctp": -0.0508,
+      "note": "중복을 그대로 세면 n이 부풀고 표본 평균이 왜곡된다. 원장은 pred_id PK로 1행만 유지."
+     }
+    },
+    {
+     "id": "D7",
+     "name": "LIVE 진입 = 생성·영수증 이후 첫 5분봉(위반 0건)",
+     "pass": true,
+     "detail": {
+      "rows": 154,
+      "violations": 0,
+      "entry_before_decision": 0
+     }
+    },
+    {
+     "id": "D8",
+     "name": "pred_id 결정성(입력 동일=동일, 모델·봉 변동=상이)",
+     "pass": true,
+     "detail": {
+      "same": "p70-98e5951bc9f70ab668861a14",
+      "other_model": "p70-ad971c442ab872a9f9f3d0f4",
+      "other_bar": "p70-2e5bad1008c549c054fed676"
+     }
+    },
+    {
+     "id": "D9",
+     "name": "중복 카운터 뷰(행=고유)",
+     "pass": true,
+     "detail": {
+      "view": [
+       [
+        "UP",
+        154,
+        154
+       ]
+      ]
+     }
+    }
+   ],
+   "n_rows_input": 154
+  },
+  "ledger": {
+   "path": "<WORKSPACE>/research/.p70_track_a/p70_live_ledger.db",
+   "sha256": "375e3b9f7967006b0678c4b00d7b576b9e5df0fb4ab70947fbdf3ea682480880"
+  },
+  "live_tick_last": {
+   "at": "2026-11-23T16:02:51+09:00",
+   "by_market": {
+    "UP": {
+     "rows": 154,
+     "n_new": 154,
+     "n_dup": 0,
+     "n_rev": 0,
+     "n_err": 0,
+     "n_input": 154,
+     "model_version": "p69-mm-up-purged-v1"
+    }
+   }
+  }
+ },
+ "item4_7_ops": {
+  "checked_at": "2026-11-23T16:12:13+09:00",
+  "applied": false,
+  "status": "APPROVAL_PENDING",
+  "gen3": {
+   "patch_brief_path": "research/.p67_track_a/gen3_day_seed_v1.patch",
+   "patch_brief_exists": false,
+   "patch": {
+    "path": "research/.p66_track_a/gen3_day_seed_v1.patch",
+    "exists": true,
+    "bytes": 9604,
+    "sha256": "ac942230f0d50d8951f61e0989705248c842b2b3f3addf16dcb8f3680c99964d",
+    "mtime": "2026-11-23T04:19:07+09:00"
+   },
+   "target": {
+    "path": "research/forward_tracker.py",
+    "exists": true,
+    "bytes": 172280,
+    "sha256": "7644cecb8d42c82c2d95af9e2dd06557cc95b653bad19af15b1dd00666e2b8e7",
+    "mtime": "2026-11-20T22:48:27+09:00"
+   },
+   "apply_check": {
+    "git init -q": {
+     "rc": 0,
+     "err": ""
+    },
+    "git add -A": {
+     "rc": 0,
+     "err": ""
+    },
+    "git commit -qm": {
+     "rc": 0,
+     "err": ""
+    },
+    "git apply --check": {
+     "rc": 0,
+     "err": ""
+    },
+    "git apply -p1": {
+     "rc": 0,
+     "err": ""
+    },
+    "applied_bytes": 164145,
+    "changed_vs_original": true,
+    "tmp": "research/.p70_track_a/tmp_lk__5hx"
+   }
+  },
+  "sqlite": {
+   "patch": {
+    "path": "research/.p69_track_a/p69_sqlite_safe_ro.patch",
+    "exists": true,
+    "bytes": 31638,
+    "sha256": "4827c727fd6b61410278236560487bccaa7971be10c0baca3baee6bce1b76e93",
+    "mtime": "2026-11-23T13:26:31+09:00"
+   },
+   "target": {
+    "path": "research/p55_prospective_shadow_runner.py",
+    "exists": true,
+    "bytes": 135465,
+    "sha256": "2629233f768af625987f557c4c5c9367ba2ee1b1f109d8eb901e062300a13010",
+    "mtime": "2026-11-23T04:02:59+09:00"
+   },
+   "apply_check": {
+    "git init -q": {
+     "rc": 0,
+     "err": ""
+    },
+    "git add -A": {
+     "rc": 0,
+     "err": ""
+    },
+    "git commit -qm": {
+     "rc": 0,
+     "err": ""
+    },
+    "git apply --check": {
+     "rc": 0,
+     "err": ""
+    },
+    "git apply -p1": {
+     "rc": 0,
+     "err": ""
+    },
+    "applied_bytes": 145908,
+    "changed_vs_original": true,
+    "tmp": "research/.p70_track_a/tmp_miq0zza"
+   }
+  },
+  "db": {
+   "knowledge": {
+    "path": "scheduled-actions/🔬-자가발전-패턴-연구/state/knowledge.db",
+    "exists": true,
+    "bytes": 193159168,
+    "sha256": "344b944a52111ce404966e2e274bbd30dab1e203d205f0a8a94555ba639a979f",
+    "integrity_check": "ok",
+    "quick_check": "ok",
+    "journal_mode": "wal",
+    "n_tables": 32,
+    "wal_bytes": 12392
+   },
+   "p69_ledger": {
+    "path": "research/.p69_track_b/p69_multimarket_ledger.db",
+    "exists": true,
+    "bytes": 239386624,
+    "sha256": "1ceb99a04fdc4a2bf13c3d10a69234a836268c053ba103b370b3104fb7a7400f",
+    "integrity_check": "ok",
+    "quick_check": "ok",
+    "journal_mode": "wal",
+    "n_tables": 7,
+    "wal_bytes": 0
+   },
+   "p70_live_ledger": {
+    "path": "research/.p70_track_a/p70_live_ledger.db",
+    "exists": true,
+    "bytes": 299008,
+    "sha256": "76288da7249c199b7f1f4e3645a4f277171903598d7d25dff01f37c5251e2e6e",
+    "integrity_check": "ok",
+    "quick_check": "ok",
+    "journal_mode": "wal",
+    "n_tables": 6,
+    "wal_bytes": 0
+   }
+  },
+  "up_selfdev": {
+   "prod_state_rows": 17,
+   "prod_state": [
+    {
+     "market": "GLOBAL",
+     "key": "market_cursor",
+     "value": "KR",
+     "updated_at": "2026-11-23T16:08:04+09:00"
+    },
+    {
+     "market": "KR",
+     "key": "cutoff_gate",
+     "value": "{\"state\": \"source_direct\", \"source\": \"source_db\", \"reason\": \"no_replica_manifest\", \"manifest_at\": null}",
+     "updated_at": "2026-11-23T07:38:04+09:00"
+    },
+    {
+     "market": "KR",
+     "key": "last_scan_added",
+     "value": "0",
+     "updated_at": "2026-11-23T07:38:04+09:00"
+    },
+    {
+     "market": "KR",
+     "key": "last_scan_at",
+     "value": "2026-11-23T07:38:04+09:00",
+     "updated_at": "2026-11-23T07:38:04+09:00"
+    },
+    {
+     "market": "KR",
+     "key": "last_scan_blocked",
+     "value": "0",
+     "updated_at": "2026-11-23T07:38:04+09:00"
+    },
+    {
+     "market": "KR",
+     "key": "last_scan_expired",
+     "value": "0",
+     "updated_at": "2026-11-23T07:38:04+09:00"
+    },
+    {
+     "market": "KR",
+     "key": "next_stage",
+     "value": "rotate",
+     "updated_at": "2026-11-23T09:38:20+09:00"
+    },
+    {
+     "market": "UP",
+     "key": "last_scan_added",
+     "value": "8",
+     "updated_at": "2026-11-20T22:51:21+09:00"
+    },
+    {
+     "market": "UP",
+     "key": "last_scan_at",
+     "value": "2026-11-20T22:51:21+09:00",
+     "updated_at": "2026-11-20T22:51:21+09:00"
+    },
+    {
+     "market": "UP",
+     "key": "last_scan_expired",
+     "value": "0",
+     "updated_at": "2026-11-20T22:51:21+09:00"
+    },
+    {
+     "market": "UP",
+     "key": "next_stage",
+     "value": "rotate",
+     "updated_at": "2026-11-20T22:51:30+09:00"
+    },
+    {
+     "market": "US",
+     "key": "cutoff_gate",
+     "value": "{\"state\": \"source_direct\", \"source\": \"source_db\", \"reason\": \"no_replica_manifest\", \"manifest_at\": null}",
+     "updated_at": "2026-11-23T08:08:18+09:00"
+    },
+    {
+     "market": "US",
+     "key": "last_scan_added",
+     "value": "0",
+     "updated_at": "2026-11-23T08:08:18+09:00"
+    },
+    {
+     "market": "US",
+     "key": "last_scan_at",
+     "value": "2026-11-23T08:08:18+09:00",
+     "updated_at": "2026-11-23T08:08:18+09:00"
+    },
+    {
+     "market": "US",
+     "key": "last_scan_blocked",
+     "value": "0",
+     "updated_at": "2026-11-23T08:08:18+09:00"
+    },
+    {
+     "market": "US",
+     "key": "last_scan_expired",
+     "value": "0",
+     "updated_at": "2026-11-23T08:08:18+09:00"
+    },
+    {
+     "market": "US",
+     "key": "next_stage",
+     "value": "shadow_scan",
+     "updated_at": "2026-11-23T16:08:04+09:00"
+    }
+   ],
+   "has_prod_markets_row": false,
+   "effective_prod_markets": [
+    "KR",
+    "US"
+   ],
+   "up_in_prod_cycle": false,
+   "code": {
+    "path": "research/production_connected.py",
+    "exists": true,
+    "bytes": 47237,
+    "sha256": "91d11ad75093a261d550bb7257294d179e4ec213ed692c509f44b9b19bf1de76",
+    "mtime": "2026-11-21T04:36:49+09:00"
+   },
+   "prepared_sql": [
+    "research/.p69_track_a/up/rollback_up_prod.sql",
+    "research/.p69_track_a/up/apply_up_prod.sql"
+   ],
+   "apply_sql": "research/.p69_track_a/up/apply_up_prod.sql",
+   "rollback_sql": "research/.p69_track_a/up/rollback_up_prod.sql",
+   "sandbox_test": {
+    "apply_ok": true,
+    "rollback_ok": true,
+    "db": "research/.p70_track_a/ops_sandbox/prod_state.db"
+   }
+  },
+  "sqlite_budget": {
+   "p69_measured": {
+    "15s_cap_end_s": 16.838,
+    "cap_is_exact": false,
+    "overflow_s": 1.84,
+    "ladder_total_s": 29.017,
+    "read_ro_s": 2.005,
+    "snapshot_s": 3.035,
+    "note": "15.0초 상한은 '정확한 15초'가 아니라 256페이지 청크 단위 콜백 때문에 상한+1청크(최대 1.74초)에서 끝난다."
+   },
+   "overshoot_repro": [
+    {
+     "db": "scheduled-actions/🔬-자가발전-패턴-연구/state/knowledge.db",
+     "mode": "return1",
+     "deadline_s": 0.5,
+     "elapsed_s": 4.39,
+     "overshoot_s": 3.89,
+     "chunk_pages": 256,
+     "callbacks": 185,
+     "aborted": true,
+     "error": null,
+     "objects_in_snapshot": 70
+    },
+    {
+     "db": "scheduled-actions/🔬-자가발전-패턴-연구/state/knowledge.db",
+     "mode": "raise",
+     "deadline_s": 0.5,
+     "elapsed_s": 0.73,
+     "overshoot_s": 0.23,
+     "chunk_pages": 256,
+     "callbacks": 41,
+     "aborted": true,
+     "error": "RuntimeError: p70 SnapshotTimeout",
+     "objects_in_snapshot": 0
+    },
+    {
+     "db": "scheduled-actions/🔬-자가발전-패턴-연구/state/knowledge.db",
+     "mode": "raise",
+     "deadline_s": 0.5,
+     "elapsed_s": 1.04,
+     "overshoot_s": 0.54,
+     "chunk_pages": 8192,
+     "callbacks": 2,
+     "aborted": true,
+     "error": "RuntimeError: p70 SnapshotTimeout",
+     "objects_in_snapshot": 0
+    }
+   ],
+   "round_budget_rule": {
+    "worst_case_ladder_s": 29.02,
+    "meaning": "mode=ro 실패 → 15초 스냅숏(실제 16.74초) → 복제본 실패까지 사다리 전체가 최대 29초",
+    "implication": "회차 예산 41~56초에서 잠금 상황이면 최대 29초(≈52~71%)가 읽기 사다리에 소모된다. 잠금 감지 시 스냅숏 건너뛰기(승인 필요) 전까지는 회차당 예측·평가 예산을 사다리 최악값 기준으로 잡아야 한다."
+   }
+  },
+  "pending_approval": [
+   {
+    "item": "GEN3 일봉 시드 패치 적용",
+    "target": "research/forward_tracker.py",
+    "patch": "research/.p66_track_a/gen3_day_seed_v1.patch",
+    "applied": false,
+    "why": "운영 forward_tracker.py 변경 — 사용자 승인 필요",
+    "rollback": "research/.p66_track_a/gen3_day_seed_v1.patch 역적용 + forward_tracker.py 원본 SHA 복원"
+   },
+   {
+    "item": "SQLite 안전 읽기 패치 적용",
+    "target": "research/p55_prospective_shadow_runner.py",
+    "patch": "research/.p69_track_a/p69_sqlite_safe_ro.patch",
+    "applied": false,
+    "why": "운영 러너 변경 — 사용자 승인 필요",
+    "rollback": "패치 역적용(git apply -R) + 원본 SHA 복원"
+   },
+   {
+    "item": "UP 자가발전 prod 순환 편입",
+    "target": "scheduled-actions/🔬-자가발전-패턴-연구/state/knowledge.db",
+    "sql": "research/.p69_track_a/up/apply_up_prod.sql",
+    "applied": false,
+    "why": "운영 상태표(GLOBAL/prod_markets) 변경 — 사용자 승인 필요",
+    "rollback": "research/.p69_track_a/up/rollback_up_prod.sql"
+   }
+  ]
+ },
+ "files": {
+  "research/p70_track_a_bundle.py": "9bdfbc46b30d0d648ddadb1414ac572ccf331c66c29162a00cf2316237669e1e",
+  "research/p70_track_a_causality.py": "da2ab4a68a6f42d8eaaeed5a2fe25166140877f9ba256259212f8bfb71a98c32",
+  "research/p70_track_a_common.py": "137c3cdc87612d61331fc4a09b334218722199e942247433e104008e7cdd318e",
+  "research/p70_track_a_live.py": "401fd37fc2362fc76957c5e0ff4f8aed91ae56554f4ee503924dd0e17f56b0f0",
+  "research/p70_track_a_notify.py": "46a570e133692ca61f7ba80087465ae9d92ee9a05b5d45cc45cc7c1b8d9f4769",
+  "research/p70_track_a_ops.py": "5ab1eaf7dc28e9590708ce8b17f948182e0e2995024cd1af5fcd7dab7ba125f2",
+  "research/p70_track_a_verify.py": "a7973d7b86d7c68c19254291081e97c8707e23b30c89ab15fdd4a47ef7ebfe3a",
+  "research/.p70_track_a/entry_causality_audit.json": "1bcc485b0c20bcbef5c3f783ebc255420955a697952ebc03dfac49d6843795f2",
+  "research/.p70_track_a/perf_before_after.json": "6e2d7057dc85cdfc4cb7b81ce64bc41e2b82bfab172c6c4654ad0e1f1fa8a6e3",
+  "research/.p70_track_a/live_entry_check.json": "c911718d7a422a9dded05e137322d3673832362d06a40af3bbdfc780f6516c1b",
+  "research/.p70_track_a/dedup_tests.json": "0c4085eb873ad6d24afc8f2c457b28d847472fa9279b9cc371e92bb9c2d88593",
+  "research/.p70_track_a/ops_precheck.json": "a751ac0dbfd9cb8c8f0e9fe0edeb90d40628ee1fbb5f01a1a1f94616900c2119",
+  "research/.p70_track_a/p70_live_ledger.db": "375e3b9f7967006b0678c4b00d7b576b9e5df0fb4ab70947fbdf3ea682480880"
+ }
+}

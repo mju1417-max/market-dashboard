@@ -1,0 +1,315 @@
+{
+ "generated_at": "2026-11-22T18:58:52+09:00",
+ "task": "제55차 독립검증 결과에 따른 긴급 수정 지시 P0~P5",
+ "run_tag": "p55-prospective-shadow/1.0.0",
+ "schema": "p55-prospective-ledger/1.0.0",
+ "frozen": {
+  "path": "<WORKSPACE>/research/.p54_shadow/frozen_prototypes.json",
+  "generated_at": "2026-11-22T08:24:02+09:00",
+  "evaluation_start": "2026-11-22T08:25:00+09:00",
+  "code_sha256": "3eb0854ca54424de323cfcbc267bd716446aef9240d07c4b36ab42858c0d0a32",
+  "param_sha256": {
+   "P1_rule_struct": "94fc4b1b5f8bba1a5f7e3675581550eaf16d51efb83c94e37341748cd4b1f718",
+   "P2_natural_rule_chase_demote": "d5e5e3dece66d3d42ef7f21ced55e46544452745550790049f545bd197a87e48"
+  },
+  "code_matches": true,
+  "prototypes": [
+   {
+    "id": "P1_rule_struct",
+    "budget": 15,
+    "cooldown_min": 60,
+    "exit_rule": {
+     "tp_pct": 5.0,
+     "sl_pct": -3.0,
+     "hold_min": 60,
+     "sl_first": true
+    },
+    "param_sha256": "94fc4b1b5f8bba1a5f7e3675581550eaf16d51efb83c94e37341748cd4b1f718"
+   },
+   {
+    "id": "P2_natural_rule_chase_demote",
+    "budget": 15,
+    "cooldown_min": 60,
+    "exit_rule": {
+     "tp_pct": 5.0,
+     "sl_pct": -3.0,
+     "hold_min": 60,
+     "sl_first": true
+    },
+    "param_sha256": "d5e5e3dece66d3d42ef7f21ced55e46544452745550790049f545bd197a87e48"
+   }
+  ]
+ },
+ "runner": {
+  "path": "<WORKSPACE>/research/p55_prospective_shadow_runner.py",
+  "sha256": "b51b40e9f220d772c7feab4ea2fb2466d80bba5539fd379d0117f64653d7a6ba",
+  "verify": "<WORKSPACE>/research/verify_p55_prospective_shadow.py",
+  "verify_sha256": "356c9913b20b6ff665f886aa09b797e3afea76d9c1018a34fe2347109761c81f",
+  "decision_lag_s": 98.1,
+  "round_s": 300,
+  "quote_budget_s": 120.0,
+  "entry_max_delay_s": 900.0,
+  "ws": "wss://api.upbit.com/websocket/v1 (orderbook 30단 + candle.1m, 9초)",
+  "rest_calls": 0,
+  "order_placements": 0
+ },
+ "live_ledger": {
+  "path": "<WORKSPACE>/scheduled-actions/🔬-p1-p2-독립-shadow-전진/state/prospective_shadow.db",
+  "sha256": "320994e6588b4702c109f89a86e077f1cc57cb8287e86dd3d312e76970edf20b",
+  "rows": 0,
+  "priced": 0,
+  "exited": 0,
+  "open_positions": 0,
+  "causality_rejections": 0,
+  "ticks": 7,
+  "prospective_start_at": "2026-11-22T09:56:22+09:00",
+  "last_tick": {
+   "tick_id": "tk-20261122T095622-e1667f",
+   "run_at": "2026-11-22T09:56:22+09:00",
+   "mode": "live",
+   "db_path": "<WORKSPACE>/scheduled-actions/🔬-p1-p2-독립-shadow-전진/state/prospective_shadow.db",
+   "round_at": "2026-11-22T09:50:00+09:00",
+   "decision_at": "2026-11-22T09:51:38+09:00",
+   "decision_age_s": 284.6,
+   "universe": 302,
+   "bars_at_round": 92,
+   "rows_built": 64,
+   "rule_candidates": 0,
+   "gate_pass_frozen": 59,
+   "causality_checked": 0,
+   "causality_violations": 0,
+   "budget_blocked": 0,
+   "cooldown_blocked": 0,
+   "duplicate_blocked": 0,
+   "entry_window_expired": 0,
+   "live_quote_symbols": 0,
+   "signals_emitted": 0,
+   "entries_filled": 0,
+   "exits_checked": 0,
+   "exits_filled": 0,
+   "ws_messages": 0,
+   "ws_orderbooks": 0,
+   "ws_candles": 0,
+   "rest_calls": 0,
+   "ops_429_total": 98,
+   "ops_429_delta": null,
+   "latest_bar_age_min": 5.38,
+   "errors": "[]",
+   "blocking_reason": null,
+   "elapsed_ms": 9670.0,
+   "data_provenance": "prospective_shadow"
+  },
+  "note": "등록 전 점검 tick 누적. 등록 후 첫 tick 이 기준점이 되고 신호는 그 이후 회차만 승격된다."
+ },
+ "causality_proof": {
+  "source": "라이브와 같은 코드 경로·실제 수집 데이터(09:05 회차, 테스트 원장)",
+  "decision_at": "2026-11-22T09:06:38+09:00",
+  "rejected": [
+   {
+    "symbol": "KRW-POD",
+    "strategy_id": "P1_rule_struct",
+    "stage": "causality",
+    "reason": "causality_violation:first_received_or_feature_after_decision",
+    "lag_s": 591.9,
+    "rule_score": 1.0097,
+    "first_received_at": "2026-11-22T09:16:30+09:00",
+    "decision_at": "2026-11-22T09:06:38+09:00"
+   },
+   {
+    "symbol": "KRW-POD",
+    "strategy_id": "P2_natural_rule_chase_demote",
+    "stage": "causality",
+    "reason": "causality_violation:first_received_or_feature_after_decision",
+    "lag_s": 591.9,
+    "rule_score": 1.0097,
+    "first_received_at": "2026-11-22T09:16:30+09:00",
+    "decision_at": "2026-11-22T09:06:38+09:00"
+   },
+   {
+    "symbol": "KRW-PUFFER",
+    "strategy_id": "P2_natural_rule_chase_demote",
+    "stage": "causality",
+    "reason": "causality_violation:first_received_or_feature_after_decision",
+    "lag_s": 585.9,
+    "rule_score": 1.002,
+    "first_received_at": "2026-11-22T09:16:24+09:00",
+    "decision_at": "2026-11-22T09:06:38+09:00"
+   }
+  ],
+  "would_have_emitted": 3,
+  "signals_created": 0,
+  "note": "차단하지 않으면 3건이 후착 봉으로 신호가 됐다(미래정보 누수 0건)"
+ },
+ "latency": {
+  "last_1h": {
+   "n": 6193,
+   "p50": 265,
+   "p90": 618,
+   "pmax": 1062,
+   "share_le_98s": 0.1043,
+   "share_le_218s": 0.4067
+  },
+  "last_3h": {
+   "n": 14930,
+   "p50": 251,
+   "p90": 521,
+   "pmax": 1062,
+   "share_le_98s": 0.0958,
+   "share_le_218s": 0.4295
+  },
+  "last_6h": {
+   "n": 23638,
+   "p50": 241,
+   "p90": 479,
+   "pmax": 1062,
+   "share_le_98s": 0.0913,
+   "share_le_218s": 0.4402
+  },
+  "rounds_last_90m": {
+   "08:25": 62,
+   "08:30": 51,
+   "08:35": 20,
+   "08:40": 41,
+   "08:45": 55,
+   "08:50": 28,
+   "08:55": 53,
+   "09:00": 62,
+   "09:15": 87,
+   "09:20": 60,
+   "09:25": 68,
+   "09:30": 56,
+   "09:35": 58,
+   "09:45": 90,
+   "09:50": 72,
+   "09:55": 40
+  },
+  "measured_at": "2026-11-22T09:58:00+09:00",
+  "definition": "bar_receipts.received_at - bar_ts (1분봉 마감 후 수집기가 처음 받은 시각까지의 지연)"
+ },
+ "regression": {
+  "path": "<WORKSPACE>/research/.p55_diag/p55_prospective_regression.json",
+  "pass_": 15,
+  "fail": 0,
+  "tests": {
+   "late_arrival_KRW-POD": true,
+   "late_arrival_KRW-PUFFER": true,
+   "event_id_deterministic": true,
+   "append_only_insert_or_ignore": true,
+   "append_only_delete_blocked": true,
+   "append_only_decision_immutable": true,
+   "append_only_no_rejection_delete": true,
+   "append_only_rejection_immutable": true,
+   "event_onset_null_at_insert": true,
+   "event_onset_equals_cutoff_blocked": true,
+   "realized_requires_both_prices": true,
+   "net_requires_realized": true,
+   "bar_price_source_forbidden": true,
+   "physical_separation": true,
+   "no_replay_promotion": true
+  },
+  "pod_lag_s": [
+   591.9000000953674
+  ],
+  "puffer_lag_s": [
+   585.9000000953674
+  ]
+ },
+ "scheduled_action": {
+  "path": "<WORKSPACE>/scheduled-actions/🔬-p1-p2-독립-shadow-전진",
+  "schedule": "every 5m",
+  "always_exit_1": true,
+  "check_outcome": "quiet",
+  "check_exit_code": 1,
+  "check_elapsed_s": 9.7,
+  "ai_wakeups": 0,
+  "registration": "pending_main",
+  "note": "check 는 자기 state/ 밖에 쓸 수 없다(실측) — 실측 원장이 state/ 에 있는 이유"
+ },
+ "boundary": {
+  "ops_files_changed": 0,
+  "frozen_files_changed": 0,
+  "collector_db_access": "mode=ro",
+  "live_orders": 0,
+  "budget_changes": 0,
+  "d70c_changes": 0,
+  "github_push": false,
+  "telegram": "변경적용 통지 1건(사용자 지시)"
+ },
+ "next_steps": [
+  "메인 등록: scheduled-action register (5분 경계 +2분경 등록 권장)",
+  "fast lag 데이터 도착률 10% — 표본 300건 승격 기준은 현 수집 경로로 도달 불가",
+  "후보 근처 종목 우선 수집 확대(운영 수정=사용자 승인 필요) 또는 러너 자체 상시 WS(1분 주기)",
+  "entry_policy(frozen_consistent / delayed_entry) 분리 집계로 성과 판독"
+ ],
+ "verify": {
+  "status": "pass",
+  "pass_": 114,
+  "fail": 0,
+  "total": 114,
+  "path": "<WORKSPACE>/research/test_results/verify_p55_prospective_shadow_20261122.json",
+  "last_run_at": "2026-11-22T10:03:06+09:00",
+  "sections": {
+   "A_artifacts": {
+    "n": 16,
+    "passed": 16
+   },
+   "B_schema": {
+    "n": 17,
+    "passed": 17
+   },
+   "C_causality": {
+    "n": 7,
+    "passed": 7
+   },
+   "D_regression": {
+    "n": 8,
+    "passed": 8
+   },
+   "E_quotes_p3": {
+    "n": 14,
+    "passed": 14
+   },
+   "F_append_only": {
+    "n": 7,
+    "passed": 7
+   },
+   "G_separation": {
+    "n": 6,
+    "passed": 6
+   },
+   "H_privacy": {
+    "n": 1,
+    "passed": 1
+   },
+   "I_package": {
+    "n": 13,
+    "passed": 13
+   },
+   "J_scheduled": {
+    "n": 15,
+    "passed": 15
+   },
+   "K_report": {
+    "n": 10,
+    "passed": 10
+   }
+  },
+  "note": "결과 파일은 검증 실행마다 갱신된다(수치는 안정: 114/114)"
+ },
+ "package": {
+  "path": "<WORKSPACE>/research/.p55_diag/p55_independent_verification_package_20261122.zip",
+  "n_members": 26,
+  "manifest": "<WORKSPACE>/research/.p55_diag/package_manifest_20261122.json",
+  "core_sources_included": [
+   "p54_track_b_precursor_chasing.py",
+   "p55_independent_diag.py",
+   "p55_prospective_shadow_runner.py",
+   "verify_p55_prospective_shadow.py",
+   "verify_p55_independent_diag.py",
+   "frozen_prototypes.json"
+  ],
+  "note": "zip 자체 해시는 자기참조 방지로 패키지 내부에 넣지 않는다. 확정값은 외부 manifest·외부 보고서에 있다.",
+  "files": 27,
+  "sha256_recorded_in": "research/.p55_diag/package_manifest_20261122.json (field sha256) + 외부 보고서 사본"
+ }
+}

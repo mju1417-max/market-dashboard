@@ -1,0 +1,2730 @@
+{
+ "title": "GPT 44차 트랙A(P0-1~4 + 통합 JSON null) 실측",
+ "kind": "gpt_44th_track_a",
+ "generated_at": "2026-11-21 11:16:20",
+ "generated_by": "research/p44_track_a_p0.py",
+ "report": "research/reports/gpt_44th_track_a_report_20261121.md",
+ "sections": {
+  "p00": {
+   "source_verify": "research/test_results/verify_43rd_infra_20261121.json",
+   "source_verify_sha1": "23cf86bbe46d0ff1b4afb6a9214384810c134f95",
+   "source_verify_generated_at": "2026-11-21 09:53:40 KST",
+   "source_verify_version": "verify_43rd_infra/1.0.0",
+   "verify_summary_block": {
+    "total": 88,
+    "passed": 88,
+    "failed": 0,
+    "all_pass": true,
+    "by_part": {
+     "P0-A": {
+      "n": 18,
+      "passed": 18
+     },
+     "P0-B": {
+      "n": 9,
+      "passed": 9
+     },
+     "P0-C": {
+      "n": 21,
+      "passed": 21
+     },
+     "P0-D": {
+      "n": 11,
+      "passed": 11
+     },
+     "P1-A": {
+      "n": 8,
+      "passed": 8
+     },
+     "P1-B/C": {
+      "n": 18,
+      "passed": 18
+     },
+     "백데이터": {
+      "n": 3,
+      "passed": 3
+     }
+    }
+   },
+   "checks_len": 88,
+   "pass_true": 88,
+   "fail_list": [],
+   "by_part_from_checks": {
+    "P0-A": {
+     "n": 18,
+     "passed": 18
+    },
+    "P0-B": {
+     "n": 9,
+     "passed": 9
+    },
+    "P0-C": {
+     "n": 21,
+     "passed": 21
+    },
+    "P0-D": {
+     "n": 11,
+     "passed": 11
+    },
+    "P1-A": {
+     "n": 8,
+     "passed": 8
+    },
+    "P1-B/C": {
+     "n": 18,
+     "passed": 18
+    },
+    "백데이터": {
+     "n": 3,
+     "passed": 3
+    }
+   },
+   "by_part_from_summary": {
+    "P0-A": {
+     "n": 18,
+     "passed": 18
+    },
+    "P0-B": {
+     "n": 9,
+     "passed": 9
+    },
+    "P0-C": {
+     "n": 21,
+     "passed": 21
+    },
+    "P0-D": {
+     "n": 11,
+     "passed": 11
+    },
+    "P1-A": {
+     "n": 8,
+     "passed": 8
+    },
+    "P1-B/C": {
+     "n": 18,
+     "passed": 18
+    },
+    "백데이터": {
+     "n": 3,
+     "passed": 3
+    }
+   },
+   "by_part_match": true,
+   "null_cause": "통합 번들 작성기가 `verify_43rd_infra_20261121.json` 의 `summary.total`/`summary.passed` 가 아니라 최상위 `passed`/`total` 키를 읽었다. 이 파일은 summary 아래에 값을 두므로 작성기가 None 을 기록했다(verdict 문자열은 다른 경로에서 와서 'ALL PASS'로 남았다).",
+   "bundle_observed": {
+    "verdict": "ALL PASS",
+    "passed": null,
+    "total": null,
+    "source_report": "research/reports/gpt_43rd_infra_report_20261121.md",
+    "source_json": "research/evaluation_summaries/gpt_43rd_infra_20261121.json",
+    "source_verify": "research/test_results/verify_43rd_infra_20261121.json"
+   },
+   "bundle_referenced_source_json": "research/evaluation_summaries/gpt_43rd_infra_20261121.json",
+   "bundle_source_json_exists": true,
+   "patch": {
+    "target": "research/evaluation_summaries/gpt_unified_bundle_20261121.json",
+    "path": "regression_summary.infra_43rd",
+    "set": {
+     "passed": 88,
+     "total": 88,
+     "verdict": "ALL PASS"
+    },
+    "basis": "passed = checks 배열에서 pass_ == true 인 원소 수 = 88, total = checks 배열 길이 = 88, by_part 합(n=88, passed=88)과 일치. 대체 키는 summary.passed/summary.total (동일값 88/88).",
+    "alternative_key_path": "regression_summary.infra_43rd.{summary.passed|summary.total}",
+    "tools": "research/build_* 스크립트가 이 키를 쓰는 경우 summary 로 읽도록 고치면 재발하지 않는다."
+   },
+   "note": "43차 인프라 검증 json 자체는 수정하지 않는다(43차 산출물 보존). 수리 대상은 통합 번들의 요약 2개 키다.",
+   "_sec": 0.0
+  },
+  "p01": {
+   "version": "p44_p01/1.0.0",
+   "sample": {
+    "rows": 447408,
+    "train_rows": 283648,
+    "val_rows": 163760,
+    "train_pos": 9374,
+    "val_pos": 6939,
+    "prevalence": 0.042373,
+    "markets": 257,
+    "val_markets": 182,
+    "parquet": "research/.p0bench_20261121/ml_samples.parquet",
+    "parquet_sha1": "7f9c27207302c6d836a17748c28b356c33bb929b"
+   },
+   "split": {
+    "train_end_kst": "2026-11-17T00:00:00",
+    "train_range": [
+     "2026-11-14 01:00:00",
+     "2026-11-16 23:59:00"
+    ],
+    "val_range": [
+     "2026-11-17 00:00:00",
+     "2026-11-18 23:29:00"
+    ]
+   },
+   "matched_k": 1644,
+   "metrics_ap_and_trap": {
+    "logistic": {
+     "ap": 0.224359,
+     "trap_pr_auc": 0.22396,
+     "roc_auc": 0.811873,
+     "prevalence": 0.042373,
+     "n": 163760,
+     "pr_points": 162538,
+     "score_min": 0.0,
+     "score_max": 1.0,
+     "score_p1": 0.11187,
+     "score_p50": 0.387904,
+     "score_p99": 0.973041,
+     "threshold_at_k": 0.97285,
+     "ap_minus_prevalence": 0.181986
+    },
+    "lightgbm": {
+     "ap": 0.187735,
+     "trap_pr_auc": 0.187461,
+     "roc_auc": 0.824837,
+     "prevalence": 0.042373,
+     "n": 163760,
+     "pr_points": 161335,
+     "score_min": 1.8e-05,
+     "score_max": 0.870515,
+     "score_p1": 4.8e-05,
+     "score_p50": 0.013762,
+     "score_p99": 0.260929,
+     "threshold_at_k": 0.260683,
+     "ap_minus_prevalence": 0.145362
+    },
+    "rule_up_zvol_gate_binary": {
+     "ap": 0.054474,
+     "trap_pr_auc": 0.173427,
+     "roc_auc": 0.525458,
+     "prevalence": 0.042373,
+     "n": 163760,
+     "pr_points": 3,
+     "score_min": 0.0,
+     "score_max": 1.0,
+     "score_p1": 0.0,
+     "score_p50": 0.0,
+     "score_p99": 1.0,
+     "threshold_at_k": 1.0,
+     "ap_minus_prevalence": 0.012101
+    }
+   },
+   "at_k_1644": {
+    "logistic": {
+     "k": 1644,
+     "tp": 681,
+     "fp": 963,
+     "precision": 0.414234,
+     "recall": 0.098141,
+     "lift": 9.775889,
+     "threshold_at_k": 0.97285
+    },
+    "lightgbm": {
+     "k": 1644,
+     "tp": 526,
+     "fp": 1118,
+     "precision": 0.319951,
+     "recall": 0.075803,
+     "lift": 7.550833,
+     "threshold_at_k": 0.260683
+    },
+    "rule_up_zvol_gate_binary": {
+     "k": 1644,
+     "tp": 408,
+     "fp": 1236,
+     "precision": 0.248175,
+     "recall": 0.058798,
+     "lift": 5.85692,
+     "threshold_at_k": 1.0
+    }
+   },
+   "event_level": {
+    "logistic": {
+     "events": 430,
+     "event_recall_60m": 0.265116,
+     "event_recall_5m": 0.130233,
+     "pred_pos": 1644,
+     "pred_pos_in_prewindow": 902,
+     "pred_pos_in_prewindow_5m": 195,
+     "event_precision": 0.548662,
+     "event_precision_5m": 0.118613
+    },
+    "lightgbm": {
+     "events": 430,
+     "event_recall_60m": 0.439535,
+     "event_recall_5m": 0.165116,
+     "pred_pos": 1644,
+     "pred_pos_in_prewindow": 704,
+     "pred_pos_in_prewindow_5m": 142,
+     "event_precision": 0.428224,
+     "event_precision_5m": 0.086375
+    },
+    "rule_up_zvol_gate_binary": {
+     "events": 430,
+     "event_recall_60m": 0.469767,
+     "event_recall_5m": 0.12093,
+     "pred_pos": 1644,
+     "pred_pos_in_prewindow": 562,
+     "pred_pos_in_prewindow_5m": 118,
+     "event_precision": 0.341849,
+     "event_precision_5m": 0.071776
+    }
+   },
+   "continuous_rule_variants": {
+    "zvol_only": {
+     "ap": 0.054234,
+     "prevalence": 0.042373,
+     "n": 163760,
+     "trap_pr_auc": 0.054149,
+     "pr_points": 163274,
+     "roc_auc": 0.533146,
+     "score_min": -4.067014,
+     "score_max": 1753183772737536.0,
+     "score_p1": -1.62748,
+     "score_p25": -0.735091,
+     "score_p50": -0.343319,
+     "score_p75": 0.528339,
+     "score_p99": 11.66552,
+     "ap_minus_prevalence": 0.011861,
+     "k": 1644,
+     "k_rate": 0.010039,
+     "tp": 212,
+     "fp": 1432,
+     "precision": 0.128954,
+     "recall": 0.030552,
+     "lift": 3.043302,
+     "threshold_at_k": 11.650855
+    },
+    "r5_only": {
+     "ap": 0.120751,
+     "prevalence": 0.042373,
+     "n": 163760,
+     "trap_pr_auc": 0.121586,
+     "pr_points": 22339,
+     "roc_auc": 0.54012,
+     "score_min": -0.169492,
+     "score_max": 0.17407,
+     "score_p1": -0.016871,
+     "score_p25": -0.002048,
+     "score_p50": 0.0,
+     "score_p75": 0.002183,
+     "score_p99": 0.018692,
+     "ap_minus_prevalence": 0.078378,
+     "k": 1644,
+     "k_rate": 0.010039,
+     "tp": 609,
+     "fp": 1035,
+     "precision": 0.370438,
+     "recall": 0.087765,
+     "lift": 8.742314,
+     "threshold_at_k": 0.018692
+    },
+    "both_threshold_clearance__min": {
+     "ap": 0.071316,
+     "prevalence": 0.042373,
+     "n": 163760,
+     "trap_pr_auc": 0.07155,
+     "pr_points": 106556,
+     "roc_auc": 0.477594,
+     "score_min": -16.949154,
+     "score_max": 14.159292,
+     "score_p1": -1.687117,
+     "score_p25": -0.401606,
+     "score_p50": -0.243541,
+     "score_p75": -0.06341,
+     "score_p99": 1.0,
+     "ap_minus_prevalence": 0.028943,
+     "k": 1644,
+     "k_rate": 0.010039,
+     "tp": 408,
+     "fp": 1236,
+     "precision": 0.248175,
+     "recall": 0.058798,
+     "lift": 5.85692,
+     "threshold_at_k": 1.0
+    },
+    "both_threshold_clearance__max": {
+     "ap": 0.075484,
+     "prevalence": 0.042373,
+     "n": 163760,
+     "trap_pr_auc": 0.075657,
+     "pr_points": 83825,
+     "roc_auc": 0.575987,
+     "score_min": -0.964835,
+     "score_max": 701273535938560.0,
+     "score_p1": -0.413262,
+     "score_p25": 0.0,
+     "score_p50": 0.131444,
+     "score_p75": 0.512821,
+     "score_p99": 4.948014,
+     "ap_minus_prevalence": 0.033111,
+     "k": 1644,
+     "k_rate": 0.010039,
+     "tp": 300,
+     "fp": 1344,
+     "precision": 0.182482,
+     "recall": 0.043234,
+     "lift": 4.306559,
+     "threshold_at_k": 4.939415
+    },
+    "log_tv60_only": {
+     "ap": 0.132993,
+     "prevalence": 0.042373,
+     "n": 163760,
+     "trap_pr_auc": 0.132885,
+     "pr_points": 143149,
+     "roc_auc": 0.653399,
+     "score_min": 11.069062,
+     "score_max": 23.94722,
+     "score_p1": 15.893399,
+     "score_p25": 18.046379,
+     "score_p50": 18.841518,
+     "score_p75": 19.848141,
+     "score_p99": 22.867386,
+     "ap_minus_prevalence": 0.09062,
+     "k": 1644,
+     "k_rate": 0.010039,
+     "tp": 525,
+     "fp": 1119,
+     "precision": 0.319343,
+     "recall": 0.075659,
+     "lift": 7.536478,
+     "threshold_at_k": 22.864403
+    }
+   },
+   "repro_check": {
+    "logistic": {
+     "pr_auc_41st": 0.224359,
+     "same": true
+    },
+    "lightgbm": {
+     "pr_auc_41st": 0.187735,
+     "same": true
+    }
+   },
+   "bootstrap": {
+    "B": 300,
+    "seconds": 46.6,
+    "by_score": {
+     "logistic": {
+      "n": 300,
+      "ap_median": 0.217001,
+      "ap_ci95": [
+       0.116908,
+       0.314334
+      ],
+      "p_at_k_median": 0.408325,
+      "p_at_k_ci95": [
+       0.225578,
+       0.584803
+      ]
+     },
+     "lightgbm": {
+      "n": 300,
+      "ap_median": 0.185542,
+      "ap_ci95": [
+       0.118634,
+       0.250149
+      ],
+      "p_at_k_median": 0.313748,
+      "p_at_k_ci95": [
+       0.197847,
+       0.422805
+      ]
+     },
+     "rule_binary": {
+      "n": 300,
+      "ap_median": 0.053081,
+      "ap_ci95": [
+       0.037001,
+       0.073371
+      ],
+      "p_at_k_median": 0.237792,
+      "p_at_k_ci95": [
+       0.1436,
+       0.315933
+      ]
+     },
+     "rule_min_clearance": {
+      "n": 300,
+      "ap_median": 0.069206,
+      "ap_ci95": [
+       0.049682,
+       0.093296
+      ],
+      "p_at_k_median": 0.24194,
+      "p_at_k_ci95": [
+       0.164156,
+       0.320103
+      ]
+     },
+     "p_logistic_gt_lightgbm": 0.926667
+    },
+    "note": "시장 단위 클러스터 재표집(302 중 검증구간 시장 182). AP·P@k 모두 같은 알림률로 재계산."
+   },
+   "runtime": {
+    "logistic_fit_sec": 0.81,
+    "lightgbm_fit_sec": 11.78
+   },
+   "findings": {
+    "old_error": "41차 보고는 규칙의 `pr_auc` 자리에 `yva[rule_va].mean()`(단일 임계 정밀도 0.248175)을 넣었다. AP는 곡선 전체의 면적이므로 이진 점수에서는 재현율과 기저율이 섞인 값으로 붕괴한다.",
+    "correct_rule_ap": 0.054474,
+    "ranking_before": "규칙 0.248175 > 로지스틱 0.224359 > LightGBM 0.187735",
+    "ranking_after": "logistic 0.224359 > lightgbm 0.187735 > rule_up_zvol_gate_binary 0.054474",
+    "interpretation": "정정 후 두 지표 모두 규칙이 최하위다. AP는 로지스틱 0.2244 > LightGBM 0.1877 > 규칙 0.0545 이고, 같은 알림수(1,644) 정밀도도 로지스틱 0.4142 > LightGBM 0.3200 > 규칙 0.2482 다. 규칙의 AP 0.0545 는 기저율 0.0424 대비 +0.0121 로 사실상 무정보에 가깝다(이진 점수는 순위를 만들 수 없어 AP가 '한 운영점 + 기저율'의 혼합으로 붕괴한다). 41차의 'PR-AUC는 규칙 우위'는 지표 혼동이었다.",
+    "ranking_precision_at_k": "logistic 0.414234 > lightgbm 0.319951 > rule_up_zvol_gate_binary 0.248175"
+   },
+   "_sec": 70.4
+  },
+  "p02": {
+   "version": "p44_p02/1.0.0",
+   "grid": {
+    "markets": 302,
+    "minutes": 7200,
+    "t0": "2026-11-14 00:00:00",
+    "t1": "2026-11-19 00:00:00",
+    "source": "research/.p0bench_20261121/upbit_5d.parquet"
+   },
+   "sample": {
+    "grid_rows": 2174400,
+    "markets": 302,
+    "rows_with_history": 2156280,
+    "rows_with_future": 456200,
+    "rows_label_valid": 456200,
+    "dropped_no_history": 18120,
+    "dropped_no_future": 1700080,
+    "kept_rows": 447408,
+    "nan_feature_rows": 8792,
+    "nan_feature_match": true,
+    "rows_all_valid": 447408,
+    "dropped_nan_feature": 8792,
+    "pos_rows": 17024,
+    "events_total": 1159,
+    "pos_rows_kept_sample": 16313,
+    "events_after_nan_drop": 1188,
+    "label_parity_with_p41_parquet": {
+     "n": 447408,
+     "mismatch": 0,
+     "p41_pos": 16313,
+     "p44_pos": 16313
+    },
+    "reproduced_41st": {
+     "grid_rows": {
+      "p44": 2174400,
+      "p41": 2174400,
+      "same": true
+     },
+     "rows_with_history": {
+      "p44": 2156280,
+      "p41": 2156280,
+      "same": true
+     },
+     "rows_with_future": {
+      "p44": 456200,
+      "p41": 456200,
+      "same": true
+     },
+     "rows_all_valid": {
+      "p44": 447408,
+      "p41": 447408,
+      "same": true
+     },
+     "dropped_no_history": {
+      "p44": 18120,
+      "p41": 18120,
+      "same": true
+     },
+     "dropped_no_future": {
+      "p44": 1700080,
+      "p41": 1700080,
+      "same": true
+     },
+     "dropped_nan_feature": {
+      "p44": 8792,
+      "p41": 8792,
+      "same": true
+     },
+     "pos_rows": {
+      "p44": 17024,
+      "p41": 17024,
+      "same": true
+     },
+     "events_total": {
+      "p44": 1159,
+      "p41": 1159,
+      "same": true
+     }
+    }
+   },
+   "decomposition": {
+    "counts": {
+     "d_window_edge": 16474,
+     "a_no_market_data": 13821,
+     "b_illiquid_structural": 1599791,
+     "c_quiet_lull_dense_market": 69994,
+     "unassigned": 0,
+     "total": 1700080,
+     "collection_gap": 0,
+     "market_close": 0
+    },
+    "share": {
+     "d_window_edge": 0.00969,
+     "a_no_market_data": 0.00813,
+     "b_illiquid_structural": 0.941009,
+     "c_quiet_lull_dense_market": 0.041171,
+     "unassigned": 0.0,
+     "collection_gap": 0.0,
+     "market_close": 0.0
+    },
+    "sensitivity_structural_first": {
+     "structural_sparse_and_edge": 14451,
+     "edge_in_dense": 2023
+    },
+    "quiet_lull_by_hour_kst": [
+     {
+      "hour_kst": 0,
+      "lull_rows": 2747,
+      "cells": 90600,
+      "rate": 0.03032
+     },
+     {
+      "hour_kst": 1,
+      "lull_rows": 5515,
+      "cells": 90600,
+      "rate": 0.06087
+     },
+     {
+      "hour_kst": 2,
+      "lull_rows": 7598,
+      "cells": 90600,
+      "rate": 0.08386
+     },
+     {
+      "hour_kst": 3,
+      "lull_rows": 8636,
+      "cells": 90600,
+      "rate": 0.09532
+     },
+     {
+      "hour_kst": 4,
+      "lull_rows": 8047,
+      "cells": 90600,
+      "rate": 0.08882
+     },
+     {
+      "hour_kst": 5,
+      "lull_rows": 5981,
+      "cells": 90600,
+      "rate": 0.06602
+     },
+     {
+      "hour_kst": 6,
+      "lull_rows": 3886,
+      "cells": 90600,
+      "rate": 0.04289
+     },
+     {
+      "hour_kst": 7,
+      "lull_rows": 2255,
+      "cells": 90600,
+      "rate": 0.02489
+     },
+     {
+      "hour_kst": 8,
+      "lull_rows": 1063,
+      "cells": 90600,
+      "rate": 0.01173
+     },
+     {
+      "hour_kst": 9,
+      "lull_rows": 1050,
+      "cells": 90600,
+      "rate": 0.01159
+     },
+     {
+      "hour_kst": 10,
+      "lull_rows": 1215,
+      "cells": 90600,
+      "rate": 0.01341
+     },
+     {
+      "hour_kst": 11,
+      "lull_rows": 1694,
+      "cells": 90600,
+      "rate": 0.0187
+     },
+     {
+      "hour_kst": 12,
+      "lull_rows": 2276,
+      "cells": 90600,
+      "rate": 0.02512
+     },
+     {
+      "hour_kst": 13,
+      "lull_rows": 2608,
+      "cells": 90600,
+      "rate": 0.02879
+     },
+     {
+      "hour_kst": 14,
+      "lull_rows": 1940,
+      "cells": 90600,
+      "rate": 0.02141
+     },
+     {
+      "hour_kst": 15,
+      "lull_rows": 1741,
+      "cells": 90600,
+      "rate": 0.01922
+     },
+     {
+      "hour_kst": 16,
+      "lull_rows": 1531,
+      "cells": 90600,
+      "rate": 0.0169
+     },
+     {
+      "hour_kst": 17,
+      "lull_rows": 1556,
+      "cells": 90600,
+      "rate": 0.01717
+     },
+     {
+      "hour_kst": 18,
+      "lull_rows": 1867,
+      "cells": 90600,
+      "rate": 0.02061
+     },
+     {
+      "hour_kst": 19,
+      "lull_rows": 1868,
+      "cells": 90600,
+      "rate": 0.02062
+     },
+     {
+      "hour_kst": 20,
+      "lull_rows": 1402,
+      "cells": 90600,
+      "rate": 0.01547
+     },
+     {
+      "hour_kst": 21,
+      "lull_rows": 1396,
+      "cells": 90600,
+      "rate": 0.01541
+     },
+     {
+      "hour_kst": 22,
+      "lull_rows": 1046,
+      "cells": 90600,
+      "rate": 0.01155
+     },
+     {
+      "hour_kst": 23,
+      "lull_rows": 1076,
+      "cells": 90600,
+      "rate": 0.01188
+     }
+    ],
+    "gap_detection": {
+     "dense_markets": 51,
+     "dense_per_minute_mean": 36.740694,
+     "dense_per_minute_min": 12,
+     "burst_drop_minutes": 0,
+     "low_cross_section_threshold": 20,
+     "low_cross_section_minutes": 165,
+     "low_cross_section_by_hour_kst": [
+      0,
+      2,
+      16,
+      69,
+      61,
+      14,
+      3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "verdict": "분당 봉수가 이웃 대비 15개 이상 급락한 분이 0개다. 밀집 시장들이 같은 분에 동시에 빠지는 패턴이 없으므로 수집 스킵이 아니라 실제 무거래다. 저점 분(165개)은 02~05시(KST) 한국 야간에 몰려 있다 = 유동성 리듬."
+    },
+    "density_lt_half_markets": 251,
+    "density_lt_half_censored": 1628063
+   },
+   "window_edge_recoverable": {
+    "edge_rows": 16474,
+    "extra_bars_available": 6198,
+    "recoverable_with_extra_60min": 3512,
+    "recoverable_positive": 170,
+    "note": "결정 창을 11-19 00:00 에서 자른 탓에 마지막 60분 라벨이 비었다. DB에는 그 뒤 봉이 있으므로 로딩 창을 60분만 늘리면 회복되는 행(위 recoverable_with_extra_60min)이다."
+   },
+   "censored_surge_proxy": {
+    "censored_with_any_observed_bar": 1616072,
+    "censored_proxy_surge": 2039,
+    "censored_proxy_surge_rate": 0.001262,
+    "kept_positive_rate": 0.036461,
+    "note": "검열 행의 +5% 프록시는 '남은 관측 봉'만으로 잰 하한이다. 관측이 적을수록 과소추정되지만, 제외된 모집단에도 급등이 상당수 존재함을 보이는 근거다."
+   },
+   "collector_liveness": {
+    "btc_minutes_covered": 7200,
+    "xrp_minutes_covered": 7200,
+    "minutes": 7200,
+    "global_outage_minutes": 0,
+    "min_markets_in_a_minute": 24,
+    "bars_per_hour_mean": 5454,
+    "bars_per_hour_min": 2611,
+    "btc_bars_per_hour_min": 60,
+    "hourly_cross_section_mean": [
+     102,
+     76,
+     61,
+     44,
+     47,
+     52,
+     68,
+     82,
+     88,
+     110,
+     93,
+     133,
+     106,
+     98,
+     88,
+     94,
+     109,
+     94,
+     90,
+     91,
+     81,
+     90,
+     98,
+     142
+    ],
+    "note": "KRW-BTC·KRW-XRP 가 7,200분 전부 봉이 있으므로 수집기가 멈춘 분은 없다 → 수집 공백 0행. 특정 시장의 빈 분은 '그 분에 체결이 없었다'는 뜻이다(업비트 1분봉은 무체결 분을 만들지 않는다). 업비트는 24시간 거래라 장마감으로 빠지는 행은 0이다(시간당 봉수가 120시간 모두 2,611개 이상)."
+   },
+   "missingness_corr": {
+    "cens_rate_vs_log_trade_value": {
+     "rho": -0.902096,
+     "p": 0.0,
+     "n": 1510
+    },
+    "cens_rate_vs_log_price": {
+     "rho": -0.164626,
+     "p": 0.0,
+     "n": 1502
+    },
+    "cens_rate_vs_bar_density": {
+     "rho": -0.928218,
+     "p": 0.0,
+     "n": 1510
+    },
+    "cens_rate_vs_events": {
+     "rho": -0.489789,
+     "p": 0.0,
+     "n": 1510
+    },
+    "kept_rate_vs_events": {
+     "rho": 0.492463,
+     "p": 0.0,
+     "n": 1510
+    }
+   },
+   "surge_vs_coverage": {
+    "market_days": 1510,
+    "with_event": {
+     "n": 251,
+     "kept_rate_mean": 0.526251,
+     "cens_rate_mean": 0.463666
+    },
+    "without_event": {
+     "n": 1259,
+     "kept_rate_mean": 0.141867,
+     "cens_rate_mean": 0.853298
+    },
+    "note": "급등이 있는 시장·일은 유동성이 높은 쪽이라 오히려 표본 유지율이 높다(결측이 급등을 골라 버리지는 않는다)."
+   },
+   "coverage": {
+    "overall": {
+     "grid_rows": 2174400,
+     "kept": 447408,
+     "censored": 1700080,
+     "nan_feature": 8792,
+     "coverage": 0.205762,
+     "coverage_of_eligible": 0.980728
+    },
+    "by_liquidity_decile": [
+     {
+      "bucket": "D1",
+      "lo": 53233190.47230789,
+      "hi": 515019207.7126047,
+      "markets": 31,
+      "grid_rows": 223200,
+      "kept": 218,
+      "censored": 221045,
+      "coverage": 0.000977,
+      "pos_rate": 0.119266
+     },
+     {
+      "bucket": "D2",
+      "lo": 515019207.7126047,
+      "hi": 852726843.0984255,
+      "markets": 30,
+      "grid_rows": 216000,
+      "kept": 895,
+      "censored": 213146,
+      "coverage": 0.004144,
+      "pos_rate": 0.022346
+     },
+     {
+      "bucket": "D3",
+      "lo": 852726843.0984255,
+      "hi": 1122951456.4637306,
+      "markets": 30,
+      "grid_rows": 216000,
+      "kept": 1990,
+      "censored": 211967,
+      "coverage": 0.009213,
+      "pos_rate": 0.086432
+     },
+     {
+      "bucket": "D4",
+      "lo": 1122951456.4637306,
+      "hi": 1572254927.1060276,
+      "markets": 30,
+      "grid_rows": 216000,
+      "kept": 5802,
+      "censored": 208007,
+      "coverage": 0.026861,
+      "pos_rate": 0.042572
+     },
+     {
+      "bucket": "D5",
+      "lo": 1572254927.1060276,
+      "hi": 2352803800.4230995,
+      "markets": 30,
+      "grid_rows": 216000,
+      "kept": 9832,
+      "censored": 203722,
+      "coverage": 0.045519,
+      "pos_rate": 0.028173
+     },
+     {
+      "bucket": "D6",
+      "lo": 2352803800.4230995,
+      "hi": 3807533544.7718024,
+      "markets": 30,
+      "grid_rows": 216000,
+      "kept": 17993,
+      "censored": 195253,
+      "coverage": 0.083301,
+      "pos_rate": 0.040405
+     },
+     {
+      "bucket": "D7",
+      "lo": 3807533544.7718024,
+      "hi": 6607894725.521105,
+      "markets": 30,
+      "grid_rows": 216000,
+      "kept": 39628,
+      "censored": 173111,
+      "coverage": 0.183463,
+      "pos_rate": 0.029777
+     },
+     {
+      "bucket": "D8",
+      "lo": 6607894725.521105,
+      "hi": 12899239159.713854,
+      "markets": 30,
+      "grid_rows": 216000,
+      "kept": 70343,
+      "censored": 141724,
+      "coverage": 0.325662,
+      "pos_rate": 0.030053
+     },
+     {
+      "bucket": "D9",
+      "lo": 12899239159.713854,
+      "hi": 34914465997.293045,
+      "markets": 30,
+      "grid_rows": 216000,
+      "kept": 125490,
+      "censored": 87209,
+      "coverage": 0.580972,
+      "pos_rate": 0.032879
+     },
+     {
+      "bucket": "D10",
+      "lo": 34914465997.293045,
+      "hi": 779679922077.4624,
+      "markets": 31,
+      "grid_rows": 223200,
+      "kept": 175217,
+      "censored": 44896,
+      "coverage": 0.785022,
+      "pos_rate": 0.04237
+     }
+    ],
+    "by_price_decile": [
+     {
+      "bucket": "D1",
+      "lo": 0.000426,
+      "hi": 4.406000000000001,
+      "markets": 31,
+      "grid_rows": 223200,
+      "kept": 25430,
+      "censored": 195108,
+      "coverage": 0.113934,
+      "pos_rate": 0.023594
+     },
+     {
+      "bucket": "D2",
+      "lo": 4.406000000000001,
+      "hi": 11.9,
+      "markets": 29,
+      "grid_rows": 208800,
+      "kept": 35781,
+      "censored": 170497,
+      "coverage": 0.171365,
+      "pos_rate": 0.074369
+     },
+     {
+      "bucket": "D3",
+      "lo": 11.9,
+      "hi": 33.230000000000004,
+      "markets": 31,
+      "grid_rows": 223200,
+      "kept": 22949,
+      "censored": 197614,
+      "coverage": 0.102818,
+      "pos_rate": 0.060656
+     },
+     {
+      "bucket": "D4",
+      "lo": 33.230000000000004,
+      "hi": 57.22000000000001,
+      "markets": 30,
+      "grid_rows": 216000,
+      "kept": 30003,
+      "censored": 183612,
+      "coverage": 0.138903,
+      "pos_rate": 0.057628
+     },
+     {
+      "bucket": "D5",
+      "lo": 57.22000000000001,
+      "hi": 90.25,
+      "markets": 30,
+      "grid_rows": 216000,
+      "kept": 60671,
+      "censored": 152985,
+      "coverage": 0.280884,
+      "pos_rate": 0.038552
+     },
+     {
+      "bucket": "D6",
+      "lo": 90.25,
+      "hi": 134.60000000000002,
+      "markets": 30,
+      "grid_rows": 216000,
+      "kept": 44059,
+      "censored": 168711,
+      "coverage": 0.203977,
+      "pos_rate": 0.049002
+     },
+     {
+      "bucket": "D7",
+      "lo": 134.60000000000002,
+      "hi": 227.30000000000015,
+      "markets": 30,
+      "grid_rows": 216000,
+      "kept": 55865,
+      "censored": 156106,
+      "coverage": 0.258634,
+      "pos_rate": 0.032865
+     },
+     {
+      "bucket": "D8",
+      "lo": 227.30000000000015,
+      "hi": 607.6000000000001,
+      "markets": 30,
+      "grid_rows": 216000,
+      "kept": 40686,
+      "censored": 172575,
+      "coverage": 0.188361,
+      "pos_rate": 0.027675
+     },
+     {
+      "bucket": "D9",
+      "lo": 607.6000000000001,
+      "hi": 1958.9000000000008,
+      "markets": 30,
+      "grid_rows": 216000,
+      "kept": 48105,
+      "censored": 165709,
+      "coverage": 0.222708,
+      "pos_rate": 0.012805
+     },
+     {
+      "bucket": "D10",
+      "lo": 1958.9000000000008,
+      "hi": 88811000.0,
+      "markets": 31,
+      "grid_rows": 223200,
+      "kept": 83859,
+      "censored": 137163,
+      "coverage": 0.375712,
+      "pos_rate": 0.02212
+     }
+    ],
+    "by_date": [
+     {
+      "day": 0,
+      "grid_rows": 434880,
+      "kept": 81374,
+      "censored": 333556,
+      "coverage": 0.187118,
+      "date": "2026-11-14"
+     },
+     {
+      "day": 1,
+      "grid_rows": 434880,
+      "kept": 121547,
+      "censored": 311628,
+      "coverage": 0.279495,
+      "date": "2026-11-15"
+     },
+     {
+      "day": 2,
+      "grid_rows": 434880,
+      "kept": 80727,
+      "censored": 352320,
+      "coverage": 0.185631,
+      "date": "2026-11-16"
+     },
+     {
+      "day": 3,
+      "grid_rows": 434880,
+      "kept": 76299,
+      "censored": 356745,
+      "coverage": 0.175448,
+      "date": "2026-11-17"
+     },
+     {
+      "day": 4,
+      "grid_rows": 434880,
+      "kept": 87461,
+      "censored": 345831,
+      "coverage": 0.201115,
+      "date": "2026-11-18"
+     }
+    ],
+    "by_market": {
+     "markets": 302,
+     "markets_with_samples": 257,
+     "markets_zero_coverage": [
+      "KRW-AGLD",
+      "KRW-AHT",
+      "KRW-ANKR",
+      "KRW-API3",
+      "KRW-ASTR",
+      "KRW-AZTEC",
+      "KRW-BIO",
+      "KRW-BORA",
+      "KRW-BOUNTY",
+      "KRW-CKB",
+      "KRW-COMP",
+      "KRW-COW",
+      "KRW-CRV",
+      "KRW-EUL",
+      "KRW-EURC",
+      "KRW-FCT2",
+      "KRW-GAME2",
+      "KRW-GLM",
+      "KRW-GRT",
+      "KRW-JPYC",
+      "KRW-KERNEL",
+      "KRW-KMNO",
+      "KRW-KNC",
+      "KRW-LPT",
+      "KRW-MASK",
+      "KRW-MVL",
+      "KRW-NMR",
+      "KRW-PROVE",
+      "KRW-PYUSD",
+      "KRW-QKC",
+      "KRW-RED",
+      "KRW-RLUSD",
+      "KRW-SOMI",
+      "KRW-SONIC",
+      "KRW-SPX",
+      "KRW-SUN",
+      "KRW-SUPER",
+      "KRW-THETA",
+      "KRW-USDE",
+      "KRW-USDG",
+      "KRW-WAL",
+      "KRW-WAXP",
+      "KRW-WCT",
+      "KRW-WIF",
+      "KRW-ZRX"
+     ],
+     "coverage_min": 0.0,
+     "coverage_median": 0.057014,
+     "coverage_max": 0.9875,
+     "worst10": [
+      [
+       "KRW-AGLD",
+       0.0,
+       750
+      ],
+      [
+       "KRW-AHT",
+       0.0,
+       495
+      ],
+      [
+       "KRW-ANKR",
+       0.0,
+       633
+      ],
+      [
+       "KRW-API3",
+       0.0,
+       393
+      ],
+      [
+       "KRW-ASTR",
+       0.0,
+       634
+      ],
+      [
+       "KRW-AZTEC",
+       0.0,
+       608
+      ],
+      [
+       "KRW-BIO",
+       0.0,
+       812
+      ],
+      [
+       "KRW-BORA",
+       0.0,
+       936
+      ],
+      [
+       "KRW-BOUNTY",
+       0.0,
+       351
+      ],
+      [
+       "KRW-CKB",
+       0.0,
+       814
+      ]
+     ],
+     "best10": [
+      [
+       "KRW-BTC",
+       0.9875,
+       7200
+      ],
+      [
+       "KRW-ETH",
+       0.9875,
+       7193
+      ],
+      [
+       "KRW-NEAR",
+       0.9875,
+       6842
+      ],
+      [
+       "KRW-SOL",
+       0.9875,
+       7121
+      ],
+      [
+       "KRW-USDT",
+       0.9875,
+       7193
+      ],
+      [
+       "KRW-XRP",
+       0.9875,
+       7200
+      ],
+      [
+       "KRW-DOGE",
+       0.986528,
+       6772
+      ],
+      [
+       "KRW-ONDO",
+       0.960972,
+       6027
+      ],
+      [
+       "KRW-SANC",
+       0.953889,
+       6449
+      ],
+      [
+       "KRW-ERA",
+       0.945,
+       5599
+      ]
+     ]
+    }
+   },
+   "partial_negatives": {
+    "kept_rows": 447408,
+    "partial_30_59": 377850,
+    "partial_30_59_share": 0.844531,
+    "partial_30_59_pos_rate": 0.024078,
+    "full_60": 69558,
+    "full_60_pos_rate": 0.103726,
+    "note": "MIN_FUTURE_BARS=30 은 전방 60분 중 30분만 관측돼도 라벨을 확정한다 → 30~59봉 행은 '부분 관측 부정'이다. 이 행들을 빼고 60봉 완전관측만으로 다시 재면 아래 strict 지표가 된다."
+   },
+   "refits": {
+    "base": {
+     "label": "current_all_partial_allowed",
+     "train_rows": 283648,
+     "val_rows": 163760,
+     "val_pos": 6939,
+     "prevalence": 0.042373,
+     "logistic": {
+      "ap": 0.224359,
+      "p_at_k": 0.414234,
+      "k": 1644
+     },
+     "lightgbm": {
+      "ap": 0.187735,
+      "p_at_k": 0.319951,
+      "k": 1644
+     }
+    },
+    "strict": {
+     "label": "strict_fwd_cnt_60",
+     "train_rows": 43068,
+     "val_rows": 26490,
+     "val_pos": 3774,
+     "prevalence": 0.142469,
+     "logistic": {
+      "ap": 0.430772,
+      "p_at_k": 0.556391,
+      "k": 266
+     },
+     "lightgbm": {
+      "ap": 0.373739,
+      "p_at_k": 0.62782,
+      "k": 266
+     }
+    },
+    "purge": {
+     "train_end": "2026-11-17 00:00:00",
+     "val_start": "2026-11-17 00:00:00",
+     "train_label_maturity_max": "2026-11-17 00:59:00",
+     "overlap_sec": 3540,
+     "crossing_rows": 4413,
+     "crossing_row_share": 0.015558,
+     "verdict": "현재 분할은 purge·embargo 가 없다 — 학습 마지막 행의 라벨 창이 검증 시작을 3540초 넘는다.",
+     "purged_refit": {
+      "label": "purge60",
+      "train_rows": 279235,
+      "val_rows": 163760,
+      "val_pos": 6939,
+      "prevalence": 0.042373,
+      "logistic": {
+       "ap": 0.224826,
+       "p_at_k": 0.41545,
+       "k": 1644
+      },
+      "lightgbm": {
+       "ap": 0.190685,
+       "p_at_k": 0.322993,
+       "k": 1644
+      }
+     },
+     "purged_embargo_refit": {
+      "label": "purge60_embargo30",
+      "train_rows": 277201,
+      "val_rows": 163760,
+      "val_pos": 6939,
+      "prevalence": 0.042373,
+      "logistic": {
+       "ap": 0.224399,
+       "p_at_k": 0.414234,
+       "k": 1644
+      },
+      "lightgbm": {
+       "ap": 0.19233,
+       "p_at_k": 0.325426,
+       "k": 1644
+      }
+     },
+     "note": "라벨(전방 60분)이 검증 구간으로 넘어가는 학습 행을 빼는 것이 purge, 사건 독립(30분)을 위해 추가로 30분을 비우는 것이 embargo 다."
+    }
+   },
+   "conditional_base_rate": {
+    "observed": 0.036461,
+    "what_it_mean": "4.2373%는 '선택된 표본(447,408행)'에서의 양성률이다. 모집단 2,174,400 격자점의 무조건부 기저율이 아니다.",
+    "unconditional_grid_rate_upper": 0.00785,
+    "censored_proxy_rate": 0.001262
+   },
+   "_sec": 19.5
+  },
+  "p03": {
+   "version": "p44_p03/1.0.0",
+   "isolated_db": "research/.p44track_a/p03/knowledge.db",
+   "source_db": "research/.p43split/knowledge.db",
+   "source_db_sha1": "65e7c0e3a8950f24a5e90d32edf49a54a50decb0",
+   "copy_sec": 0.7,
+   "setup": {
+    "p43_reported_setup": {
+     "last_day": 20777,
+     "cutoff": 1795208400,
+     "new_from": 1795194000,
+     "detached_rows": 10579,
+     "panel_rows_after": 134798
+    },
+    "source_rows": 10579,
+    "since": 1795194000,
+    "cutoff": 1795208400,
+    "panel_before_restore": {
+     "rows": 145337,
+     "digest": "de2b2232fe75d84b"
+    },
+    "restored_rows_inserted": 10579,
+    "original_panel": {
+     "rows": 145377,
+     "digest": "23d0cbc88d642f2c"
+    },
+    "original_panel_expected": 145377
+   },
+   "missing40": {
+    "count": 40,
+    "keys": [
+     {
+      "symbol": "DIS",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "GEV",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "GOOG",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "GOOGL",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "GS",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "HD",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "INTC",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "JNJ",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "JPM",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "KO",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "LITE",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "LLY",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "LRCX",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "MA",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "META",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "MRVL",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "MSFT",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "MSTR",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "MU",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "NBIS",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "NET",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "NFLX",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "NVDA",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "ORCL",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "PANW",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "PG",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "PLTR",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "QCOM",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "SKHY",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "SNDK",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "SPCX",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "STX",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "TJX",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "TSLA",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "TSM",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "UNH",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "V",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "VRT",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "WMT",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     },
+     {
+      "symbol": "XOM",
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00"
+     }
+    ],
+    "ledger_n": 40,
+    "distinct_minutes": [
+     {
+      "bar_ts": 1795194840,
+      "kst": "2026-11-21 02:14:00",
+      "utc": "2026-11-20 17:14:00",
+      "n_missing": 40,
+      "n_source": 60,
+      "n_in_panel": 20
+     }
+    ],
+    "evidence": "누락 40행은 모두 같은 분(bar_ts=1795194840, 2026-11-21 02:14:00 KST)이다. 그 분의 source 는 60행인데 패널에는 20행만 들어갔다 → 체크포인트가 분 중간에서 끊기고 재개 조건 `bar_ts > last_bar_ts`가 같은 분의 나머지를 통째로 건너뛰었다."
+   },
+   "root_cause": "체크포인트 저장 단위가 `bar_ts`(분) 하나인데 패널 키는 (symbol, bar_ts)다. 미국 패널은 한 분에 40~60종목이 들어가므로 청크 경계가 분 중간에 떨어지면 그 분의 나머지 종목이 유실된다. 같은 원인이 운영 증분 적재에 있으면 매 체크포인트마다 1분치 일부가 조용히 사라진다.",
+   "reproduction": {
+    "cases": [
+     {
+      "chunk_seconds": 400,
+      "crash_after_chunks": 2,
+      "fixed": false,
+      "crash": {
+       "crashed": true,
+       "chunks": 2,
+       "inserted": 800,
+       "last_bar_ts": 1795194840,
+       "last_symbol": "DELL",
+       "rows_at_boundary_minute": 20
+      },
+      "resume": {
+       "crashed": false,
+       "chunks": 25,
+       "inserted": 9739,
+       "panel_rows": 145337,
+       "panel_digest": "de2b2232fe75d84b"
+      },
+      "rerun": {
+       "crashed": false,
+       "chunks": 0,
+       "inserted": 0,
+       "panel_rows": 145337,
+       "panel_digest": "de2b2232fe75d84b"
+      },
+      "panel_rows": 145337,
+      "panel_digest": "de2b2232fe75d84b",
+      "expected_rows": 145377,
+      "expected_digest": "23d0cbc88d642f2c",
+      "key_set_equal": false,
+      "missing_rows": 40,
+      "missing_keys": [
+       {
+        "symbol": "DIS",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "GEV",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "GOOG",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "GOOGL",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "GS",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "HD",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "INTC",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "JNJ",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "JPM",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "KO",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "LITE",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "LLY",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "LRCX",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "MA",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "META",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "MRVL",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "MSFT",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "MSTR",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "MU",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "NBIS",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "NET",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "NFLX",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "NVDA",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "ORCL",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "PANW",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "PG",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "PLTR",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "QCOM",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "SKHY",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "SNDK",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "SPCX",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "STX",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "TJX",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "TSLA",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "TSM",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "UNH",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "V",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "VRT",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "WMT",
+        "bar_ts": 1795194840
+       },
+       {
+        "symbol": "XOM",
+        "bar_ts": 1795194840
+       }
+      ],
+      "missing_minutes": [
+       "2026-11-21 02:14:00"
+      ],
+      "duplicates": 0,
+      "rerun_inserted": 0
+     },
+     {
+      "chunk_seconds": 137,
+      "crash_after_chunks": 3,
+      "fixed": false,
+      "crash": {
+       "crashed": true,
+       "chunks": 3,
+       "inserted": 411,
+       "last_bar_ts": 1795194420,
+       "last_symbol": "SPCX",
+       "rows_at_boundary_minute": 51
+      },
+      "resume": {
+       "crashed": false,
+       "chunks": 75,
+       "inserted": 10159,
+       "panel_rows": 145368,
+       "panel_digest": "fbea9647a7c45743"
+      },
+      "rerun": {
+       "crashed": false,
+       "chunks": 0,
+       "inserted": 0,
+       "panel_rows": 145368,
+       "panel_digest": "fbea9647a7c45743"
+      },
+      "panel_rows": 145368,
+      "panel_digest": "fbea9647a7c45743",
+      "expected_rows": 145377,
+      "expected_digest": "23d0cbc88d642f2c",
+      "key_set_equal": false,
+      "missing_rows": 9,
+      "missing_keys": [
+       {
+        "symbol": "STX",
+        "bar_ts": 1795194420
+       },
+       {
+        "symbol": "TJX",
+        "bar_ts": 1795194420
+       },
+       {
+        "symbol": "TSLA",
+        "bar_ts": 1795194420
+       },
+       {
+        "symbol": "TSM",
+        "bar_ts": 1795194420
+       },
+       {
+        "symbol": "UNH",
+        "bar_ts": 1795194420
+       },
+       {
+        "symbol": "V",
+        "bar_ts": 1795194420
+       },
+       {
+        "symbol": "VRT",
+        "bar_ts": 1795194420
+       },
+       {
+        "symbol": "WMT",
+        "bar_ts": 1795194420
+       },
+       {
+        "symbol": "XOM",
+        "bar_ts": 1795194420
+       }
+      ],
+      "missing_minutes": [
+       "2026-11-21 02:07:00"
+      ],
+      "duplicates": 0,
+      "rerun_inserted": 0
+     },
+     {
+      "chunk_seconds": 250,
+      "crash_after_chunks": 2,
+      "fixed": false,
+      "crash": {
+       "crashed": true,
+       "chunks": 2,
+       "inserted": 500,
+       "last_bar_ts": 1795194540,
+       "last_symbol": "DELL",
+       "rows_at_boundary_minute": 20
+      },
+      "resume": {
+       "crashed": false,
+       "chunks": 41,
+       "inserted": 10039,
+       "panel_rows": 145337,
+       "panel_digest": "1a2def9e10a47568"
+      },
+      "rerun": {
+       "crashed": false,
+       "chunks": 0,
+       "inserted": 0,
+       "panel_rows": 145337,
+       "panel_digest": "1a2def9e10a47568"
+      },
+      "panel_rows": 145337,
+      "panel_digest": "1a2def9e10a47568",
+      "expected_rows": 145377,
+      "expected_digest": "23d0cbc88d642f2c",
+      "key_set_equal": false,
+      "missing_rows": 40,
+      "missing_keys": [
+       {
+        "symbol": "DIS",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "GEV",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "GOOG",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "GOOGL",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "GS",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "HD",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "INTC",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "JNJ",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "JPM",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "KO",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "LITE",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "LLY",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "LRCX",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "MA",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "META",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "MRVL",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "MSFT",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "MSTR",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "MU",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "NBIS",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "NET",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "NFLX",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "NVDA",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "ORCL",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "PANW",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "PG",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "PLTR",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "QCOM",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "SKHY",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "SNDK",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "SPCX",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "STX",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "TJX",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "TSLA",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "TSM",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "UNH",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "V",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "VRT",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "WMT",
+        "bar_ts": 1795194540
+       },
+       {
+        "symbol": "XOM",
+        "bar_ts": 1795194540
+       }
+      ],
+      "missing_minutes": [
+       "2026-11-21 02:09:00"
+      ],
+      "duplicates": 0,
+      "rerun_inserted": 0
+     },
+     {
+      "chunk_seconds": 400,
+      "crash_after_chunks": null,
+      "fixed": false,
+      "crash": {
+       "crashed": false,
+       "chunks": 27,
+       "inserted": 10579,
+       "panel_rows": 145377,
+       "panel_digest": "23d0cbc88d642f2c"
+      },
+      "resume": null,
+      "rerun": {
+       "crashed": false,
+       "chunks": 0,
+       "inserted": 0,
+       "panel_rows": 145377,
+       "panel_digest": "23d0cbc88d642f2c"
+      },
+      "panel_rows": 145377,
+      "panel_digest": "23d0cbc88d642f2c",
+      "expected_rows": 145377,
+      "expected_digest": "23d0cbc88d642f2c",
+      "key_set_equal": true,
+      "missing_rows": 0,
+      "missing_keys": [],
+      "missing_minutes": [],
+      "duplicates": 0,
+      "rerun_inserted": 0
+     }
+    ],
+    "summary": [
+     {
+      "chunk": 400,
+      "crash": 2,
+      "missing": 40,
+      "key_set_equal": false,
+      "rerun_inserted": 0,
+      "duplicates": 0
+     },
+     {
+      "chunk": 137,
+      "crash": 3,
+      "missing": 9,
+      "key_set_equal": false,
+      "rerun_inserted": 0,
+      "duplicates": 0
+     },
+     {
+      "chunk": 250,
+      "crash": 2,
+      "missing": 40,
+      "key_set_equal": false,
+      "rerun_inserted": 0,
+      "duplicates": 0
+     },
+     {
+      "chunk": 400,
+      "crash": null,
+      "missing": 0,
+      "key_set_equal": true,
+      "rerun_inserted": 0,
+      "duplicates": 0
+     }
+    ]
+   },
+   "fixed": {
+    "cases": [
+     {
+      "chunk_seconds": 400,
+      "crash_after_chunks": 2,
+      "fixed": true,
+      "crash": {
+       "crashed": true,
+       "chunks": 2,
+       "inserted": 800,
+       "last_bar_ts": 1795194840,
+       "last_symbol": "DELL",
+       "rows_at_boundary_minute": 20
+      },
+      "resume": {
+       "crashed": false,
+       "chunks": 25,
+       "inserted": 9779,
+       "panel_rows": 145377,
+       "panel_digest": "23d0cbc88d642f2c"
+      },
+      "rerun": {
+       "crashed": false,
+       "chunks": 0,
+       "inserted": 0,
+       "panel_rows": 145377,
+       "panel_digest": "23d0cbc88d642f2c"
+      },
+      "panel_rows": 145377,
+      "panel_digest": "23d0cbc88d642f2c",
+      "expected_rows": 145377,
+      "expected_digest": "23d0cbc88d642f2c",
+      "key_set_equal": true,
+      "missing_rows": 0,
+      "missing_keys": [],
+      "missing_minutes": [],
+      "duplicates": 0,
+      "rerun_inserted": 0
+     },
+     {
+      "chunk_seconds": 137,
+      "crash_after_chunks": 3,
+      "fixed": true,
+      "crash": {
+       "crashed": true,
+       "chunks": 3,
+       "inserted": 411,
+       "last_bar_ts": 1795194420,
+       "last_symbol": "SPCX",
+       "rows_at_boundary_minute": 51
+      },
+      "resume": {
+       "crashed": false,
+       "chunks": 75,
+       "inserted": 10168,
+       "panel_rows": 145377,
+       "panel_digest": "23d0cbc88d642f2c"
+      },
+      "rerun": {
+       "crashed": false,
+       "chunks": 0,
+       "inserted": 0,
+       "panel_rows": 145377,
+       "panel_digest": "23d0cbc88d642f2c"
+      },
+      "panel_rows": 145377,
+      "panel_digest": "23d0cbc88d642f2c",
+      "expected_rows": 145377,
+      "expected_digest": "23d0cbc88d642f2c",
+      "key_set_equal": true,
+      "missing_rows": 0,
+      "missing_keys": [],
+      "missing_minutes": [],
+      "duplicates": 0,
+      "rerun_inserted": 0
+     },
+     {
+      "chunk_seconds": 250,
+      "crash_after_chunks": 2,
+      "fixed": true,
+      "crash": {
+       "crashed": true,
+       "chunks": 2,
+       "inserted": 500,
+       "last_bar_ts": 1795194540,
+       "last_symbol": "DELL",
+       "rows_at_boundary_minute": 20
+      },
+      "resume": {
+       "crashed": false,
+       "chunks": 41,
+       "inserted": 10079,
+       "panel_rows": 145377,
+       "panel_digest": "23d0cbc88d642f2c"
+      },
+      "rerun": {
+       "crashed": false,
+       "chunks": 0,
+       "inserted": 0,
+       "panel_rows": 145377,
+       "panel_digest": "23d0cbc88d642f2c"
+      },
+      "panel_rows": 145377,
+      "panel_digest": "23d0cbc88d642f2c",
+      "expected_rows": 145377,
+      "expected_digest": "23d0cbc88d642f2c",
+      "key_set_equal": true,
+      "missing_rows": 0,
+      "missing_keys": [],
+      "missing_minutes": [],
+      "duplicates": 0,
+      "rerun_inserted": 0
+     },
+     {
+      "chunk_seconds": 400,
+      "crash_after_chunks": null,
+      "fixed": true,
+      "crash": {
+       "crashed": false,
+       "chunks": 27,
+       "inserted": 10579,
+       "panel_rows": 145377,
+       "panel_digest": "23d0cbc88d642f2c"
+      },
+      "resume": null,
+      "rerun": {
+       "crashed": false,
+       "chunks": 0,
+       "inserted": 0,
+       "panel_rows": 145377,
+       "panel_digest": "23d0cbc88d642f2c"
+      },
+      "panel_rows": 145377,
+      "panel_digest": "23d0cbc88d642f2c",
+      "expected_rows": 145377,
+      "expected_digest": "23d0cbc88d642f2c",
+      "key_set_equal": true,
+      "missing_rows": 0,
+      "missing_keys": [],
+      "missing_minutes": [],
+      "duplicates": 0,
+      "rerun_inserted": 0
+     }
+    ],
+    "summary": [
+     {
+      "chunk": 400,
+      "crash": 2,
+      "missing": 0,
+      "key_set_equal": true,
+      "rerun_inserted": 0,
+      "duplicates": 0
+     },
+     {
+      "chunk": 137,
+      "crash": 3,
+      "missing": 0,
+      "key_set_equal": true,
+      "rerun_inserted": 0,
+      "duplicates": 0
+     },
+     {
+      "chunk": 250,
+      "crash": 2,
+      "missing": 0,
+      "key_set_equal": true,
+      "rerun_inserted": 0,
+      "duplicates": 0
+     },
+     {
+      "chunk": 400,
+      "crash": null,
+      "missing": 0,
+      "key_set_equal": true,
+      "rerun_inserted": 0,
+      "duplicates": 0
+     }
+    ],
+    "rule": "체크포인트를 (bar_ts, symbol) 복합키로 저장하고 재개 조건을 `bar_ts>last OR (bar_ts=last AND symbol>last_symbol)` 로 바꾼다."
+   },
+   "boundary": {
+    "last_bar_ts": 1795194840,
+    "last_symbol": "DELL",
+    "minute_kst": "2026-11-21 02:14:00",
+    "source_rows_in_that_minute": 60,
+    "inserted_in_that_minute_in_crash_run": 20
+   },
+   "patch_recommendation": {
+    "file": "research/p43_split_pipeline.py",
+    "function": "stage1_ingest",
+    "changes": [
+     "p43_stage1_ckpt 에 last_symbol TEXT 를 추가하고 upsert 시 part[-1][1] 을 같이 저장",
+     "재개 쿼리를 `and (bar_ts>? or (bar_ts=? and symbol>?))` 로 변경(파라미터 last_bar_ts, last_bar_ts, last_symbol)",
+     "대안: `and bar_ts>=?` + 기존 `insert or ignore`(재삽입 무해) — 복합키 없이도 같다"
+    ],
+    "verified": "아래 fixed.summary 4종(청크 400/137/250 + 무중단)에서 key_set_equal=True, missing=0, duplicates=0, rerun_inserted=0."
+   },
+   "_sec": 128.6
+  },
+  "p04": {
+   "version": "p44_p04/1.0.0",
+   "inventory": {
+    "UP": {
+     "available": true,
+     "rows": 51556,
+     "symbols": 300,
+     "db": "scheduled-actions/📈-업비트-모의투자-분석/state/upbit_1m.db",
+     "bar_ts_range": [
+      "2026-11-18 05:41:00",
+      "2026-11-21 11:08:00"
+     ],
+     "received_range": [
+      "2026-11-21 04:08:05",
+      "2026-11-21 11:09:58"
+     ],
+     "received_span_min": 421.9,
+     "genuine_rows": 43296,
+     "genuine_share": 0.839786,
+     "backfill_rows": 8260,
+     "lag_sec": {
+      "p10": 40.0,
+      "median": 179.0,
+      "p90": 364.0
+     },
+     "genuine_bar_ts_range": [
+      "2026-11-21 03:58:00",
+      "2026-11-21 11:08:00"
+     ],
+     "genuine_gap_now_sec": 192,
+     "per_symbol_genuine": {
+      "mean": 144.32
+     },
+     "bars_in_receipt_span": 44024,
+     "coverage_of_bars_in_span": 0.983464
+    },
+    "US": {
+     "available": true,
+     "rows": 282816,
+     "symbols": 1536,
+     "db": "scheduled-actions/🇺🇸-미국주식-패턴-분석/state/us_1m.db",
+     "bar_ts_range": [
+      "2026-11-18 04:59:00",
+      "2026-11-21 09:59:59"
+     ],
+     "received_range": [
+      "2026-11-21 04:08:07",
+      "2026-11-21 10:14:23"
+     ],
+     "received_span_min": 366.3,
+     "genuine_rows": 38312,
+     "genuine_share": 0.135466,
+     "backfill_rows": 244171,
+     "lag_sec": {
+      "p10": 55.0,
+      "median": 214.0,
+      "p90": 482.0
+     },
+     "genuine_bar_ts_range": [
+      "2026-11-21 03:58:00",
+      "2026-11-21 09:59:59"
+     ],
+     "genuine_gap_now_sec": 3527,
+     "per_symbol_genuine": {
+      "mean": 25.422694
+     },
+     "bars_in_receipt_span": 203152,
+     "coverage_of_bars_in_span": 0.188588
+    },
+    "KR": {
+     "available": false,
+     "rows": 0,
+     "symbols": 0,
+     "db": "scheduled-actions/🇰🇷-한국주식-패턴-분석/state/kr_1m.db",
+     "note": "bar_receipts 가 0행 — 수신시각 기록이 없어 as-of 불가다. KR 수집기는 기록 코드를 갖고 있으나 마지막 실행(11-20 14:00) 이후 새 봉 적재가 없어 테이블이 빈 상태다."
+    }
+   },
+   "datasets": {
+    "UP": {
+     "summary": {
+      "available": true,
+      "rows": 40129,
+      "symbols": 300,
+      "symbols_with_rows": 300,
+      "all_six_timestamps": 39328,
+      "missingness": {
+       "feature_window_receipt_missing": 3167,
+       "no_forward_bar": 0,
+       "no_receipt": 0,
+       "feature_window_empty": 0,
+       "ok": 40129
+      },
+      "missingness_rate": 0.073148,
+      "receipt_lag_sec": {
+       "median": 177.0,
+       "p90": 359.0
+      },
+      "feature_lag_sec": {
+       "median": 178.0,
+       "p90": 365.0,
+       "share_over_0": 1.0,
+       "share_over_300": 0.160134
+      },
+      "signal_to_exec_sec": {
+       "median": 113.0,
+       "share_zero": 0.0
+      },
+      "five_min_grid": {
+       "rows": 40129,
+       "missed": 18745,
+       "missed_share": 0.467119,
+       "median_delay_sec_when_missed": 209.0,
+       "note": "봉 종료 뒤 '다음 5분 격자'에서 바로 판단하려는 경우를 기준으로 잰 지연이다. grid_delay_sec>0 이면 그 격자에서는 특징이 아직 확정되지 않아 판단이 밀린다."
+      }
+     },
+     "event_level": {
+      "events": 53,
+      "symbols_with_event": 53,
+      "ready_before_event": 53,
+      "ready_share": 1.0,
+      "actionable_5min_before": 52,
+      "actionable_5min_share": 0.981132,
+      "median_best_feature_lag": 25.0,
+      "examples": [
+       {
+        "symbol": "KRW-IRYS",
+        "event_ts": 1795210680,
+        "n_pre_decisions": 56,
+        "min_signal_at": 1795207381,
+        "ready_before_event": true,
+        "actionable_5min_before": true,
+        "best_feature_lag": 3
+       },
+       {
+        "symbol": "KRW-CYBER",
+        "event_ts": 1795222440,
+        "n_pre_decisions": 58,
+        "min_signal_at": 1795219101,
+        "ready_before_event": true,
+        "actionable_5min_before": true,
+        "best_feature_lag": 6
+       },
+       {
+        "symbol": "KRW-KERNEL",
+        "event_ts": 1795222980,
+        "n_pre_decisions": 59,
+        "min_signal_at": 1795220046,
+        "ready_before_event": true,
+        "actionable_5min_before": true,
+        "best_feature_lag": 6
+       },
+       {
+        "symbol": "KRW-PIEVERSE",
+        "event_ts": 1795207260,
+        "n_pre_decisions": 41,
+        "min_signal_at": 1795204986,
+        "ready_before_event": true,
+        "actionable_5min_before": true,
+        "best_feature_lag": 6
+       },
+       {
+        "symbol": "KRW-META2",
+        "event_ts": 1795221540,
+        "n_pre_decisions": 54,
+        "min_signal_at": 1795218181,
+        "ready_before_event": true,
+        "actionable_5min_before": true,
+        "best_feature_lag": 6
+       }
+      ],
+      "note": "수신기록 구간이 짧아 사건 표본이 작다(시장당 수십 건 수준). 전체 급등으로 일반화하지 않는다."
+     },
+     "parquet": "research/.p44track_a/asof_up_20261121.parquet",
+     "parquet_bytes": 647036,
+     "parquet_sha1": "e6f2b115cf6108c9beef282872b725726e6b16fd"
+    },
+    "US": {
+     "summary": {
+      "available": true,
+      "rows": 35980,
+      "symbols": 1536,
+      "symbols_with_rows": 1505,
+      "all_six_timestamps": 34377,
+      "missingness": {
+       "feature_window_receipt_missing": 2266,
+       "no_forward_bar": 0,
+       "no_receipt": 5911,
+       "feature_window_empty": 0,
+       "ok": 35980
+      },
+      "missingness_rate": 0.18518,
+      "receipt_lag_sec": {
+       "median": 218.0,
+       "p90": 490.0
+      },
+      "feature_lag_sec": {
+       "median": 248.0,
+       "p90": 596.0,
+       "share_over_0": 0.9995,
+       "share_over_300": 0.380378
+      },
+      "signal_to_exec_sec": {
+       "median": 93.0,
+       "share_zero": 0.0
+      },
+      "five_min_grid": {
+       "rows": 35980,
+       "missed": 23040,
+       "missed_share": 0.640356,
+       "median_delay_sec_when_missed": 225.0,
+       "note": "봉 종료 뒤 '다음 5분 격자'에서 바로 판단하려는 경우를 기준으로 잰 지연이다. grid_delay_sec>0 이면 그 격자에서는 특징이 아직 확정되지 않아 판단이 밀린다."
+      }
+     },
+     "event_level": {
+      "events": 54,
+      "symbols_with_event": 54,
+      "ready_before_event": 52,
+      "ready_share": 0.962963,
+      "actionable_5min_before": 50,
+      "actionable_5min_share": 0.925926,
+      "median_best_feature_lag": 40.5,
+      "examples": [
+       {
+        "symbol": "LVWR",
+        "event_ts": 1795215125,
+        "n_pre_decisions": 52,
+        "min_signal_at": 1795211895,
+        "ready_before_event": true,
+        "actionable_5min_before": true,
+        "best_feature_lag": 15
+       },
+       {
+        "symbol": "ENVXW",
+        "event_ts": 1795208040,
+        "n_pre_decisions": 60,
+        "min_signal_at": 1795204986,
+        "ready_before_event": true,
+        "actionable_5min_before": true,
+        "best_feature_lag": 6
+       },
+       {
+        "symbol": "APLD",
+        "event_ts": 1795208400,
+        "n_pre_decisions": 60,
+        "min_signal_at": 1795204986,
+        "ready_before_event": true,
+        "actionable_5min_before": true,
+        "best_feature_lag": 6
+       },
+       {
+        "symbol": "HUT",
+        "event_ts": 1795207560,
+        "n_pre_decisions": 60,
+        "min_signal_at": 1795204988,
+        "ready_before_event": true,
+        "actionable_5min_before": true,
+        "best_feature_lag": 8
+       },
+       {
+        "symbol": "CSIQ",
+        "event_ts": 1795209900,
+        "n_pre_decisions": 39,
+        "min_signal_at": 1795206482,
+        "ready_before_event": true,
+        "actionable_5min_before": true,
+        "best_feature_lag": 14
+       }
+      ],
+      "note": "수신기록 구간이 짧아 사건 표본이 작다(시장당 수십 건 수준). 전체 급등으로 일반화하지 않는다."
+     },
+     "parquet": "research/.p44track_a/asof_us_20261121.parquet",
+     "parquet_bytes": 511481,
+     "parquet_sha1": "c315521b7e47076c261009b882eccda2e79982b7"
+    }
+   },
+   "kr_isolated_test": {
+    "db": "research/.p44track_a/p04_kr_receipt_test.db",
+    "rows_written": 1000,
+    "rows": 1000,
+    "first_receipt_ts": 1795227240,
+    "dedupe_keeps_first": true,
+    "asof_query_rows": 1000,
+    "retention_rule": "record_receipts: now-3*86400 이전 봉은 기록하지 않는다(현행 코드 그대로)",
+    "live_untouched": true,
+    "pass": true
+   },
+   "design": {
+    "current_retention": "record_receipts 가 now-3일 이전 봉을 기록하지 않는다(insert 시 필터). 삭제 배치는 없다.",
+    "measured_growth": {
+     "up_rows": 51556,
+     "up_span_min": 421.9,
+     "us_rows": 282816,
+     "us_span_min": 366.3
+    },
+    "proposals": [
+     "보존 3일 → 14일: `cut = now_ts - 14*86400` 한 줄. 봉당 1행이라 UP은 14일 약 60만행·US는 약 150만행 규모(실측 증분으로 추정).",
+     "매일 00:10 에 (date, market, n_bars, n_genuine, lag_p50/p90) 요약 테이블 적재 — 원장을 늘리지 않고 as-of 근거를 영구 보존한다.",
+     "복제본(wal_replica --sync)이 candles_1m 만 증분 복사해 bar_receipts 는 씨앗 시점(11-21 04:13)에 멈춰 있다. as-of 연구는 원본 DB mode=ro 로 읽거나 복제본 동기화 대상에 bar_receipts 를 넣어야 한다.",
+     "KR: check.sh 에 기록 코드가 이미 있으나(187~220·475·591행) 마지막 실행 이후 새 봉이 없어 0행이다. 재개 후 표가 채워지는지 확인 필요(격리 테스트는 위 kr_isolated_test 로 통과)."
+    ],
+    "replica_receipts_stale": {
+     "replica": "scheduled-actions/📈-업비트-모의투자-분석/state/upbit_1m.replica.db",
+     "receipts_max": 1795202038,
+     "live_max": 1795226998,
+     "note": "복제본 증분 동기화는 candles_1m 만 옮기므로 bar_receipts 는 전체 백업(씨앗) 시점에 멈춘다."
+    }
+   },
+   "_sec": 49.6
+  }
+ },
+ "verdicts": {
+  "p00": {
+   "passed": 88,
+   "total": 88,
+   "verdict": "패치값 확정"
+  },
+  "p01": {
+   "old_pr_auc": 0.248175,
+   "correct_ap": 0.054474,
+   "winner": "미정(부트스트랩 CI 겹침)"
+  },
+  "p02": {
+   "excluded": 1700080,
+   "collection_gap": 0,
+   "market_close": 0,
+   "illiquid_share": 94.1,
+   "conditional_rate": true
+  },
+  "p03": {
+   "missing_rows": 40,
+   "fixed": true
+  },
+  "p04": {
+   "up_rows": 40129,
+   "us_rows": 35980,
+   "kr_receipts": 0,
+   "kr_asof": "불가"
+  }
+ },
+ "limits": [
+  "UP 5일·302시장 구간만 쟀다. 다른 기간·시장으로 일반화하지 않는다.",
+  "as-of 표본은 수신기록이 있는 6~7시간뿐이고 사건 표본이 시장당 수십 건이다.",
+  "ML 지표는 단일 시간분할이다. 독립 OOS가 아니고 bootstrap CI가 넓다.",
+  "유동성 분해의 (a)/(d) 경계는 정의에 의존한다(민감도 병기)."
+ ],
+ "outputs": {
+  "report": "research/reports/gpt_44th_track_a_report_20261121.md",
+  "state": "research/.p44track_a/state.json",
+  "asof_up": "research/.p44track_a/asof_up_20261121.parquet",
+  "asof_us": "research/.p44track_a/asof_us_20261121.parquet"
+ }
+}

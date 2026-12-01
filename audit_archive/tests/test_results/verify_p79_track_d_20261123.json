@@ -1,0 +1,191 @@
+{
+ "task": "P79 트랙D",
+ "date": "2026-11-23",
+ "boundary": "read-only(mode=ro+query_only) / 모든 산출물 .p79_track_d(+보고서·백데이터·검증 3경로)",
+ "passed": 10,
+ "total": 10,
+ "checks": [
+  {
+   "check": "V1 급등사건수 독립 재현(KR 30종목, +5% 30분창·60분 쿨다운)",
+   "result": "PASS",
+   "detail": {
+    "matched": 30,
+    "total": 30,
+    "sample": [
+     {
+      "symbol": "000040.KS",
+      "stored": 2,
+      "recomputed": 2
+     },
+     {
+      "symbol": "000150.KS",
+      "stored": 3,
+      "recomputed": 3
+     },
+     {
+      "symbol": "000155.KS",
+      "stored": 3,
+      "recomputed": 3
+     },
+     {
+      "symbol": "000230.KS",
+      "stored": 1,
+      "recomputed": 1
+     },
+     {
+      "symbol": "000250.KQ",
+      "stored": 4,
+      "recomputed": 4
+     }
+    ]
+   }
+  },
+  {
+   "check": "V2 사전포착 표본 독립 재확인(신호 60분 창 내 존재)",
+   "result": "PASS",
+   "detail": {
+    "events_checked": 57,
+    "bad": []
+   }
+  },
+  {
+   "check": "V3 청산 손익 독립 재계산(TP2/SL1.5/120, KR 120건 표본)",
+   "result": "PASS",
+   "detail": {
+    "matched": 120,
+    "total": 120,
+    "tol": "0.06%p",
+    "sample": [
+     {
+      "symbol": "032300.KQ",
+      "ts": 1795154100,
+      "stored": -1.5000000000000124,
+      "recomputed": -1.5,
+      "ok": true
+     },
+     {
+      "symbol": "219130.KQ",
+      "ts": 1794877200,
+      "stored": 1.480637813211838,
+      "recomputed": 1.481,
+      "ok": true
+     },
+     {
+      "symbol": "125020.KQ",
+      "ts": 1794462360,
+      "stored": 0.13071895424836555,
+      "recomputed": 0.131,
+      "ok": true
+     },
+     {
+      "symbol": "402340.KS",
+      "ts": 1794373560,
+      "stored": -0.2522068095838548,
+      "recomputed": -0.252,
+      "ok": true
+     },
+     {
+      "symbol": "036540.KQ",
+      "ts": 1795153800,
+      "stored": 1.2468827930174564,
+      "recomputed": 1.247,
+      "ok": true
+     }
+    ]
+   }
+  },
+  {
+   "check": "V4 사건 전 특징 미래정보 없음(p5_ret_5 재계산 일치 허용 0.35%p)",
+   "result": "PASS",
+   "detail": {
+    "checked": 400,
+    "mismatches": 0,
+    "sample": []
+   }
+  },
+  {
+   "check": "V5 회계 독립 재계산(청산 평균손익 vs 보고서 JSON)",
+   "result": "PASS",
+   "detail": {
+    "KR": {
+     "mean_recomputed": -0.606,
+     "mean_reported": -0.606,
+     "n": 46911
+    },
+    "US": {
+     "mean_recomputed": -0.417,
+     "mean_reported": -0.417,
+     "n": 40253
+    },
+    "UP": {
+     "mean_recomputed": -0.413,
+     "mean_reported": -0.413,
+     "n": 17613
+    }
+   }
+  },
+  {
+   "check": "V6 경계(읽기전용 접속·쓰기SQL 없음·산출물 격리·원천DB는 외부 수집기가 기록)",
+   "result": "PASS",
+   "detail": {
+    "write_sql_in_my_code": [],
+    "readonly_patterns": true,
+    "db_mtime_drift_from_collector": {},
+    "other_processes": [],
+    "stray_files_outside_track": []
+   }
+  },
+  {
+   "check": "V7 KR 봉·종목수 원천 대조(세션 필터·표본 종목 정확 일치)",
+   "result": "PASS",
+   "detail": {
+    "db_rows_in_session_at_cutoff": 5307595,
+    "sweep_bars": 5283480,
+    "total_diff_ratio": 0.00456,
+    "total_diff_note": "스윕은 세션 242봉 미만 종목(load_store min_bars)과 비정상 가격행을 제외",
+    "sample_symbols_exact": "20/20",
+    "mismatches": [],
+    "db_symbols": 3157
+   }
+  },
+  {
+   "check": "V8 규칙(R1:L2) 알림-재현율 경로 재계산(KR 40종목 표본 비율)",
+   "result": "PASS",
+   "detail": {
+    "sample_alerts": 618,
+    "full_scan_alerts": 55121,
+    "scaled_ratio": 0.83,
+    "note": "표본 40종목을 전체로 환산한 비율(0.7~1.4 허용). 특징엔진은 공유, 집계경로는 독립"
+   }
+  },
+  {
+   "check": "V9 q80 >=q90 버킷 독립 재계산(KR)",
+   "result": "PASS",
+   "detail": {
+    "recomputed": {
+     "n": 5541,
+     "p2": 0.386,
+     "fix120": -0.779
+    },
+    "reported": {
+     "n": 5541,
+     "p2_60": 0.3857,
+     "tp_first": 0.1025,
+     "sl_first": 0.1346,
+     "fix120_net": -0.779,
+     "tp2sl15_net": -0.57
+    }
+   }
+  },
+  {
+   "check": "V10 청산 카테고리 비중 독립 재계산(KR)",
+   "result": "PASS",
+   "detail": {
+    "A_recomputed": 0.5779,
+    "A_reported": 0.5779,
+    "B_recomputed": 0.0514,
+    "B_reported": 0.0514
+   }
+  }
+ ]
+}

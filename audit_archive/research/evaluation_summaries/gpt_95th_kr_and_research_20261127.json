@@ -1,0 +1,659 @@
+{
+ "meta": {
+  "task": "handoffs/🗄️-95차-kr용량-연구회전-중간삭제검증",
+  "directive": "research/directives/gpt_95th_kr_p91_exit_research_20261127.md 1항·4항 (msg #20250, 13:51 KST)",
+  "at_kst": "2026-11-27T14:24:52+09:00",
+  "boundary": {
+   "live_trading": "변경 0",
+   "auto_order": "변경 0",
+   "frozen_strategy": "변경 0",
+   "live_enabled=false": "유지",
+   "external_telegram": "발송 0",
+   "kr_1m.db 쓰기": "0회(전부 mode=ro·스냅숏 사본)",
+   "다른 트랙 폴더": "수정 0"
+  }
+ },
+ "capacity": {
+  "db": "<WORKSPACE>/scheduled-actions/🇰🇷-한국주식-패턴-분석/state/kr_1m.db",
+  "cap_bytes": 536870912,
+  "cap_mib": 512.0,
+  "alert_bytes": 419430400,
+  "alert_mib": 400.0,
+  "alert_exceeded": true,
+  "now": {
+   "bytes": 519819264,
+   "mib": 495.74,
+   "pct_of_cap": 96.82,
+   "remaining_mib": 16.26
+  },
+  "sidecars": {
+   "wal": false,
+   "shm": false,
+   "journal": false
+  },
+  "sqlite": {
+   "journal_mode": "delete",
+   "page_size": 4096,
+   "page_count": 126324,
+   "freelist_count": 0,
+   "auto_vacuum": 0,
+   "note": "freelist 0·auto_vacuum 0 → 삭제·VACUUM 없이는 공간 회수 불가(파일은 줄지 않는다)"
+  },
+  "rows": {
+   "count_exact": 3522728,
+   "count_exact_at_kst": "2026-11-27 13:57:26",
+   "note": "13:57:26 실측 COUNT(*)"
+  },
+  "samples": [
+   {
+    "at_kst": "2026-11-27 13:51:45",
+    "bytes": 512794624,
+    "pages": 125194,
+    "rows": 3517674,
+    "max_rowid": 3517674,
+    "mib": 489.04,
+    "pct_of_cap": 95.52,
+    "remaining_mib": 22.96
+   },
+   {
+    "at_kst": "2026-11-27 13:56:36",
+    "bytes": 513495040,
+    "pages": 125365,
+    "rows": 3522220,
+    "max_rowid": 3522232,
+    "mib": 489.71,
+    "pct_of_cap": 95.65,
+    "remaining_mib": 22.29
+   },
+   {
+    "at_kst": "2026-11-27 13:57:26",
+    "bytes": 513568768,
+    "pages": 125383,
+    "rows": 3522728,
+    "max_rowid": 3522728,
+    "note": "분할 시험 스냅숏 기준점",
+    "mib": 489.78,
+    "pct_of_cap": 95.66,
+    "remaining_mib": 22.22
+   },
+   {
+    "at_kst": "2026-11-27 14:15:44",
+    "bytes": 517423104,
+    "pages": 126324,
+    "rows": 3547412,
+    "max_rowid": 3547412,
+    "note": "파일 mtime 14:11:44",
+    "mib": 493.45,
+    "pct_of_cap": 96.38,
+    "remaining_mib": 18.55
+   },
+   {
+    "at_kst": "2026-11-27 14:24:35",
+    "bytes": 519819264,
+    "pages": null,
+    "rows": null,
+    "max_rowid": null,
+    "mib": 495.74,
+    "pct_of_cap": 96.82,
+    "remaining_mib": 16.26
+   }
+  ],
+  "speed": [
+   {
+    "from": "2026-11-27 13:51:45",
+    "to": "2026-11-27 13:56:36",
+    "seconds": 291.0,
+    "bytes": 700416,
+    "mib_per_min": 0.138,
+    "mib_per_hour": 8.26,
+    "rows": 4546,
+    "rows_per_min": 937.3,
+    "bytes_per_row": 154.1,
+    "eta_to_cap_kst": "2026-11-27 16:38"
+   },
+   {
+    "from": "2026-11-27 13:57:26",
+    "to": "2026-11-27 14:15:44",
+    "seconds": 1098.0,
+    "bytes": 3854336,
+    "mib_per_min": 0.201,
+    "mib_per_hour": 12.05,
+    "rows": 24684,
+    "rows_per_min": 1348.9,
+    "bytes_per_row": 156.1,
+    "eta_to_cap_kst": "2026-11-27 15:48"
+   }
+  ],
+  "verdict": "상한(512 MiB)까지 16.26 MiB. 실측 증가율 0.20~0.32 MiB/분이면 도달 15:15~15:46 KST — 장마감(15:30) 전후에 걸친다.",
+  "collector_guard": "check.sh 에 512MiB 가드 없음(grep 0건) — 초과 시 수집 쓰기가 실패할 수 있다",
+  "resolved_by_cutover": true,
+  "cap_enforced_observed": {
+   "reached_at_kst": "2026-11-27T15:26:16+09:00",
+   "bytes": 536870912,
+   "pages": 131072,
+   "evidence": "이후 6분간 신규 행 0(3,674,053 정지)·mtime 고정·수집 회차 rc=2. 512MiB는 추정이 아니라 강제되는 파일 상한이다."
+  }
+ },
+ "split_test": {
+  "mode": "사본 시험(운영 쓰기 0) — p85 절체 파이프라인 재사용, KEEP_SESSIONS=3",
+  "snapshot": {
+   "path": "<WORKSPACE>/research/.p95_kr_split/work/kr_snapshot_20261127T135752.db",
+   "seconds": 12.81,
+   "bytes": 513568768,
+   "mib": 489.78,
+   "rows": 3522728,
+   "symbols": 3121,
+   "receipts": 3100647,
+   "quick_check": "ok",
+   "fingerprint": "476d7a882e41d1ca1d04124edac42d4e4042725c4f1fb0be862fbb3866a8ce0e",
+   "sha256": "324dc5d25af3b0c2a1b43217846c1e5a2e8ccd4bb9f81b9f71813b72192230ed"
+  },
+  "live_new": {
+   "rows": 1520314,
+   "mib": 222.2,
+   "symbols": 3121,
+   "min_kst": "2026-11-19T15:00:00",
+   "max_kst": "2026-11-27T13:55:00",
+   "kept_dates": [
+    "2026-11-19",
+    "2026-11-20",
+    "2026-11-23",
+    "2026-11-24",
+    "2026-11-25",
+    "2026-11-26",
+    "2026-11-27"
+   ],
+   "pct_of_cap": 43.4,
+   "headroom_mib": 289.8
+  },
+  "hist_new": {
+   "rows": 2002414,
+   "mib": 266.94,
+   "symbols": 3119,
+   "min_kst": "2026-11-19T09:00:00",
+   "max_kst": "2026-11-24T15:42:00",
+   "dates": [
+    "2026-11-19",
+    "2026-11-20",
+    "2026-11-23",
+    "2026-11-24"
+   ]
+  },
+  "verify": {
+   "keys_equal": true,
+   "overlap": 0,
+   "missing": 0,
+   "extra": 0,
+   "symbol_count_mismatch": 0,
+   "receipts": {
+    "snap": 3100647,
+    "live": 1520310,
+    "hist": 1580337,
+    "split": 3100647,
+    "first_mismatch": 0,
+    "missing_in_split": 0
+   },
+   "fetch_log": {
+    "snap": 3216,
+    "live": 3216
+   },
+   "quick_check": {
+    "snap": "ok",
+    "live": "ok",
+    "hist": "ok"
+   },
+   "live_max_utc": 1795755300,
+   "snap_max_utc": 1795755300,
+   "PASS": true,
+   "seconds": 41.6
+  },
+  "runner": {
+   "path": "research/.p95_kr_split/p95_kr_split_run.py",
+   "gate": "장중(09:00~15:35) 자동 중단 + 교체 직전 mtime·크기·보조저널 가드",
+   "steps": "preflight→snap→build→verify→replace(os.replace 2회)→manifest→post",
+   "preserve": "state/archive/kr_1m_precutover_<ts>.db (바이트 보존) + kr_history_manifest.json 등록"
+  }
+ },
+ "research_runkey": {
+  "evidence_file": "research/evaluation_summaries/p95_research_runkey_20261127.json",
+  "today_rounds": [
+   {
+    "at": "2026-11-27 11:37:52",
+    "status": "no_new_data",
+    "run_key": "cda3f9a88775be4e",
+    "deferred": "[]"
+   },
+   {
+    "at": "2026-11-27 12:07:57",
+    "status": "budget_stop",
+    "run_key": null,
+    "deferred": "[5, 6, 7, 8]"
+   },
+   {
+    "at": "2026-11-27 13:00:52",
+    "status": "ingest_partial",
+    "run_key": null,
+    "deferred": "[]"
+   },
+   {
+    "at": "2026-11-27 13:22:20",
+    "status": "ingest_partial",
+    "run_key": null,
+    "deferred": "[]"
+   },
+   {
+    "at": "2026-11-27 13:52:41",
+    "status": "budget_stop",
+    "run_key": null,
+    "deferred": "[5, 6, 7, 8]"
+   },
+   {
+    "at": "2026-11-27 14:22:35",
+    "status": "no_new_data",
+    "run_key": "cda3f9a88775be4e",
+    "deferred": "[]"
+   }
+  ],
+  "same_run_key_chain_today": [
+   {
+    "run_key16": "cda3f9a88775be4e",
+    "market": "UP",
+    "n": 9,
+    "first": "2026-11-27 07:47:06",
+    "last": "2026-11-27 14:22:35",
+    "chain": "no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data"
+   }
+  ],
+  "production_budget_stop_then_completed": [
+   {
+    "run_key16": "b266f34fa01f2001",
+    "market": "UP",
+    "n": 17,
+    "first": "2026-11-26 07:38:15",
+    "last": "2026-11-26 22:37:56",
+    "chain": "budget_stop,completed,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data"
+   },
+   {
+    "run_key16": "3b40f253fd1722e7",
+    "market": "KR",
+    "n": 2,
+    "first": "2026-11-24 20:38:13",
+    "last": "2026-11-25 04:37:59",
+    "chain": "budget_stop,completed"
+   },
+   {
+    "run_key16": "928ad91e4867e294",
+    "market": "UP",
+    "n": 24,
+    "first": "2026-11-24 06:08:01",
+    "last": "2026-11-24 21:38:05",
+    "chain": "budget_stop,budget_stop,completed,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data"
+   },
+   {
+    "run_key16": "62a12c4121ad5310",
+    "market": "UP",
+    "n": 42,
+    "first": "2026-11-23 01:08:03",
+    "last": "2026-11-23 23:38:18",
+    "chain": "budget_stop,budget_stop,completed,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data,no_new_data"
+   }
+  ],
+  "ingest_checkpoint": [
+   {
+    "dataset": "auto_researcher/panel",
+    "market": "UP",
+    "rule_id": "panel",
+    "last_bar_ts": 1795753020,
+    "n_signal": 168028,
+    "n_event": 0,
+    "run_hash": "d415c52a7a19c5a9",
+    "updated_at": "2026-11-27 14:22:56"
+   },
+   {
+    "dataset": "auto_researcher/panel",
+    "market": "KR",
+    "rule_id": "panel",
+    "last_bar_ts": 1795579920,
+    "n_signal": 145822,
+    "n_event": 0,
+    "run_hash": "9efe2df156bfd7f5",
+    "updated_at": "2026-11-27 04:08:11"
+   },
+   {
+    "dataset": "auto_researcher/panel",
+    "market": "US",
+    "rule_id": "panel",
+    "last_bar_ts": 1795632660,
+    "n_signal": 195519,
+    "n_event": 0,
+    "run_hash": "c03d6251b3976d5f",
+    "updated_at": "2026-11-27 08:11:15"
+   }
+  ],
+  "conclusion": "운영에서 신규 입력→예산중단→다음 회차 평가 완료가 **같은 run_key**로 이어진 실측 사례: UP b266f34fa01f2001(11-26 07:38 budget_stop → 09:08 completed 272 → 이후 no_new_data 15회), KR 3b40f253fd1722e7(11-24 20:38 → 11-25 04:37 completed), 11-24·11-23에도 동일 패턴. 오늘은 13:00·13:22 ingest_partial(run_key null) → 13:52 timeout_guard → 14:22 적재 완료 후 DEV 서명 동일로 no_new_data(run_key cda3f9a88775be4e 유지)."
+ },
+ "rowid_middle_delete": {
+  "problem": "중간 rowid DELETE 는 MAX(rowid)·파일 크기·freelist 가 그대로일 수 있어 기존 4개 지표로는 못 잡는다",
+  "added_metrics": [
+   "PRAGMA freelist_count 증가",
+   "PRAGMA page_count 감소",
+   "고정 표본 종목 지문(행수·ts합, 검증 상한 ts 이하로 비교 → 신규 봉 오탐 없음)",
+   "파일 헤더 change counter·schema cookie(감사 기록)"
+  ],
+  "sample": {
+   "keys": 160,
+   "rotate": "04시 검증마다 연중일 % step 으로 구간 회전",
+   "cost": {
+    "spec_seconds": 2.77,
+    "compare_seconds": 0.047,
+    "scan_seconds": 0.067
+   }
+  },
+  "tests": {
+   "middle_delete": {
+    "all_pass": true,
+    "n": 5,
+    "cases": [
+     "verify_records_tripwires_and_sample",
+     "append_does_not_invalidate",
+     "invalidate_on_middle_row_delete_same_rowid_same_size",
+     "reverify_after_middle_delete",
+     "invalidate_on_bulk_middle_delete_freelist"
+    ]
+   },
+   "p94_regression": {
+    "all_pass": true,
+    "n": 10
+   },
+   "files": [
+    "research/test_p95_middle_delete.py",
+    "research/test_results/verify_p95_middle_delete_20261127.json",
+    "research/test_results/verify_p94_rowid_20261127.json"
+   ]
+  },
+  "activation": "다음 `--verify-counts`(04시) 부터 표본·트립와이어가 기록되고, 그 뒤 5분 게시 경로에서 검사된다"
+ },
+ "publication_check": {
+  "url": "https://raw.githubusercontent.com/mju1417-max/market-dashboard/main/monitor/latest.json",
+  "generated_at": "2026-11-27T14:15:29+09:00",
+  "kr": {
+   "candle_count_method": "rowid_max",
+   "candle_count_query": "SELECT MAX(rowid) FROM candles_1m",
+   "candle_count_verified_at": "2026-11-27T11:49:23+09:00",
+   "candle_count_verified_age_sec": 7855.2,
+   "candle_count_equals_count_star": true,
+   "candle_count_note": "MAX(rowid) — 행 삭제·압축(VACUUM)·DB 교체가 없으면 COUNT(*)와 같다. `--verify-counts` 일치 확인 시각·당시 rowid 를 함께 싣는다",
+   "candle_count_label": "빠른 참고값(MAX(rowid)) — COUNT(*) 와 다를 수 있다",
+   "candle_count_verified_invalidated": false,
+   "db_identity_now": {
+    "size": 513568768,
+    "size_mb": 489.8,
+    "mtime": 1795755409,
+    "inode": 18103507704896549037,
+    "device": 36
+   },
+   "candle_window_method": "stale_cache",
+   "candle_window_measured_at": "2026-11-27T10:57:02+09:00",
+   "candle_window_age_sec": 10995.6,
+   "candle_window_seconds": 3.01,
+   "candle_window_budget_s": 3.0,
+   "candle_window_error": "interrupted",
+   "candle_window_stale": true,
+   "candle_window_note": "MIN/MAX(ts_utc) 전 구간 스캔이 예산을 넘었다 — 직전 측정값을 나이와 함께 싣는다(신선도 주장에 쓰지 않는다)",
+   "rowid_max": 3522728
+  },
+  "us": {
+   "candle_count_method": "count_exact",
+   "candle_count_query": "SELECT COUNT(*) FROM candles_1m",
+   "candle_count_verified_at": "2026-11-27T11:49:34+09:00",
+   "candle_count_verified_age_sec": 7847.3,
+   "candle_count_equals_count_star": true,
+   "candle_count_note": "MAX(rowid) — 행 삭제·압축(VACUUM)·DB 교체가 없으면 COUNT(*)와 같다. `--verify-counts` 일치 확인 시각·당시 rowid 를 함께 싣는다",
+   "candle_count_label": "정확값(COUNT(*) · 검증 시점 2026-11-27T11:49:34+09:00)",
+   "candle_count_verified_invalidated": false,
+   "db_identity_now": {
+    "size": 306196480,
+    "size_mb": 292.0,
+    "mtime": 1795655973,
+    "inode": 11128289531483990457,
+    "device": 36
+   },
+   "candle_window_method": "stale_cache",
+   "candle_window_measured_at": "2026-11-27T13:40:29+09:00",
+   "candle_window_age_sec": 1192.3,
+   "candle_window_seconds": 3.0,
+   "candle_window_budget_s": 3.0,
+   "candle_window_error": "interrupted",
+   "candle_window_stale": true,
+   "candle_window_note": "MIN/MAX(ts_utc) 전 구간 스캔이 예산을 넘었다 — 직전 측정값을 나이와 함께 싣는다(신선도 주장에 쓰지 않는다)",
+   "rowid_max": 1996960
+  },
+  "upbit": {
+   "candle_count_method": "collector_stats_sum_saved",
+   "candle_count_query": "SUM(fetch_log.candles_saved) — 수집기 stats",
+   "candle_count_note": "수집기가 자기 회차에 남긴 SUM(candles_saved). COUNT(*) 고유 행 수가 아니므로 고유 행 수는 별도 실측이 필요하다",
+   "candle_window_method": "collector_stats",
+   "candle_window_measured_at": "2026-11-27T13:58:32.405744+09:00"
+  },
+  "candle_count_audit_kr": {
+   "db_file": "kr_1m.db",
+   "db_size": 517423104,
+   "db_mtime": 1795756304,
+   "universe_def": "fetch_log rows (감시 종목 1행/종목)",
+   "bars_query": "SELECT COUNT(*) FROM candles_1m",
+   "saved_query": "SELECT COALESCE(SUM(candles_saved),0) FROM fetch_log",
+   "bars_actual": {
+    "error": "OperationalError: interrupted",
+    "seconds": 2.56
+   },
+   "generated_at": "2026-11-27T14:15:25+09:00"
+  },
+  "finding": "`research.markets.<m>.candle_count_provenance` 에 MAX(rowid) 참고값 라벨 + 정확 COUNT(*) 검증 시각(KR 11:49:23·US 11:49:34) 이 실려 있다. 다만 `candle_count_audit.kr.bars_actual` 은 'OperationalError: interrupted'(예산 2.56초)로 실패해 그 블록에는 라벨·검증시각이 없고, UP 은 COUNT(*) 가 아니라 수집기 SUM(candles_saved) 이다."
+ },
+ "files": {
+  "new": [
+   "research/.p95_kr_split/p95_kr_split_test.py",
+   "research/.p95_kr_split/p95_kr_split_run.py",
+   "research/.p95_kr_split/verify_test.py",
+   "research/.p95_kr_split/verify_result.json",
+   "research/p95_rowid_patch.py",
+   "research/test_p95_middle_delete.py",
+   "research/p95_research_probe.py",
+   "research/evaluation_summaries/p95_research_runkey_20261127.json",
+   "research/test_results/verify_p95_middle_delete_20261127.json",
+   "research/p95_kr_gap_backfill.py"
+  ],
+  "modified": [
+   "research/monitor_research_20261120.py"
+  ],
+  "backups": [
+   "<WORKSPACE>/research/backups_95th/monitor_research_20261120.py.pre_95th_20261127T141305",
+   "<WORKSPACE>/research/backups_95th/p95_patch_20261127T141305.json"
+  ]
+ },
+ "limits": [
+  "분할 시험은 13:57 스냅숏 기준이다 — 실행 시점 스냅숏으로 다시 build·verify 해야 한다(러너가 자동 수행).",
+  "표본 지문은 검증 시점 상한(ts<=max)까지만 검사한다 — 검증 이후 새로 들어온 행의 삭제는 다음 정확 COUNT(*) 에서만 잡힌다.",
+  "512 MiB 초과 시 실제 동작(쓰기 실패인지·수집기 중단인지)은 이번에 확인하지 못했다.",
+  "오늘 운영 회차에서는 '새 DEV 입력 → 평가 완료'가 발생하지 않아(서명 동일) 그 경로는 11-26 이력으로만 증거가 있다."
+ ],
+ "cutover_execution": {
+  "executed_at_kst": "2026-11-27T15:42:08+09:00",
+  "approved_by": "정욱님 (steering: 장마감 직후 실행 / 505MiB 초과 시 장중 즉시)",
+  "reason": "15:26:16에 512.00 MiB(131,072페이지) 도달 후 쓰기 실패 → 15:19분 이후 수집 정지(실측)",
+  "preflight": {
+   "bytes": 536870912,
+   "mib": 512.0,
+   "rows": 3674053,
+   "symbols": 3123,
+   "min_kst": "2026-11-19T09:00:00",
+   "max_kst": "2026-11-27T15:19:00",
+   "quick_check": "ok",
+   "journal": false,
+   "wal": false,
+   "mtime_kst": "2026-11-27T15:41:19+09:00"
+  },
+  "snapshot": {
+   "path": "<WORKSPACE>/research/.p95_kr_split/work/kr_snapshot_20261127T153310.db",
+   "seconds": 8.03,
+   "mib": 512.0,
+   "rows": 3674053,
+   "receipts": 3251156,
+   "quick_check": "ok",
+   "fingerprint": "4df4dbf327ed9e1f85e3891c21397dc43cf198c41c156510688e2febd4afcd30",
+   "sha256": "a6347186f794283e7d2dc9a99e0ec13d4692aae72efb3bae5e07519943fca121"
+  },
+  "verify": {
+   "snap_keys": 3674053,
+   "split_keys": 3674053,
+   "overlap_live_hist": 0,
+   "missing_in_split": 0,
+   "extra_in_split": 0,
+   "fp_equal": true,
+   "fp_split_merged": "4df4dbf327ed9e1f85e3891c21397dc43cf198c41c156510688e2febd4afcd30",
+   "cursor_mismatch": 0,
+   "receipts_snapshot": 3251156,
+   "receipts_split": 3251156,
+   "receipt_first_mismatch": 0,
+   "schema_live_equal": true,
+   "PASS": true
+  },
+  "replace": {
+   "at_kst": "2026-11-27T15:42:08+09:00",
+   "precutover_path": "<WORKSPACE>/scheduled-actions/🇰🇷-한국주식-패턴-분석/state/archive/kr_1m_precutover_20261127T154207.db",
+   "precutover_sha256": "c0b395a2470858014179ba9de9c96dd799e6bca7cfe9391c58cf324269144362",
+   "hist_path": "<WORKSPACE>/scheduled-actions/🇰🇷-한국주식-패턴-분석/state/archive/kr_1m_hist_20261119_20261124_20261127T154207.db",
+   "hist_mib": 267.0,
+   "seconds": 0.0165,
+   "guard_summary": {
+    "mtime_stable": true,
+    "same_data_despite_mtime": false,
+    "rows_now": 3674053,
+    "rowid_now": 3674053,
+    "snapshot_rows": 3674053,
+    "journal": false,
+    "wal": false,
+    "pass": true
+   }
+  },
+  "manifest_parts": [
+   "kr_1m_hist_20261119_20261124_20261127T154207.db",
+   "kr_1m_hist_20261118_20261119.db",
+   "kr_1m_full_20261110_20261123.db"
+  ],
+  "post": {
+   "bytes": 256479232,
+   "mib": 244.6,
+   "pct_of_512mib": 47.77,
+   "rows": 1670813,
+   "symbols": 3123,
+   "receipts": 1670809,
+   "fetch_log": 3218,
+   "min_kst": "2026-11-19T15:00:00",
+   "max_kst": "2026-11-27T15:19:00",
+   "quick_check": "ok",
+   "journal": false,
+   "wal": false,
+   "mtime_kst": "2026-11-27T15:34:47+09:00",
+   "sha256": "1743e605bd00feb420d6c0eae7da603468e50b8a1b2b8c5e2ae6cb074cf6e712",
+   "remaining_mib_to_cap": 267.4,
+   "sessions_headroom": 3.34
+  },
+  "now": {
+   "at_kst": "2026-11-27T15:44:26+09:00",
+   "bytes": 258179072,
+   "mib": 246.22,
+   "pct_of_cap": 48.09,
+   "rows": 1682212,
+   "max_kst": "2026-11-27T15:41:00",
+   "pages": 63032,
+   "freelist": 0,
+   "headroom_mib": 265.78
+  },
+  "archive": {
+   "precutover": "<WORKSPACE>/scheduled-actions/🇰🇷-한국주식-패턴-분석/state/archive/kr_1m_precutover_20261127T154207.db",
+   "precutover_bytes": 536870912,
+   "hist_part": "<WORKSPACE>/scheduled-actions/🇰🇷-한국주식-패턴-분석/state/archive/kr_1m_hist_20261119_20261124_20261127T154207.db",
+   "hist_mib": 267.0
+  },
+  "collector_recovery": {
+   "check_cmd": "scheduled-action check scheduled-actions/🇰🇷-한국주식-패턴-분석",
+   "before": [
+    {
+     "at": "2026-11-27 15:36:15",
+     "result": "rc=2 (상한 도달 후 쓰기 실패)"
+    },
+    {
+     "at": "2026-11-27 15:41:19",
+     "result": "rc=2 (쓰기 실패)"
+    }
+   ],
+   "after": {
+    "at": "2026-11-27 15:43:22",
+    "result": "tg-sent 43s — 정상 회차",
+    "stdout": {
+     "universe_size": 3156,
+     "fetch_errors": 0,
+     "naver_rows": 52050,
+     "naver_errors": 0
+    }
+   },
+   "write_resume": {
+    "rows_after_cutover": 1682212,
+    "rows_at_cutover": 1670813,
+    "delta": 11399,
+    "max_ts": "2026-11-27T15:41:00",
+    "rows_latest": 1691232,
+    "max_ts_latest": "2026-11-27T15:44:00"
+   },
+   "union_view": {
+    "rows": 7723291,
+    "min_kst": "2026-11-10T09:00:00",
+    "max_kst": "2026-11-27T15:41:00",
+    "attach": [
+     "kr_1m_hist_20261119_20261124_20261127T154207.db",
+     "kr_1m_hist_20261118_20261119.db",
+     "kr_1m_full_20261110_20261123.db"
+    ]
+   },
+   "gap_note": "15:20~15:29 구간은 공백이 아니다 — 네이버 분봉 원천에도 연속 봉이 없다(005930: 15:00~15:19 20개 + 15:30 = 21개, DB 21개 일치; 15:20~15:30은 종가 동시호가 창). 백필 시도(p95_kr_gap_backfill.py --dry-run) 대상 150종목 전부 bars=0 → 쓰기 0.",
+   "after_rounds": [
+    {
+     "at": "2026-11-27 15:46:39",
+     "result": "quiet 43s"
+    },
+    {
+     "at": "2026-11-27 15:52:01",
+     "result": "tg-sent 57s"
+    }
+   ]
+  },
+  "final_state": {
+   "at_kst": "2026-11-27T15:54:50+09:00",
+   "bytes": 259571712,
+   "mib": 247.55,
+   "pct_of_cap": 48.35,
+   "headroom_mib": 264.45,
+   "rows": 1691232,
+   "max_rowid": 1691232,
+   "max_kst": "2026-11-27T15:44:00",
+   "symbols": 3123,
+   "receipts": 1690391,
+   "fetch_log": 3218,
+   "quick_check": "ok",
+   "quick_check_seconds": 8.1,
+   "pages": 63372,
+   "freelist": 0
+  },
+  "publish_auto_invalidation": {
+   "observed_at_kst": "2026-11-27T15:55:31+09:00",
+   "published_generated_at": "2026-11-27T15:55:31+09:00",
+   "candle_count": 1691232,
+   "verified_invalidated": true,
+   "reason": "rowid_decreased",
+   "invalidated_at": "2026-11-27T15:55:17+09:00",
+   "label": "빠른 참고값(MAX(rowid)) — COUNT(*) 와 다를 수 있다",
+   "note": "절체로 직전 검증값이 자동 무효화됐다 — 합성 케이스가 아닌 실제 사건 증거"
+  }
+ }
+}

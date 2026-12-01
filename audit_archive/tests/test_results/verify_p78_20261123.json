@@ -1,0 +1,146 @@
+{
+ "generated_kst": "2026-11-23 23:35:44",
+ "note": "P78 독립 오라클. 동어반복(같은 식 재계산) 대신 합성 오라클·실데이터 조작으로 검증.",
+ "total": 7,
+ "passed": 7,
+ "failed": 0,
+ "tests": [
+  {
+   "id": "O1",
+   "name": "미래봉 조작 시 신호시점 특징·시장중앙 불변 (leaky는 변해야 검출력 있음)",
+   "pass_": true,
+   "detail": {
+    "diff": {
+     "ret_5": 0.0,
+     "ret_30": 0.0,
+     "ret_60": 0.0,
+     "rng_60": 0.0,
+     "pos240": 0.0,
+     "volx_5": 0.0,
+     "tv_z2": 0.0,
+     "slope_60": 0.0,
+     "mkt30": 0.0,
+     "mkt60": 0.0
+    },
+    "leaky_med30_before": 0.051457,
+    "leaky_med30_after": 0.051463,
+    "leaky_changed": true
+   }
+  },
+  {
+   "id": "O2",
+   "name": "2분 간격 봉에서 60분 창은 30봉·60분 이내에서 끊김(i+60봉=120분과 구분)",
+   "pass_": true,
+   "detail": {
+    "obs_bars": 30,
+    "span_min": 59.0,
+    "old_index_based_minutes": 119.0,
+    "label_status": "OK",
+    "label_obs": 30
+   }
+  },
+  {
+   "id": "O3",
+   "name": "장 초반(KR 09:05·US 09:35·UP 00:05) 직전 세션 히스토리로 이력·거래대금·5분 수익률 살아있음",
+   "pass_": true,
+   "detail": {
+    "KR": {
+     "target_minute": 545,
+     "idx": 785,
+     "bars": 786,
+     "hist_ok": true,
+     "ret_5": -0.42755,
+     "ret_30_at_open": null,
+     "ret_30_35min_later": -1.23942,
+     "turnover": 3013787640619.3203,
+     "day_min": 545.0
+    },
+    "US": {
+     "target_minute": 575,
+     "idx": 785,
+     "bars": 786,
+     "hist_ok": true,
+     "ret_5": -0.42755,
+     "ret_30_at_open": null,
+     "ret_30_35min_later": -1.23942,
+     "turnover": 3013787640619.3203,
+     "day_min": 575.0
+    },
+    "UP": {
+     "target_minute": 5,
+     "idx": 2885,
+     "bars": 2886,
+     "hist_ok": true,
+     "ret_5": -0.49294,
+     "ret_30_at_open": -0.45587,
+     "ret_30_35min_later": -0.45587,
+     "turnover": 3004225626983.625,
+     "day_min": 5.0
+    }
+   }
+  },
+  {
+   "id": "O4",
+   "name": "조기폐장(12:00) 창은 CENSORED, 청산은 세션종료 가격·시각으로 강제(미래 관측 없음)",
+   "pass_": true,
+   "detail": {
+    "session_end_kst": "11-19 12:00",
+    "h60": "CENSORED",
+    "h120": "CENSORED",
+    "exit_reason": "SESSION_END",
+    "exit_hold_min": 29.0,
+    "exit_ts_kst": "11-19 12:00"
+   }
+  },
+  {
+   "id": "O5",
+   "name": "학습구간 고정 임계값(q80)·비용 차감·자본 복리·실현MDD·발송1건당 순손익 산술 일치",
+   "pass_": true,
+   "detail": {
+    "thr": 0.7988,
+    "oos_share_above_thr": 0.195,
+    "portfolio_return_impl": 0.32498,
+    "portfolio_return_calc": 0.325,
+    "mdd_impl": 0.832496,
+    "mdd_calc": 0.8325,
+    "mean_net_impl": 0.142857,
+    "mean_net_calc": 0.1429,
+    "net_per_sent_pct_calc": 0.1429,
+    "pnl_per_sent_capital_calc": 0.046426,
+    "units": {
+     "net_per_sent_pct": "거래수익률 %p/발송",
+     "pnl_per_sent_capital": "자본손익(초기자본 100)/발송"
+    }
+   }
+  },
+  {
+   "id": "O6",
+   "name": "동일 1분봉 TP·SL 동시 터치 → AMBIGUOUS_ORDER 분리 + 보수(SL)·TP우선 결과 병기",
+   "pass_": true,
+   "detail": {
+    "reason": "AMBIGUOUS_ORDER",
+    "conservative_net": -1.5,
+    "tp_first_net": 2.0
+   }
+  },
+  {
+   "id": "O7",
+   "name": "실데이터(최다봉 KR 종목) 미래봉 5배 조작에도 신호시점 특징 불변",
+   "pass_": true,
+   "detail": {
+    "symbol": "133690.KS",
+    "idx": 2169,
+    "diffs": {
+     "ret_30": 0.0,
+     "ret_60": 0.0,
+     "rng_120": 0.0,
+     "pos240": 0.0,
+     "volx_15": 0.0,
+     "tv_z2": 0.0,
+     "slope_60": 0.0,
+     "ipos": 0.0
+    }
+   }
+  }
+ ]
+}

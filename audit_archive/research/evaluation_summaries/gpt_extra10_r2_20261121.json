@@ -1,0 +1,1051 @@
+{
+ "generated_at": "2026-11-21T22:46:45+09:00",
+ "task": "GPT 추가10요구 R2 (요구 5·8·9)",
+ "model_version": "p54-r2/1.0.0",
+ "split": {
+  "train_end": "2026-11-14T06:30:00+09:00",
+  "fit_end": "2026-11-14T05:30:00+09:00",
+  "oos_start": "2026-11-14T08:05:00+09:00",
+  "train_rows": 126843,
+  "train_pos": 2050,
+  "train_days": 4.934,
+  "oos_rows": 207200,
+  "oos_pos": 5134,
+  "gap_min": 95,
+  "leak_guard": "학습 라벨(다음 60분)이 학습구간을 넘지 않게 fit_end=train_end-60분; OOS 시작 전 95분 공백. 점수·문턱·파라미터는 학습구간만 사용."
+ },
+ "detector": {
+  "model": "lightgbm",
+  "cut": 0.004124,
+  "holdout_auc": {
+   "logistic_v17": 0.8025,
+   "lightgbm": 0.8324
+  },
+  "oos_alerts": 1920
+ },
+ "req5": {
+  "selected": [
+   "tp3_sl2_h60",
+   "tp5_sl3_h60_trend5",
+   "tp4_sl25_h60",
+   "base_tp5_sl3_h60"
+  ],
+  "baseline": {
+   "net_mean_pct": -1.0192,
+   "net_sum_pct": -1956.81,
+   "sl_first_rate": 0.5906,
+   "surge_retention": 0.3914,
+   "mdd_pct": 38.172,
+   "priced": 1920
+  },
+  "selected_oos": {
+   "tp3_sl2_h60": {
+    "net_mean_pct": -0.8982,
+    "net_sum_pct": -1724.58,
+    "sl_first_rate": 0.5459,
+    "surge_retention": 0.1685,
+    "mdd_pct": 41.945,
+    "delta": {
+     "net_mean_delta": 0.121,
+     "net_sum_delta": 232.23,
+     "retention_delta": -0.2229,
+     "tail_delta": 1.0
+    }
+   },
+   "tp5_sl3_h60_trend5": {
+    "net_mean_pct": -0.8222,
+    "net_sum_pct": -1578.62,
+    "sl_first_rate": 0.5906,
+    "surge_retention": 0.0969,
+    "mdd_pct": 49.831,
+    "delta": {
+     "net_mean_delta": 0.197,
+     "net_sum_delta": 378.19,
+     "retention_delta": -0.2945,
+     "tail_delta": 0.5347
+    }
+   },
+   "tp4_sl25_h60": {
+    "net_mean_pct": -0.928,
+    "net_sum_pct": -1781.82,
+    "sl_first_rate": 0.5547,
+    "surge_retention": 0.2697,
+    "mdd_pct": 40.41,
+    "delta": {
+     "net_mean_delta": 0.0912,
+     "net_sum_delta": 174.99,
+     "retention_delta": -0.1217,
+     "tail_delta": 0.5
+    }
+   },
+   "base_tp5_sl3_h60": {
+    "net_mean_pct": -1.0192,
+    "net_sum_pct": -1956.81,
+    "sl_first_rate": 0.5906,
+    "surge_retention": 0.3914,
+    "mdd_pct": 38.172,
+    "delta": {
+     "net_mean_delta": 0.0,
+     "net_sum_delta": 0.0,
+     "retention_delta": 0.0,
+     "tail_delta": 0.0
+    }
+   }
+  },
+  "verdict": {
+   "basis": "OOS 평균 순손익(비용 후, 기준 +5/-3/60 대비)",
+   "improved": [
+    "tp3_sl2_h60",
+    "tp5_sl3_h60_trend5",
+    "tp4_sl25_h60"
+   ],
+   "note": "기준 대비 손실 축소(전부 음수): tp3_sl2_h60, tp5_sl3_h60_trend5, tp4_sl25_h60",
+   "base_net_mean": -1.0192,
+   "all_negative": true
+  }
+ },
+ "req8": {
+  "pool": 1920,
+  "rules": {
+   "fifo": {
+    "label": "선착순(FIFO)",
+    "s1": {
+     "filled": 252,
+     "net_sum_pct": -195.94,
+     "net_mean_pct": -0.7775,
+     "win_rate": 0.3492,
+     "final_equity": 8040629.0,
+     "return_pct": -19.594,
+     "mdd_krw": 2016966.0,
+     "mdd_pct": 20.125,
+     "capital_util": 0.8241,
+     "dropped": 1668,
+     "dropped_surge": 266,
+     "max_concurrent": 1,
+     "ci": {
+      "n": 252,
+      "groups": 57,
+      "mean": -0.7775,
+      "ci95": [
+       -1.1944,
+       -0.4171
+      ]
+     },
+     "drop_reasons": {
+      "no_slot": 671,
+      "holding_same_symbol": 181,
+      "stale": 320,
+      "cooldown": 496
+     }
+    },
+    "s3": {
+     "filled": 483,
+     "net_sum_pct": -358.34,
+     "net_mean_pct": -0.7419,
+     "win_rate": 0.3375,
+     "final_equity": 6416581.0,
+     "return_pct": -35.834,
+     "mdd_krw": 3656018.0,
+     "mdd_pct": 36.297,
+     "capital_util": 0.5329,
+     "dropped": 1437,
+     "dropped_surge": 241,
+     "max_concurrent": 3,
+     "ci": {
+      "n": 483,
+      "groups": 79,
+      "mean": -0.7419,
+      "ci95": [
+       -1.0254,
+       -0.4593
+      ]
+     },
+     "drop_reasons": {
+      "holding_same_symbol": 325,
+      "cooldown": 761,
+      "stale": 265,
+      "no_slot": 86
+     }
+    },
+    "s5": {
+     "filled": 545,
+     "net_sum_pct": -498.11,
+     "net_mean_pct": -0.914,
+     "win_rate": 0.3211,
+     "final_equity": 5018886.0,
+     "return_pct": -49.811,
+     "mdd_krw": 5053778.0,
+     "mdd_pct": 50.174,
+     "capital_util": 0.3611,
+     "dropped": 1375,
+     "dropped_surge": 235,
+     "max_concurrent": 5,
+     "ci": {
+      "n": 545,
+      "groups": 84,
+      "mean": -0.914,
+      "ci95": [
+       -1.2123,
+       -0.623
+      ]
+     },
+     "drop_reasons": {
+      "holding_same_symbol": 333,
+      "cooldown": 797,
+      "stale": 232,
+      "no_slot": 13
+     }
+    }
+   },
+   "prob": {
+    "label": "급등확률 순위",
+    "s1": {
+     "filled": 237,
+     "net_sum_pct": -182.79,
+     "net_mean_pct": -0.7713,
+     "win_rate": 0.346,
+     "final_equity": 8172093.0,
+     "return_pct": -18.279,
+     "mdd_krw": 1827907.0,
+     "mdd_pct": 18.279,
+     "capital_util": 0.7559,
+     "dropped": 1683,
+     "dropped_surge": 268,
+     "max_concurrent": 1,
+     "ci": {
+      "n": 237,
+      "groups": 56,
+      "mean": -0.7713,
+      "ci95": [
+       -1.358,
+       -0.2591
+      ]
+     },
+     "drop_reasons": {
+      "no_slot": 688,
+      "holding_same_symbol": 222,
+      "stale": 344,
+      "cooldown": 429
+     }
+    },
+    "s3": {
+     "filled": 469,
+     "net_sum_pct": -374.91,
+     "net_mean_pct": -0.7994,
+     "win_rate": 0.339,
+     "final_equity": 6250851.0,
+     "return_pct": -37.491,
+     "mdd_krw": 3859260.0,
+     "mdd_pct": 38.172,
+     "capital_util": 0.523,
+     "dropped": 1451,
+     "dropped_surge": 242,
+     "max_concurrent": 3,
+     "ci": {
+      "n": 469,
+      "groups": 76,
+      "mean": -0.7994,
+      "ci95": [
+       -1.1008,
+       -0.4939
+      ]
+     },
+     "drop_reasons": {
+      "holding_same_symbol": 404,
+      "cooldown": 659,
+      "stale": 284,
+      "no_slot": 104
+     }
+    },
+    "s5": {
+     "filled": 539,
+     "net_sum_pct": -470.81,
+     "net_mean_pct": -0.8735,
+     "win_rate": 0.3265,
+     "final_equity": 5291914.0,
+     "return_pct": -47.081,
+     "mdd_krw": 4808943.0,
+     "mdd_pct": 47.765,
+     "capital_util": 0.3649,
+     "dropped": 1381,
+     "dropped_surge": 235,
+     "max_concurrent": 5,
+     "ci": {
+      "n": 539,
+      "groups": 82,
+      "mean": -0.8735,
+      "ci95": [
+       -1.1651,
+       -0.5913
+      ]
+     },
+     "drop_reasons": {
+      "holding_same_symbol": 421,
+      "cooldown": 698,
+      "stale": 242,
+      "no_slot": 20
+     }
+    }
+   },
+   "spread_adj": {
+    "label": "스프레드차감 점수",
+    "s1": {
+     "filled": 236,
+     "net_sum_pct": -165.41,
+     "net_mean_pct": -0.7009,
+     "win_rate": 0.3432,
+     "final_equity": 8345872.0,
+     "return_pct": -16.541,
+     "mdd_krw": 1702094.0,
+     "mdd_pct": 16.94,
+     "capital_util": 0.7559,
+     "dropped": 1684,
+     "dropped_surge": 269,
+     "max_concurrent": 1,
+     "ci": {
+      "n": 236,
+      "groups": 54,
+      "mean": -0.7009,
+      "ci95": [
+       -1.2037,
+       -0.2322
+      ]
+     },
+     "drop_reasons": {
+      "holding_same_symbol": 216,
+      "cooldown": 405,
+      "stale": 345,
+      "no_slot": 718
+     }
+    },
+    "s3": {
+     "filled": 467,
+     "net_sum_pct": -379.77,
+     "net_mean_pct": -0.8132,
+     "win_rate": 0.3298,
+     "final_equity": 6202348.0,
+     "return_pct": -37.977,
+     "mdd_krw": 3882034.0,
+     "mdd_pct": 38.496,
+     "capital_util": 0.5222,
+     "dropped": 1453,
+     "dropped_surge": 241,
+     "max_concurrent": 3,
+     "ci": {
+      "n": 467,
+      "groups": 77,
+      "mean": -0.8132,
+      "ci95": [
+       -1.1206,
+       -0.5235
+      ]
+     },
+     "drop_reasons": {
+      "holding_same_symbol": 413,
+      "cooldown": 644,
+      "stale": 293,
+      "no_slot": 103
+     }
+    },
+    "s5": {
+     "filled": 539,
+     "net_sum_pct": -449.45,
+     "net_mean_pct": -0.8339,
+     "win_rate": 0.3321,
+     "final_equity": 5505465.0,
+     "return_pct": -44.945,
+     "mdd_krw": 4572008.0,
+     "mdd_pct": 45.411,
+     "capital_util": 0.3643,
+     "dropped": 1381,
+     "dropped_surge": 235,
+     "max_concurrent": 5,
+     "ci": {
+      "n": 539,
+      "groups": 83,
+      "mean": -0.8339,
+      "ci95": [
+       -1.13,
+       -0.5371
+      ]
+     },
+     "drop_reasons": {
+      "holding_same_symbol": 423,
+      "cooldown": 702,
+      "stale": 238,
+      "no_slot": 18
+     }
+    }
+   },
+   "risk_adj": {
+    "label": "위험조정 기대수익",
+    "s1": {
+     "filled": 221,
+     "net_sum_pct": -193.22,
+     "net_mean_pct": -0.8743,
+     "win_rate": 0.3213,
+     "final_equity": 8067793.0,
+     "return_pct": -19.322,
+     "mdd_krw": 1932207.0,
+     "mdd_pct": 19.322,
+     "capital_util": 0.7707,
+     "dropped": 1699,
+     "dropped_surge": 276,
+     "max_concurrent": 1,
+     "ci": {
+      "n": 221,
+      "groups": 54,
+      "mean": -0.8743,
+      "ci95": [
+       -1.4141,
+       -0.384
+      ]
+     },
+     "drop_reasons": {
+      "no_slot": 820,
+      "holding_same_symbol": 233,
+      "stale": 338,
+      "cooldown": 308
+     }
+    },
+    "s3": {
+     "filled": 463,
+     "net_sum_pct": -366.49,
+     "net_mean_pct": -0.7915,
+     "win_rate": 0.3305,
+     "final_equity": 6335135.0,
+     "return_pct": -36.649,
+     "mdd_krw": 3712831.0,
+     "mdd_pct": 36.951,
+     "capital_util": 0.5237,
+     "dropped": 1457,
+     "dropped_surge": 244,
+     "max_concurrent": 3,
+     "ci": {
+      "n": 463,
+      "groups": 76,
+      "mean": -0.7915,
+      "ci95": [
+       -1.0618,
+       -0.5399
+      ]
+     },
+     "drop_reasons": {
+      "holding_same_symbol": 414,
+      "cooldown": 626,
+      "stale": 303,
+      "no_slot": 114
+     }
+    },
+    "s5": {
+     "filled": 541,
+     "net_sum_pct": -475.19,
+     "net_mean_pct": -0.8784,
+     "win_rate": 0.3161,
+     "final_equity": 5248089.0,
+     "return_pct": -47.519,
+     "mdd_krw": 4828020.0,
+     "mdd_pct": 47.932,
+     "capital_util": 0.3657,
+     "dropped": 1379,
+     "dropped_surge": 234,
+     "max_concurrent": 5,
+     "ci": {
+      "n": 541,
+      "groups": 84,
+      "mean": -0.8784,
+      "ci95": [
+       -1.1786,
+       -0.5901
+      ]
+     },
+     "drop_reasons": {
+      "holding_same_symbol": 420,
+      "cooldown": 711,
+      "stale": 235,
+      "no_slot": 13
+     }
+    }
+   },
+   "corr_aware": {
+    "label": "상관관계 인식",
+    "s1": {
+     "filled": 237,
+     "net_sum_pct": -182.79,
+     "net_mean_pct": -0.7713,
+     "win_rate": 0.346,
+     "final_equity": 8172093.0,
+     "return_pct": -18.279,
+     "mdd_krw": 1827907.0,
+     "mdd_pct": 18.279,
+     "capital_util": 0.7559,
+     "dropped": 1683,
+     "dropped_surge": 268,
+     "max_concurrent": 1,
+     "ci": {
+      "n": 237,
+      "groups": 56,
+      "mean": -0.7713,
+      "ci95": [
+       -1.358,
+       -0.2591
+      ]
+     },
+     "drop_reasons": {
+      "no_slot": 688,
+      "holding_same_symbol": 222,
+      "stale": 344,
+      "cooldown": 429
+     }
+    },
+    "s3": {
+     "filled": 468,
+     "net_sum_pct": -355.25,
+     "net_mean_pct": -0.7591,
+     "win_rate": 0.3462,
+     "final_equity": 6447537.0,
+     "return_pct": -35.525,
+     "mdd_krw": 3662573.0,
+     "mdd_pct": 36.227,
+     "capital_util": 0.5247,
+     "dropped": 1452,
+     "dropped_surge": 243,
+     "max_concurrent": 3,
+     "ci": {
+      "n": 468,
+      "groups": 75,
+      "mean": -0.7591,
+      "ci95": [
+       -1.0809,
+       -0.4495
+      ]
+     },
+     "drop_reasons": {
+      "holding_same_symbol": 410,
+      "cooldown": 650,
+      "stale": 287,
+      "no_slot": 105
+     }
+    },
+    "s5": {
+     "filled": 539,
+     "net_sum_pct": -465.5,
+     "net_mean_pct": -0.8636,
+     "win_rate": 0.3284,
+     "final_equity": 5345040.0,
+     "return_pct": -46.55,
+     "mdd_krw": 4755817.0,
+     "mdd_pct": 47.237,
+     "capital_util": 0.3644,
+     "dropped": 1381,
+     "dropped_surge": 235,
+     "max_concurrent": 5,
+     "ci": {
+      "n": 539,
+      "groups": 82,
+      "mean": -0.8636,
+      "ci95": [
+       -1.1684,
+       -0.5779
+      ]
+     },
+     "drop_reasons": {
+      "holding_same_symbol": 428,
+      "cooldown": 695,
+      "stale": 239,
+      "no_slot": 19
+     }
+    }
+   }
+  },
+  "budget_sensitivity": {
+   "fifo_s1": {
+    "filled": 120,
+    "net_sum_pct": -116.43,
+    "mdd_pct": 11.986,
+    "capital_util": 0.4202,
+    "dropped_surge": 288,
+    "return_pct": -11.643
+   },
+   "fifo_s3": {
+    "filled": 120,
+    "net_sum_pct": -63.36,
+    "mdd_pct": 8.09,
+    "capital_util": 0.1425,
+    "dropped_surge": 289,
+    "return_pct": -6.336
+   },
+   "fifo_s5": {
+    "filled": 120,
+    "net_sum_pct": -71.83,
+    "mdd_pct": 8.388,
+    "capital_util": 0.0878,
+    "dropped_surge": 290,
+    "return_pct": -7.183
+   },
+   "prob_s1": {
+    "filled": 120,
+    "net_sum_pct": -110.29,
+    "mdd_pct": 12.319,
+    "capital_util": 0.4191,
+    "dropped_surge": 291,
+    "return_pct": -11.029
+   },
+   "prob_s3": {
+    "filled": 120,
+    "net_sum_pct": -59.57,
+    "mdd_pct": 7.706,
+    "capital_util": 0.1445,
+    "dropped_surge": 288,
+    "return_pct": -5.957
+   },
+   "prob_s5": {
+    "filled": 120,
+    "net_sum_pct": -56.28,
+    "mdd_pct": 6.801,
+    "capital_util": 0.088,
+    "dropped_surge": 289,
+    "return_pct": -5.628
+   }
+  },
+  "verdict": {
+   "best_rule_3slot": "corr_aware",
+   "best_net_sum": -355.25,
+   "best_mdd": 36.227,
+   "best_return_pct": -35.525,
+   "rule_dispersion": {
+    "s1": 30.53,
+    "s3": 24.52,
+    "s5": 48.66
+   },
+   "note": "선택규칙 간 차이는 슬롯이 병목일 때만 발생. 15/일 예산에서는 대부분 소멸."
+  }
+ },
+ "req9": {
+  "verdict": "all_failed_oos",
+  "survivors": [],
+  "families": {
+   "trend_continuation": {
+    "label": "초기 형성 후 추세지속",
+    "best_train": {
+     "params": {
+      "family": "trend_continuation",
+      "ret15": [
+       "q",
+       0.7
+      ],
+      "ret5": [
+       "q",
+       0.5
+      ],
+      "near_high": [
+       "a",
+       -0.005
+      ],
+      "ret60_max": [
+       "q",
+       0.7
+      ]
+     },
+     "thr": {
+      "ret15": 0.002205122262239456,
+      "ret5": 0.0,
+      "near_high": -0.005,
+      "ret60_max": 0.004201680887490511
+     },
+     "n_train": 1680,
+     "train_priced": 1680,
+     "train_net_mean": -0.4217,
+     "train_net_sum": -708.49,
+     "train_win": 0.2554
+    },
+    "oos": {
+     "label": "trend_continuation",
+     "signals": 1673,
+     "priced": 1673,
+     "unfilled": 0,
+     "unfilled_rate": 0.0,
+     "gross_mean_pct": -0.1836,
+     "net_mean_pct": -0.5785,
+     "net_median_pct": -0.5186,
+     "net_sum_pct": -967.77,
+     "net_worst_mean_pct": -0.7805,
+     "win_rate": 0.2014,
+     "net_p05": -2.2344,
+     "net_p01": -3.3613,
+     "net_min": -4.1943,
+     "loss_ge3_pct": 0.0185,
+     "sl_first_rate": 0.0,
+     "both_touched": 2,
+     "stop_share": 0.0173,
+     "target_share": 0.0137,
+     "timeout_share": 0.9689,
+     "avg_hold_min": 58.04,
+     "surge_trades": 23,
+     "surge_retention": 0.6828,
+     "exit_mix": {
+      "timeout": 1621,
+      "stop": 29,
+      "target": 23
+     },
+     "ci": {
+      "n": 1673,
+      "groups": 161,
+      "mean": -0.5785,
+      "ci95": [
+       -0.6601,
+       -0.5083
+      ]
+     }
+    },
+    "portfolio": {
+     "filled": 295,
+     "dropped": 1378,
+     "dropped_surge": 4,
+     "net_sum_pct": -127.21,
+     "net_mean_pct": -0.4312,
+     "return_pct": -12.721,
+     "mdd_pct": 13.444,
+     "mdd_krw": 1351226.0,
+     "capital_util": 0.5119,
+     "final_equity": 8727913.0,
+     "drop_reasons": {
+      "holding_same_symbol": 175,
+      "stale": 452,
+      "no_slot": 745,
+      "cooldown": 6
+     }
+    },
+    "judgement": "failed_oos"
+   },
+   "rs_breakout_turnover": {
+    "label": "상대강도 돌파+거래대금 확장",
+    "best_train": {
+     "params": {
+      "family": "rs_breakout_turnover",
+      "rel60": [
+       "q",
+       0.8
+      ],
+      "tv_accel": [
+       "q",
+       0.6
+      ],
+      "near_high": [
+       "a",
+       -0.005
+      ]
+     },
+     "thr": {
+      "rel60": 0.006167776696383958,
+      "tv_accel": 0.7928141355514527,
+      "near_high": -0.005
+     },
+     "n_train": 2770,
+     "train_priced": 2770,
+     "train_net_mean": -0.6364,
+     "train_net_sum": -1762.73,
+     "train_win": 0.2697
+    },
+    "oos": {
+     "label": "rs_breakout_turnover",
+     "signals": 3861,
+     "priced": 3861,
+     "unfilled": 0,
+     "unfilled_rate": 0.0,
+     "gross_mean_pct": -0.1568,
+     "net_mean_pct": -0.6086,
+     "net_median_pct": -0.6469,
+     "net_sum_pct": -2349.9,
+     "net_worst_mean_pct": -0.8501,
+     "win_rate": 0.2743,
+     "net_p05": -3.4742,
+     "net_p01": -4.0915,
+     "net_min": -4.9413,
+     "loss_ge3_pct": 0.1077,
+     "sl_first_rate": 0.2727,
+     "both_touched": 33,
+     "stop_share": 0.0948,
+     "target_share": 0.0534,
+     "timeout_share": 0.8519,
+     "avg_hold_min": 54.51,
+     "surge_trades": 215,
+     "surge_retention": 0.584,
+     "exit_mix": {
+      "stop": 366,
+      "timeout": 3289,
+      "target": 206
+     },
+     "ci": {
+      "n": 3861,
+      "groups": 205,
+      "mean": -0.6086,
+      "ci95": [
+       -0.7316,
+       -0.4822
+      ]
+     }
+    },
+    "portfolio": {
+     "filled": 540,
+     "dropped": 3321,
+     "dropped_surge": 65,
+     "net_sum_pct": -404.24,
+     "net_mean_pct": -0.7486,
+     "return_pct": -40.424,
+     "mdd_pct": 40.424,
+     "mdd_krw": 4042361.0,
+     "capital_util": 0.8245,
+     "final_equity": 5957639.0,
+     "drop_reasons": {
+      "holding_same_symbol": 666,
+      "cooldown": 63,
+      "no_slot": 1621,
+      "stale": 971
+     }
+    },
+    "judgement": "failed_oos"
+   },
+   "post_crash_rebound": {
+    "label": "급락 후 반등",
+    "best_train": {
+     "params": {
+      "family": "post_crash_rebound",
+      "ret60_max": [
+       "a",
+       -0.04
+      ],
+      "dist_high_max": [
+       "a",
+       -0.1
+      ],
+      "wick": [
+       "q",
+       0.5
+      ]
+     },
+     "thr": {
+      "ret60_max": -0.04,
+      "dist_high_max": -0.1,
+      "wick": 0.5
+     },
+     "n_train": 215,
+     "train_priced": 215,
+     "train_net_mean": -0.1138,
+     "train_net_sum": -24.46,
+     "train_win": 0.4186
+    },
+    "oos": {
+     "label": "post_crash_rebound",
+     "signals": 755,
+     "priced": 755,
+     "unfilled": 0,
+     "unfilled_rate": 0.0,
+     "gross_mean_pct": -0.083,
+     "net_mean_pct": -0.7025,
+     "net_median_pct": -1.028,
+     "net_sum_pct": -530.42,
+     "net_worst_mean_pct": -1.0506,
+     "win_rate": 0.3629,
+     "net_p05": -4.028,
+     "net_p01": -4.1943,
+     "net_min": -4.4638,
+     "loss_ge3_pct": 0.3536,
+     "sl_first_rate": 0.6,
+     "both_touched": 15,
+     "stop_share": 0.351,
+     "target_share": 0.1338,
+     "timeout_share": 0.5152,
+     "avg_hold_min": 43.87,
+     "surge_trades": 110,
+     "surge_retention": 0.5973,
+     "exit_mix": {
+      "stop": 265,
+      "timeout": 389,
+      "target": 101
+     },
+     "ci": {
+      "n": 755,
+      "groups": 79,
+      "mean": -0.7025,
+      "ci95": [
+       -1.1276,
+       -0.3074
+      ]
+     }
+    },
+    "portfolio": {
+     "filled": 213,
+     "dropped": 542,
+     "dropped_surge": 26,
+     "net_sum_pct": -139.44,
+     "net_mean_pct": -0.6546,
+     "return_pct": -13.944,
+     "mdd_pct": 13.944,
+     "mdd_krw": 1394364.0,
+     "capital_util": 0.2845,
+     "final_equity": 8605636.0,
+     "drop_reasons": {
+      "holding_same_symbol": 177,
+      "stale": 193,
+      "cooldown": 126,
+      "no_slot": 46
+     }
+    },
+    "judgement": "failed_oos"
+   },
+   "trend_persistence_volume": {
+    "label": "15~120분 추세지속+거래량 재확장",
+    "best_train": {
+     "params": {
+      "family": "trend_persistence_volume",
+      "ret60": [
+       "q",
+       0.7
+      ],
+      "ret30": [
+       "q",
+       0.6
+      ],
+      "rvol": [
+       "q",
+       0.6
+      ]
+     },
+     "thr": {
+      "ret60": 0.004201680887490511,
+      "ret30": 0.00037141819484532557,
+      "rvol": 1.0142931699752809
+     },
+     "n_train": 12762,
+     "train_priced": 12762,
+     "train_net_mean": -0.5967,
+     "train_net_sum": -7615.69,
+     "train_win": 0.2789
+    },
+    "oos": {
+     "label": "trend_persistence_volume",
+     "signals": 20978,
+     "priced": 20974,
+     "unfilled": 4,
+     "unfilled_rate": 0.0002,
+     "gross_mean_pct": -0.1496,
+     "net_mean_pct": -0.6396,
+     "net_median_pct": -0.7305,
+     "net_sum_pct": -13415.82,
+     "net_worst_mean_pct": -0.9023,
+     "win_rate": 0.2795,
+     "net_p05": -3.5328,
+     "net_p01": -4.0915,
+     "net_min": -4.9413,
+     "loss_ge3_pct": 0.1183,
+     "sl_first_rate": 0.4186,
+     "both_touched": 258,
+     "stop_share": 0.1064,
+     "target_share": 0.0556,
+     "timeout_share": 0.838,
+     "avg_hold_min": 53.4,
+     "surge_trades": 1274,
+     "surge_retention": 0.5405,
+     "exit_mix": {
+      "timeout": 17577,
+      "stop": 2231,
+      "target": 1166,
+      "no_exit_bar": 2,
+      "no_fill": 2
+     },
+     "ci": {
+      "n": 20974,
+      "groups": 228,
+      "mean": -0.6396,
+      "ci95": [
+       -0.72,
+       -0.5665
+      ]
+     }
+    },
+    "portfolio": {
+     "filled": 774,
+     "dropped": 20204,
+     "dropped_surge": 559,
+     "net_sum_pct": -682.75,
+     "net_mean_pct": -0.8821,
+     "return_pct": -68.275,
+     "mdd_pct": 68.722,
+     "mdd_krw": 6936760.0,
+     "capital_util": 1.0173,
+     "final_equity": 3172493.0,
+     "drop_reasons": {
+      "cooldown": 917,
+      "holding_same_symbol": 1731,
+      "no_slot": 11822,
+      "stale": 5734
+     }
+    },
+    "judgement": "failed_oos"
+   }
+  },
+  "baseline": {
+   "stats": {
+    "label": "pre_surge_detector",
+    "signals": 1920,
+    "priced": 1920,
+    "unfilled": 0,
+    "unfilled_rate": 0.0,
+    "gross_mean_pct": -0.3493,
+    "net_mean_pct": -1.0192,
+    "net_median_pct": -2.5389,
+    "net_sum_pct": -1956.81,
+    "net_worst_mean_pct": -1.3991,
+    "win_rate": 0.3135,
+    "net_p05": -4.1943,
+    "net_p01": -4.1943,
+    "net_min": -4.4638,
+    "loss_ge3_pct": 0.4891,
+    "sl_first_rate": 0.5906,
+    "both_touched": 171,
+    "stop_share": 0.4766,
+    "target_share": 0.1995,
+    "timeout_share": 0.324,
+    "avg_hold_min": 32.8,
+    "surge_trades": 484,
+    "surge_retention": 0.3914,
+    "exit_mix": {
+     "timeout": 622,
+     "stop": 915,
+     "target": 383
+    },
+    "ci": {
+     "n": 1920,
+     "groups": 86,
+     "mean": -1.0192,
+     "ci95": [
+      -1.3397,
+      -0.6821
+     ]
+    }
+   },
+   "portfolio": {
+    "filled": 469,
+    "net_sum_pct": -374.91,
+    "net_mean_pct": -0.7994,
+    "mdd_pct": 38.172,
+    "return_pct": -37.491,
+    "capital_util": 0.523
+   }
+  }
+ },
+ "boundary": {
+  "ok": true,
+  "changed_files": [],
+  "db_unchanged": true,
+  "db_append_only": true
+ },
+ "files": {
+  "report": "<WORKSPACE>/research/reports/gpt_extra10_r2_report_20261121.md",
+  "exits": "<WORKSPACE>/research/.p54_shadow/r2_exits.json",
+  "slots": "<WORKSPACE>/research/.p54_shadow/r2_slots.json",
+  "alt": "<WORKSPACE>/research/.p54_shadow/r2_altstrats.json",
+  "detector": "<WORKSPACE>/research/.p54_shadow/r2_detector.json"
+ }
+}

@@ -1,0 +1,567 @@
+{
+ "track": "C",
+ "round": 84,
+ "title": "자본곡선 교정 · 영수증 기반 A/B · Parquet 회계 · 결합 모델 · 04시 확정시각 분리",
+ "directive": "research/directives/gpt_84th_directive_20261124.md §4·§6",
+ "started_at": "2026-11-24T14:31:00+09:00",
+ "finished_at": "2026-11-24T15:01:52.458306+09:00",
+ "workspace": "<WORKSPACE>",
+ "total": 20,
+ "passed": 20,
+ "failed": 0,
+ "verdict": "PASS",
+ "tests": [
+  {
+   "id": "V01",
+   "name": "py_compile daily_report_generator.py",
+   "ok": true,
+   "detail": "",
+   "evidence": {}
+  },
+  {
+   "id": "V02",
+   "name": "py_compile p84c_equity.py",
+   "ok": true,
+   "detail": "",
+   "evidence": {}
+  },
+  {
+   "id": "V02",
+   "name": "py_compile p84c_ab_receipt.py",
+   "ok": true,
+   "detail": "",
+   "evidence": {}
+  },
+  {
+   "id": "V02",
+   "name": "py_compile p84c_parquet_accounting.py",
+   "ok": true,
+   "detail": "",
+   "evidence": {}
+  },
+  {
+   "id": "V02",
+   "name": "py_compile p84c_model_combined.py",
+   "ok": true,
+   "detail": "",
+   "evidence": {}
+  },
+  {
+   "id": "V03",
+   "name": "자본곡선 회귀 8/8 + 옛 수치 재현",
+   "ok": true,
+   "detail": "tests 8/8, retraction_confirmed=True",
+   "evidence": {
+    "retraction": {
+     "A": {
+      "recorded_equity_pct_retracted": -172.7039,
+      "recorded_mdd_pct_retracted": -176.4302,
+      "reproduced_equity_pct": -172.7039,
+      "reproduced_mdd_pct": -176.4302,
+      "reproducible": true,
+      "why_invalid": "sum(거래별 수익률)/3 은 ① 주문금액이 자본의 1/3로 고정된다는 가정과 ② 손실이 나도 다음 주문금액이 줄지 않는다는 가정을 동시에 넣은 값이다. 자본이 0 아래로 내려가 −172.7%, −66.6% 같은 비레버리지에서 불가능한 수익률·낙폭(−176.4%)이 나왔고, 낙폭은 누적치의 '0 기준' 차분이라 자본곡선 낙폭이 아니다."
+     },
+     "B": {
+      "recorded_equity_pct_retracted": -66.608,
+      "recorded_mdd_pct_retracted": -96.1097,
+      "reproduced_equity_pct": -66.608,
+      "reproduced_mdd_pct": -96.1097,
+      "reproducible": true,
+      "why_invalid": "sum(거래별 수익률)/3 은 ① 주문금액이 자본의 1/3로 고정된다는 가정과 ② 손실이 나도 다음 주문금액이 줄지 않는다는 가정을 동시에 넣은 값이다. 자본이 0 아래로 내려가 −172.7%, −66.6% 같은 비레버리지에서 불가능한 수익률·낙폭(−176.4%)이 나왔고, 낙폭은 누적치의 '0 기준' 차분이라 자본곡선 낙폭이 아니다."
+     }
+    }
+   }
+  },
+  {
+   "id": "V04",
+   "name": "교정 A/B 요약(ab_summary_v2)에 철회·교정 필드 분리",
+   "ok": true,
+   "detail": "A -87.8711% · B -60.3765%",
+   "evidence": {
+    "corrected": {
+     "method": "p79c_portfolio.portfolio_fixed — 진입 시점 주문금액 확정·보유 중 현금 잠금·청산 후 재사용·비레버리지·동일시각 타이브레이크",
+     "A": {
+      "trades": 2950,
+      "sum_trade_returns_pct": -580.716,
+      "equity_end": 12.1289,
+      "portfolio_return_pct": -87.8711,
+      "realized_mdd_pct": 88.6389,
+      "mean_net_pct": -0.1969
+     },
+     "B": {
+      "trades": 2973,
+      "sum_trade_returns_pct": -222.417,
+      "equity_end": 39.6235,
+      "portfolio_return_pct": -60.3765,
+      "realized_mdd_pct": 74.4644,
+      "mean_net_pct": -0.0748
+     },
+     "difference_B_minus_A": {
+      "portfolio_return_pp": 27.4946,
+      "realized_mdd_pp": -14.1745,
+      "mean_net_pp": 0.1221
+     }
+    }
+   }
+  },
+  {
+   "id": "V05",
+   "name": "83차 보고서 본문에서 철회·교정값 표기",
+   "ok": true,
+   "detail": "보고서에 철회 표기·교정값 존재",
+   "evidence": {}
+  },
+  {
+   "id": "V06",
+   "name": "83차 백데이터 JSON에 retractions 블록",
+   "ok": true,
+   "detail": "{'A': {'sum_trade_returns_pct': -580.716, 'portfolio_return_pct': -87.8711, 'realized_mdd_pct': 88.6389, 'trades': 2950}, 'B': {'sum_trade_returns_pct': -222.41",
+   "evidence": {}
+  },
+  {
+   "id": "V07",
+   "name": "사전 등록이 실행 산출물보다 먼저",
+   "ok": true,
+   "detail": "prereg 1795499024 < artifact 1795499392 (mtime)",
+   "evidence": {
+    "amendments": [
+     {
+      "at_kst": "2026-11-24T14:43:40+09:00",
+      "kind": "BUGFIX_ONLY",
+      "script_sha256_before": "fcb5bf646ab1e6616df9d1bc4a7973150c109eb1178034f55b86cf5540e154b6",
+      "script_sha256_after": "ee06b1427d32165d1159b49f64f30e4eab41db8a34db3f50b72de19f2a41d93e",
+      "what_happened": "첫 실행이 250/303 종목 스캔 후 apply_budget_and_gates 에서 KeyError('entry_ts') 로 중단됐다(NO_BAR 상태 후보가 entry_ts 키를 갖지 않음). 신호·체결·예산·슬롯 로직은 바뀌지 않았고, 게이트 부기에서 사전(dict) 키 접근만 고쳤다(r['entry_ts'] → r.get('entry_ts'), 진입 불가 후보는 유효시간만큼 슬롯 점유).",
+      "constants_changed": "없음",
+      "metrics_changed": "없음",
+      "first_run_output": "폐기(중단, 산출물 없음)",
+      "disclosure": "사전 등록 후 코드 수정이 있었다는 사실을 숨기지 않는다. 수정은 실행 실패 지점의 부기 버그뿐이며, 결과를 본 뒤의 변경이 아니다(첫 실행은 결과를 내지 못했다)."
+     }
+    ],
+    "frozen_at_kst": "2026-11-24T14:41:31+09:00"
+   }
+  },
+  {
+   "id": "V08",
+   "name": "영수증 A/B 단계 카운트 정합·실제발송 0·쌍대 CI 존재",
+   "ok": true,
+   "detail": "arms=['R', 'S', 'P', 'RW'] · R eval_ok 45.04% · 실발송 {'R': 0, 'S': 0, 'P': 0, 'RW': 0}",
+   "evidence": {
+    "window": {
+     "lo_ts": 1794948060,
+     "hi_ts": 1795498920,
+     "lo_kst": "2026-11-18T05:41:00+09:00",
+     "hi_kst": "2026-11-24T14:42:00+09:00",
+     "first_receipt_kst": "2026-11-21T04:08:05+09:00",
+     "bars_rows": 2073746,
+     "receipt_rows": 485658,
+     "symbols": 303,
+     "db_sha256": "e10eea68df47480f9fd87cebd86f3e4050e439fa9752b76825535691ff98aeee",
+     "db_sha256_note": "앞 64MB 지문(전체 해시는 시간·용량 제약)",
+     "honest_from_ts": 1795205285,
+     "honest_from_kst": "2026-11-21T05:08:05+09:00",
+     "honest_days_kst": 3.4
+    },
+    "coverage_honest": {
+     "R": {
+      "decisions": 96145,
+      "eval_ok_pct": 45.04,
+      "n_pre_median": 49.0,
+      "ge30_pct": 45.04,
+      "ge10_pct": 45.04
+     },
+     "S": {
+      "decisions": 96145,
+      "eval_ok_pct": 47.89,
+      "n_pre_median": 49.0,
+      "ge30_pct": 47.89,
+      "ge10_pct": 47.89
+     },
+     "P": {
+      "decisions": 96145,
+      "eval_ok_pct": 47.81,
+      "n_pre_median": 49.0,
+      "ge30_pct": 47.81,
+      "ge10_pct": 47.81
+     },
+     "RW": {
+      "decisions": 96145,
+      "eval_ok_pct": 69.69,
+      "n_pre_median": 38.0,
+      "ge30_pct": 45.04,
+      "ge10_pct": 69.69
+     }
+    }
+   }
+  },
+  {
+   "id": "V09",
+   "name": "KR·US 재생 가능 구간 측정",
+   "ok": true,
+   "detail": "KR 25.08%·US 9.1% (30봉 충족 비율)",
+   "evidence": {
+    "KR": {
+     "market": "KR",
+     "symbols_with_receipts": 300,
+     "sampled_decisions": 59983,
+     "median_pre60": 0.0,
+     "ge30_pct": 25.08,
+     "ge10_pct": 29.04,
+     "receipt_rows_in_window": 1286120,
+     "sampling": "봉 많은 종목 300개 × 종목당 결정 300개 균등 표본",
+     "window_kst": [
+      "2026-11-20T09:01:00+09:00",
+      "2026-11-24T14:43:00+09:00"
+     ],
+     "ab_verdict": "부분 재생 가능"
+    },
+    "US": {
+     "market": "US",
+     "symbols_with_receipts": 299,
+     "sampled_decisions": 124123,
+     "median_pre60": 0.0,
+     "ge30_pct": 9.1,
+     "ge10_pct": 12.7,
+     "receipt_rows_in_window": 911272,
+     "sampling": "봉 많은 종목 300개 × 종목당 결정 300개 균등 표본",
+     "window_kst": [
+      "2026-11-18T04:59:00+09:00",
+      "2026-11-24T09:59:59+09:00"
+     ],
+     "ab_verdict": "부분 재생 가능"
+    }
+   }
+  },
+  {
+   "id": "V10",
+   "name": "17,302,021행 회계 분리(중복 포함량·고유 키·활용)",
+   "ok": true,
+   "detail": "raw 22,958,304 · union 13,723,446 · dataset 897,836 · quoted 17,302,021 (5소스합 18,824,338)",
+   "evidence": {
+    "quoted_figure_check": {
+     "quoted_rows": 17302021,
+     "catalog_sources": {
+      "UP/inc1": 2067683,
+      "UP/live": 2067683,
+      "UP/resume": 2066283,
+      "KR/archive": 5308529,
+      "KR/live": 2457054,
+      "US/archive": 5360371,
+      "US/live": 3630701
+     },
+     "catalog_5source_sum": 18824338,
+     "catalog_all_partition_sum": 22958304,
+     "delta_vs_5source_sum": -1522317,
+     "delta_vs_all_partition_sum": -5656283,
+     "verdict": "재현 불가: 83차 보고서의 17,302,021행은 같은 보고서의 표(5개 소스 합 18,824,338행)와도, 당시 파티션 7개 합(22,958,304행)과도 일치하지 않는다. 어느 정의로도 17,302,021이 나오지 않는다."
+    },
+    "correction_leakage": {
+     "canonical_rule": "소스별 보존 + 조회 뷰에서 live 우선(늦게 도착한 정정봉이 아카이브 값을 덮지 않게)",
+     "kr_us_overlap": {
+      "KR": {
+       "overlap_keys": 2060046,
+       "value_diff_rows": 115,
+       "value_diff_pct": 0.0056
+      },
+      "US": {
+       "overlap_keys": 3040846,
+       "value_diff_rows": 0,
+       "value_diff_pct": 0.0
+      }
+     },
+     "dataset_source": "<WORKSPACE>/research/.p64_long_data/bars/*.parquet (공식 90일 아카이브, UP 전용)",
+     "dataset_future_bar_risk": "모델 표본은 공식 아카이브 90일에서 만들어졌고, 특징은 결정 시점까지의 봉만 쓴다. KR 라이브·아카이브 불일치는 UP 표본과 무관하지만, KR 특징을 만들 때 live 우선 규칙을 쓰지 않으면 같은 위험이 생긴다."
+    }
+   }
+  },
+  {
+   "id": "V11",
+   "name": "결합 평가 4규칙·CI·승격 없음",
+   "ok": true,
+   "detail": "B1 -0.1805% · B2 -1.1680% · B3 -0.3445% · B4 -0.0643%",
+   "evidence": {
+    "fill_check": {
+     "rule": "결정 이후 첫 봉이 유효시간 안에 시작하면 체결 가능으로 본다. 라이브 규칙은 300초, 제83차 데이터셋(net120)은 900초 유효시간을 썼다 — 두 기준을 모두 적는다. 미체결을 0으로 채운 평균도 함께 낸다(손익을 좋아 보이게 하지 않기 위해).",
+     "per_arm": {
+      "B1": {
+       "selected": 340,
+       "fill_rate_300s_live_rule": 0.9971,
+       "fill_rate_900s_dataset_rule": 1.0,
+       "net_nan_rows": 1,
+       "mean_net_excl_unfilled": -0.1805,
+       "mean_net_incl_unfilled_as_0": -0.18
+      },
+      "B2": {
+       "selected": 340,
+       "fill_rate_300s_live_rule": 1.0,
+       "fill_rate_900s_dataset_rule": 1.0,
+       "net_nan_rows": 8,
+       "mean_net_excl_unfilled": -1.168,
+       "mean_net_incl_unfilled_as_0": -1.1405
+      },
+      "B3": {
+       "selected": 340,
+       "fill_rate_300s_live_rule": 0.9824,
+       "fill_rate_900s_dataset_rule": 0.9971,
+       "net_nan_rows": 8,
+       "mean_net_excl_unfilled": -0.3445,
+       "mean_net_incl_unfilled_as_0": -0.3364
+      },
+      "B4": {
+       "selected": 340,
+       "fill_rate_300s_live_rule": 0.8853,
+       "fill_rate_900s_dataset_rule": 0.9882,
+       "net_nan_rows": 11,
+       "mean_net_excl_unfilled": -0.0643,
+       "mean_net_incl_unfilled_as_0": -0.0622
+      }
+     }
+    },
+    "labels": {
+     "y5_train": 0.02023,
+     "y5_test": 0.02018,
+     "y_down3_train": 0.0454,
+     "y_down3_test": 0.04771
+    },
+    "model_up": {
+     "best_iter": 139,
+     "valid_auc": 0.9091356752594981,
+     "test_auc": 0.8823012267922632,
+     "importance": {
+      "dist_lo60": 111659,
+      "vol_60": 49804,
+      "log_tv60": 36705,
+      "hour_kst": 27055,
+      "rel30": 20500,
+      "dist_hi60": 16982,
+      "ret_60m": 11062,
+      "ret_5m": 6798
+     }
+    },
+    "model_down": {
+     "best_iter": 176,
+     "valid_auc": 0.8928962623343982,
+     "test_auc": 0.8534972323308937
+    }
+   }
+  },
+  {
+   "id": "V12",
+   "name": "체크포인트 재개(중단→이어서 완료, 결과 동일)",
+   "ok": true,
+   "detail": "up 14:56:16 → down 14:56:33 · resume 20s(전체 61s)",
+   "evidence": {}
+  },
+  {
+   "id": "V13",
+   "name": "04시 드라이런: 배지·확정 분리·재구성 표·사용량 표",
+   "ok": true,
+   "detail": "이벤트 133 → 04:00 확정 127 → 04:00 이후 확정 6 · 미확인 0",
+   "evidence": {
+    "headline": {
+     "basis": "04:00 확정 인지(confirm_ts <= cutoff) 기준. 이벤트(청산) 건수는 *_event_in_window.",
+     "up_confirmed_in_window": 127,
+     "kr_confirmed_in_window": 0,
+     "us_confirmed_in_window": 0,
+     "up_event_in_window": 133,
+     "kr_event_in_window": 0,
+     "us_event_in_window": 0,
+     "up_confirmed_after_cutoff": 6,
+     "up_confirm_unknown": 0,
+     "up_mean_pnl_window_event_basis": 1.1765,
+     "up_confirmed_mean_pnl": 1.3221,
+     "rec_ids_proven_sent": 7
+    },
+    "usage_detail": {
+     "python_runs": 2,
+     "scheduled_runs_in_window": [
+      "20261123T190015Z"
+     ],
+     "ai_runs": 0,
+     "ai_runs_basis": "AI 검수 마커 없음",
+     "account_change": {
+      "status": "unconfirmed",
+      "value": null,
+      "observed_at": null
+     },
+     "account_change_label": "미확인 → AI 호출 없음",
+     "note": "차감량을 확인하지 못한 실행은 'AI 호출 없음'으로 표기한다(지시 6항③). Python 집계·발송은 크레딧을 쓰지 않는다."
+    }
+   }
+  },
+  {
+   "id": "V14",
+   "name": "합성 장부: 00:47 청산·04:00:22 확정 → 4시 확정 열 제외",
+   "ok": true,
+   "detail": "이벤트 3 / 04:00 확정 1 / 이후 1 / 미확인 1 / 확정 합계 2.0",
+   "evidence": {
+    "timeline": [
+     {
+      "id": "S3",
+      "symbol": "C",
+      "pnl": -1.0,
+      "event_kst": "2026-11-23 13:00",
+      "confirm_kst": null,
+      "confirm_lag_sec": null,
+      "status": "확정시각 미확인"
+     },
+     {
+      "id": "S2",
+      "symbol": "B",
+      "pnl": 2.0,
+      "event_kst": "2026-11-23 23:00",
+      "confirm_kst": "2026-11-23 23:04",
+      "confirm_lag_sec": 240,
+      "status": "4시 확정 포함"
+     },
+     {
+      "id": "S1",
+      "symbol": "A",
+      "pnl": 1.0,
+      "event_kst": "2026-11-24 00:47",
+      "confirm_kst": "2026-11-24 04:00",
+      "confirm_lag_sec": 11602,
+      "status": "4시 이후 확정"
+     }
+    ]
+   }
+  },
+  {
+   "id": "V15",
+   "name": "모의 발송 1회·message_id·중복 가드(모의 채널만)",
+   "ok": true,
+   "detail": "mock_ledger 1행 · marker message_id=900001 · 운영 .daily 마커 없음",
+   "evidence": {
+    "sent_marker": {
+     "date": "20261124",
+     "cutoff": "2026-11-24 04:00",
+     "sent_at": "2026-11-24T14:57:55+09:00",
+     "text_sha16": "663e54b279908420",
+     "message_id": "900001",
+     "mock": true
+    }
+   }
+  },
+  {
+   "id": "V16",
+   "name": "04:00 예약 실등록 상태(다음 실행 2026-11-25 04:00 KST)",
+   "ok": true,
+   "detail": "next_run_at=2026-11-24T19:00:00Z (2026-11-25 04:00 KST) · registered_at=2026-11-23T10:29:52.330248Z · check_fail=0",
+   "evidence": {
+    "meta": {
+     "next_run_at": "2026-11-24T19:00:00Z",
+     "registered_at": "2026-11-23T10:29:52.330248Z",
+     "last_started_run_at": "2026-11-23T19:00:00Z",
+     "last_finished_run_at": "2026-11-23T19:00:00Z",
+     "created_at": "2026-11-23T10:29:51.881359Z",
+     "updated_at": "2026-11-24T04:46:37.334062Z",
+     "check_fail_count": 0,
+     "check_failure_generation": 0,
+     "check_repair_recorded_fail_count": 0,
+     "last_check_execution_key": ""
+    },
+    "last_run_dir": [
+     "20261123T190015Z"
+    ]
+   }
+  },
+  {
+   "id": "V17",
+   "name": "84차 산출물(보고서·백데이터) 존재",
+   "ok": true,
+   "detail": "reports/gpt_84th_track_c_20261124.md / evaluation_summaries/gpt_84th_track_c_20261124.json",
+   "evidence": {}
+  }
+ ],
+ "artifacts": {
+  "report": "research/reports/gpt_84th_track_c_20261124.md",
+  "backdata": "research/evaluation_summaries/gpt_84th_track_c_20261124.json",
+  "equity_regression": "research/.p84_track_c/artifacts/equity_regression.json",
+  "ab_summary_v2": "research/.p84_track_c/artifacts/ab_summary_v2.json",
+  "ab_receipt_v1": "research/.p84_track_c/artifacts/ab_receipt_v1.json",
+  "prereg": "research/.p84_track_c/prereg_ab_receipt_v1.json",
+  "parquet_accounting": "research/.p84_track_c/artifacts/parquet_accounting.json",
+  "model_combined": "research/.p84_track_c/artifacts/model_combined.json",
+  "checkpoint_resume": "research/.p84_track_c/artifacts/checkpoint_resume.json",
+  "dryrun_md": "research/.p84_track_c/artifacts/dryrun/preview.md",
+  "dryrun_json": "research/.p84_track_c/artifacts/dryrun/preview.json",
+  "drysend_marker": "research/.p84_track_c/artifacts/drysend/auto_report_sent_20261124.json",
+  "mock_telegram": "research/.p84_track_c/artifacts/tg_mock/mock_delivery.jsonl"
+ },
+ "fingerprints": {
+  "daily_report_generator.py": "f54e64c28492a13e7bd5995109b394ed35e1e31e5448f1ce6db7a7715d239391",
+  "p84c_equity.py": "1b209a45f089c2ca146d377d2855204fb8c462920fbdf7c46c8bd4c926b57633",
+  "p84c_ab_receipt.py": "d4a50d8ac29ab8b2d71a525d6cb63c7930ecf4bc36192744771072a5a6f146d1",
+  "p84c_parquet_accounting.py": "8c2179161eb04468a83929d201822953fcb9131c143437474dbc57d2da33bb65",
+  "p84c_model_combined.py": "99c1665418ba62760a16953451c5aa1e229b0e4261d364d124216e0bd0daa5d6"
+ },
+ "data_fingerprints": {
+  "up_db_first64mb": "e10eea68df47480f9fd87cebd86f3e4050e439fa9752b76825535691ff98aeee",
+  "up_window": {
+   "lo_ts": 1794948060,
+   "hi_ts": 1795498920,
+   "lo_kst": "2026-11-18T05:41:00+09:00",
+   "hi_kst": "2026-11-24T14:42:00+09:00",
+   "first_receipt_kst": "2026-11-21T04:08:05+09:00",
+   "bars_rows": 2073746,
+   "receipt_rows": 485658,
+   "symbols": 303,
+   "db_sha256": "e10eea68df47480f9fd87cebd86f3e4050e439fa9752b76825535691ff98aeee",
+   "db_sha256_note": "앞 64MB 지문(전체 해시는 시간·용량 제약)",
+   "honest_from_ts": 1795205285,
+   "honest_from_kst": "2026-11-21T05:08:05+09:00",
+   "honest_days_kst": 3.4
+  },
+  "p83_candidates_parquet": "451a9c8368b9901a2f47a14b3b17855e2c54b5cb9105b0f3414c34570976030d",
+  "p79c_portfolio_engine": "9f1504140cb658c69868cf1516bb8d48cb95adedbcb46660aa7726ccf7070cee",
+  "dataset_parquet_glob": "research/.p83_track_b/artifacts/dataset/*.parquet"
+ },
+ "run_ids": {
+  "equity_regression": {
+   "artifact": "research/.p84_track_c/artifacts/equity_regression.json",
+   "generated_at": "2026-11-24T14:38:01.195364+09:00",
+   "elapsed_sec": 6.2
+  },
+  "ab_receipt": {
+   "artifact": "research/.p84_track_c/artifacts/ab_receipt_v1.json",
+   "generated_at": "2026-11-24T14:48:19.506416+09:00",
+   "elapsed_sec": 92.5,
+   "window": "2026-11-21T05:08:05+09:00 ~ 2026-11-24T14:42:00+09:00",
+   "script_sha256": "d4a50d8ac29ab8b2d71a525d6cb63c7930ecf4bc36192744771072a5a6f146d1",
+   "prereg_sha256": "64bdb3fbfcebb07f132163b13935e2318d47294b632e429b9f976ed16e75ff44"
+  },
+  "parquet_accounting": {
+   "artifact": "research/.p84_track_c/artifacts/parquet_accounting.json",
+   "generated_at": "2026-11-24T14:51:55.525373+09:00",
+   "elapsed_sec": 17.5
+  },
+  "model_combined": {
+   "artifact": "research/.p84_track_c/artifacts/model_combined.json",
+   "generated_at": "2026-11-24T14:56:19.054042+09:00",
+   "elapsed_sec": 20.0,
+   "script_sha256": "99c1665418ba62760a16953451c5aa1e229b0e4261d364d124216e0bd0daa5d6"
+  },
+  "daily_dryrun": {
+   "artifact": "research/.p84_track_c/artifacts/dryrun/preview.json",
+   "generated_at": "2026-11-24 15:01:25",
+   "generator_sha256_16": "f54e64c28492a13e",
+   "cutoff": "2026-11-24 04:00"
+  },
+  "scheduled_04h_last_run": "scheduled-actions/🌅-매일-04시-종합-성과-리뷰-보고서/runs/20261123T190015Z"
+ },
+ "reproduce": [
+  "<WORKSPACE>/.venv_research/bin/python research/.p84_track_c/p84c_equity.py",
+  "LD_LIBRARY_PATH=<WORKSPACE>/.venv_research/lib <WORKSPACE>/.venv_research/bin/python research/.p84_track_c/p84c_ab_receipt.py",
+  "<WORKSPACE>/.venv_research/bin/python research/.p84_track_c/p84c_parquet_accounting.py",
+  "LD_LIBRARY_PATH=<WORKSPACE>/.venv_research/lib <WORKSPACE>/.venv_research/bin/python research/.p84_track_c/p84c_model_combined.py",
+  "TZ=Asia/Seoul python3 research/daily_report_generator.py --cutoff \"2026-11-24 04:00\" --absorb-dir research/.p84_track_c/artifacts/dryrun --out-md research/.p84_track_c/artifacts/dryrun/preview.md --out-json research/.p84_track_c/artifacts/dryrun/preview.json",
+  "python3 research/.p84_track_c/p84c_verify.py"
+ ],
+ "boundaries": {
+  "telegram_real_send": 0,
+  "telegram_mock_send": 1,
+  "scheduled_action_changes": 0,
+  "strategy_files_changed": 0,
+  "live_db_write": 0,
+  "real_trading": 0
+ }
+}

@@ -1,0 +1,927 @@
+{
+ "version": "verify_43rd_infra/1.0.0",
+ "generated_at": "2026-11-21 09:53:40 KST",
+ "summary": {
+  "total": 88,
+  "passed": 88,
+  "failed": 0,
+  "all_pass": true,
+  "by_part": {
+   "P0-A": {
+    "n": 18,
+    "passed": 18
+   },
+   "P0-B": {
+    "n": 9,
+    "passed": 9
+   },
+   "P0-C": {
+    "n": 21,
+    "passed": 21
+   },
+   "P0-D": {
+    "n": 11,
+    "passed": 11
+   },
+   "P1-A": {
+    "n": 8,
+    "passed": 8
+   },
+   "P1-B/C": {
+    "n": 18,
+    "passed": 18
+   },
+   "백데이터": {
+    "n": 3,
+    "passed": 3
+   }
+  }
+ },
+ "checks": [
+  {
+   "part": "P0-A",
+   "check": "집계기 버전 1.2.0(43차 보강)",
+   "pass_": true,
+   "evidence": "p41_rotation_24h/1.2.0 (43차 P0-A 7항목 보강)"
+  },
+  {
+   "part": "P0-A",
+   "check": "24h 미도달 정직 표기",
+   "pass_": true,
+   "evidence": {
+    "reached": false,
+    "hours": 4.23
+   }
+  },
+  {
+   "part": "P0-A",
+   "check": "오류 회복 별도 지표(06:08→06:38)",
+   "pass_": true,
+   "evidence": {
+    "rounds": 1,
+    "recovered": 1
+   }
+  },
+  {
+   "part": "P0-A",
+   "check": "회복 회차의 deferred 없음(재개와 다른 사건)",
+   "pass_": true,
+   "evidence": [
+    {
+     "at": "2026-11-21 06:08:03",
+     "rotation_id": "ROT_24d738a70ecf",
+     "run_status": "error",
+     "deferred": [],
+     "next_at": "2026-11-21 06:38:13",
+     "next_rotation_id": "ROT_1d1cfd1165ec",
+     "next_run_status": "no_new_data",
+     "recovered": true,
+     "basis": "next_run_status=no_new_data"
+    }
+   ]
+  },
+  {
+   "part": "P0-A",
+   "check": "보류 작업 재개 별도 지표(07:08→07:37 · 09:08→09:38, 3/3단계)",
+   "pass_": true,
+   "evidence": {
+    "rounds": 2,
+    "resumed": 2,
+    "steps": 3,
+    "steps_resumed": 3
+   }
+  },
+  {
+   "part": "P0-A",
+   "check": "회복이 재개로 합산되지 않음",
+   "pass_": true,
+   "evidence": "회복 + 재개를 더한 '복구율' 같은 지표는 만들지 않는다. 세 갈래는 모집단도 판정도 다르다. 42차 보고의 partial_next_completion_rate=2/3 은 06:08 회복과 07:08 deferred 재개를 한 분모에 섞은 값이었다(이번에 분리)."
+  },
+  {
+   "part": "P0-A",
+   "check": "엔진 미완 이월(08:38→09:08) 별도 지표",
+   "pass_": true,
+   "evidence": {
+    "rounds": 1,
+    "reached": 0
+   }
+  },
+  {
+   "part": "P0-A",
+   "check": "42차 혼합 지표에 경고·분리 안내",
+   "pass_": true,
+   "evidence": "**혼합 금지 경고** — 이 값은 오류 회복(06:08→06:38)·deferred 재개(07:08→07:37)·엔진 재실행(08:38→09:08)을 한 분모에 섞은 42차 지표다. 판정은 metrics_43.carryover 를 쓴다."
+  },
+  {
+   "part": "P0-A",
+   "check": "시각 5종 분리(슬롯·시작·종료·하트비트·엔진)",
+   "pass_": true,
+   "evidence": {
+    "scheduled_slot": "2026-11-21 09:37:38",
+    "run_started_at": "2026-11-21 09:38:24",
+    "run_finished_at": "2026-11-21 09:38:39",
+    "heartbeat_logged_at": "2026-11-21 09:38:40",
+    "engine_elapsed_s": 14.88,
+    "round_elapsed_s": 15.72
+   }
+  },
+  {
+   "part": "P0-A",
+   "check": "09:08:41 vs 09:08:17 차이 규명(필드 분리)",
+   "pass_": true,
+   "evidence": {
+    "report_value": "09:08:41",
+    "json_value": "09:08:17",
+    "report_field": "check_heartbeat.log 줄의 시각(회차 **종료 후** 기록)",
+    "json_field": "rotation_runs.started_at(회차 **시작**)",
+    "delta_s": 24.0,
+    "cause": "서로 다른 필드를 읽었다. 09:08:41 − 09:08:17 = 회차 전체 소요(23.23초) + 하트비트 기록 지연(1초). 보고서 표는 heartbeat 시각을 '시작'으로 옮겨 적은 것이 원인이다. 이제 표기는 json(회차 시작)으로 통일하고 heartbeat 는 별도 필드로 둔다.",
+    "resolution": "집계기 표기는 rotation_runs.started_at 을 쓰고, heartbeat_logged_at·engine_elapsed_s·round_elapsed_s 를 따로 낸다."
+   }
+  },
+  {
+   "part": "P0-A",
+   "check": "09:08 회차 시각 5종 실측(시작·종료·하트비트·엔진·회차)",
+   "pass_": true,
+   "evidence": {
+    "scheduled_slot": "2026-11-21 09:07:38",
+    "run_started_at": "2026-11-21 09:08:17",
+    "run_finished_at": "2026-11-21 09:08:40",
+    "heartbeat_logged_at": "2026-11-21 09:08:41",
+    "engine_elapsed_s": 13.95,
+    "round_elapsed_s": 23.23
+   }
+  },
+  {
+   "part": "P0-A",
+   "check": "deferred↔pending 정합 판정(모순 아님)",
+   "pass_": true,
+   "evidence": {
+    "not_queueable_no_run_key": 2
+   }
+  },
+  {
+   "part": "P0-A",
+   "check": "deferred=[8] + run_key=null 설명 존재",
+   "pass_": true,
+   "evidence": [
+    {
+     "at": "2026-11-21 09:08:17",
+     "rotation_id": "ROT_db74e3564f0b",
+     "run_status": "partial",
+     "deferred": [
+      8
+     ],
+     "run_key": null,
+     "queueable_steps": [],
+     "queue_exempt_steps": [
+      8
+     ],
+     "pending_before": 0,
+     "verdict": "not_queueable_no_run_key",
+     "why": "run_key=null(엔진이 평가 전에 멈춰 입력 식별자가 없음) → 이어할 대상 자체가 없다. 이월 판정은 다음 회차의 적재+평가 재실행으로 한다(engine_carryover)."
+    }
+   ]
+  },
+  {
+   "part": "P0-A",
+   "check": "failure_links 중복 82행 = legacy 로 명시",
+   "pass_": true,
+   "evidence": {
+    "total": 90,
+    "distinct": 8,
+    "dup": 82,
+    "legacy": {
+     "since": "2026-11-21 06:27:00",
+     "rows": 88,
+     "distinct_pairs": 8,
+     "duplicate_groups": 8,
+     "extra_duplicate_rows": 80
+    },
+    "post": {
+     "since": "2026-11-21 06:27:00",
+     "rows": 2,
+     "duplicate_groups": 0
+    }
+   }
+  },
+  {
+   "part": "P0-A",
+   "check": "연구 집계용 중복제거 조회 제공",
+   "pass_": true,
+   "evidence": {
+    "query": "select count(*) from (select distinct run_key, source_bucket from rotation_failure_links) — 연구 집계는 이 **중복제거 조회**를 쓴다(legacy 행 수를 세지 않는다).",
+    "rows": 8
+   }
+  },
+  {
+   "part": "P0-A",
+   "check": "post-fix 중복 0",
+   "pass_": true,
+   "evidence": {
+    "since": "2026-11-21 06:27:00",
+    "rows": 2,
+    "duplicate_groups": 0
+   }
+  },
+  {
+   "part": "P0-A",
+   "check": "no_new_data ≠ 새 검증 성공(passed>0 회차 0)",
+   "pass_": true,
+   "evidence": {
+    "no_new_data_rounds": 5,
+    "rounds_with_passed_gt0": 0,
+    "note": "no_new_data = 입력 동일 → 재평가 생략. 새 가설 검증 성공(passed>0)과 같은 것으로 세지 않는다."
+   }
+  },
+  {
+   "part": "P0-A",
+   "check": "run_status·checkpoint_status 모집단 분리 유지",
+   "pass_": true,
+   "evidence": {
+    "run": "정규 회차 수(scheduled · UP)",
+    "cp": "체크포인트를 남긴 정규 회차 수"
+   }
+  },
+  {
+   "part": "P0-B",
+   "check": "US Layer2 status=completed",
+   "pass_": true,
+   "evidence": "completed"
+  },
+  {
+   "part": "P0-B",
+   "check": "US Layer2 tested=272",
+   "pass_": true,
+   "evidence": 272
+  },
+  {
+   "part": "P0-B",
+   "check": "272 격자 후보 원장 272행",
+   "pass_": true,
+   "evidence": 272
+  },
+  {
+   "part": "P0-B",
+   "check": "새 run_key 발급",
+   "pass_": true,
+   "evidence": {
+    "l1": "9f7982660a177c46",
+    "l2": "70061c0a92941471"
+   }
+  },
+  {
+   "part": "P0-B",
+   "check": "합계 보존 변형 감지(recomputed_input_changed)",
+   "pass_": true,
+   "evidence": "recomputed_input_changed"
+  },
+  {
+   "part": "P0-B",
+   "check": "예산 120초에서 1회 시도로 완주",
+   "pass_": true,
+   "evidence": {
+    "tries": 1,
+    "budget": 120.0
+   }
+  },
+  {
+   "part": "P0-B",
+   "check": "운영 US 지문 없음 사실 병기",
+   "pass_": true,
+   "evidence": {
+    "digest": 0,
+    "rounds": 2,
+    "with_digest": 0
+   }
+  },
+  {
+   "part": "P0-B",
+   "check": "운영 US 회차는 적재가 엔진 시간의 90% 이상",
+   "pass_": true,
+   "evidence": [
+    0.989,
+    0.994
+   ]
+  },
+  {
+   "part": "P0-B",
+   "check": "42차 오판(US FAIL→PASS) 정정 근거 존재",
+   "pass_": true,
+   "evidence": "completed"
+  },
+  {
+   "part": "P0-C",
+   "check": "C-1 Hot85 이용 가능성",
+   "pass_": true,
+   "evidence": true
+  },
+  {
+   "part": "P0-C",
+   "check": "C-2 동적 점수 누출 0",
+   "pass_": true,
+   "evidence": true
+  },
+  {
+   "part": "P0-C",
+   "check": "C-3 spark close·시각만 확인",
+   "pass_": true,
+   "evidence": true
+  },
+  {
+   "part": "P0-C",
+   "check": "C-4 방문 vs 최초수신 표",
+   "pass_": true,
+   "evidence": true
+  },
+  {
+   "part": "P0-C",
+   "check": "C-5 44사건 A vs C 표",
+   "pass_": true,
+   "evidence": true
+  },
+  {
+   "part": "P0-C",
+   "check": "C-6 B watch 23건 분리",
+   "pass_": true,
+   "evidence": true
+  },
+  {
+   "part": "P0-C",
+   "check": "C-7 거짓경보·정밀도",
+   "pass_": true,
+   "evidence": true
+  },
+  {
+   "part": "P0-C",
+   "check": "C-8 진입가·비용·슬리피지",
+   "pass_": true,
+   "evidence": true
+  },
+  {
+   "part": "P0-C",
+   "check": "C-9 동일 요청수",
+   "pass_": true,
+   "evidence": true
+  },
+  {
+   "part": "P0-C",
+   "check": "44사건(전부 평가가능)",
+   "pass_": true,
+   "evidence": 44
+  },
+  {
+   "part": "P0-C",
+   "check": "Hot 사용봉 마감 ≤ 라운드 시각",
+   "pass_": true,
+   "evidence": {
+    "median": 0.0,
+    "min": 0,
+    "max": 27180
+   }
+  },
+  {
+   "part": "P0-C",
+   "check": "정규장 라운드 표본 존재(가용성 근거)",
+   "pass_": true,
+   "evidence": {
+    "n": 59,
+    "valid_px_median": 31,
+    "staleness_median": 0,
+    "note": "정규장 중(마감 ≤ 300초) 라운드만 — 장 마감·결측 구간에서는 사용한 봉이 수천 초 전일 수 있다."
+   }
+  },
+  {
+   "part": "P0-C",
+   "check": "C 점수 관측구간 위반 0",
+   "pass_": true,
+   "evidence": {
+    "score_leak_violations": 0,
+    "unvisited_symbol_rounds": 16975,
+    "policy": "미방문 종목의 점수는 -9(관측 없음)로 둔다. 42차 코드는 avail<0 을 0열로 clip 해 **첫 봉(미래)** 으로 점수를 만들 수 있었다 — 이번에 제거.",
+    "verdict": "누출 0"
+   }
+  },
+  {
+   "part": "P0-C",
+   "check": "방문 vs 최초수신 사건별 표(44행 + 봉 단위 분포)",
+   "pass_": true,
+   "evidence": {
+    "rows": 44,
+    "n_timely": 0,
+    "bar_n": 40000
+   }
+  },
+  {
+   "part": "P0-C",
+   "check": "A vs C 사건별 대응표 + C만 잡은 사건 목록",
+   "pass_": true,
+   "evidence": {
+    "rows": 44,
+    "c_only": 11,
+    "a_only": 4
+   }
+  },
+  {
+   "part": "P0-C",
+   "check": "watch 23건 × 정책별 분리 목록",
+   "pass_": true,
+   "evidence": {
+    "B": 23,
+    "D85": 23,
+    "D70": 23,
+    "D70b": 23
+   }
+  },
+  {
+   "part": "P0-C",
+   "check": "거짓경보: 차트·watch 양쪽 산출",
+   "pass_": true,
+   "evidence": {
+    "a_chart": 0.2059,
+    "d70_watch": 0.0933
+   }
+  },
+  {
+   "part": "P0-C",
+   "check": "경제성: 실측 33건 + 정책별 순기대",
+   "pass_": true,
+   "evidence": {
+    "median": -0.0969,
+    "mean": 0.7221,
+    "p90": 3.2857,
+    "min": -2.6163,
+    "max": 10.4645
+   }
+  },
+  {
+   "part": "P0-C",
+   "check": "spark 응답 필드 실측(봉별 거래량·OHLC 없음, close·시각 있음)",
+   "pass_": true,
+   "evidence": {
+    "quote_keys": [
+     "close"
+    ],
+    "n_close": 388,
+    "daily_volume": true
+   }
+  },
+  {
+   "part": "P0-D",
+   "check": "6정책 비교표(A·B·C·D85·D70·D70b)",
+   "pass_": true,
+   "evidence": [
+    "A",
+    "B",
+    "C",
+    "D85",
+    "D70",
+    "D70b"
+   ]
+  },
+  {
+   "part": "P0-D",
+   "check": "요구 지표 7종 전부 존재",
+   "pass_": true,
+   "evidence": [
+    "requests_per_round",
+    "seconds_per_round",
+    "max_round_sec",
+    "gb_total",
+    "research60_max_age_s",
+    "symbol_max_gap_max_s",
+    "pre_chart"
+   ]
+  },
+  {
+   "part": "P0-D",
+   "check": "동일 총 요청수(220) 검증",
+   "pass_": true,
+   "evidence": {
+    "A": 220.0,
+    "B": 220.0,
+    "C": 220.0,
+    "D85": 220.0,
+    "D70": 220.0,
+    "D70b": 220.0
+   }
+  },
+  {
+   "part": "P0-D",
+   "check": "모든 정책 38초 이내",
+   "pass_": true,
+   "evidence": {
+    "A": 23.75,
+    "B": 20.91,
+    "C": 23.76,
+    "D85": 20.9,
+    "D70": 20.9,
+    "D70b": 23.75
+   }
+  },
+  {
+   "part": "P0-D",
+   "check": "D70: Hot70+연구60 유지(420초 게이트)",
+   "pass_": true,
+   "evidence": 0
+  },
+  {
+   "part": "P0-D",
+   "check": "D85: Hot85 로는 핵심 유지 불가(계산 증명)",
+   "pass_": true,
+   "evidence": 7200
+  },
+  {
+   "part": "P0-D",
+   "check": "D70b: 순환 최장 미방문이 D70 보다 짧다",
+   "pass_": true,
+   "evidence": {
+    "d70": 29700,
+    "d70b": 8400
+   }
+  },
+  {
+   "part": "P0-D",
+   "check": "후보→chart 검증 지연 산출(watch 정책 4종)",
+   "pass_": true,
+   "evidence": {
+    "B": 18900,
+    "D85": 0,
+    "D70": 0,
+    "D70b": 0
+   }
+  },
+  {
+   "part": "P0-D",
+   "check": "예산 민감도(운영 실측 215 포함)",
+   "pass_": true,
+   "evidence": [
+    {
+     "req_budget": 215,
+     "screener": 7,
+     "spark": 75,
+     "chart": 133,
+     "keeps_core": true,
+     "rotation_slots": 3
+    },
+    {
+     "req_budget": 220,
+     "screener": 3,
+     "spark": 75,
+     "chart": 142,
+     "keeps_core": true,
+     "rotation_slots": 12
+    },
+    {
+     "req_budget": 257,
+     "screener": 7,
+     "spark": 75,
+     "chart": 175,
+     "keeps_core": true,
+     "rotation_slots": 45
+    }
+   ]
+  },
+  {
+   "part": "P0-D",
+   "check": "D70 이 A 핵심을 유지하며 watch 를 더함(combined 23)",
+   "pass_": true,
+   "evidence": {
+    "a": 12,
+    "d70_combined": 23
+   }
+  },
+  {
+   "part": "P0-D",
+   "check": "위상 민감도 기록(±건수 변동)",
+   "pass_": true,
+   "evidence": {
+    "A": [
+     12,
+     13,
+     12,
+     13
+    ],
+    "C": [
+     19,
+     19,
+     19,
+     19
+    ],
+    "D70": [
+     13,
+     13,
+     13,
+     12
+    ]
+   }
+  },
+  {
+   "part": "P0-C",
+   "check": "42차 평가기(q1)와 같은 창에서 A 일치(구현 차이 통제)",
+   "pass_": true,
+   "evidence": {
+    "q1": {
+     "A": [
+      14,
+      0.3182
+     ],
+     "B": [
+      2,
+      0.0455
+     ],
+     "C": [
+      20,
+      0.4545
+     ],
+     "BC": [
+      2,
+      0.0455
+     ]
+    },
+    "q2": {
+     "A": [
+      14,
+      0.3182
+     ],
+     "B": [
+      2,
+      0.0455
+     ],
+     "C": [
+      19,
+      0.4318
+     ],
+     "D85": [
+      12,
+      0.2727
+     ],
+     "D70": [
+      12,
+      0.2727
+     ],
+     "D70b": [
+      12,
+      0.2727
+     ]
+    }
+   }
+  },
+  {
+   "part": "P0-C",
+   "check": "C 차이는 누출 수정 영향 1건 이내로 설명",
+   "pass_": true,
+   "evidence": -1
+  },
+  {
+   "part": "P1-A",
+   "check": "호스트 전체 RAM 실측",
+   "pass_": true,
+   "evidence": 3095028
+  },
+  {
+   "part": "P1-A",
+   "check": "cgroup 한도 조회 결과 기록(없으면 없다고)",
+   "pass_": true,
+   "evidence": {
+    "found": false,
+    "note": "이 환경에는 /sys/fs/cgroup 이 마운트되어 있지 않다(파일 없음). 따라서 컨테이너 한도는 **파일로 확인 불가**이고, 호스트 /proc/meminfo 의 MemTotal 이 실제 상한 역할을 한다(no swap)."
+   }
+  },
+  {
+   "part": "P1-A",
+   "check": "현재 사용/가용 실측",
+   "pass_": true,
+   "evidence": {
+    "used": 1471236,
+    "avail": 1623792
+   }
+  },
+  {
+   "part": "P1-A",
+   "check": "연구 단독 RSS 실측(272 재평가)",
+   "pass_": true,
+   "evidence": 496388
+  },
+  {
+   "part": "P1-A",
+   "check": "동시 실행 창에 수집기 회차 실제 시작",
+   "pass_": true,
+   "evidence": {
+    "last_started_run_at": "2026-11-21 09:48:04",
+    "next_run_at": "2026-11-21 09:48:04",
+    "in_window": true
+   }
+  },
+  {
+   "part": "P1-A",
+   "check": "동시 실행 최대 사용량·최소 가용 실측",
+   "pass_": true,
+   "evidence": {
+    "peak": 1732644,
+    "avail_min": 1362384
+   }
+  },
+  {
+   "part": "P1-A",
+   "check": "수집기 프로세스 비가시 사실 기록",
+   "pass_": true,
+   "evidence": {
+    "visible_pids": 3,
+    "visible_cmdlines": [
+     "/bin/sh -c cd <WORKSPACE> && python3 research/p43_memory_probe.py --phase baseline --seconds 15 2>&1 | tail -2; echo; pyt",
+     "python3 research/p43_memory_probe.py --phase baseline --seconds 15",
+     "tail -2"
+    ],
+    "collector_visible": false,
+    "research_visible": true,
+    "note": "명령 실행은 각각 별도 PID 네임스페이스다. 다른 실행(수집기·병렬 서브에이전트)의 프로세스는 여기서 보이지 않으므로, 수집기 RSS 는 **호스트 /proc/meminfo 의 사용량 델타**로만 관측된다(직접 RSS 조회 불가)."
+   }
+  },
+  {
+   "part": "P1-A",
+   "check": "OOM 위험 판정 + 오염 caveat 존재",
+   "pass_": true,
+   "evidence": {
+    "container_limit": "파일로 확인 불가 — /sys/fs/cgroup 미마운트(없음). 호스트 MemTotal 이 실효 상한(swap 없음).",
+    "current_used_gb": 1.34,
+    "research_peak_mb": 484.8,
+    "concurrent_peak_gb": 1.65,
+    "concurrent_peak_share": 0.5598,
+    "min_available_mb": 1330.5,
+    "oom_risk": "낮음 — 동시 실행 피크 1.65GB / 2.95GB, 최소 가용 1330MB",
+    "caveat": "측정 중 다른 연구 태스크(3건)가 같은 호스트에서 돌고 있었다. 호스트 델타에는 그들의 메모리가 섞인다. 수집기 프로세스는 별도 PID 네임스페이스라 직접 RSS 조회가 불가하다."
+   }
+  },
+  {
+   "part": "P1-B/C",
+   "check": "stage1_idempotent",
+   "pass_": true,
+   "evidence": true
+  },
+  {
+   "part": "P1-B/C",
+   "check": "stage1_no_duplicates",
+   "pass_": true,
+   "evidence": true
+  },
+  {
+   "part": "P1-B/C",
+   "check": "resume_after_crash",
+   "pass_": true,
+   "evidence": true
+  },
+  {
+   "part": "P1-B/C",
+   "check": "stage2_cutoff_respected",
+   "pass_": true,
+   "evidence": true
+  },
+  {
+   "part": "P1-B/C",
+   "check": "stage2_censored_recorded",
+   "pass_": true,
+   "evidence": true
+  },
+  {
+   "part": "P1-B/C",
+   "check": "stage3_grid_272",
+   "pass_": true,
+   "evidence": true
+  },
+  {
+   "part": "P1-B/C",
+   "check": "stage3_blocks_disjoint",
+   "pass_": true,
+   "evidence": true
+  },
+  {
+   "part": "P1-B/C",
+   "check": "stage3_time_ordered",
+   "pass_": true,
+   "evidence": true
+  },
+  {
+   "part": "P1-B/C",
+   "check": "stage3_all_blocks_evaluated",
+   "pass_": true,
+   "evidence": true
+  },
+  {
+   "part": "P1-B/C",
+   "check": "stage4_no_duplicate_ledger",
+   "pass_": true,
+   "evidence": true
+  },
+  {
+   "part": "P1-B/C",
+   "check": "policy_blocks_disjoint",
+   "pass_": true,
+   "evidence": true
+  },
+  {
+   "part": "P1-B/C",
+   "check": "강제중단 후 재개가 남은 행을 이어 적재",
+   "pass_": true,
+   "evidence": {
+    "crash": {
+     "crashed": true,
+     "chunks": 2,
+     "inserted": 800,
+     "last_bar_ts": 1795194840,
+     "note": "2번째 청크 뒤 강제중단 시뮬레이션"
+    },
+    "resume_inserted": 9739
+   }
+  },
+  {
+   "part": "P1-B/C",
+   "check": "체크포인트에 마지막 위치·행수 기록",
+   "pass_": true,
+   "evidence": [
+    1795208400,
+    1795208400,
+    10539,
+    27
+   ]
+  },
+  {
+   "part": "P1-B/C",
+   "check": "라벨 검열(censored) 수 기록",
+   "pass_": true,
+   "evidence": {
+    "censored": 3740,
+    "labeled": 6859
+   }
+  },
+  {
+   "part": "P1-B/C",
+   "check": "DEV/VAL/OOS 세 블록 모두 272셀 평가",
+   "pass_": true,
+   "evidence": {
+    "DEV": 272,
+    "VAL": 272,
+    "OOS": 272
+   }
+  },
+  {
+   "part": "P1-B/C",
+   "check": "블록 날짜 구간이 시간순",
+   "pass_": true,
+   "evidence": {
+    "DEV": [
+     20767,
+     20770
+    ],
+    "VAL": [
+     20773,
+     20773
+    ],
+    "OOS": [
+     20775,
+     20777
+    ]
+   }
+  },
+  {
+   "part": "P1-B/C",
+   "check": "시간순 편입 정책 규칙 문서화(8개+)",
+   "pass_": true,
+   "evidence": 8
+  },
+  {
+   "part": "P1-B/C",
+   "check": "새 데이터 편입 정책(완결일만) 명시",
+   "pass_": true,
+   "evidence": "새 봉이 들어와도 그 날이 **완결(익일 00:00 이후 + 라벨 전방 60봉 확보)** 되기 전에는 어떤 블록도 바꾸지 않는다. 완결된 날만 OOS 대기열에 들어가고, 그 전까지 평가는 같은 동결 스냅숏을 재사용한다."
+  },
+  {
+   "part": "백데이터",
+   "check": "백데이터 파일 존재·핵심 섹션",
+   "pass_": true,
+   "evidence": [
+    "version",
+    "generated_at",
+    "title",
+    "p0c_cross_check",
+    "boundary",
+    "p0a",
+    "p0b",
+    "p0c"
+   ]
+  },
+  {
+   "part": "백데이터",
+   "check": "P0-B 272 값이 백데이터에 일치",
+   "pass_": true,
+   "evidence": 272
+  },
+  {
+   "part": "백데이터",
+   "check": "운영 원장 쓰기 없음(회차 수 불변 확인)",
+   "pass_": true,
+   "evidence": 110
+  }
+ ],
+ "verdict": "ALL PASS"
+}

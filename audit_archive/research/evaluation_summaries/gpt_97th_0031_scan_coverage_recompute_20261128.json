@@ -1,0 +1,152 @@
+{
+ "kind": "scan_coverage",
+ "schema": 1,
+ "as_of": "2026-11-28T00:54:44+09:00",
+ "date": "2026-11-27",
+ "cut": "23:00",
+ "definitions": {
+  "target": "감시 대상 = 수집기 fetch_log 고유 종목(유니버스)",
+  "completed": "완료 = 대상 중 해당 세션(장중) 1분봉을 가진 종목",
+  "excluded": "제외 = 유니버스 구성에서 걸러진 종목(비코드·저가·ETF/ETN/스팩/우선주 등)",
+  "quarantined": "격리 = Yahoo 404 를 계속 내는 종목(봉 0 + 404 / 연속 3회 404 / 유니버스 밖 잔존) — 순환 재시도에서 빠지고 1·2·4·7일 간격으로 자동 재시도(state/yahoo_404_quarantine.json)",
+  "unprocessed": "미처리 = 대상 − 완료 (스캔이 덜 끝난 종목)",
+  "note": "UP 은 24시간 시장이라 '오늘 00:00 이후 봉', US 는 '마지막 거래일 봉' 기준"
+ },
+ "markets": {
+  "UP": {
+   "market": "UP",
+   "ok": true,
+   "session_state": "24h",
+   "target": 304,
+   "completed": 298,
+   "completed_basis": "bars_today(window_probe)",
+   "visited_today": 238,
+   "unprocessed": 6,
+   "coverage_pct": 98.0,
+   "unprocessed_pct": 2.0,
+   "fetch_errors": 0,
+   "last_bar_kst": "2026-11-28T00:49:00",
+   "stale_examples": [
+    "KRW-0G",
+    "KRW-2Z",
+    "KRW-A",
+    "KRW-AAVE",
+    "KRW-ADA"
+   ],
+   "stale_note": "fetch_log.last_fetched_at 은 UP 에서 갱신되지 않는 행이 많다(예: KRW-BTC 11-24 기록인데 오늘 봉은 계속 유입) — 완료는 봉 기준을 쓴다",
+   "excluded": null,
+   "listed_raw": null,
+   "excluded_note": "KRW 마켓만 감시(BTC/USDT 마켓 제외) — 원천 목록 수는 수집기가 남기지 않음",
+   "round": {
+    "last_batch_processed": 63,
+    "last_unique_fetched": 135,
+    "last_dedup_skipped": 11,
+    "missing_markets": 167
+   },
+   "db": {
+    "candles_1m": 1253786,
+    "db_bytes": 192372736
+   },
+   "source": "scheduled-actions/📈-업비트-모의투자-분석/state/{upbit_1m.db,dashboard_stats.json}"
+  },
+  "KR": {
+   "market": "KR",
+   "date": "2026-11-27",
+   "cut": "23:00",
+   "held_bars": 3099,
+   "ok": true,
+   "session_state": "historical",
+   "target": 3218,
+   "target_snapshot": 3156,
+   "completed": 3099,
+   "completed_basis": "bars_in_session(candles_1m)",
+   "on_time": 246,
+   "fresh": 0,
+   "visited_today": 0,
+   "visited_session": 3160,
+   "unprocessed": 119,
+   "excluded": 1168,
+   "listed_raw": 4324,
+   "excluded_by_reason": {
+    "non_code": 435,
+    "price_under_1000": 148,
+    "etf_etn_spac_pref": 585
+   },
+   "quarantined": 5,
+   "quarantine_by_reason": {
+    "yahoo_404_no_bars": 5
+   },
+   "quarantine_symbols": [
+    "066410.KQ",
+    "121800.KQ",
+    "214610.KQ",
+    "265690.KS",
+    "377460.KQ"
+   ],
+   "quarantine_updated_at": "2026-11-27T15:45:57+09:00",
+   "quarantine_note": "야후 404 격리 종목 — 순환 재시도에서 제외(네이버 실시간 보강은 유지), 1·2·4·7일 간격으로 자동 재시도. 사유: 봉 0 + 404 / 연속 3회 404 / 유니버스 밖 잔존",
+   "coverage_pct": 96.3,
+   "unprocessed_pct": 3.7,
+   "completed_ledger": 3151,
+   "ledger_gap_note": "원장(방문) − 봉 기준 차이는 '방문했으나 봉 0' 종목이다",
+   "fetch_errors": 0,
+   "round": {
+    "visited": 112,
+    "rotation": 112,
+    "priority": 0,
+    "budget_s": 42.0,
+    "elapsed_s": 42.2,
+    "naver_seconds": 6.51,
+    "at": "2026-11-27T15:45:57+09:00",
+    "order_mode": "lru",
+    "pending_priority": 0
+   },
+   "source": "scheduled-actions/🇰🇷-한국주식-패턴-분석/state/{kr_1m.db,scan_coverage_round.json}",
+   "attribution": {
+    "visited_on_date": 3160,
+    "visited_error_on_date": 0,
+    "visited_quarantined_on_date": 3,
+    "missing_total": 119,
+    "missing_unvisited": 58,
+    "missing_error": 3,
+    "missing_quarantined": 3,
+    "missing_visited_no_bars": 58
+   }
+  },
+  "US": {
+   "market": "US",
+   "ok": true,
+   "session_state": "regular",
+   "in_session": true,
+   "target": 1400,
+   "target_source": "us_universe.json 감시 풀",
+   "fetch_log_rows": 2432,
+   "universe_base": 1400,
+   "universe_dynamic": 100,
+   "completed": 480,
+   "completed_basis": "bars_on_last_session_day(window_probe)",
+   "visited_today": 480,
+   "unprocessed": 920,
+   "coverage_pct": 34.3,
+   "unprocessed_pct": 65.7,
+   "fetch_errors": 0,
+   "last_bar_kst": "2026-11-28T00:53:00",
+   "excluded": null,
+   "excluded_note": "후보 목록에서 시총·유동성 조건 미달로 제외(수집기는 제외 수를 남기지 않음)",
+   "scan_manifest": {
+    "bars": 1996960,
+    "symbols": 2342,
+    "max_bar_kst": "2026-11-26T09:59:00"
+   },
+   "source": "scheduled-actions/🇺🇸-미국주식-패턴-분석/state/{us_1m.db,us_universe.json}"
+  }
+ },
+ "candidate_zero_suffix": {
+  "UP": "평가 범위 298/304(98.0%) · 미처리 6종목(2.0%) — 스캔 미완료",
+  "KR": "평가 범위 3,099/3,218(96.3%) · 미처리 119종목(3.7%) — 스캔 미완료 · 404 격리 5종목",
+  "US": "평가 범위 480/1,400(34.3%) · 미처리 920종목(65.7%) — 스캔 미완료"
+ },
+ "cut_note": null,
+ "cut_in_future": false,
+ "alerts": []
+}

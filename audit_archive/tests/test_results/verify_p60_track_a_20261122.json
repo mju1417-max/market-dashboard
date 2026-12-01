@@ -1,0 +1,224 @@
+{
+ "built_kst": "2026-11-22T16:25:41+09:00",
+ "script_sha256": "1f595fe30f1bb653c0bb1d11f6082d0480fde18306f2d41c59bdb7c61adebe83",
+ "total": 34,
+ "pass_": 34,
+ "all_pass": true,
+ "failed": [],
+ "checks": [
+  {
+   "id": "A1",
+   "check": "보호파일 sha256 = 58차 기록(13:59)과 동일 — 운영·동결·연구 스크립트 무변경",
+   "pass": true,
+   "detail": "baseline=2026-11-22T13:59:33+09:00 changed=[]"
+  },
+  {
+   "id": "A2",
+   "check": "읽기전용 입력 sha256 = 58/59차 요약에 기록된 해시와 동일(원자료 무변경)",
+   "pass": true,
+   "detail": "audit/detect/bars/cost 4종 대조"
+  },
+  {
+   "id": "A3",
+   "check": "REST 0 — 네트워크 호출 코드 없음(정적 검사)",
+   "pass": true,
+   "detail": "정적 검사: requests/urllib/http 미사용"
+  },
+  {
+   "id": "A4",
+   "check": "자동 주문·예약 등록 없음: subprocess 미사용 + scheduled-actions 는 상수(PROTECTED/UP_DB)에서만 등장",
+   "pass": true,
+   "detail": "scheduled-actions 등장 10줄(전부 상수) / import subprocess 없음"
+  },
+  {
+   "id": "A5",
+   "check": "쓰기 경로 제한(신규 산출은 .p60_track_a·보고서·요약·검증 json)",
+   "pass": true,
+   "detail": "SCRIPT 상수 확인"
+  },
+  {
+   "id": "B1",
+   "check": "카탈로그 재현: E5/E15/E60 = 1,342/613/858 (원장과 동일)",
+   "pass": true,
+   "detail": "counts={'E5': 1342, 'E15': 613, 'E60': 858} target={'E5': 1342, 'E15': 613, 'E60': 858}"
+  },
+  {
+   "id": "B2",
+   "check": "자동 삭제 없음 — 카탈로그 1분봉 사건 2,813건 그대로",
+   "pass": true,
+   "detail": "now=2813 total_rows=3110"
+  },
+  {
+   "id": "B3",
+   "check": "1:1 대조 정합: 카탈로그 = 교집합 + 카탈로그단독, clean = 교집합 + clean단독",
+   "pass": true,
+   "detail": "both=1655 cat_only=1158 clean_only=434"
+  },
+  {
+   "id": "B4",
+   "check": "카탈로그 단독 1,158건 100% 원인 배분(미분류 0)",
+   "pass": true,
+   "detail": "buckets={'npz_창밖_종료봉부재': 1, 'npz_창밖_시작봉부재': 0, '내부결측': 873, '중복억제_경계_간격=h': 284, '임계경계_float32': 0, '설명불가': 0} sum=1158"
+  },
+  {
+   "id": "B5",
+   "check": "clean 단독 434건 100% 원인 배분(미분류 0)",
+   "pass": true,
+   "detail": "buckets={'카탈로그_중복억제': 417, '임계경계_float32': 17, '설명불가': 0} sum=434"
+  },
+  {
+   "id": "C1",
+   "check": "58차 알림·선택 재현(원 25,128 → 쿨다운 4,307 → 선택 210 · 정밀도·선행 일치)",
+   "pass": true,
+   "detail": "mine={'5m': 0.0952, '15m': 0.219, '30m': 0.3095} lead=14.0 / p58={'5m': 0.0952, '15m': 0.219, '30m': 0.3095} lead=14.0"
+  },
+  {
+   "id": "C2",
+   "check": "사후성 근거: 58차 `_pick_per_day` 가 하루 전체 후보를 점수 정렬해 상위 15건을 뽑는다",
+   "pass": true,
+   "detail": [
+    "A(f\"- 예산: KST 날짜별 **최대 {BUDGET_PER_DAY}건**. 선택 점수 = 알림 시점의 `ret15`(%) 내림차순 → 이른 시각 → \"",
+    "A(f\"- 선택 점수가 `ret15`(이미 오른 정도)이므로, 선택이 **점화가 더 진행된 알림 쪽으로 구조적으로 편향**된다. \""
+   ]
+  },
+  {
+   "id": "C3",
+   "check": "causal 문턱은 이전 날짜만 사용 — 독립 재계산 일치(13일)",
+   "pass": true,
+   "detail": "days_checked=13 max_abs_err=4.809e-05"
+  },
+  {
+   "id": "C4",
+   "check": "causal 재평가 3정책 + 사후 기준선이 모두 산출됨(선택 건·지표 존재)",
+   "pass": true,
+   "detail": "C2 unique alerts=176"
+  },
+  {
+   "id": "C5",
+   "check": "사후 선택의 실시간 불가능성 정량(교체 비율 산출)",
+   "pass": true,
+   "detail": "displaced=187/195 (0.959)"
+  },
+  {
+   "id": "D1",
+   "check": "DEV/VAL/OOS 분할 순서·경계(11-16 / 11-18)",
+   "pass": true,
+   "detail": "{'dev': 1905, 'val': 576, 'oos': 1262}"
+  },
+  {
+   "id": "D2",
+   "check": "모형 AUC(DEV) 0.8 이상 · 학습셀 = DEV 트리거만",
+   "pass": true,
+   "detail": "auc_dev=0.8691 n_train=8917"
+  },
+  {
+   "id": "D3",
+   "check": "대표 설정 = VAL 순수익 최대(>=10거래) — 재적용 일치",
+   "pass": true,
+   "detail": "recomputed=H15_q0.0 stored=H15_q0.0"
+  },
+  {
+   "id": "D4",
+   "check": "OOS는 선택 후 1회만: 선택 태그의 OOS 평가값이 저장돼 있고 태그가 VAL 선택과 동일",
+   "pass": true,
+   "detail": "oos={'n_trades': 75, 'n_days': 5, 'trades_per_day': 15.0, 'net_mean_pct': -0.9966, 'net_ci95': [-1.1676, -0.8069], 'net_median_pct': -1.0885, 'gross_mean_pct': -0.1249, 'hit_gt0': 0.12, 'n_trades_total': 210, 'n_blocked': 1106}"
+  },
+  {
+   "id": "D5",
+   "check": "59차 결함 기록(OOS로 고른 규칙·보고값)이 남아 있다",
+   "pass": true,
+   "detail": "oos_max=-0.4792 median=-1.0705 best=H120_q0.95"
+  },
+  {
+   "id": "E1",
+   "check": "59차 원장 재현: 거래 206건·차단 22건·거래행 206/206 일치",
+   "pass": true,
+   "detail": "{'n_trades_mine': 206, 'n_trades_59': 206, 'n_blocked_mine': 22, 'n_blocked_59': 22, 'trade_rows_matching': 206, 'all_match': True, 'auc_dev': 0.8638, 'n_train': 11737}"
+  },
+  {
+   "id": "E2",
+   "check": "D1(체결)은 실현 손익: 206건 · -0.9422%",
+   "pass": true,
+   "detail": "206 -0.9422"
+  },
+  {
+   "id": "E3",
+   "check": "D2(실제 주문당) = D1 — 주문 거부·미체결 없음(항등)",
+   "pass": true,
+   "detail": "206 -0.9422"
+  },
+  {
+   "id": "E4",
+   "check": "D3(전체 신호당) = D1+D4 분모(228) · 혼합(실현+반사실) 표시",
+   "pass": true,
+   "detail": "228 -1.0139 realized=False"
+  },
+  {
+   "id": "E5",
+   "check": "분모 정합 항등: 228×mean = 실현합 + 차단합 (잔차 <= 0.01%p)",
+   "pass": true,
+   "detail": "{'n_signals_x_mean': -231.1692, 'realized_plus_blocked': -231.1678, 'residual': -0.0014} / {'n_trades_x_mean': -194.0932, 'sum': -194.1025, 'residual': 0.0093}"
+  },
+  {
+   "id": "E6",
+   "check": "차단 반사실 합 = 예산 1건 + 슬롯 21건 (합 일치)",
+   "pass": true,
+   "detail": "parts=-37.0653 total=-37.0653 {'budget': {'n': 1, 'mean_net_pct': -1.7895}, 'slot': {'n': 21, 'mean_net_pct': -1.6798}}"
+  },
+  {
+   "id": "E7",
+   "check": "세 분모를 한 표에서 '거래당'으로 섞지 않음 — 보고 숫자→분모 맵핑 기록",
+   "pass": true,
+   "detail": "['거래당 순수익 -0.94%', '시도당 순수익 -1.01%', 'n_attempts 228 · n_blocked 22', '차단 슬롯 -1.68% · 예산 -1.79%']"
+  },
+  {
+   "id": "F1",
+   "check": "59차 item1 재현: S-1 앵커 재계산 AUC 가 보고값과 0.02 이내(가격·거래대금·tvx·변동성)",
+   "pass": true,
+   "detail": "max|diff|=0.0018"
+  },
+  {
+   "id": "F2",
+   "check": "rs_pct 만 S 슬롯(1분 뒤)에서 계산됐다 — S 슬롯 재현값이 보고값과 일치, S-60과는 다르다",
+   "pass": true,
+   "detail": "{'E5(5분+3%)': {'slot_S-60_median': 0.893, 'slot_S_median': 0.8361, 'p59_item1_median': 0.8361}, 'E15(15분+5%)': {'slot_S-60_median': 0.8094, 'slot_S_median': 0.6195, 'p59_item1_median': 0.6195}, 'E60(60분+5%)': {'slot_S-60_median': 0.4649, 'slot_S_median': 0.3846, 'p59_item1_median': 0.3846}}"
+  },
+  {
+   "id": "F3",
+   "check": "앵커를 120분 앞으로 옮기면 거래대금·변동성 AUC가 단조 감소(정보 감소가 실제로 측정됨)",
+   "pass": true,
+   "detail": "{\"E5(5분+3%)|vol\": {\"p59_S1_close\": 0.9477, \"S-15_close\": 0.9117, \"S-15_receipt\": 0.9079, \"S-30_close\": 0.8908, \"S-30_receipt\": 0.8879, \"S-60_close\": 0.8582, \"S-60_receipt\": 0.8534, \"S-120_close\": 0.8211, \"S-120_receipt\": 0.8202}, \"E15(15분+5%)|vol\": {\"p59_S1_close\": 0.9279, \"S-15_close\": 0.9265, \"S-15_receipt\": 0.9159, \"S-30_close\": 0.9061, \"S-30_receipt\": 0.9002, \"S-60_close\": 0.8713, \"S-60_receipt\": 0.8649, \"S-120_close\": 0.8311, \"S-120_receipt\": 0.8315}, \"E60(60분+5%)|vol\": {\"p59_S1_close\": 0.9048, \"S-15_close\": 0.9007, \"S-15_receipt\": 0.9001, \"S-30_close\": 0.9004, \"S-30_receipt\": 0.8937, \"S-60_close\": 0.8865, \"S-60_receipt\": 0.8814, \"S-120_close\": 0.8394, \"S-120_receipt\": 0.8497}}"
+  },
+  {
+   "id": "F4",
+   "check": "수신지연 실측 반영: bar_receipts 기반 슬롯 + 실측 없는 구간은 시장 중앙지연 대체",
+   "pass": true,
+   "detail": "median_lag=198.0s coverage={'E5(5분+3%)': 0.0954, 'E15(15분+5%)': 0.0805, 'E60(60분+5%)': 0.0907}"
+  },
+  {
+   "id": "F5",
+   "check": "시점 4개(S-15/30/60/120) × 규칙 2개(마감·수신) + p59 앵커가 모두 산출됨",
+   "pass": true,
+   "detail": "anchors=['p59_S1_close', 'onset_receipt', 'S-15_close', 'S-15_receipt', 'S-30_close', 'S-30_receipt', 'S-60_close', 'S-60_receipt', 'S-120_close', 'S-120_receipt']"
+  },
+  {
+   "id": "G1",
+   "check": "보고서·백데이터 파일 존재",
+   "pass": true,
+   "detail": "gpt_60th_track_a_20261122.md=17861B / gpt_60th_track_a_20261122.json=13341B"
+  },
+  {
+   "id": "G2",
+   "check": "텔레그램 발송 기록(sent=true)",
+   "pass": true,
+   "detail": "sent=True ready=True at=2026-11-22T16:24:25+09:00"
+  }
+ ],
+ "artifacts": {
+  "item1": "f3953769a548518f0090aceb2ba4e2b667b90c673030a5c07af2abc669c8afbe",
+  "item2": "7fa0f7dec0f53f546cefd180271cb3e820c38c03444e418d2708398ec15e8431",
+  "item3": "31fcdc85f73389ff8015b4d96e3d3c415c99ab35f5fda9d03c9e9e4ef24ed77e",
+  "item4": "7b39f7c744666e38b42231fe42732c09bc1108cf197af153267e390d0369d9bc",
+  "item5": "6f38177398c9671e74191b11711b67b22a5c11f29af1cc752ece1c147709ad3c"
+ }
+}

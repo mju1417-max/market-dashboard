@@ -1,0 +1,953 @@
+{
+ "title": "제91차 #19552 — 회복 지속 진입 필터 3자 비교 · 상승 지속형(점화) 가설 검토",
+ "generated_at_kst": "2026-11-27T07:13:32+09:00",
+ "directive": "research/directives/gpt_91st_entry_filter_experiment_20261127.md (#19552)",
+ "conditions": {
+  "window": [
+   "2026-11-20",
+   "2026-11-27"
+  ],
+  "dev": "2026-11-20~23",
+  "test": "2026-11-24~26",
+  "budget_per_day": 20,
+  "cooldown_min": 30,
+  "hold_min": 120,
+  "cost_roundtrip_pct": 0.1999,
+  "candidates_r1": 587,
+  "events_in_window": 832,
+  "no_pullback_events": 469,
+  "pullback_events": 363,
+  "no_pullback_def": "사건 직전 60분에 완화 후보 판단점(p90 pool)이 하나도 없는 사건",
+  "causality": "신호봉 t 는 t+60+창 최대 도착지연(arr_max60) 이후에만 사용 · 회복 확인봉은 bar_receipts 수신시각 이후 · 진입은 그 뒤 첫 봉 시가 · 청산 진입+120분 종가",
+  "live_lock": "live_enabled=false 유지(실시간 발송 연결 last_round send_note=live_disabled:gate.live_enabled=false)",
+  "promotion_rule": "성숙 200건 · 독립 블록 10개 — 변경 없음"
+ },
+ "verification": {
+  "bars_recompute": {
+   "n": 587,
+   "max_abs_diff_pct": 0.5118,
+   "n_diff_gt_0.01": 1,
+   "mean_pool": -0.2945,
+   "mean_recalc": -0.2954,
+   "basis_used_for_arm_B": "recalc_pnl(현재 1분봉 DB, 120분 청산) — pool.pnl 은 빌드 시점 스냅샷",
+   "diff_rows": [
+    {
+     "cid": "C00003",
+     "pool_pnl": -3.7824,
+     "recalc_pnl": -4.2942,
+     "pool_entry_px": 195.0,
+     "recalc_entry_px": 195.0,
+     "pool_exit_px": 188.0,
+     "recalc_exit_px": 187.0,
+     "entry_ep": 1795686540,
+     "recalc_exit_ep": 1795693740
+    }
+   ]
+  },
+  "note": "기준팔 R1 손익을 현재 1분봉 DB로 재계산(587건). pool.pnl 스냅샷과 1건(0.17%)만 0.51%p 차이 — 그 봉(0G, 진입 1795686540)의 120분 청산봉이 pool 빌드 시점엔 없었고 이후 백필됨. 기준팔은 재계산값 사용.",
+  "reproduces_90th": "GEN3 +0.0672(140) · R1 +0.1570(140) — 90차 #19156 detail.json 과 동일 값 재현"
+ },
+ "three_way": {
+  "GEN3": {
+   "n": 140,
+   "mean_pct": 0.0672,
+   "sum_pct": 9.404,
+   "net_per_candidate_pct": 0.00773,
+   "pf": 1.088,
+   "ci95": [
+    -0.3955,
+    0.5975
+   ],
+   "excl_top3": -0.2937,
+   "win_rate": 42.14,
+   "median_pct": -0.2,
+   "captured": 7,
+   "events": 832,
+   "capture_per_100_entries": 5.0,
+   "lead_median_min": 11.0,
+   "missed_surges": 825,
+   "dev_mean_pct": 0.1552,
+   "dev_n": 80,
+   "test_mean_pct": -0.0502,
+   "test_n": 60,
+   "capture_split": {
+    "no_pullback": 1,
+    "pullback": 6
+   }
+  },
+  "EARLY_CAPTURE_R1": {
+   "n": 140,
+   "mean_pct": 0.157,
+   "sum_pct": 21.983,
+   "net_per_candidate_pct": 0.03745,
+   "pf": 1.112,
+   "ci95": [
+    -0.5785,
+    0.9304
+   ],
+   "excl_top3": -0.2436,
+   "win_rate": 46.43,
+   "median_pct": -0.1998,
+   "captured": 24,
+   "events": 832,
+   "capture_per_100_entries": 17.14,
+   "lead_median_min": 22.0,
+   "missed_surges": 808,
+   "dev_mean_pct": 0.1221,
+   "dev_n": 80,
+   "test_mean_pct": 0.2035,
+   "test_n": 60,
+   "capture_split": {
+    "no_pullback": 2,
+    "pullback": 22
+   }
+  },
+  "up2_k3": {
+   "n": 104,
+   "mean_pct": 0.2298,
+   "sum_pct": 23.898,
+   "net_per_candidate_pct": 0.04071,
+   "pf": 1.117,
+   "ci95": [
+    -0.9184,
+    1.5004
+   ],
+   "excl_top3": -0.4713,
+   "win_rate": 49.04,
+   "median_pct": -0.5439,
+   "captured": 27,
+   "events": 832,
+   "capture_per_100_entries": 25.96,
+   "lead_median_min": 21.5,
+   "missed_surges": 805,
+   "dev_mean_pct": -0.0045,
+   "dev_n": 53,
+   "test_mean_pct": 0.4732,
+   "test_n": 51,
+   "states": {
+    "not_confirmed": 419,
+    "filled": 135,
+    "receipt_missing": 33
+   },
+   "tradable_before_budget": 135,
+   "winner_retention_pct": 27.2,
+   "loss_removal_pct": 81.1,
+   "winner_retention_sum_pct": 283.435,
+   "B_winners_sum_pct": 726.328,
+   "fill_level_winner_retention_pct": 29.2,
+   "fill_level_loss_removal_pct": 86.7,
+   "event_shift": {
+    "both": 8,
+    "only_B": 16,
+    "only_C": 19,
+    "neither": 789
+   },
+   "late_after_onset_among_both": 1,
+   "delay_price": {
+    "fills": 104,
+    "delay_median_min": 2.0,
+    "delay_p90_min": 9.0,
+    "delay_max_min": 13.0,
+    "px_delta_median_pct": 0.0,
+    "px_delta_p90_pct": 1.52,
+    "px_rose_gt_0_2pct": 37,
+    "capture_split": {
+     "no_pullback": 3,
+     "pullback": 24
+    }
+   },
+   "capture_split": {
+    "no_pullback": 3,
+    "pullback": 24
+   }
+  },
+  "up2_k3_w5": {
+   "n": 52,
+   "mean_pct": 0.3181,
+   "sum_pct": 16.54,
+   "net_per_candidate_pct": 0.02818,
+   "pf": 1.164,
+   "ci95": [
+    -1.3989,
+    2.0446
+   ],
+   "excl_top3": -0.5904,
+   "win_rate": 53.85,
+   "median_pct": 0.3619,
+   "captured": 14,
+   "events": 832,
+   "capture_per_100_entries": 26.92,
+   "lead_median_min": 31.5,
+   "missed_surges": 818,
+   "dev_mean_pct": 0.5183,
+   "dev_n": 23,
+   "test_mean_pct": 0.1593,
+   "test_n": 29,
+   "states": {
+    "not_confirmed": 524,
+    "filled": 53,
+    "receipt_missing": 10
+   },
+   "tradable_before_budget": 53,
+   "winner_retention_pct": 11.5,
+   "loss_removal_pct": 92.7,
+   "winner_retention_sum_pct": 118.899,
+   "B_winners_sum_pct": 726.328,
+   "fill_level_winner_retention_pct": 9.2,
+   "fill_level_loss_removal_pct": 94.7,
+   "event_shift": {
+    "both": 2,
+    "only_B": 22,
+    "only_C": 12,
+    "neither": 796
+   },
+   "late_after_onset_among_both": 0,
+   "delay_price": {
+    "fills": 52,
+    "delay_median_min": 0.0,
+    "delay_p90_min": 2.0,
+    "delay_max_min": 4.0,
+    "px_delta_median_pct": 0.0,
+    "px_delta_p90_pct": 0.37,
+    "px_rose_gt_0_2pct": 7,
+    "capture_split": {
+     "no_pullback": 2,
+     "pullback": 12
+    }
+   },
+   "capture_split": {
+    "no_pullback": 2,
+    "pullback": 12
+   }
+  },
+  "above_bull_k3": {
+   "n": 88,
+   "mean_pct": 0.0252,
+   "sum_pct": 2.215,
+   "net_per_candidate_pct": 0.00377,
+   "pf": 1.015,
+   "ci95": [
+    -1.0669,
+    1.1822
+   ],
+   "excl_top3": -0.551,
+   "win_rate": 52.27,
+   "median_pct": 0.0926,
+   "captured": 22,
+   "events": 832,
+   "capture_per_100_entries": 25.0,
+   "lead_median_min": 24.0,
+   "missed_surges": 810,
+   "dev_mean_pct": -0.3668,
+   "dev_n": 42,
+   "test_mean_pct": 0.3831,
+   "test_n": 46,
+   "states": {
+    "not_confirmed": 466,
+    "filled": 95,
+    "receipt_missing": 26
+   },
+   "tradable_before_budget": 95,
+   "winner_retention_pct": 18.9,
+   "loss_removal_pct": 86.6,
+   "winner_retention_sum_pct": 161.948,
+   "B_winners_sum_pct": 726.328,
+   "fill_level_winner_retention_pct": 20.0,
+   "fill_level_loss_removal_pct": 90.7,
+   "event_shift": {
+    "both": 4,
+    "only_B": 20,
+    "only_C": 18,
+    "neither": 790
+   },
+   "late_after_onset_among_both": 0,
+   "delay_price": {
+    "fills": 88,
+    "delay_median_min": 1.0,
+    "delay_p90_min": 12.0,
+    "delay_max_min": 120.0,
+    "px_delta_median_pct": 0.0,
+    "px_delta_p90_pct": 1.17,
+    "px_rose_gt_0_2pct": 22,
+    "capture_split": {
+     "no_pullback": 5,
+     "pullback": 17
+    }
+   },
+   "capture_split": {
+    "no_pullback": 5,
+    "pullback": 17
+   }
+  },
+  "up2_k3_w10": {
+   "n": 89,
+   "mean_pct": -0.1448,
+   "sum_pct": -12.888,
+   "net_per_candidate_pct": -0.02196,
+   "pf": 0.925,
+   "ci95": [
+    -1.2095,
+    0.9974
+   ],
+   "excl_top3": -0.6786,
+   "win_rate": 51.69,
+   "median_pct": 0.1432,
+   "captured": 26,
+   "events": 832,
+   "capture_per_100_entries": 29.21,
+   "lead_median_min": 22.0,
+   "missed_surges": 806,
+   "dev_mean_pct": -0.1113,
+   "dev_n": 45,
+   "test_mean_pct": -0.1791,
+   "test_n": 44,
+   "states": {
+    "not_confirmed": 462,
+    "filled": 101,
+    "receipt_missing": 24
+   },
+   "tradable_before_budget": 101,
+   "winner_retention_pct": 20.6,
+   "loss_removal_pct": 85.8,
+   "winner_retention_sum_pct": 182.372,
+   "B_winners_sum_pct": 726.328,
+   "fill_level_winner_retention_pct": 20.0,
+   "fill_level_loss_removal_pct": 90.7,
+   "event_shift": {
+    "both": 6,
+    "only_B": 18,
+    "only_C": 20,
+    "neither": 788
+   },
+   "late_after_onset_among_both": 0,
+   "delay_price": {
+    "fills": 89,
+    "delay_median_min": 1.0,
+    "delay_p90_min": 7.0,
+    "delay_max_min": 9.0,
+    "px_delta_median_pct": 0.0,
+    "px_delta_p90_pct": 1.16,
+    "px_rose_gt_0_2pct": 23,
+    "capture_split": {
+     "no_pullback": 2,
+     "pullback": 24
+    }
+   },
+   "capture_split": {
+    "no_pullback": 2,
+    "pullback": 24
+   }
+  }
+ },
+ "base_r1_candidate_level": {
+  "B_winners": 243,
+  "B_losers": 344,
+  "B_winners_sum_pct": 726.328,
+  "B_losers_sum_pct": -899.736,
+  "not_traded_rule_pct": 77.0
+ },
+ "variant_table": [
+  {
+   "rule": "up2_k3",
+   "n": 104,
+   "mean_pct": 0.2298,
+   "dev_mean_pct": -0.0045,
+   "test_mean_pct": 0.4732,
+   "net_per_candidate_pct": 0.04071,
+   "pf": 1.117,
+   "captured": 27,
+   "filled_candidates": 135
+  },
+  {
+   "rule": "up2_k3_w5",
+   "n": 52,
+   "mean_pct": 0.3181,
+   "dev_mean_pct": 0.5183,
+   "test_mean_pct": 0.1593,
+   "net_per_candidate_pct": 0.02818,
+   "pf": 1.164,
+   "captured": 14,
+   "filled_candidates": 53
+  },
+  {
+   "rule": "above_bull_k3",
+   "n": 88,
+   "mean_pct": 0.0252,
+   "dev_mean_pct": -0.3668,
+   "test_mean_pct": 0.3831,
+   "net_per_candidate_pct": 0.00377,
+   "pf": 1.015,
+   "captured": 22,
+   "filled_candidates": 95
+  },
+  {
+   "rule": "bull_k3",
+   "n": 107,
+   "mean_pct": -0.0925,
+   "dev_mean_pct": -0.9646,
+   "test_mean_pct": 0.732,
+   "net_per_candidate_pct": -0.01687,
+   "pf": 0.951,
+   "captured": 23,
+   "filled_candidates": 142
+  },
+  {
+   "rule": "up2_k3_w10",
+   "n": 89,
+   "mean_pct": -0.1448,
+   "dev_mean_pct": -0.1113,
+   "test_mean_pct": -0.1791,
+   "net_per_candidate_pct": -0.02196,
+   "pf": 0.925,
+   "captured": 26,
+   "filled_candidates": 101
+  },
+  {
+   "rule": "up2_k1",
+   "n": 120,
+   "mean_pct": -0.1347,
+   "dev_mean_pct": -0.3828,
+   "test_mean_pct": 0.1135,
+   "net_per_candidate_pct": -0.02753,
+   "pf": 0.921,
+   "captured": 17,
+   "filled_candidates": 412
+  },
+  {
+   "rule": "bull_k1",
+   "n": 120,
+   "mean_pct": -0.1618,
+   "dev_mean_pct": -0.4197,
+   "test_mean_pct": 0.0962,
+   "net_per_candidate_pct": -0.03307,
+   "pf": 0.907,
+   "captured": 17,
+   "filled_candidates": 401
+  },
+  {
+   "rule": "bull_k2",
+   "n": 120,
+   "mean_pct": -0.1628,
+   "dev_mean_pct": -0.6418,
+   "test_mean_pct": 0.3161,
+   "net_per_candidate_pct": -0.03329,
+   "pf": 0.905,
+   "captured": 19,
+   "filled_candidates": 263
+  },
+  {
+   "rule": "above_k1",
+   "n": 120,
+   "mean_pct": -0.2253,
+   "dev_mean_pct": -0.4712,
+   "test_mean_pct": 0.0207,
+   "net_per_candidate_pct": -0.04605,
+   "pf": 0.861,
+   "captured": 16,
+   "filled_candidates": 352
+  },
+  {
+   "rule": "above_bull_k2_w5",
+   "n": 98,
+   "mean_pct": -0.287,
+   "dev_mean_pct": -0.6405,
+   "test_mean_pct": 0.1651,
+   "net_per_candidate_pct": -0.04792,
+   "pf": 0.809,
+   "captured": 14,
+   "filled_candidates": 114
+  },
+  {
+   "rule": "up2_k2",
+   "n": 120,
+   "mean_pct": -0.3277,
+   "dev_mean_pct": -0.7598,
+   "test_mean_pct": 0.1044,
+   "net_per_candidate_pct": -0.06699,
+   "pf": 0.819,
+   "captured": 19,
+   "filled_candidates": 269
+  },
+  {
+   "rule": "above_bull_k1",
+   "n": 120,
+   "mean_pct": -0.3637,
+   "dev_mean_pct": -0.7531,
+   "test_mean_pct": 0.0256,
+   "net_per_candidate_pct": -0.07435,
+   "pf": 0.795,
+   "captured": 16,
+   "filled_candidates": 334
+  },
+  {
+   "rule": "ret03_k1",
+   "n": 120,
+   "mean_pct": -0.3681,
+   "dev_mean_pct": -0.6147,
+   "test_mean_pct": -0.1216,
+   "net_per_candidate_pct": -0.07525,
+   "pf": 0.795,
+   "captured": 18,
+   "filled_candidates": 316
+  },
+  {
+   "rule": "highbr_k2",
+   "n": 119,
+   "mean_pct": -0.3767,
+   "dev_mean_pct": -0.4458,
+   "test_mean_pct": -0.3088,
+   "net_per_candidate_pct": -0.07637,
+   "pf": 0.778,
+   "captured": 18,
+   "filled_candidates": 173
+  },
+  {
+   "rule": "up2_k2_w5",
+   "n": 112,
+   "mean_pct": -0.5336,
+   "dev_mean_pct": -0.1662,
+   "test_mean_pct": -0.9283,
+   "net_per_candidate_pct": -0.10182,
+   "pf": 0.734,
+   "captured": 17,
+   "filled_candidates": 169
+  },
+  {
+   "rule": "ret10_k3",
+   "n": 95,
+   "mean_pct": -0.6624,
+   "dev_mean_pct": -0.5394,
+   "test_mean_pct": -0.7731,
+   "net_per_candidate_pct": -0.10721,
+   "pf": 0.702,
+   "captured": 19,
+   "filled_candidates": 99
+  },
+  {
+   "rule": "highbr_k3",
+   "n": 113,
+   "mean_pct": -0.5752,
+   "dev_mean_pct": -0.4129,
+   "test_mean_pct": -0.7348,
+   "net_per_candidate_pct": -0.11074,
+   "pf": 0.698,
+   "captured": 18,
+   "filled_candidates": 139
+  },
+  {
+   "rule": "above_k2",
+   "n": 120,
+   "mean_pct": -0.5713,
+   "dev_mean_pct": -0.3978,
+   "test_mean_pct": -0.7448,
+   "net_per_candidate_pct": -0.11679,
+   "pf": 0.648,
+   "captured": 17,
+   "filled_candidates": 291
+  },
+  {
+   "rule": "highbr_k1",
+   "n": 120,
+   "mean_pct": -0.7232,
+   "dev_mean_pct": -0.6227,
+   "test_mean_pct": -0.8237,
+   "net_per_candidate_pct": -0.14784,
+   "pf": 0.599,
+   "captured": 15,
+   "filled_candidates": 228
+  },
+  {
+   "rule": "above_k3",
+   "n": 120,
+   "mean_pct": -0.737,
+   "dev_mean_pct": -0.582,
+   "test_mean_pct": -0.892,
+   "net_per_candidate_pct": -0.15066,
+   "pf": 0.594,
+   "captured": 16,
+   "filled_candidates": 255
+  },
+  {
+   "rule": "ret10_k2",
+   "n": 109,
+   "mean_pct": -0.8706,
+   "dev_mean_pct": -0.9076,
+   "test_mean_pct": -0.8343,
+   "net_per_candidate_pct": -0.16167,
+   "pf": 0.626,
+   "captured": 21,
+   "filled_candidates": 130
+  },
+  {
+   "rule": "ret03_k2_w5",
+   "n": 119,
+   "mean_pct": -0.9259,
+   "dev_mean_pct": -0.9331,
+   "test_mean_pct": -0.9187,
+   "net_per_candidate_pct": -0.18771,
+   "pf": 0.602,
+   "captured": 21,
+   "filled_candidates": 182
+  },
+  {
+   "rule": "above_bull_k2",
+   "n": 115,
+   "mean_pct": -0.9748,
+   "dev_mean_pct": -0.7485,
+   "test_mean_pct": -1.2217,
+   "net_per_candidate_pct": -0.19098,
+   "pf": 0.493,
+   "captured": 18,
+   "filled_candidates": 192
+  },
+  {
+   "rule": "ret03_k3",
+   "n": 120,
+   "mean_pct": -0.9592,
+   "dev_mean_pct": -0.6068,
+   "test_mean_pct": -1.3117,
+   "net_per_candidate_pct": -0.19609,
+   "pf": 0.529,
+   "captured": 17,
+   "filled_candidates": 230
+  },
+  {
+   "rule": "ret03_k2",
+   "n": 120,
+   "mean_pct": -0.9706,
+   "dev_mean_pct": -0.6975,
+   "test_mean_pct": -1.2437,
+   "net_per_candidate_pct": -0.19841,
+   "pf": 0.515,
+   "captured": 18,
+   "filled_candidates": 260
+  },
+  {
+   "rule": "ret03_k3_w10",
+   "n": 120,
+   "mean_pct": -1.0098,
+   "dev_mean_pct": -0.638,
+   "test_mean_pct": -1.3816,
+   "net_per_candidate_pct": -0.20644,
+   "pf": 0.508,
+   "captured": 18,
+   "filled_candidates": 202
+  },
+  {
+   "rule": "ret10_k1",
+   "n": 120,
+   "mean_pct": -1.1863,
+   "dev_mean_pct": -0.7543,
+   "test_mean_pct": -1.6183,
+   "net_per_candidate_pct": -0.24252,
+   "pf": 0.511,
+   "captured": 21,
+   "filled_candidates": 167
+  }
+ ],
+ "dev_selected_rule": {
+  "rule": "up2_k3_w5",
+  "why": "DEV(11-20~23) 건당 손익 최고(+0.5183, n=23) — DEV 에서만 보고 고른 규칙",
+  "test": {
+   "mean_pct": 0.1593,
+   "n": 29
+  },
+  "vs_R1_test": 0.2035,
+  "verdict": "TEST 에서 R1(+0.204)보다 낮다(+0.159) · 체결 52건으로 후보당 손익 0.0282 < R1 0.0375 → 채택 불가"
+ },
+ "expected_upside": {
+  "state": "미측정",
+  "reason": "세 팔 모두 판단 시점 예상 상승폭 산출기가 없다. GEN3 원장(fields 58개)에 expected_upside 계열 필드 없음, R1/F 는 사전등록 시 expected_upside_state='unmeasured' 로 고정. 0 으로 계상하지 않는다.",
+  "horizon": "사전 고정 120분(보유규칙), 도달 예상시간(eta) 아님"
+ },
+ "hypothesis2_no_pullback": {
+  "verdict": "폐기(점화 팔) · 단 pos·거래대금 방향은 후보 순위 특징으로 보류",
+  "sample": {
+   "no_pullback_events": 469,
+   "ignition_candidates": 1288,
+   "fills": 140,
+   "win_rate": 45.0
+  },
+  "expected_return": {
+   "mean_pct": 1.2807,
+   "median_pct": -0.1998,
+   "excl_top3": 0.3724,
+   "pf": 2.23,
+   "ci95": [
+    0.1754,
+    2.642
+   ],
+   "block_ci95": [
+    -0.0376,
+    2.7838
+   ],
+   "excl_top5_mean_pct": 0.079,
+   "excl_top5_sum_pct": 10.62,
+   "sum_pct": 179.295,
+   "day_concentration": {
+    "2026-11-24": 92.588,
+    "2026-11-25": 69.857,
+    "other_5_days_sum_pct": 16.845
+   }
+  },
+  "capture": {
+   "events": 469,
+   "captured": 10,
+   "capture_pct": 2.13,
+   "capture_per_100_entries": 7.14,
+   "lead_median_min": 25.5,
+   "lead_mean_min": 28.3,
+   "lead_n": 10
+  },
+  "capture_all": {
+   "events": 832,
+   "captured": 12,
+   "capture_pct": 1.44,
+   "capture_per_100_entries": 8.57,
+   "lead_median_min": 28.0,
+   "lead_mean_min": 33.3,
+   "lead_n": 12
+  },
+  "dev": {
+   "n": 80,
+   "mean_pct": 0.132
+  },
+  "test": {
+   "n": 60,
+   "mean_pct": 2.8123
+  },
+  "auc": {
+   "ret5": 0.505,
+   "ret15": 0.517,
+   "ret60": 0.608,
+   "pos": 0.699,
+   "tv60": 0.608,
+   "vol_accel": 0.413,
+   "upshare": 0.61,
+   "brk": 0.476
+  },
+  "auc_dev_test": {
+   "ret5": {
+    "dev": 0.506,
+    "test": 0.5
+   },
+   "ret15": {
+    "dev": 0.526,
+    "test": 0.502
+   },
+   "ret60": {
+    "dev": 0.592,
+    "test": 0.632
+   },
+   "pos": {
+    "dev": 0.712,
+    "test": 0.68
+   },
+   "tv60": {
+    "dev": 0.608,
+    "test": 0.612
+   },
+   "vol_accel": {
+    "dev": 0.385,
+    "test": 0.458
+   },
+   "upshare": {
+    "dev": 0.6,
+    "test": 0.629
+   },
+   "brk": {
+    "dev": 0.465,
+    "test": 0.492
+   }
+  },
+  "auc_median": {
+   "ret5": {
+    "surge": 0.0,
+    "ctrl": 0.0
+   },
+   "ret15": {
+    "surge": 0.0,
+    "ctrl": 0.0
+   },
+   "ret60": {
+    "surge": 0.371,
+    "ctrl": 0.0
+   },
+   "pos": {
+    "surge": 0.7,
+    "ctrl": 0.438
+   },
+   "tv60": {
+    "surge": 168429959.598,
+    "ctrl": 68347280.073
+   },
+   "vol_accel": {
+    "surge": 0.667,
+    "ctrl": 0.926
+   },
+   "upshare": {
+    "surge": 0.233,
+    "ctrl": 0.133
+   },
+   "brk": {
+    "surge": 0.0,
+    "ctrl": 0.0
+   }
+  },
+  "note": "규칙은 같은 창에서 잰 AUC 방향(pos·거래대금·상승봉 비중)을 옮긴 인샘플 규칙 — 그런데도 상위 5건 제외 시 +0.079%/건으로 0 에 수렴.",
+  "variants": {
+   "IGN_BREAK|nopullback=True": {
+    "candidates": 6682,
+    "fills": 140,
+    "mean_pct": -0.0414,
+    "pf": 0.95,
+    "excl_top3": -0.3228,
+    "capture_no_pullback": 2,
+    "dev_mean_pct": -0.3834,
+    "test_mean_pct": 0.4145
+   },
+   "IGN_LOOSE|nopullback=True": {
+    "candidates": 6549,
+    "fills": 140,
+    "mean_pct": -0.0605,
+    "pf": 0.935,
+    "excl_top3": -0.3423,
+    "capture_no_pullback": 2,
+    "dev_mean_pct": -0.4326,
+    "test_mean_pct": 0.4356
+   },
+   "IGN_MID|nopullback=True": {
+    "candidates": 3188,
+    "fills": 140,
+    "mean_pct": -0.0491,
+    "pf": 0.951,
+    "excl_top3": -0.3572,
+    "capture_no_pullback": 2,
+    "dev_mean_pct": -0.2912,
+    "test_mean_pct": 0.2737
+   },
+   "IGN_POSH|nopullback=True": {
+    "candidates": 1288,
+    "fills": 140,
+    "mean_pct": 1.2807,
+    "pf": 2.23,
+    "excl_top3": 0.3724,
+    "capture_no_pullback": 10,
+    "dev_mean_pct": 0.132,
+    "test_mean_pct": 2.8123
+   },
+   "IGN_POSH_TV|nopullback=True": {
+    "candidates": 968,
+    "fills": 140,
+    "mean_pct": 0.9265,
+    "pf": 1.674,
+    "excl_top3": -0.0374,
+    "capture_no_pullback": 11,
+    "dev_mean_pct": -0.1331,
+    "test_mean_pct": 2.3394
+   },
+   "IGN_STRICT|nopullback=True": {
+    "candidates": 1632,
+    "fills": 140,
+    "mean_pct": 0.0002,
+    "pf": 1.0,
+    "excl_top3": -0.2503,
+    "capture_no_pullback": 7,
+    "dev_mean_pct": -0.4464,
+    "test_mean_pct": 0.5958
+   }
+  }
+ },
+ "shadow_decision": {
+  "decision": "보류 — 신규 팔 등록 안 함(기존 5분 회차 A~F 코드·check.sh·저장소 무변경)",
+  "reasons": [
+   "DEV 선택 규칙(up2_k3_w5)이 TEST 에서 R1 보다 낮다(+0.159 vs +0.204) — 기준 팔을 이기지 못했다",
+   "후보당 순손익은 R1 +0.0375 vs 최고 변형 +0.0407(+0.0032%p)로 사실상 동일, w5 는 오히려 -0.0093%p",
+   "27개 변형 다중비교 — 전체기간 최고(up2_k3)는 DEV -0.005 로 시기 편중",
+   "체결이 52~104건으로 줄어 200건·10블록 판정까지 3주 이상 — 기대 개선폭(+0.003%p/후보) 대비 비용이 크다",
+   "상승 지속형(469건) 포착은 필터로도 2~3건 — 구조적 상한은 그대로(점화 팔은 별도로 폐기)"
+  ],
+  "next_experiments": [
+   "필터를 게이트가 아니라 '슬롯 우선순위·부분 사이징'으로 쓰는 실험 — 예산이 병목(587 후보 중 140 체결)이라 게이트는 슬롯을 버린다",
+   "수신 지연 개선(60분 창 전부 실시간 도착 0건 · 지연 p90 162분) — 조기 포착의 상한을 여는 선결 조건",
+   "R1 유지 + 상승 지속형은 눌림 계열과 분리된 별도 접근 필요(점화 팔은 기각)"
+  ],
+  "r1_unchanged": "EARLY_CAPTURE_R1(F팔) 규칙·예산·판정 게이트 그대로. 현재 라이브: 진입 17건 · 성숙 6건 · 건당 -0.869%(표본 부족, 판정 아님)"
+ },
+ "for_04am": {
+  "headline": "회복 지속 필터는 손실의 81~93%를 걸러냈지만 수익 거래도 71~91% 잘라 총손익 개선이 없었다(후보당 R1 +0.0375%p vs 최고 +0.0407%p). DEV 로 고른 규칙(3연속 상승·5분 내)은 TEST 에서 R1 보다 낮아(+0.159 vs +0.204) 채택하지 않았다.",
+  "bullets": [
+   "3자 동일조건(11-20~26 · 20건/일 FIFO · 30분 쿨다운 · 120분 · 왕복 0.1999%): GEN3 +0.067%/건·포착 7, R1 +0.157%/건·포착 24, 필터 최고(up2_k3) +0.230%/건·포착 27 — 셋 다 CI 가 0 을 포함.",
+   "필터의 성격: 손실 거래 제거율 81.1~92.7% vs 수익 거래 보존율 11.5~27.2% — 손실은 잘라내지만 수익도 같이 잘라 후보당 순손익은 +0.0407(R1 +0.0375)로 제자리.",
+   "필터로 진입이 늦어진 대가: 체결 후보 104건 중 37건(36%)이 0.2% 이상 비싸게 체결(중앙 0%·p90 +1.52%), 진입 시각 중앙 +2분·p90 +9분. 5분 규칙은 지연 중앙 0분.",
+   "필터 때문에 놓친 급등: up2_k3 16건(새로 잡은 19건) · w5 는 22건(새로 12건) — 순 포착은 up2_k3 +3, w5 -10.",
+   "상승 지속형(눌림 없는 급등 469건)은 점화 규칙으로도 10건(2.1%)뿐. 평균 +1.28%지만 상위 5건 제외 +0.079%/건, 11-24·25 이틀에 +162%p 집중 → 점화 팔 폐기.",
+   "예상 상승폭: 세 팔 모두 산출기 없음 → 미측정(0 계상 안 함).",
+   "실전 발송 잠금 live_enabled=false · 승격 기준(성숙 200건·10블록) 유지. 신규 Shadow 팔 등록 없음(근거 위)."
+  ],
+  "table": {
+   "header": [
+    "팔",
+    "체결",
+    "건당%",
+    "PF",
+    "급등포착/832",
+    "100건당",
+    "선행중앙(분)",
+    "후보당%",
+    "DEV 건당",
+    "TEST 건당"
+   ],
+   "rows": [
+    [
+     "GEN3",
+     140,
+     0.067,
+     1.088,
+     "7",
+     5.0,
+     11.0,
+     0.0077,
+     0.155,
+     -0.05
+    ],
+    [
+     "EARLY_CAPTURE_R1",
+     140,
+     0.157,
+     1.112,
+     "24",
+     17.1,
+     22.0,
+     0.0375,
+     0.122,
+     0.204
+    ],
+    [
+     "R1+회복필터(up2_k3)",
+     104,
+     0.23,
+     1.117,
+     "27",
+     26.0,
+     21.5,
+     0.0407,
+     -0.005,
+     0.473
+    ],
+    [
+     "R1+회복필터 5분(up2_k3_w5)",
+     52,
+     0.318,
+     1.164,
+     "14",
+     26.9,
+     31.5,
+     0.0282,
+     0.518,
+     0.159
+    ]
+   ]
+  }
+ }
+}

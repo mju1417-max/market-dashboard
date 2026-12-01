@@ -1,0 +1,247 @@
+{
+ "generated_kst": "2026-11-23T20:50:01+09:00",
+ "task_start_kst": "2026-11-23T20:18:00+09:00",
+ "code_change_log": {
+  "operational_files_modified": 0,
+  "new_files": {
+   "s01_denominator.py": {
+    "sha256": "18df05a504d7544e",
+    "mtime_kst": "2026-11-23T20:34:15+09:00",
+    "executed": true,
+    "version": "p77-track-a-v1"
+   },
+   "s02_recall.py": {
+    "sha256": "ede4f726facc5ee1",
+    "mtime_kst": "2026-11-23T20:44:29+09:00",
+    "executed": true,
+    "version": "p77-track-a-v1"
+   },
+   "s03_pwatch.py": {
+    "sha256": "7004cab2bbd26a06",
+    "mtime_kst": "2026-11-23T20:44:35+09:00",
+    "executed": true,
+    "version": "p77-track-a-v1"
+   },
+   "s04_p70_live.py": {
+    "sha256": "c364359b3efc2506",
+    "mtime_kst": "2026-11-23T20:34:06+09:00",
+    "executed": true,
+    "version": "p77-track-a-v1"
+   }
+  },
+  "note": "운영 코드(production_connected.py, research_universe.py, scheduled-actions/, knowledge.db) 수정 0. 신규 분석 스크립트 4개는 research/.p77_track_a/ 에만 생성."
+ },
+ "execution_log": {
+  "s01_denominator.py": "exit 0, 519/573/269 완전 재현, UP 534건·미포착 98.3%, KR 561건, US 324건",
+  "s02_recall.py": "exit 0, 110건 재현, 4/110=3.64% vs 4/11=36.4%, 공통구간 12.66h 비교",
+  "s03_pwatch.py": "exit 0, 521거래 재채점, peer 2 vs 300, 원27건 -0.2344% → 21건 +0.0330%",
+  "s04_p70_live.py": "exit 0, 1,127건·2h만 확정, p50 4.3s/RSS 179MB, 예약 미등록 확인"
+ },
+ "before_after": {
+  "three_A": {
+   "before": {
+    "three_groups.UP": 519,
+    "missing_structure": 573,
+    "captured": 12,
+    "miss_rate": 0.977
+   },
+   "after": {
+    "UP_unified_events": 534,
+    "captured_GEN3": 9,
+    "miss_rate": 0.9831,
+    "captured_strict_5to60": 22,
+    "miss_rate_strict": 0.9588
+   },
+   "cause": "cover 시작시각(19:54:59 KST vs 09:00 KST) + 신호원(GEN3 vs 3전략) 불일치",
+   "verdict": "HISTORICAL_EVALUATED"
+  },
+  "three_B": {
+   "before": {
+    "3model_K30": "4/110=3.64%",
+    "events_label": 11
+   },
+   "after": {
+    "3model_K30_E2": "4/34=11.8% (공통 12.7h 구간)",
+    "3model_K30_E1": "1/45=2.2%",
+    "v16_K30_E2": "0/34=0%",
+    "4/110": 0.036364,
+    "4/11": 0.363636
+   },
+   "cause": "분모 110(2일)·11(하드코딩 좌절단 8h 오차)·34(실제 관측구간) 혼용",
+   "verdict": "HISTORICAL_EVALUATED"
+  },
+  "three_C": {
+   "before": {
+    "arm": "p_watch>=0.1022, peers=GEN3 등장종목",
+    "n": 27,
+    "mean_pct": -0.2344,
+    "peer_median": 2,
+    "win": 0.3333
+   },
+   "after": {
+    "arm": "p_watch>=0.1022, 302종목 횡단면(같은 정렬)",
+    "n": 21,
+    "mean_pct": 0.0124,
+    "mean_pct_panel_align": 0.033,
+    "mean_pct_asof": 0.2648,
+    "peer_median": 300,
+    "win": 0.381,
+    "full_cost_mean_pct": -0.7876,
+    "changed_decisions": 8
+   },
+   "cause": "rs_pct15/30/60 이 302종목 횡단면이 아니라 '그 틱의 GEN3 등장 종목' 사이 순위였음",
+   "verdict": "REJECTED(개선 입증 아님)"
+  },
+  "six": {
+   "before": {
+    "p70_registered": false,
+    "predictions": 1127,
+    "confirmed": "2h 299건"
+   },
+   "after": {
+    "reusable": true,
+    "cadence": "live_fast 5분/confirm 10~15분",
+    "resource": "p95 7.6s·RSS 212MB",
+    "6h_24h_72h": "전건 미확정"
+   },
+   "cause": "예약 미등록으로 정지, 원장·코드는 그대로 보존",
+   "verdict": "FORWARD_EVALUATING(신규 실행 없음)"
+  }
+ },
+ "six_stage_verdicts": {
+  "CODE_CHANGED": "PASS(분석 코드만: research/.p77_track_a/s01~s04, 운영 코드 0건)",
+  "EXECUTION_VERIFIED": "PASS(4개 스크립트 exit 0, V1~V5 교차검증)",
+  "HISTORICAL_EVALUATED": "PASS(과거 1분봉·전진원장 521거래·사건 1,242건 재계산)",
+  "FORWARD_EVALUATING": "N/A(이번 작업은 읽기 전용 감사·재계산. 신규 전진 Shadow 등록하지 않음)",
+  "IMPROVEMENT_VALIDATED": "FAIL(p_watch 21건 +0.033%/건, CI[-2.44,+3.59] 0 포함, 1.0% 비용 -0.767%)",
+  "REJECTED": "p_watch50 진입필터 — 개선 근거 없음(기존 판정 유지)"
+ },
+ "verification": {
+  "V1_event_source_recompute": {
+   "symbols_checked": 20,
+   "matched": 17,
+   "matched_after_snapshot_rule": 20,
+   "mismatched": [],
+   "post_snapshot_only": [
+    {
+     "symbol": "KRW-EGLD",
+     "extra": [
+      "UP|KRW-EGLD|1795431180"
+     ]
+    },
+    {
+     "symbol": "KRW-ELSA",
+     "extra": [
+      "UP|KRW-ELSA|1795430580"
+     ]
+    },
+    {
+     "symbol": "KRW-PIEVERSE",
+     "extra": [
+      "UP|KRW-PIEVERSE|1795432860"
+     ]
+    }
+   ],
+   "parquet_built_epoch": 1795430428,
+   "note": "1분봉 DB에서 같은 규칙으로 다시 만든 사건 집합 == 보고서 사건 집합. 불일치분은 전부 parquet 산출(19:40) 이후 새로 발생한 사건이다."
+  },
+  "V2_event_recall_module": {
+   "exit_code": 0,
+   "n_events": 110,
+   "captured": 6,
+   "recall": 0.054545,
+   "selected": 411,
+   "stdout": "{\"n_events\": 110, \"unique_events_captured\": 6, \"recall_at_k\": 0.054545, \"n_alerts_verified\": 411}",
+   "note": "p76 모듈 그대로: 110건·6건(round top-3). 보고서 4/110 은 일별 K=30 규칙"
+  },
+  "V3_pwatch_independent_recompute": {
+   "n": 40,
+   "max_abs": 0.034874,
+   "median_abs": 0.000184,
+   "note": "패널 X(동결 특징)로 계산한 FINAL 점수 vs s03 p_asof. 차이는 rs_pct 정의차에서 옴"
+  },
+  "V4_boundary": {
+   "scripts_mode_ro": {
+    "s01_denominator.py": {
+     "mode_ro": 0,
+     "query_only": 0,
+     "writes_outside": null
+    },
+    "s02_recall.py": {
+     "mode_ro": 1,
+     "query_only": 0,
+     "writes_outside": null
+    },
+    "s03_pwatch.py": {
+     "mode_ro": 2,
+     "query_only": 2,
+     "writes_outside": null
+    },
+    "s04_p70_live.py": {
+     "mode_ro": 5,
+     "query_only": 2,
+     "writes_outside": null
+    },
+    "s05_verify.py": {
+     "mode_ro": 3,
+     "query_only": 4,
+     "writes_outside": null
+    },
+    "s06_build_json.py": {
+     "mode_ro": 1,
+     "query_only": 1,
+     "writes_outside": null
+    }
+   },
+   "n_changed_after_start": 165,
+   "changed_samples": [
+    "<WORKSPACE>/research/.p70_track_b",
+    "<WORKSPACE>/research/.p77_track_b",
+    "<WORKSPACE>/research/.p77_track_b/__pycache__",
+    "<WORKSPACE>/research/.p77_track_b/out",
+    "<WORKSPACE>/research/.p77_track_b/out/logs",
+    "<WORKSPACE>/research/evaluation_summaries",
+    "<WORKSPACE>/research/reports",
+    "<WORKSPACE>/research/test_results",
+    "<WORKSPACE>/scheduled-actions/heartbeat",
+    "<WORKSPACE>/scheduled-actions/🇰🇷-한국주식-패턴-분석",
+    "<WORKSPACE>/scheduled-actions/🇰🇷-한국주식-패턴-분석/state",
+    "<WORKSPACE>/scheduled-actions/🇺🇸-미국주식-패턴-분석"
+   ],
+   "changed_explanation": "scheduled-actions/*/state/* 는 각자의 예약 액션이 계속 쓰는 라이브 파일이다(GEN3 원장 last_run_at 20:20 확인). 본 작업은 이들을 읽기만 했다.",
+   "our_writes_only": [
+    "__pycache__",
+    "events_unified.parquet",
+    "s01_denominator.json",
+    "s01_denominator.py",
+    "s02.log",
+    "s02_recall.json",
+    "s02_recall.py",
+    "s03.log",
+    "s03_pwatch.json",
+    "s03_pwatch.py",
+    "s04_p70_live.json",
+    "s04_p70_live.py",
+    "s05.log",
+    "s05_verify.py",
+    "s06_build_json.py",
+    "snapshots"
+   ]
+  },
+  "V5_report_json_consistency": {
+   "519": true,
+   "573": true,
+   "269": true,
+   "UP_unified": 534,
+   "UP_captured": 9,
+   "110": true,
+   "11_hardcode": true,
+   "110_vs_11": true,
+   "peer_cur_median": 3.0,
+   "peer_true": 300.0,
+   "orig_27_minus": true,
+   "corrected_n": 21,
+   "1107": true
+  }
+ }
+}

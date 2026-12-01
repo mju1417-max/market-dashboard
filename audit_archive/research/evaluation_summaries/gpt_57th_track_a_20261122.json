@@ -1,0 +1,491 @@
+{
+ "schema": "p57-track-a/summary/1.0.0",
+ "at": "2026-11-22T13:36:00+09:00",
+ "task": "제57차 트랙A — 안정화 패치 최종본(flock+mktemp)·10분 연속수집 가능성 실증·운영 비교·14일 아카이브 분리",
+ "verdict": {
+  "verification": "53/53 PASS",
+  "failed": 0,
+  "report": "<WORKSPACE>/research/reports/gpt_57th_track_a_20261122.md",
+  "test_results": "<WORKSPACE>/research/test_results/verify_p57_track_a_20261122.json"
+ },
+ "item1_patch": {
+  "patch_path": "<WORKSPACE>/research/.p57_track_a/check_sh_flock.patch",
+  "patch_sha256": "27c0c96a5fdbc71abbb21a496c5ccc1cb786dbeb2c9599ee826a90404ed3917f",
+  "hunks": 4,
+  "added": 44,
+  "removed": 9,
+  "staged_sha256": "ebdb7b8feb6f227c03b4c2b211765075e030eb59b5aab841a34244388045797f",
+  "prod_check_sh_sha256": "432e9419ee3f968be1f403cae674100e3673172d8496b9fd59f6a6d9db32fa0e",
+  "prod_untouched": true,
+  "git_apply_check_rc": 0,
+  "applied_identical_to_staged": true,
+  "sh_n_rc": 0,
+  "invocation_unchanged": true,
+  "lock_wait_s": 15,
+  "runner_timeout_s": 26,
+  "worst_case_budget_s": 51,
+  "fits_60s_cap": true,
+  "stderr_swallow_bug_fixed": true,
+  "applied_to_operation": false
+ },
+ "item1_before_ops": {
+  "ticks": 71,
+  "window": [
+   "2026-11-22T09:56:22+09:00",
+   "2026-11-22T13:32:30+09:00"
+  ],
+  "error_ticks": 0,
+  "tick_persisted_false": 0,
+  "tick_id_missing": 0,
+  "overlaps": 0,
+  "gap_min": {
+   "min": 0.03,
+   "median": 3.28,
+   "max": 5.62,
+   "over_12min": 0
+  },
+  "round_duplicates_blocked": 26,
+  "db": {
+   "ticks_rows": 71,
+   "distinct_tick_id": 71,
+   "ledger_rows": 0,
+   "duplicate_event_id": 0,
+   "append_only_triggers": 12,
+   "integrity": "ok",
+   "ticks_columns_p57_visible": [
+    "exits_checked",
+    "exits_filled",
+    "exit_eval_at",
+    "exit_eval_independent",
+    "exit_no_quote",
+    "exit_stale_quote",
+    "exit_insufficient_depth",
+    "run_source",
+    "exit_error",
+    "partial_exits",
+    "exit_new_tick_verified",
+    "exits_filled_persisted",
+    "exit_count_match"
+   ]
+  },
+  "runner_log": {
+   "lines": 71,
+   "database_locked_mentions": 0,
+   "traceback_mentions": 0
+  },
+  "elapsed_s": {
+   "p50": 8.79,
+   "p90": 11.33,
+   "max": 23.49
+  }
+ },
+ "item1_stress": {
+  "concurrency": 8,
+  "stub_sleep_s": 0.5,
+  "before": {
+   "unique_outputs": "2/8",
+   "overlap_pairs": 28,
+   "printed_ids": [
+    "stub-83-883432",
+    "stub-75-883436",
+    "stub-83-883432",
+    "stub-75-883436",
+    "stub-83-883432",
+    "stub-83-883432",
+    "stub-75-883436",
+    "stub-75-883436"
+   ],
+   "db_rows": 8,
+   "temp_leftovers": [
+    ".tick_stdout.json"
+   ]
+  },
+  "after": {
+   "unique_outputs": "8/8",
+   "overlap_pairs": 0,
+   "db_rows": 8,
+   "telemetry_lines": 8,
+   "locked": 8,
+   "lock_wait_s": [
+    0.0,
+    1.0,
+    2.0,
+    3.0,
+    4.0,
+    5.0,
+    6.0,
+    7.0
+   ],
+   "temp_leftovers": []
+  },
+  "lock_timeout_path": {
+   "second_rc": 2,
+   "second_elapsed_s": 15.1,
+   "second_stderr": "lock_timeout:15s (다른 tick 이 진행 중)",
+   "telemetry_states": [
+    "lock_timeout"
+   ],
+   "lock_timeout_recorded": true,
+   "holder_rc": 1,
+   "note": "15초 대기 후에도 잠금을 못 잡으면 회차를 평가하지 못한 것이므로 exit 2(경보)로 올린다."
+  },
+  "degradation": {
+   "no_flock": {
+    "rc": 1,
+    "stdout": "shadow-tick rc=0 elapsed=0s source=manual_check lock_wait=0s locked=0 tick=stub-1326-934431 watchdog_rc=0 watchdog={\"verdict\": \"ok\", \"reasons\": [], \"evidence\": {\"consecutive_errors\": 0, \"last_error\": null, \"gap_min\": null, \"last_tick_age_min\": 0.01, \"expect_tick_id\": \"stub-1326-934431\", \"tick_in_sta",
+    "flock_visible": false,
+    "telemetry_locked": [
+     0
+    ],
+    "note": "flock 부재 시 잠금 없이 진행하되 locked=0 을 남긴다."
+   },
+   "readonly_state": {
+    "rc": 2,
+    "stderr": "mktemp_failed",
+    "note": "state/ 에 쓸 수 없으면 mktemp_failed 로 exit 2."
+   }
+  },
+  "single_run_overhead_s": {
+   "before_patch": {
+    "n": 20,
+    "median_s": 0.46,
+    "min_s": 0.4,
+    "max_s": 0.576
+   },
+   "after_patch": {
+    "n": 20,
+    "median_s": 0.484,
+    "min_s": 0.441,
+    "max_s": 0.647
+   }
+  },
+  "sandbox_runs": {
+   "start_wall": 1795321537,
+   "end_wall": 1795321538,
+   "exit_code": 2,
+   "staged_sha256": "ebdb7b8feb6f227c03b4c2b211765075e030eb59b5aab841a34244388045797f",
+   "stdout": "shadow-tick rc=1 elapsed=0s source=manual_check lock_wait=0s locked=1 tick= watchdog_rc=2 watchdog={\"verdict\":\"alert\",\"reasons\":[\"runner_failed\",\"tick_missing\"]} state=ticks_missing runner_log_tail=실측 원장 경로가 허용 범위 밖이다: .../🧪-p57-환경프로브/state/prospective_shadow.db",
+   "stderr_tail": "shadow-watchdog ALERT (연속 오류/실행 누락/tick 미저장/감시기 오류) — state/ticks.jsonl·last_tick.json 확인",
+   "note": "최종 패치본을 예약 샌드박스에서 실제로 돌린 결과: flock 획득(locked=1), runner 는 실측 원장 경로 가드로 거부(rc=1), watchdog 경보 → exit 2 전파. stderr_tail 에 경보 문구가 그대로 전달됨(수정 전 2>/dev/null 버그로 삼켜지던 부분).",
+   "state_dir_note": "패치본은 예약 샌드박스 규약(workspace 읽기전용·자기 state/ 쓰기 가능)을 그대로 지켰다. runner 가 실측 원장 경로를 자기 action state 로 제한하므로, 격리 폴더에서는 라이브 tick 을 만들 수 없다(그 가드가 정상 동작한 것)."
+  },
+  "sandbox_concurrent": {
+   "_provenance": "예약 check 샌드박스에서 `scheduled-action check` 를 2개 동시에 실행한 결과(셸 출력에서 그대로 옮김).",
+   "command": "/opt/pickle-cli/scheduled-action check scheduled-actions/🧪-p57-환경프로브 (2개 동시)",
+   "runs": [
+    {
+     "tag": "a1",
+     "outcome": "failed",
+     "exit_code": 2,
+     "elapsed_s": 0,
+     "lock_wait_s": 0,
+     "locked": 1
+    },
+    {
+     "tag": "a2",
+     "outcome": "failed",
+     "exit_code": 2,
+     "elapsed_s": 1,
+     "lock_wait_s": 1,
+     "locked": 1
+    }
+   ],
+   "telemetry_lines": 3,
+   "note": "두 번째 실행이 1초 대기 후 잠금 획득(locked=1). 샌드박스에도 flock 이 실제로 걸린다. 두 실행 모두 runner 실측경로 가드로 rc=1 → watchdog 경보 → exit 2."
+  },
+  "unverified": [
+   "적용 후 실제 운영 원장 라이브 tick(첫 예약 tick 에서 locked=1·tick_persisted 확인 필요)"
+  ]
+ },
+ "item1_archive": {
+  "verdict": "구축 완료 / 자동 적재 미가동(수동 스크립트로만 증가)",
+  "db": "<WORKSPACE>/research/.p55_followup_a/archive_14d.db",
+  "tables": {
+   "meta": 4,
+   "prune_ctx": 0,
+   "events": 3,
+   "event_identity": 3,
+   "event_features": 27,
+   "quote_snapshots": 64,
+   "fills": 6,
+   "rejections": 2,
+   "prune_log": 1
+  },
+  "mtime": "2026-11-22T10:56:23+09:00",
+  "auto_load_configured": false,
+  "scheduled_action_references": []
+ },
+ "item2_duration": {
+  "single_run_limit_s": {
+   "shell_tool": 300,
+   "scheduled_check": 60,
+   "background_survives_shell_exit": false
+  },
+  "measured_max_continuous_s": 285.14,
+  "shell_cap": {
+   "requested": 600,
+   "killed_at_s": 285.14,
+   "summary_written": false,
+   "msgs_per_sec_last": 205.69
+  },
+  "shell_cap_run1_anomaly": {
+   "heartbeat": {
+    "beats": 52,
+    "first": {
+     "pid": 4,
+     "mono": 19413.49,
+     "elapsed": 0.01,
+     "wall": 1795320460.685,
+     "msgs_total": 0,
+     "note": "start"
+    },
+    "last": {
+     "pid": 4,
+     "mono": 19668.501,
+     "elapsed": 255.02,
+     "wall": 1795320715.696,
+     "msgs_total": 53044,
+     "note": ""
+    },
+    "span_s": 255.01,
+    "last_msg_ago": null,
+    "msgs_at_last": 53044
+   },
+   "summary_written": false,
+   "note": "이 회차는 수신 기반 박동이라 255초 이후 박동이 없다(수신 정지 45초 관찰, 원인 미확정)."
+  },
+  "scheduled_cap": {
+   "requested": 75,
+   "killed_at_s": 59.05,
+   "scheduler_message": "check.sh exceeded the 60s wall clock",
+   "done_written": false
+  },
+  "background": {
+   "nohup": {
+    "summary_written": false,
+    "last_beat_vs_shell_exit_s": -0.95
+   },
+   "setsid": {
+    "summary_written": false,
+    "last_beat_vs_shell_exit_s": -0.95
+   }
+  },
+  "check_sandbox_env": {
+   "flock": "/usr/bin/flock",
+   "flock_version": "flock from util-linux 2.41.5",
+   "mktemp": "/usr/bin/mktemp",
+   "timeout": "/usr/bin/timeout",
+   "sh": "/usr/bin/dash",
+   "cwd": "<WORKSPACE>/scheduled-actions/🧪-p57-환경프로브"
+  },
+  "sh_flock_ok": true,
+  "ten_minute_single_run_possible": false,
+  "ws300": {
+   "session": "<WORKSPACE>/research/.p57_track_a/evidence/ws5_smoke.json",
+   "codes": 300,
+   "observed_s": 45.0,
+   "msgs_per_sec": 208.74,
+   "kbps_raw": 494.32,
+   "msgs": {
+    "orderbook": 8098,
+    "trade": 771,
+    "candle.1m": 525,
+    "ticker": 0,
+    "error": 0
+   },
+   "bytes_per_s": {
+    "orderbook": 494187.3,
+    "trade": 7765.5,
+    "candle.1m": 4273.9,
+    "ticker": 0.0,
+    "error": 0.0
+   },
+   "book_l5_bytes_per_s": 56982.0,
+   "book_l5_share_of_book_bytes": 0.1153,
+   "warmup": {
+    "first_msg_s": 0.79,
+    "symbols_with_first_book_1s": 24,
+    "symbols_with_first_book_3s": 300,
+    "first_book_ms_median": 1176.0,
+    "first_book_ms_p90": 1308.0
+   },
+   "connects": 1,
+   "errors": []
+  },
+  "chunk280_gaps": {
+   "segments": 15,
+   "gap_median_s": 5.0,
+   "gap_max_s": 28.0,
+   "gap_ratio": 0.0267
+  }
+ },
+ "item2_options": {
+  "basis": {
+   "ws300": 300,
+   "msgs_per_sec": 208.74,
+   "book_l5_bytes_per_s": 56982.0,
+   "trade_bytes_per_s": 7765.5,
+   "candle_bytes_per_s": 4273.9,
+   "stored_bytes_per_s": 69021.4,
+   "book_msgs_per_s": 179.96,
+   "trade_msgs_per_s": 17.13,
+   "gz_ratio_measured": 11.01,
+   "measured_max_single_run_s": 285.14,
+   "note": "저장량은 5단 절단 JSON + 체결 + 1분봉의 **실측 바이트**에 수집시간을 곱한 값이다. gz 는 p55 시간별 book 스트림 실측 압축률을 적용했다."
+  },
+  "modes": {
+   "현행 5분 1회 tick(동결 원형 평가)": {
+    "coverage": 0.0293,
+    "gap_s_per_day": 83865.6,
+    "storage_gb_per_day_raw": 0.175,
+    "storage_gb_per_day_gz": 0.016,
+    "storage_gb_per_30d_gz": 0.48,
+    "cost_krw_month": 0
+   },
+   "예약 청크 1분 주기(check 60초 상한, 수집 50초)": {
+    "coverage": 0.8333,
+    "gap_s_per_day": 14400.0,
+    "storage_gb_per_day_raw": 4.97,
+    "storage_gb_per_day_gz": 0.451,
+    "storage_gb_per_30d_gz": 13.54,
+    "cost_krw_month": 0
+   },
+   "예약 청크 5분 주기(수집 50초)": {
+    "coverage": 0.1667,
+    "gap_s_per_day": 72000.0,
+    "storage_gb_per_day_raw": 0.994,
+    "storage_gb_per_day_gz": 0.09,
+    "storage_gb_per_30d_gz": 2.71,
+    "cost_krw_month": 0
+   },
+   "셸/서브에이전트 청크 280초(현 환경 최대 단일 실행)": {
+    "coverage": 0.9722,
+    "gap_s_per_day": 2400.0,
+    "storage_gb_per_day_raw": 5.798,
+    "storage_gb_per_day_gz": 0.527,
+    "storage_gb_per_30d_gz": 15.8,
+    "cost_krw_month": 0
+   },
+   "상주 호스트 24시간 연속": {
+    "coverage": 1.0,
+    "gap_s_per_day": 0.0,
+    "storage_gb_per_day_raw": 5.963,
+    "storage_gb_per_day_gz": 0.542,
+    "storage_gb_per_30d_gz": 16.25,
+    "cost_krw_month": 6750
+   },
+   "상주 호스트 24시간 연속(디스크 55GB)": {
+    "coverage": 1.0,
+    "gap_s_per_day": 0.0,
+    "storage_gb_per_day_raw": 5.963,
+    "storage_gb_per_day_gz": 0.542,
+    "storage_gb_per_30d_gz": 16.25,
+    "cost_krw_month": 13500
+   },
+   "상주 호스트 24시간 연속(무료 티어)": {
+    "coverage": 1.0,
+    "gap_s_per_day": 0.0,
+    "storage_gb_per_day_raw": 5.963,
+    "storage_gb_per_day_gz": 0.542,
+    "storage_gb_per_30d_gz": 16.25,
+    "cost_krw_month": 0
+   }
+  },
+  "stream_recoverability": {
+   "candle_1m": {
+    "recoverable": true,
+    "how": "수집기가 REST 1분봉으로 시장별 봉을 채우고 있어 같은 경로로 백필이 가능하다(WS 공백이 영구 손실이 아니다).",
+    "collector_db_24h_minutes_per_market": {
+     "median": 313.0,
+     "min": 19,
+     "max": 1441,
+     "markets": 300,
+     "of_1440": 0.217
+    },
+    "collector_db_btc_14d_minutes": 19109,
+    "http_429_total": 98,
+    "note": "수집기 DB의 24시간 커버리지는 시장 순환 때문에 중앙 21.7% 수준이라, 공백을 메우려면 백필 호출이 필요하다."
+   },
+   "trade": {
+    "recoverable": false,
+    "why": "업비트는 과거 체결 스트림을 REST로 제공하지 않는다(수집기도 체결을 REST로 받지 않는다). 공백 = 영구 미관측.",
+    "per_symbol_rate_s": 0.057
+   },
+   "orderbook_l5": {
+    "recoverable": false,
+    "why": "호가 이력 API 가 없다(현재 스냅샷만). 공백 동안의 호가 변화·잔량은 복구 불가.",
+    "per_symbol_updates_s": 0.6
+   }
+  },
+  "recommendation": {
+   "now": "5분 회차 평가는 현행 유지(무료·0원). 호가 연속이 꼭 필요해지면 예약 청크 1분 주기부터.",
+   "if_continuous": "24시간 5단 호가·체결 연속이 필요하면 상주 호스트가 유일한 경로(월 $5~10). 무료 티어는 유휴 회수 조건(CPU p95<20%)에 우리 부하(코어 6.9%)가 걸릴 수 있다."
+  },
+  "host_prices": {
+   "as_of": "2026-11-22",
+   "usd_krw_assumed": 1350,
+   "vultr_regular_1vcpu_1gb": {
+    "usd_month": 5.0,
+    "spec": "1 vCPU, 1GB, 25GB SSD, 1TB traffic, 서울 포함 30여 리전",
+    "source": "https://www.vultr.com/pricing/"
+   },
+   "vultr_regular_1vcpu_2gb": {
+    "usd_month": 10.0,
+    "spec": "1 vCPU, 2GB, 55GB SSD, 2TB traffic",
+    "source": "https://www.vultr.com/pricing/"
+   },
+   "oracle_always_free": {
+    "usd_month": 0.0,
+    "spec": "Ampere A1 2 OCPU/12GB, 블록스토리지 200GB 총량, 홈 리전 한정·유휴 회수 조건",
+    "source": "https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm"
+   }
+  }
+ },
+ "ledger_separation": {
+  "items": {
+   "5분 Shadow 실측 원장": {
+    "path": "<WORKSPACE>/scheduled-actions/🔬-p1-p2-독립-shadow-전진/state/prospective_shadow.db",
+    "main_table": "ledger",
+    "rows": 0,
+    "has_fill_columns": true
+   },
+   "장시간 WS 연구 원장(p55)": {
+    "path": "<WORKSPACE>/research/.p55_ws/forward_ws.db",
+    "main_table": "signals",
+    "rows": 3,
+    "has_fill_columns": false
+   },
+   "WS 특징 연구 원장 v3(p56)": {
+    "path": "<WORKSPACE>/research/.p56_track_a/ws_v3_ledger.db",
+    "main_table": "ws_v3",
+    "rows": 1812,
+    "has_fill_columns": false
+   }
+  },
+  "aggregation_refs": [],
+  "ws_rows_in_5min_ledger": 0
+ },
+ "decisions_needed": [
+  "예약 check.sh 교체 승인(git apply → sha256 ebdb7b8f… 확인 → scheduled-action check 1회)",
+  "예약 청크 1분 주기 수집(새 예약) 도입 여부 — 0원·커버리지 83%",
+  "상주 호스트 도입 여부 — 월 6,750원($5) 또는 무료 티어(유휴 회수 위험)",
+  "14일 아카이브 자동 적재를 어디서 돌릴지(현재 수동뿐)"
+ ],
+ "no_changes": [
+  "운영 수집기 3종",
+  "동결 P1·P2 파라미터·코드",
+  "예산·D70c",
+  "모의투자·실거래 코드",
+  "운영 원장(append-only)",
+  "운영 check.sh",
+  "새 예약 등록",
+  "REST 호출 0건(수집기 읽기·WS 만)"
+ ],
+ "hashes": {
+  "prod_check_sh": "432e9419ee3f968be1f403cae674100e3673172d8496b9fd59f6a6d9db32fa0e",
+  "staged_check_sh": "ebdb7b8feb6f227c03b4c2b211765075e030eb59b5aab841a34244388045797f",
+  "patch": "27c0c96a5fdbc71abbb21a496c5ccc1cb786dbeb2c9599ee826a90404ed3917f",
+  "infra_script": "011393e8589778a29591877c10dabcb1c4eba0a9845e9f7a1c0379aca68017c1",
+  "verify_script": "576c132245801764a97fdc666377cc1c70cbb9906ba114fd59760059c743156e"
+ }
+}

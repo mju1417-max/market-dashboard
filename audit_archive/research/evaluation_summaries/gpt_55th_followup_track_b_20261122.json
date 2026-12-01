@@ -1,0 +1,116 @@
+{
+ "task": "gpt_55th_followup_track_b",
+ "version": "p55-followupB/1.0.0",
+ "generated_kst": "2026-11-22T11:23:20+09:00",
+ "scope": [
+  "P2 수급 미시구조(대조군 포함)",
+  "P3 수익으로 이어지는 진입 조건",
+  "회귀검증·보고서·텔레그램"
+ ],
+ "verdict": {
+  "P2_급등전_수급_구분": "FAIL_표본부족",
+  "P2_수급특징_단기예측력": "PARTIAL_PASS_경제성_미달",
+  "P2_매도벽_소진_재충전": "FAIL",
+  "P3_비용후_순수익_양수": "FAIL",
+  "P3_탐지와_수익의_분리": "PASS_분리측정_완료(둘 다 양수 실현 실패)",
+  "P3_신호대비_비용": "FAIL"
+ },
+ "promotion": {
+  "promoted": 0,
+  "auto_active": false,
+  "basis": "CI 하한>0 충족 변형·모델 없음. 표본 부족(P2 사건 2건 관측)으로 승격 기준 자체에 미달."
+ },
+ "headline": {
+  "ladder_imb5_ic": 0.056526254387739804,
+  "ladder_imb5_ci": [
+   0.029817199730921052,
+   0.08661361321425154
+  ],
+  "ladder_imb5_t": 4.255698909797374,
+  "ladder_imb5_auc": 0.6709325145479187,
+  "imb5_q5_minus_q1_pct": 0.03104241480535959,
+  "imb_full_ic_live": -0.0017784590031532713,
+  "p54_imb_ic": {
+   "stage302": -0.04755702060218698,
+   "stage302b": -0.006390326825012152
+  },
+  "wall_cancel_share_ask": 0.9805286445503365,
+  "wall_cancel_vs_traded_ratio": 50.35749293803193,
+  "m180_net_pct": -0.49453784292664493,
+  "m180_ci": [
+   -0.6000591781836997,
+   -0.3867882795734602
+  ],
+  "l50_net_pct": -0.2252450377387201,
+  "l50_ci": [
+   -0.4468430418779829,
+   -0.012322052609647827
+  ],
+  "l50_fill_rate": 0.1445358401880141,
+  "detect_auc_test": 0.6587301587301587,
+  "net_auc_test": 0.5845070422535211,
+  "selected_net_mean_pct": -0.2578559614853895,
+  "label_overlap_test": {
+   "both": 3,
+   "detect_only": 0,
+   "net_only": 13,
+   "neither": 71
+  },
+  "cost_rt_mean_pct": 0.39197000000000004,
+  "tightest_bucket": {
+   "bucket": "spread<=10bps",
+   "n": 186,
+   "spread_mean_pct": 0.06453279569892473,
+   "imb_top_tercile_fwd1_pct": -0.011825776129520762,
+   "imb_bot_tercile_fwd1_pct": -0.04629657589082747,
+   "signal_spread_pct": 0.03447079976130671,
+   "cost_rt_pct": 0.16453279569892473,
+   "net_after_cost_pct": -0.1763585718284455,
+   "n_positive_after_cost": false
+  }
+ },
+ "counts": {
+  "s1_rows": 1489,
+  "s1_dedup": 851,
+  "s1_fwd15": 541,
+  "tier1_5m3pct_events": 5,
+  "micro_observed_events": 2,
+  "matched_pairs": 8,
+  "ladder_rows": 4073,
+  "ladder_book_rows": 248211,
+  "wall_intervals": 226941
+ },
+ "boundary": {
+  "live_collectors": "무수정",
+  "budget": "무변경",
+  "orders": 0,
+  "auto_trade": false,
+  "writes_to": "research/.p55_followup_b/ · reports/ · evaluation_summaries/ · test_results/",
+  "new_code": [
+   "research/p55_followup_track_b.py",
+   "research/verify_p55_followup_track_b.py",
+   "research/.p55_followup_b/"
+  ]
+ },
+ "artifacts": {
+  "report": "<WORKSPACE>/research/reports/gpt_55th_followup_track_b_20261122.md",
+  "summary": "<WORKSPACE>/research/evaluation_summaries/gpt_55th_followup_track_b_20261122.json",
+  "test": "<WORKSPACE>/research/test_results/verify_p55_followup_track_b_20261122.json",
+  "rows": "<WORKSPACE>/research/.p55_followup_b/rows.jsonl",
+  "ic": "<WORKSPACE>/research/.p55_followup_b/ic.json",
+  "events": "<WORKSPACE>/research/.p55_followup_b/events.json",
+  "p3": "<WORKSPACE>/research/.p55_followup_b/p3.json",
+  "model": "<WORKSPACE>/research/.p55_followup_b/model.json",
+  "ladder": "<WORKSPACE>/research/.p55_followup_b/ladder.json",
+  "p54": "<WORKSPACE>/research/.p55_followup_b/p54.json",
+  "verdict": "<WORKSPACE>/research/.p55_followup_b/verdict.json",
+  "live_raw": "<WORKSPACE>/research/.p55_followup_b/live"
+ },
+ "caveats": [
+  "70.6분 창·tier2 순환 감시로 급등 사건 표본 2건 — P2 급등 전 수급은 확정 불가",
+  "라이브 사다리는 24분·벽시계 38분(5회 분할 수집)이며 주말 오전 저변동 구간이다",
+  "지정가 체결은 120초 내 체결 판정·180초 보유로 단순화했다",
+  "학습/검증 분할은 시간순 65/35 + 15분 embargo(지정가 모델은 embargo 후 학습 표본 부족으로 미학습)",
+  "수수료는 편도 0.05% 고정 가정(실제 등급별 차등 가능)"
+ ]
+}

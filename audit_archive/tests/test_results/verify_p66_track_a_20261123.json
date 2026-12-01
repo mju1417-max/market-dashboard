@@ -1,0 +1,259 @@
+{
+ "run_at": "2026-11-23T04:24:01.941172+09:00",
+ "script": "research/verify_p66_track_a_20261123.py",
+ "summary_path": "research/evaluation_summaries/gpt_66th_track_a_20261123.json",
+ "report_path": "research/reports/gpt_66th_track_a_20261123.md",
+ "patch_path": "research/.p66_track_a/gen3_day_seed_v1.patch",
+ "checks": [
+  {
+   "id": "V01",
+   "title": "산출물 존재·바이트",
+   "status": "PASS",
+   "evidence": {
+    "missing": [],
+    "empty": [],
+    "bytes": {
+     "summary": 109013,
+     "patch": 9604,
+     "patched": 176088,
+     "healthcheck": 14514,
+     "report": 25417
+    }
+   }
+  },
+  {
+   "id": "V02",
+   "title": "3시장 분리 감사(UP/KR/US)",
+   "status": "PASS",
+   "evidence": {
+    "UP": {
+     "rows": 1864933,
+     "last_bar": "2026-11-23 04:05 KST"
+    },
+    "KR": {
+     "rows": 4688350,
+     "last_bar": "2026-11-20 15:44 KST"
+    },
+    "US": {
+     "rows": 5265173,
+     "last_bar": "2026-11-21 09:59 KST"
+    }
+   }
+  },
+  {
+   "id": "V03",
+   "title": "7단계 감사 완결성",
+   "status": "PASS",
+   "evidence": {
+    "UP": [
+     [
+      "1_수집",
+      "2_저장",
+      "3_특징",
+      "4_후보",
+      "5_진입",
+      "6_청산",
+      "7_보고"
+     ],
+     true,
+     7
+    ],
+    "KR": [
+     [
+      "1_수집",
+      "2_저장",
+      "3_특징",
+      "4_후보",
+      "5_진입",
+      "6_청산",
+      "7_보고"
+     ],
+     true,
+     7
+    ],
+    "US": [
+     [
+      "1_수집",
+      "2_저장",
+      "3_특징",
+      "4_후보",
+      "5_진입",
+      "6_청산",
+      "7_보고"
+     ],
+     true,
+     7
+    ]
+   }
+  },
+  {
+   "id": "V04",
+   "title": "8개 운영 상태 분류",
+   "status": "PASS",
+   "evidence": {
+    "UP": [
+     "중단",
+     "무신호"
+    ],
+    "KR": [
+     "정상"
+    ],
+    "US": [
+     "정상",
+     "무신호"
+    ]
+   }
+  },
+  {
+   "id": "V05",
+   "title": "DB 무결성(quick_check)",
+   "status": "PASS",
+   "evidence": {
+    "UP": "ok",
+    "KR": "ok",
+    "US": "ok"
+   }
+  },
+  {
+   "id": "V06",
+   "title": "패치 적용성(git apply --check)",
+   "status": "PASS",
+   "evidence": {
+    "apply_check_rc": 0,
+    "apply_rc": 0,
+    "applied_file_identical": true,
+    "py_compile_rc": 0,
+    "patch_bytes": 9604,
+    "diff_hunks": 10,
+    "diff_added": 86,
+    "diff_removed": 21
+   }
+  },
+  {
+   "id": "V07",
+   "title": "패치 회귀(시드 값 동일)",
+   "status": "PASS",
+   "evidence": {
+    "equal_keys": true,
+    "max_abs_diff": 0.0,
+    "cache_until_equal": true,
+    "symbols": 302
+   }
+  },
+  {
+   "id": "V08",
+   "title": "격리 재현 전/후 개선",
+   "status": "PASS",
+   "evidence": {
+    "before_seed_ok_cycles": 0,
+    "after_seed_ok_cycles": 13,
+    "before_productive_cycles": 0,
+    "after_productive_cycles": 13,
+    "before_signals": 0,
+    "after_signals": 8,
+    "after_first_recovery_cycle": 2
+   }
+  },
+  {
+   "id": "V09",
+   "title": "정상조건 동작 동일",
+   "status": "PASS",
+   "evidence": [
+    {
+     "scanned": 6,
+     "seed_ok": true,
+     "new_signals": 6
+    },
+    {
+     "scanned": 296,
+     "seed_ok": true,
+     "new_signals": 2
+    },
+    {
+     "scanned": 294,
+     "seed_ok": true,
+     "new_signals": 0
+    }
+   ]
+  },
+  {
+   "id": "V10",
+   "title": "감지항목 10개 이상·실측 1회",
+   "status": "PASS",
+   "evidence": {
+    "ids": [
+     "HC01",
+     "HC02",
+     "HC03",
+     "HC04",
+     "HC05",
+     "HC06",
+     "HC07",
+     "HC08",
+     "HC09",
+     "HC10",
+     "HC11",
+     "HC12",
+     "HC13",
+     "HC14",
+     "HC15"
+    ],
+    "n_items": 54,
+    "run_at": "2026-11-23T04:09:28.490753+09:00"
+   }
+  },
+  {
+   "id": "V11",
+   "title": "감지항목 전부 판정 보유",
+   "status": "PASS",
+   "evidence": {
+    "counts": {
+     "PASS": 39,
+     "WARN": 3,
+     "DEGRADED": 7,
+     "INFO": 5
+    },
+    "verdict": "DEGRADED"
+   }
+  },
+  {
+   "id": "V12",
+   "title": "운영 파일 무변경(정적 검사)",
+   "status": "PASS",
+   "evidence": []
+  },
+  {
+   "id": "V13",
+   "title": "텔레그램 1회 발송 기록",
+   "status": "PASS",
+   "evidence": {
+    "sent_at": "2026-11-23T04:21:43.623254+09:00",
+    "ok": true,
+    "chars": 1353
+   }
+  },
+  {
+   "id": "V14",
+   "title": "보고서·백데이터 핵심 수치 일치",
+   "status": "PASS",
+   "evidence": {
+    "rows_in_report": [
+     "1864933",
+     "4688350",
+     "5265173"
+    ],
+    "key_nums": [
+     "8",
+     "0",
+     "13"
+    ]
+   }
+  }
+ ],
+ "pass": 14,
+ "fail": 0,
+ "total": 14,
+ "verdict": "PASS",
+ "failures": [],
+ "elapsed_s": 14.28
+}

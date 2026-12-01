@@ -1,0 +1,330 @@
+{
+ "generated_at": "2026-11-23T16:19:31+09:00",
+ "n_pass": 12,
+ "n": 12,
+ "checks": [
+  {
+   "id": "V1",
+   "name": "p69 산출물·운영 원본 파일 무변경(이번 회차 쓰기 0)",
+   "pass": true,
+   "detail": {
+    "recently_modified": [],
+    "n": 0,
+    "p69_ledger_sha_stable_vs_p69_verify": true,
+    "aux_files_touched_by_readonly_open": [
+     "p69_multimarket_ledger.db-shm:2026-11-23T16:19:04+09:00",
+     "p69_multimarket_ledger.db-wal:2026-11-23T15:34:35+09:00"
+    ],
+    "note": "읽기 전용(mode=ro)으로 열어도 WAL 공유메모리(-shm)·-wal 파일 mtime 은 갱신된다. 본문 .db/.py 는 불변."
+   }
+  },
+  {
+   "id": "V2",
+   "name": "재생 134,530건 시간역행 재계산(원장·데이터셋에서 직접)",
+   "pass": true,
+   "detail": {
+    "by_market": {
+     "UP": {
+      "HISTORICAL_REPLAY": {
+       "n": 98985,
+       "with_entry": 98985,
+       "before_decision": 78786,
+       "before_created": 98985,
+       "before_receipt": 43615
+      },
+      "LIVE_PROSPECTIVE_SHADOW": {
+       "n": 191,
+       "with_entry": 45,
+       "before_decision": 44,
+       "before_created": 45,
+       "before_receipt": 44
+      }
+     },
+     "KR": {
+      "HISTORICAL_REPLAY": {
+       "n": 15548,
+       "with_entry": 15548,
+       "before_decision": 15544,
+       "before_created": 15548,
+       "before_receipt": 3077
+      },
+      "LIVE_PROSPECTIVE_SHADOW": {
+       "n": 124,
+       "with_entry": 69,
+       "before_decision": 69,
+       "before_created": 69,
+       "before_receipt": 69
+      }
+     },
+     "US": {
+      "HISTORICAL_REPLAY": {
+       "n": 19997,
+       "with_entry": 19997,
+       "before_decision": 19997,
+       "before_created": 19997,
+       "before_receipt": 188
+      }
+     }
+    },
+    "total_before_decision": 114327,
+    "pct": 84.98
+   }
+  },
+  {
+   "id": "V3",
+   "name": "인과 진입 = 기준시각(재생 decision/LIVE created) 이후 첫 5분봉 — 위반 0건",
+   "pass": true,
+   "detail": {
+    "UP": {
+     "rows": 99176,
+     "with_causal_entry": 99005,
+     "entry_before_ref": 0,
+     "entry_before_receipt": 8111,
+     "shift_p50_s": 300.0
+    },
+    "KR": {
+     "rows": 15672,
+     "with_causal_entry": 15395,
+     "entry_before_ref": 0,
+     "entry_before_receipt": 3025,
+     "shift_p50_s": 300.0
+    },
+    "US": {
+     "rows": 19997,
+     "with_causal_entry": 19697,
+     "entry_before_ref": 0,
+     "entry_before_receipt": 188,
+     "shift_p50_s": 300.0
+    }
+   }
+  },
+  {
+   "id": "V4",
+   "name": "수정 전(V0) 표가 p69 제69차 보고 4.3 표와 일치(재계산 재현)",
+   "pass": true,
+   "detail": {
+    "UP/2h": {
+     "net_gap": 0.0043,
+     "prec_gap": 0.0174
+    },
+    "UP/6h": {
+     "net_gap": 0.0046,
+     "prec_gap": 0.0407
+    },
+    "UP/24h": {
+     "net_gap": 0.0028,
+     "prec_gap": 0.0036
+    },
+    "KR/2h": {
+     "net_gap": 0.003,
+     "prec_gap": 0.0495
+    },
+    "KR/6h": {
+     "net_gap": 0.0042,
+     "prec_gap": 0.0
+    },
+    "KR/24h": {
+     "net_gap": 0.0029,
+     "prec_gap": 0.0391
+    },
+    "KR/72h": {
+     "net_gap": 0.0026,
+     "prec_gap": 0.0082
+    },
+    "US/2h": {
+     "net_gap": 0.0004,
+     "prec_gap": 0.0077
+    },
+    "US/6h": {
+     "net_gap": 0.0017,
+     "prec_gap": 0.0
+    },
+    "US/24h": {
+     "net_gap": 0.0049,
+     "prec_gap": 0.0022
+    }
+   }
+  },
+  {
+   "id": "V5",
+   "name": "인과 진입 라벨 360행 독립 재계산(1분봉→5분봉, 세션 마스크·전방채움)",
+   "pass": true,
+   "detail": {
+    "checked": 360,
+    "max_abs_diff": 0.0,
+    "mismatch_gt_1e-9": 0,
+    "skipped": 0
+   }
+  },
+  {
+   "id": "V6",
+   "name": "LIVE 중복 방지: 시험 9/9·원장 행=고유·개정은 변경분만·불변 트리거",
+   "pass": true,
+   "detail": {
+    "tests": "9/9",
+    "rows": 154,
+    "unique": 154,
+    "entry_plan_violations": 0,
+    "revisions_equal_to_first": 0,
+    "triggers": 5,
+    "update_blocked": true,
+    "entry_fills": {
+     "n": 110,
+     "planned_ts_matches": 110,
+     "note": "계획한 진입봉이 실제로 생성되어 그 시가가 그대로 기록됨"
+    }
+   }
+  },
+  {
+   "id": "V7",
+   "name": "중복 제거 시 표본·수익률이 원 표본과 동일(부풀림 없음)",
+   "pass": true,
+   "detail": {
+    "unique_live_rows_with_2h": 173,
+    "hot_rows_duplicated_3x": 44,
+    "naive_rows": 305,
+    "n_inflation_pct": 76.3006,
+    "mean_r_unique_pct": 0.3818,
+    "mean_r_naive_pct": 0.331,
+    "mean_shift_pctp": -0.0508,
+    "note": "중복을 그대로 세면 n이 부풀고 표본 평균이 왜곡된다. 원장은 pred_id PK로 1행만 유지."
+   }
+  },
+  {
+   "id": "V8",
+   "name": "GEN3·SQLite 패치 현재 원본에 적용 가능(임시 사본)·운영 미적용·knowledge.db 무결성 ok",
+   "pass": true,
+   "detail": {
+    "gen3_apply_rc": 0,
+    "sqlite_apply_rc": 0,
+    "knowledge_integrity": "ok",
+    "applied": false,
+    "up_in_prod_cycle": false,
+    "sandbox": {
+     "apply_ok": true,
+     "rollback_ok": true,
+     "db": "research/.p70_track_a/ops_sandbox/prod_state.db"
+    },
+    "shas": {
+     "gen3_patch": "ac942230f0d50d8951f61e0989705248c842b2b3f3addf16dcb8f3680c99964d",
+     "sqlite_patch": "4827c727fd6b61410278236560487bccaa7971be10c0baca3baee6bce1b76e93",
+     "forward_tracker": "7644cecb8d42c82c2d95af9e2dd06557cc95b653bad19af15b1dd00666e2b8e7",
+     "runner": "2629233f768af625987f557c4c5c9367ba2ee1b1f109d8eb901e062300a13010",
+     "knowledge_db": "344b944a52111ce404966e2e274bbd30dab1e203d205f0a8a94555ba639a979f"
+    }
+   }
+  },
+  {
+   "id": "V9",
+   "name": "15초 상한은 정확하지 않음(청크 경계 초과)·사다리 최대 29초 예산 반영",
+   "pass": true,
+   "detail": {
+    "p69": {
+     "15s_cap_end_s": 16.838,
+     "cap_is_exact": false,
+     "overflow_s": 1.84,
+     "ladder_total_s": 29.017,
+     "read_ro_s": 2.005,
+     "snapshot_s": 3.035,
+     "note": "15.0초 상한은 '정확한 15초'가 아니라 256페이지 청크 단위 콜백 때문에 상한+1청크(최대 1.74초)에서 끝난다."
+    },
+    "repro": [
+     {
+      "db": "scheduled-actions/🔬-자가발전-패턴-연구/state/knowledge.db",
+      "mode": "return1",
+      "deadline_s": 0.5,
+      "elapsed_s": 4.39,
+      "overshoot_s": 3.89,
+      "chunk_pages": 256,
+      "callbacks": 185,
+      "aborted": true,
+      "error": null,
+      "objects_in_snapshot": 70
+     },
+     {
+      "db": "scheduled-actions/🔬-자가발전-패턴-연구/state/knowledge.db",
+      "mode": "raise",
+      "deadline_s": 0.5,
+      "elapsed_s": 0.73,
+      "overshoot_s": 0.23,
+      "chunk_pages": 256,
+      "callbacks": 41,
+      "aborted": true,
+      "error": "RuntimeError: p70 SnapshotTimeout",
+      "objects_in_snapshot": 0
+     },
+     {
+      "db": "scheduled-actions/🔬-자가발전-패턴-연구/state/knowledge.db",
+      "mode": "raise",
+      "deadline_s": 0.5,
+      "elapsed_s": 1.04,
+      "overshoot_s": 0.54,
+      "chunk_pages": 8192,
+      "callbacks": 2,
+      "aborted": true,
+      "error": "RuntimeError: p70 SnapshotTimeout",
+      "objects_in_snapshot": 0
+     }
+    ],
+    "budget": {
+     "worst_case_ladder_s": 29.02,
+     "meaning": "mode=ro 실패 → 15초 스냅숏(실제 16.74초) → 복제본 실패까지 사다리 전체가 최대 29초",
+     "implication": "회차 예산 41~56초에서 잠금 상황이면 최대 29초(≈52~71%)가 읽기 사다리에 소모된다. 잠금 감지 시 스냅숏 건너뛰기(승인 필요) 전까지는 회차당 예측·평가 예산을 사다리 최악값 기준으로 잡아야 한다."
+    }
+   }
+  },
+  {
+   "id": "V12",
+   "name": "코드·스키마 diff 와 실행 로그 산출",
+   "pass": true,
+   "detail": {
+    "entry_rule_diff": 1778,
+    "ledger_schema_diff_lines": 169,
+    "stages_log_bytes": 4712
+   }
+  },
+  {
+   "id": "V10",
+   "name": "산출물·코드 SHA-256 기록",
+   "pass": true,
+   "detail": {
+    "n": 17
+   }
+  },
+  {
+   "id": "V11",
+   "name": "텔레그램 완료 통지 1회(중복 가드)",
+   "pass": true,
+   "detail": {
+    "sent": {
+     "sent": true,
+     "status": 200
+    },
+    "at": "2026-11-23T16:14:07+09:00",
+    "text": "[제70차 트랙A 완료] 진입 인과성: 재생 134,530건 중 114,327건(85.0%)이 decision 이전(98~120초) 진입, LIVE 315건 중 273건(86.7%)이 생성 전 진입 → 인과 규칙(결정 이후 첫 5분봉 시가)으로 3시장 재산출, top-1% 순수익 −0.01~+0.52%p 변동·10/10셀 여전히 음수(역행이 성적 부풀림 아님). LIVE 중복: 생성시각 제외한 결정적 pred_id + 개정 전용 테이블, 10회반복·예약재시도·SIGKILL·동시4프로세스·확률개정 9/9 PASS·중복 0. 운영: GEN3·SQLite 패치 현재 원본 적용가능(임시사본), knowledge.db 무결성 ok, UP prod 미편입(기본 KR·US) — 3건 전부 미적용(승인 대기). SQLite 15초 상한 실측 16.74초(청크 1회 초과)·사다리 최악 29초 예산 반영. 운영·예약·push·자동매매 0.",
+    "count": 1
+   }
+  }
+ ],
+ "manifest": {
+  "research/reports/gpt_70th_track_a_20261123.md": "e113957306724404d08013d04ab2ac04ac9dba25eb1338e482b4dc6419d67552",
+  "research/evaluation_summaries/gpt_70th_track_a_20261123.json": "f8ab90f3f82ee105a78ff65e640646c15ee8d50440c9a04ea5a4f804133de1f0",
+  "research/.p70_track_a/entry_causality_audit.json": "1bcc485b0c20bcbef5c3f783ebc255420955a697952ebc03dfac49d6843795f2",
+  "research/.p70_track_a/diffs/entry_rule.diff": "4cd57a9f01d1253b40424290a124ed72415243e6102b4e7a8ae305689ad17ace",
+  "research/.p70_track_a/diffs/ledger_schema.diff": "1bc79cb637d6c1d9016195cfc836313b33537914b027691a7512d6966d947c12",
+  "research/.p70_track_a/logs/stages.log": "fcd34779f94b505e4b5bec536eb6906ec20e28ca7b40b82218f435e9d85be2fa",
+  "research/.p70_track_a/perf_before_after.json": "6e2d7057dc85cdfc4cb7b81ce64bc41e2b82bfab172c6c4654ad0e1f1fa8a6e3",
+  "research/.p70_track_a/dedup_tests.json": "0c4085eb873ad6d24afc8f2c457b28d847472fa9279b9cc371e92bb9c2d88593",
+  "research/.p70_track_a/ops_precheck.json": "a751ac0dbfd9cb8c8f0e9fe0edeb90d40628ee1fbb5f01a1a1f94616900c2119",
+  "research/.p70_track_a/live_entry_check.json": "c911718d7a422a9dded05e137322d3673832362d06a40af3bbdfc780f6516c1b",
+  "research/p70_track_a_bundle.py": "9bdfbc46b30d0d648ddadb1414ac572ccf331c66c29162a00cf2316237669e1e",
+  "research/p70_track_a_causality.py": "da2ab4a68a6f42d8eaaeed5a2fe25166140877f9ba256259212f8bfb71a98c32",
+  "research/p70_track_a_common.py": "137c3cdc87612d61331fc4a09b334218722199e942247433e104008e7cdd318e",
+  "research/p70_track_a_live.py": "401fd37fc2362fc76957c5e0ff4f8aed91ae56554f4ee503924dd0e17f56b0f0",
+  "research/p70_track_a_notify.py": "46a570e133692ca61f7ba80087465ae9d92ee9a05b5d45cc45cc7c1b8d9f4769",
+  "research/p70_track_a_ops.py": "5ab1eaf7dc28e9590708ce8b17f948182e0e2995024cd1af5fcd7dab7ba125f2",
+  "research/p70_track_a_verify.py": "a7973d7b86d7c68c19254291081e97c8707e23b30c89ab15fdd4a47ef7ebfe3a"
+ },
+ "elapsed_s": 9.4,
+ "backdata_generated_at": "2026-11-23T16:19:22+09:00"
+}

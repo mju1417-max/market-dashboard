@@ -1,0 +1,1257 @@
+{
+ "id": "gpt_85th_github_audit_p2_20261125",
+ "title": "제85차 GitHub 자동감사 연동 2단계 — monitor/latest.json audit 블록",
+ "generated_at_kst": "2026-11-25T09:10:51+09:00",
+ "directive": "정욱님 승인 지시 #17142 (2026-11-25 08:27 KST)",
+ "boundary": {
+  "new_scheduled_actions": 0,
+  "new_collectors": 0,
+  "db_rescan": 0,
+  "monitor_research_budget_change": 0,
+  "recommendation_policy_change": 0,
+  "real_trading_change": 0,
+  "extra_github_deploy_or_secret_change": 0,
+  "ai_calls_added": 0,
+  "handoffs_added": 0,
+  "note": "기존 5분 게시 경로(check.sh → push_dashboard_api.py → collab_ledger.push_latest)에 읽기 전용 블록만 추가. 예약·수집·정책·실거래 무변경."
+ },
+ "implementation": {
+  "module": "research/github_audit_summary.py",
+  "wired_in": "research/collab_ledger.build_latest() → doc['audit'] (최상위 키 추가만)",
+  "sections": [
+   "usage_accounting",
+   "recommendation_judgement",
+   "collection",
+   "performance_0400",
+   "precomputed",
+   "pending_followup"
+  ],
+  "error_isolation": "절별 try/except + 2.5초 예산. 실패·초과 시 해당 절만 '미확인'(+사유).",
+  "kill_switch": "import 자체가 실패해도 build_latest 는 audit 사유만 남기고 게시를 계속한다(T14)."
+ },
+ "measurement_before_after": {
+  "generated_at_kst": "2026-11-25T09:10:29+09:00",
+  "research_cache": "monitor_research_20261120.json",
+  "build_status_s": 3.978,
+  "before": {
+   "doc": {
+    "bytes": 66114,
+    "json_keys": 11,
+    "audit_keys": 0,
+    "build_latest_s_min": 0.0,
+    "build_latest_s_mean": 0.0001
+   },
+   "push": {
+    "rc": 0,
+    "api_calls": 5,
+    "get": 3,
+    "put": 2,
+    "uploaded_bytes": 94304,
+    "uploaded_by_path": {
+     "data/status.json": 28092,
+     "monitor/latest.json": 66212
+    },
+    "elapsed_s": 2.659,
+    "calls": [
+     [
+      "GET",
+      "data/status.json?ref=main"
+     ],
+     [
+      "PUT",
+      "data/status.json"
+     ],
+     [
+      "GET",
+      "monitor/latest.json?ref=main"
+     ],
+     [
+      "GET",
+      "monitor/latest.json?ref=main"
+     ],
+     [
+      "PUT",
+      "monitor/latest.json"
+     ]
+    ]
+   }
+  },
+  "after": {
+   "doc": {
+    "bytes": 83634,
+    "json_keys": 11,
+    "audit_keys": 10,
+    "build_latest_s_min": 0.0746,
+    "build_latest_s_mean": 0.0853
+   },
+   "push": {
+    "rc": 0,
+    "api_calls": 5,
+    "get": 3,
+    "put": 2,
+    "uploaded_bytes": 111852,
+    "uploaded_by_path": {
+     "data/status.json": 28092,
+     "monitor/latest.json": 83760
+    },
+    "elapsed_s": 2.799,
+    "calls": [
+     [
+      "GET",
+      "data/status.json?ref=main"
+     ],
+     [
+      "PUT",
+      "data/status.json"
+     ],
+     [
+      "GET",
+      "monitor/latest.json?ref=main"
+     ],
+     [
+      "GET",
+      "monitor/latest.json?ref=main"
+     ],
+     [
+      "PUT",
+      "monitor/latest.json"
+     ]
+    ]
+   }
+  },
+  "delta": {
+   "doc_bytes": 17520,
+   "doc_bytes_pct": 26.5,
+   "build_latest_s_mean": 0.0852,
+   "api_calls": 0,
+   "uploaded_bytes": 17548,
+   "push_elapsed_s": 0.14,
+   "ai_calls": 0,
+   "handoffs": 0
+  },
+  "note": "같은 status·같은 research 캐시. 네트워크 없음(api 함수 기록기) — 실제 커밋 없음. before 는 audit 키를 뺀 문서 = 종전 게시물과 같은 바이트 구성."
+ },
+ "regression_tests": {
+  "n_pass": 28,
+  "n_fail": 0,
+  "tests": [
+   {
+    "test": "T01 정상 — 5개 절 모두 생성",
+    "pass": true,
+    "detail": "{\"usage_accounting\": {\"status\": \"ok\"}, \"recommendation_judgement\": {\"status\": \"ok\"}, \"collection\": {\"status\": \"ok\"}, \"performance_0400\": {\"status\": \"ok\"}, \"precomputed\": {\"status\": \"ok\"}}"
+   },
+   {
+    "test": "T01b 필수 키 존재",
+    "pass": true,
+    "detail": "['build', 'collection', 'note', 'pending_followup', 'performance_0400', 'precomputed', 'published_at', 'recommendation_judgement', 'schema_version', 'usage_accounting']"
+   },
+   {
+    "test": "T01c 사용량 회계 — AI 0·핸드오프 0·크레딧 미확인",
+    "pass": true,
+    "detail": "{\"source_ts\": \"2026-11-25T09:01:09+09:00\", \"published_at\": \"2026-11-25T09:01:09+09:00\", \"ai_calls_per_normal_run\": 0, \"handoffs_per_normal_run\": 0, \"python_runs\": 7, \"python_runs_source\": \"check.sh 정적 호출 수(전진 채점 루프 3회 포함) · 회차별 프로세스 계수 미수집\", \"account_credit_deduction\": \"미확인(앱 화면 전용)\", \"account_credit_reason\": \"Pickle 크레딧 차감은 앱 계정 화면에만 있어 Python 에서 읽을 수 없다\", \"note\": \"이 감사 블록은 추가 AI 호출·핸드오프·예약을 만들지 않는다(기존 5분 회차에 얹힘).\"}"
+   },
+   {
+    "test": "T01d 상태 코드가 정해진 6개 안에 있음",
+    "pass": true,
+    "detail": "{'UP': 'send_locked', 'KR': 'no_candidates', 'US': 'no_candidates'}"
+   },
+   {
+    "test": "T01e 항목마다 원본 기준시각·게시 시각",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "test": "T01f 04시 성과 — 확정/이벤트 기준 분리",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "test": "T01g 04시 성과 — message_id 825 연결",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "test": "T02 요약 파일 누락 — 상태 data_shortage_or_delay",
+    "pass": true,
+    "detail": "{'UP': 'data_shortage_or_delay', 'KR': 'data_shortage_or_delay', 'US': 'data_shortage_or_delay'}"
+   },
+   {
+    "test": "T02b 누락 시 0 이 아니라 미확인",
+    "pass": true,
+    "detail": "{'UP': ('미확인', '미확인'), 'KR': ('미확인', '미확인'), 'US': ('미확인', '미확인')}"
+   },
+   {
+    "test": "T02c 04시 리뷰 누락 — 사유 있음",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "test": "T02d 공백 근거 누락 — 사유 있음",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "test": "T03 파싱 오류 — data_shortage_or_delay + 파싱 오류 사유",
+    "pass": true,
+    "detail": "{\"published_at\": \"2026-11-25T09:01:09+09:00\", \"source_ts\": \"미확인\", \"evaluated_signals\": \"미확인\", \"evaluated_symbols\": 119, \"candidates\": \"미확인\", \"ready\": \"미확인\", \"qualified\": \"미확인\", \"send_attempts\": \"미확인\", \"telegram_accepted\": 0, \"send_locked\": true, \"category\": \"미확인\", \"blocked_reasons\": {}, \"ledger_age_"
+   },
+   {
+    "test": "T04 후보 0건 — no_candidates",
+    "pass": true,
+    "detail": "{'UP': 'no_candidates', 'KR': 'no_candidates', 'US': 'no_candidates'}"
+   },
+   {
+    "test": "T05 발송 잠금 — send_locked + 차단 사유",
+    "pass": true,
+    "detail": "{'UP': 'send_locked', 'KR': 'send_locked', 'US': 'send_locked'}"
+   },
+   {
+    "test": "T06 요약 누락 — 기존 최상위 필드 전부 유지",
+    "pass": true,
+    "detail": "[]"
+   },
+   {
+    "test": "T06b 요약 누락 — audit 이 미확인으로 남고 게시 중단 없음",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "test": "T07 절 예외 — 해당 절만 미확인, 나머지 정상",
+    "pass": true,
+    "detail": "{\"usage_accounting\": {\"status\": \"ok\"}, \"recommendation_judgement\": {\"status\": \"ok\"}, \"collection\": {\"status\": \"unconfirmed\", \"reason\": \"RuntimeError\"}, \"performance_0400\": {\"status\": \"ok\"}, \"precomputed\": {\"status\": \"ok\"}}"
+   },
+   {
+    "test": "T07b 절 예외 — 사유에 예외형 기록",
+    "pass": true,
+    "detail": "절 생성 오류(RuntimeError)"
+   },
+   {
+    "test": "T08 예산 0초 — 전 절 미확인(budget) + 예외 없음",
+    "pass": true,
+    "detail": "{\"usage_accounting\": {\"status\": \"unconfirmed\", \"reason\": \"budget\"}, \"recommendation_judgement\": {\"status\": \"unconfirmed\", \"reason\": \"budget\"}, \"collection\": {\"status\": \"unconfirmed\", \"reason\": \"budget\"}, \"performance_0400\": {\"status\": \"unconfirmed\", \"reason\": \"budget\"}, \"precomputed\": {\"status\": \"unconfirmed\", \"reason\": \"budget\"}}"
+   },
+   {
+    "test": "T09 공개 적합성 — 금지 문자열 없음",
+    "pass": true,
+    "detail": "[]"
+   },
+   {
+    "test": "T09b 공개 적합성 — 원장 종목코드/이름 미노출",
+    "pass": true,
+    "detail": "[]"
+   },
+   {
+    "test": "T10 값 없음은 0 이 아니라 미확인",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "test": "T11 DB 없음 — telegram_accepted 미확인 + 사유",
+    "pass": true,
+    "detail": "{\"ok\": false, \"reason\": \"rec_live.db 없음\", \"db_mtime\": \"미확인\"}"
+   },
+   {
+    "test": "T12 결정성 — 같은 입력이면 같은 값",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "test": "T13 게시≠분석 — 주의 문구와 시장별 analysis_scope",
+    "pass": true,
+    "detail": "{'UP': '24시간 시장 — 게시 시점 수집·채점 진행(장부 채점 2026-11-25T08:59:57, 72초 전)', 'KR': '장전(preopen) — 마지막 수신 2026-11-24 15:43 이후 신규 봉 없음. 개장 후 첫 수신 전까지 04:00 창 분석이 최신(장부 채점 2026-11-24T22:03:45+09:00, 39444초 전)', 'US': '장외(after) — 수집·채점 진행(장부 채점 2026-11-25T08:59:35, 94초 전)'}"
+   },
+   {
+    "test": "T14 audit 전체 실패 — push rc=0(게시 유지·예외 삼킴)",
+    "pass": true,
+    "detail": "rc=0"
+   },
+   {
+    "test": "T14b audit 전체 실패 — 커밋은 그대로 올라감",
+    "pass": true,
+    "detail": "calls=5"
+   },
+   {
+    "test": "T15 실측 소요 < 예산 2.5s",
+    "pass": true,
+    "detail": "0.108s"
+   }
+  ],
+  "path": "research/test_results/verify_p85_audit_p2_20261125.json"
+ },
+ "live_rounds": {
+  "generated_at_kst": "2026-11-25T09:10:45+09:00",
+  "heartbeat_0809h": [
+   {
+    "ts_kst": "2026-11-25 08:00:34 KST",
+    "state": "quiet db=replica research=124",
+    "elapsed": "35s"
+   },
+   {
+    "ts_kst": "2026-11-25 08:05:41 KST",
+    "state": "quiet db=replica",
+    "elapsed": "29s"
+   },
+   {
+    "ts_kst": "2026-11-25 08:10:22 KST",
+    "state": "quiet db=replica",
+    "elapsed": "14s"
+   },
+   {
+    "ts_kst": "2026-11-25 08:15:17 KST",
+    "state": "quiet db=replica",
+    "elapsed": "14s"
+   },
+   {
+    "ts_kst": "2026-11-25 08:20:10 KST",
+    "state": "quiet db=replica",
+    "elapsed": "14s"
+   },
+   {
+    "ts_kst": "2026-11-25 08:25:23 KST",
+    "state": "quiet db=replica",
+    "elapsed": "14s"
+   },
+   {
+    "ts_kst": "2026-11-25 08:30:48 KST",
+    "state": "quiet db=replica",
+    "elapsed": "16s"
+   },
+   {
+    "ts_kst": "2026-11-25 08:35:13 KST",
+    "state": "tg-sent db=replica",
+    "elapsed": "15s"
+   },
+   {
+    "ts_kst": "2026-11-25 08:40:18 KST",
+    "state": "quiet db=replica",
+    "elapsed": "28s"
+   },
+   {
+    "ts_kst": "2026-11-25 08:45:36 KST",
+    "state": "quiet db=replica",
+    "elapsed": "15s"
+   },
+   {
+    "ts_kst": "2026-11-25 08:50:31 KST",
+    "state": "quiet db=replica",
+    "elapsed": "16s"
+   },
+   {
+    "ts_kst": "2026-11-25 08:54:59 KST",
+    "state": "tg-sent db=replica dash=2(streak=1)",
+    "elapsed": "12s"
+   },
+   {
+    "ts_kst": "2026-11-25 09:00:07 KST",
+    "state": "quiet db=replica",
+    "elapsed": "16s"
+   },
+   {
+    "ts_kst": "2026-11-25 09:05:05 KST",
+    "state": "tg-sent db=replica",
+    "elapsed": "19s"
+   },
+   {
+    "ts_kst": "2026-11-25 09:10:06 KST",
+    "state": "tg-sent db=replica",
+    "elapsed": "19s"
+   }
+  ],
+  "dash_fail_streak": "0",
+  "commits": [
+   {
+    "sha": "502efc2c297b3670108d83c63acf4566db58400f",
+    "sha7": "502efc2",
+    "message": "monitor: latest 2026-11-25 09:10 KST",
+    "committed_at_utc": "2026-11-25T00:10:06Z",
+    "url": "https://github.com/mju1417-max/market-dashboard/commit/502efc2c297b3670108d83c63acf4566db58400f"
+   },
+   {
+    "sha": "939c50fe1ee32beac4aa5948b26a6851da4cc8cf",
+    "sha7": "939c50f",
+    "message": "monitor: latest 2026-11-25 09:05 KST",
+    "committed_at_utc": "2026-11-25T00:05:04Z",
+    "url": "https://github.com/mju1417-max/market-dashboard/commit/939c50fe1ee32beac4aa5948b26a6851da4cc8cf"
+   },
+   {
+    "sha": "7b2d9c9169205dfe611edec9fdc8043e8766d702",
+    "sha7": "7b2d9c9",
+    "message": "monitor: latest 2026-11-25 09:00 KST",
+    "committed_at_utc": "2026-11-25T00:00:06Z",
+    "url": "https://github.com/mju1417-max/market-dashboard/commit/7b2d9c9169205dfe611edec9fdc8043e8766d702"
+   },
+   {
+    "sha": "d9db18ec8f0bb66a48fddde7bf40d35296a69198",
+    "sha7": "d9db18e",
+    "message": "monitor: latest 2026-11-25 08:50 KST",
+    "committed_at_utc": "2026-11-24T23:50:30Z",
+    "url": "https://github.com/mju1417-max/market-dashboard/commit/d9db18ec8f0bb66a48fddde7bf40d35296a69198"
+   },
+   {
+    "sha": "aa2229e23f10063312a613779134b8b8d38fb9fa",
+    "sha7": "aa2229e",
+    "message": "monitor: latest 2026-11-25 08:45 KST",
+    "committed_at_utc": "2026-11-24T23:45:35Z",
+    "url": "https://github.com/mju1417-max/market-dashboard/commit/aa2229e23f10063312a613779134b8b8d38fb9fa"
+   },
+   {
+    "sha": "15cae6322055eb473aebd07939b44f0471c67879",
+    "sha7": "15cae63",
+    "message": "monitor: latest 2026-11-25 08:40 KST",
+    "committed_at_utc": "2026-11-24T23:40:17Z",
+    "url": "https://github.com/mju1417-max/market-dashboard/commit/15cae6322055eb473aebd07939b44f0471c67879"
+   }
+  ],
+  "published_before_deploy": {
+   "ref": "eae68a5b5019f663d1035ffa46862b30d4289e45",
+   "size": 66148,
+   "sha": "7a8143ea0d5b273a6aa569bb3e770bd3b1df5d14",
+   "generated_at": "2026-11-25T08:30:46+09:00",
+   "has_audit": false,
+   "audit_keys": [],
+   "audit_published_at": null
+  },
+  "published_latest": {
+   "ref": "main",
+   "size": 84259,
+   "sha": "e4db0e4f16835e95690a0a7f8f1a67dd1839b90d",
+   "generated_at": "2026-11-25T09:10:04+09:00",
+   "has_audit": true,
+   "audit_keys": [
+    "build",
+    "collection",
+    "note",
+    "pending_followup",
+    "performance_0400",
+    "precomputed",
+    "published_at",
+    "recommendation_judgement",
+    "schema_version",
+    "usage_accounting"
+   ],
+   "audit_published_at": "2026-11-25T09:10:04+09:00"
+  },
+  "size_delta": 18111
+ },
+ "ledger_vs_published": {
+  "generated_at_kst": "2026-11-25T08:41:01+09:00",
+  "published_document": {
+   "path": "monitor/latest.json",
+   "generated_at": "2026-11-25T08:40:16+09:00",
+   "bytes_local_copy": 83713,
+   "audit_published_at": "2026-11-25T08:40:16+09:00"
+  },
+  "published_totals": {
+   "forward_tracks_signals_sum": 1622,
+   "forward_tracks_closed_sum": 1164,
+   "forward_signals_observed": 1622,
+   "forward_closed": 1164,
+   "forward_research_consistent": true,
+   "forward_totals_exact_match": true,
+   "consistency_mode": "exact",
+   "forward_research_delta": {
+    "signals": 0,
+    "closed": 0
+   },
+   "research_snapshot_generated_at": "2026-11-25T08:39:58+09:00"
+  },
+  "ledger_sum": {
+   "signals": 1622,
+   "closed": 1164
+  },
+  "tracks": {
+   "UPBIT_GEN3": {
+    "market": "upbit",
+    "ledger_last_run_at": "2026-11-25T08:39:56",
+    "published_signals": 1153,
+    "ledger_signals": 1153,
+    "published_closed": 1072,
+    "ledger_closed": 1072,
+    "signal_delta": 0,
+    "closed_delta": 0,
+    "seconds_between_publish_and_ledger_run": 20.0,
+    "records_kept": {
+     "closed": 600,
+     "open": 10,
+     "settled_dropped_n": 516
+    },
+    "entries": 1082,
+    "no_fill": 71,
+    "wins": 483,
+    "sum_pnl_pct": 42.9033
+   },
+   "UP_ZVOL_GATE": {
+    "market": "upbit",
+    "ledger_last_run_at": "2026-11-25T08:39:50",
+    "published_signals": 61,
+    "ledger_signals": 61,
+    "published_closed": 59,
+    "ledger_closed": 59,
+    "signal_delta": 0,
+    "closed_delta": 0,
+    "seconds_between_publish_and_ledger_run": 26.0,
+    "records_kept": {
+     "closed": 60,
+     "open": 1,
+     "settled_dropped_n": 0
+    },
+    "entries": 60,
+    "no_fill": 1,
+    "wins": 22,
+    "sum_pnl_pct": -17.9312
+   },
+   "UPBIT_GEN2": {
+    "market": "upbit",
+    "ledger_last_run_at": "2026-11-25T08:39:54",
+    "published_signals": 0,
+    "ledger_signals": 0,
+    "published_closed": 0,
+    "ledger_closed": 0,
+    "signal_delta": 0,
+    "closed_delta": 0,
+    "seconds_between_publish_and_ledger_run": 22.0,
+    "records_kept": {
+     "closed": 0,
+     "open": 0,
+     "settled_dropped_n": 0
+    },
+    "entries": 0,
+    "no_fill": 0,
+    "wins": 0,
+    "sum_pnl_pct": 0.0
+   },
+   "KR_S16": {
+    "market": "kr",
+    "ledger_last_run_at": "2026-11-24T22:03:45+09:00",
+    "published_signals": 370,
+    "ledger_signals": 370,
+    "published_closed": 0,
+    "ledger_closed": 0,
+    "signal_delta": 0,
+    "closed_delta": 0,
+    "seconds_between_publish_and_ledger_run": 38191.0,
+    "records_kept": {
+     "closed": 0,
+     "open": 6,
+     "settled_dropped_n": null
+    },
+    "entries": 6,
+    "no_fill": 355,
+    "wins": 0,
+    "sum_pnl_pct": 0.0
+   },
+   "KR_VCP": {
+    "market": "kr",
+    "ledger_last_run_at": "2026-11-24T15:59:04+09:00",
+    "published_signals": 2,
+    "ledger_signals": 2,
+    "published_closed": 0,
+    "ledger_closed": 0,
+    "signal_delta": 0,
+    "closed_delta": 0,
+    "seconds_between_publish_and_ledger_run": 60072.0,
+    "records_kept": {
+     "closed": 0,
+     "open": 2,
+     "settled_dropped_n": null
+    },
+    "entries": 2,
+    "no_fill": 0,
+    "wins": 0,
+    "sum_pnl_pct": 0
+   },
+   "US_GEN16": {
+    "market": "us",
+    "ledger_last_run_at": "2026-11-25T08:39:39",
+    "published_signals": 34,
+    "ledger_signals": 34,
+    "published_closed": 31,
+    "ledger_closed": 31,
+    "signal_delta": 0,
+    "closed_delta": 0,
+    "seconds_between_publish_and_ledger_run": 37.0,
+    "records_kept": {
+     "closed": 34,
+     "open": 0,
+     "settled_dropped_n": 0
+    },
+    "entries": 31,
+    "no_fill": 3,
+    "wins": 13,
+    "sum_pnl_pct": -4.3109
+   },
+   "US_WAVE_RANK": {
+    "market": "us",
+    "ledger_last_run_at": "2026-11-25T08:39:39",
+    "published_signals": 2,
+    "ledger_signals": 2,
+    "published_closed": 2,
+    "ledger_closed": 2,
+    "signal_delta": 0,
+    "closed_delta": 0,
+    "seconds_between_publish_and_ledger_run": 37.0,
+    "records_kept": {
+     "closed": 2,
+     "open": 0,
+     "settled_dropped_n": 0
+    },
+    "entries": 2,
+    "no_fill": 0,
+    "wins": 1,
+    "sum_pnl_pct": 3.8866
+   }
+  },
+  "tracks_with_delta": [],
+  "per_market_in_document": {
+   "upbit": {
+    "forward_signals_observed": 1214,
+    "forward_closed": 1131,
+    "research_updated_at": "2026-11-25T08:39:58+09:00"
+   },
+   "kr": {
+    "forward_signals_observed": 372,
+    "forward_closed": 0,
+    "research_updated_at": "2026-11-25T08:39:58+09:00"
+   },
+   "us": {
+    "forward_signals_observed": 36,
+    "forward_closed": 33,
+    "research_updated_at": "2026-11-25T08:39:58+09:00"
+   }
+  },
+  "verdict": {
+   "tracks_residual_zero": true,
+   "totals_tracks_match_ledger": true,
+   "note": "tracks(실시간 장부) 는 게시 시점에 원장 파일에서 직접 읽는다 → 잔차 0 기대. markets.*/totals.forward_signals_observed 는 연구 문서 캐시(최대 15분 TTL)라 장부와 다를 수 있고, 그 차이는 문서의 consistency_mode 로 표시된다."
+  }
+ },
+ "published_audit_block": {
+  "schema_version": "audit/1.0-p85",
+  "published_at": "2026-11-25T09:05:03+09:00",
+  "note": "공개 집계·상태·사유만 싣는다. 미발송 후보 종목명·가격, 전략 설정, 토큰·채팅 ID, 원장 원본은 내부 보존.",
+  "build": {
+   "elapsed_ms": 139,
+   "budget_ms": 2500,
+   "sections": {
+    "usage_accounting": {
+     "status": "ok"
+    },
+    "recommendation_judgement": {
+     "status": "ok"
+    },
+    "collection": {
+     "status": "ok"
+    },
+    "performance_0400": {
+     "status": "ok"
+    },
+    "precomputed": {
+     "status": "ok"
+    }
+   },
+   "over_budget": false
+  },
+  "usage_accounting": {
+   "source_ts": "2026-11-25T09:05:03+09:00",
+   "published_at": "2026-11-25T09:05:03+09:00",
+   "ai_calls_per_normal_run": 0,
+   "handoffs_per_normal_run": 0,
+   "python_runs": 7,
+   "python_runs_source": "check.sh 정적 호출 수(전진 채점 루프 3회 포함) · 회차별 프로세스 계수 미수집",
+   "account_credit_deduction": "미확인(앱 화면 전용)",
+   "account_credit_reason": "Pickle 크레딧 차감은 앱 계정 화면에만 있어 Python 에서 읽을 수 없다",
+   "note": "이 감사 블록은 추가 AI 호출·핸드오프·예약을 만들지 않는다(기존 5분 회차에 얹힘)."
+  },
+  "recommendation_judgement": {
+   "source_ts": "2026-11-25T09:00:21",
+   "published_at": "2026-11-25T09:05:03+09:00",
+   "live_enabled": false,
+   "approved_versions": 0,
+   "send_gate_markets": {
+    "UP": false,
+    "KR": false,
+    "US": false
+   },
+   "db_query": {
+    "ok": true,
+    "reason": null,
+    "db_mtime": "2026-11-25T09:00:38+09:00"
+   },
+   "last_round": {
+    "at": "2026-11-25T09:00:21",
+    "trigger": "scheduled",
+    "candidates": 1,
+    "ready": 1,
+    "eligible": 0,
+    "sent": 0
+   },
+   "markets": {
+    "UP": {
+     "published_at": "2026-11-25T09:05:03+09:00",
+     "source_ts": "2026-11-25T09:00:21",
+     "evaluated_signals": 607,
+     "evaluated_symbols": 119,
+     "candidates": 1,
+     "ready": 1,
+     "qualified": 0,
+     "send_attempts": 0,
+     "telegram_accepted": 0,
+     "send_locked": true,
+     "category": "발송 비활성·실패",
+     "blocked_reasons": {
+      "version_approved": 1,
+      "market_enabled": 1,
+      "cost_adjusted_ci_low": 1,
+      "baseline_improvement": 1,
+      "drawdown_ok": 1
+     },
+     "ledger_age_sec": "미확인",
+     "ledger_age_reason": "요약 문구에 원장 신선도(원장 신선(Ns))가 없음",
+     "state": "send_locked",
+     "state_reason": "발송 비활성·실패",
+     "note": "실시간 후보 1·준비 1·자격 0 — 게이트 차단(version_approved,market_enabled,cost_adjusted_ci_low)"
+    },
+    "KR": {
+     "published_at": "2026-11-25T09:05:03+09:00",
+     "source_ts": "2026-11-25T09:00:21",
+     "evaluated_signals": 46,
+     "evaluated_symbols": 53,
+     "candidates": 0,
+     "ready": 0,
+     "qualified": 0,
+     "send_attempts": 0,
+     "telegram_accepted": 0,
+     "send_locked": true,
+     "category": "보낼 종목 없음",
+     "blocked_reasons": {},
+     "ledger_age_sec": 61279,
+     "state": "no_candidates",
+     "state_reason": "보낼 종목 없음",
+     "note": "평가 46건·실시간 후보 0 · 자격 0 (발송 비활성: live=False·승인 0건·mode=live)"
+    },
+    "US": {
+     "published_at": "2026-11-25T09:05:03+09:00",
+     "source_ts": "2026-11-25T09:00:21",
+     "evaluated_signals": 36,
+     "evaluated_symbols": 0,
+     "candidates": 0,
+     "ready": 0,
+     "qualified": 0,
+     "send_attempts": 0,
+     "telegram_accepted": 0,
+     "send_locked": true,
+     "category": "보낼 종목 없음",
+     "blocked_reasons": {},
+     "ledger_age_sec": 48,
+     "state": "no_candidates",
+     "state_reason": "보낼 종목 없음",
+     "note": "평가 36건·실시간 후보 0 · 자격 0 (발송 비활성: live=False·승인 0건·mode=live)"
+    }
+   },
+   "status_codes": [
+    "no_candidates",
+    "data_shortage_or_delay",
+    "partial_scan",
+    "below_threshold",
+    "send_locked",
+    "execution_unobserved"
+   ],
+   "note": "evaluated_signals=원장 신호 평가 수 · candidates=회차 후보 · qualified=발송자격 · send_attempts=발송 시도 · telegram_accepted=rec_live.db rec_event.message_id 기록. 전략별 임계값·미발송 종목명·가격은 공개하지 않는다."
+  },
+  "collection": {
+   "source_ts": {
+    "status_build": "2026-11-25T09:04:57+09:00",
+    "gap_probe": "2026-11-25T07:40:53+09:00",
+    "daily_review": "2026-11-25 04:00",
+    "daily_review_file": "daily_review_20261125.json"
+   },
+   "published_at": "2026-11-25T09:05:03+09:00",
+   "note": "게시 회차가 돌았다고 3시장이 모두 분석된 것은 아니다. last_collection_run_at·last_confirmed_bar_at 은 **게시 시점** 값이고, gap_evidence 는 07:40:53 공백 조사, coverage_0400 은 04:00 창 기준이다. 백필 봉은 실제 수신시각이 남아 있고 소급 포착 실적으로 계상하지 않는다.",
+   "markets": {
+    "UP": {
+     "published_at": "2026-11-25T09:05:03+09:00",
+     "last_collection_run_at": "2026-11-25T09:03:40",
+     "last_confirmed_bar_at": "2026-11-25T09:02:00",
+     "candles_1m": 2140418,
+     "db_ok": true,
+     "session": {
+      "session": "24시간 연속시장",
+      "source_ts": "정적(시장 정의)"
+     },
+     "gap_evidence": {
+      "source_ts": "2026-11-25T07:40:53+09:00",
+      "gap_window_kst": [
+       "11-24 22:00",
+       "11-25 04:00"
+      ],
+      "gap_start_kst": "11-24 22:03",
+      "gap_end_kst": "11-25 04:03",
+      "gap_minutes": 359,
+      "gap_minutes_with_any_bar": 0,
+      "first_after_outage_kst": "11-25 04:03",
+      "last_receipt_kst": "11-25 07:39",
+      "backfilled_bars_gt5m": 34982,
+      "interpretation": "수집 공백 359분 · 공백 구간 봉 0분 — 미복구"
+     },
+     "coverage_0400": {
+      "source_ts": "2026-11-25 04:00",
+      "last_received_kst": "2026-11-24 22:03",
+      "gap_total_minutes": 356,
+      "backfilled_bars": 12124,
+      "recv_lag_p50_sec": 324,
+      "fetch_errors": 0
+     },
+     "ledger_analysis": {
+      "last_scored_at": "2026-11-25T09:04:52",
+      "scored_age_sec": 11,
+      "tracks": {
+       "UPBIT_GEN3": {
+        "last_run_at": "2026-11-25T09:04:52",
+        "signals": 1157,
+        "closed": 1077
+       },
+       "UP_ZVOL_GATE": {
+        "last_run_at": "2026-11-25T09:04:47",
+        "signals": 64,
+        "closed": 60
+       },
+       "UPBIT_GEN2": {
+        "last_run_at": "2026-11-25T09:04:50",
+        "signals": 0,
+        "closed": 0
+       }
+      }
+     },
+     "collector_heartbeat": {
+      "source_ts": "2026-11-25 09:04:16 KST",
+      "state": "tg-sent",
+      "elapsed": "36s"
+     },
+     "analysis_scope": "24시간 시장 — 게시 시점 수집·채점 진행(장부 채점 2026-11-25T09:04:52, 11초 전)"
+    },
+    "KR": {
+     "published_at": "2026-11-25T09:05:03+09:00",
+     "last_collection_run_at": "2026-11-25T09:03:56",
+     "last_confirmed_bar_at": "2026-11-24T15:42:00",
+     "candles_1m": 1583767,
+     "db_ok": true,
+     "session": {
+      "session": "in_session",
+      "trading_day": true,
+      "source_ts": "2026-11-25T09:03:56+09:00"
+     },
+     "gap_evidence": {
+      "source_ts": "2026-11-25T07:40:53+09:00",
+      "gap_window_kst": [
+       "11-24 22:00",
+       "11-25 04:00"
+      ],
+      "gap_start_kst": "11-24 15:43",
+      "gap_end_kst": null,
+      "gap_minutes": null,
+      "gap_minutes_with_any_bar": 0,
+      "first_after_outage_kst": null,
+      "last_receipt_kst": "11-24 15:43",
+      "backfilled_bars_gt5m": null,
+      "interpretation": "공백 아님 — 정상 장외(마감 후 수신 없음)"
+     },
+     "coverage_0400": {
+      "source_ts": "2026-11-25 04:00",
+      "last_received_kst": "2026-11-24 15:43",
+      "gap_total_minutes": 736,
+      "backfilled_bars": 106794,
+      "recv_lag_p50_sec": 5298,
+      "fetch_errors": 5
+     },
+     "ledger_analysis": {
+      "last_scored_at": "2026-11-24T22:03:45+09:00",
+      "scored_age_sec": 39678,
+      "tracks": {
+       "KR_S16": {
+        "last_run_at": "2026-11-24T22:03:45+09:00",
+        "signals": 370,
+        "closed": 0
+       },
+       "KR_VCP": {
+        "last_run_at": "2026-11-24T15:59:04+09:00",
+        "signals": 2,
+        "closed": 0
+       }
+      }
+     },
+     "collector_heartbeat": {
+      "source_ts": "2026-11-25 09:04:17 KST",
+      "state": "tg-sent",
+      "elapsed": "21s"
+     },
+     "analysis_scope": "개장 중 — 게시 시점 수집·채점 진행(장부 채점 2026-11-24T22:03:45+09:00, 39678초 전)"
+    },
+    "US": {
+     "published_at": "2026-11-25T09:05:03+09:00",
+     "last_collection_run_at": "2026-11-25T09:03:50",
+     "last_confirmed_bar_at": "2026-11-25T09:02:00",
+     "candles_1m": 2522922,
+     "db_ok": true,
+     "session": {
+      "session": "after",
+      "in_session": true,
+      "reason_text": "에프터장",
+      "date_et": "2026-11-24",
+      "source_ts": "2026-11-25T09:03:50.710090+09:00",
+      "calendar_source": "calendar"
+     },
+     "gap_evidence": {
+      "source_ts": "2026-11-25T07:40:53+09:00",
+      "gap_window_kst": [
+       "11-24 22:00",
+       "11-25 04:00"
+      ],
+      "gap_start_kst": "11-24 22:04",
+      "gap_end_kst": "11-25 04:03",
+      "gap_minutes": 359,
+      "gap_minutes_with_any_bar": 359,
+      "first_after_outage_kst": "11-25 04:03",
+      "last_receipt_kst": "11-25 07:39",
+      "backfilled_bars_gt5m": 501745,
+      "interpretation": "수집 공백 359분 · 백필로 봉 존재(공백 구간 중 359분에 봉 있음)"
+     },
+     "coverage_0400": {
+      "source_ts": "2026-11-25 04:00",
+      "last_received_kst": "2026-11-24 22:04",
+      "gap_total_minutes": 817,
+      "backfilled_bars": 280331,
+      "recv_lag_p50_sec": 4287,
+      "fetch_errors": 0
+     },
+     "ledger_analysis": {
+      "last_scored_at": "2026-11-25T09:04:29",
+      "scored_age_sec": 34,
+      "tracks": {
+       "US_GEN16": {
+        "last_run_at": "2026-11-25T09:04:29",
+        "signals": 34,
+        "closed": 31
+       },
+       "US_WAVE_RANK": {
+        "last_run_at": "2026-11-25T09:04:29",
+        "signals": 2,
+        "closed": 2
+       }
+      }
+     },
+     "collector_heartbeat": {
+      "source_ts": "2026-11-25 09:04:32 KST",
+      "state": "tg-sent",
+      "elapsed": "42s"
+     },
+     "analysis_scope": "장외(after) — 수집·채점 진행(장부 채점 2026-11-25T09:04:29, 34초 전)"
+    }
+   }
+  },
+  "performance_0400": {
+   "source_ts": "2026-11-25 04:00",
+   "published_at": "2026-11-25T09:05:03+09:00",
+   "file": "daily_review_20261125.json",
+   "cutoff_kst": "2026-11-25 04:00",
+   "window": {
+    "from": "2026-11-24 04:00",
+    "to": "2026-11-25 04:00",
+    "hours": 24.0,
+    "rule": "청산 시각(exit_ts) 기준 [lo, hi) 반개구간"
+   },
+   "confirmed_by_cutoff": {
+    "UP": 390,
+    "KR": 0,
+    "US": 0,
+    "by_rule": {
+     "UPBIT_GEN3": 381,
+     "UP_ZVOL_GATE": 9
+    },
+    "by_rule_source_ts": "미확인",
+    "note": "컷오프 04:00 확정 인지(confirm_ts <= cutoff) 기준"
+   },
+   "after_cutoff": {
+    "UP": 42,
+    "confirm_unknown_portfolio": 5,
+    "late_settle_added": 4
+   },
+   "event_basis": {
+    "n": 432,
+    "sum_pnl_pct": -25.731,
+    "mean_pnl_pct": -0.0596,
+    "by_rule": {
+     "gen3_n": 423,
+     "gen3_mean_pct": -0.0576,
+     "zvol_n": 9,
+     "zvol_mean_pct": -0.1539
+    },
+    "label": "이벤트 시각 재구성(청산 시각 기준) — 04:00 확정 지표가 아니다"
+   },
+   "confirmed_metrics": {
+    "n": 390,
+    "sum_pnl_pct": -16.431,
+    "mean_pnl_pct": -0.0395,
+    "wins": 171,
+    "slot3_return_pct": -2.456,
+    "slot3_mdd_pct": 3.515,
+    "cost_basis": "왕복 비용 차감 후"
+   },
+   "telegram": {
+    "message_id": "825",
+    "http_status": 200,
+    "accepted_at": "2026-11-25T04:00:35+09:00",
+    "text_sha256_16": "64ca93955cdc4258",
+    "fingerprint_reproduced": true,
+    "terminal_received": "unmeasured",
+    "note": "서버 접수(API ok+message_id)까지가 확인 범위. 단말 수신·열람은 미측정."
+   },
+   "separation": {
+    "historical_replay": {
+     "p78_signals_in_window": 3177,
+     "p78_status_LATE_RECOVERY": 1934,
+     "note": "재생·후관측 신호는 실시간 포착 실적으로 계상하지 않는다"
+    },
+    "research_shadow": {
+     "exits_in_window": 25,
+     "exits_mean_net_after_cost": -0.8604
+    },
+    "mock_portfolio": {
+     "closed_in_window": 5,
+     "sum_pnl_window_pct": -17.01,
+     "mean_pnl_window_pct": -3.402,
+     "confirmed_by_cutoff": 0,
+     "confirm_unknown": 5,
+     "cumulative": {
+      "total_trades": 37,
+      "wins": 13,
+      "total_pnl_krw": -70522
+     },
+     "note": "가상 모의매매. 확정시각 미확인 건은 04:00 확정 성과에 넣지 않는다."
+    },
+    "live_recommendation_sent": {
+     "total": 0,
+     "reference_rec_ids": 10,
+     "reference_by_market": {
+      "UP": 7,
+      "KR": 3
+     },
+     "messages_server_accepted": 41,
+     "note": "참조 10건은 점검·모의 체결/청산 속보 경유. 실전 추천 발송은 0건."
+    }
+   },
+   "note": "04시 성과는 과거 재생/연구 Shadow/운영 모의매매/실전 추천 발송을 분모·기간별로 분리해 싣는다."
+  },
+  "precomputed": {
+   "published_at": "2026-11-25T09:05:03+09:00",
+   "source_ts": {
+    "track_c": "2026-11-25T07:22:06.742543+09:00",
+    "track_d": "2026-11-25T07:50:58.330133+09:00",
+    "track_e": "2026-11-25T07:49:08+09:00"
+   },
+   "surge_miss_attribution": {
+    "source_ts": "2026-11-25T07:50:24.278246+09:00",
+    "scope": "UP 단일 시장 · 레이어2 5일(사건 513건) 기준. 82일 전체 사건 6872건은 트랙D 본표.",
+    "classes": [
+     "탐지실패",
+     "수집중단",
+     "수신지연",
+     "발송지연",
+     "예산탈락",
+     "체결불가",
+     "포착"
+    ],
+    "arms": {
+     "A_gen3": {
+      "total": 513,
+      "counts": {
+       "탐지실패": 457,
+       "수집중단": 25,
+       "예산탈락": 23,
+       "발송지연": 6,
+       "체결불가": 1,
+       "수신지연": 1
+      }
+     },
+     "B_gen3_cusum": {
+      "total": 513,
+      "counts": {
+       "발송지연": 52,
+       "탐지실패": 368,
+       "예산탈락": 62,
+       "포착": 4,
+       "수집중단": 25,
+       "체결불가": 1,
+       "수신지연": 1
+      }
+     }
+    },
+    "caveat": "미포착 원인은 UP 단일 시장 표본이다. KR·US 분해는 미산출."
+   },
+   "forward_ab": {
+    "source_ts": "2026-11-25T07:50:58.330133+09:00",
+    "design": "GEN3 단독(A) vs GEN3+CUSUM 전조(B) — 동일 표본·동일 예산·동일 비용",
+    "arms": {
+     "A_gen3": {
+      "n_sent": 1230,
+      "n_fills": 1078,
+      "mean_net": -0.0447668161598735,
+      "ci_day_block": [
+       -0.236673276882232,
+       0.15228477678934796
+      ],
+      "portfolio_return_pct": -20.1173,
+      "realized_mdd_pct": 35.7869
+     },
+     "B_gen3_cusum": {
+      "n_sent": 1230,
+      "n_fills": 1126,
+      "mean_net": -0.3871618604712079,
+      "ci_day_block": [
+       -0.620672377302445,
+       -0.14961116757699128
+      ],
+      "portfolio_return_pct": -79.2774,
+      "realized_mdd_pct": 79.821
+     },
+     "D_cusum_only": {
+      "n_sent": 1230,
+      "n_fills": 1144,
+      "mean_net": -0.42436872696292727,
+      "ci_day_block": [
+       -0.6888202144396154,
+       -0.15886195129005581
+      ],
+      "portfolio_return_pct": -83.057,
+      "realized_mdd_pct": 84.3151
+     },
+     "B_add_gen3+cusum": {
+      "n_sent": 2460,
+      "n_fills": 2220,
+      "mean_net": -0.36811833681130846,
+      "ci_day_block": [
+       -0.53309878803736,
+       -0.19296319283259702
+      ],
+      "portfolio_return_pct": -94.5329,
+      "realized_mdd_pct": 95.27
+     }
+    },
+    "verdict": "비용 차감 후 두 팔 모두 음수 — 승격 없음"
+   },
+   "market_eligibility": {
+    "source_ts": "2026-11-25T07:22:06.742543+09:00",
+    "verdict": {
+     "UP": "실전 발송 불가",
+     "KR": "실전 발송 불가",
+     "US": "실전 발송 불가"
+    },
+    "note": "검증을 통과한 시장이 없어 실전 추천 발송 0건(설계대로 잠김)."
+   },
+   "failure_6class": {
+    "source_ts": "2026-11-25T07:49:08+09:00",
+    "counts": [
+     {
+      "class_code": "발송 지연",
+      "scope": "backfill",
+      "n": 1
+     },
+     {
+      "class_code": "수집 지연",
+      "scope": "backfill",
+      "n": 29
+     },
+     {
+      "class_code": "종목 선택",
+      "scope": "backfill",
+      "n": 42
+     },
+     {
+      "class_code": "진입 후 반전",
+      "scope": "backfill",
+      "n": 4
+     }
+    ],
+    "realtime_total": 0,
+    "backfill_total": 76,
+    "note": "백필은 재학습 입력으로만 쓰고 실시간 실적에 소급 계상하지 않는다."
+   }
+  },
+  "pending_followup": {
+   "published_at": "2026-11-25T09:05:03+09:00",
+   "items": [
+    "급등 미포착 원인 5분류의 KR·US 분해(현재 UP 단일 표본) — 새 계산 필요",
+    "예측 상승폭·도달시간·목표별 확률의 판단시점 저장값 축적 — 원장 필드 없음(미측정)",
+    "실전 추천 발송 자격 통과 시장 0 — 게이트 11조건 중 미충족 사유의 시장별 잔여 표본 수",
+    "계정 크레딧 차감 실측 — 앱 화면 전용이라 Python 에서 미확인",
+    "3시장 원장 대조: 매 회차 자동 비교는 신호/청산 합계만 — 거래 ID 단위 잔차는 별도 점검"
+   ],
+   "note": "이 회차에 새로 계산하지 않은 항목만 남긴다. 값이 이미 있으면 위 precomputed 에 실린다."
+  }
+ },
+ "files_sha256_16": {
+  "research/github_audit_summary.py": {
+   "sha256_16": "a55545b635fccf6b",
+   "bytes": 36176
+  },
+  "research/collab_ledger.py": {
+   "sha256_16": "6584f7a296b2f010",
+   "bytes": 20154
+  },
+  "research/push_dashboard_api.py": {
+   "sha256_16": "e33f28438650c89c",
+   "bytes": 5103
+  },
+  "research/verify_p85_audit_p2_20261125.py": {
+   "sha256_16": "c6a4b80456bb3869",
+   "bytes": 14929
+  },
+  "research/.p85_audit_p2/measure_before_after.py": {
+   "sha256_16": "af29b330f40eb2d1",
+   "bytes": 6138
+  },
+  "research/.p85_audit_p2/verify_ledger_vs_published.py": {
+   "sha256_16": "84f94ee00ab38c5f",
+   "bytes": 6710
+  }
+ },
+ "observations": [
+  {
+   "id": "OBS-1",
+   "what": "rec_live.db 읽기 잠금",
+   "evidence": "08:50·09:00 게시본 db_query.ok=false(OperationalError). 08:40·09:05 는 ok=true.",
+   "cause": "추천 액션 회차(약 16초)와 5분 푸시가 같은 분에 겹칠 때 읽기 조회 실패",
+   "mitigation": "요약 JSON 값으로 대체(telegram_accepted_fallback=sent_total) — 핵심 수치는 항상 채워짐",
+   "in_scope": false
+  },
+  {
+   "id": "OBS-2",
+   "what": "KR 전진 장부 채점 정지",
+   "evidence": "KR_S16 last_run_at 11-24 22:03:45 · KR_VCP 11-24 15:59:04 (09:00 게시본 기준 10.6h·16.7h)",
+   "impact": "04시 보고 KR 성과가 0으로 남는 이유의 하나. 감사 블록 ledger_analysis 로 매 회차 노출.",
+   "in_scope": false
+  },
+  {
+   "id": "OBS-3",
+   "what": "research 캐시 TTL 문구 불일치",
+   "evidence": "check.sh 주석은 '15분 TTL', 실제 플래그 --max-age 1800(30분). 09:00·09:05 게시물 consistency_mode=signal_mismatch(신호 +2·청산 +5), research_snapshot 08:39:58.",
+   "impact": "공개물이 최대 30분간 stale 캐시와 실시간 장부의 차이를 mismatch 로 표시.",
+   "in_scope": false
+  },
+  {
+   "id": "OBS-4",
+   "what": "내 회귀시험과 운영 회차 충돌 1건",
+   "evidence": "08:54:59 check_heartbeat 'dash=2(streak=1) 12s'. 같은 시각 T14 가 운영 state 캐시로 build_status 실행.",
+   "recovery": "다음 회차 09:00:07 정상 게시 → streak 0. 코드 결함 아님.",
+   "in_scope": true
+  }
+ ],
+ "limits": [
+  "python_runs 는 check.sh 정적 호출 수(7)이고 회차별 프로세스 실측 계수는 미수집.",
+  "계정 크레딧 차감은 앱 화면 전용 — 미확인(0 으로 쓰지 않는다).",
+  "급등 미포착 5분류는 트랙D UP 단일 시장(레이어2 5일) 표본이며 KR·US 분해는 미산출.",
+  "예측 상승폭·도달시간은 원장 필드가 없어 미측정(신규 기록부터 누적).",
+  "실전 추천 발송은 3중 잠금으로 0건 — telegram_accepted 0 은 '보낼 것이 없었다'가 아니라 '보내지 않았다'는 뜻이다(상태 코드 send_locked / no_candidates 로 구분).",
+  "audit 블록으로 monitor/latest.json 이 약 17.7KB 커졌다(5분당 1회 커밋)."
+ ],
+ "dashboard_repo_local_head": "a7d10d9b9ad40e2d925449aa4a157bc794552b91"
+}

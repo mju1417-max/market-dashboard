@@ -1,0 +1,448 @@
+{
+ "script": "research/verify_p58_data_lifecycle.py",
+ "version": "p58-verify/1.0.0",
+ "generated_kst": "2026-11-22T14:23:42.587345+09:00",
+ "elapsed_s": 5.83,
+ "pass": 50,
+ "total": 50,
+ "all_pass": true,
+ "results": [
+  {
+   "name": "A0 산출물 존재: lifecycle_catalog.db",
+   "ok": true,
+   "detail": "<WORKSPACE>/research/.p58_lifecycle/lifecycle_catalog.db"
+  },
+  {
+   "name": "A0 산출물 존재: dryrun_20261122.json",
+   "ok": true,
+   "detail": "<WORKSPACE>/research/.p58_lifecycle/dryrun_20261122.json"
+  },
+  {
+   "name": "A0 산출물 존재: raw_scan_cache.json",
+   "ok": true,
+   "detail": "<WORKSPACE>/research/.p58_lifecycle/raw_scan_cache.json"
+  },
+  {
+   "name": "A0 산출물 존재: gpt_58th_data_lifecycle_20261122.md",
+   "ok": true,
+   "detail": "<WORKSPACE>/research/reports/gpt_58th_data_lifecycle_20261122.md"
+  },
+  {
+   "name": "A0 산출물 존재: gpt_58th_data_lifecycle_20261122.json",
+   "ok": true,
+   "detail": "<WORKSPACE>/research/evaluation_summaries/gpt_58th_data_lifecycle_20261122.json"
+  },
+  {
+   "name": "A0 산출물 존재: deletion_plan_20261122.csv",
+   "ok": true,
+   "detail": "<WORKSPACE>/research/.p58_lifecycle/deletion_plan_20261122.csv"
+  },
+  {
+   "name": "A0 산출물 존재: compression_plan_20261122.csv",
+   "ok": true,
+   "detail": "<WORKSPACE>/research/.p58_lifecycle/compression_plan_20261122.csv"
+  },
+  {
+   "name": "A0 산출물 존재: gate_blocklist_20261122.csv",
+   "ok": true,
+   "detail": "<WORKSPACE>/research/.p58_lifecycle/gate_blocklist_20261122.csv"
+  },
+  {
+   "name": "A1a 스키마 버전 일치",
+   "ok": true,
+   "detail": "\"p58-catalog/1.0.0\""
+  },
+  {
+   "name": "A1b 장기보존 10계층·게이트 테이블 존재",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "A2 lt_surge_events 행수≥1000·PK유일(중복 0)",
+   "ok": true,
+   "detail": {
+    "rows": 3110
+   }
+  },
+  {
+   "name": "A2 lt_control_samples 행수≥1000·PK유일(중복 0)",
+   "ok": true,
+   "detail": {
+    "rows": 2163
+   }
+  },
+  {
+   "name": "A2 lt_trades 행수≥30·PK유일(중복 0)",
+   "ok": true,
+   "detail": {
+    "rows": 73
+   }
+  },
+  {
+   "name": "A2 lt_entry_exit_quotes 행수≥1·PK유일(중복 0)",
+   "ok": true,
+   "detail": {
+    "rows": 6
+   }
+  },
+  {
+   "name": "A2 lt_feature_snapshots 행수≥100·PK유일(중복 0)",
+   "ok": true,
+   "detail": {
+    "rows": 505
+   }
+  },
+  {
+   "name": "A2 lt_model_versions 행수≥2·PK유일(중복 0)",
+   "ok": true,
+   "detail": {
+    "rows": 5
+   }
+  },
+  {
+   "name": "A2 lt_causality_evidence 행수≥100·PK유일(중복 0)",
+   "ok": true,
+   "detail": {
+    "rows": 585
+   }
+  },
+  {
+   "name": "A2 lt_verification_ledger 행수≥10·PK유일(중복 0)",
+   "ok": true,
+   "detail": {
+    "rows": 76
+   }
+  },
+  {
+   "name": "A2 lt_quiet_rounds 행수≥1000·PK유일(중복 0)",
+   "ok": true,
+   "detail": {
+    "rows": 3321
+   }
+  },
+  {
+   "name": "A2 feature_registry 행수≥30·PK유일(중복 0)",
+   "ok": true,
+   "detail": {
+    "rows": 62
+   }
+  },
+  {
+   "name": "A3a 카탈로그 E60 사건은 실제 임계 초과(진위 재계산)",
+   "ok": true,
+   "detail": {
+    "catalog": 14,
+    "false_events": []
+   }
+  },
+  {
+   "name": "A3b 독립 검출 커버리지(±60s · 중복제거 위상차는 같은 종목 60분 내로 설명)",
+   "ok": true,
+   "detail": {
+    "independent": 15,
+    "matched": 12,
+    "phase_excluded": 3,
+    "unexplained": []
+   }
+  },
+  {
+   "name": "A4 대조군 표본 품질(동일분·타종목·±25%/±30%)",
+   "ok": true,
+   "detail": {
+    "sample": 300,
+    "violations": []
+   }
+  },
+  {
+   "name": "A5 무신호 회차 의미 일관성·오늘 창 90% 커버",
+   "ok": true,
+   "detail": {
+    "inconsistent": 0,
+    "have": 52,
+    "need": 48
+   }
+  },
+  {
+   "name": "A6a 핵심 특징 6종 이력 존재(imb5·dimb300·ofi300·ret60·dimb900·ofi1800)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "A6b imb5 = exploratory_only(단독 매매 제외 근거 포함)",
+   "ok": true,
+   "detail": [
+    [
+     "exploratory_only",
+     "보고서 판정: 탐색 특징으로만 유지, 단독 매매전략 우선 개발 제외 · 미시 실호가 15분 순수익 -0.392%(n=22)",
+     2
+    ]
+   ]
+  },
+  {
+   "name": "A6c 제외 특징도 근거·평가일·재검증일 보존",
+   "ok": true,
+   "detail": {
+    "excluded_rows": 27,
+    "missing_dates": 0
+   }
+  },
+  {
+   "name": "A7 거래 원장 승/패 부호 일관성·소스 존재",
+   "ok": true,
+   "detail": {
+    "win_negative": 0,
+    "loss_positive": 0,
+    "null_pnl": 0,
+    "missing_sources": 0
+   }
+  },
+  {
+   "name": "A8 인과성 위반 0·마스크 규칙 전수 기록",
+   "ok": true,
+   "detail": {
+    "violations": 0,
+    "snapshot_order_bad": 0,
+    "missing_mask": 0
+   }
+  },
+  {
+   "name": "A9a F1(전게이트 통과·20일 경과) → delete_candidate",
+   "ok": true,
+   "detail": {
+    "decide": "delete_candidate",
+    "gates": {
+     "특징_추출_완료": true,
+     "SHA256_해시_무결성": true,
+     "급등사건_커버리지": true,
+     "비급등_대조군_보존": true
+    }
+   }
+  },
+  {
+   "name": "A9b F2(G1 미달) → 차단",
+   "ok": true,
+   "detail": {
+    "decide": "blocked_특징",
+    "gates": {
+     "특징_추출_완료": false,
+     "SHA256_해시_무결성": true,
+     "급등사건_커버리지": true,
+     "비급등_대조군_보존": true
+    }
+   }
+  },
+  {
+   "name": "A9c F3(0바이트) → G2 차단",
+   "ok": true,
+   "detail": {
+    "decide": "blocked_특징_SHA256",
+    "gates": {
+     "특징_추출_완료": false,
+     "SHA256_해시_무결성": false,
+     "급등사건_커버리지": true,
+     "비급등_대조군_보존": true
+    }
+   }
+  },
+  {
+   "name": "A9d F4(교차 사건 미일치) → G3 차단",
+   "ok": true,
+   "detail": {
+    "decide": "blocked_급등사건",
+    "gates": {
+     "특징_추출_완료": true,
+     "SHA256_해시_무결성": true,
+     "급등사건_커버리지": false,
+     "비급등_대조군_보존": true
+    }
+   }
+  },
+  {
+   "name": "A9e F5(회차 요약 없음) → G4 차단",
+   "ok": true,
+   "detail": {
+    "decide": "blocked_급등사건_비급등",
+    "gates": {
+     "특징_추출_완료": true,
+     "SHA256_해시_무결성": true,
+     "급등사건_커버리지": false,
+     "비급등_대조군_보존": false
+    }
+   }
+  },
+  {
+   "name": "A9f 픽스처 5개 전부 원본 그대로(삭제 0)",
+   "ok": true,
+   "detail": {
+    "existing": 5
+   }
+  },
+  {
+   "name": "A9g 실제 dry-run 삭제계획 0건",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A9h dry-run actual_deleted=0",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A10 원시 44파일 SHA-256 무변경",
+   "ok": true,
+   "detail": {
+    "files": 44,
+    "changed": [],
+    "missing": []
+   }
+  },
+  {
+   "name": "A10b 스캔 파일 수 = dry-run 파일 수",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A10c 바이트 합계 일치",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A11a 보호 코드·설정(action.md/check.sh/*.py) 해시 무변경",
+   "ok": true,
+   "detail": {
+    "checked": 27,
+    "violations": []
+   }
+  },
+  {
+   "name": "A11b 수집기 실행에 따른 state·DB 변동은 추적만(내 변경 아님)",
+   "ok": true,
+   "detail": {
+    "state_changed": 7,
+    "db_size_changed": 0,
+    "samples": [
+     "scheduled-actions/🇰🇷-한국장-일간-재탐색/meta.json",
+     "scheduled-actions/🇰🇷-한국주식-패턴-분석/meta.json",
+     "scheduled-actions/🏛️-우체국금융개발원-이전-감시/meta.json"
+    ]
+   }
+  },
+  {
+   "name": "A12a 작성 산출물이 모두 허용 경로 안",
+   "ok": true,
+   "detail": {
+    "violations": []
+   }
+  },
+  {
+   "name": "A12b 원시 수집 파일 집합이 스캔 시점과 동일(추가·이동 0)",
+   "ok": true,
+   "detail": {
+    "now": 44,
+    "scanned": 44,
+    "added": [],
+    "removed": []
+   }
+  },
+  {
+   "name": "A13a 보고서 필수 서술",
+   "ok": true,
+   "detail": {
+    "성과지표 3종 명시": true,
+    "삭제 0건 명시": true,
+    "dry-run 명시": true,
+    "카탈로그 경로 명시": true,
+    "4대 게이트 명시": true
+   }
+  },
+  {
+   "name": "A13b 요약 JSON = 보고서 sha 일치",
+   "ok": true,
+   "detail": {
+    "summary": "788f622aa5e0",
+    "report": "788f622aa5e0"
+   }
+  },
+  {
+   "name": "A13c 요약 JSON 수치 = dry-run 수치",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A13d 보고서에 파일별 게이트 표 44행",
+   "ok": true,
+   "detail": {
+    "rows": 96
+   }
+  },
+  {
+   "name": "A14 knowledge 원장 → 카탈로그 행수 일치",
+   "ok": true,
+   "detail": {
+    "source": 297,
+    "catalog": 297
+   }
+  },
+  {
+   "name": "A15 픽스처 정리(원본 삭제 아님, 검증용 임시 파일)",
+   "ok": true,
+   "detail": null
+  }
+ ],
+ "evidence": {
+  "catalog": "<WORKSPACE>/research/.p58_lifecycle/lifecycle_catalog.db",
+  "catalog_sha256": "f1a6270039b36cca3c547b6978403e6119452a76b7431f04d2aaf7c6557d767a",
+  "dryrun": "<WORKSPACE>/research/.p58_lifecycle/dryrun_20261122.json",
+  "report": "<WORKSPACE>/research/reports/gpt_58th_data_lifecycle_20261122.md",
+  "summary": "<WORKSPACE>/research/evaluation_summaries/gpt_58th_data_lifecycle_20261122.json",
+  "raw_files_checked": 44,
+  "raw_bytes": 259664245,
+  "fixtures": {
+   "f1_all_pass": {
+    "decide": "delete_candidate",
+    "gates": {
+     "특징_추출_완료": true,
+     "SHA256_해시_무결성": true,
+     "급등사건_커버리지": true,
+     "비급등_대조군_보존": true
+    }
+   },
+   "f2_g1_fail": {
+    "decide": "blocked_특징",
+    "gates": {
+     "특징_추출_완료": false,
+     "SHA256_해시_무결성": true,
+     "급등사건_커버리지": true,
+     "비급등_대조군_보존": true
+    }
+   },
+   "f3_empty": {
+    "decide": "blocked_특징_SHA256",
+    "gates": {
+     "특징_추출_완료": false,
+     "SHA256_해시_무결성": false,
+     "급등사건_커버리지": true,
+     "비급등_대조군_보존": true
+    }
+   },
+   "f4_g3_fail": {
+    "decide": "blocked_급등사건",
+    "gates": {
+     "특징_추출_완료": true,
+     "SHA256_해시_무결성": true,
+     "급등사건_커버리지": false,
+     "비급등_대조군_보존": true
+    }
+   },
+   "f5_g4_fail": {
+    "decide": "blocked_급등사건_비급등",
+    "gates": {
+     "특징_추출_완료": true,
+     "SHA256_해시_무결성": true,
+     "급등사건_커버리지": false,
+     "비급등_대조군_보존": false
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,849 @@
+{
+ "kind": "verify_p87_track_c",
+ "at": "2026-11-26T09:34:48",
+ "passed": 48,
+ "total": 48,
+ "all_pass": true,
+ "checks": [
+  {
+   "area": "A",
+   "name": "스코프 술어 단일 출처(요약 모듈이 원장 모듈을 쓴다)",
+   "ok": true,
+   "detail": {
+    "ds": "data_provenance='prospective_shadow'",
+    "ledger": "data_provenance='prospective_shadow'"
+   }
+  },
+  {
+   "area": "A",
+   "name": "스코프 뷰 3종 존재",
+   "ok": true,
+   "detail": [
+    "v_rec_backfill",
+    "v_rec_realtime",
+    "v_rec_vs_result",
+    "v_tier_scope"
+   ]
+  },
+  {
+   "area": "A",
+   "name": "스코프 뷰 합 = 전체(중복·누락 0)",
+   "ok": true,
+   "detail": {
+    "realtime": 170,
+    "backfill": 247,
+    "all": 417
+   }
+  },
+  {
+   "area": "A",
+   "name": "뷰 등급 합 = 뷰 총수",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "area": "B",
+   "name": "후보=실시간만(과거재생 제외)",
+   "ok": true,
+   "detail": {
+    "n_new": 2,
+    "n_evaluated": 5,
+    "n_backfill": 3,
+    "n_prospective": 2,
+    "n_ready": 2,
+    "n_eligible": 0,
+    "n_sent": 0,
+    "identity": true
+   }
+  },
+  {
+   "area": "B",
+   "name": "평가수 = 실시간 + 과거재생",
+   "ok": true,
+   "detail": {
+    "n_new": 2,
+    "n_evaluated": 5,
+    "n_backfill": 3,
+    "n_prospective": 2,
+    "n_ready": 2,
+    "n_eligible": 0,
+    "n_sent": 0,
+    "identity": true
+   }
+  },
+  {
+   "area": "B",
+   "name": "준비·자격·발송은 실시간만",
+   "ok": true,
+   "detail": {
+    "n_new": 2,
+    "n_evaluated": 5,
+    "n_backfill": 3,
+    "n_prospective": 2,
+    "n_ready": 2,
+    "n_eligible": 0,
+    "n_sent": 0,
+    "identity": true
+   }
+  },
+  {
+   "area": "B",
+   "name": "과거재생은 자격 판정 기록('provenance_backfill')",
+   "ok": true,
+   "detail": 3
+  },
+  {
+   "area": "B",
+   "name": "과거재생은 대기열에 없음",
+   "ok": true,
+   "detail": {
+    "outbox": [],
+    "backfill": 3
+   }
+  },
+  {
+   "area": "B",
+   "name": "과거재생 3건 원장 보존(삭제·등급 덮어쓰기 0)",
+   "ok": true,
+   "detail": {
+    "KRW-BF3": "backfill_recent",
+    "KRW-BF2": "backfill_recent",
+    "KRW-BF1": "backfill_recent",
+    "KRW-RT1": "prospective_shadow",
+    "KRW-RT2": "prospective_shadow"
+   }
+  },
+  {
+   "area": "B",
+   "name": "실시간 2건 provenance 정확",
+   "ok": true,
+   "detail": {
+    "KRW-BF3": "backfill_recent",
+    "KRW-BF2": "backfill_recent",
+    "KRW-BF1": "backfill_recent",
+    "KRW-RT1": "prospective_shadow",
+    "KRW-RT2": "prospective_shadow"
+   }
+  },
+  {
+   "area": "B",
+   "name": "다음 회차에 과거재생 재집계 0",
+   "ok": true,
+   "detail": {
+    "n_new": 0,
+    "n_evaluated": 0,
+    "n_backfill": 0,
+    "status": "NO_SIGNAL"
+   }
+  },
+  {
+   "area": "B",
+   "name": "3일 뒤에도 실시간/과거재생 라벨 유지",
+   "ok": true,
+   "detail": {
+    "realtime": 2,
+    "backfill": 3,
+    "review_realtime": 2
+   }
+  },
+  {
+   "area": "B",
+   "name": "게이트를 열어도 과거 재생 자격·대기열 0(실시간은 통과)",
+   "ok": true,
+   "detail": {
+    "n_new": 1,
+    "n_backfill": 3,
+    "n_ready": 1,
+    "n_eligible": 1,
+    "outbox": 1,
+    "outbox_is_realtime_only": true,
+    "backfill_in_outbox": 0,
+    "gate_backfill_rows": {
+     "provenance_backfill": 3
+    }
+   }
+  },
+  {
+   "area": "B",
+   "name": "게이트 개방 상태에서도 재생 자격 기록은 eligible 0",
+   "ok": true,
+   "detail": {
+    "provenance_backfill": 3
+   }
+  },
+  {
+   "area": "C",
+   "name": "04시 요약: 후보 수는 실시간만",
+   "ok": true,
+   "detail": {
+    "cand": 0,
+    "pros": 0
+   }
+  },
+  {
+   "area": "C",
+   "name": "04시 요약: 과거재생은 별도 줄·별도 계정",
+   "ok": true,
+   "detail": "업비트: 과거재생 원장 181건(이번 회차 재생 0건) — 등급(매수 검토 가능 40·전진검증 중 141·실험 후보 0·매수 부적합 0) · 실시간 집계 제외 · 발송 자격 0"
+  },
+  {
+   "area": "C",
+   "name": "04시 요약: 매수 검토 가능 실시간/과거재생 분리",
+   "ok": true,
+   "detail": {
+    "realtime": {
+     "실험 후보": 0,
+     "전진검증 중": 130,
+     "매수 검토 가능": 1,
+     "매수 부적합": 38
+    },
+    "backfill": {
+     "실험 후보": 0,
+     "전진검증 중": 141,
+     "매수 검토 가능": 40,
+     "매수 부적합": 0
+    },
+    "review_realtime": 1,
+    "review_backfill": 40
+   }
+  },
+  {
+   "area": "C",
+   "name": "04시 요약: 24시간 추천 수도 분리",
+   "ok": true,
+   "detail": {
+    "recommendations_24h": 138,
+    "recommendations_24h_backfill": 1
+   }
+  },
+  {
+   "area": "C",
+   "name": "상태 리포트: 등급 스코프 분리",
+   "ok": true,
+   "detail": {
+    "realtime": {
+     "실험 후보": 0,
+     "전진검증 중": 131,
+     "매수 검토 가능": 1,
+     "매수 부적합": 38
+    },
+    "backfill": {
+     "실험 후보": 66,
+     "전진검증 중": 141,
+     "매수 검토 가능": 40,
+     "매수 부적합": 0
+    },
+    "review_realtime": 1,
+    "review_backfill": 40,
+    "note": "집계 스코프: realtime = data_provenance='prospective_shadow' (실시간 판단), backfill = 그 밖(과거 재생·연구). 과거 재생은 실시간 후보·자격·발송 집계에서 제외한다."
+   }
+  },
+  {
+   "area": "C",
+   "name": "상태 리포트: 추천 집계에 provenance 포함",
+   "ok": true,
+   "detail": [
+    {
+     "market": "KR",
+     "strategy": "KR_S16/V1",
+     "provenance": "backfill_recent",
+     "n": 66
+    },
+    {
+     "market": "UP",
+     "strategy": "UP_GEN3/V3.1",
+     "provenance": "backfill_recent",
+     "n": 181
+    }
+   ]
+  },
+  {
+   "area": "C",
+   "name": "공개 감사 요약: 원장 건수 스코프 분리",
+   "ok": true,
+   "detail": {
+    "by_scope": {
+     "KR": {
+      "backfill": {
+       "symbols": 53,
+       "records": 66
+      }
+     },
+     "UP": {
+      "backfill": {
+       "symbols": 118,
+       "records": 181
+      },
+      "realtime": {
+       "symbols": 108,
+       "records": 169
+      }
+     },
+     "US": {
+      "realtime": {
+       "symbols": 1,
+       "records": 1
+      }
+     }
+    },
+    "tier_review": {
+     "UP": {
+      "backfill": 40,
+      "realtime": 1
+     }
+    }
+   }
+  },
+  {
+   "area": "D",
+   "name": "신규 추천에 판단 기록 존재",
+   "ok": true,
+   "detail": [
+    "a40b1230bdebffd06a6d",
+    "UP_GEN3/V3.1",
+    1795652867,
+    "prospective_shadow"
+   ]
+  },
+  {
+   "area": "D",
+   "name": "확률·도달시간은 미측정",
+   "ok": true,
+   "detail": [
+    null,
+    "unmeasured",
+    3600,
+    "measured",
+    null,
+    "unmeasured",
+    "UP_GEN3/V3.1",
+    "realtime"
+   ]
+  },
+  {
+   "area": "D",
+   "name": "예측 기간은 별도 축으로 측정",
+   "ok": true,
+   "detail": [
+    null,
+    "unmeasured",
+    3600,
+    "measured",
+    null,
+    "unmeasured",
+    "UP_GEN3/V3.1",
+    "realtime"
+   ]
+  },
+  {
+   "area": "D",
+   "name": "전략 버전 고정 기록",
+   "ok": true,
+   "detail": {
+    "jr": "UP_GEN3/V3.1",
+    "rec": "UP_GEN3/V3.1"
+   }
+  },
+  {
+   "area": "D",
+   "name": "신규 항목: horizon_sec 값·eta_sec 미측정·model_prob 미측정",
+   "ok": true,
+   "detail": {
+    "eta_sec": "미측정",
+    "eta_state": "unmeasured",
+    "horizon_label": "PT60M",
+    "horizon_sec": 3600.0,
+    "model_prob": "미측정",
+    "model_prob_state": "unmeasured",
+    "pred_prob": "미측정"
+   }
+  },
+  {
+   "area": "D",
+   "name": "eta_sec 상태 표기(unmeasured)",
+   "ok": true,
+   "detail": {
+    "eta_sec": "미측정",
+    "eta_state": "unmeasured",
+    "horizon_label": "PT60M",
+    "horizon_sec": 3600.0,
+    "model_prob": "미측정",
+    "model_prob_state": "unmeasured",
+    "pred_prob": "미측정"
+   }
+  },
+  {
+   "area": "D",
+   "name": "기존 405건 이관: 예측 기간만 측정·확률/도달은 미측정",
+   "ok": true,
+   "detail": {
+    "legacy": 405,
+    "unmeasured": 405
+   }
+  },
+  {
+   "area": "D",
+   "name": "기존 eta_sec 상수 = 이관된 horizon_sec(값 일치)",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "area": "D",
+   "name": "87차 이후 신규 행에는 eta_sec 값이 없다(상수 대입 중단)",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "area": "E",
+   "name": "지평 도래 행 채점 완료",
+   "ok": true,
+   "detail": [
+    "SCORED",
+    3.0,
+    -1.0,
+    0.2,
+    1,
+    0,
+    61,
+    "realtime"
+   ]
+  },
+  {
+   "area": "E",
+   "name": "최고/최저/종가 계산(3.0 / -1.0 / 0.2)",
+   "ok": true,
+   "detail": [
+    "SCORED",
+    3.0,
+    -1.0,
+    0.2,
+    1,
+    0,
+    61,
+    "realtime"
+   ]
+  },
+  {
+   "area": "E",
+   "name": "목표 적중 1·손절 0",
+   "ok": true,
+   "detail": [
+    "SCORED",
+    3.0,
+    -1.0,
+    0.2,
+    1,
+    0,
+    61,
+    "realtime"
+   ]
+  },
+  {
+   "area": "E",
+   "name": "채점이 확률을 만들지 않는다(미측정 유지·pred_source none)",
+   "ok": true,
+   "detail": [
+    null,
+    "unmeasured",
+    null,
+    "unmeasured",
+    "none"
+   ]
+  },
+  {
+   "area": "E",
+   "name": "지평 미도래는 PENDING 유지",
+   "ok": true,
+   "detail": "PENDING"
+  },
+  {
+   "area": "E",
+   "name": "운영 원장에 채점 대기 경로 존재",
+   "ok": true,
+   "detail": 16
+  },
+  {
+   "area": "E",
+   "name": "대기 행은 모두 확률 미측정 행",
+   "ok": true,
+   "detail": {
+    "handoff": 16,
+    "unmeasured": 16
+   }
+  },
+  {
+   "area": "F",
+   "name": "p55 원장에 실측/설계 열 분리",
+   "ok": true,
+   "detail": [
+    "decision_lag_planned_s",
+    "decision_lag_s",
+    "decision_lag_source"
+   ]
+  },
+  {
+   "area": "F",
+   "name": "실측 삽입: decision_lag_s=24.0·planned=98.1",
+   "ok": true,
+   "detail": {
+    "inserted": true,
+    "row": [
+     24.0,
+     98.1,
+     "measured"
+    ]
+   }
+  },
+  {
+   "area": "F",
+   "name": "기존(87차 이전) 행은 설계 상수 98.1 보존 — 실측 지연은 1~82초",
+   "ok": true,
+   "detail": {
+    "legacy": 9,
+    "lags": [
+     23,
+     23,
+     35,
+     27,
+     27,
+     28,
+     82,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "area": "F",
+   "name": "87차 이후 신규 행은 실측 지연이 그대로 저장(source=measured)",
+   "ok": true,
+   "detail": {
+    "measured_rows": [
+     {
+      "stored": 47.0,
+      "measured": 47
+     }
+    ]
+   }
+  },
+  {
+   "area": "G",
+   "name": "발송 잠금 유지(live_enabled=false·승인 0·시장 닫힘)",
+   "ok": true,
+   "detail": {
+    "live": false,
+    "approved": []
+   }
+  },
+  {
+   "area": "G",
+   "name": "운영 원장 발송 흔적 0",
+   "ok": true,
+   "detail": {
+    "outbox": 0,
+    "eligible": 0
+   }
+  },
+  {
+   "area": "G",
+   "name": "실시간 매수 검토 가능 집계 = 1(과거재생 40 미포함)",
+   "ok": true,
+   "detail": 1
+  },
+  {
+   "area": "G",
+   "name": "기존 405행 내용 무변경(지문 일치)",
+   "ok": true,
+   "detail": {
+    "before": "5b8823955706d88e",
+    "after": "5b8823955706d88e"
+   }
+  },
+  {
+   "area": "H",
+   "name": "rec_ledger 자체시험 40/40",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "area": "H",
+   "name": "rec_market_link selftest 는 별도 실행(로그: .p84_track_b/rec_market_link_selftest.json)",
+   "ok": true,
+   "detail": "verify 스크립트 안에서 실행하면 운영 게이트 파일을 잠시 건드리므로 분리 실행"
+  }
+ ],
+ "artifacts": {
+  "synthetic": {
+   "round1": {
+    "n_new": 2,
+    "n_evaluated": 5,
+    "n_backfill": 3,
+    "n_prospective": 2,
+    "n_ready": 2,
+    "n_eligible": 0,
+    "n_sent": 0,
+    "identity": true
+   },
+   "records": {
+    "KRW-BF3": {
+     "scope": "backfill",
+     "eligible": false,
+     "send_blocked": "provenance:backfill"
+    },
+    "KRW-BF2": {
+     "scope": "backfill",
+     "eligible": false,
+     "send_blocked": "provenance:backfill"
+    },
+    "KRW-BF1": {
+     "scope": "backfill",
+     "eligible": false,
+     "send_blocked": "provenance:backfill"
+    },
+    "KRW-RT1": {
+     "scope": "realtime",
+     "eligible": false,
+     "send_blocked": "gate:version_approved,market_enabled"
+    },
+    "KRW-RT2": {
+     "scope": "realtime",
+     "eligible": false,
+     "send_blocked": "gate:version_approved,market_enabled"
+    }
+   },
+   "provenance": {
+    "KRW-BF3": "backfill_recent",
+    "KRW-BF2": "backfill_recent",
+    "KRW-BF1": "backfill_recent",
+    "KRW-RT1": "prospective_shadow",
+    "KRW-RT2": "prospective_shadow"
+   },
+   "gate_backfill": 3,
+   "outbox": [],
+   "backfill_ids": [
+    "02cf23fa3512389940e3",
+    "7aed712fc9b84d475e2b",
+    "68dc2f5ed535ef075cfc"
+   ],
+   "round2": {
+    "n_new": 0,
+    "n_evaluated": 0,
+    "n_backfill": 0,
+    "status": "NO_SIGNAL"
+   },
+   "scope_later": {
+    "realtime": 2,
+    "backfill": 3,
+    "review_realtime": 2
+   },
+   "rid_rt": "47af605b9b47fa55f38e"
+  },
+  "scoring": {
+   "score": {
+    "checked": 1,
+    "scored": 1,
+    "skipped": 0,
+    "pending": 0,
+    "details": [
+     {
+      "rec_id": "rid_score",
+      "result": "SCORED",
+      "n_bars": 61,
+      "max_pct": 3.0,
+      "min_pct": -1.0,
+      "end_pct": 0.2,
+      "hit_target": 1,
+      "hit_stop": 0
+     }
+    ]
+   },
+   "row": [
+    "SCORED",
+    3.0,
+    -1.0,
+    0.2,
+    1,
+    0,
+    61,
+    "realtime"
+   ],
+   "judgment": [
+    null,
+    "unmeasured",
+    null,
+    "unmeasured",
+    "none"
+   ],
+   "pending_state": "PENDING"
+  },
+  "p55": {
+   "columns": [
+    "decision_lag_planned_s",
+    "decision_lag_s",
+    "decision_lag_source"
+   ],
+   "rows": 10,
+   "lags": [
+    {
+     "stored": 98.1,
+     "planned": null,
+     "source": null,
+     "created": "2026-11-22T19:22:33+09:00",
+     "measured": 23
+    },
+    {
+     "stored": 98.1,
+     "planned": null,
+     "source": null,
+     "created": "2026-11-22T19:22:33+09:00",
+     "measured": 23
+    },
+    {
+     "stored": 98.1,
+     "planned": null,
+     "source": null,
+     "created": "2026-11-22T20:58:03+09:00",
+     "measured": 35
+    },
+    {
+     "stored": 98.1,
+     "planned": null,
+     "source": null,
+     "created": "2026-11-22T21:27:42+09:00",
+     "measured": 27
+    },
+    {
+     "stored": 98.1,
+     "planned": null,
+     "source": null,
+     "created": "2026-11-22T21:27:42+09:00",
+     "measured": 27
+    },
+    {
+     "stored": 98.1,
+     "planned": null,
+     "source": null,
+     "created": "2026-11-22T23:07:36+09:00",
+     "measured": 28
+    },
+    {
+     "stored": 98.1,
+     "planned": null,
+     "source": null,
+     "created": "2026-11-24T09:47:42+09:00",
+     "measured": 82
+    },
+    {
+     "stored": 98.1,
+     "planned": null,
+     "source": null,
+     "created": "2026-11-24T09:57:59+09:00",
+     "measured": 1
+    },
+    {
+     "stored": 98.1,
+     "planned": null,
+     "source": null,
+     "created": "2026-11-24T09:57:59+09:00",
+     "measured": 1
+    },
+    {
+     "stored": 47.0,
+     "planned": 98.1,
+     "source": "measured",
+     "created": "2026-11-26T09:18:16+09:00",
+     "measured": 47
+    }
+   ],
+   "legacy_98_1": [
+    {
+     "stored": 98.1,
+     "planned": null,
+     "source": null,
+     "created": "2026-11-22T19:22:33+09:00",
+     "measured": 23
+    },
+    {
+     "stored": 98.1,
+     "planned": null,
+     "source": null,
+     "created": "2026-11-22T19:22:33+09:00",
+     "measured": 23
+    },
+    {
+     "stored": 98.1,
+     "planned": null,
+     "source": null,
+     "created": "2026-11-22T20:58:03+09:00",
+     "measured": 35
+    },
+    {
+     "stored": 98.1,
+     "planned": null,
+     "source": null,
+     "created": "2026-11-22T21:27:42+09:00",
+     "measured": 27
+    },
+    {
+     "stored": 98.1,
+     "planned": null,
+     "source": null,
+     "created": "2026-11-22T21:27:42+09:00",
+     "measured": 27
+    },
+    {
+     "stored": 98.1,
+     "planned": null,
+     "source": null,
+     "created": "2026-11-22T23:07:36+09:00",
+     "measured": 28
+    },
+    {
+     "stored": 98.1,
+     "planned": null,
+     "source": null,
+     "created": "2026-11-24T09:47:42+09:00",
+     "measured": 82
+    },
+    {
+     "stored": 98.1,
+     "planned": null,
+     "source": null,
+     "created": "2026-11-24T09:57:59+09:00",
+     "measured": 1
+    },
+    {
+     "stored": 98.1,
+     "planned": null,
+     "source": null,
+     "created": "2026-11-24T09:57:59+09:00",
+     "measured": 1
+    }
+   ],
+   "measured_rows": [
+    {
+     "stored": 47.0,
+     "planned": 98.1,
+     "source": "measured",
+     "created": "2026-11-26T09:18:16+09:00",
+     "measured": 47
+    }
+   ],
+   "test_insert": {
+    "inserted": true,
+    "row": [
+     24.0,
+     98.1,
+     "measured"
+    ]
+   }
+  },
+  "meta": {
+   "bars_db": "<WORKSPACE>/research/.p87_track_c/verify_tmp/run20261126T093448/split/bars.db",
+   "rec_db": "<WORKSPACE>/research/.p87_track_c/verify_tmp/run20261126T093448/split/rec.db",
+   "rid_rt": "47af605b9b47fa55f38e",
+   "later": 1795912489
+  },
+  "work": "<WORKSPACE>/research/.p87_track_c/verify_tmp/run20261126T093448"
+ }
+}

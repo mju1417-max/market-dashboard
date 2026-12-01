@@ -1,0 +1,525 @@
+{
+ "built_kst": "2026-11-22T16:25:38+09:00",
+ "task": "GPT 제60차 트랙A — P0 신뢰성 정정(58차 사후선택·59차 OOS선택·4분모·시점특징·카탈로그 대조)",
+ "verdict": {
+  "item1_posthoc_selection": {
+   "verdict": "사후(post-hoc) 선택 — 하루 전체 후보를 모아 점수 내림차순 상위 15건을 뽑는다. 알림 시점 t 에는 '그날 15번째 점수'를 알 수 없으므로 실시간 규칙이 아니다.",
+   "withdrawn_58_numbers": {
+    "n_alerts": 210,
+    "precision_within": {
+     "5m": 0.0952,
+     "15m": 0.219,
+     "30m": 0.3095
+    },
+    "n_matched_60m": 84,
+    "lead_mean_min": 18.4,
+    "lead_median_min": 14.0,
+    "lead_p10_min": 2.0,
+    "precatch_count": {
+     "5m": 65,
+     "15m": 39,
+     "30m": 19
+    },
+    "precatch_share": {
+     "5m": 0.3095,
+     "15m": 0.1857,
+     "30m": 0.0905
+    }
+   },
+   "replacement_causal": {
+    "ORACLE_posthoc_58차": {
+     "n": 195,
+     "n_per_day": 15.0,
+     "precision": {
+      "5m": 0.1026,
+      "15m": 0.2205,
+      "30m": 0.3179
+     },
+     "recall": {
+      "5m": 0.0166,
+      "15m": 0.0432,
+      "30m": 0.0748
+     },
+     "lead_median_min": 14.0,
+     "precatch": {
+      "5m": 61,
+      "15m": 38,
+      "30m": 18
+     }
+    },
+    "C1_FIFO": {
+     "n": 195,
+     "n_per_day": 15.0,
+     "precision": {
+      "5m": 0.0154,
+      "15m": 0.0462,
+      "30m": 0.0564
+     },
+     "recall": {
+      "5m": 0.0025,
+      "15m": 0.0091,
+      "30m": 0.0116
+     },
+     "lead_median_min": 12.0,
+     "precatch": {
+      "5m": 11,
+      "15m": 4,
+      "30m": 2
+     }
+    },
+    "C2_EXP_THR": {
+     "n": 176,
+     "n_per_day": 13.54,
+     "precision": {
+      "5m": 0.125,
+      "15m": 0.2386,
+      "30m": 0.3352
+     },
+     "recall": {
+      "5m": 0.0183,
+      "15m": 0.0441,
+      "30m": 0.069
+     },
+     "lead_median_min": 12.0,
+     "precatch": {
+      "5m": 54,
+      "15m": 34,
+      "30m": 16
+     }
+    },
+    "C3_PACED": {
+     "n": 185,
+     "n_per_day": 14.23,
+     "precision": {
+      "5m": 0.0162,
+      "15m": 0.0432,
+      "30m": 0.0486
+     },
+     "recall": {
+      "5m": 0.0025,
+      "15m": 0.0083,
+      "30m": 0.01
+     },
+     "lead_median_min": 14.0,
+     "precatch": {
+      "5m": 11,
+      "15m": 5,
+      "30m": 4
+     }
+    }
+   },
+   "displaced_by_arrival": 187,
+   "displaced_share": 0.959
+  },
+  "item2_oos_selection": {
+   "defect": {
+    "what": "59차는 대표 설정을 `OOS 95% CI 하한 최대`로 골랐다(stage_item3 `score()`). 30개 설정을 OOS로 평가해 그중 최선을 고르면 OOS는 검증집합이 아니라 선택집합이 된다.",
+    "code_ref": "research/p59_early_uptrend_strategy.py: `def score(v): c = v.get('oos_ci95')` / `bestk = max(port, key=lambda k: score(port[k]))` / `res['portfolio_selected'] = {'rule': 'OOS 95% CI 하한 최대 → 전체 순수익'}`",
+    "reported_59": {
+     "tag": "H15_q0.95",
+     "oos_net_pct": -0.7331,
+     "oos_ci95": [
+      -0.8855,
+      -0.5781
+     ],
+     "n_oos_trades": 71
+    },
+    "docstring_59_claim": "DEV = 2026-11-18 이전, OOS = 이후(모델·문턱·변형 선택은 DEV만 사용)"
+   },
+   "corrected_selected_tag": "H15_q0.0",
+   "corrected_oos_single": {
+    "n_trades": 75,
+    "n_days": 5,
+    "trades_per_day": 15.0,
+    "net_mean_pct": -0.9966,
+    "net_ci95": [
+     -1.1676,
+     -0.8069
+    ],
+    "net_median_pct": -1.0885,
+    "gross_mean_pct": -0.1249,
+    "hit_gt0": 0.12,
+    "n_trades_total": 210,
+    "n_blocked": 1106
+   },
+   "oos_optimism_gap_max_minus_median": 0.5913,
+   "promotion": "불가(정정 후에도 OOS 음수)"
+  },
+  "item3_denominators": {
+   "D1": {
+    "name": "체결 거래당",
+    "n": 206,
+    "mean_net_pct": -0.9422,
+    "ci95": [
+     -1.1043,
+     -0.7778
+    ],
+    "total_net_pct_sum": -194.1025,
+    "realized": true,
+    "basis": "원장 206건(ti·si·mk·net 전부 item3_trades.json과 일치)"
+   },
+   "D2": {
+    "name": "실제 주문당",
+    "n": 206,
+    "mean_net_pct": -0.9422,
+    "ci95": [
+     -1.1043,
+     -0.7778
+    ],
+    "total_net_pct_sum": -194.1025,
+    "realized": true,
+    "basis": "모형에 주문 거부·미체결이 없어 체결 1건 = 주문 1건. D1과 동일(항등 확인값)",
+    "fill_sensitivity": {
+     "fill_90": {
+      "orders": 229,
+      "mean_net_per_order_pct": -0.848
+     },
+     "fill_80": {
+      "orders": 258,
+      "mean_net_per_order_pct": -0.7538
+     },
+     "fill_100": {
+      "orders": 206,
+      "mean_net_per_order_pct": -0.9422
+     }
+    }
+   },
+   "D3": {
+    "name": "전체 신호당(문턱 통과)",
+    "n": 228,
+    "mean_net_pct": -1.0139,
+    "ci95": [
+     -1.2332,
+     -0.8146
+    ],
+    "total_net_pct_sum": -231.1678,
+    "realized": false,
+    "basis": "206 체결 + 22 차단 = 228 신호. 혼합(실현 + 반사실) — 실현 손익으로 인용 금지"
+   },
+   "D4": {
+    "name": "차단 신호 반사실적",
+    "n": 22,
+    "mean_net_pct": -1.6848,
+    "ci95": [
+     -2.7589,
+     -0.7887
+    ],
+    "total_net_pct_sum": -37.0653,
+    "realized": false,
+    "basis": "예산 1건 · 슬롯 21건. 주문하지 않은 신호의 사후 성과(반사실)"
+   },
+   "D3b_reference": {
+    "name": "전체 전조 신호당(문턱 미적용)",
+    "n": 16620,
+    "mean_net_pct": -0.9791,
+    "realized": false,
+    "basis": "전조 규칙 성립·유동성 통과 전부(17,981수준). 확률 문턱·예산·슬롯 미적용 반사실"
+   },
+   "reconciliation": {
+    "n_trades": 206,
+    "n_blocked": 22,
+    "n_signals": 228,
+    "exact_unrounded": {
+     "n_trades": 206,
+     "n_blocked": 22,
+     "mean_trade": -0.9422,
+     "sum_trade": -194.1019827,
+     "mean_blocked": -1.6848,
+     "sum_blocked": -37.0653133,
+     "mean_signal": -1.0139,
+     "identity_signal_residual": -0.0,
+     "identity_mean_residual": 0.0
+    },
+    "realized_sum": -194.1025,
+    "blocked_sum": -37.0653,
+    "signal_sum": -231.1678,
+    "identity_D3": {
+     "n_signals_x_mean": -231.1692,
+     "realized_plus_blocked": -231.1678,
+     "residual": -0.0014
+    },
+    "identity_D1": {
+     "n_trades_x_mean": -194.0932,
+     "sum": -194.1025,
+     "residual": 0.0093
+    },
+    "identity_D2_eq_D1": true,
+    "blocked_by_reason": {
+     "budget": {
+      "n": 1,
+      "mean_net_pct": -1.7895
+     },
+     "slot": {
+      "n": 21,
+      "mean_net_pct": -1.6798
+     }
+    }
+   },
+   "report_mapping": [
+    {
+     "reported": "거래당 순수익 -0.94%",
+     "denominator": "D1 체결 거래당",
+     "ok": true
+    },
+    {
+     "reported": "시도당 순수익 -1.01%",
+     "denominator": "D3 전체 신호당(문턱 통과) — 실현+반사실 혼합",
+     "ok": false,
+     "note": "'주문당/체결당'으로 읽으면 오독. 차단 22건의 반사실(-1.68%)이 분모에 섞여 있다."
+    },
+    {
+     "reported": "n_attempts 228 · n_blocked 22",
+     "denominator": "D3 분모 = D1 206 + D4 22",
+     "ok": true
+    },
+    {
+     "reported": "차단 슬롯 -1.68% · 예산 -1.79%",
+     "denominator": "D4 차단 신호 반사실적",
+     "ok": true
+    }
+   ]
+  },
+  "item4_point_in_time": {
+   "p59_anchor": "모든 창 S−1 한 곳(창 길이만 다름) · rs_pct 만 S 슬롯",
+   "rs_pct_slot_audit": {
+    "E5(5분+3%)": {
+     "slot_S-60_median": 0.893,
+     "slot_S_median": 0.8361,
+     "p59_item1_median": 0.8361
+    },
+    "E15(15분+5%)": {
+     "slot_S-60_median": 0.8094,
+     "slot_S_median": 0.6195,
+     "p59_item1_median": 0.6195
+    },
+    "E60(60분+5%)": {
+     "slot_S-60_median": 0.4649,
+     "slot_S_median": 0.3846,
+     "p59_item1_median": 0.3846
+    }
+   },
+   "receipt_lag": {
+    "global_median_lag_sec": 198.0,
+    "p90_lag_sec": 580.0,
+    "n_receipts": 219920,
+    "n_markets": 300
+   },
+   "auc_by_anchor": {
+    "E5(5분+3%)|price": {
+     "p59_S1_close": 0.6175,
+     "S-15_close": 0.5823,
+     "S-15_receipt": 0.5801,
+     "S-30_close": 0.5569,
+     "S-30_receipt": 0.566,
+     "S-60_close": 0.57,
+     "S-60_receipt": 0.5774,
+     "S-120_close": 0.5266,
+     "S-120_receipt": 0.5323
+    },
+    "E5(5분+3%)|vol": {
+     "p59_S1_close": 0.9477,
+     "S-15_close": 0.9117,
+     "S-15_receipt": 0.9079,
+     "S-30_close": 0.8908,
+     "S-30_receipt": 0.8879,
+     "S-60_close": 0.8582,
+     "S-60_receipt": 0.8534,
+     "S-120_close": 0.8211,
+     "S-120_receipt": 0.8202
+    },
+    "E5(5분+3%)|value": {
+     "p59_S1_close": 0.9276,
+     "S-15_close": 0.8958,
+     "S-15_receipt": 0.8916,
+     "S-30_close": 0.8786,
+     "S-30_receipt": 0.8749,
+     "S-60_close": 0.8526,
+     "S-60_receipt": 0.8508,
+     "S-120_close": 0.8125,
+     "S-120_receipt": 0.8087
+    },
+    "E5(5분+3%)|rs_pct": {
+     "p59_S1_close": 0.6214,
+     "S-15_close": 0.583,
+     "S-15_receipt": 0.5801,
+     "S-30_close": 0.557,
+     "S-30_receipt": 0.565,
+     "S-60_close": 0.5793,
+     "S-60_receipt": 0.5831,
+     "S-120_close": 0.5206,
+     "S-120_receipt": 0.5233
+    },
+    "E15(15분+5%)|price": {
+     "p59_S1_close": 0.5914,
+     "S-15_close": 0.5602,
+     "S-15_receipt": 0.5717,
+     "S-30_close": 0.5501,
+     "S-30_receipt": 0.5549,
+     "S-60_close": 0.5983,
+     "S-60_receipt": 0.5883,
+     "S-120_close": 0.5386,
+     "S-120_receipt": 0.5365
+    },
+    "E15(15분+5%)|vol": {
+     "p59_S1_close": 0.9279,
+     "S-15_close": 0.9265,
+     "S-15_receipt": 0.9159,
+     "S-30_close": 0.9061,
+     "S-30_receipt": 0.9002,
+     "S-60_close": 0.8713,
+     "S-60_receipt": 0.8649,
+     "S-120_close": 0.8311,
+     "S-120_receipt": 0.8315
+    },
+    "E15(15분+5%)|value": {
+     "p59_S1_close": 0.9309,
+     "S-15_close": 0.9168,
+     "S-15_receipt": 0.9138,
+     "S-30_close": 0.9014,
+     "S-30_receipt": 0.8982,
+     "S-60_close": 0.8728,
+     "S-60_receipt": 0.8665,
+     "S-120_close": 0.8361,
+     "S-120_receipt": 0.8336
+    },
+    "E15(15분+5%)|rs_pct": {
+     "p59_S1_close": 0.5892,
+     "S-15_close": 0.5623,
+     "S-15_receipt": 0.5699,
+     "S-30_close": 0.5504,
+     "S-30_receipt": 0.546,
+     "S-60_close": 0.6066,
+     "S-60_receipt": 0.5932,
+     "S-120_close": 0.5294,
+     "S-120_receipt": 0.5255
+    },
+    "E60(60분+5%)|price": {
+     "p59_S1_close": 0.4905,
+     "S-15_close": 0.5346,
+     "S-15_receipt": 0.5322,
+     "S-30_close": 0.5315,
+     "S-30_receipt": 0.5425,
+     "S-60_close": 0.5328,
+     "S-60_receipt": 0.5454,
+     "S-120_close": 0.516,
+     "S-120_receipt": 0.5268
+    },
+    "E60(60분+5%)|vol": {
+     "p59_S1_close": 0.9048,
+     "S-15_close": 0.9007,
+     "S-15_receipt": 0.9001,
+     "S-30_close": 0.9004,
+     "S-30_receipt": 0.8937,
+     "S-60_close": 0.8865,
+     "S-60_receipt": 0.8814,
+     "S-120_close": 0.8394,
+     "S-120_receipt": 0.8497
+    },
+    "E60(60분+5%)|value": {
+     "p59_S1_close": 0.9244,
+     "S-15_close": 0.9191,
+     "S-15_receipt": 0.9187,
+     "S-30_close": 0.9152,
+     "S-30_receipt": 0.9119,
+     "S-60_close": 0.897,
+     "S-60_receipt": 0.8942,
+     "S-120_close": 0.864,
+     "S-120_receipt": 0.8629
+    },
+    "E60(60분+5%)|rs_pct": {
+     "p59_S1_close": 0.4962,
+     "S-15_close": 0.5353,
+     "S-15_receipt": 0.5301,
+     "S-30_close": 0.5414,
+     "S-30_receipt": 0.5437,
+     "S-60_close": 0.5393,
+     "S-60_receipt": 0.5578,
+     "S-120_close": 0.5,
+     "S-120_receipt": 0.5222
+    }
+   },
+   "reproduction_max_abs_auc_diff": 0.0018
+  },
+  "item5_catalog_vs_clean": {
+   "catalog": {
+    "E5": 1342,
+    "E15": 613,
+    "E60": 858
+   },
+   "reproduced": {
+    "E5": 1342,
+    "E15": 613,
+    "E60": 858
+   },
+   "compare": {
+    "n_clean58": 2089,
+    "n_catalog": 2813,
+    "n_both": 1655,
+    "n_catalog_only": 1158,
+    "n_clean_only": 434,
+    "union": 3247
+   },
+   "by_type": {
+    "E5": {
+     "catalog": 1342,
+     "reproduced": 1342,
+     "clean58": 1206,
+     "both": 1078,
+     "catalog_only": 264,
+     "clean_only": 128
+    },
+    "E15": {
+     "catalog": 613,
+     "reproduced": 613,
+     "clean58": 497,
+     "both": 373,
+     "catalog_only": 240,
+     "clean_only": 124
+    },
+    "E60": {
+     "catalog": 858,
+     "reproduced": 858,
+     "clean58": 386,
+     "both": 204,
+     "catalog_only": 654,
+     "clean_only": 182
+    }
+   },
+   "catalog_only_buckets": {
+    "npz_창밖_종료봉부재": 1,
+    "npz_창밖_시작봉부재": 0,
+    "내부결측": 873,
+    "중복억제_경계_간격=h": 284,
+    "임계경계_float32": 0,
+    "설명불가": 0
+   },
+   "clean_only_buckets": {
+    "카탈로그_중복억제": 417,
+    "임계경계_float32": 17,
+    "설명불가": 0
+   }
+  }
+ },
+ "verify": {
+  "pass_": 34,
+  "total": 34,
+  "all_pass": true
+ },
+ "hashes": {
+  "script_sha256": "1f595fe30f1bb653c0bb1d11f6082d0480fde18306f2d41c59bdb7c61adebe83",
+  "report_sha256": "0d1a3c85d3509753e9e2fff34245dcd744059b77b2ede3ad396f2643e938f535",
+  "item1_sha256": "f3953769a548518f0090aceb2ba4e2b667b90c673030a5c07af2abc669c8afbe",
+  "item2_sha256": "7fa0f7dec0f53f546cefd180271cb3e820c38c03444e418d2708398ec15e8431",
+  "item3_sha256": "31fcdc85f73389ff8015b4d96e3d3c415c99ab35f5fda9d03c9e9e4ef24ed77e",
+  "item4_sha256": "7b39f7c744666e38b42231fe42732c09bc1108cf197af153267e390d0369d9bc",
+  "item5_sha256": "6f38177398c9671e74191b11711b67b22a5c11f29af1cc752ece1c147709ad3c"
+ },
+ "protected_changed": [],
+ "promotions": 0,
+ "auto_enabled": false,
+ "orders_placed": 0,
+ "catalog_deletions": 0,
+ "rest_calls": 0,
+ "boundary_before_kst": "2026-11-22T16:22:23+09:00",
+ "boundary_after_kst": "2026-11-22T16:25:38+09:00"
+}

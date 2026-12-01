@@ -1,0 +1,248 @@
+{
+  "report": "gpt_1834_audit_verification_20261129",
+  "generated_at_kst": "2026-11-29T19:05:00+09:00",
+  "mode": "read-only (DB byte-copies + sqlite mode=ro; 프로덕션 DB·예약·동결 전략 무변경)",
+  "ultimate_goal_note": "이 검증은 UP·KR·US 상승 전 포착·비용 차감 순수익 목표의 '측정 신뢰성'을 확보하는 작업이다. 새 전략·발송·주문은 만들지 않았다.",
+  "reference_materials": {
+    "status_json_1743": "dashboard-repo commit 88349d5 (monitor: latest 2026-11-29 17:43 KST), generated_at 2026-11-29T17:43:41+09:00",
+    "latest_json_1743": "dashboard-repo commit 88349d5 monitor/latest.json, generated_at 2026-11-29T17:43:45+09:00",
+    "publisher_code": "research/export_dashboard_json.py (1,172 lines)",
+    "live_db_snapshot_kst": "2026-11-29 18:40 (byte copy; UP -wal 0 bytes at copy time)"
+  },
+
+  "task1_bar_count_jump": {
+    "question": "5,304,341 -> 7,205,781 (+1,901,440) 원인",
+    "answer": "전액 '집계 정의 전환'이다. 신규 수집이 아니다.",
+    "before_snapshot": {
+      "value": 5304341,
+      "status_json_commits": "54d79c4 (15:53:57) ~ 500c2b2 (16:13:47), 5개 스냅숏 연속",
+      "components": {"upbit": 1141868, "kr": 1691232, "us": 2471241},
+      "kr_query": "COUNT(*) (실측 성공, seconds 0.0~0.01)"
+    },
+    "after_snapshot": {
+      "value": 7205781,
+      "status_json_commits": "306f92d (17:39:18), 07bf3ff (17:43:44), 88349d5 (17:43:47)",
+      "components": {"upbit": 1148870, "kr": 3585670, "us": 2471241},
+      "kr_query": "SUM(fetch_log.candles_saved) (COUNT(*) 실패 폴백)"
+    },
+    "delta_decomposition": {
+      "total": 1901440,
+      "upbit_real_new_bars": 7002,
+      "kr_definition_switch": 1894438,
+      "us_real_new_bars": 0,
+      "check": "7002 + 1894438 + 0 = 1901440",
+      "real_collection_share_pct": 0.37
+    },
+    "why_kr_count_failed": {
+      "code_path": "export_dashboard_json._bars_count(): safe_ro.open_ro(timeout=1.0) -> threading.Timer(2.5, conn.interrupt) + set_progress_handler(deadline 2.5s) -> SELECT COUNT(*) FROM candles_1m",
+      "published_evidence": "status.json markets.kr.audit.bars_actual = {error: 'OperationalError: interrupted', seconds: 2.54}",
+      "measured_cost": "COPY 기준 COUNT(*) 1,691,232행 실측 10.11초(콜드 캐시). latest.json provenance: candle_window_seconds 3.01 / budget 3.0 / error interrupted",
+      "structural_cause": "KR·US 수집기는 dashboard_stats.json 을 쓰지 않는다(UP만 존재). 따라서 KR은 5분마다 라이브 COUNT(*)를 다시 해야 하고, 2.5초 예산을 넘기면 곧바로 fetch_log 합계로 폴백한다."
+    },
+    "fallback_value_composition": {
+      "kr_fetch_log_sum": 3585670,
+      "stale_before_cutover": {"cutover_kst": "2026-11-27T15:42:08+09:00", "markets": 3001, "saved_sum": 3463353, "share_pct": 96.6},
+      "updated_after_cutover": {"markets": 217, "saved_sum": 122317},
+      "actual_live_rows": 1691232,
+      "note": "candles_saved 는 누적 카운터가 아니라 '그 시장을 마지막으로 갱신한 시점의 행 수'를 덮어쓴 값이다. 절체 전에 멈춘 3,001개 시장은 절체 전(아카이브 포함) 값이 남아 합계가 라이브 행 수보다 1,894,438 크다."
+    },
+    "instability_today": {
+      "published_snapshots_today": 182,
+      "count_mode": {"n": 161, "total_range": [5244801, 5339739]},
+      "sum_mode": {"n": 21, "total_range": [7146056, 7240501], "interrupt_seconds_observed": [2.54, 3.01]},
+      "interpretation": "같은 날 게시된 '전체 분봉'이 5.24~5.34M 과 7.15~7.24M 사이를 21회 왕복했다. 데이터 변화가 아니라 측정 방식 변화다."
+    },
+    "kr_us_unmoved": {
+      "kr_last_candle_kst": "2026-11-27T15:45:57",
+      "us_last_candle_kst": "2026-11-28T06:59:00",
+      "kr_live_rows": 1691232,
+      "us_live_rows": 2471241,
+      "note": "KR은 11-27 마감 후, US는 11-28 반장 후 신규 봉 0 (두 시장 COUNT 값이 하루 종일 동일)"
+    }
+  },
+
+  "task2_unique_rows": {
+    "method": "live DB는 byte copy 후 sqlite mode=ro, 아카이브는 원본 mode=ro. 고유키 (market|symbol, ts_utc). DB 내부는 PRIMARY KEY 로 이미 유일하고, 중복은 DB 사이에서만 발생한다.",
+    "markets": {
+      "UP": {
+        "live": {"file": "scheduled-actions/📈-업비트-모의투자-분석/state/upbit_1m.db", "rows": 1158074, "symbols": 304, "min_kst": "2026-11-16T04:15:00", "max_kst": "2026-11-29T18:36:00"},
+        "archive_parts": [{"file": "archive/upbit_1m_hist_pre20261121_20261127T160659.db", "rows": 1567429, "min_kst": "2026-11-08T22:02:00", "max_kst": "2026-11-20T14:59:00"}],
+        "sum_rows": 2725503,
+        "unique_union": 2725503,
+        "duplicates": 0,
+        "live_vs_archive_overlap": 0
+      },
+      "KR": {
+        "live": {"file": "scheduled-actions/🇰🇷-한국주식-패턴-분석/state/kr_1m.db", "rows": 1691232, "symbols": 3123, "min_kst": "2026-11-19T15:00:00", "max_kst": "2026-11-27T15:44:00"},
+        "archive_parts": [
+          {"file": "archive/kr_1m_hist_20261119_20261124_20261127T154207.db", "rows": 2003240, "min_kst": "2026-11-19T09:00:00", "max_kst": "2026-11-24T15:42:00"},
+          {"file": "archive/kr_1m_hist_20261118_20261119.db", "rows": 942098, "min_kst": "2026-11-18T09:00:00", "max_kst": "2026-11-19T15:00:00"},
+          {"file": "archive/kr_1m_full_20261110_20261123.db", "rows": 5308529, "min_kst": "2026-11-10T09:00:00", "max_kst": "2026-11-23T15:44:00"}
+        ],
+        "sum_rows": 9945099,
+        "unique_union": 7732305,
+        "duplicates": 2212794,
+        "pairwise_overlap": {
+          "live_x_hist_1119_1124": 837,
+          "live_x_hist_1118_1119": 0,
+          "live_x_full_1110_1123": 255,
+          "hist_1119_1124_x_hist_1118_1119": 149914,
+          "hist_1119_1124_x_full_1110_1123": 1277313,
+          "hist_1118_1119_x_full_1110_1123": 933678,
+          "live_x_hist1119_x_full": 249,
+          "triple_overlap_derived": 149203
+        },
+        "live_vs_archive_overlap": {"pairwise_rows": 1092, "distinct_keys": 843, "note": "837(live×hist1119) + 255(live×full) - 249(3중) = 843 고유키"},
+        "note": "라이브↔아카이브 겹침은 1,092행(고유키 843)뿐이다 — 절체 시 종목별 최신봉 유지분. 2.21M 중복의 정체는 아카이브 부품끼리의 겹침(full 스냅숏 vs 이력 파트)이다. 매니페스트 우선순위 조회(kr_history.connect_kr)에서는 발생하지 않는다."
+      },
+      "US": {
+        "live": {"file": "scheduled-actions/🇺🇸-미국주식-패턴-분석/state/us_1m.db", "rows": 2471241, "symbols": 2419, "min_kst": "2026-11-17T00:07:31", "max_kst": "2026-11-28T06:59:00"},
+        "archive_parts": [
+          {"file": "archive/us_1m_hist_pre20261116_20261124T150733.db", "rows": 2319525, "min_kst": "2026-11-09T23:30:00", "max_kst": "2026-11-16T23:59:51"},
+          {"file": "archive/us_1m_hist_pre20261119_20261124T145053.db", "rows": 1855987, "min_kst": "2026-11-17T00:00:00", "max_kst": "2026-11-19T09:59:59"},
+          {"file": "archive/us_1m_hist_pre20261120_20261125T103246.db", "rows": 576993, "min_kst": "2026-11-17T03:56:12", "max_kst": "2026-11-20T09:59:59"},
+          {"file": "archive/us_1m_hist_pre20261123_20261126T103958.db", "rows": 754609, "min_kst": "2026-11-17T02:55:52", "max_kst": "2026-11-21T09:59:59"}
+        ],
+        "sum_rows": 7978355,
+        "unique_union": 7978337,
+        "duplicates": 18,
+        "pairwise_overlap": {"h2_x_h3": 12, "h3_x_h4": 6, "others": 0},
+        "live_vs_archive_overlap": 0,
+        "matches_published": "status.json totals.us_unified_candles_1m = 7,978,337 (computed 17:39:17) 과 정확히 일치"
+      }
+    },
+    "grand_totals": {
+      "live_rows": 5320547,
+      "live_plus_archive_sum": 20648957,
+      "unique_union_live_plus_archive": 18436145,
+      "duplicates_total": 2212812
+    },
+    "research_dataset_duplicate_check": {
+      "P114_canon_P117_input": {"KR": {"rows": 7724845, "unique_sym_ts": 7724845, "dup": 0}, "US": {"rows": 7875529, "unique_sym_ts": 7875529, "dup": 0}, "method": "np.unique(sym*2e9+ts) 재확인"},
+      "P117_datasets": {"UP": {"rows": 86081, "dup": 0}, "KR": {"rows": 698389, "dup": 0}, "US": {"rows": 854257, "dup": 0}, "note": "추가로 같은 종목 2시간 이내 판단을 1개 에피소드로 묶어 평가(lib117.episode_ids)"},
+      "P118_daily": {"rows": 634302, "unique_market_symbol_date": 634302, "dup": 0},
+      "P108_samples": {"rows": 143477, "unique_market_symbol_bar_ts": 143477, "dup": 0, "markets": ["UP"], "range": "2026-11-21 ~ 2026-11-29"},
+      "conclusion": "연구 데이터셋 4종 모두 중복 표본 0. P117은 에피소드 중복까지 별도 제거한다."
+    }
+  },
+
+  "task3_symbol_gap_81": {
+    "answer": "중복 티커·상폐가 아니다. 같은 문서 안에서 두 칸의 정의가 다르다.",
+    "code": {
+      "totals_symbols": "export_dashboard_json.py L1088: totals['symbols'] = sum(m['symbols_with_candles'] for m in markets.values())",
+      "market_universe": "L1004-1005: universe = fetch_log 행 수(감시 종목 1행/종목)",
+      "symbols_with_candles": "UP=COUNT(DISTINCT market) / US=COUNT(DISTINCT symbol) / KR=COUNT(fetch_log.candles_saved>0) — KR은 이번 회차 COUNT(*) 실패로 fetch_log 기준"
+    },
+    "numbers": {
+      "totals_symbols_5890": {"upbit": 304, "kr": 3167, "us": 2419},
+      "sum_of_universe_5971": {"upbit": 304, "kr": 3218, "us": 2449},
+      "gap": 81,
+      "gap_breakdown": {"kr": 51, "us": 30},
+      "check": "304+3167+2419 = 5890, 304+3218+2449 = 5971, 51+30 = 81"
+    },
+    "data_proof": {
+      "kr_fetch_rows": 3218,
+      "kr_fetch_rows_with_candles_saved_zero": 51,
+      "us_fetch_rows": 2449,
+      "us_fetch_symbols_absent_from_candles": 30,
+      "kr_us_ticker_intersection": 0
+    },
+    "extra_caveat": {
+      "kr_symbols_with_candles_published": 3167,
+      "kr_distinct_symbols_actually_in_live_candles": 3123,
+      "kr_fetch_symbols_without_live_rows": 97,
+      "kr_live_symbols_absent_from_fetch_log": 2,
+      "meaning": "KR의 '3,167'은 라이브 봉을 가진 종목 수가 아니라 fetch_log 카운터가 0이 아닌 종목 수다. 아카이브로 넘어간 97종목이 포함돼 실제 라이브 종목(3,123)보다 44 많다."
+    }
+  },
+
+  "task4_forward_ledger": {
+    "source": "scheduled-actions/📊-업비트-전진검증-채점/state/forward_trades_{gen2,gen3,zvol}.json (stats = lifetime, closed 배열 = 최근 600건)",
+    "at_1743_public": {
+      "upbit_total_closed": 2143, "wins": 916, "sum_pnl_pct": -302.313,
+      "gen3": {"closed": 2034, "wins": 877, "sum_pnl_pct": -259.669, "open": 38},
+      "zvol": {"closed": 109, "wins": 39, "sum_pnl_pct": -42.644, "open": 0},
+      "gen2": {"closed": 0, "wins": 0, "sum_pnl_pct": 0.0}
+    },
+    "gpt_quoted_2142_915_302355": {
+      "identical_snapshot_found_at": "2026-11-29 17:29:35 ~ 17:33:37 (status.json), 그리고 latest.json research 캐시 17:38:49",
+      "difference_from_1743": {"closed": -1, "wins": -1, "sum_pnl_pct": -0.042},
+      "verdict": "GPT 인용값은 17:43 실시간이 아니라 약 10분 전(또는 latest.json 의 research 캐시) 값이다. 방향·규모 결론은 동일하다."
+    },
+    "latest_now_1848": {
+      "gen3": {"signals": 2213, "entries": 2112, "no_fill": 95, "closed": 2051, "wins": 882, "losses": 1169, "win_rate_pct": 43.0, "sum_pnl_pct": -262.7372, "avg_pct_per_trade": -0.128, "open": 61, "pending": 6},
+      "zvol": {"signals": 110, "entries": 109, "no_fill": 1, "closed": 109, "wins": 39, "losses": 70, "win_rate_pct": 35.8, "sum_pnl_pct": -42.6435, "avg_pct_per_trade": -0.391, "open": 0},
+      "gen2": {"signals": 0, "entries": 0, "closed": 0, "runs_since": "2026-11-18T10:54:59", "run_count": 2549, "note": "11일간 2,549회 실행·신호 0 — 사실상 휴면 트랙"},
+      "upbit_total": {"closed": 2160, "wins": 921, "win_rate_pct": 42.6, "sum_pnl_pct": -305.381, "avg_pct_per_trade": -0.141, "open": 61, "pending": 6}
+    },
+    "today_increment": {
+      "baseline": "telegram digest 2026-11-29 04:03 (GEN3 804승 1053패 -217.31%)",
+      "gen3_closed_added": 194,
+      "gen3_wins_added": 78,
+      "gen3_pnl_added_pct": -45.43,
+      "avg_pct_per_new_trade": -0.234
+    },
+    "exit_mix_warning": {
+      "CLOSED_KEEP": 600,
+      "gen3_settled_in_closed_array": 586,
+      "gen3_sum_from_closed_array": -225.262,
+      "gen3_stats_sum": -262.737,
+      "meaning": "closed 배열은 최근 600건만 남긴다(forward_tracker.py L107·L2252). 배열을 다시 합산하면 누적 손익을 과소계상한다(586건 기준 -225.26 vs 실제 -262.74). 외부 감사가 배열로 재계산하면 이 차이가 난다."
+    },
+    "frozen_new_predictions_3": {
+      "p108_promotions": [
+        {"cand_id": "2ef5aa11c253d9de", "promoted_at": "2026-11-29 15:47:01", "family": "m1", "n_sig": 25163, "n_sel": 90, "per_day": 10.0, "prec5": 0.3333, "base5": 0.1241, "mean_net_pct": 0.9838, "median_net_pct": 1.9906, "win": 0.6, "n_days": 3},
+        {"cand_id": "697beb36a7248202", "promoted_at": "2026-11-29 15:47:17", "family": "m1", "n_sig": 7619, "n_sel": 90, "per_day": 10.0, "prec5": 0.4, "base5": 0.1644, "mean_net_pct": 1.4098, "median_net_pct": 3.6131, "win": 0.6667, "n_days": 3, "shadow": "P113 (TP5/120분, 16:26 전진 시작)"},
+        {"cand_id": "64a2ab7545a97709", "promoted_at": "2026-11-29 15:47:29", "family": "m1", "n_sig": 6867, "n_sel": 90, "per_day": 10.0, "prec5": 0.2889, "base5": 0.1241, "mean_net_pct": 1.3215, "median_net_pct": 2.7167, "win": 0.6, "n_days": 3}
+      ],
+      "oos_window": "p108_oos_ledger oos_start 20784 ~ oos_end 20786 (2026-11-29 ~ 12-01)",
+      "why_stopped_at_3": {
+        "today_rounds": 111,
+        "today_tests": 3275,
+        "today_promoted": 3,
+        "today_watch": 211,
+        "today_rejected": 3061,
+        "rounds_after_1547": {"rounds": 12, "tested": 410, "promoted": 0, "watch": 68, "rejected": 342},
+        "rejection_reasons_today": {"multiple_comparison_fail": 1439, "precision_not_above_base": 567, "too_few_selected": 471, "oos_sample_too_small": 411, "net_ci_not_positive": 267, "oos_days_insufficient": 80, "dev_sample_too_small": 43, "episode_ci_not_positive": 18, "too_few_signals": 16},
+        "gate": "promoted 는 11개 조건 전부 통과: n_sig>=30, 선택>=20, dev>=10, oos 선택>=20, oos 일수>=3, 정밀도>=기저+5%p, 이항 p<alpha_eff(다중비교 보정), 일블록 CI 하한>0, 에피소드>=6, 에피소드 CI 하한>0",
+        "market_closure_effect": "P108 표본 143,477건이 전부 UP이다(KR·US 휴장으로 신규 표본 0). UP 신호만으로 3일 이상 OOS를 채우는 속도가 하루 3건 수준으로 제한된다.",
+        "conclusion": "3건은 '막힌 것'이 아니라 '게이트를 통과한 유일한 3건'이다. 15:47 이후 410건 추가 시험 중 통과 0 — 대부분 다중비교·정밀도·CI 조건에서 탈락."
+      },
+      "other_surfaces": {
+        "P110_C3_TP3_60M": {"cand_id": "85cf60c56503ed51", "forward_since": "2026-11-29 07:39:35", "selected_filled_closed": [10, 10, 10], "mean_net_pct": 0.4621, "win": 0.6, "top3_excl_mean_pct": -0.5088, "n_days": 1, "ci": null, "verdict": "미성숙(일수 1<5) + 상위3건 제외 음수 — 통과 불가"},
+        "P113_MOM_TP5_120M": {"cand_id": "697beb36a7248202", "forward_since": "2026-11-29 16:26:32", "signals": 1, "open": 1, "closed": 0, "last_signal": "KRW-MPLX 2026-11-29 18:21"},
+        "swing_daily_shadow": {"registered_at": "2026-11-29T16:59:13+09:00", "rules": ["KR_M", "KR_S", "US", "UP"], "signals": 0, "closed": 0, "maturity": "미성숙(청산 25건·21일 필요)", "next_session": "KR·US 2026-11-30(월) 개장 — 사실상 '내일 시작'"},
+        "P118": {"status": "3시장 5개 공식 OOS 통과(KR +2.56/+1.77%, US +2.77%, UP +1.51/+3.08%)", "evidence_class": "일봉 1~3년 표본 내 OOS — 전진 검증 아님(미입증)"},
+        "P119": {"status": "진행 중 — 15m/1h/4h 수집(research/.p119/bars.db 16.7MB, 18:51 갱신), 발굴·OOS 미착수", "evidence_class": "미입증"}
+      }
+    }
+  },
+
+  "audit_corrections": [
+    {"claim": "'17:43 공개 자료'의 UP 청산 2,142건·915승·-302.355%p", "actual": "17:43 실시간은 2,143건·916승·-302.313%p. 2,142/915/-302.355는 17:29~17:33 스냅숏(그리고 latest.json research 캐시 17:38:49) 값이다."},
+    {"claim": "5,304,341 -> 7,205,781 (+1,901,440)", "actual": "5,304,341은 15:53~16:13 값이다. 같은 문서의 17:43 값은 7,205,781이 맞지만, 두 수치는 서로 다른 시각의 것이고 증가분의 99.6%가 정의 전환이다."},
+    {"claim": "전체 감시 종목 5,890 vs 시장별 합계 5,971 (81 차이)", "actual": "사실. 다만 원인은 중복 티커가 아니라 두 칸의 정의 차이(symbols_with_candles vs fetch_log rows)다."},
+    {"claim": "신규 미래 예측 3건 정체", "actual": "사실. 원인은 휴장으로 인한 표본 공급 중단 + 승격 게이트(다중비교·CI·에피소드) 미통과. 15:47 이후 410건 시험 중 통과 0."}
+  ],
+
+  "consistency_findings": [
+    {"item": "status.json vs monitor/latest.json", "detail": "같은 17:43 커밋에서 forward_closed 2,177 vs 2,176, wins 930 vs 929, signals 2,845 vs 2,833. latest.json 은 research 캐시(17:38:49, TTL 1,200초)와 실시간 장부를 섞어 consistency_mode=signal_mismatch, forward_research_delta 신호 12·청산 1·승 1 을 함께 게시한다."},
+    {"item": "전체 분봉 합계의 진동", "detail": "KR·US 에 dashboard_stats.json 이 없어 5분마다 라이브 COUNT(*)가 필요하고, 2.5초 예산 초과 시 fetch_log 합계로 폴백한다. 오늘 게시 182회 중 21회(11.5%)가 폴백 — 총계가 1,894,438 만큼 부풀었다."},
+    {"item": "KR symbols_with_candles", "detail": "게시값 3,167은 fetch_log 카운터 기준. 라이브 봉 실측 종목은 3,123(44 차이)."},
+    {"item": "전진 장부 closed 배열 절단", "detail": "CLOSED_KEEP=600. GEN3 누적 -262.74%p vs 배열 합산 -225.26%p."}
+  ],
+
+  "read_only_compliance": {
+    "production_writes": 0,
+    "method": "live DB 3종 byte copy(UP -wal/-shm 포함) 후 mode=ro; 아카이브는 원본 mode=ro; 모든 질의는 SELECT/PRAGMA",
+    "touched": ["research/reports/gpt_1834_audit_verification_20261129.md", "research/evaluation_summaries/gpt_1834_audit_verification_20261129.json", "tmp/aud1834/* (작업 사본)"],
+    "untouched": ["실거래·자동주문", "동결 전략", "예약 액션", "P119 작업", "운영 DB·fetch_log"]
+  },
+
+  "recommendations": [
+    {"priority": "P0", "action": "KR·US 수집기에 dashboard_stats.json 을 추가(UP과 동일 규격)하고, 폴백이 필요할 때는 MAX(rowid)(현재 kr rowid_max 1,691,232, 04:02 검증 일치)를 쓰고 fetch_log 합계는 보조 지표로만 남긴다.", "effect": "게시 총계의 ±1.89M 진동 제거. '분봉 720만' 같은 오독 차단."},
+    {"priority": "P1", "action": "totals.symbols 를 'fetch_log 감시 종목'과 '라이브 봉 보유 종목' 두 칸으로 분리 게시.", "effect": "5,890/5,971 같은 81 차이 문의 자체를 없앤다."},
+    {"priority": "P1", "action": "전진 장부 요약에 'closed 배열은 최근 600건' 문구를 게시문에 함께 넣고, 누적 손익은 stats 만 인용하도록 명시.", "effect": "외부 감사 재계산 불일치(-225 vs -263) 방지."},
+    {"priority": "P2", "action": "GEN2 트랙은 11일간 신호 0 — 대시보드에서 '휴면' 표기 또는 제거.", "effect": "트랙 7개 중 1개가 0값으로 표를 흐린다."}
+  ]
+}

@@ -1,0 +1,174 @@
+{
+ "generated_at": "2026-11-21T22:49:36+09:00",
+ "suite": "verify_p54_r1",
+ "model_version": "p54-r1/1.0.0",
+ "checks": [
+  {
+   "id": "V01",
+   "name": "라이브 파일 16개 해시 불변",
+   "result": "PASS",
+   "ok": true,
+   "n": 16,
+   "detail": "변경 없음"
+  },
+  {
+   "id": "V02",
+   "name": "재사용 원자료(판넬·사건) 해시 불변",
+   "result": "PASS",
+   "ok": true,
+   "n": null,
+   "detail": "panel=c6b48d0a7086 events=4ae137de6278"
+  },
+  {
+   "id": "V03",
+   "name": "요구2 참조행 as_of <= T-h*60",
+   "result": "PASS",
+   "ok": true,
+   "n": 1040,
+   "detail": "참조행 1040 · 위반 0 "
+  },
+  {
+   "id": "V04",
+   "name": "사건 독립 재탐지(1분봉→5분 +5% 교차·30분 쿨다운)",
+   "result": "PASS",
+   "ok": true,
+   "n": 268,
+   "detail": "json 268 · 재탐지 268 · 일치 268 · 누락 0 · 초과 0"
+  },
+  {
+   "id": "V05",
+   "name": "요구3 특징 독립 재계산(수익률·거래대금비)",
+   "result": "PASS",
+   "ok": true,
+   "n": 60,
+   "detail": "표본 60 · 최대오차 {'r_ret1': '0.00e+00', 'r_ret5': '5.87e-08', 'r_ret15': '5.91e-08', 'r_tv5v60': '2.38e-07'}"
+  },
+  {
+   "id": "V06",
+   "name": "요구2 복합 포착/오탐 재계산(±2%p 이내)",
+   "result": "PASS",
+   "ok": true,
+   "n": null,
+   "detail": "[{\"h\": \"60\", \"cap_recalc\": 0.462, \"cap_saved\": 0.4674, \"fpr_recalc\": 0.0711, \"fpr_saved\": 0.0715, \"dcap\": 0.0054, \"dfpr\": 0.0004, \"ctrl\": 16982}, {\"h\": \"30\", \"cap_recalc\": 0.5761, \"cap_saved\": 0.5761, \"fpr_recalc\": 0.0735, \"fpr_saved\": 0.0733, \"dcap\": 0.0, \"dfpr\": 0.0002, \"ctrl\": 17178}, {\"h\": \"15\", \"cap_recalc\": 0.5761, \"cap_saved\": 0.5815, \"fpr_recalc\": 0.0739, \"fpr_saved\": 0.075, \"dcap\": 0.0054"
+  },
+  {
+   "id": "V07",
+   "name": "요구3 필터 재적용(497풀·계수/문턱 그대로)",
+   "result": "PASS",
+   "ok": true,
+   "n": 497,
+   "detail": "풀 497 · 유지 275(저장 275) · 순손익 -1.08(저장 -1.08)"
+  },
+  {
+   "id": "V08",
+   "name": "요구4 예산(15/일)·쿨다운(60분) 준수",
+   "result": "PASS",
+   "ok": true,
+   "n": null,
+   "detail": {
+    "rule": "일 초과 0 · 쿨다운 위반 종목 0",
+    "lgbm": "일 초과 0 · 쿨다운 위반 종목 0",
+    "candidate": "일 초과 0 · 쿨다운 위반 종목 0",
+    "detector_meta": "일 초과 0 · 쿨다운 위반 종목 0"
+   }
+  },
+  {
+   "id": "V09",
+   "name": "요구4 세 팔 순손익 재계산",
+   "result": "PASS",
+   "ok": true,
+   "n": null,
+   "detail": {
+    "rule": {
+     "n": 90,
+     "mean": -0.9548,
+     "saved": -0.9548,
+     "diff": 4.6e-05
+    },
+    "lgbm": {
+     "n": 120,
+     "mean": -1.9773,
+     "saved": -1.9773,
+     "diff": 8e-06
+    },
+    "detector_meta": {
+     "n": 111,
+     "mean": -1.6395,
+     "saved": -1.6395,
+     "diff": 4.5e-05
+    }
+   }
+  },
+  {
+   "id": "V10",
+   "name": "요구7 회전 국면 라벨 as-of 재계산(과거만 롤링)",
+   "result": "PASS",
+   "ok": true,
+   "n": null,
+   "detail": "회차별 라벨 불일치 최대 0 · as-of 위반 0 · 재계산 {'tv_contraction': 448, 'tv_expansion': 644, 'tv_normal': 2508, 'unknown': 31} (저장 {'unknown': 31, 'tv_normal': 2508, 'tv_expansion': 644, 'tv_contraction': 448})"
+  },
+  {
+   "id": "V11",
+   "name": "비용식 항등식 net=gross-0.10-spread×1.0-impact",
+   "result": "PASS",
+   "ok": true,
+   "n": 5000,
+   "detail": "최대오차 5.87e-08 · 표본 5000"
+  },
+  {
+   "id": "V12",
+   "name": "메타 학습 라벨 완결성(가드 재계산)",
+   "result": "PASS",
+   "ok": true,
+   "n": 125744,
+   "detail": "재계산 125744 · 저장 125744 · 최대 as_of 2026-11-14T03:00:00+09:00 (train_end 2026-11-14T06:30:00+09:00)"
+  },
+  {
+   "id": "V13",
+   "name": "요구3 '급등 전부 제거' 아님(재현율 후 > 0)",
+   "result": "PASS",
+   "ok": true,
+   "n": null,
+   "detail": [
+    {
+     "pool": "p52_pool_497",
+     "after_recall": 0.117,
+     "events": 22
+    },
+    {
+     "pool": "rule_budget15",
+     "after_recall": 0.0585,
+     "events": 11
+    },
+    {
+     "pool": "rule_natural",
+     "after_recall": 0.0638,
+     "events": 12
+    }
+   ]
+  },
+  {
+   "id": "V14",
+   "name": "MDD 재계산(규칙 팔·시간순)",
+   "result": "PASS",
+   "ok": true,
+   "n": null,
+   "detail": "재계산 -90.747 · 저장 -90.747"
+  },
+  {
+   "id": "V15",
+   "name": "텔레그램 전송 기록",
+   "result": "PASS",
+   "ok": true,
+   "n": null,
+   "detail": {
+    "sent": true,
+    "reason": null
+   }
+  }
+ ],
+ "passed": 15,
+ "failed": 0,
+ "total": 15,
+ "note": "PASS 수는 승격 근거가 아니다. 이 파일은 산출물 재계산 가능성·경계 준수를 확인한 기록이다."
+}

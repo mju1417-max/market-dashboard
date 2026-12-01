@@ -1,0 +1,191 @@
+{
+ "kind": "verify_p50_track_b",
+ "generated_at": "2026-11-21T19:02:41+09:00",
+ "n_checks": 17,
+ "n_pass": 17,
+ "n_fail": 0,
+ "all_pass": true,
+ "checks": [
+  {
+   "id": "V01_49차_C_재현",
+   "pass_": true,
+   "detail": {
+    "diff": {
+     "lightgbm|v16": 0.0,
+     "lightgbm|v17": 0.0,
+     "logistic|v16": 0.0,
+     "rule|v17": 0.0
+    },
+    "note": "p50 재현(같은 공식·0.3717) − 49차 표"
+   }
+  },
+  {
+   "id": "V02_2회vs1회_공제",
+   "pass_": true,
+   "detail": {
+    "lightgbm|v16": {
+     "recalc_2sp": -0.4247,
+     "json_2sp": -0.4248,
+     "recalc_1sp": -0.0535,
+     "json_1sp": -0.0535,
+     "ok": true
+    },
+    "lightgbm|v17": {
+     "recalc_2sp": -0.4994,
+     "json_2sp": -0.4994,
+     "recalc_1sp": -0.1284,
+     "json_1sp": -0.1284,
+     "ok": true
+    },
+    "logistic|v16": {
+     "recalc_2sp": -0.7013,
+     "json_2sp": -0.7013,
+     "recalc_1sp": -0.3311,
+     "json_1sp": -0.3311,
+     "ok": true
+    },
+    "rule|v17": {
+     "recalc_2sp": -0.6775,
+     "json_2sp": -0.6775,
+     "recalc_1sp": -0.3072,
+     "json_1sp": -0.3072,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "V03_왕복은_스프레드1배",
+   "pass_": true,
+   "detail": {
+    "ratio": 1.1601,
+    "spread": 0.4,
+    "roundtrip": 0.464,
+    "n": 354
+   }
+  },
+  {
+   "id": "V04_f중앙_및_다리합",
+   "pass_": true,
+   "detail": {
+    "f_median": 0.5,
+    "f_used": 0.5,
+    "identity": "(1-f)sp + f sp = 1·sp"
+   }
+  },
+  {
+   "id": "V05_전진모집단_재계산",
+   "pass_": true,
+   "detail": {
+    "ledger_unique": 252,
+    "json": 252,
+    "note": "아카이브+현재 원장만(중복 제거). JSON은 p48 DB·지연 원장도 합쳤다"
+   }
+  },
+  {
+   "id": "V06_성숙분해",
+   "pass_": true,
+   "detail": {
+    "matured": 146,
+    "immature": 106,
+    "alerts": 252
+   }
+  },
+  {
+   "id": "V07_독립이벤트_유니크",
+   "pass_": true,
+   "detail": {
+    "unique_from_rows": 226,
+    "json": 226
+   }
+  },
+  {
+   "id": "V08_독립_실호가순손익_재계산",
+   "pass_": true,
+   "detail": {
+    "recalc": -0.3781,
+    "json": -0.3781,
+    "n": 120
+   }
+  },
+  {
+   "id": "V09_포트폴리오_재계산",
+   "pass_": true,
+   "detail": {
+    "recalc": -2.922,
+    "json": -2.922,
+    "taken": 6
+   }
+  },
+  {
+   "id": "V10_청산bid1_실측0",
+   "pass_": true,
+   "detail": {
+    "exit_quote_present": 0,
+    "note": "청산시점 bid1 을 기록하는 경로가 없다 — 청산은 체결가(봉) 또는 무거래 캐리"
+   }
+  },
+  {
+   "id": "V11_프로토콜_사전동결",
+   "pass_": true,
+   "detail": {
+    "frozen_at": "2026-11-21T18:53:06+09:00",
+    "evaluated_at": "2026-11-21T19:01:01+09:00",
+    "sha_match": true
+   }
+  },
+  {
+   "id": "V12_전체신호_손익_항등식",
+   "pass_": true,
+   "detail": {
+    "mismatch": [],
+    "note": "전체신호 = Σ손익/전체신호수"
+   }
+  },
+  {
+   "id": "V13_승격게이트_판정",
+   "pass_": true,
+   "detail": {
+    "days": 1,
+    "priced": 120,
+    "ci_lower": -0.8653,
+    "claimed_eligible": false,
+    "recomputed": false
+   }
+  },
+  {
+   "id": "V14_라이브_무변경",
+   "pass_": true,
+   "detail": {
+    "n_files": 15,
+    "n_changed": 0,
+    "frozen_changed": []
+   }
+  },
+  {
+   "id": "V15_쓰기경로_정적",
+   "pass_": true,
+   "detail": {
+    "bad_writes": [],
+    "read_only_opens": 3
+   }
+  },
+  {
+   "id": "V16_계보_표기",
+   "pass_": true,
+   "detail": {
+    "live": "p45-up/1.0.0 (v17 계보, 17특징·f_market_med60 포함)",
+    "p48_model": "p48-up-lgbm/v16-research",
+    "p45_features": 17
+   }
+  },
+  {
+   "id": "V17_보고서_헤드라인",
+   "pass_": true,
+   "detail": {
+    "path": "<WORKSPACE>/research/reports/gpt_50th_track_b_report_20261121.md",
+    "chars": 13173,
+    "missing": []
+   }
+  }
+ ]
+}

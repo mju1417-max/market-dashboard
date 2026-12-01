@@ -1,0 +1,514 @@
+{
+ "kind": "gpt_88th_finalize",
+ "generated_at": "2026-11-26T18:05:00+09:00",
+ "directive": "research/directives/gpt_88th_finalize_20261126.md",
+ "boundaries": {
+  "live_trading_unchanged": true,
+  "auto_order_unchanged": true,
+  "frozen_strategies_unchanged": true,
+  "send_lock_unchanged": true,
+  "prod_up_split": 0,
+  "auto_cutover_registered": 0,
+  "archive_moved_or_deleted": 0,
+  "regime_gate_work": 0,
+  "new_ai_calls_per_round": 0
+ },
+ "step1_kr_s16_r1r2": {
+  "applied": {
+   "at_kst": "2026-11-26T17:26:00+09:00",
+   "path": "research/forward_tracker_kr_s16.py",
+   "sha256": "972d8b57c813f137034cc5b357948297587b8ae7a7dbe93ad238542e3a2055f5",
+   "bytes": 86297,
+   "backup": ".bak_p88_pre_r1r2_20261126T1725.py",
+   "backup_sha256": "430c8e948ccb92621cbd3f2a12b88b588b93db782b3f258bf34701c66805369a",
+   "selftest": "PASS (signals 1·entries 1·closed 1·cum +9.590%)"
+  },
+  "real_rounds_after_deploy": [
+   {
+    "heartbeat": "2026-11-26 17:24:00",
+    "elapsed_s": 2,
+    "note": "patched code, no-op"
+   },
+   {
+    "last_status": {
+     "started_at": "2026-11-26T17:59:08+09:00",
+     "target_date": "2026-11-26",
+     "as_of": "2026-11-26",
+     "data_gate": "complete",
+     "gate_dates": [],
+     "coverage_pre": {},
+     "elapsed_s": 0.6
+    }
+   }
+  ],
+  "copy_r1_block": {
+   "state": ".p88_finalize/rt1 (signal_dates에서 11-26만 제거)",
+   "round1": {
+    "gate_dates": [
+     "2026-11-26"
+    ],
+    "coverage_pre": {
+     "2026-11-26": {
+      "have": 515,
+      "target": 1238,
+      "pct": 41.6
+     }
+    },
+    "data_gate": "incomplete",
+    "new_signals": 0,
+    "bars_fetched": 579,
+    "coverage_after": {
+     "have": 1094,
+     "pct": 88.4
+    }
+   },
+   "round2": {
+    "bars_fetched": 144,
+    "coverage_after": {
+     "have": 1238,
+     "pct": 100.0
+    },
+    "data_gate": "complete",
+    "new_signals": 0,
+    "interpretation": "미달이면 보류, 채워지면 완료 — 중복 확정은 생기지 않았다"
+   }
+  },
+  "copy_r2_delayed": {
+   "state": ".p88_finalize/rt2 (--force-date 2026-11-27, 실제 거래일·아직 무봉)",
+   "round1": {
+    "coverage_pre": {
+     "pct": 0.0
+    },
+    "bars_attempted": 1238,
+    "collection_delayed": [
+     "2026-11-27"
+    ],
+    "nontrading_marker": null,
+    "data_gate": "incomplete"
+   },
+   "round2": {
+    "bars_attempted": 30,
+    "elapsed_s": 2.2,
+    "note": "PROBE_SYMBOLS=30 표본만 재확인(예산 보호)"
+   },
+   "meta_keys": [
+    "collect_attempts:2026-11-27=1",
+    "collection_delayed:2026-11-27(attempted 1238)"
+   ]
+  },
+  "next_real_evaluation_day": "2026-11-27 15:46 KST — 오늘은 최근 5거래일이 모두 이미 확정(signal_dates)되어 재검사 대상이 비었다(설계상 소급 금지). R1·R2 기전은 위 사본 시험으로 실측 증명."
+ },
+ "step1_ledger_labels": {
+  "tool": "research/p88_ledger_labels.py",
+  "audit": "research/evaluation_summaries/p88_ledger_labels_20261126.json",
+  "preservation": {
+   "checks": {
+    "s16_ids_unchanged": true,
+    "s16_core_unchanged": true,
+    "vcp_ids_unchanged": true,
+    "vcp_core_unchanged": true
+   },
+   "ok": true,
+   "signals_total": 423
+  },
+  "labels": {
+   "2026-11-23": "low_coverage_confirmed",
+   "2026-11-24": "low_coverage_confirmed",
+   "2026-11-25": "low_coverage_confirmed",
+   "2026-11-26": "low_coverage_confirmed"
+  },
+  "signals_per_date": {
+   "2026-11-17": 72,
+   "2026-11-18": 85,
+   "2026-11-19": 89,
+   "2026-11-20": 58,
+   "2026-11-23": 28,
+   "2026-11-24": 38,
+   "2026-11-25": 25,
+   "2026-11-26": 28
+  },
+  "group_sums": {
+   "g2_11-23_11-24": 66,
+   "g1_11-25_11-26": 53,
+   "expected_g2": 66,
+   "expected_g1": 53
+  },
+  "recheck_100pct": {
+   "2026-11-25": {
+    "op": 25,
+    "full": 63,
+    "overlap": 25,
+    "missing": 38
+   },
+   "2026-11-26": {
+    "op": 28,
+    "full": 74,
+    "overlap": 26,
+    "only_op": 2,
+    "missing": 48
+   },
+   "source": "research/.p88_track_a/H_full/rounds/H2.json · section6.md §6.3"
+  },
+  "replay_separation": {
+   "s16_by_reason": {
+    "decision_after_fill": 4
+   },
+   "s16_ids": [
+    "005180-2026-11-18",
+    "079940-2026-11-18",
+    "094800-2026-11-26",
+    "206640-2026-11-18"
+   ],
+   "vcp_excluded": [
+    {
+     "id": "044820.KS-2026-11-25",
+     "symbol": "044820.KS",
+     "signal_date": "2026-11-25",
+     "entry_ts": "2026-11-26 09:00",
+     "decision_at": "2026-11-26T15:59:16+09:00",
+     "decision_late_hours": 6.99
+    }
+   ],
+   "vcp_live_stats": {
+    "entries": 3,
+    "realtime_entries": 2,
+    "excluded_from_forward": 1,
+    "excluded_ids": [
+     "044820.KS-2026-11-25"
+    ]
+   },
+   "vcp_tracker_patch": {
+    "path": "research/forward_tracker_kr_vcp.py",
+    "backup": ".bak_p88_pre_sep_vcp_20261126.py",
+    "change": "recompute_stats 가 excluded_from_forward 를 매 회차 분모에서 빼고 realtime_entries·excluded_ids 를 남긴다(장부 보존)"
+   }
+  },
+  "risk_flag": "11-26 확정 28건(41.6% 표본)이 11-27 15:30 종가에 체결 대상 — 부분 표본의 f5 상위3이라 100% 재평가의 top3(에스텍·케이티알파·바디텍메드)와 다르다(운영 top3: 맵스리얼티·메디톡스·CJ대한통운 계열). 원장은 보존하고 라벨로만 구분한다."
+ },
+ "step2_us": {
+  "reconcile_fix": {
+   "path": "research/.p87_track_a/p87_cutover.py",
+   "sha256": "16379b270c47e12bde82fd3e02934a10904ca6d39c714858b0decf899f074d55",
+   "markers": [
+    "88차 트랙D 수정",
+    "union_selfcheck",
+    "retention_cutoff_utc"
+   ],
+   "backup": {
+    "path": "research/.p88_finalize/p87_cutover_pre88.py",
+    "sha256": "213bb5d4fd08b74d9bc29bfff18319b54ba0d5d89cf62f342c84ac77f7623d01",
+    "note": "원본을 수정 전에 복사하지 못해, 88차 diff(부품 서명·행수 대조 diff)로 역적용해 복원한 파일이다. 코드 의미는 pre-88과 같고 주석/공백이 원본과 다를 수 있다(투명 공개)."
+   },
+   "mini_sandbox": {
+    "report": "research/evaluation_summaries/p87_us_cutover_mini.json",
+    "phases": "preflight→backup→build→verify→swap→post→report (3.4s, 소형 픽스처 16,800행)",
+    "verify_ALL_PASS": true,
+    "manifest": {
+     "union_rows_total": 16800,
+     "live_plus_history_sum": 17700,
+     "overlap_parts": {
+      "live_x_parts_keys": 0,
+      "parts_x_parts_keys": 900,
+      "pairs": [
+       {
+        "a": "us_1m_hist_pre20261120_x.db",
+        "b": "us_1m_hist_pre20261123_20261126T173507.db",
+        "keys": 900
+       }
+      ],
+      "naive_sum_minus_union": 900
+     },
+     "union_selfcheck": {
+      "union_eq_naive_minus_overlaps": true,
+      "union_receipts_ge_live": true,
+      "backup_keys_no_loss": true,
+      "hashed_rows_eq_union": true
+     },
+     "retention_cutoff_et": "2026-11-23",
+     "retention_cutoff_utc": 1795410000
+    }
+   }
+  },
+  "backfill_routing": {
+   "module": "research/us_bar_routing.py",
+   "collector": "scheduled-actions/🇺🇸-미국주식-패턴-분석/check.sh",
+   "collector_backup": "scheduled-actions/🇺🇸-미국주식-패턴-분석/check.sh.bak-p88-pre-route-20261126",
+   "rule": "ts_utc >= 보관 창(ET 11-23, 1795410000) → 라이브 / 그 이전 → 최신 아카이브 부품 · 양쪽 INSERT OR IGNORE · 실패 시 라이브 폴백",
+   "sandbox_integration": {
+    "action": ".p88_finalize/us_sbx/action/check.sh (운영과 byte-identical)",
+    "state": ".p88_finalize/us_sbx/state",
+    "mode": "US_FORCE_RUN=1 US_TEST_MODE=1",
+    "route": {
+     "on": true,
+     "live": 8636,
+     "archive": 1921,
+     "fallback": 0,
+     "cut": 1795410000,
+     "part": "<WORKSPACE>/research/.p88_finalize/us_sbx/state/archive/us_1m_hist_pre20261123_20261126T103958.db",
+     "error": null,
+     "at": "2026-11-26T17:38:31+09:00",
+     "cut_utc_iso": "2026-11-23T05:00:00+00:00",
+     "rules": "ts_utc >= 보관 창 → 라이브 / < 창 → 최신 아카이브 부품 (양쪽 INSERT OR IGNORE)",
+     "source": "research/us_bar_routing.py"
+    },
+    "live_x_part_overlap_after": 0,
+    "backfilled_symbols": {
+     "MU": {
+      "live_old": 0,
+      "part_old": 1921
+     },
+     "SNDK": {
+      "live_old": 0,
+      "part_old": 1920
+     },
+     "TMC": {
+      "live_old": 0,
+      "part_old": 960
+     },
+     "JMIA": {
+      "live_old": 0,
+      "part_old": 1003
+     }
+    },
+    "part_rows_delta": 1921,
+    "receipts_moved_last_hour": 5084
+   }
+  },
+  "public_count": {
+   "before": {
+    "published": 7481395,
+    "computed_at": "2026-11-26T17:25:28"
+   },
+   "after": {
+    "published": 7481377,
+    "generated_at": "2026-11-26T18:00:49",
+    "computed_at": "2026-11-26T18:00:47",
+    "via": "github contents API"
+   },
+   "local_unique": 7481377,
+   "live_rows": 1996960,
+   "parts_rows_sum": 5484435,
+   "overlap_total": 18,
+   "overlap_detail": {
+    "live_x_parts": 0,
+    "parts_x_parts": 18,
+    "pairs": [
+     {
+      "a": "us_1m_hist_pre20261119_...",
+      "b": "us_1m_hist_pre20261120_...",
+      "keys": 12
+     },
+     {
+      "a": "us_1m_hist_pre20261120_...",
+      "b": "us_1m_hist_pre20261123_...",
+      "keys": 6
+     }
+    ]
+   },
+   "cause": "us_overlap 캐시의 서명이 3부품 시절 값이라 새 부품 추가 뒤 overlap=None→0 으로 계산돼 부품끼리 겹친 18행이 두 번 세어졌다.",
+   "fix": "research/export_dashboard_json.py — 서명 불일치 시 겹침(라이브∩부품 + 부품∩부품)을 그 자리에서 재계산(8.82s, 서명당 1회)하고, 실패하면 unified_bars=null(틀린 수를 게시하지 않음). 캐시 갱신 완료.",
+   "backup": "research/.bak_p88_pre_overlap_20261126.py"
+  },
+  "first_new_bar": {
+   "status": "미확정",
+   "max_bar": "2026-11-26T09:59:00",
+   "resume": "2026-11-27 18:00 KST",
+   "hook": [
+    "research/apply_status_88.py US_FIRST_NEW_BAR",
+    "research/rec_04am_checklist.py item_db_retention 주석"
+   ]
+  }
+ },
+ "step3_up_split": {
+  "engine": "research/p88_up_split_v2.py",
+  "runplan": "research/reports/up_split_v2_runplan_20261126.md",
+  "threshold_80pct": {
+   "bytes": 429496729,
+   "mib": 409.6,
+   "prod_now_bytes": 400736256,
+   "prod_now_mib": 382.17,
+   "pct_of_trigger": 93.3,
+   "mib_to_trigger": 27.4
+  },
+  "changes": [
+   "정상 순서에서 rollback 제거(--phase rollback-test 로 분리)",
+   "swap 중 BEGIN IMMEDIATE 쓰기 잠금",
+   "유입분 anti-join 병합(워터마크-24h 창, 라이브·부품에 없는 키만)",
+   "80% 트리거 상수·표시"
+  ],
+  "copy_test": {
+   "state": ".p88_finalize/up_sbx/state",
+   "work": ".p88_track_d/work_inflow",
+   "preflight": {
+    "mib": 381.742,
+    "pct_of_cap": 74.56,
+    "trigger_mib": 409.6,
+    "mib_to_trigger": 27.86,
+    "idle_ok": true
+   },
+   "backup": {
+    "seconds": 6.19,
+    "rows": 2340672,
+    "receipts": 752584,
+    "quick_check": "ok",
+    "watermark": "2026-11-26T17:42:00"
+   },
+   "build": {
+    "live_mib": 167.805,
+    "live_rows": 914989,
+    "hist_mib": 213.488,
+    "hist_rows": 1425683,
+    "sum_ok": true
+   },
+   "verify": {
+    "ALL_PASS": true,
+    "overlap": 0,
+    "missing": 0,
+    "extra": 0
+   },
+   "swap": {
+    "seconds": 0.0865,
+    "lock": {
+     "ok": true,
+     "mode": "BEGIN IMMEDIATE (라이브 DB)"
+    }
+   },
+   "inflow": {
+    "synthetic_keys": 40,
+    "in_live": 40,
+    "first_run_candles": 7,
+    "fixed_run_candles": 33,
+    "finding": "워터마크 초과분만 옮기던 1차 구현은 워터마크보다 오래된 늦은 유입 33행을 사본에만 남겼다 → anti-join 병합으로 수정, 40/40 보존 확인",
+    "merge": {
+     "watermark": "2026-11-26T17:42:00",
+     "lookback_hours": 24,
+     "candles": 33,
+     "receipts": 33,
+     "seconds": 15.77,
+     "part": "upbit_1m_hist_pre20261120_20261126T175342.db",
+     "missing_after_merge": 0,
+     "runs": 1
+    }
+   },
+   "post": {
+    "mib": 167.816,
+    "pct_of_cap": 32.78,
+    "quick_check": "ok",
+    "journal": "wal"
+   },
+   "manifest": {
+    "live_rows": 915029,
+    "parts_rows_sum": 1425683,
+    "overlap": 0
+   },
+   "preservation": {
+    "precutover_rows": 2340712,
+    "live_plus_archive": 2340712,
+    "union_minus_precutover": 0,
+    "synthetic_in_live": 40
+   },
+   "write_lock_probe": {
+    "writer_blocked": "OperationalError database is locked (1.01s)",
+    "after_unlock_write_ok": true
+   }
+  },
+  "prod_untouched": {
+   "up_live_sha_unchanged": true,
+   "prod_split": 0,
+   "auto_cutover": 0,
+   "archive_move_or_delete": 0
+  }
+ },
+ "step4_shadow_entry_gap": {
+  "runner": "research/shadow_entry_gap.py",
+  "prereg": "research/.p88_track_b/shadow_prereg_UP_GEN3_ENTRY_GAP_R2.json",
+  "selftest": {
+   "checks": {
+    "budget_A": true,
+    "budget_B": true,
+    "cancel_slots_C": true,
+    "C_fewer_than_B": true,
+    "B_better_than_A": true,
+    "interim_not_verdict": true,
+    "final_needs_200_and_10": true,
+    "final_is_pass": true
+   },
+   "result": "PASS"
+  },
+  "dry_run_in_sample": {
+   "note": "기계 동작 확인용(인샘플·판정 아님)",
+   "rows": 623,
+   "receipt_verified": 599,
+   "unverified": 24,
+   "arms": {
+    "A": {
+     "n": 0
+    },
+    "B": {
+     "n": 0
+    },
+    "C": {
+     "n": 0
+    }
+   }
+  },
+  "registration_status": {
+   "n_matured": 0,
+   "n_blocks": 0,
+   "days_elapsed": 1,
+   "matured_target": 200,
+   "min_blocks": 10,
+   "verdict": "running",
+   "interim_only": true,
+   "reasons": []
+  },
+  "judgement_fixed": {
+   "matured": 200,
+   "independent_blocks": 10,
+   "block_unit": "KST 일(성숙 5건 이상)",
+   "interim_days": 7,
+   "primary": "CI하한>0 & PF>1.05 & 상위3 제외 양수",
+   "secondary": "A 대비 +0.10%p & 델타 CI하한>0",
+   "stop": "성숙 75건에서 CI상한<0 또는 PF<0.85"
+  },
+  "regime_gate": "보류(작업 안 함)"
+ },
+ "step5_04am": {
+  "module": "research/apply_status_88.py",
+  "generator": "research/daily_report_generator.py §7-3",
+  "generator_backup": "research/.bak_p88_pre_applyblock.py",
+  "test_report": "research/.p88_finalize/report_test.md",
+  "counts": {
+   "applied": 6,
+   "copy": 2,
+   "pending": 1
+  },
+  "checklist_patch": "research/rec_04am_checklist.py item_db_retention — 11-27 18:00 재개 전 '확인 예정' 문구 자동"
+ },
+ "unverified": [
+  "KR R1·R2의 '새 평가일' 첫 실제 회차는 11-27 15:46(오늘은 재검사 대상 없음)",
+  "US 첫 신규 봉(11-27 18:00 재개 후)",
+  "US 아카이브 직행 라우팅의 운영 첫 발동(재개 후 수집 회차)",
+  "UP 수동 분할 실행(승인 대기) — 자동 절체·아카이브 이동/삭제는 지시대로 보류",
+  "Shadow ENTRY_GAP 등록(승인 대기) — 등록 전 표본 0건",
+  "p87_cutover 원본 백업은 diff 역적용 복원본(수정 전 복사 실수 공개)",
+  "sbx_us2 대형 사본의 phase_reconcile 재실행은 2.7M행 손실검사가 셸 창(300s)을 넘어 미완 — 소형 픽스처 mini 로 대체 검증"
+ ],
+ "artifacts": [
+  "research/p88_ledger_labels.py",
+  "research/evaluation_summaries/p88_ledger_labels_20261126.json",
+  "research/us_bar_routing.py",
+  "research/p88_up_split_v2.py",
+  "research/reports/up_split_v2_runplan_20261126.md",
+  "research/shadow_entry_gap.py",
+  "research/.p88_track_b/shadow_prereg_UP_GEN3_ENTRY_GAP_R2.json",
+  "research/shadow/shadow_entry_gap.jsonl",
+  "research/shadow/shadow_entry_gap_status.json",
+  "research/apply_status_88.py",
+  "research/.p88_finalize/up_inflow_verify.json",
+  "research/.p88_finalize/p87_cutover_pre88.py",
+  "research/evaluation_summaries/p87_us_cutover_mini.json",
+  "research/.p88_finalize/us_sbx/state/us_bar_route.json",
+  "research/forward_tracker_kr_vcp.py (88차 분리 패치)"
+ ]
+}

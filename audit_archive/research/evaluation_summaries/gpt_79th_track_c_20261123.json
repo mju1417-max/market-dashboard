@@ -1,0 +1,3025 @@
+{
+ "report": "gpt_79th_track_c_20261123.md",
+ "track": "P79-C",
+ "subject": "포트폴리오 회계(진입시점 수량 고정)·알림 분모 교정·UP 90일 4폴드 재계산",
+ "generated": "2026-11-23T22:28:43+0900",
+ "boundary": {
+  "p78_work": "읽기 전용(import만)",
+  "p79_track_c": "<WORKSPACE>/research/.p79_track_c",
+  "source_db_access": "mode=ro + PRAGMA query_only=ON (스캔은 parquet 아카이브)",
+  "track_a_b_d": "미접촉",
+  "telegram": "미발송(메인 통합 보고)"
+ },
+ "data": {
+  "market": "UP",
+  "archive": "<WORKSPACE>/research/.p64_long_data/bars",
+  "symbols": 300,
+  "eligible_bars": 7822203,
+  "signal_rows": 122970,
+  "primary_rule": "TP2_SL1.5_120",
+  "cost_pct": 0.2,
+  "slots": 3,
+  "cooldown_sec": 1800,
+  "folds": 4,
+  "cost_note": "업비트 왕복 0.05%×2 + 슬리피지 0.10% = 0.20%p"
+ },
+ "definitions": {
+  "order_amount": "주문금액 = min(진입시점 가용현금, (가용현금 + 보유 취득원가) / 슬롯수)",
+  "qty": "수량 = 주문금액 / 진입가(신호봉 다음 관측봉 시가). 청산까지 불변",
+  "realized_mdd": "E0 + 누적 실현손익 곡선의 peak-to-trough(보유는 취득원가 평가)",
+  "mtm_mdd": "매 1분 종가로 보유 포지션을 평가한 자산곡선의 peak-to-trough(왕복비용 반영)",
+  "stages": [
+   "전체 스캔(eligible bars)",
+   "후보(pattern signals)",
+   "전략 선정(정책 필터)",
+   "슬롯·쿨다운·일일한도 통과",
+   "발송 대상(과거 재생=가상 발송)",
+   "실제 발송(과거 재생=0)",
+   "모의체결(다음 봉 시가)",
+   "확정 청산(TIME/TP/SL)"
+  ]
+ },
+ "ledger_rows": {
+  "B_GEN3": {
+   "rows": 44151,
+   "family": "baseline"
+  },
+  "P3_REL_STRENGTH": {
+   "rows": 30064,
+   "family": "pattern"
+  },
+  "P2_PULLBACK": {
+   "rows": 20937,
+   "family": "pattern"
+  },
+  "P4_SQUEEZE_BREAKOUT": {
+   "rows": 11876,
+   "family": "pattern"
+  },
+  "P1_QUIET_BOTTOM": {
+   "rows": 9827,
+   "family": "pattern"
+  },
+  "P5_QB_REL": {
+   "rows": 6115,
+   "family": "pattern"
+  }
+ },
+ "ledger_sum_p1_p5": 78819,
+ "ledger_sum_all": 122970,
+ "aggregates": {
+  "all_patterns": {
+   "old": {
+    "n": 2704,
+    "pnl": 0.0,
+    "notional": 0.0,
+    "rets": [
+     -46.684,
+     -38.9569,
+     -56.7006,
+     -37.9794
+    ],
+    "eqs": [
+     53.316,
+     61.0431,
+     43.2994,
+     62.0206
+    ],
+    "rmdd": [
+     47.6636,
+     39.6829,
+     57.2155,
+     39.2841
+    ],
+    "mmdd": [],
+    "sent": 50046,
+    "cand": 50046,
+    "gates": null,
+    "syms": [],
+    "mean_ret": -45.080225,
+    "mean_eq": 54.919775,
+    "mean_rmdd": 45.961524999999995,
+    "mean_mmdd": null
+   },
+   "new": {
+    "n": 2704,
+    "pnl": -180.5865,
+    "notional": 68006.6839,
+    "rets": [
+     -46.7766,
+     -38.9859,
+     -56.7028,
+     -38.1212
+    ],
+    "eqs": [
+     53.2234,
+     61.0141,
+     43.2972,
+     61.8788
+    ],
+    "rmdd": [
+     47.758,
+     39.7094,
+     57.2162,
+     39.4045
+    ],
+    "mmdd": [
+     47.9834,
+     39.9313,
+     57.2743,
+     39.5562
+    ],
+    "sent": 2704,
+    "cand": 50046,
+    "gates": {
+     "cooldown": 2048,
+     "slot": 45294,
+     "cap": 0,
+     "no_cash": 0,
+     "no_exit": 0
+    },
+    "syms": [
+     167,
+     181,
+     139,
+     145
+    ],
+    "mean_ret": -45.146625,
+    "mean_eq": 54.853375,
+    "mean_rmdd": 46.022025,
+    "mean_mmdd": 46.1863,
+    "wmean_net": -0.26554228149918657,
+    "pnl_per_sent": -0.06678494822485208,
+    "pnl_per_cand": -0.003608410262558446
+   }
+  },
+  "p1_p5_only": {
+   "old": {
+    "n": 2752,
+    "pnl": 0.0,
+    "notional": 0.0,
+    "rets": [
+     -41.0883,
+     -53.8895,
+     -48.0124,
+     -37.0382
+    ],
+    "eqs": [
+     58.9117,
+     46.1105,
+     51.9876,
+     62.9618
+    ],
+    "rmdd": [
+     42.4945,
+     54.5834,
+     49.9989,
+     39.5479
+    ],
+    "mmdd": [],
+    "sent": 29487,
+    "cand": 29487,
+    "gates": null,
+    "syms": [],
+    "mean_ret": -45.00710000000001,
+    "mean_eq": 54.99289999999999,
+    "mean_rmdd": 46.656175,
+    "mean_mmdd": null
+   },
+   "new": {
+    "n": 2752,
+    "pnl": -180.1409,
+    "notional": 69846.2688,
+    "rets": [
+     -41.1522,
+     -53.8649,
+     -48.0942,
+     -37.0296
+    ],
+    "eqs": [
+     58.8478,
+     46.1351,
+     51.9058,
+     62.9704
+    ],
+    "rmdd": [
+     42.5653,
+     54.5569,
+     50.0563,
+     39.4961
+    ],
+    "mmdd": [
+     43.0629,
+     54.7619,
+     50.2957,
+     39.8421
+    ],
+    "sent": 2752,
+    "cand": 29487,
+    "gates": {
+     "cooldown": 1801,
+     "slot": 24934,
+     "cap": 0,
+     "no_cash": 0,
+     "no_exit": 0
+    },
+    "syms": [
+     163,
+     178,
+     144,
+     138
+    ],
+    "mean_ret": -45.035225,
+    "mean_eq": 54.964775,
+    "mean_rmdd": 46.66865,
+    "mean_mmdd": 46.99065,
+    "wmean_net": -0.2579105557031559,
+    "pnl_per_sent": -0.06545817587209302,
+    "pnl_per_cand": -0.0061091633601248006
+   }
+  },
+  "gen3_only": {
+   "old": {
+    "n": 2084,
+    "pnl": 0.0,
+    "notional": 0.0,
+    "rets": [
+     -24.7273,
+     -50.7855,
+     -30.1769,
+     -30.5256
+    ],
+    "eqs": [
+     75.2727,
+     49.2145,
+     69.8231,
+     69.4744
+    ],
+    "rmdd": [
+     25.5614,
+     50.7855,
+     33.8625,
+     32.5427
+    ],
+    "mmdd": [],
+    "sent": 20559,
+    "cand": 20559,
+    "gates": null,
+    "syms": [],
+    "mean_ret": -34.053825,
+    "mean_eq": 65.946175,
+    "mean_rmdd": 35.688025,
+    "mean_mmdd": null
+   },
+   "new": {
+    "n": 2084,
+    "pnl": -136.893,
+    "notional": 55933.0611,
+    "rets": [
+     -24.9078,
+     -50.9388,
+     -30.413,
+     -30.6334
+    ],
+    "eqs": [
+     75.0922,
+     49.0612,
+     69.587,
+     69.3666
+    ],
+    "rmdd": [
+     25.719,
+     50.9388,
+     33.9955,
+     32.6237
+    ],
+    "mmdd": [
+     26.0888,
+     51.1526,
+     34.5362,
+     33.4013
+    ],
+    "sent": 2084,
+    "cand": 20559,
+    "gates": {
+     "cooldown": 1027,
+     "slot": 17448,
+     "cap": 0,
+     "no_cash": 0,
+     "no_exit": 0
+    },
+    "syms": [
+     149,
+     143,
+     130,
+     133
+    ],
+    "mean_ret": -34.22325,
+    "mean_eq": 65.77675,
+    "mean_rmdd": 35.81925,
+    "mean_mmdd": 36.294725,
+    "wmean_net": -0.24474433779916976,
+    "pnl_per_sent": -0.06568761996161228,
+    "pnl_per_cand": -0.006658543703487524
+   }
+  },
+  "combined_dedup": {
+   "old": {
+    "n": 2704,
+    "pnl": 0.0,
+    "notional": 0.0,
+    "rets": [
+     -46.684,
+     -38.9569,
+     -56.7006,
+     -37.9794
+    ],
+    "eqs": [
+     53.316,
+     61.0431,
+     43.2994,
+     62.0206
+    ],
+    "rmdd": [
+     47.6636,
+     39.6829,
+     57.2155,
+     39.2841
+    ],
+    "mmdd": [],
+    "sent": 47705,
+    "cand": 47705,
+    "gates": null,
+    "syms": [],
+    "mean_ret": -45.080225,
+    "mean_eq": 54.919775,
+    "mean_rmdd": 45.961524999999995,
+    "mean_mmdd": null
+   },
+   "new": {
+    "n": 2704,
+    "pnl": -180.5865,
+    "notional": 68006.6839,
+    "rets": [
+     -46.7766,
+     -38.9859,
+     -56.7028,
+     -38.1212
+    ],
+    "eqs": [
+     53.2234,
+     61.0141,
+     43.2972,
+     61.8788
+    ],
+    "rmdd": [
+     47.758,
+     39.7094,
+     57.2162,
+     39.4045
+    ],
+    "mmdd": [
+     47.9834,
+     39.9313,
+     57.2743,
+     39.5562
+    ],
+    "sent": 2704,
+    "cand": 47705,
+    "gates": {
+     "cooldown": 1875,
+     "slot": 43126,
+     "cap": 0,
+     "no_cash": 0,
+     "no_exit": 0
+    },
+    "syms": [
+     167,
+     181,
+     139,
+     145
+    ],
+    "mean_ret": -45.146625,
+    "mean_eq": 54.853375,
+    "mean_rmdd": 46.022025,
+    "mean_mmdd": 46.1863,
+    "wmean_net": -0.26554228149918657,
+    "pnl_per_sent": -0.06678494822485208,
+    "pnl_per_cand": -0.003785483701918038
+   }
+  },
+  "lr_top10": {
+   "old": {
+    "n": 2996,
+    "pnl": 0.0,
+    "notional": 0.0,
+    "rets": [
+     -60.6383,
+     -63.5801,
+     -40.3629,
+     -63.7708
+    ],
+    "eqs": [
+     39.3617,
+     36.4199,
+     59.6371,
+     36.2292
+    ],
+    "rmdd": [
+     60.8731,
+     63.8623,
+     42.0416,
+     64.8987
+    ],
+    "mmdd": [],
+    "sent": 5953,
+    "cand": 5953,
+    "gates": null,
+    "syms": [],
+    "mean_ret": -57.088025,
+    "mean_eq": 42.911975,
+    "mean_rmdd": 57.918925,
+    "mean_mmdd": null
+   },
+   "new": {
+    "n": 2996,
+    "pnl": -228.37990000000002,
+    "notional": 67876.65740000001,
+    "rets": [
+     -60.7191,
+     -63.5741,
+     -40.3528,
+     -63.7339
+    ],
+    "eqs": [
+     39.2809,
+     36.4259,
+     59.6472,
+     36.2661
+    ],
+    "rmdd": [
+     60.9534,
+     63.8554,
+     42.0305,
+     64.8719
+    ],
+    "mmdd": [
+     60.9383,
+     63.9608,
+     42.1896,
+     64.8387
+    ],
+    "sent": 2996,
+    "cand": 5953,
+    "gates": {
+     "cooldown": 1941,
+     "slot": 1016,
+     "cap": 0,
+     "no_cash": 0,
+     "no_exit": 0
+    },
+    "syms": [
+     134,
+     140,
+     73,
+     100
+    ],
+    "mean_ret": -57.094975000000005,
+    "mean_eq": 42.905024999999995,
+    "mean_rmdd": 57.927800000000005,
+    "mean_mmdd": 57.98185000000001,
+    "wmean_net": -0.33646309165483446,
+    "pnl_per_sent": -0.07622827102803739,
+    "pnl_per_cand": -0.038363833361330424
+   }
+  },
+  "lr_top25": {
+   "old": {
+    "n": 3805,
+    "pnl": 0.0,
+    "notional": 0.0,
+    "rets": [
+     -61.2612,
+     -62.5927,
+     -60.7692,
+     -52.8651
+    ],
+    "eqs": [
+     38.7388,
+     37.4073,
+     39.2308,
+     47.1349
+    ],
+    "rmdd": [
+     61.7334,
+     63.0708,
+     62.4553,
+     54.538
+    ],
+    "mmdd": [],
+    "sent": 13343,
+    "cand": 13343,
+    "gates": null,
+    "syms": [],
+    "mean_ret": -59.37205,
+    "mean_eq": 40.62795,
+    "mean_rmdd": 60.449375,
+    "mean_mmdd": null
+   },
+   "new": {
+    "n": 3805,
+    "pnl": -237.45660000000004,
+    "notional": 83963.89610000001,
+    "rets": [
+     -61.3329,
+     -62.5439,
+     -60.7137,
+     -52.8661
+    ],
+    "eqs": [
+     38.6671,
+     37.4561,
+     39.2863,
+     47.1339
+    ],
+    "rmdd": [
+     61.8068,
+     63.025,
+     62.4143,
+     54.536
+    ],
+    "mmdd": [
+     61.7781,
+     63.2671,
+     62.6958,
+     54.7415
+    ],
+    "sent": 3805,
+    "cand": 13343,
+    "gates": {
+     "cooldown": 2604,
+     "slot": 6934,
+     "cap": 0,
+     "no_cash": 0,
+     "no_exit": 0
+    },
+    "syms": [
+     159,
+     154,
+     123,
+     131
+    ],
+    "mean_ret": -59.36415000000001,
+    "mean_eq": 40.63585,
+    "mean_rmdd": 60.445525,
+    "mean_mmdd": 60.620625,
+    "wmean_net": -0.28280798179873884,
+    "pnl_per_sent": -0.06240646517739817,
+    "pnl_per_cand": -0.017796342651577608
+   }
+  }
+ },
+ "folds": [
+  {
+   "name": "F1",
+   "windows": {
+    "name": "F1",
+    "train": [
+     "2026-08-24",
+     "2026-09-19"
+    ],
+    "val": [
+     "2026-09-20",
+     "2026-10-04"
+    ],
+    "oos": [
+     "2026-10-05",
+     "2026-10-14"
+    ]
+   },
+   "n_train": 36666,
+   "n_val": 25194,
+   "n_oos": 14612,
+   "validation": {
+    "n": 25194,
+    "thr_q90": 0.33108,
+    "thr_q75": 0.22995,
+    "auc_tr": 0.7313,
+    "p_hit2_60": 0.1817
+   },
+   "dup": {
+    "n_rows": 14612,
+    "n_unique_events": 13859,
+    "n_multi_event": 733,
+    "n_duplicate_rows": 753,
+    "dup_share": 0.0515,
+    "p5_rows": 789,
+    "p5_also_p1": 669,
+    "top_combos": [
+     {
+      "patterns": [
+       "P1_QUIET_BOTTOM",
+       "P5_QB_REL"
+      ],
+      "n": 649
+     },
+     {
+      "patterns": [
+       "P3_REL_STRENGTH",
+       "P4_SQUEEZE_BREAKOUT"
+      ],
+      "n": 62
+     },
+     {
+      "patterns": [
+       "P1_QUIET_BOTTOM",
+       "P4_SQUEEZE_BREAKOUT",
+       "P5_QB_REL"
+      ],
+      "n": 11
+     },
+     {
+      "patterns": [
+       "P1_QUIET_BOTTOM",
+       "P3_REL_STRENGTH",
+       "P5_QB_REL"
+      ],
+      "n": 7
+     },
+     {
+      "patterns": [
+       "B_GEN3",
+       "P5_QB_REL"
+      ],
+      "n": 1
+     },
+     {
+      "patterns": [
+       "P1_QUIET_BOTTOM",
+       "P4_SQUEEZE_BREAKOUT"
+      ],
+      "n": 1
+     },
+     {
+      "patterns": [
+       "B_GEN3",
+       "P1_QUIET_BOTTOM",
+       "P5_QB_REL"
+      ],
+      "n": 1
+     },
+     {
+      "patterns": [
+       "P1_QUIET_BOTTOM",
+       "P2_PULLBACK",
+       "P5_QB_REL"
+      ],
+      "n": 1
+     }
+    ]
+   },
+   "results": {
+    "all_patterns": {
+     "old": {
+      "n_candidates": 14612,
+      "n_sent": 14612,
+      "n_filled": 647,
+      "fill_rate": 0.0443,
+      "mean_net": -0.2879,
+      "sd": 1.4649,
+      "win_rate": 0.3926,
+      "net_per_sent": -0.0127,
+      "equity_end": 53.316,
+      "portfolio_return_pct": -46.684,
+      "mdd_pct": 47.6636,
+      "n_symbols": 167,
+      "skipped": {
+       "slot": 13520,
+       "cooldown": 445,
+       "cap": 0,
+       "nots": false
+      }
+     },
+     "new": {
+      "n_candidates": 14612,
+      "n_filled": 647,
+      "n_virtual_sent": 647,
+      "n_real_sent": 0,
+      "send_mode": "VIRTUAL_REPLAY",
+      "n_settled": 647,
+      "n_open": 0,
+      "n_policy_selected": 14612,
+      "gates": {
+       "cooldown": 445,
+       "slot": 13520,
+       "cap": 0,
+       "no_cash": 0,
+       "no_exit": 0
+      },
+      "fill_rate_vs_candidates": 0.0443,
+      "mean_net": -0.2879,
+      "sd": 1.4649,
+      "win_rate": 0.3926,
+      "pnl_per_candidate": -0.003201,
+      "pnl_per_sent": -0.072298,
+      "pnl_per_filled": -0.072298,
+      "mean_net_per_candidate_pct": -0.0127,
+      "mean_net_capital_weighted": -0.2963,
+      "total_pnl": -46.7766,
+      "equity_end": 53.2234,
+      "portfolio_return_pct": -46.7766,
+      "realized_mdd_pct": 47.758,
+      "mtm_mdd_pct": 47.9834,
+      "mtm_min": 53.0736,
+      "mtm_points": 14452,
+      "avg_notional": 24.3981,
+      "total_notional": 15785.5843,
+      "profit_factor": 0.644,
+      "n_symbols": 167,
+      "hold_median_min": 61.0,
+      "n_invalid_no_exit": 0
+     }
+    },
+    "p1_p5_only": {
+     "old": {
+      "n_candidates": 8988,
+      "n_sent": 8988,
+      "n_filled": 667,
+      "fill_rate": 0.0742,
+      "mean_net": -0.2343,
+      "sd": 1.4788,
+      "win_rate": 0.4093,
+      "net_per_sent": -0.0174,
+      "equity_end": 58.9117,
+      "portfolio_return_pct": -41.0883,
+      "mdd_pct": 42.4945,
+      "n_symbols": 163,
+      "skipped": {
+       "slot": 7871,
+       "cooldown": 450,
+       "cap": 0,
+       "nots": false
+      }
+     },
+     "new": {
+      "n_candidates": 8988,
+      "n_filled": 667,
+      "n_virtual_sent": 667,
+      "n_real_sent": 0,
+      "send_mode": "VIRTUAL_REPLAY",
+      "n_settled": 667,
+      "n_open": 0,
+      "n_policy_selected": 8988,
+      "gates": {
+       "cooldown": 450,
+       "slot": 7871,
+       "cap": 0,
+       "no_cash": 0,
+       "no_exit": 0
+      },
+      "fill_rate_vs_candidates": 0.0742,
+      "mean_net": -0.2343,
+      "sd": 1.4788,
+      "win_rate": 0.4093,
+      "pnl_per_candidate": -0.004579,
+      "pnl_per_sent": -0.061697,
+      "pnl_per_filled": -0.061697,
+      "mean_net_per_candidate_pct": -0.0174,
+      "mean_net_capital_weighted": -0.2292,
+      "total_pnl": -41.1522,
+      "equity_end": 58.8478,
+      "portfolio_return_pct": -41.1522,
+      "realized_mdd_pct": 42.5653,
+      "mtm_mdd_pct": 43.0629,
+      "mtm_min": 58.0941,
+      "mtm_points": 14442,
+      "avg_notional": 26.9132,
+      "total_notional": 17951.0722,
+      "profit_factor": 0.714,
+      "n_symbols": 163,
+      "hold_median_min": 56.0,
+      "n_invalid_no_exit": 0
+     }
+    },
+    "gen3_only": {
+     "old": {
+      "n_candidates": 5624,
+      "n_sent": 5624,
+      "n_filled": 486,
+      "fill_rate": 0.0864,
+      "mean_net": -0.172,
+      "sd": 1.4069,
+      "win_rate": 0.4362,
+      "net_per_sent": -0.0149,
+      "equity_end": 75.2727,
+      "portfolio_return_pct": -24.7273,
+      "mdd_pct": 25.5614,
+      "n_symbols": 149,
+      "skipped": {
+       "slot": 4936,
+       "cooldown": 202,
+       "cap": 0,
+       "nots": false
+      }
+     },
+     "new": {
+      "n_candidates": 5624,
+      "n_filled": 486,
+      "n_virtual_sent": 486,
+      "n_real_sent": 0,
+      "send_mode": "VIRTUAL_REPLAY",
+      "n_settled": 486,
+      "n_open": 0,
+      "n_policy_selected": 5624,
+      "gates": {
+       "cooldown": 202,
+       "slot": 4936,
+       "cap": 0,
+       "no_cash": 0,
+       "no_exit": 0
+      },
+      "fill_rate_vs_candidates": 0.0864,
+      "mean_net": -0.172,
+      "sd": 1.4069,
+      "win_rate": 0.4362,
+      "pnl_per_candidate": -0.004429,
+      "pnl_per_sent": -0.051251,
+      "pnl_per_filled": -0.051251,
+      "mean_net_per_candidate_pct": -0.0149,
+      "mean_net_capital_weighted": -0.1749,
+      "total_pnl": -24.9078,
+      "equity_end": 75.0922,
+      "portfolio_return_pct": -24.9078,
+      "realized_mdd_pct": 25.719,
+      "mtm_mdd_pct": 26.0888,
+      "mtm_min": 74.1119,
+      "mtm_points": 14511,
+      "avg_notional": 29.2981,
+      "total_notional": 14238.8669,
+      "profit_factor": 0.759,
+      "n_symbols": 149,
+      "hold_median_min": 87.5,
+      "n_invalid_no_exit": 0
+     }
+    },
+    "combined_actual": {
+     "old": {
+      "n_candidates": 14612,
+      "n_sent": 14612,
+      "n_filled": 647,
+      "fill_rate": 0.0443,
+      "mean_net": -0.2879,
+      "sd": 1.4649,
+      "win_rate": 0.3926,
+      "net_per_sent": -0.0127,
+      "equity_end": 53.316,
+      "portfolio_return_pct": -46.684,
+      "mdd_pct": 47.6636,
+      "n_symbols": 167,
+      "skipped": {
+       "slot": 13520,
+       "cooldown": 445,
+       "cap": 0,
+       "nots": false
+      }
+     },
+     "new": {
+      "n_candidates": 14612,
+      "n_filled": 647,
+      "n_virtual_sent": 647,
+      "n_real_sent": 0,
+      "send_mode": "VIRTUAL_REPLAY",
+      "n_settled": 647,
+      "n_open": 0,
+      "n_policy_selected": 14612,
+      "gates": {
+       "cooldown": 445,
+       "slot": 13520,
+       "cap": 0,
+       "no_cash": 0,
+       "no_exit": 0
+      },
+      "fill_rate_vs_candidates": 0.0443,
+      "mean_net": -0.2879,
+      "sd": 1.4649,
+      "win_rate": 0.3926,
+      "pnl_per_candidate": -0.003201,
+      "pnl_per_sent": -0.072298,
+      "pnl_per_filled": -0.072298,
+      "mean_net_per_candidate_pct": -0.0127,
+      "mean_net_capital_weighted": -0.2963,
+      "total_pnl": -46.7766,
+      "equity_end": 53.2234,
+      "portfolio_return_pct": -46.7766,
+      "realized_mdd_pct": 47.758,
+      "mtm_mdd_pct": 47.9834,
+      "mtm_min": 53.0736,
+      "mtm_points": 14452,
+      "avg_notional": 24.3981,
+      "total_notional": 15785.5843,
+      "profit_factor": 0.644,
+      "n_symbols": 167,
+      "hold_median_min": 61.0,
+      "n_invalid_no_exit": 0
+     }
+    },
+    "combined_dedup": {
+     "old": {
+      "n_candidates": 13859,
+      "n_sent": 13859,
+      "n_filled": 647,
+      "fill_rate": 0.0467,
+      "mean_net": -0.2879,
+      "sd": 1.4649,
+      "win_rate": 0.3926,
+      "net_per_sent": -0.0134,
+      "equity_end": 53.316,
+      "portfolio_return_pct": -46.684,
+      "mdd_pct": 47.6636,
+      "n_symbols": 167,
+      "skipped": {
+       "slot": 12813,
+       "cooldown": 399,
+       "cap": 0,
+       "nots": false
+      }
+     },
+     "new": {
+      "n_candidates": 13859,
+      "n_filled": 647,
+      "n_virtual_sent": 647,
+      "n_real_sent": 0,
+      "send_mode": "VIRTUAL_REPLAY",
+      "n_settled": 647,
+      "n_open": 0,
+      "n_policy_selected": 13859,
+      "gates": {
+       "cooldown": 399,
+       "slot": 12813,
+       "cap": 0,
+       "no_cash": 0,
+       "no_exit": 0
+      },
+      "fill_rate_vs_candidates": 0.0467,
+      "mean_net": -0.2879,
+      "sd": 1.4649,
+      "win_rate": 0.3926,
+      "pnl_per_candidate": -0.003375,
+      "pnl_per_sent": -0.072298,
+      "pnl_per_filled": -0.072298,
+      "mean_net_per_candidate_pct": -0.0134,
+      "mean_net_capital_weighted": -0.2963,
+      "total_pnl": -46.7766,
+      "equity_end": 53.2234,
+      "portfolio_return_pct": -46.7766,
+      "realized_mdd_pct": 47.758,
+      "mtm_mdd_pct": 47.9834,
+      "mtm_min": 53.0736,
+      "mtm_points": 14452,
+      "avg_notional": 24.3981,
+      "total_notional": 15785.5843,
+      "profit_factor": 0.644,
+      "n_symbols": 167,
+      "hold_median_min": 61.0,
+      "n_invalid_no_exit": 0
+     }
+    },
+    "lr_top10": {
+     "old": {
+      "n_candidates": 1420,
+      "n_sent": 1420,
+      "n_filled": 757,
+      "fill_rate": 0.5331,
+      "mean_net": -0.3646,
+      "sd": 1.6719,
+      "win_rate": 0.3804,
+      "net_per_sent": -0.1944,
+      "equity_end": 39.3617,
+      "portfolio_return_pct": -60.6383,
+      "mdd_pct": 60.8731,
+      "n_symbols": 134,
+      "skipped": {
+       "slot": 239,
+       "cooldown": 424,
+       "cap": 0,
+       "nots": false
+      }
+     },
+     "new": {
+      "n_candidates": 1420,
+      "n_filled": 757,
+      "n_virtual_sent": 757,
+      "n_real_sent": 0,
+      "send_mode": "VIRTUAL_REPLAY",
+      "n_settled": 757,
+      "n_open": 0,
+      "n_policy_selected": 1420,
+      "gates": {
+       "cooldown": 424,
+       "slot": 239,
+       "cap": 0,
+       "no_cash": 0,
+       "no_exit": 0
+      },
+      "fill_rate_vs_candidates": 0.5331,
+      "mean_net": -0.3646,
+      "sd": 1.6719,
+      "win_rate": 0.3804,
+      "pnl_per_candidate": -0.04276,
+      "pnl_per_sent": -0.08021,
+      "pnl_per_filled": -0.08021,
+      "mean_net_per_candidate_pct": -0.1944,
+      "mean_net_capital_weighted": -0.3624,
+      "total_pnl": -60.7191,
+      "equity_end": 39.2809,
+      "portfolio_return_pct": -60.7191,
+      "realized_mdd_pct": 60.9534,
+      "mtm_mdd_pct": 60.9383,
+      "mtm_min": 39.2809,
+      "mtm_points": 14397,
+      "avg_notional": 22.133,
+      "total_notional": 16754.6471,
+      "profit_factor": 0.647,
+      "n_symbols": 134,
+      "hold_median_min": 11.0,
+      "n_invalid_no_exit": 0
+     }
+    },
+    "lr_top25": {
+     "old": {
+      "n_candidates": 3448,
+      "n_sent": 3448,
+      "n_filled": 948,
+      "fill_rate": 0.2749,
+      "mean_net": -0.2955,
+      "sd": 1.6415,
+      "win_rate": 0.3945,
+      "net_per_sent": -0.0812,
+      "equity_end": 38.7388,
+      "portfolio_return_pct": -61.2612,
+      "mdd_pct": 61.7334,
+      "n_symbols": 159,
+      "skipped": {
+       "slot": 1904,
+       "cooldown": 596,
+       "cap": 0,
+       "nots": false
+      }
+     },
+     "new": {
+      "n_candidates": 3448,
+      "n_filled": 948,
+      "n_virtual_sent": 948,
+      "n_real_sent": 0,
+      "send_mode": "VIRTUAL_REPLAY",
+      "n_settled": 948,
+      "n_open": 0,
+      "n_policy_selected": 3448,
+      "gates": {
+       "cooldown": 596,
+       "slot": 1904,
+       "cap": 0,
+       "no_cash": 0,
+       "no_exit": 0
+      },
+      "fill_rate_vs_candidates": 0.2749,
+      "mean_net": -0.2955,
+      "sd": 1.6415,
+      "win_rate": 0.3945,
+      "pnl_per_candidate": -0.017788,
+      "pnl_per_sent": -0.064697,
+      "pnl_per_filled": -0.064697,
+      "mean_net_per_candidate_pct": -0.0812,
+      "mean_net_capital_weighted": -0.3021,
+      "total_pnl": -61.3329,
+      "equity_end": 38.6671,
+      "portfolio_return_pct": -61.3329,
+      "realized_mdd_pct": 61.8068,
+      "mtm_mdd_pct": 61.7781,
+      "mtm_min": 38.5737,
+      "mtm_points": 14411,
+      "avg_notional": 21.4172,
+      "total_notional": 20303.4643,
+      "profit_factor": 0.686,
+      "n_symbols": 159,
+      "hold_median_min": 20.0,
+      "n_invalid_no_exit": 0
+     }
+    }
+   },
+   "notional_gap": {
+    "n": 647,
+    "mean_abs_diff": 0.172939,
+    "mean_rel_diff": 0.007085,
+    "max_abs_diff": 1.363224,
+    "top": [
+     {
+      "symbol": "KRW-WAL",
+      "entry_ts": 1791331560,
+      "old": 28.920067,
+      "new": 30.283292
+     },
+     {
+      "symbol": "KRW-SKY",
+      "entry_ts": 1791257400,
+      "old": 31.020817,
+      "new": 30.054407
+     },
+     {
+      "symbol": "KRW-POD",
+      "entry_ts": 1791333960,
+      "old": 29.584982,
+      "new": 28.729464
+     },
+     {
+      "symbol": "KRW-SOON",
+      "entry_ts": 1791363240,
+      "old": 26.570818,
+      "new": 27.390877
+     },
+     {
+      "symbol": "KRW-WLD",
+      "entry_ts": 1791297180,
+      "old": 31.528959,
+      "new": 30.715289
+     }
+    ],
+    "old_equity_end": 53.316,
+    "new_equity_end": 53.2234
+   },
+   "combined_actual_fills_by_pattern": {
+    "B_GEN3": {
+     "n": 206,
+     "pnl": -5.3465,
+     "notional": 4896.5552,
+     "win_rate": 0.4612,
+     "mean_net": -0.1092
+    },
+    "P3_REL_STRENGTH": {
+     "n": 183,
+     "pnl": -16.739,
+     "notional": 4592.5939,
+     "win_rate": 0.3661,
+     "mean_net": -0.3645
+    },
+    "P2_PULLBACK": {
+     "n": 117,
+     "pnl": -13.8253,
+     "notional": 2809.1218,
+     "win_rate": 0.3333,
+     "mean_net": -0.4922
+    },
+    "P4_SQUEEZE_BREAKOUT": {
+     "n": 74,
+     "pnl": -9.2627,
+     "notional": 1834.4858,
+     "win_rate": 0.2973,
+     "mean_net": -0.5049
+    },
+    "P1_QUIET_BOTTOM": {
+     "n": 58,
+     "pnl": -1.0382,
+     "notional": 1467.9897,
+     "win_rate": 0.4828,
+     "mean_net": -0.0707
+    },
+    "P5_QB_REL": {
+     "n": 9,
+     "pnl": -0.5649,
+     "notional": 184.8379,
+     "win_rate": 0.3333,
+     "mean_net": -0.3056
+    }
+   }
+  },
+  {
+   "name": "F2",
+   "windows": {
+    "name": "F2",
+    "train": [
+     "2026-08-24",
+     "2026-10-04"
+    ],
+    "val": [
+     "2026-10-05",
+     "2026-10-19"
+    ],
+    "oos": [
+     "2026-10-20",
+     "2026-10-29"
+    ]
+   },
+   "n_train": 61860,
+   "n_val": 20568,
+   "n_oos": 14723,
+   "validation": {
+    "n": 20568,
+    "thr_q90": 0.31712,
+    "thr_q75": 0.21135,
+    "auc_tr": 0.7273,
+    "p_hit2_60": 0.1739
+   },
+   "dup": {
+    "n_rows": 14723,
+    "n_unique_events": 14031,
+    "n_multi_event": 672,
+    "n_duplicate_rows": 692,
+    "dup_share": 0.047,
+    "p5_rows": 722,
+    "p5_also_p1": 615,
+    "top_combos": [
+     {
+      "patterns": [
+       "P1_QUIET_BOTTOM",
+       "P5_QB_REL"
+      ],
+      "n": 596
+     },
+     {
+      "patterns": [
+       "P3_REL_STRENGTH",
+       "P4_SQUEEZE_BREAKOUT"
+      ],
+      "n": 48
+     },
+     {
+      "patterns": [
+       "P1_QUIET_BOTTOM",
+       "P4_SQUEEZE_BREAKOUT",
+       "P5_QB_REL"
+      ],
+      "n": 7
+     },
+     {
+      "patterns": [
+       "P1_QUIET_BOTTOM",
+       "P3_REL_STRENGTH",
+       "P5_QB_REL"
+      ],
+      "n": 6
+     },
+     {
+      "patterns": [
+       "P1_QUIET_BOTTOM",
+       "P4_SQUEEZE_BREAKOUT"
+      ],
+      "n": 4
+     },
+     {
+      "patterns": [
+       "P1_QUIET_BOTTOM",
+       "P2_PULLBACK",
+       "P5_QB_REL"
+      ],
+      "n": 3
+     },
+     {
+      "patterns": [
+       "B_GEN3",
+       "P1_QUIET_BOTTOM"
+      ],
+      "n": 2
+     },
+     {
+      "patterns": [
+       "P3_REL_STRENGTH",
+       "P5_QB_REL"
+      ],
+      "n": 2
+     }
+    ]
+   },
+   "results": {
+    "all_patterns": {
+     "old": {
+      "n_candidates": 14723,
+      "n_sent": 14723,
+      "n_filled": 814,
+      "fill_rate": 0.0553,
+      "mean_net": -0.1778,
+      "sd": 1.5521,
+      "win_rate": 0.4312,
+      "net_per_sent": -0.0098,
+      "equity_end": 61.0431,
+      "portfolio_return_pct": -38.9569,
+      "mdd_pct": 39.6829,
+      "n_symbols": 181,
+      "skipped": {
+       "slot": 13224,
+       "cooldown": 685,
+       "cap": 0,
+       "nots": false
+      }
+     },
+     "new": {
+      "n_candidates": 14723,
+      "n_filled": 814,
+      "n_virtual_sent": 814,
+      "n_real_sent": 0,
+      "send_mode": "VIRTUAL_REPLAY",
+      "n_settled": 814,
+      "n_open": 0,
+      "n_policy_selected": 14723,
+      "gates": {
+       "cooldown": 685,
+       "slot": 13224,
+       "cap": 0,
+       "no_cash": 0,
+       "no_exit": 0
+      },
+      "fill_rate_vs_candidates": 0.0553,
+      "mean_net": -0.1778,
+      "sd": 1.5521,
+      "win_rate": 0.4312,
+      "pnl_per_candidate": -0.002648,
+      "pnl_per_sent": -0.047894,
+      "pnl_per_filled": -0.047894,
+      "mean_net_per_candidate_pct": -0.0098,
+      "mean_net_capital_weighted": -0.1782,
+      "total_pnl": -38.9859,
+      "equity_end": 61.0141,
+      "portfolio_return_pct": -38.9859,
+      "realized_mdd_pct": 39.7094,
+      "mtm_mdd_pct": 39.9313,
+      "mtm_min": 60.891,
+      "mtm_points": 14410,
+      "avg_notional": 26.875,
+      "total_notional": 21876.2338,
+      "profit_factor": 0.784,
+      "n_symbols": 181,
+      "hold_median_min": 35.0,
+      "n_invalid_no_exit": 0
+     }
+    },
+    "p1_p5_only": {
+     "old": {
+      "n_candidates": 8850,
+      "n_sent": 8850,
+      "n_filled": 786,
+      "fill_rate": 0.0888,
+      "mean_net": -0.2914,
+      "sd": 1.5416,
+      "win_rate": 0.3893,
+      "net_per_sent": -0.0259,
+      "equity_end": 46.1105,
+      "portfolio_return_pct": -53.8895,
+      "mdd_pct": 54.5834,
+      "n_symbols": 178,
+      "skipped": {
+       "slot": 7556,
+       "cooldown": 508,
+       "cap": 0,
+       "nots": false
+      }
+     },
+     "new": {
+      "n_candidates": 8850,
+      "n_filled": 786,
+      "n_virtual_sent": 786,
+      "n_real_sent": 0,
+      "send_mode": "VIRTUAL_REPLAY",
+      "n_settled": 786,
+      "n_open": 0,
+      "n_policy_selected": 8850,
+      "gates": {
+       "cooldown": 508,
+       "slot": 7556,
+       "cap": 0,
+       "no_cash": 0,
+       "no_exit": 0
+      },
+      "fill_rate_vs_candidates": 0.0888,
+      "mean_net": -0.2914,
+      "sd": 1.5416,
+      "win_rate": 0.3893,
+      "pnl_per_candidate": -0.006086,
+      "pnl_per_sent": -0.06853,
+      "pnl_per_filled": -0.06853,
+      "mean_net_per_candidate_pct": -0.0259,
+      "mean_net_capital_weighted": -0.2793,
+      "total_pnl": -53.8649,
+      "equity_end": 46.1351,
+      "portfolio_return_pct": -53.8649,
+      "realized_mdd_pct": 54.5569,
+      "mtm_mdd_pct": 54.7619,
+      "mtm_min": 46.0731,
+      "mtm_points": 14466,
+      "avg_notional": 24.5348,
+      "total_notional": 19284.3253,
+      "profit_factor": 0.683,
+      "n_symbols": 178,
+      "hold_median_min": 38.0,
+      "n_invalid_no_exit": 0
+     }
+    },
+    "gen3_only": {
+     "old": {
+      "n_candidates": 5873,
+      "n_sent": 5873,
+      "n_filled": 635,
+      "fill_rate": 0.1081,
+      "mean_net": -0.3311,
+      "sd": 1.4941,
+      "win_rate": 0.3843,
+      "net_per_sent": -0.0358,
+      "equity_end": 49.2145,
+      "portfolio_return_pct": -50.7855,
+      "mdd_pct": 50.7855,
+      "n_symbols": 143,
+      "skipped": {
+       "slot": 4898,
+       "cooldown": 340,
+       "cap": 0,
+       "nots": false
+      }
+     },
+     "new": {
+      "n_candidates": 5873,
+      "n_filled": 635,
+      "n_virtual_sent": 635,
+      "n_real_sent": 0,
+      "send_mode": "VIRTUAL_REPLAY",
+      "n_settled": 635,
+      "n_open": 0,
+      "n_policy_selected": 5873,
+      "gates": {
+       "cooldown": 340,
+       "slot": 4898,
+       "cap": 0,
+       "no_cash": 0,
+       "no_exit": 0
+      },
+      "fill_rate_vs_candidates": 0.1081,
+      "mean_net": -0.3311,
+      "sd": 1.4941,
+      "win_rate": 0.3843,
+      "pnl_per_candidate": -0.008673,
+      "pnl_per_sent": -0.080219,
+      "pnl_per_filled": -0.080219,
+      "mean_net_per_candidate_pct": -0.0358,
+      "mean_net_capital_weighted": -0.3428,
+      "total_pnl": -50.9388,
+      "equity_end": 49.0612,
+      "portfolio_return_pct": -50.9388,
+      "realized_mdd_pct": 50.9388,
+      "mtm_mdd_pct": 51.1526,
+      "mtm_min": 48.9041,
+      "mtm_points": 14410,
+      "avg_notional": 23.4034,
+      "total_notional": 14861.1545,
+      "profit_factor": 0.611,
+      "n_symbols": 143,
+      "hold_median_min": 57.0,
+      "n_invalid_no_exit": 0
+     }
+    },
+    "combined_actual": {
+     "old": {
+      "n_candidates": 14723,
+      "n_sent": 14723,
+      "n_filled": 814,
+      "fill_rate": 0.0553,
+      "mean_net": -0.1778,
+      "sd": 1.5521,
+      "win_rate": 0.4312,
+      "net_per_sent": -0.0098,
+      "equity_end": 61.0431,
+      "portfolio_return_pct": -38.9569,
+      "mdd_pct": 39.6829,
+      "n_symbols": 181,
+      "skipped": {
+       "slot": 13224,
+       "cooldown": 685,
+       "cap": 0,
+       "nots": false
+      }
+     },
+     "new": {
+      "n_candidates": 14723,
+      "n_filled": 814,
+      "n_virtual_sent": 814,
+      "n_real_sent": 0,
+      "send_mode": "VIRTUAL_REPLAY",
+      "n_settled": 814,
+      "n_open": 0,
+      "n_policy_selected": 14723,
+      "gates": {
+       "cooldown": 685,
+       "slot": 13224,
+       "cap": 0,
+       "no_cash": 0,
+       "no_exit": 0
+      },
+      "fill_rate_vs_candidates": 0.0553,
+      "mean_net": -0.1778,
+      "sd": 1.5521,
+      "win_rate": 0.4312,
+      "pnl_per_candidate": -0.002648,
+      "pnl_per_sent": -0.047894,
+      "pnl_per_filled": -0.047894,
+      "mean_net_per_candidate_pct": -0.0098,
+      "mean_net_capital_weighted": -0.1782,
+      "total_pnl": -38.9859,
+      "equity_end": 61.0141,
+      "portfolio_return_pct": -38.9859,
+      "realized_mdd_pct": 39.7094,
+      "mtm_mdd_pct": 39.9313,
+      "mtm_min": 60.891,
+      "mtm_points": 14410,
+      "avg_notional": 26.875,
+      "total_notional": 21876.2338,
+      "profit_factor": 0.784,
+      "n_symbols": 181,
+      "hold_median_min": 35.0,
+      "n_invalid_no_exit": 0
+     }
+    },
+    "combined_dedup": {
+     "old": {
+      "n_candidates": 14031,
+      "n_sent": 14031,
+      "n_filled": 814,
+      "fill_rate": 0.058,
+      "mean_net": -0.1778,
+      "sd": 1.5521,
+      "win_rate": 0.4312,
+      "net_per_sent": -0.0103,
+      "equity_end": 61.0431,
+      "portfolio_return_pct": -38.9569,
+      "mdd_pct": 39.6829,
+      "n_symbols": 181,
+      "skipped": {
+       "slot": 12585,
+       "cooldown": 632,
+       "cap": 0,
+       "nots": false
+      }
+     },
+     "new": {
+      "n_candidates": 14031,
+      "n_filled": 814,
+      "n_virtual_sent": 814,
+      "n_real_sent": 0,
+      "send_mode": "VIRTUAL_REPLAY",
+      "n_settled": 814,
+      "n_open": 0,
+      "n_policy_selected": 14031,
+      "gates": {
+       "cooldown": 632,
+       "slot": 12585,
+       "cap": 0,
+       "no_cash": 0,
+       "no_exit": 0
+      },
+      "fill_rate_vs_candidates": 0.058,
+      "mean_net": -0.1778,
+      "sd": 1.5521,
+      "win_rate": 0.4312,
+      "pnl_per_candidate": -0.002779,
+      "pnl_per_sent": -0.047894,
+      "pnl_per_filled": -0.047894,
+      "mean_net_per_candidate_pct": -0.0103,
+      "mean_net_capital_weighted": -0.1782,
+      "total_pnl": -38.9859,
+      "equity_end": 61.0141,
+      "portfolio_return_pct": -38.9859,
+      "realized_mdd_pct": 39.7094,
+      "mtm_mdd_pct": 39.9313,
+      "mtm_min": 60.891,
+      "mtm_points": 14410,
+      "avg_notional": 26.875,
+      "total_notional": 21876.2338,
+      "profit_factor": 0.784,
+      "n_symbols": 181,
+      "hold_median_min": 35.0,
+      "n_invalid_no_exit": 0
+     }
+    },
+    "lr_top10": {
+     "old": {
+      "n_candidates": 2676,
+      "n_sent": 2676,
+      "n_filled": 1187,
+      "fill_rate": 0.4436,
+      "mean_net": -0.2503,
+      "sd": 1.7098,
+      "win_rate": 0.4136,
+      "net_per_sent": -0.111,
+      "equity_end": 36.4199,
+      "portfolio_return_pct": -63.5801,
+      "mdd_pct": 63.8623,
+      "n_symbols": 140,
+      "skipped": {
+       "slot": 621,
+       "cooldown": 868,
+       "cap": 0,
+       "nots": false
+      }
+     },
+     "new": {
+      "n_candidates": 2676,
+      "n_filled": 1187,
+      "n_virtual_sent": 1187,
+      "n_real_sent": 0,
+      "send_mode": "VIRTUAL_REPLAY",
+      "n_settled": 1187,
+      "n_open": 0,
+      "n_policy_selected": 2676,
+      "gates": {
+       "cooldown": 868,
+       "slot": 621,
+       "cap": 0,
+       "no_cash": 0,
+       "no_exit": 0
+      },
+      "fill_rate_vs_candidates": 0.4436,
+      "mean_net": -0.2503,
+      "sd": 1.7098,
+      "win_rate": 0.4136,
+      "pnl_per_candidate": -0.023757,
+      "pnl_per_sent": -0.053559,
+      "pnl_per_filled": -0.053559,
+      "mean_net_per_candidate_pct": -0.111,
+      "mean_net_capital_weighted": -0.232,
+      "total_pnl": -63.5741,
+      "equity_end": 36.4259,
+      "portfolio_return_pct": -63.5741,
+      "realized_mdd_pct": 63.8554,
+      "mtm_mdd_pct": 63.9608,
+      "mtm_min": 36.3897,
+      "mtm_points": 14420,
+      "avg_notional": 23.0881,
+      "total_notional": 27405.5855,
+      "profit_factor": 0.762,
+      "n_symbols": 140,
+      "hold_median_min": 8.0,
+      "n_invalid_no_exit": 0
+     }
+    },
+    "lr_top25": {
+     "old": {
+      "n_candidates": 5166,
+      "n_sent": 5166,
+      "n_filled": 1228,
+      "fill_rate": 0.2377,
+      "mean_net": -0.2354,
+      "sd": 1.6812,
+      "win_rate": 0.4194,
+      "net_per_sent": -0.056,
+      "equity_end": 37.4073,
+      "portfolio_return_pct": -62.5927,
+      "mdd_pct": 63.0708,
+      "n_symbols": 154,
+      "skipped": {
+       "slot": 2951,
+       "cooldown": 987,
+       "cap": 0,
+       "nots": false
+      }
+     },
+     "new": {
+      "n_candidates": 5166,
+      "n_filled": 1228,
+      "n_virtual_sent": 1228,
+      "n_real_sent": 0,
+      "send_mode": "VIRTUAL_REPLAY",
+      "n_settled": 1228,
+      "n_open": 0,
+      "n_policy_selected": 5166,
+      "gates": {
+       "cooldown": 987,
+       "slot": 2951,
+       "cap": 0,
+       "no_cash": 0,
+       "no_exit": 0
+      },
+      "fill_rate_vs_candidates": 0.2377,
+      "mean_net": -0.2354,
+      "sd": 1.6812,
+      "win_rate": 0.4194,
+      "pnl_per_candidate": -0.012107,
+      "pnl_per_sent": -0.050932,
+      "pnl_per_filled": -0.050932,
+      "mean_net_per_candidate_pct": -0.056,
+      "mean_net_capital_weighted": -0.2316,
+      "total_pnl": -62.5439,
+      "equity_end": 37.4561,
+      "portfolio_return_pct": -62.5439,
+      "realized_mdd_pct": 63.025,
+      "mtm_mdd_pct": 63.2671,
+      "mtm_min": 37.4189,
+      "mtm_points": 14421,
+      "avg_notional": 21.9893,
+      "total_notional": 27002.8486,
+      "profit_factor": 0.757,
+      "n_symbols": 154,
+      "hold_median_min": 14.0,
+      "n_invalid_no_exit": 0
+     }
+    }
+   },
+   "notional_gap": {
+    "n": 814,
+    "mean_abs_diff": 0.183676,
+    "mean_rel_diff": 0.006987,
+    "max_abs_diff": 1.210446,
+    "top": [
+     {
+      "symbol": "KRW-BREV",
+      "entry_ts": 1793306880,
+      "old": 20.848639,
+      "new": 19.638193
+     },
+     {
+      "symbol": "KRW-DOGE",
+      "entry_ts": 1792774860,
+      "old": 28.919337,
+      "new": 30.081573
+     },
+     {
+      "symbol": "KRW-QUID",
+      "entry_ts": 1793308860,
+      "old": 21.226171,
+      "new": 20.122408
+     },
+     {
+      "symbol": "KRW-ZK",
+      "entry_ts": 1793061960,
+      "old": 25.690845,
+      "new": 24.752496
+     },
+     {
+      "symbol": "KRW-XLM",
+      "entry_ts": 1792785660,
+      "old": 27.833514,
+      "new": 26.916492
+     }
+    ],
+    "old_equity_end": 61.0431,
+    "new_equity_end": 61.0141
+   },
+   "combined_actual_fills_by_pattern": {
+    "B_GEN3": {
+     "n": 291,
+     "pnl": -12.2512,
+     "notional": 7657.0082,
+     "win_rate": 0.4364,
+     "mean_net": -0.16
+    },
+    "P3_REL_STRENGTH": {
+     "n": 241,
+     "pnl": -2.6442,
+     "notional": 6548.0115,
+     "win_rate": 0.4855,
+     "mean_net": -0.0404
+    },
+    "P2_PULLBACK": {
+     "n": 161,
+     "pnl": -13.0796,
+     "notional": 4367.6947,
+     "win_rate": 0.3913,
+     "mean_net": -0.2995
+    },
+    "P4_SQUEEZE_BREAKOUT": {
+     "n": 63,
+     "pnl": -7.289,
+     "notional": 1728.2863,
+     "win_rate": 0.3175,
+     "mean_net": -0.4217
+    },
+    "P1_QUIET_BOTTOM": {
+     "n": 53,
+     "pnl": -3.6798,
+     "notional": 1446.459,
+     "win_rate": 0.4151,
+     "mean_net": -0.2544
+    },
+    "P5_QB_REL": {
+     "n": 5,
+     "pnl": -0.0421,
+     "notional": 128.7742,
+     "win_rate": 0.4,
+     "mean_net": -0.0327
+    }
+   }
+  },
+  {
+   "name": "F3",
+   "windows": {
+    "name": "F3",
+    "train": [
+     "2026-08-24",
+     "2026-10-19"
+    ],
+    "val": [
+     "2026-10-20",
+     "2026-11-03"
+    ],
+    "oos": [
+     "2026-11-04",
+     "2026-11-13"
+    ]
+   },
+   "n_train": 82428,
+   "n_val": 19831,
+   "n_oos": 10466,
+   "validation": {
+    "n": 19831,
+    "thr_q90": 0.43557,
+    "thr_q75": 0.25327,
+    "auc_tr": 0.7297,
+    "p_hit2_60": 0.2296
+   },
+   "dup": {
+    "n_rows": 10466,
+    "n_unique_events": 9996,
+    "n_multi_event": 459,
+    "n_duplicate_rows": 470,
+    "dup_share": 0.0449,
+    "p5_rows": 496,
+    "p5_also_p1": 418,
+    "top_combos": [
+     {
+      "patterns": [
+       "P1_QUIET_BOTTOM",
+       "P5_QB_REL"
+      ],
+      "n": 407
+     },
+     {
+      "patterns": [
+       "P3_REL_STRENGTH",
+       "P4_SQUEEZE_BREAKOUT"
+      ],
+      "n": 39
+     },
+     {
+      "patterns": [
+       "P1_QUIET_BOTTOM",
+       "P4_SQUEEZE_BREAKOUT",
+       "P5_QB_REL"
+      ],
+      "n": 7
+     },
+     {
+      "patterns": [
+       "P1_QUIET_BOTTOM",
+       "P3_REL_STRENGTH",
+       "P5_QB_REL"
+      ],
+      "n": 3
+     },
+     {
+      "patterns": [
+       "P1_QUIET_BOTTOM",
+       "P2_PULLBACK",
+       "P5_QB_REL"
+      ],
+      "n": 1
+     },
+     {
+      "patterns": [
+       "P4_SQUEEZE_BREAKOUT",
+       "P5_QB_REL"
+      ],
+      "n": 1
+     },
+     {
+      "patterns": [
+       "B_GEN3",
+       "P1_QUIET_BOTTOM"
+      ],
+      "n": 1
+     }
+    ]
+   },
+   "results": {
+    "all_patterns": {
+     "old": {
+      "n_candidates": 10466,
+      "n_sent": 10466,
+      "n_filled": 653,
+      "fill_rate": 0.0624,
+      "mean_net": -0.3809,
+      "sd": 1.4365,
+      "win_rate": 0.3553,
+      "net_per_sent": -0.0238,
+      "equity_end": 43.2994,
+      "portfolio_return_pct": -56.7006,
+      "mdd_pct": 57.2155,
+      "n_symbols": 139,
+      "skipped": {
+       "slot": 9366,
+       "cooldown": 447,
+       "cap": 0,
+       "nots": false
+      }
+     },
+     "new": {
+      "n_candidates": 10466,
+      "n_filled": 653,
+      "n_virtual_sent": 653,
+      "n_real_sent": 0,
+      "send_mode": "VIRTUAL_REPLAY",
+      "n_settled": 653,
+      "n_open": 0,
+      "n_policy_selected": 10466,
+      "gates": {
+       "cooldown": 447,
+       "slot": 9366,
+       "cap": 0,
+       "no_cash": 0,
+       "no_exit": 0
+      },
+      "fill_rate_vs_candidates": 0.0624,
+      "mean_net": -0.3809,
+      "sd": 1.4365,
+      "win_rate": 0.3553,
+      "pnl_per_candidate": -0.005418,
+      "pnl_per_sent": -0.086834,
+      "pnl_per_filled": -0.086834,
+      "mean_net_per_candidate_pct": -0.0238,
+      "mean_net_capital_weighted": -0.3678,
+      "total_pnl": -56.7028,
+      "equity_end": 43.2972,
+      "portfolio_return_pct": -56.7028,
+      "realized_mdd_pct": 57.2162,
+      "mtm_mdd_pct": 57.2743,
+      "mtm_min": 43.2094,
+      "mtm_points": 14519,
+      "avg_notional": 23.6062,
+      "total_notional": 15414.8444,
+      "profit_factor": 0.575,
+      "n_symbols": 139,
+      "hold_median_min": 56.0,
+      "n_invalid_no_exit": 0
+     }
+    },
+    "p1_p5_only": {
+     "old": {
+      "n_candidates": 6101,
+      "n_sent": 6101,
+      "n_filled": 679,
+      "fill_rate": 0.1113,
+      "mean_net": -0.2852,
+      "sd": 1.4912,
+      "win_rate": 0.377,
+      "net_per_sent": -0.0317,
+      "equity_end": 51.9876,
+      "portfolio_return_pct": -48.0124,
+      "mdd_pct": 49.9989,
+      "n_symbols": 144,
+      "skipped": {
+       "slot": 4994,
+       "cooldown": 428,
+       "cap": 0,
+       "nots": false
+      }
+     },
+     "new": {
+      "n_candidates": 6101,
+      "n_filled": 679,
+      "n_virtual_sent": 679,
+      "n_real_sent": 0,
+      "send_mode": "VIRTUAL_REPLAY",
+      "n_settled": 679,
+      "n_open": 0,
+      "n_policy_selected": 6101,
+      "gates": {
+       "cooldown": 428,
+       "slot": 4994,
+       "cap": 0,
+       "no_cash": 0,
+       "no_exit": 0
+      },
+      "fill_rate_vs_candidates": 0.1113,
+      "mean_net": -0.2852,
+      "sd": 1.4912,
+      "win_rate": 0.377,
+      "pnl_per_candidate": -0.007883,
+      "pnl_per_sent": -0.070831,
+      "pnl_per_filled": -0.070831,
+      "mean_net_per_candidate_pct": -0.0317,
+      "mean_net_capital_weighted": -0.2793,
+      "total_pnl": -48.0942,
+      "equity_end": 51.9058,
+      "portfolio_return_pct": -48.0942,
+      "realized_mdd_pct": 50.0563,
+      "mtm_mdd_pct": 50.2957,
+      "mtm_min": 50.6744,
+      "mtm_points": 14448,
+      "avg_notional": 25.3569,
+      "total_notional": 17217.3418,
+      "profit_factor": 0.669,
+      "n_symbols": 144,
+      "hold_median_min": 48.0,
+      "n_invalid_no_exit": 0
+     }
+    },
+    "gen3_only": {
+     "old": {
+      "n_candidates": 4365,
+      "n_sent": 4365,
+      "n_filled": 516,
+      "fill_rate": 0.1182,
+      "mean_net": -0.2052,
+      "sd": 1.4638,
+      "win_rate": 0.4244,
+      "net_per_sent": -0.0243,
+      "equity_end": 69.8231,
+      "portfolio_return_pct": -30.1769,
+      "mdd_pct": 33.8625,
+      "n_symbols": 130,
+      "skipped": {
+       "slot": 3596,
+       "cooldown": 253,
+       "cap": 0,
+       "nots": false
+      }
+     },
+     "new": {
+      "n_candidates": 4365,
+      "n_filled": 516,
+      "n_virtual_sent": 516,
+      "n_real_sent": 0,
+      "send_mode": "VIRTUAL_REPLAY",
+      "n_settled": 516,
+      "n_open": 0,
+      "n_policy_selected": 4365,
+      "gates": {
+       "cooldown": 253,
+       "slot": 3596,
+       "cap": 0,
+       "no_cash": 0,
+       "no_exit": 0
+      },
+      "fill_rate_vs_candidates": 0.1182,
+      "mean_net": -0.2052,
+      "sd": 1.4638,
+      "win_rate": 0.4244,
+      "pnl_per_candidate": -0.006967,
+      "pnl_per_sent": -0.05894,
+      "pnl_per_filled": -0.05894,
+      "mean_net_per_candidate_pct": -0.0243,
+      "mean_net_capital_weighted": -0.2006,
+      "total_pnl": -30.413,
+      "equity_end": 69.587,
+      "portfolio_return_pct": -30.413,
+      "realized_mdd_pct": 33.9955,
+      "mtm_mdd_pct": 34.5362,
+      "mtm_min": 68.315,
+      "mtm_points": 14411,
+      "avg_notional": 29.3775,
+      "total_notional": 15158.8141,
+      "profit_factor": 0.743,
+      "n_symbols": 130,
+      "hold_median_min": 68.5,
+      "n_invalid_no_exit": 0
+     }
+    },
+    "combined_actual": {
+     "old": {
+      "n_candidates": 10466,
+      "n_sent": 10466,
+      "n_filled": 653,
+      "fill_rate": 0.0624,
+      "mean_net": -0.3809,
+      "sd": 1.4365,
+      "win_rate": 0.3553,
+      "net_per_sent": -0.0238,
+      "equity_end": 43.2994,
+      "portfolio_return_pct": -56.7006,
+      "mdd_pct": 57.2155,
+      "n_symbols": 139,
+      "skipped": {
+       "slot": 9366,
+       "cooldown": 447,
+       "cap": 0,
+       "nots": false
+      }
+     },
+     "new": {
+      "n_candidates": 10466,
+      "n_filled": 653,
+      "n_virtual_sent": 653,
+      "n_real_sent": 0,
+      "send_mode": "VIRTUAL_REPLAY",
+      "n_settled": 653,
+      "n_open": 0,
+      "n_policy_selected": 10466,
+      "gates": {
+       "cooldown": 447,
+       "slot": 9366,
+       "cap": 0,
+       "no_cash": 0,
+       "no_exit": 0
+      },
+      "fill_rate_vs_candidates": 0.0624,
+      "mean_net": -0.3809,
+      "sd": 1.4365,
+      "win_rate": 0.3553,
+      "pnl_per_candidate": -0.005418,
+      "pnl_per_sent": -0.086834,
+      "pnl_per_filled": -0.086834,
+      "mean_net_per_candidate_pct": -0.0238,
+      "mean_net_capital_weighted": -0.3678,
+      "total_pnl": -56.7028,
+      "equity_end": 43.2972,
+      "portfolio_return_pct": -56.7028,
+      "realized_mdd_pct": 57.2162,
+      "mtm_mdd_pct": 57.2743,
+      "mtm_min": 43.2094,
+      "mtm_points": 14519,
+      "avg_notional": 23.6062,
+      "total_notional": 15414.8444,
+      "profit_factor": 0.575,
+      "n_symbols": 139,
+      "hold_median_min": 56.0,
+      "n_invalid_no_exit": 0
+     }
+    },
+    "combined_dedup": {
+     "old": {
+      "n_candidates": 9996,
+      "n_sent": 9996,
+      "n_filled": 653,
+      "fill_rate": 0.0653,
+      "mean_net": -0.3809,
+      "sd": 1.4365,
+      "win_rate": 0.3553,
+      "net_per_sent": -0.0249,
+      "equity_end": 43.2994,
+      "portfolio_return_pct": -56.7006,
+      "mdd_pct": 57.2155,
+      "n_symbols": 139,
+      "skipped": {
+       "slot": 8930,
+       "cooldown": 413,
+       "cap": 0,
+       "nots": false
+      }
+     },
+     "new": {
+      "n_candidates": 9996,
+      "n_filled": 653,
+      "n_virtual_sent": 653,
+      "n_real_sent": 0,
+      "send_mode": "VIRTUAL_REPLAY",
+      "n_settled": 653,
+      "n_open": 0,
+      "n_policy_selected": 9996,
+      "gates": {
+       "cooldown": 413,
+       "slot": 8930,
+       "cap": 0,
+       "no_cash": 0,
+       "no_exit": 0
+      },
+      "fill_rate_vs_candidates": 0.0653,
+      "mean_net": -0.3809,
+      "sd": 1.4365,
+      "win_rate": 0.3553,
+      "pnl_per_candidate": -0.005673,
+      "pnl_per_sent": -0.086834,
+      "pnl_per_filled": -0.086834,
+      "mean_net_per_candidate_pct": -0.0249,
+      "mean_net_capital_weighted": -0.3678,
+      "total_pnl": -56.7028,
+      "equity_end": 43.2972,
+      "portfolio_return_pct": -56.7028,
+      "realized_mdd_pct": 57.2162,
+      "mtm_mdd_pct": 57.2743,
+      "mtm_min": 43.2094,
+      "mtm_points": 14519,
+      "avg_notional": 23.6062,
+      "total_notional": 15414.8444,
+      "profit_factor": 0.575,
+      "n_symbols": 139,
+      "hold_median_min": 56.0,
+      "n_invalid_no_exit": 0
+     }
+    },
+    "lr_top10": {
+     "old": {
+      "n_candidates": 553,
+      "n_sent": 553,
+      "n_filled": 357,
+      "fill_rate": 0.6456,
+      "mean_net": -0.4294,
+      "sd": 1.6748,
+      "win_rate": 0.3613,
+      "net_per_sent": -0.2772,
+      "equity_end": 59.6371,
+      "portfolio_return_pct": -40.3629,
+      "mdd_pct": 42.0416,
+      "n_symbols": 73,
+      "skipped": {
+       "slot": 9,
+       "cooldown": 187,
+       "cap": 0,
+       "nots": false
+      }
+     },
+     "new": {
+      "n_candidates": 553,
+      "n_filled": 357,
+      "n_virtual_sent": 357,
+      "n_real_sent": 0,
+      "send_mode": "VIRTUAL_REPLAY",
+      "n_settled": 357,
+      "n_open": 0,
+      "n_policy_selected": 553,
+      "gates": {
+       "cooldown": 187,
+       "slot": 9,
+       "cap": 0,
+       "no_cash": 0,
+       "no_exit": 0
+      },
+      "fill_rate_vs_candidates": 0.6456,
+      "mean_net": -0.4294,
+      "sd": 1.6748,
+      "win_rate": 0.3613,
+      "pnl_per_candidate": -0.072971,
+      "pnl_per_sent": -0.113033,
+      "pnl_per_filled": -0.113033,
+      "mean_net_per_candidate_pct": -0.2772,
+      "mean_net_capital_weighted": -0.4341,
+      "total_pnl": -40.3528,
+      "equity_end": 59.6472,
+      "portfolio_return_pct": -40.3528,
+      "realized_mdd_pct": 42.0305,
+      "mtm_mdd_pct": 42.1896,
+      "mtm_min": 57.8715,
+      "mtm_points": 14197,
+      "avg_notional": 26.0403,
+      "total_notional": 9296.4042,
+      "profit_factor": 0.597,
+      "n_symbols": 73,
+      "hold_median_min": 5.0,
+      "n_invalid_no_exit": 0
+     }
+    },
+    "lr_top25": {
+     "old": {
+      "n_candidates": 1749,
+      "n_sent": 1749,
+      "n_filled": 818,
+      "fill_rate": 0.4677,
+      "mean_net": -0.3384,
+      "sd": 1.6531,
+      "win_rate": 0.3814,
+      "net_per_sent": -0.1583,
+      "equity_end": 39.2308,
+      "portfolio_return_pct": -60.7692,
+      "mdd_pct": 62.4553,
+      "n_symbols": 123,
+      "skipped": {
+       "slot": 487,
+       "cooldown": 444,
+       "cap": 0,
+       "nots": false
+      }
+     },
+     "new": {
+      "n_candidates": 1749,
+      "n_filled": 818,
+      "n_virtual_sent": 818,
+      "n_real_sent": 0,
+      "send_mode": "VIRTUAL_REPLAY",
+      "n_settled": 818,
+      "n_open": 0,
+      "n_policy_selected": 1749,
+      "gates": {
+       "cooldown": 444,
+       "slot": 487,
+       "cap": 0,
+       "no_cash": 0,
+       "no_exit": 0
+      },
+      "fill_rate_vs_candidates": 0.4677,
+      "mean_net": -0.3384,
+      "sd": 1.6531,
+      "win_rate": 0.3814,
+      "pnl_per_candidate": -0.034713,
+      "pnl_per_sent": -0.074222,
+      "pnl_per_filled": -0.074222,
+      "mean_net_per_candidate_pct": -0.1583,
+      "mean_net_capital_weighted": -0.3196,
+      "total_pnl": -60.7137,
+      "equity_end": 39.2863,
+      "portfolio_return_pct": -60.7137,
+      "realized_mdd_pct": 62.4143,
+      "mtm_mdd_pct": 62.6958,
+      "mtm_min": 38.8779,
+      "mtm_points": 14367,
+      "avg_notional": 23.2205,
+      "total_notional": 18994.3331,
+      "profit_factor": 0.677,
+      "n_symbols": 123,
+      "hold_median_min": 14.0,
+      "n_invalid_no_exit": 0
+     }
+    }
+   },
+   "notional_gap": {
+    "n": 653,
+    "mean_abs_diff": 0.163008,
+    "mean_rel_diff": 0.006975,
+    "max_abs_diff": 1.62686,
+    "top": [
+     {
+      "symbol": "KRW-AXIS",
+      "entry_ts": 1793860500,
+      "old": 30.412216,
+      "new": 28.785356
+     },
+     {
+      "symbol": "KRW-EDGE",
+      "entry_ts": 1793860380,
+      "old": 30.75984,
+      "new": 29.28317
+     },
+     {
+      "symbol": "KRW-XTZ",
+      "entry_ts": 1793853780,
+      "old": 30.23988,
+      "new": 31.560694
+     },
+     {
+      "symbol": "KRW-MPLX",
+      "entry_ts": 1793860020,
+      "old": 30.935139,
+      "new": 29.789593
+     },
+     {
+      "symbol": "KRW-AXIS",
+      "entry_ts": 1793855880,
+      "old": 30.585534,
+      "new": 31.456599
+     }
+    ],
+    "old_equity_end": 43.2994,
+    "new_equity_end": 43.2972
+   },
+   "combined_actual_fills_by_pattern": {
+    "B_GEN3": {
+     "n": 250,
+     "pnl": -14.6124,
+     "notional": 5627.8739,
+     "win_rate": 0.404,
+     "mean_net": -0.2596
+    },
+    "P3_REL_STRENGTH": {
+     "n": 156,
+     "pnl": -20.35,
+     "notional": 3756.0899,
+     "win_rate": 0.3077,
+     "mean_net": -0.5418
+    },
+    "P2_PULLBACK": {
+     "n": 126,
+     "pnl": -10.5164,
+     "notional": 3006.5966,
+     "win_rate": 0.3333,
+     "mean_net": -0.3498
+    },
+    "P4_SQUEEZE_BREAKOUT": {
+     "n": 72,
+     "pnl": -5.5265,
+     "notional": 1775.9321,
+     "win_rate": 0.3333,
+     "mean_net": -0.3112
+    },
+    "P1_QUIET_BOTTOM": {
+     "n": 47,
+     "pnl": -5.8398,
+     "notional": 1190.2259,
+     "win_rate": 0.3404,
+     "mean_net": -0.4906
+    },
+    "P5_QB_REL": {
+     "n": 2,
+     "pnl": 0.1422,
+     "notional": 58.1259,
+     "win_rate": 0.5,
+     "mean_net": 0.2447
+    }
+   }
+  },
+  {
+   "name": "F4",
+   "windows": {
+    "name": "F4",
+    "train": [
+     "2026-08-24",
+     "2026-11-03"
+    ],
+    "val": [
+     "2026-11-04",
+     "2026-11-13"
+    ],
+    "oos": [
+     "2026-11-14",
+     "2026-11-21"
+    ]
+   },
+   "n_train": 102259,
+   "n_val": 10466,
+   "n_oos": 10245,
+   "validation": {
+    "n": 10466,
+    "thr_q90": 0.31928,
+    "thr_q75": 0.21346,
+    "auc_tr": 0.7374,
+    "p_hit2_60": 0.1877
+   },
+   "dup": {
+    "n_rows": 10245,
+    "n_unique_events": 9819,
+    "n_multi_event": 420,
+    "n_duplicate_rows": 426,
+    "dup_share": 0.0416,
+    "p5_rows": 455,
+    "p5_also_p1": 395,
+    "top_combos": [
+     {
+      "patterns": [
+       "P1_QUIET_BOTTOM",
+       "P5_QB_REL"
+      ],
+      "n": 389
+     },
+     {
+      "patterns": [
+       "P3_REL_STRENGTH",
+       "P4_SQUEEZE_BREAKOUT"
+      ],
+      "n": 23
+     },
+     {
+      "patterns": [
+       "P1_QUIET_BOTTOM",
+       "P3_REL_STRENGTH",
+       "P5_QB_REL"
+      ],
+      "n": 2
+     },
+     {
+      "patterns": [
+       "P1_QUIET_BOTTOM",
+       "P2_PULLBACK",
+       "P5_QB_REL"
+      ],
+      "n": 2
+     },
+     {
+      "patterns": [
+       "B_GEN3",
+       "P1_QUIET_BOTTOM"
+      ],
+      "n": 2
+     },
+     {
+      "patterns": [
+       "P1_QUIET_BOTTOM",
+       "P4_SQUEEZE_BREAKOUT",
+       "P5_QB_REL"
+      ],
+      "n": 2
+     }
+    ]
+   },
+   "results": {
+    "all_patterns": {
+     "old": {
+      "n_candidates": 10245,
+      "n_sent": 10245,
+      "n_filled": 590,
+      "fill_rate": 0.0576,
+      "mean_net": -0.2389,
+      "sd": 1.539,
+      "win_rate": 0.4068,
+      "net_per_sent": -0.0138,
+      "equity_end": 62.0206,
+      "portfolio_return_pct": -37.9794,
+      "mdd_pct": 39.2841,
+      "n_symbols": 145,
+      "skipped": {
+       "slot": 9184,
+       "cooldown": 471,
+       "cap": 0,
+       "nots": false
+      }
+     },
+     "new": {
+      "n_candidates": 10245,
+      "n_filled": 590,
+      "n_virtual_sent": 590,
+      "n_real_sent": 0,
+      "send_mode": "VIRTUAL_REPLAY",
+      "n_settled": 590,
+      "n_open": 0,
+      "n_policy_selected": 10245,
+      "gates": {
+       "cooldown": 471,
+       "slot": 9184,
+       "cap": 0,
+       "no_cash": 0,
+       "no_exit": 0
+      },
+      "fill_rate_vs_candidates": 0.0576,
+      "mean_net": -0.2389,
+      "sd": 1.539,
+      "win_rate": 0.4068,
+      "pnl_per_candidate": -0.003721,
+      "pnl_per_sent": -0.064612,
+      "pnl_per_filled": -0.064612,
+      "mean_net_per_candidate_pct": -0.0138,
+      "mean_net_capital_weighted": -0.2553,
+      "total_pnl": -38.1212,
+      "equity_end": 61.8788,
+      "portfolio_return_pct": -38.1212,
+      "realized_mdd_pct": 39.4045,
+      "mtm_mdd_pct": 39.5562,
+      "mtm_min": 60.6037,
+      "mtm_points": 11519,
+      "avg_notional": 25.3051,
+      "total_notional": 14930.0214,
+      "profit_factor": 0.701,
+      "n_symbols": 145,
+      "hold_median_min": 49.0,
+      "n_invalid_no_exit": 0
+     }
+    },
+    "p1_p5_only": {
+     "old": {
+      "n_candidates": 5548,
+      "n_sent": 5548,
+      "n_filled": 620,
+      "fill_rate": 0.1118,
+      "mean_net": -0.2198,
+      "sd": 1.5487,
+      "win_rate": 0.4,
+      "net_per_sent": -0.0246,
+      "equity_end": 62.9618,
+      "portfolio_return_pct": -37.0382,
+      "mdd_pct": 39.5479,
+      "n_symbols": 138,
+      "skipped": {
+       "slot": 4513,
+       "cooldown": 415,
+       "cap": 0,
+       "nots": false
+      }
+     },
+     "new": {
+      "n_candidates": 5548,
+      "n_filled": 620,
+      "n_virtual_sent": 620,
+      "n_real_sent": 0,
+      "send_mode": "VIRTUAL_REPLAY",
+      "n_settled": 620,
+      "n_open": 0,
+      "n_policy_selected": 5548,
+      "gates": {
+       "cooldown": 415,
+       "slot": 4513,
+       "cap": 0,
+       "no_cash": 0,
+       "no_exit": 0
+      },
+      "fill_rate_vs_candidates": 0.1118,
+      "mean_net": -0.2198,
+      "sd": 1.5487,
+      "win_rate": 0.4,
+      "pnl_per_candidate": -0.006674,
+      "pnl_per_sent": -0.059725,
+      "pnl_per_filled": -0.059725,
+      "mean_net_per_candidate_pct": -0.0246,
+      "mean_net_capital_weighted": -0.2406,
+      "total_pnl": -37.0296,
+      "equity_end": 62.9704,
+      "portfolio_return_pct": -37.0296,
+      "realized_mdd_pct": 39.4961,
+      "mtm_mdd_pct": 39.8421,
+      "mtm_min": 60.317,
+      "mtm_points": 11519,
+      "avg_notional": 24.8283,
+      "total_notional": 15393.5295,
+      "profit_factor": 0.717,
+      "n_symbols": 138,
+      "hold_median_min": 39.0,
+      "n_invalid_no_exit": 0
+     }
+    },
+    "gen3_only": {
+     "old": {
+      "n_candidates": 4697,
+      "n_sent": 4697,
+      "n_filled": 447,
+      "fill_rate": 0.0952,
+      "mean_net": -0.2406,
+      "sd": 1.4905,
+      "win_rate": 0.4161,
+      "net_per_sent": -0.0229,
+      "equity_end": 69.4744,
+      "portfolio_return_pct": -30.5256,
+      "mdd_pct": 32.5427,
+      "n_symbols": 133,
+      "skipped": {
+       "slot": 4018,
+       "cooldown": 232,
+       "cap": 0,
+       "nots": false
+      }
+     },
+     "new": {
+      "n_candidates": 4697,
+      "n_filled": 447,
+      "n_virtual_sent": 447,
+      "n_real_sent": 0,
+      "send_mode": "VIRTUAL_REPLAY",
+      "n_settled": 447,
+      "n_open": 0,
+      "n_policy_selected": 4697,
+      "gates": {
+       "cooldown": 232,
+       "slot": 4018,
+       "cap": 0,
+       "no_cash": 0,
+       "no_exit": 0
+      },
+      "fill_rate_vs_candidates": 0.0952,
+      "mean_net": -0.2406,
+      "sd": 1.4905,
+      "win_rate": 0.4161,
+      "pnl_per_candidate": -0.006522,
+      "pnl_per_sent": -0.068531,
+      "pnl_per_filled": -0.068531,
+      "mean_net_per_candidate_pct": -0.0229,
+      "mean_net_capital_weighted": -0.2624,
+      "total_pnl": -30.6334,
+      "equity_end": 69.3666,
+      "portfolio_return_pct": -30.6334,
+      "realized_mdd_pct": 32.6237,
+      "mtm_mdd_pct": 33.4013,
+      "mtm_min": 66.5987,
+      "mtm_points": 11516,
+      "avg_notional": 26.1168,
+      "total_notional": 11674.2256,
+      "profit_factor": 0.683,
+      "n_symbols": 133,
+      "hold_median_min": 62.0,
+      "n_invalid_no_exit": 0
+     }
+    },
+    "combined_actual": {
+     "old": {
+      "n_candidates": 10245,
+      "n_sent": 10245,
+      "n_filled": 590,
+      "fill_rate": 0.0576,
+      "mean_net": -0.2389,
+      "sd": 1.539,
+      "win_rate": 0.4068,
+      "net_per_sent": -0.0138,
+      "equity_end": 62.0206,
+      "portfolio_return_pct": -37.9794,
+      "mdd_pct": 39.2841,
+      "n_symbols": 145,
+      "skipped": {
+       "slot": 9184,
+       "cooldown": 471,
+       "cap": 0,
+       "nots": false
+      }
+     },
+     "new": {
+      "n_candidates": 10245,
+      "n_filled": 590,
+      "n_virtual_sent": 590,
+      "n_real_sent": 0,
+      "send_mode": "VIRTUAL_REPLAY",
+      "n_settled": 590,
+      "n_open": 0,
+      "n_policy_selected": 10245,
+      "gates": {
+       "cooldown": 471,
+       "slot": 9184,
+       "cap": 0,
+       "no_cash": 0,
+       "no_exit": 0
+      },
+      "fill_rate_vs_candidates": 0.0576,
+      "mean_net": -0.2389,
+      "sd": 1.539,
+      "win_rate": 0.4068,
+      "pnl_per_candidate": -0.003721,
+      "pnl_per_sent": -0.064612,
+      "pnl_per_filled": -0.064612,
+      "mean_net_per_candidate_pct": -0.0138,
+      "mean_net_capital_weighted": -0.2553,
+      "total_pnl": -38.1212,
+      "equity_end": 61.8788,
+      "portfolio_return_pct": -38.1212,
+      "realized_mdd_pct": 39.4045,
+      "mtm_mdd_pct": 39.5562,
+      "mtm_min": 60.6037,
+      "mtm_points": 11519,
+      "avg_notional": 25.3051,
+      "total_notional": 14930.0214,
+      "profit_factor": 0.701,
+      "n_symbols": 145,
+      "hold_median_min": 49.0,
+      "n_invalid_no_exit": 0
+     }
+    },
+    "combined_dedup": {
+     "old": {
+      "n_candidates": 9819,
+      "n_sent": 9819,
+      "n_filled": 590,
+      "fill_rate": 0.0601,
+      "mean_net": -0.2389,
+      "sd": 1.539,
+      "win_rate": 0.4068,
+      "net_per_sent": -0.0144,
+      "equity_end": 62.0206,
+      "portfolio_return_pct": -37.9794,
+      "mdd_pct": 39.2841,
+      "n_symbols": 145,
+      "skipped": {
+       "slot": 8798,
+       "cooldown": 431,
+       "cap": 0,
+       "nots": false
+      }
+     },
+     "new": {
+      "n_candidates": 9819,
+      "n_filled": 590,
+      "n_virtual_sent": 590,
+      "n_real_sent": 0,
+      "send_mode": "VIRTUAL_REPLAY",
+      "n_settled": 590,
+      "n_open": 0,
+      "n_policy_selected": 9819,
+      "gates": {
+       "cooldown": 431,
+       "slot": 8798,
+       "cap": 0,
+       "no_cash": 0,
+       "no_exit": 0
+      },
+      "fill_rate_vs_candidates": 0.0601,
+      "mean_net": -0.2389,
+      "sd": 1.539,
+      "win_rate": 0.4068,
+      "pnl_per_candidate": -0.003882,
+      "pnl_per_sent": -0.064612,
+      "pnl_per_filled": -0.064612,
+      "mean_net_per_candidate_pct": -0.0144,
+      "mean_net_capital_weighted": -0.2553,
+      "total_pnl": -38.1212,
+      "equity_end": 61.8788,
+      "portfolio_return_pct": -38.1212,
+      "realized_mdd_pct": 39.4045,
+      "mtm_mdd_pct": 39.5562,
+      "mtm_min": 60.6037,
+      "mtm_points": 11519,
+      "avg_notional": 25.3051,
+      "total_notional": 14930.0214,
+      "profit_factor": 0.701,
+      "n_symbols": 145,
+      "hold_median_min": 49.0,
+      "n_invalid_no_exit": 0
+     }
+    },
+    "lr_top10": {
+     "old": {
+      "n_candidates": 1304,
+      "n_sent": 1304,
+      "n_filled": 695,
+      "fill_rate": 0.533,
+      "mean_net": -0.4333,
+      "sd": 1.6634,
+      "win_rate": 0.3626,
+      "net_per_sent": -0.231,
+      "equity_end": 36.2292,
+      "portfolio_return_pct": -63.7708,
+      "mdd_pct": 64.8987,
+      "n_symbols": 100,
+      "skipped": {
+       "slot": 147,
+       "cooldown": 462,
+       "cap": 0,
+       "nots": false
+      }
+     },
+     "new": {
+      "n_candidates": 1304,
+      "n_filled": 695,
+      "n_virtual_sent": 695,
+      "n_real_sent": 0,
+      "send_mode": "VIRTUAL_REPLAY",
+      "n_settled": 695,
+      "n_open": 0,
+      "n_policy_selected": 1304,
+      "gates": {
+       "cooldown": 462,
+       "slot": 147,
+       "cap": 0,
+       "no_cash": 0,
+       "no_exit": 0
+      },
+      "fill_rate_vs_candidates": 0.533,
+      "mean_net": -0.4333,
+      "sd": 1.6634,
+      "win_rate": 0.3626,
+      "pnl_per_candidate": -0.048876,
+      "pnl_per_sent": -0.091703,
+      "pnl_per_filled": -0.091703,
+      "mean_net_per_candidate_pct": -0.231,
+      "mean_net_capital_weighted": -0.442,
+      "total_pnl": -63.7339,
+      "equity_end": 36.2661,
+      "portfolio_return_pct": -63.7339,
+      "realized_mdd_pct": 64.8719,
+      "mtm_mdd_pct": 64.8387,
+      "mtm_min": 35.5328,
+      "mtm_points": 11469,
+      "avg_notional": 20.7482,
+      "total_notional": 14420.0206,
+      "profit_factor": 0.588,
+      "n_symbols": 100,
+      "hold_median_min": 7.0,
+      "n_invalid_no_exit": 0
+     }
+    },
+    "lr_top25": {
+     "old": {
+      "n_candidates": 2980,
+      "n_sent": 2980,
+      "n_filled": 811,
+      "fill_rate": 0.2721,
+      "mean_net": -0.2736,
+      "sd": 1.6537,
+      "win_rate": 0.4032,
+      "net_per_sent": -0.0744,
+      "equity_end": 47.1349,
+      "portfolio_return_pct": -52.8651,
+      "mdd_pct": 54.538,
+      "n_symbols": 131,
+      "skipped": {
+       "slot": 1592,
+       "cooldown": 577,
+       "cap": 0,
+       "nots": false
+      }
+     },
+     "new": {
+      "n_candidates": 2980,
+      "n_filled": 811,
+      "n_virtual_sent": 811,
+      "n_real_sent": 0,
+      "send_mode": "VIRTUAL_REPLAY",
+      "n_settled": 811,
+      "n_open": 0,
+      "n_policy_selected": 2980,
+      "gates": {
+       "cooldown": 577,
+       "slot": 1592,
+       "cap": 0,
+       "no_cash": 0,
+       "no_exit": 0
+      },
+      "fill_rate_vs_candidates": 0.2721,
+      "mean_net": -0.2736,
+      "sd": 1.6537,
+      "win_rate": 0.4032,
+      "pnl_per_candidate": -0.01774,
+      "pnl_per_sent": -0.065186,
+      "pnl_per_filled": -0.065186,
+      "mean_net_per_candidate_pct": -0.0744,
+      "mean_net_capital_weighted": -0.2993,
+      "total_pnl": -52.8661,
+      "equity_end": 47.1339,
+      "portfolio_return_pct": -52.8661,
+      "realized_mdd_pct": 54.536,
+      "mtm_mdd_pct": 54.7415,
+      "mtm_min": 45.2585,
+      "mtm_points": 11486,
+      "avg_notional": 21.7796,
+      "total_notional": 17663.2501,
+      "profit_factor": 0.69,
+      "n_symbols": 131,
+      "hold_median_min": 17.0,
+      "n_invalid_no_exit": 0
+     }
+    }
+   },
+   "notional_gap": {
+    "n": 590,
+    "mean_abs_diff": 0.175571,
+    "mean_rel_diff": 0.007014,
+    "max_abs_diff": 0.852611,
+    "top": [
+     {
+      "symbol": "KRW-SYRUP",
+      "entry_ts": 1795194600,
+      "old": 21.570351,
+      "new": 20.717739
+     },
+     {
+      "symbol": "KRW-USDT",
+      "entry_ts": 1794833940,
+      "old": 27.094317,
+      "new": 26.249195
+     },
+     {
+      "symbol": "KRW-DOS",
+      "entry_ts": 1794672000,
+      "old": 30.171756,
+      "new": 29.336586
+     },
+     {
+      "symbol": "KRW-ENA",
+      "entry_ts": 1795013100,
+      "old": 25.133874,
+      "new": 25.840412
+     },
+     {
+      "symbol": "KRW-META2",
+      "entry_ts": 1795016160,
+      "old": 24.991449,
+      "new": 24.31223
+     }
+    ],
+    "old_equity_end": 62.0206,
+    "new_equity_end": 61.8788
+   },
+   "combined_actual_fills_by_pattern": {
+    "B_GEN3": {
+     "n": 197,
+     "pnl": -12.1604,
+     "notional": 5003.2773,
+     "win_rate": 0.4365,
+     "mean_net": -0.243
+    },
+    "P3_REL_STRENGTH": {
+     "n": 173,
+     "pnl": -11.6567,
+     "notional": 4380.9617,
+     "win_rate": 0.3873,
+     "mean_net": -0.2661
+    },
+    "P2_PULLBACK": {
+     "n": 121,
+     "pnl": -7.9917,
+     "notional": 3028.5792,
+     "win_rate": 0.405,
+     "mean_net": -0.2639
+    },
+    "P1_QUIET_BOTTOM": {
+     "n": 49,
+     "pnl": -3.1554,
+     "notional": 1236.4262,
+     "win_rate": 0.4082,
+     "mean_net": -0.2552
+    },
+    "P4_SQUEEZE_BREAKOUT": {
+     "n": 48,
+     "pnl": -2.3145,
+     "notional": 1231.2251,
+     "win_rate": 0.375,
+     "mean_net": -0.188
+    },
+    "P5_QB_REL": {
+     "n": 2,
+     "pnl": -0.8424,
+     "notional": 49.5519,
+     "win_rate": 0.0,
+     "mean_net": -1.7
+    }
+   }
+  }
+ ],
+ "verify": {
+  "n_tests": 13,
+  "n_pass": 13,
+  "n_fail": 0,
+  "path": "<WORKSPACE>/research/test_results/verify_p79_track_c_20261123.json"
+ },
+ "files": {
+  "engine": "<WORKSPACE>/research/.p79_track_c/p79c_portfolio.py",
+  "scan": "<WORKSPACE>/research/.p79_track_c/p79c_scan.py",
+  "run": "<WORKSPACE>/research/.p79_track_c/p79c_run.py",
+  "verify": "<WORKSPACE>/research/.p79_track_c/p79c_verify.py",
+  "scan_parquet": "<WORKSPACE>/research/.p79_track_c/out/scan_UP90.parquet",
+  "paths": "<WORKSPACE>/research/.p79_track_c/out/paths_UP90.npy",
+  "ledger_f1": "<WORKSPACE>/research/.p79_track_c/out/ledger_F1_all.json",
+  "folds_json": "<WORKSPACE>/research/.p79_track_c/out/p79c_folds.json",
+  "patch": "<WORKSPACE>/research/.p79_track_c/PATCH_portfolio.md"
+ }
+}

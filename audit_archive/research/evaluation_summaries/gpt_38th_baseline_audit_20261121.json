@@ -1,0 +1,366 @@
+{
+  "schema": 1,
+  "kind": "gpt_38th_baseline_audit",
+  "generated_at": "2026-11-21T05:10:00+09:00",
+  "basis": {
+    "measured_at": "2026-11-21T04:02~04:20+09:00",
+    "sources": [
+      "scheduled-actions/📈-업비트-모의투자-분석/state/upbit_1m.replica.db (mode=ro)",
+      "scheduled-actions/🇰🇷-한국주식-패턴-분석/state/kr_1m.db (mode=ro)",
+      "scheduled-actions/🇺🇸-미국주식-패턴-분석/state/us_1m.db (mode=ro)",
+      "scheduled-actions/🔬-자가발전-패턴-연구/state/knowledge.db (mode=ro)",
+      "scheduled-actions/🇰🇷-한국장-일간-재탐색/state/evolved_rules_kr.json (gen28)",
+      "research/knowledge.db (4순위 원장, mode=ro)"
+    ],
+    "protocol": {
+      "null_means": "미측정(모름)",
+      "zero_means": "실제로 측정된 0",
+      "raw_rows_not_hypotheses": true,
+      "surge_event_definition": "t 종가 대비 향후 60분 내 고가 +5/10/20% (1분 연속 60봉, 세션 갭 제외), 60분 내 후보 병합 = 1사건",
+      "panel_event_definition": "research_panel lab=1 행을 종목별 60분 이내 병합한 클러스터"
+    },
+    "measurement_script": "research/audit38_measure_20261121.py",
+    "delivery": "수동 파일 전달 (2026-11-21 사용자 확정 — GitHub 자동 게시·coordination 장문 게시 제외)"
+  },
+  "totals": {
+    "bars_1m": 11296093,
+    "symbols_with_candles": 5618,
+    "independent_surge_events_ge5_60m": 2741,
+    "surge_events_ge10": 605,
+    "surge_events_ge20": 160,
+    "events_with_features_panel": 249,
+    "panel_rows": 347751,
+    "panel_control_rows": 337653,
+    "raw_candidate_rows_gen28_sum": 7306868,
+    "raw_lab_candidate_rows_sum": 6102515,
+    "hypotheses_grid_unique": 272,
+    "trials_total": 5440,
+    "independent_experiments_distinct_dev": 5,
+    "dev_val_hold_oos_passed": 0,
+    "frozen_candidates": 0,
+    "prospective_shadow_signals": 35,
+    "forward_closed_trades": 433,
+    "forward_wins": 180,
+    "forward_sum_pnl_pct": -137.69,
+    "post_cost_valid_candidates": 0
+  },
+  "markets": {
+    "UP": {
+      "collection": {"bars": 1596359, "symbols": 302, "from_kst": "2026-11-09T07:02:00", "to_kst": "2026-11-21T04:02:00", "days": 13, "median_bars_per_symbol": 4179, "one_minute_gap_share_pct": 64.2},
+      "research_input": {"panel_rows": 109886, "panel_symbols": 77, "utilization_pct_of_bars": 6.88, "symbol_coverage_pct": 25.5},
+      "unanalyzed": {"symbols_not_in_panel": 225, "missing_days_panel": [], "panel_day_anomaly": "2026-11-21 1,408행(부분일)"},
+      "surge_events": {"ge5": 408, "ge10": 178, "ge20": 40},
+      "surge_events_with_60bar_history": {"ge5": 116, "ge10": 59, "ge20": 7},
+      "panel_feature_events_ge5": 172,
+      "panel_event_coverage_pct_of_ge5": 42.2,
+      "control_rows": 101379,
+      "lab1_rows": 8507,
+      "base_rate_panel": 0.0774,
+      "raw_candidate_rows_gen28": 1213127,
+      "scan_bars_gen28": 1468383,
+      "scan_bars_pct_of_db": 92.0,
+      "scan_symbols_gen28": 302,
+      "scan_train_rows": 46224,
+      "scan_test_rows": 245508,
+      "hypotheses_tested_gen28": 9287,
+      "stage_b_passed_gen28": 0,
+      "lab_rules": 176,
+      "lab_oos_cells": 1232,
+      "lab_oos_positive_cells_n_ge30": 112,
+      "lab_oos_cells_n_ge30": 1133,
+      "research_runs": 19,
+      "distinct_dev_signatures": 3,
+      "trials_total": 4896,
+      "research_generations": 4,
+      "last_generation": {"id": "UP-G003(gen4 행, ID 충돌)", "gen": 4, "dev": "2026-11-09~2026-11-19", "hold": "2026-11-20", "panel_rows": 95516, "symbols": 77, "tested": 0, "status": "budget_stop"},
+      "passed": 0,
+      "frozen": 0,
+      "shadow_signals": 8,
+      "shadow_signal_class": "catch_up_window (전부 지연)",
+      "shadow_staleness_sec": {"min": 2120, "median": 3972.5, "max": 5120},
+      "forward_tracks": [
+        {"track": "UPBIT_GEN3", "signals": 405, "closed": 386, "wins": 164, "sum_pnl_pct": -112.32, "exit_reasons": {"120분 만기": 385, "120분 만기(데이터 공백)": 1}, "entry_delay_sec_median": 480, "entry_delay_sec_max": 1620, "mfe_median_pct": 1.06, "mfe_pos_pnl_neg": 174},
+        {"track": "UP_ZVOL_GATE", "signals": 23, "closed": 22, "wins": 8, "sum_pnl_pct": -12.29, "entry_delay_sec_median": 300, "entry_delay_sec_max": 720, "mfe_median_pct": 1.37},
+        {"track": "UPBIT_GEN2", "signals": 0, "closed": 0, "wins": 0, "sum_pnl_pct": 0.0, "note": "407회 실행, 신호 0"}
+      ],
+      "post_cost_valid_candidates": 0,
+      "cost_pct_round_trip": 0.2,
+      "panel_cost_flip_rows": 23763,
+      "panel_cost_flip_pct": 21.6
+    },
+    "KR": {
+      "collection": {"bars": 4688350, "symbols": 3156, "from_kst": "2026-11-10T09:00:00", "to_kst": "2026-11-20T15:44:00", "days": 9, "median_bars_per_symbol": 1407, "one_minute_gap_share_pct": 78.0},
+      "research_input": {"panel_rows": 106907, "panel_symbols": 60, "utilization_pct_of_bars": 2.28, "symbol_coverage_pct": 1.9},
+      "unanalyzed": {"symbols_not_in_panel": 3096, "panel_day_anomaly": "2026-11-19 586행(전일 13,593행의 4.3%) — 09시 봉 5개(11-18 동시간 116,522개), 15시 318개"},
+      "surge_events": {"ge5": 1477, "ge10": 209, "ge20": 16},
+      "surge_events_with_60bar_history": {"ge5": 278, "ge10": 45, "ge20": 4},
+      "panel_feature_events_ge5": 25,
+      "panel_event_coverage_pct_of_ge5": 1.7,
+      "control_rows": 106352,
+      "lab1_rows": 555,
+      "base_rate_panel": 0.0052,
+      "raw_candidate_rows_gen28": 2428914,
+      "scan_bars_gen28": 4687486,
+      "scan_bars_pct_of_db": 99.98,
+      "scan_symbols_gen28": 3117,
+      "scan_train_rows": 100121,
+      "scan_test_rows": 775000,
+      "hypotheses_tested_gen28": 9153,
+      "stage_b_passed_gen28": 148,
+      "lab_rules": 171,
+      "lab_oos_cells": 1189,
+      "lab_oos_positive_cells_n_ge30": 102,
+      "lab_oos_cells_n_ge30": 1080,
+      "research_runs": 1,
+      "distinct_dev_signatures": 1,
+      "trials_total": 272,
+      "research_generations": 1,
+      "last_generation": {"id": "KR-G001", "gen": 1, "dev": "2026-11-10~2026-11-18", "hold": "2026-11-19", "panel_rows": 91704, "symbols": 60},
+      "gen28_gate": {"oos_n": 2714, "oos_ev": -0.6001, "oos_pos_days": 0, "oos_days": 12, "promoted": false, "mfe_p50": 0.95, "mfe_p75": 1.83},
+      "passed": 0,
+      "frozen": 0,
+      "shadow_signals": 0,
+      "forward_tracks": [
+        {"track": "KR_S16", "signals": 304, "closed": 0, "wins": 0, "sum_pnl_pct": 0.0, "note": "초기 3건 initialization_replay 분리(31차), 전진 표본 0"},
+        {"track": "KR_VCP", "signals": 2, "closed": 0, "wins": 0, "sum_pnl_pct": 0.0}
+      ],
+      "post_cost_valid_candidates": 0,
+      "cost_pct_round_trip": 0.41,
+      "panel_cost_flip_rows": 42217,
+      "panel_cost_flip_pct": 39.5
+    },
+    "US": {
+      "collection": {"bars": 5011384, "symbols": 2160, "from_kst": "2026-11-09T23:30:00", "to_kst": "2026-11-21T04:02:59", "days": 12, "median_bars_per_symbol": 2452, "one_minute_gap_share_pct": 85.5},
+      "research_input": {"panel_rows": 130958, "panel_symbols": 60, "utilization_pct_of_bars": 2.61, "symbol_coverage_pct": 2.8},
+      "unanalyzed": {"symbols_not_in_panel": 2100, "panel_day_anomaly": "2026-11-20 3,004행(부분일)"},
+      "surge_events": {"ge5": 856, "ge10": 218, "ge20": 104},
+      "surge_events_with_60bar_history": {"ge5": 207, "ge10": 59, "ge20": 35},
+      "panel_feature_events_ge5": 52,
+      "panel_event_coverage_pct_of_ge5": 6.1,
+      "control_rows": 129922,
+      "lab1_rows": 1036,
+      "base_rate_panel": 0.0079,
+      "raw_candidate_rows_gen28": 3664827,
+      "scan_bars_gen28": 4474969,
+      "scan_bars_pct_of_db": 89.3,
+      "scan_symbols_gen28": 2053,
+      "scan_train_rows": 133111,
+      "scan_test_rows": 1285761,
+      "hypotheses_tested_gen28": 9142,
+      "stage_b_passed_gen28": 9,
+      "lab_rules": 180,
+      "lab_oos_cells": 1260,
+      "lab_oos_positive_cells_n_ge30": 131,
+      "lab_oos_cells_n_ge30": 1232,
+      "research_runs": 1,
+      "distinct_dev_signatures": 1,
+      "trials_total": 272,
+      "research_generations": 1,
+      "last_generation": {"id": "US-G001", "gen": 1, "dev": "2026-11-10~2026-11-17", "hold": "2026-11-18~2026-11-19", "panel_rows": 102882, "symbols": 59},
+      "gen28_gate": {"oos_n": 1445, "oos_ev": -0.2854, "oos_pos_days": 3, "oos_days": 12, "promoted": false, "mfe_p50": 4.5, "mae_p50": -6.32},
+      "passed": 0,
+      "frozen": 0,
+      "shadow_signals": 27,
+      "shadow_signal_class": "late_observation (전부 지연)",
+      "shadow_staleness_sec": {"min": 600, "median": 1288.9, "max": 1680},
+      "shadow_event_before_decision_sec": [-660, -360],
+      "forward_tracks": [
+        {"track": "US_GEN16", "signals": 26, "closed": 23, "wins": 7, "sum_pnl_pct": -16.97, "entry_delay_sec_median": 240, "entry_delay_sec_max": 840, "mfe_median_pct": 2.17, "mfe_pos_pnl_neg": 15},
+        {"track": "US_WAVE_RANK", "signals": 2, "closed": 2, "wins": 1, "sum_pnl_pct": 3.89}
+      ],
+      "post_cost_valid_candidates": 0,
+      "cost_pct_round_trip": 0.1,
+      "panel_cost_flip_rows": 19384,
+      "panel_cost_flip_pct": 14.8
+    }
+  },
+  "development_vs_research": {
+    "A_development": [
+      "1분봉 11,296,093 / 5,618종목 수집 (UP 302·KR 3,156·US 2,160)",
+      "5분 수집기 3시장 + POSID 감시, AI 호출 0",
+      "전진검증 트랙 7개, 청산 433건",
+      "WAL 복제·정밀 감사(delta 0)·검증 하네스 28개",
+      "예약 액션 11개, 운영 단위 51개(34차 인덱스)"
+    ],
+    "B_research": [
+      "독립 급등 사건 2,741 계수(이번 회차 신규)",
+      "특징량 추출 완료 사건 249 (9.1%)",
+      "고유 구조 가설 272, 3일간 신규 0",
+      "독립 실험 5, OOS 통과·동결 0",
+      "미래 Shadow 35신호 전부 지연, 실시간 0",
+      "비용 차감 후 유효 후보 0",
+      "검증된 새 사실 10개, 전략 가치는 미검증"
+    ]
+  },
+  "findings_verified": [
+    {"id": 1, "fact": "대시보드 급등 카운터는 300건 상한의 누적 표본이라 독립 사건 수가 아니다. 원본 60분 +5% 사건은 UP 408·KR 1,477·US 856.", "evidence": "check.sh surges[-300:] + audit38_full_event_measure"},
+    {"id": 2, "fact": "병목은 봉 수가 아니라 1분 연속성이다. 연속률 UP 64.2%·KR 78.0%·US 85.5%, 60봉 이력이 있는 급등 사건은 28%·19%·24%.", "evidence": "60종목 표본 갭 분포 + events_with_60bar_history"},
+    {"id": 3, "fact": "패널이 덮은 급등 사건은 UP 42.2%·KR 1.7%·US 6.1%로 시장별 연구 투입이 3배 이상 불균형.", "evidence": "research_panel lab=1 클러스터"},
+    {"id": 4, "fact": "랩 OOS 양성 셀(n>=30)은 UP 10.1%·KR 9.4%·US 10.6%로 우연 수준이며 표본 큰 셀일수록 음수.", "evidence": "strategy_lab_*.json 3,681셀"},
+    {"id": 5, "fact": "gen28이 9,287·9,153·9,142 조합을 시험해 2단 통과 0·148·9를 냈고 OOS 게이트 후 승격 0. KR OOS n=2,714 EV -0.6001 양수일 0/12.", "evidence": "evolved_rules_kr.json + kr_gen28_promotion_gate_20261120.json"},
+    {"id": 6, "fact": "KR은 비용이 알파보다 크다. MFE p50 0.95% vs 왕복비용 0.41%, 패널 39.5%가 '상승폭<=비용' 순손실(UP 21.6%·US 14.8%).", "evidence": "research_panel.net_d0 + gen28 mfe"},
+    {"id": 7, "fact": "전진 진입 지연 중앙 480초(UP)·240초(US), UPBIT_GEN3 386청산 중 174건이 MFE>0인데 순손익<0.", "evidence": "forward_trades_*.json entry_delay_sec/mfe_pct"},
+    {"id": 8, "fact": "UP 19런 중 서로 다른 DEV 서명은 3개뿐. 4,896 시험 중 4,352(88.9%)가 동일 DEV 재평가.", "evidence": "research_runs.data_sig"},
+    {"id": 9, "fact": "미래 Shadow 35신호 중 실시간 관측 0건. 지연 중앙 1,289초(US)·3,973초(UP), US 2건은 사건이 결정보다 360·660초 선행.", "evidence": "prod_signals.staleness_sec/event_vs_decision_sec"},
+    {"id": 10, "fact": "데이터 품질 결함: KR 11-19 09시 봉 5개, UP COUNT-saved 차이 19,360(1.27%), 세대 ID UP-G003 충돌 1건.", "evidence": "candle_count_reconcile_20261120.json + research_generations"}
+  ],
+  "failure_ledger": [
+    {"type": "F01", "name": "학습구간 과최적화", "count": 208, "unit": "OOS 셀 (IS>0 & OOS<=0 / 3,681)", "by_market": {"UP": 7, "KR": 12, "US": 189}, "case": "US gen28 rank1 trainB +0.6663 → test -0.3576 (n=51)", "evidence": "strategy_lab_*.json, evolved_rules_kr.json", "fixability": "높음"},
+    {"type": "F02", "name": "미래검증 성능 붕괴", "count": 3100, "unit": "OOS 셀 EV<0 (n>=30 / 3,445) + 전진 트랙 3/4 음수", "by_market": {"UP": 1021, "KR": 978, "US": 1101}, "case": "KR gen28 rank2 n=1,072 EV -0.6114 양수일 0/3", "evidence": "strategy_lab_*.json, forward_trades_*.json", "fixability": "중간"},
+    {"type": "F03", "name": "거래비용 초과", "count": 85364, "unit": "패널행 (지평내 최대상승<=왕복비용 & 순손실 / 347,751)", "by_market": {"UP": 23763, "KR": 42217, "US": 19384}, "case": "KR MFE p50 0.95% vs cost 0.41%; UPBIT_GEN3 174/386", "evidence": "research_panel, forward_trades_gen3.json", "fixability": "높음"},
+    {"type": "F04", "name": "수집·판단·진입 지연", "count": 35, "unit": "prospective Shadow 신호(35/35 지연) + 진입지연 중앙 480초", "case": "지연 0분 precision 36.1% → 5분 15.4% (ACCEL n=130)", "evidence": "prod_signals, fill_delay_20261120.json", "fixability": "높음"},
+    {"type": "F05", "name": "급등 시작 이후 후행 포착", "count": 238, "unit": "사건 미포착 / 295 (포착 59, 20.0%)", "case": "chase_high 8, fill-test TP선도달 3.85%, US 2신호 사건 선행 360·660초", "evidence": "research/knowledge.db:event_outcome_ledger, prod_signals", "fixability": "중간"},
+    {"type": "F06", "name": "거래량↑·가격반응 부족", "count": 6088, "unit": "신호 (failure_code=no_surge, 9규칙)", "case": "z_vol>=2.5 버킷 실패 6,228", "evidence": "research/knowledge.db:failure_patterns", "fixability": "높음"},
+    {"type": "F07", "name": "시장국면 취약", "count": 5, "unit": "규칙 (KR 4/4, US 1/4 OOS 양수일 0)", "case": "KR rank1 n=473 EV -0.6132 양수일 0/3", "evidence": "evolved_rules_kr.json:promotion.per_rule", "fixability": "중간"},
+    {"type": "F08", "name": "특정 종목·날짜 의존", "count": 2, "unit": "OOS 양수 셀 중 max_day_share>0.5 (KR 2, UP/US 0)", "case": "KR_S16 초기 3종목 → initialization_replay 분리", "evidence": "strategy_lab_KR.json, forward_trades_kr_s16.json", "fixability": "높음"},
+    {"type": "F09", "name": "미래정보 누출·사후데이터", "count": 0, "unit": "확정 누출 / 미증명 58건(KR S16 동일자 수급), availability_assumed 1,520행", "case": "11-19 신호 89건 결정은 공표 후 → 누출 0(31차)", "evidence": "kr_s16_supply_audit_20261120.json, causal_fifo_isolation_20261120.json", "fixability": "높음"},
+    {"type": "F10", "name": "표본부족·다중검정", "count": 214, "unit": "too_few_selected / 5,440 시험; OOS n<30 236셀; 동일 DEV 재평가 16런", "case": "α=0.05/272=1.84e-4, 4,896 중 4,352 동일 DEV", "evidence": "candidate_trials, research_runs", "fixability": "높음"},
+    {"type": "F11", "name": "데이터 품질·시간동기화", "count": 4, "unit": "결함 4종 (①KR 11-19 09시 5봉 ②UP 카운터 차이 19,360 ③세대ID 충돌 1 ④1분 연속률 UP 64.2%)", "case": "KR 11-19 패널 586행(전일 13,593)", "evidence": "candle_count_reconcile_20261120.json, research_generations", "fixability": "높음"},
+    {"type": "F12", "name": "기타(운영 미완주)", "count": 35, "unit": "평가 미도달 회차 / 55 (completed 2; ingest_partial 16·interrupted 11·error 7·budget_stop 1)", "case": "고정만기 청산 385/386 (UPBIT_GEN3), UPBIT_GEN2 407런 0신호", "evidence": "rotation_runs, forward_trades_gen3.json", "fixability": "중간"}
+  ],
+  "levels": {
+    "L1_auto_search": {"status": "implemented_running", "evidence": "5,440 시험행 / 스캔 9,287·9,153·9,142 / 랩 3,681 OOS셀", "modules": ["auto_researcher.py", "surge_miner.py", "strategy_lab.py", "generation_rotation.py"]},
+    "L2_feedback": {"status": "partial_recorded_not_applied", "evidence": "failure_patterns 836, rotation_failure_links 38, hypotheses 0, GRID_VERSION·FEATURE_VERSION 불변", "applied": ["데이터 범위 롤링", "Shadow 자동기각", "candidate status rejected"], "not_applied": ["탐색공간 변경", "특징량 변경", "우선순위 변경"]},
+    "L3_new_hypothesis": {"status": "not_implemented", "evidence": "자동 생성 특징 0, 자동 생성 구조가설 0, FEATURE_DEF 18개 고정", "sublevels": {"python_deterministic": "미구현 — 표현식 트리·GP 설계(§10-B)", "gpt": "문법 밖 설계·교차검증", "pickle_ai": "구현·구조변경·돌파"}}
+  },
+  "ix_answers": {
+    "q1_algorithm": "고정 격자 전수 열거(272) + 38특징 임계 스캔(9천대) + 5기법 랩. 생성모델·GP 없음.",
+    "q2_parameters_only": "auto_researcher는 예(임계값만). 스캔·랩은 조건 조합까지 변경하나 특징 사전은 수동 38개.",
+    "q3_new_features": "아니오(0건). gen28의 mkt_breadth_delta·quiet_ratio_60 등은 AI가 손으로 구현.",
+    "q4_feedback": "기록·연결은 됨. 가설 0건, 격자·특징 불변. 실제 변경은 데이터 확장·자동기각뿐.",
+    "q5_auto_classify": "부분 — 게이트 2버킷·거래 실패코드 14건 자동, F01~F12는 수동.",
+    "q6_propose_directions": "코드는 있으나 운영 원장 가설 0건 → 미가동.",
+    "q7_regime_adjust": "surge_miner는 예(국면 조건·필터), auto_researcher 패널은 아니오.",
+    "q8_performance_improved": "아니오. UP 4세대 전부 OOS 미통과, KR gen28 -0.6001(0/12), US -0.2854(3/12).",
+    "q9_gpt_integration": "접수→격리 구현→verify 하네스 28개→e2e 28체크→예약 1단계→게시. 31차 P0-1~7이 실례.",
+    "q10_new_knowledge": "예 — 10개 사실. 전략적 가치 검증은 0."
+  },
+  "generations": {
+    "UP": [
+      {"gen": 1, "created_at": "2026-11-20 12:15:27", "dev": "2026-11-16~11-17", "hold": "11-18", "n_dev_rows": 14053, "symbols": 24, "tested": 272, "passed": 0},
+      {"gen": 2, "created_at": "2026-11-20 08:43:11", "dev": "11-09~11-18", "hold": "11-19", "n_dev_rows": 84754, "symbols": 65, "tested": 272, "passed": 0},
+      {"gen": 3, "created_at": "2026-11-20 08:59:54", "dev": "11-09~11-18", "hold": "11-19", "n_dev_rows": 84760, "symbols": 66, "tested": 272, "passed": 0},
+      {"gen": 4, "created_at": "2026-11-21 04:00:17", "dev": "11-09~11-19", "hold": "11-20", "n_dev_rows": 95516, "symbols": 77, "tested": 0, "passed": 0, "note": "budget_stop, generation_id 충돌"}
+    ],
+    "KR": [{"gen": 1, "id": "KR-G001", "dev": "11-10~11-18", "hold": "11-19", "n_dev_rows": 91704, "symbols": 60, "tested": 272, "passed": 0}],
+    "US": [{"gen": 1, "id": "US-G001", "dev": "11-10~11-17", "hold": "11-18~11-19", "n_dev_rows": 102882, "symbols": 59, "tested": 272, "passed": 0}],
+    "gen28_change": {
+      "what_changed": ["국면 조건 추가(mkt_breadth30/60, mkt_medret30/60, mkt_breadth_delta, mkt_rel_str30)", "9개 청산정책 탐색", "OOS 승격 게이트 신설(oos_ev>0 & 양수일>=1 & n>=30)"],
+      "what_did_not_change": ["특징 사전 38개", "패널 f0..f17", "격자 272"],
+      "result": {"KR": {"tested": 9153, "stage_b_passed": 148, "oos_n": 2714, "oos_ev": -0.6001, "oos_pos_days": "0/12", "promoted": false}, "US": {"tested": 9142, "stage_b_passed": 9, "oos_n": 1445, "oos_ev": -0.2854, "oos_pos_days": "3/12", "promoted": false}, "UP": {"tested": 9287, "stage_b_passed": 0, "rules": 0}}
+    }
+  },
+  "structural_causes_no_improvement": [
+    "데이터 연속성 결손 — 60봉 특징 계산 가능 사건 19~28%",
+    "비용이 알파를 덮음 — KR 39.5%가 상승폭<=비용",
+    "체결·관측 지연 — 진입 중앙 4~8분, Shadow 중앙 21~66분",
+    "독립 표본 부족·다중검정 — 독립 실험 5, α=1.84e-4, 동일 DEV 89%",
+    "피드백이 탐색공간을 바꾸지 않음 — 격자·특징 불변",
+    "시장 구조 미반영 — KR 동시호가·수급 공표시각, US 세션 플래그 없음",
+    "평가 단위 불일치 — 패널 60분, 전진 120분 만기 혼재"
+  ],
+  "new_feature_plan": {
+    "available_now": [
+      {"id": "N1", "name": "가격압축→변동성확장", "data": "1분 OHLC"},
+      {"id": "N2", "name": "거래량 대비 가격반응", "data": "1분 OHLCV"},
+      {"id": "N3", "name": "거래대금 증가 지속성", "data": "1분 OHLCV"},
+      {"id": "N4", "name": "거래대금 가속 변화율", "data": "1분 OHLCV"},
+      {"id": "N5", "name": "고점 돌파 전 반복 압축", "data": "1분 OHLC"},
+      {"id": "N6", "name": "다중 시간창 추세 정렬", "data": "1분 OHLC"},
+      {"id": "N7", "name": "시장 상승 확산도", "data": "전 종목 1분봉(보유)"},
+      {"id": "N8", "name": "장중 시간대·국면", "data": "타임스탬프"},
+      {"id": "N9", "name": "유동성·예상비용(대용)", "data": "1분 OHLCV"}
+    ],
+    "needs_collection": [
+      {"id": "N10", "name": "호가 잔량 불균형·스프레드", "data": "UP 호가 스냅숏", "plan": "1주차 302종목 1분"},
+      {"id": "N11", "name": "체결 강도·대형 주문", "data": "UP tick", "plan": "2주차 상위 50종목"},
+      {"id": "N13", "name": "업종 상대강도", "data": "KR 업종맵", "plan": "2주차 확보"}
+    ],
+    "impossible_now": [
+      "US 호가·체결 원자료(유료 피드)",
+      "KR 호가·체결 원자료(유료)",
+      "실시간 뉴스·공시 텍스트(공표시각 신뢰성 미검증)",
+      "실효 스프레드 기반 비용(N9 대용만)",
+      "KR 외인/기관 일중 수급(마감 후 확정 — 일봉·스윙만)"
+    ],
+    "protocol": ["사건 정의 고정(60분 +5%)", "지평 60/120/240 병행", "대조군 5배", "판정 lift>1.2 & 순EV>0 & 양수일>=1 & n>=100", "OOS는 1회만"]
+  },
+  "engine_design": {
+    "A_failure_learning": "failure_vectors 테이블 + priority = w_F(1-F점유율)+w_N(novelty)+w_R(regime). F03>30% → 지평·TP 상향 강제, F10>25% → min_n 상향·시험수 축소. 파라미터 변형 재시도 20% 상한.",
+    "B_feature_generation": "표현식 트리 문법(depth<=3, node<=7) + GP(200 개체 × 5세대, 회당 <=45초). AST 해시 신규 + |ρ|<0.95 + Jaccard<0.8. 패널(11만행)에서만 평가. feature_registry proposed→validated→adopted.",
+    "C_direction_adjust": "F점유율·국면·OOS통과율·참신성 → 다음 회차 {지평, 비용가정, 최소표본, 시험수 상한, 특징 후보군}.",
+    "D_diversity": "신호 겹침 Jaccard>0.8 또는 AST 편집거리<=2 = 동일 가설. 세대당 파라미터 변형 20% 상한, 구조 신규 10개 최소.",
+    "E_independent_validation": "protocol_hash·data_cutoff·experiment_sha 고정, HOLD 1회, causal FIFO와 시간순 분리, 검증계획 사전 고정.",
+    "F_knowledge_ledger": "feature_registry, failure_vectors, hypothesis_distance, negative_results. 시장 간 이식은 시장별 재검증 필수.",
+    "G_stagnation": {
+      "metrics": ["참신성 비율 <5% 3회 연속", "OOS 통과율 <0.5% (14일)", "최다 F유형 점유율 >40% (3회차)", "Δ봉>10% & Δ동결=0 (7일)", "중복 시험 비율 >30%", "구조 거리 3세대 연속 감소"],
+      "execution": "check.sh 매일 1회 Python(AI 0원) → state/stagnation.json",
+      "alert_dedup": "fingerprint=hash(지표,원인,시장), 동일 fingerprint 72시간 쿨다운, 2개 이상 동시 발생 때만 AI 호출(주 1회 상한)"
+    },
+    "ai_split": {
+      "python_zero_cost": ["수집·정합", "채점·전진·모의", "패널 적재", "고정 격자 평가", "F01~F12 자동 분류", "표현식 트리·GP 특징 생성", "OOS 게이트·자동기각", "정체 감지"],
+      "gpt": ["문법 밖 신규 알고리즘·시장가설", "정체 원인 분석", "독립 교차검증"],
+      "pickle_ai": ["GPT 의견 검토", "새 연산자·엔진 코드 구현", "구조 변경", "장애·정체 돌파", "최종 검증·보고"]
+    }
+  },
+  "research_health": {
+    "daily": {"new_hypotheses": 0, "new_features": 0, "failure_reflected": 0, "oos_passed": 0, "forward_signals": 35, "forward_net_pnl_pct": -137.69, "note": "표본 12일, 전진 청산 433"},
+    "weekly": {"failure_distribution": "F03·F04·F10 집중", "novelty_rate": 0, "duplicate_trial_share": 0.889, "market_utilization_pct": {"UP": 6.88, "KR": 2.28, "US": 2.61}},
+    "monthly": {"independent_experiments": 5, "oos_positive_rate": 0.101, "post_cost_valid_candidates": 0}
+  },
+  "gpt_response": {
+    "agree": [
+      "개발 성과와 연구 성과의 분리",
+      "급등 사건 + 비급등 대조군 중심 추출",
+      "실패 원인 학습(P1) 우선",
+      "독립 검증 없는 후보는 성과가 아님",
+      "GitHub를 공동 연구 기반으로(무엇이 있는지 공유)"
+    ],
+    "counter_proposals": [
+      {"topic": "매시간 전수 교차검증", "position": "정보 대비 비용 24배", "evidence": "시간당 신규 봉 약 1.1만, 검증된 새 사실 0.1~0.3/일, 전수 스캔 수 분", "proposal": "시간별=증분 5분 무과금+이상 알림, 일별=전수 재스캔, 주별=GPT 교차검증 1회"},
+      {"topic": "1,120만 봉 전수 교차검증", "position": "분모 오류 — 정보는 사건에 있음", "evidence": "독립 사건 2,741, 특징 추출 249(9.1%), 원시 후보 730만", "proposal": "사건+대조 약 1.4만행(봉의 0.12%)으로 검증"},
+      {"topic": "초단기 우선", "position": "KR·US 데이터가 지지하지 않음", "evidence": "KR MFE p50 0.95% vs 비용 0.41%, 패널 39.5% 비용구간; US MAE p50 -6.32%", "proposal": "KR 120/240분, US 60/240분(프리마켓 분리), UP 60분+호가 수집 후 5~15분"},
+      {"topic": "전체 시장 데이터", "position": "실측 범위로 제한", "evidence": "US 2,160종목(누적 추적, 전체 상장 아님), KR 3,156/3,205, UP 302/302", "proposal": "보고서에 시장별 커버리지 명시"},
+      {"topic": "GPT 코드 초안", "position": "격리에서만 시험", "evidence": "main 변경은 위험", "proposal": "verify 하네스 28체크 통과 후 반영"}
+    ]
+  },
+  "github_status": {
+    "inventory_round": "34차 (2026-11-21 04:02)",
+    "registered_ops": 51,
+    "public_synced": 4,
+    "partial_summary_only": 34,
+    "local_only": 13,
+    "missing_documents": 51,
+    "delivery_decision": "2026-11-21 사용자 확정 — GitHub 자동 의견 교환·장문 게시 제외, 수동 파일 전달",
+    "this_round_files": ["research/reports/gpt_38th_baseline_audit_20261121.md", "research/evaluation_summaries/gpt_38th_baseline_audit_20261121.json"]
+  },
+  "unmeasured": [
+    "US 미수집 종목의 성과(null)",
+    "실제 체결 슬리피지·호가 스프레드(null)",
+    "진정한 실시간 Shadow 사전포착(null, 실시간 0건)",
+    "1일~20일 장기 성과(null, 일봉 별도 필요)",
+    "KR 11-19 수집 공백의 코드 원인(부분 — 로그 역추적 필요)"
+  ],
+  "next_priorities": [
+    {"priority": "P0-1", "task": "수집 연속성 복구(UP 갭 35.8%·KR 22.0%), KR 11-19 재수집", "ai_free": true},
+    {"priority": "P0-2", "task": "사건·대조 패널 전 종목 확장(60봉 연속 확보 종목부터)", "ai_free": true},
+    {"priority": "P0-3", "task": "F01~F12 자동 분류기 + failure_vectors → 우선순위 반영", "ai_free": true},
+    {"priority": "P1", "task": "표현식 트리·GP 특징 생성기", "ai_free": "설계·코딩 1회"},
+    {"priority": "P1", "task": "정체 감지기(6지표·fingerprint·72h 쿨다운)", "ai_free": true},
+    {"priority": "P2", "task": "UP 호가 스냅숏 수집기 → 5~15분 재개", "ai_free": true},
+    {"priority": "P2", "task": "지평 120/240분 재평가(KR 우선)", "ai_free": true},
+    {"priority": "P3", "task": "실시간 Shadow 1분 체크(지연 60초 목표)", "ai_free": true},
+    {"priority": "P3", "task": "세대 ID 충돌 수정·계보 재정렬", "ai_free": true}
+  ],
+  "evidence_files": [
+    "research/evaluation_summaries/audit38_full_event_measure_20261121.json",
+    "research/evaluation_summaries/audit38_panel_events_20261121.json",
+    "scheduled-actions/🔬-자가발전-패턴-연구/state/knowledge.db",
+    "scheduled-actions/🇰🇷-한국장-일간-재탐색/state/evolved_rules_kr.json",
+    "research/kr_gen28_promotion_gate_20261120.json",
+    "research/fill_delay_20261120.json",
+    "research/candle_count_reconcile_20261120.json",
+    "research/reports/gpt_31st_p0_report_20261120.md",
+    "research/reports/gpt_34th_project_inventory_20261121.md"
+  ]
+}

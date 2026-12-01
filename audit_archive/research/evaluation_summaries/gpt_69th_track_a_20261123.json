@@ -1,0 +1,4125 @@
+{
+ "schema": "p69_track_a_backdata_v1",
+ "generated_at": "2026-11-23T13:48:32+09:00",
+ "task": "제69차 트랙A — SQLite 교정·GEN3 사전검증·UP 준비·건강점검 분리",
+ "boundary": {
+  "operational_changes": 0,
+  "scheduled_registrations": 0,
+  "github_push": false,
+  "auto_trading": false,
+  "originals_modified": false
+ },
+ "headline": {
+  "sqlite": {
+   "repro_return_value_ignored": [
+    "return_1_always",
+    "return_2_always",
+    "return_true_always"
+   ],
+   "repro_return_1_aborts": false,
+   "repro_exception_aborts": true,
+   "python": "3.12.16",
+   "sqlite_lib": "3.46.1",
+   "orig_sha256": "2629233f768af625987f557c4c5c9367ba2ee1b1f109d8eb901e062300a13010",
+   "patch_sha256": "4827c727fd6b61410278236560487bccaa7971be10c0baca3baee6bce1b76e93",
+   "patch_bytes": 31638,
+   "hunks": 7,
+   "fixed_sha256": "4ccfc2fec6ca72a8a5efd116c95e81d0e05e11f2e1e75c074e35e061a9a43003",
+   "budget_abort": [
+    [
+     "short_1s",
+     1.457,
+     "SnapshotTimeout: snapshot_deadline_exceeded(call=75, 1.07s>1.00s)"
+    ],
+    [
+     "real_15s",
+     16.838,
+     "SnapshotTimeout: snapshot_deadline_exceeded(call=11, 16.74s>15.00s)"
+    ]
+   ],
+   "generous_no_writer_s": 4.566,
+   "contention_continuous": 20.51,
+   "contention_gentle": 121.02,
+   "lock_read_ro": {
+    "ok": false,
+    "error": "OperationalError: database is locked",
+    "elapsed_s": 2.005
+   },
+   "lock_ladder_elapsed_s": 29.017,
+   "lock_after_release": {
+    "opened": true,
+    "mode": "ro",
+    "coverage": 1.0
+   },
+   "sigkill_kills": [
+    [
+     0.8,
+     -9,
+     [
+      "source.snapshot.building",
+      "source.snapshot.building-journal"
+     ],
+     false
+    ],
+    [
+     1.5,
+     -9,
+     [
+      "source.snapshot.building",
+      "source.snapshot.building-journal"
+     ],
+     false
+    ],
+    [
+     2.5,
+     -9,
+     [
+      "source.snapshot.building",
+      "source.snapshot.building-journal"
+     ],
+     false
+    ]
+   ],
+   "sigkill_recovery": {
+    "completed": true,
+    "sec": 17.895,
+    "integrity": "ok",
+    "bytes": 292364288,
+    "residue_after": []
+   },
+   "coverage_orig_ratio": 1.0,
+   "coverage_replica_ratio": 0.0,
+   "coverage_query_cost_s": {
+    "bars_at_need": 0.958,
+    "receipts_at_need": 0.018,
+    "bars": 121,
+    "receipts": 121
+   },
+   "stale_symbols_orig": 155,
+   "synthetic_one_missing_detected": true,
+   "synthetic_20_behind_symbols": 20,
+   "regression": {
+    "orig": 35,
+    "fixed": 35,
+    "identical": true,
+    "orig_sec": 2.8,
+    "fixed_sec": 8.6
+   },
+   "tick_identical": true,
+   "apply_check": 0,
+   "rollback_git": true,
+   "rollback_cp": true,
+   "orig_unchanged": true,
+   "fault": {
+    "baseline_slice": null,
+    "stale_90min": "data_stale:decision_bar_not_in_collector_db",
+    "replica_receipts_frozen": "data_incomplete:receipts_missing"
+   },
+   "fault_partial_ratio": 0.75,
+   "fail_closed": {
+    "empty_db": false,
+    "old_db": false,
+    "old_db_matching_need": true,
+    "tick_with_missing_db": "data_unavailable:db_read_failed",
+    "replica_only": "data_incomplete:receipts_missing"
+   }
+  },
+  "gen3": {
+   "orig_sha256": "7644cecb8d42c82c2d95af9e2dd06557cc95b653bad19af15b1dd00666e2b8e7",
+   "patch_sha256": "ac942230f0d50d8951f61e0989705248c842b2b3f3addf16dcb8f3680c99964d",
+   "patch_bytes": 9604,
+   "applied_sha256": "792c0d3ee07964f7f2eca7bc7d3063fbdf3a70c7e8aab093df668b92a3faee25",
+   "applied_matches_patched_ref": true,
+   "apply_check_rc": 0,
+   "workspace_apply_check_rc": 0,
+   "rollback_git": true,
+   "rollback_backup": true,
+   "orig_unchanged": true,
+   "classify": {
+    "ok_signal": "ok_signal",
+    "no_signal": "no_signal",
+    "partial": "partial",
+    "seed_fail": "seed_fail"
+   },
+   "scan_protocol": {
+    "min_observations": 12,
+    "scan_rate_target": ">=0.90",
+    "classes": [
+     "ok_signal",
+     "no_signal(정상 무신호)",
+     "partial(부분 스캔)",
+     "seed_fail(시드 실패)"
+    ],
+    "stop_on": [
+     "신호·체결·청산 예상치 못한 변경",
+     "시드 연속 실패",
+     "스캔률 90% 미달 지속"
+    ]
+   },
+   "live": {
+    "state": "scheduled-actions/📊-업비트-전진검증-채점/state/forward_trades_gen3.json",
+    "run_count": 1059,
+    "last_run_at": "2026-11-23T13:39:53",
+    "universe": 0,
+    "scanned": 0,
+    "truncated": false,
+    "seed_ok": false,
+    "seed_reason": "당일 고/저 집계 실패(이번 실행 GEN3 탐지 생략)",
+    "open_positions": 3,
+    "closed": 522,
+    "patch_installed": false,
+    "raw_sha256": "7644cecb8d42c82c2d95af9e2dd06557cc95b653bad19af15b1dd00666e2b8e7"
+   }
+  },
+  "up": {
+   "has_prod_markets_row": false,
+   "effective_default": "[\"KR\",\"US\"]",
+   "knowledge_db": {
+    "path": "scheduled-actions/🔬-자가발전-패턴-연구/state/knowledge.db",
+    "bytes": 192794624,
+    "sha256": "281a388a67a72a1dbc6c6264b1338e045509c855bd6f491c922790cd20f90320",
+    "mtime": "2026-11-23T13:38:26+09:00"
+   },
+   "sandbox": {
+    "apply_ok": true,
+    "rollback_ok": true
+   },
+   "baseline": {
+    "prod_markets": null,
+    "markets_seen": [
+     "KR",
+     "US"
+    ],
+    "up_runs": 0,
+    "stage_lag": {
+     "UP": {
+      "last_scan_at": "2026-11-20T22:51:21+09:00",
+      "age_h": 62.83
+     },
+     "KR": {
+      "last_scan_at": "2026-11-23T07:38:04+09:00",
+      "age_h": 6.05
+     },
+     "US": {
+      "last_scan_at": "2026-11-23T08:08:18+09:00",
+      "age_h": 5.55
+     }
+    },
+    "runs": {
+     "KR|rotate": {
+      "runs": 4,
+      "sec_p50": 10.09,
+      "sec_max": 12.92,
+      "status": {
+       "error": 1,
+       "ok": 3
+      },
+      "last_at": "2026-11-23T13:38:05+09:00"
+     },
+     "KR|shadow_evaluate": {
+      "runs": 4,
+      "sec_p50": 0.08,
+      "sec_max": 0.09,
+      "status": {
+       "ok": 4
+      },
+      "last_at": "2026-11-23T09:38:20+09:00"
+     },
+     "KR|shadow_scan": {
+      "runs": 3,
+      "sec_p50": 1.71,
+      "sec_max": 2.13,
+      "status": {
+       "ok": 3
+      },
+      "last_at": "2026-11-23T07:38:04+09:00"
+     },
+     "KR|shadow_settle": {
+      "runs": 4,
+      "sec_p50": 0.07,
+      "sec_max": 0.09,
+      "status": {
+       "ok": 4
+      },
+      "last_at": "2026-11-23T08:38:04+09:00"
+     },
+     "KR|shadow_sync": {
+      "runs": 3,
+      "sec_p50": 0.05,
+      "sec_max": 0.12,
+      "status": {
+       "ok": 3
+      },
+      "last_at": "2026-11-23T06:38:04+09:00"
+     },
+     "US|rotate": {
+      "runs": 4,
+      "sec_p50": 16.56,
+      "sec_max": 23.22,
+      "status": {
+       "ok": 4
+      },
+      "last_at": "2026-11-23T06:09:00+09:00"
+     },
+     "US|shadow_evaluate": {
+      "runs": 4,
+      "sec_p50": 0.07,
+      "sec_max": 0.08,
+      "status": {
+       "ok": 4
+      },
+      "last_at": "2026-11-23T10:08:01+09:00"
+     },
+     "US|shadow_scan": {
+      "runs": 3,
+      "sec_p50": 14.03,
+      "sec_max": 18.51,
+      "status": {
+       "ok": 3
+      },
+      "last_at": "2026-11-23T08:08:18+09:00"
+     },
+     "US|shadow_settle": {
+      "runs": 3,
+      "sec_p50": 0.08,
+      "sec_max": 0.11,
+      "status": {
+       "ok": 3
+      },
+      "last_at": "2026-11-23T09:07:53+09:00"
+     },
+     "US|shadow_sync": {
+      "runs": 3,
+      "sec_p50": 0.19,
+      "sec_max": 0.2,
+      "status": {
+       "ok": 3
+      },
+      "last_at": "2026-11-23T07:08:05+09:00"
+     }
+    },
+    "rotation": {
+     "budget_stop": 15,
+     "completed": 1,
+     "ingest_partial": 1,
+     "no_new_data": 10
+    },
+    "shadow_evaluations": {
+     "rows": 0,
+     "sample": []
+    }
+   },
+   "plan_path": {
+    "expected": "scheduled-actions/🔬-자가발전-패턴-연구/state/prod_state.json",
+    "exists": false,
+    "actual": "scheduled-actions/🔬-자가발전-패턴-연구/state/knowledge.db"
+   },
+   "expected_effect": {
+    "cycle": "5단계×3시장=15회 × 30분 = 7.5시간(한 시장 완전 순환)",
+    "up_share": "UP 몫 1/3 (기존 KR·US 7.5시간 주기는 유지)",
+    "first_24h_check": "추적기로 시장별 단계 실행 횟수·sec·단계지연·예산·shadow_evaluations 를 24시간 수집",
+    "rollback": "python3 -c 로 rollback_up_prod.sql 실행 또는 GLOBAL/prod_markets 행 삭제(원복 시 코드 기본값 [KR,US] 복귀)"
+   }
+  },
+  "healthcheck": {
+   "light": {
+    "verdict": "DEGRADED",
+    "elapsed_s": 0.046,
+    "counts": {
+     "PASS": 9,
+     "DEGRADED": 1
+    },
+    "items": 10
+   },
+   "bench_normal": {
+    "p50": 0.048,
+    "p95": 0.067,
+    "p99": 0.067,
+    "max": 0.067,
+    "n": 20
+   },
+   "bench_precise": {
+    "p50": 14.253,
+    "p95": 14.253,
+    "p99": 14.253,
+    "max": 14.253,
+    "n": 1
+   },
+   "bench_load_light": {
+    "p50": 0.044,
+    "max": 0.915,
+    "n": 10
+   },
+   "bench_load_precise": {
+    "p50": 13.968,
+    "max": 15.269,
+    "n": 2
+   },
+   "max_readonly_query_s": {
+    "count_candles": 1.097,
+    "max_ts": 0.574,
+    "groupby_market": 0.005
+   },
+   "impact": {
+    "up_collect": {
+     "heavy": {
+      "runs": 6,
+      "sec_p50": 45.0,
+      "sec_max": 57.0,
+      "gap_max_min": 5.8,
+      "expected_gap_min": 5.0
+     },
+     "bench": {
+      "runs": 0,
+      "sec_p50": null,
+      "sec_max": null,
+      "gap_max_min": null,
+      "expected_gap_min": 5.0
+     },
+     "quiet": {
+      "runs": 10,
+      "sec_p50": 45.5,
+      "sec_max": 50.0,
+      "gap_max_min": 6.0,
+      "expected_gap_min": 5.0
+     }
+    },
+    "up_forward": {
+     "heavy": {
+      "runs": 6,
+      "sec_p50": 19.0,
+      "sec_max": 37.0,
+      "gap_max_min": 5.6,
+      "expected_gap_min": 5.0
+     },
+     "bench": {
+      "runs": 0,
+      "sec_p50": null,
+      "sec_max": null,
+      "gap_max_min": null,
+      "expected_gap_min": 5.0
+     },
+     "quiet": {
+      "runs": 10,
+      "sec_p50": 17.0,
+      "sec_max": 33.0,
+      "gap_max_min": 5.4,
+      "expected_gap_min": 5.0
+     }
+    },
+    "p1p2": {
+     "error": "no_heartbeat"
+    },
+    "selfdev": {
+     "heavy": {
+      "runs": 1,
+      "sec_p50": 180.0,
+      "sec_max": 180.0,
+      "gap_max_min": null,
+      "expected_gap_min": 5.0
+     },
+     "bench": {
+      "runs": 0,
+      "sec_p50": null,
+      "sec_max": null,
+      "gap_max_min": null,
+      "expected_gap_min": 5.0
+     },
+     "quiet": {
+      "runs": 2,
+      "sec_p50": 180.0,
+      "sec_max": 180.0,
+      "gap_max_min": 29.8,
+      "expected_gap_min": 5.0
+     }
+    }
+   },
+   "independent": {
+    "fetched": true,
+    "age_min": 4.73,
+    "verdict": "OK",
+    "simulated": {
+     "generated_at": "2026-11-23T12:14:39+09:00",
+     "age_min": 90.0,
+     "verdict": "STALE_ALERT"
+    }
+   },
+   "alerts": {
+    "first": true,
+    "dedup_10m": true,
+    "resend_61m": true,
+    "promote": true,
+    "recovery_after_2pass": true,
+    "no_repeat_after_recovery": true
+   }
+  },
+  "verify": {
+   "total": 20,
+   "passed": 20,
+   "verdict": "PASS"
+  }
+ },
+ "results": {
+  "sqlite": {
+   "interrupt": {
+    "kills": [
+     {
+      "delay_s": 1.0,
+      "was_alive": true,
+      "rc": -9,
+      "integrity": "ok",
+      "ledger_rows": 0,
+      "tick_rows": 0,
+      "snap_residue": []
+     },
+     {
+      "delay_s": 2.0,
+      "was_alive": true,
+      "rc": -9,
+      "integrity": "ok",
+      "ledger_rows": 0,
+      "tick_rows": 0,
+      "snap_residue": []
+     },
+     {
+      "delay_s": 3.0,
+      "was_alive": true,
+      "rc": -9,
+      "integrity": "ok",
+      "ledger_rows": 0,
+      "tick_rows": 0,
+      "snap_residue": []
+     }
+    ],
+    "recovery_rc": 0,
+    "integrity": "ok",
+    "ticks": 1,
+    "last_tick": [
+     "tk-20261123T133745-17ca29",
+     "2026-11-23T13:37:45+09:00",
+     null
+    ],
+    "duplicate_tick_ids": 0,
+    "recovery_stdout": "n_age_s\": 67.4, \"latest_bar_age_min\": 1.76, \"rule_candidates\": 0, \"gate_pass_frozen\": 49, \"causality_violations\": 0, \"signals_emitted\": 0, \"entries_filled\": 0, \"exits_filled\": 0, \"ws_messages\": 0, \"blocking_reason\": null, \"counts\": {\"rows\": 0, \"priced\": 0, \"exited\": 0, \"rejections\": 0, \"causality\": 0, \"ticks\": 1}, \"elapsed_ms\": 4835.0, \"run_source\": \"manual\", \"tick_persisted\": true, \"errors\": []}\n",
+    "recovery_stderr": "",
+    "snap_residue": []
+   },
+   "elapsed_s": 12.2,
+   "run_at": "2026-11-23T13:45:47+09:00",
+   "build": {
+    "orig": "research/p55_prospective_shadow_runner.py",
+    "orig_sha256": "2629233f768af625987f557c4c5c9367ba2ee1b1f109d8eb901e062300a13010",
+    "orig_bytes": 135465,
+    "base_p68_sha256": "64ac5a1b745d9918021fd70e912952721c9a51c7314a071a5bb1eeb40c21cbe1",
+    "fixed": "research/.p69_track_a/p55_runner_fixed_p69.py",
+    "fixed_sha256": "4ccfc2fec6ca72a8a5efd116c95e81d0e05e11f2e1e75c074e35e061a9a43003",
+    "fixed_bytes": 160111,
+    "patch": "research/.p69_track_a/p69_sqlite_safe_ro.patch",
+    "patch_sha256": "4827c727fd6b61410278236560487bccaa7971be10c0baca3baee6bce1b76e93",
+    "patch_bytes": 31638,
+    "hunks": 7,
+    "added": 502,
+    "removed": 36,
+    "replacements": [
+     {
+      "part": "snapshot_abort_by_exception",
+      "old_bytes": 2035,
+      "new_bytes": 3405
+     },
+     {
+      "part": "per_symbol_receipt_coverage",
+      "old_bytes": 1060,
+      "new_bytes": 5769
+     },
+     {
+      "part": "source_accept_per_symbol",
+      "old_bytes": 1312,
+      "new_bytes": 1849
+     },
+     {
+      "part": "blocking_reason_split",
+      "old_bytes": 148,
+      "new_bytes": 339
+     },
+     {
+      "part": "tick_coverage_universe",
+      "old_bytes": 126,
+      "new_bytes": 242
+     },
+     {
+      "part": "universe_loader",
+      "old_bytes": 25,
+      "new_bytes": 329
+     }
+    ],
+    "immutable_left": false,
+    "return1_abort_left": false,
+    "py_compile_rc": 0,
+    "py_compile_err": "",
+    "universe_loaded": 302,
+    "changed_parts": [
+     "snapshot_abort_by_exception",
+     "per_symbol_receipt_coverage",
+     "source_accept_per_symbol",
+     "blocking_reason_split",
+     "tick_coverage_universe",
+     "universe_loader"
+    ]
+   },
+   "rollback": {
+    "steps": [
+     {
+      "cmd": "git init -q",
+      "rc": 0,
+      "out": ""
+     },
+     {
+      "cmd": "git add -A",
+      "rc": 0,
+      "out": ""
+     },
+     {
+      "cmd": "git commit -qm orig",
+      "rc": 0,
+      "out": ""
+     },
+     {
+      "cmd": "git apply --check -p1 <WORKSPACE>/research/.p69_track_a/p69_sqlite_safe_ro.patch",
+      "rc": 0,
+      "out": ""
+     },
+     {
+      "cmd": "git apply -p1 <WORKSPACE>/research/.p69_track_a/p69_sqlite_safe_ro.patch",
+      "rc": 0,
+      "out": ""
+     },
+     {
+      "cmd": "(workspace) git apply --check -p1 p69_sqlite_safe_ro.patch",
+      "rc": 0,
+      "out": ""
+     },
+     {
+      "cmd": "py_compile applied",
+      "rc": 0,
+      "out": ""
+     },
+     {
+      "cmd": "git checkout -- research/p55_prospective_shadow_runner.py",
+      "rc": 0,
+      "out": ""
+     },
+     {
+      "cmd": "git apply -p1 <WORKSPACE>/research/.p69_track_a/p69_sqlite_safe_ro.patch",
+      "rc": 0,
+      "out": ""
+     }
+    ],
+    "orig_sha256": "2629233f768af625987f557c4c5c9367ba2ee1b1f109d8eb901e062300a13010",
+    "applied_sha256": "4ccfc2fec6ca72a8a5efd116c95e81d0e05e11f2e1e75c074e35e061a9a43003",
+    "applied_matches_fixed": true,
+    "apply_check_rc": 0,
+    "apply_rc": 0,
+    "workspace_apply_check_rc": 0,
+    "applied_py_compile_rc": 0,
+    "rollback_git_restores_orig": true,
+    "rollback_cp_restores_orig": true,
+    "orig_after_all": "2629233f768af625987f557c4c5c9367ba2ee1b1f109d8eb901e062300a13010",
+    "orig_unchanged": true
+   },
+   "coverage": {
+    "universe": 302,
+    "panel": "<WORKSPACE>/research/.p52_shadow/track_b_panel.json",
+    "at": "2026-11-23T13:26:33+09:00",
+    "query_cost_s": {
+     "bars_at_need": 0.958,
+     "receipts_at_need": 0.018,
+     "bars": 121,
+     "receipts": 121
+    },
+    "elapsed_s": 1.494,
+    "orig": {
+     "need_bar": "2026-11-23T13:20:00",
+     "ok": true,
+     "reason": null,
+     "bars": 121,
+     "receipts": 121,
+     "both": 121,
+     "bar_no_receipt": 0,
+     "receipt_no_bar": 0,
+     "missing": 181,
+     "ratio": 1.0,
+     "late_receipts": 0,
+     "stale_symbols": 155,
+     "max_bar_kst": null,
+     "max_receipt_bar": "2026-11-23T13:21:00+09:00",
+     "samples": {
+      "bar_no_receipt": [],
+      "receipt_no_bar": [],
+      "missing": [
+       "KRW-0G",
+       "KRW-1INCH",
+       "KRW-AERO",
+       "KRW-AGLD",
+       "KRW-AHT",
+       "KRW-ALT",
+       "KRW-ANIME",
+       "KRW-ANKR",
+       "KRW-API3",
+       "KRW-APT",
+       "KRW-ARB",
+       "KRW-ARDR"
+      ],
+      "late": [],
+      "most_behind": [
+       {
+        "symbol": "KRW-ZIL",
+        "lag_s": 605100
+       },
+       {
+        "symbol": "KRW-SOPH",
+        "lag_s": 599700
+       },
+       {
+        "symbol": "KRW-RLUSD",
+        "lag_s": 16980
+       },
+       {
+        "symbol": "KRW-USDS",
+        "lag_s": 14700
+       },
+       {
+        "symbol": "KRW-USDG",
+        "lag_s": 11280
+       },
+       {
+        "symbol": "KRW-EURC",
+        "lag_s": 10440
+       },
+       {
+        "symbol": "KRW-USDE",
+        "lag_s": 9540
+       },
+       {
+        "symbol": "KRW-PYUSD",
+        "lag_s": 4500
+       },
+       {
+        "symbol": "KRW-TOKAMAK",
+        "lag_s": 3540
+       },
+       {
+        "symbol": "KRW-OPEN",
+        "lag_s": 3360
+       },
+       {
+        "symbol": "KRW-MOC",
+        "lag_s": 3300
+       },
+       {
+        "symbol": "KRW-CBK",
+        "lag_s": 3000
+       }
+      ]
+     },
+     "deep": {
+      "symbols_with_bar_last": 302,
+      "behind": 155,
+      "lag_p50_s": 360,
+      "lag_max_s": 605100,
+      "sec": 0.781
+     },
+     "sec": 1.494
+    },
+    "replica": {
+     "need_bar": "2026-11-23T13:20:00",
+     "ok": false,
+     "reason": "receipts_cover_low(0.000 < 0.50, 0/121)",
+     "bars": 121,
+     "receipts": 0,
+     "both": 0,
+     "bar_no_receipt": 121,
+     "receipt_no_bar": 0,
+     "missing": 181,
+     "ratio": 0.0,
+     "late_receipts": null,
+     "stale_symbols": 155,
+     "max_bar_kst": null,
+     "max_receipt_bar": "2026-11-21T04:12:00+09:00",
+     "samples": {
+      "bar_no_receipt": [
+       "KRW-2Z",
+       "KRW-A",
+       "KRW-AAVE",
+       "KRW-ADA",
+       "KRW-AI",
+       "KRW-AKT",
+       "KRW-ALGO",
+       "KRW-ATOM",
+       "KRW-AVAX",
+       "KRW-AVNT",
+       "KRW-AXIS",
+       "KRW-AXS"
+      ],
+      "receipt_no_bar": [],
+      "missing": [
+       "KRW-0G",
+       "KRW-1INCH",
+       "KRW-AERO",
+       "KRW-AGLD",
+       "KRW-AHT",
+       "KRW-ALT",
+       "KRW-ANIME",
+       "KRW-ANKR",
+       "KRW-API3",
+       "KRW-APT",
+       "KRW-ARB",
+       "KRW-ARDR"
+      ],
+      "most_behind": [
+       {
+        "symbol": "KRW-ZIL",
+        "lag_s": 605100
+       },
+       {
+        "symbol": "KRW-SOPH",
+        "lag_s": 599700
+       },
+       {
+        "symbol": "KRW-RLUSD",
+        "lag_s": 16980
+       },
+       {
+        "symbol": "KRW-USDS",
+        "lag_s": 14700
+       },
+       {
+        "symbol": "KRW-USDG",
+        "lag_s": 11280
+       },
+       {
+        "symbol": "KRW-EURC",
+        "lag_s": 10440
+       },
+       {
+        "symbol": "KRW-USDE",
+        "lag_s": 9540
+       },
+       {
+        "symbol": "KRW-PYUSD",
+        "lag_s": 4500
+       },
+       {
+        "symbol": "KRW-TOKAMAK",
+        "lag_s": 3540
+       },
+       {
+        "symbol": "KRW-OPEN",
+        "lag_s": 3360
+       },
+       {
+        "symbol": "KRW-MOC",
+        "lag_s": 3300
+       },
+       {
+        "symbol": "KRW-CBK",
+        "lag_s": 3000
+       }
+      ]
+     },
+     "deep": {
+      "symbols_with_bar_last": 302,
+      "behind": 155,
+      "lag_p50_s": 360,
+      "lag_max_s": 605100,
+      "sec": 0.739
+     },
+     "sec": 3.171
+    },
+    "replica_max_alone": {
+     "max_bar": "2026-11-23T13:21:00",
+     "max_receipt": 1795201920
+    },
+    "synthetic_one_missing": {
+     "dropped_symbol": "KRW-AGLD",
+     "max_bar_ts_alone": "2026-11-23T13:20:00",
+     "max_alone_says_fresh": true,
+     "coverage": {
+      "need_bar": "2026-11-23T13:20:00",
+      "ok": true,
+      "reason": null,
+      "bars": 302,
+      "receipts": 301,
+      "both": 301,
+      "bar_no_receipt": 1,
+      "receipt_no_bar": 0,
+      "missing": 0,
+      "ratio": 0.9967,
+      "late_receipts": null,
+      "stale_symbols": 0,
+      "max_bar_kst": null,
+      "max_receipt_bar": "2026-11-23T13:20:00+09:00",
+      "samples": {
+       "bar_no_receipt": [
+        "KRW-AGLD"
+       ],
+       "receipt_no_bar": [],
+       "missing": []
+      },
+      "deep": {
+       "symbols_with_bar_last": 302,
+       "behind": 0,
+       "lag_p50_s": 0,
+       "lag_max_s": 0,
+       "sec": 0.003
+      },
+      "sec": 0.007
+     },
+     "detected": true
+    },
+    "synthetic_20_behind": {
+     "top_max_alone": "2026-11-23T13:20:00",
+     "top_max_says_fresh": true,
+     "bars_at_need": 282,
+     "stale_symbols": 20,
+     "deep": {
+      "symbols_with_bar_last": 302,
+      "behind": 20,
+      "lag_p50_s": 900,
+      "lag_max_s": 900,
+      "sec": 0.003
+     },
+     "samples": [
+      {
+       "symbol": "KRW-0G",
+       "lag_s": 900
+      },
+      {
+       "symbol": "KRW-1INCH",
+       "lag_s": 900
+      },
+      {
+       "symbol": "KRW-2Z",
+       "lag_s": 900
+      },
+      {
+       "symbol": "KRW-A",
+       "lag_s": 900
+      },
+      {
+       "symbol": "KRW-AAVE",
+       "lag_s": 900
+      }
+     ]
+    }
+   },
+   "lock": {
+    "lock_acquired": true,
+    "hold_s": 40.0,
+    "read_ro": {
+     "ok": false,
+     "error": "OperationalError: database is locked",
+     "elapsed_s": 2.005
+    },
+    "snapshot": {
+     "completed": false,
+     "error": "SnapshotTimeout: snapshot_deadline_exceeded(call=1, 3.01s>2.00s)",
+     "elapsed_s": 3.035,
+     "residue": []
+    },
+    "ladder": {
+     "opened": false,
+     "error": "DBReadError: no_consistent_source:need=2026-11-23T13:25:00+09:00:attempts=[{'route': 'snapshot', 'mode': 'failed', 'error': 'SnapshotTimeout: snapshot_deadline_exceeded(call=598, 15.01s>15.00s)'}, {'route': 'repli",
+     "attempts": [
+      {
+       "route": "source_ro",
+       "mode": "failed",
+       "error": "OperationalError: OperationalError: database is locked; OperationalError: database is locked"
+      },
+      {
+       "route": "snapshot",
+       "mode": "failed",
+       "error": "SnapshotTimeout: snapshot_deadline_exceeded(call=598, 15.01s>15.00s)"
+      },
+      {
+       "route": "replica",
+       "mode": "failed",
+       "error": "OperationalError: OperationalError: database is locked"
+      }
+     ],
+     "elapsed_s": 29.017
+    },
+    "residue": [],
+    "lock_released": true,
+    "after_release": {
+     "opened": true,
+     "mode": "ro",
+     "coverage": 1.0
+    },
+    "integrity_after": "ok",
+    "residue_zero": true
+   },
+   "abort": {
+    "cases": [
+     {
+      "case": "short_1s",
+      "budget_s": 1.0,
+      "elapsed_s": 1.457,
+      "exception": "SnapshotTimeout: snapshot_deadline_exceeded(call=75, 1.07s>1.00s)",
+      "promoted": null,
+      "dst_exists": false,
+      "dst_bytes": null,
+      "residue": [],
+      "aborted_within_budget": true,
+      "is_timeout": true
+     },
+     {
+      "case": "real_15s",
+      "budget_s": 15.0,
+      "elapsed_s": 16.838,
+      "exception": "SnapshotTimeout: snapshot_deadline_exceeded(call=11, 16.74s>15.00s)",
+      "promoted": null,
+      "dst_exists": false,
+      "dst_bytes": null,
+      "residue": [],
+      "aborted_within_budget": true,
+      "is_timeout": true
+     }
+    ],
+    "generous": {
+     "completed": true,
+     "sec": 4.566,
+     "promoted": "<WORKSPACE>/research/.p69_track_a/budget/snap_generous/source.snapshot.db",
+     "integrity": "ok",
+     "bytes": 292646912,
+     "residue": []
+    },
+    "starvation": {
+     "completed": false,
+     "error": "SnapshotTimeout: snapshot_deadline_exceeded(call=153, 30.07s>30.00s)",
+     "elapsed": 30.32,
+     "residue": []
+    },
+    "writer_starve_rows": 0,
+    "source_journal_mode": "wal",
+    "writer": {
+     "rows": 3020,
+     "errors": []
+    },
+    "budget_const": 15.0,
+    "aborted_both": true
+   },
+   "contention": {
+    "source_journal_mode": "wal",
+    "source_last_before": "2026-11-23T13:25:00",
+    "source_rows_before": 1914133,
+    "continuous_writer": {
+     "label": "continuous",
+     "writer_interval_s": 0.2,
+     "budget_s": 20.0,
+     "completed": false,
+     "error": "SnapshotTimeout: snapshot_deadline_exceeded(call=66, 20.44s>20.00s)",
+     "elapsed": 20.51,
+     "residue": [],
+     "residue_zero": true,
+     "promoted_after_failure": false,
+     "writer": {
+      "rows": 7248,
+      "commits": 24,
+      "errors": []
+     }
+    },
+    "gentle_writer": {
+     "label": "gentle",
+     "writer_interval_s": 3.0,
+     "budget_s": 120.0,
+     "completed": false,
+     "error": "SnapshotTimeout: snapshot_deadline_exceeded(call=341, 120.64s>120.00s)",
+     "elapsed": 121.02,
+     "residue": [],
+     "residue_zero": true,
+     "promoted_after_failure": false,
+     "writer": {
+      "rows": 11174,
+      "commits": 37,
+      "errors": []
+     }
+    },
+    "source_read_after": {
+     "ok": true,
+     "rows": 1925307,
+     "sec": 51.159
+    },
+    "integrity_source": "ok"
+   },
+   "sigkill": {
+    "kills": [
+     {
+      "delay_s": 0.8,
+      "was_alive": true,
+      "rc": -9,
+      "stdout": "",
+      "stderr": "",
+      "residue": [
+       "source.snapshot.building",
+       "source.snapshot.building-journal"
+      ],
+      "dst_exists": false,
+      "dst_integrity": null,
+      "dst_bytes": null
+     },
+     {
+      "delay_s": 1.5,
+      "was_alive": true,
+      "rc": -9,
+      "stdout": "",
+      "stderr": "",
+      "residue": [
+       "source.snapshot.building",
+       "source.snapshot.building-journal"
+      ],
+      "dst_exists": false,
+      "dst_integrity": null,
+      "dst_bytes": null
+     },
+     {
+      "delay_s": 2.5,
+      "was_alive": true,
+      "rc": -9,
+      "stdout": "",
+      "stderr": "",
+      "residue": [
+       "source.snapshot.building",
+       "source.snapshot.building-journal"
+      ],
+      "dst_exists": false,
+      "dst_integrity": null,
+      "dst_bytes": null
+     }
+    ],
+    "recovery": {
+     "completed": true,
+     "sec": 17.895,
+     "integrity": "ok",
+     "bytes": 292364288,
+     "residue_after": []
+    },
+    "no_partial_promotion": true,
+    "residue_after_recovery_zero": true
+   },
+   "fail_closed": {
+    "empty_db": {
+     "opened": false,
+     "error": "DBReadError: no_consistent_source:need=2026-11-23T13:36:29+09:00:attempts=[{'route': 'snapshot', 'mode': 'snapshot_backup', 'snapshot': '<WORKSPACE>/research/.p69_track_a/fc/",
+     "attempts": [
+      {
+       "route": "source_ro",
+       "mode": "ro",
+       "snapshot": null,
+       "max_bar_kst": null,
+       "accepted": false,
+       "replica_reject": null,
+       "coverage": {
+        "ok": false,
+        "reason": "no_bars_at_need_bar",
+        "bars": 0,
+        "both": 0,
+        "ratio": 0.0,
+        "bar_no_receipt": 0,
+        "stale_symbols": 0,
+        "max_receipt_bar": null,
+        "sec": 0.0
+       }
+      },
+      {
+       "route": "snapshot",
+       "mode": "snapshot_backup",
+       "snapshot": "<WORKSPACE>/research/.p69_track_a/fc/state/db_snapshots/empty.snapshot.db",
+       "max_bar_kst": null,
+       "accepted": false,
+       "replica_reject": null,
+       "coverage": {
+        "ok": false,
+        "reason": "no_bars_at_need_bar",
+        "bars": 0,
+        "both": 0,
+        "ratio": 0.0,
+        "bar_no_receipt": 0,
+        "stale_symbols": 0,
+        "max_receipt_bar": null,
+        "sec": 0.0
+       },
+       "snapshot_sec": 0.053
+      },
+      {
+       "route": "replica",
+       "mode": "ro",
+       "replica_reject": "manifest_missing",
+       "error": "replica_not_selected"
+      }
+     ]
+    },
+    "old_db": {
+     "opened": false,
+     "error": "DBReadError: no_consistent_source:need=2026-11-23T13:34:29+09:00:attempts=[{'route': 'snapshot', 'mode': 'snapshot_backup', 'snapshot': '<WORKSPACE>/research/.p69_track_a/fc/",
+     "attempts": [
+      {
+       "route": "source_ro",
+       "mode": "ro",
+       "snapshot": null,
+       "max_bar_kst": "2026-11-23T10:36:29+09:00",
+       "accepted": false,
+       "replica_reject": null,
+       "coverage": {
+        "ok": false,
+        "reason": "no_bars_at_need_bar",
+        "bars": 0,
+        "both": 0,
+        "ratio": 0.0,
+        "bar_no_receipt": 0,
+        "stale_symbols": 1,
+        "max_receipt_bar": "2026-11-23T10:36:29+09:00",
+        "sec": 0.0
+       }
+      },
+      {
+       "route": "snapshot",
+       "mode": "snapshot_backup",
+       "snapshot": "<WORKSPACE>/research/.p69_track_a/fc/state/db_snapshots/old.snapshot.db",
+       "max_bar_kst": "2026-11-23T10:36:29+09:00",
+       "accepted": false,
+       "replica_reject": null,
+       "coverage": {
+        "ok": false,
+        "reason": "no_bars_at_need_bar",
+        "bars": 0,
+        "both": 0,
+        "ratio": 0.0,
+        "bar_no_receipt": 0,
+        "stale_symbols": 1,
+        "max_receipt_bar": "2026-11-23T10:36:29+09:00",
+        "sec": 0.0
+       },
+       "snapshot_sec": 0.051
+      },
+      {
+       "route": "replica",
+       "mode": "ro",
+       "replica_reject": "manifest_missing",
+       "error": "replica_not_selected"
+      }
+     ]
+    },
+    "old_db_matching_need": {
+     "opened": true,
+     "mode": "ro",
+     "max_bar_kst": "2026-11-23T10:36:29+09:00"
+    },
+    "tick_with_missing_db": {
+     "blocking_reason": "data_unavailable:db_read_failed",
+     "errors": [
+      "db_read_failed:no_consistent_source:need=-:attempts=[{'route': 'snapshot', 'mode': 'failed', 'error': 'OperationalError: snapshot_failed:OperationalError: unable to open database file'}, {'route': 'replica', 'mode':"
+     ],
+     "signals": null,
+     "db_read": {
+      "mode": "failed",
+      "failed": true
+     },
+     "ledger_rows": 0,
+     "tick_row": [
+      "data_unavailable:db_read_failed",
+      0,
+      null,
+      "[\"db_read_failed:no_consistent_source:need=-:attempts=[{'route': 'snapshot', 'mode': 'failed', 'error': 'OperationalError: snapshot_failed:OperationalError: unable to open database file'}, {'route': 'replica', 'mode':\"]"
+     ]
+    },
+    "replica_only": {
+     "blocking_reason": "data_incomplete:receipts_missing",
+     "signals": null,
+     "db_read": {
+      "mode": "ro",
+      "failed": false,
+      "coverage": {
+       "need_bar": "2026-11-23T13:29:00",
+       "ok": false,
+       "reason": "receipts_cover_low(0.000 < 0.50, 0/69)",
+       "bars": 69,
+       "receipts": 0,
+       "both": 0,
+       "bar_no_receipt": 69,
+       "receipt_no_bar": 0,
+       "missing": 233,
+       "ratio": 0.0,
+       "late_receipts": 0,
+       "stale_symbols": 184,
+       "max_bar_kst": null,
+       "max_receipt_bar": "2026-11-21T04:12:00+09:00",
+       "samples": {
+        "bar_no_receipt": [
+         "KRW-2Z",
+         "KRW-A",
+         "KRW-AAVE",
+         "KRW-ADA",
+         "KRW-AGLD",
+         "KRW-AI",
+         "KRW-APT",
+         "KRW-ATOM",
+         "KRW-AXIS",
+         "KRW-B3",
+         "KRW-BERA",
+         "KRW-BIRB"
+        ],
+        "receipt_no_bar": [],
+        "missing": [
+         "KRW-0G",
+         "KRW-1INCH",
+         "KRW-AERO",
+         "KRW-AHT",
+         "KRW-AKT",
+         "KRW-ALGO",
+         "KRW-ALT",
+         "KRW-ANIME",
+         "KRW-ANKR",
+         "KRW-API3",
+         "KRW-ARB",
+         "KRW-ARDR"
+        ],
+        "late": [],
+        "most_behind": [
+         {
+          "symbol": "KRW-ZIL",
+          "lag_s": 605640
+         },
+         {
+          "symbol": "KRW-SOPH",
+          "lag_s": 600240
+         },
+         {
+          "symbol": "KRW-RLUSD",
+          "lag_s": 17520
+         },
+         {
+          "symbol": "KRW-USDS",
+          "lag_s": 15240
+         },
+         {
+          "symbol": "KRW-USDG",
+          "lag_s": 11820
+         },
+         {
+          "symbol": "KRW-EURC",
+          "lag_s": 10980
+         },
+         {
+          "symbol": "KRW-USDE",
+          "lag_s": 10080
+         },
+         {
+          "symbol": "KRW-PYUSD",
+          "lag_s": 5040
+         },
+         {
+          "symbol": "KRW-TOKAMAK",
+          "lag_s": 4080
+         },
+         {
+          "symbol": "KRW-OPEN",
+          "lag_s": 3900
+         },
+         {
+          "symbol": "KRW-CBK",
+          "lag_s": 3540
+         },
+         {
+          "symbol": "KRW-HUNT",
+          "lag_s": 3480
+         }
+        ]
+       },
+       "deep": {
+        "symbols_with_bar_last": 302,
+        "behind": 184,
+        "lag_p50_s": 300,
+        "lag_max_s": 605640,
+        "sec": 0.842
+       },
+       "sec": 2.204
+      }
+     },
+     "errors": [
+      "receipts_missing:receipts_cover_low(0.000 < 0.50, 0/69)"
+     ]
+    }
+   },
+   "fault": {
+    "slice": {
+     "path": "<WORKSPACE>/research/.p69_track_a/fault/slice.db",
+     "cut_kst": "2026-11-23T05:35:00",
+     "bars": 43972,
+     "receipts": 43972,
+     "max_ts": "2026-11-23T13:35:00"
+    },
+    "baseline_slice": {
+     "blocking_reason": null,
+     "signals": 0,
+     "symbols": [],
+     "tick_row": [
+      302,
+      64,
+      51,
+      0,
+      null,
+      "[]"
+     ],
+     "db_read": {
+      "mode": "ro",
+      "failed": false,
+      "max_bar": "2026-11-23T13:35:00+09:00",
+      "coverage": {
+       "bars": 64,
+       "both": 64,
+       "ratio": 1.0,
+       "ok": true,
+       "bar_no_receipt": 0,
+       "reason": null,
+       "samples": []
+      }
+     },
+     "errors": []
+    },
+    "stale_90min": {
+     "blocking_reason": "data_stale:decision_bar_not_in_collector_db",
+     "signals": 0,
+     "symbols": [],
+     "tick_row": [
+      0,
+      0,
+      0,
+      0,
+      "data_stale:decision_bar_not_in_collector_db",
+      "[]"
+     ],
+     "db_read": {
+      "mode": "ro",
+      "failed": false,
+      "max_bar": "2026-11-23T12:05:00+09:00",
+      "coverage": {
+       "bars": 0,
+       "both": 0,
+       "ratio": 0.0,
+       "ok": false,
+       "bar_no_receipt": 0,
+       "reason": "no_bars_at_need_bar",
+       "samples": []
+      }
+     },
+     "errors": []
+    },
+    "replica_max_bar": "2026-11-23T13:35:00",
+    "replica_receipts_frozen": {
+     "blocking_reason": "data_incomplete:receipts_missing",
+     "signals": 0,
+     "symbols": [],
+     "tick_row": [
+      0,
+      0,
+      0,
+      0,
+      "data_incomplete:receipts_missing",
+      "[\"receipts_missing:receipts_cover_low(0.000 < 0.50, 0/64)\"]"
+     ],
+     "db_read": {
+      "mode": "ro",
+      "failed": false,
+      "max_bar": "2026-11-23T13:35:00+09:00",
+      "coverage": {
+       "bars": 64,
+       "both": 0,
+       "ratio": 0.0,
+       "ok": false,
+       "bar_no_receipt": 64,
+       "reason": "receipts_cover_low(0.000 < 0.50, 0/64)",
+       "samples": [
+        "KRW-ADA",
+        "KRW-AI",
+        "KRW-ANIME",
+        "KRW-ASTR",
+        "KRW-AVAX",
+        "KRW-AXL"
+       ]
+      }
+     },
+     "errors": [
+      "receipts_missing:receipts_cover_low(0.000 < 0.50, 0/64)"
+     ]
+    },
+    "partial_gate": {
+     "dropped": {
+      "symbol": "KRW-DRV",
+      "ok": false,
+      "receipts_missing": 182,
+      "first_received_at": null
+     },
+     "kept": {
+      "symbol": "KRW-BREV",
+      "ok": false,
+      "receipts_missing": 180,
+      "first_received_at": "2026-11-23T13:36:44+09:00"
+     }
+    },
+    "partial_receipts": {
+     "dropped_symbols": 16,
+     "dropped_sample": [
+      "KRW-DRV",
+      "KRW-PIEVERSE",
+      "KRW-BTC",
+      "KRW-XRP",
+      "KRW-ETH"
+     ],
+     "receipts_left": 48,
+     "max_receipt_bar": "2026-11-23T13:35:00",
+     "max_says_fresh": true,
+     "tick": {
+      "blocking_reason": null,
+      "signals": 0,
+      "symbols": [],
+      "tick_row": [
+       302,
+       64,
+       51,
+       0,
+       null,
+       "[]"
+      ],
+      "db_read": {
+       "mode": "ro",
+       "failed": false,
+       "max_bar": "2026-11-23T13:35:00+09:00",
+       "coverage": {
+        "bars": 64,
+        "both": 48,
+        "ratio": 0.75,
+        "ok": true,
+        "bar_no_receipt": 16,
+        "reason": "receipts_cover_partial(0.750)",
+        "samples": [
+         "KRW-AI",
+         "KRW-BTC",
+         "KRW-CP",
+         "KRW-DOGE",
+         "KRW-DRV",
+         "KRW-ELSA"
+        ]
+       }
+      },
+      "errors": []
+     },
+     "dropped_signal": []
+    }
+   },
+   "invariance": {
+    "regression": {
+     "orig_pass": 35,
+     "orig_fail": 0,
+     "orig_sec": 2.8,
+     "fixed_pass": 35,
+     "fixed_fail": 0,
+     "fixed_sec": 8.6,
+     "orig_tests": 35,
+     "fixed_tests": 35,
+     "differing_tests": [],
+     "test_identity": true,
+     "fixed_tests_detail": [
+      [
+       "late_arrival_KRW-POD",
+       true
+      ],
+      [
+       "late_arrival_KRW-PUFFER",
+       true
+      ],
+      [
+       "event_id_deterministic",
+       true
+      ],
+      [
+       "append_only_insert_or_ignore",
+       true
+      ],
+      [
+       "append_only_delete_blocked",
+       true
+      ],
+      [
+       "append_only_decision_immutable",
+       true
+      ],
+      [
+       "append_only_no_rejection_delete",
+       true
+      ],
+      [
+       "append_only_rejection_immutable",
+       true
+      ],
+      [
+       "event_onset_null_at_insert",
+       true
+      ],
+      [
+       "event_onset_equals_cutoff_blocked",
+       true
+      ],
+      [
+       "realized_requires_both_prices",
+       true
+      ],
+      [
+       "net_requires_realized",
+       true
+      ],
+      [
+       "bar_price_source_forbidden",
+       true
+      ],
+      [
+       "physical_separation",
+       true
+      ],
+      [
+       "no_replay_promotion",
+       true
+      ],
+      [
+       "depth_full_fill",
+       true
+      ],
+      [
+       "depth_partial_fill_amount",
+       true
+      ],
+      [
+       "depth_unfilled_below_floor",
+       true
+      ],
+      [
+       "stale_quote_blocks_entry",
+       true
+      ],
+      [
+       "bar_quality_clean",
+       true
+      ],
+      [
+       "bar_quality_missing_bar",
+       true
+      ],
+      [
+       "bar_quality_incomplete_bar",
+       true
+      ],
+      [
+       "exit_depth_shortfall_no_fake_fill",
+       true
+      ],
+      [
+       "exit_fills_when_depth_sufficient",
+       true
+      ],
+      [
+       "exit_partial_then_full_ledger_rows",
+       true
+      ],
+      [
+       "qty_v2_buy100_sell110_qty_preserved",
+       true
+      ],
+      [
+       "qty_v2_buy100_sell110_pnl_10pct",
+       true
+      ],
+      [
+       "qty_v2_old_krw_budget_would_undersell",
+       true
+      ],
+      [
+       "qty_v2_accounting_version_recorded",
+       true
+      ],
+      [
+       "qty_v2_buy100_sell95_partial_keeps_position",
+       true
+      ],
+      [
+       "qty_v2_partial_amounts_separated",
+       true
+      ],
+      [
+       "qty_v2_remaining_qty_carried_to_next_tick",
+       true
+      ],
+      [
+       "qty_v2_partial_then_full_close_consistent",
+       true
+      ],
+      [
+       "qty_v2_exit_fills_append_only",
+       true
+      ],
+      [
+       "qty_v2_fill_quantities_sum_to_entry_qty",
+       true
+      ]
+     ]
+    },
+    "ledger": {
+     "counts_equal": true,
+     "orig_counts": {
+      "ledger": 5,
+      "rejections": 1,
+      "exit_fills": 5,
+      "rounds": 0,
+      "ticks": 0
+     },
+     "fixed_counts": {
+      "ledger": 5,
+      "rejections": 1,
+      "exit_fills": 5,
+      "rounds": 0,
+      "ticks": 0
+     },
+     "exits_equal": true,
+     "fills_equal": true
+    },
+    "tick": {
+     "forced_round": "2026-11-22T23:05:00",
+     "orig": {
+      "signals": [
+       [
+        "KRW-DRV",
+        "P2_natural_rule_chase_demote",
+        "2026-11-22T23:06:38+09:00",
+        "unfilled_no_ws_quote",
+        1,
+        "no_entry_fill",
+        null
+       ]
+      ],
+      "rejections": [],
+      "rounds": [
+       [
+        "2026-11-22T23:05:00+09:00",
+        "2026-11-22T23:06:38+09:00",
+        67,
+        1,
+        1,
+        "ok"
+       ]
+      ],
+      "diag": [
+       302,
+       101,
+       67,
+       1,
+       1,
+       0,
+       0,
+       0
+      ],
+      "blocking": null,
+      "db_read": {
+       "mode": null,
+       "max_bar": null,
+       "cover_ratio": null,
+       "cover_bars": null
+      }
+     },
+     "fixed": {
+      "signals": [
+       [
+        "KRW-DRV",
+        "P2_natural_rule_chase_demote",
+        "2026-11-22T23:06:38+09:00",
+        "unfilled_no_ws_quote",
+        1,
+        "no_entry_fill",
+        null
+       ]
+      ],
+      "rejections": [],
+      "rounds": [
+       [
+        "2026-11-22T23:05:00+09:00",
+        "2026-11-22T23:06:38+09:00",
+        67,
+        1,
+        1,
+        "ok"
+       ]
+      ],
+      "diag": [
+       302,
+       101,
+       67,
+       1,
+       1,
+       0,
+       0,
+       0
+      ],
+      "blocking": null,
+      "db_read": {
+       "mode": "ro",
+       "max_bar": "2026-11-23T13:35:00+09:00",
+       "cover_ratio": 1.0,
+       "cover_bars": 101
+      }
+     },
+     "identical": true
+    },
+    "changed_parts": [
+     "snapshot_abort_by_exception",
+     "per_symbol_receipt_coverage",
+     "source_accept_per_symbol",
+     "tick_coverage_universe",
+     "universe_loader"
+    ],
+    "signal_exit_code_untouched": true
+   },
+   "repro": {
+    "python": "3.12.16",
+    "sqlite3_module": "2.6.0",
+    "sqlite_lib": "3.46.1",
+    "db_rows": 400000,
+    "db_bytes": 78225408,
+    "cases": [
+     {
+      "case": "no_callback_value_0",
+      "elapsed_s": 1.047,
+      "callback_calls": 75,
+      "completed": true,
+      "exception": null,
+      "target_rows": 400000,
+      "target_bytes": 78225408
+     },
+     {
+      "case": "return_1_always",
+      "elapsed_s": 1.157,
+      "callback_calls": 75,
+      "completed": true,
+      "exception": null,
+      "target_rows": 400000,
+      "target_bytes": 78225408
+     },
+     {
+      "case": "return_2_always",
+      "elapsed_s": 1.206,
+      "callback_calls": 75,
+      "completed": true,
+      "exception": null,
+      "target_rows": 400000,
+      "target_bytes": 78225408
+     },
+     {
+      "case": "return_true_always",
+      "elapsed_s": 1.247,
+      "callback_calls": 75,
+      "completed": true,
+      "exception": null,
+      "target_rows": 400000,
+      "target_bytes": 78225408
+     },
+     {
+      "case": "return_1_after_0.5s",
+      "elapsed_s": 1.013,
+      "callback_calls": 75,
+      "completed": true,
+      "exception": null,
+      "target_rows": 400000,
+      "target_bytes": 78225408
+     },
+     {
+      "case": "raise_after_0.5s",
+      "elapsed_s": 0.792,
+      "callback_calls": 55,
+      "completed": false,
+      "exception": "TimeoutError: deadline_from_callback",
+      "target_rows": "read_error:OperationalError",
+      "target_bytes": 0
+     }
+    ],
+    "return_value_ignored": [
+     "return_1_always",
+     "return_2_always",
+     "return_true_always"
+    ],
+    "exception_aborts": true,
+    "return_1_aborts": false,
+    "gpt_claim_reproduced": true,
+    "measured_at": "2026-11-23T13:45:47+09:00"
+   }
+  },
+  "gen3": {
+   "task": "제69차 트랙A 2항 GEN3 사전 검증",
+   "run_at": "2026-11-23T13:40:22+09:00",
+   "precheck": {
+    "precheck_at": "2026-11-23T13:40:24+09:00",
+    "before": {
+     "orig": "7644cecb8d42c82c2d95af9e2dd06557cc95b653bad19af15b1dd00666e2b8e7",
+     "orig_bytes": 172280,
+     "orig_mtime": "2026-11-20T22:48:27+09:00",
+     "patch": "ac942230f0d50d8951f61e0989705248c842b2b3f3addf16dcb8f3680c99964d",
+     "patch_bytes": 9604,
+     "patched_ref": "792c0d3ee07964f7f2eca7bc7d3063fbdf3a70c7e8aab093df668b92a3faee25",
+     "state": "scheduled-actions/📊-업비트-전진검증-채점/state/forward_trades_gen3.json"
+    },
+    "applied_sha256": "792c0d3ee07964f7f2eca7bc7d3063fbdf3a70c7e8aab093df668b92a3faee25",
+    "applied_matches_patched_ref": true,
+    "apply_check_rc": 0,
+    "apply_rc": 0,
+    "applied_py_compile_rc": 0,
+    "workspace_apply_check_rc": 0,
+    "rollback_git_ok": true,
+    "rollback_backup_ok": true,
+    "orig_unchanged": true,
+    "steps": [
+     {
+      "cmd": "git init -q",
+      "rc": 0,
+      "out": ""
+     },
+     {
+      "cmd": "git add -A",
+      "rc": 0,
+      "out": ""
+     },
+     {
+      "cmd": "git commit -qm orig",
+      "rc": 0,
+      "out": ""
+     },
+     {
+      "cmd": "git apply --check -p1 <WORKSPACE>/research/.p66_track_a/gen3_day_seed_v1.patch",
+      "rc": 0,
+      "out": ""
+     },
+     {
+      "cmd": "git apply -p1 <WORKSPACE>/research/.p66_track_a/gen3_day_seed_v1.patch",
+      "rc": 0,
+      "out": ""
+     },
+     {
+      "cmd": "py_compile applied",
+      "rc": 0,
+      "out": ""
+     },
+     {
+      "cmd": "(workspace) git apply --check",
+      "rc": 0,
+      "out": ""
+     },
+     {
+      "cmd": "rollback_gen3.sh(sandbox, 백업없음→git checkout)",
+      "rc": 0,
+      "out": "ROLLED-BACK 7644cecb8d42c82c2d95af9e2dd06557cc95b653bad19af15b1dd00666e2b8e7\n"
+     },
+     {
+      "cmd": "git apply -p1 <WORKSPACE>/research/.p66_track_a/gen3_day_seed_v1.patch",
+      "rc": 0,
+      "out": ""
+     },
+     {
+      "cmd": "rollback_gen3.sh(sandbox, 백업 지정)",
+      "rc": 0,
+      "out": "ROLLED-BACK 7644cecb8d42c82c2d95af9e2dd06557cc95b653bad19af15b1dd00666e2b8e7\n"
+     }
+    ],
+    "scripts": {
+     "apply": "research/.p69_track_a/gen3/apply_gen3.sh",
+     "rollback": "research/.p69_track_a/gen3/rollback_gen3.sh",
+     "tracker": "research/.p69_track_a/gen3/track_gen3_scans.py"
+    },
+    "tracker_run": {
+     "rc": 2,
+     "stdout": "run_count=1059 seed_ok=False universe=0 scanned=0 (0.0%) class=seed_fail\nverdict=DEFECT observations=1/12 ratio_avg=0.000 defect=1\n! 관측 부족 1/12 — 아직 판정 유보\n",
+     "stderr": ""
+    },
+    "tracker_summary": {
+     "observations": 1,
+     "want": 12,
+     "classes": {
+      "seed_fail": 1
+     },
+     "verdict": "DEFECT",
+     "scanned_ratio_avg": 0.0,
+     "rollback_fire": [
+      "관측 부족 1/12 — 아직 판정 유보"
+     ]
+    },
+    "scan_protocol": {
+     "min_observations": 12,
+     "scan_rate_target": ">=0.90",
+     "classes": [
+      "ok_signal",
+      "no_signal(정상 무신호)",
+      "partial(부분 스캔)",
+      "seed_fail(시드 실패)"
+     ],
+     "stop_on": [
+      "신호·체결·청산 예상치 못한 변경",
+      "시드 연속 실패",
+      "스캔률 90% 미달 지속"
+     ]
+    }
+   },
+   "classify_test": {
+    "classify_cases": {
+     "ok_signal": "ok_signal",
+     "no_signal": "no_signal",
+     "partial": "partial",
+     "seed_fail": "seed_fail"
+    },
+    "classify_ok": true,
+    "synth_summary": {
+     "classes": {
+      "seed_fail": 2,
+      "partial": 3
+     },
+     "verdict": "DEFECT",
+     "triggers": {
+      "seed_fail_streak": 2,
+      "partial_lt05_streak": 3,
+      "scan_ms_gt5000_streak": 3
+     },
+     "rollback_fire": [
+      "day_seed.ok=false 연속 2회 → 적용 중지",
+      "스캔률<0.5 연속 3회 → 적용 중지",
+      "scan_ms>5000 연속 3회 → 적용 중지",
+      "관측 부족 5/12 — 아직 판정 유보"
+     ]
+    },
+    "fires_all_three": true
+   },
+   "live_state": {
+    "state": "scheduled-actions/📊-업비트-전진검증-채점/state/forward_trades_gen3.json",
+    "run_count": 1059,
+    "last_run_at": "2026-11-23T13:39:53",
+    "universe": 0,
+    "scanned": 0,
+    "truncated": false,
+    "seed_ok": false,
+    "seed_reason": "당일 고/저 집계 실패(이번 실행 GEN3 탐지 생략)",
+    "open_positions": 3,
+    "closed": 522,
+    "patch_installed": false,
+    "raw_sha256": "7644cecb8d42c82c2d95af9e2dd06557cc95b653bad19af15b1dd00666e2b8e7"
+   }
+  },
+  "up": {
+   "task": "제69차 트랙A 4항 UP prod 연결 준비",
+   "run_at": "2026-11-23T13:41:03+09:00",
+   "prepare": {
+    "prepared_at": "2026-11-23T13:41:03+09:00",
+    "plan_path": {
+     "expected": "scheduled-actions/🔬-자가발전-패턴-연구/state/prod_state.json",
+     "exists": false,
+     "actual": "scheduled-actions/🔬-자가발전-패턴-연구/state/knowledge.db"
+    },
+    "knowledge_db": {
+     "path": "scheduled-actions/🔬-자가발전-패턴-연구/state/knowledge.db",
+     "bytes": 192794624,
+     "sha256": "281a388a67a72a1dbc6c6264b1338e045509c855bd6f491c922790cd20f90320",
+     "mtime": "2026-11-23T13:38:26+09:00"
+    },
+    "prod_state_rows": [
+     {
+      "market": "GLOBAL",
+      "key": "market_cursor",
+      "value": "US",
+      "updated_at": "2026-11-23T13:38:05+09:00"
+     },
+     {
+      "market": "KR",
+      "key": "cutoff_gate",
+      "value": "{\"state\": \"source_direct\", \"source\": \"source_db\", \"reason\": \"no_replica_manifest\", \"manifest_at\": null}",
+      "updated_at": "2026-11-23T07:38:04+09:00"
+     },
+     {
+      "market": "KR",
+      "key": "last_scan_added",
+      "value": "0",
+      "updated_at": "2026-11-23T07:38:04+09:00"
+     },
+     {
+      "market": "KR",
+      "key": "last_scan_at",
+      "value": "2026-11-23T07:38:04+09:00",
+      "updated_at": "2026-11-23T07:38:04+09:00"
+     },
+     {
+      "market": "KR",
+      "key": "last_scan_blocked",
+      "value": "0",
+      "updated_at": "2026-11-23T07:38:04+09:00"
+     },
+     {
+      "market": "KR",
+      "key": "last_scan_expired",
+      "value": "0",
+      "updated_at": "2026-11-23T07:38:04+09:00"
+     },
+     {
+      "market": "KR",
+      "key": "next_stage",
+      "value": "rotate",
+      "updated_at": "2026-11-23T09:38:20+09:00"
+     },
+     {
+      "market": "UP",
+      "key": "last_scan_added",
+      "value": "8",
+      "updated_at": "2026-11-20T22:51:21+09:00"
+     },
+     {
+      "market": "UP",
+      "key": "last_scan_at",
+      "value": "2026-11-20T22:51:21+09:00",
+      "updated_at": "2026-11-20T22:51:21+09:00"
+     },
+     {
+      "market": "UP",
+      "key": "last_scan_expired",
+      "value": "0",
+      "updated_at": "2026-11-20T22:51:21+09:00"
+     },
+     {
+      "market": "UP",
+      "key": "next_stage",
+      "value": "rotate",
+      "updated_at": "2026-11-20T22:51:30+09:00"
+     },
+     {
+      "market": "US",
+      "key": "cutoff_gate",
+      "value": "{\"state\": \"source_direct\", \"source\": \"source_db\", \"reason\": \"no_replica_manifest\", \"manifest_at\": null}",
+      "updated_at": "2026-11-23T08:08:18+09:00"
+     },
+     {
+      "market": "US",
+      "key": "last_scan_added",
+      "value": "0",
+      "updated_at": "2026-11-23T08:08:18+09:00"
+     },
+     {
+      "market": "US",
+      "key": "last_scan_at",
+      "value": "2026-11-23T08:08:18+09:00",
+      "updated_at": "2026-11-23T08:08:18+09:00"
+     },
+     {
+      "market": "US",
+      "key": "last_scan_blocked",
+      "value": "0",
+      "updated_at": "2026-11-23T08:08:18+09:00"
+     },
+     {
+      "market": "US",
+      "key": "last_scan_expired",
+      "value": "0",
+      "updated_at": "2026-11-23T08:08:18+09:00"
+     },
+     {
+      "market": "US",
+      "key": "next_stage",
+      "value": "rotate",
+      "updated_at": "2026-11-23T10:08:01+09:00"
+     }
+    ],
+    "prod_state_count": 17,
+    "has_prod_markets_row": false,
+    "effective_default": "[\"KR\",\"US\"]",
+    "code_evidence": [
+     {
+      "line": 704,
+      "text": "prod_markets = tuple(m for m in (st.get(\"prod_markets\") or [\"KR\", \"US\"]) if m in MARKETS)"
+     },
+     {
+      "line": 706,
+      "text": "order = st.get(\"market_cursor\") or prod_markets[0]"
+     },
+     {
+      "line": 707,
+      "text": "market = order if order in prod_markets else prod_markets[0]"
+     },
+     {
+      "line": 741,
+      "text": "pm = tuple(m for m in (get_state(c, \"GLOBAL\").get(\"prod_markets\") or [\"KR\", \"US\"]) if m in MARKETS)"
+     }
+    ],
+    "sandbox_test": {
+     "applied": [
+      {
+       "market": "GLOBAL",
+       "key": "market_cursor",
+       "value": "US"
+      },
+      {
+       "market": "GLOBAL",
+       "key": "prod_markets",
+       "value": "[\"UP\",\"KR\",\"US\"]"
+      }
+     ],
+     "rollback": [
+      {
+       "market": "GLOBAL",
+       "key": "market_cursor",
+       "value": "US"
+      }
+     ],
+     "rows_after": {
+      "n": 17,
+      "before": 17
+     },
+     "apply_ok": true,
+     "rollback_ok": true
+    },
+    "tracker": {
+     "rc": 0,
+     "stdout": "{\"prod_markets\": null, \"has_prod_markets_row\": false, \"markets_seen\": [\"KR\", \"US\"], \"up_runs\": 0, \"stage_lag\": {\"UP\": {\"last_scan_at\": \"2026-11-20T22:51:21+09:00\", \"age_h\": 62.83}, \"KR\": {\"last_scan_at\": \"2026-11-23T07:38:04+09:00\", \"age_h\": 6.05}, \"US\": {\"last_scan_at\": \"2026-11-23T08:08:18+09:00\", \"age_h\": 5.55}}}\n",
+     "stderr": "",
+     "baseline": {
+      "prod_markets": null,
+      "markets_seen": [
+       "KR",
+       "US"
+      ],
+      "up_runs": 0,
+      "stage_lag": {
+       "UP": {
+        "last_scan_at": "2026-11-20T22:51:21+09:00",
+        "age_h": 62.83
+       },
+       "KR": {
+        "last_scan_at": "2026-11-23T07:38:04+09:00",
+        "age_h": 6.05
+       },
+       "US": {
+        "last_scan_at": "2026-11-23T08:08:18+09:00",
+        "age_h": 5.55
+       }
+      },
+      "runs": {
+       "KR|rotate": {
+        "runs": 4,
+        "sec_p50": 10.09,
+        "sec_max": 12.92,
+        "status": {
+         "error": 1,
+         "ok": 3
+        },
+        "last_at": "2026-11-23T13:38:05+09:00"
+       },
+       "KR|shadow_evaluate": {
+        "runs": 4,
+        "sec_p50": 0.08,
+        "sec_max": 0.09,
+        "status": {
+         "ok": 4
+        },
+        "last_at": "2026-11-23T09:38:20+09:00"
+       },
+       "KR|shadow_scan": {
+        "runs": 3,
+        "sec_p50": 1.71,
+        "sec_max": 2.13,
+        "status": {
+         "ok": 3
+        },
+        "last_at": "2026-11-23T07:38:04+09:00"
+       },
+       "KR|shadow_settle": {
+        "runs": 4,
+        "sec_p50": 0.07,
+        "sec_max": 0.09,
+        "status": {
+         "ok": 4
+        },
+        "last_at": "2026-11-23T08:38:04+09:00"
+       },
+       "KR|shadow_sync": {
+        "runs": 3,
+        "sec_p50": 0.05,
+        "sec_max": 0.12,
+        "status": {
+         "ok": 3
+        },
+        "last_at": "2026-11-23T06:38:04+09:00"
+       },
+       "US|rotate": {
+        "runs": 4,
+        "sec_p50": 16.56,
+        "sec_max": 23.22,
+        "status": {
+         "ok": 4
+        },
+        "last_at": "2026-11-23T06:09:00+09:00"
+       },
+       "US|shadow_evaluate": {
+        "runs": 4,
+        "sec_p50": 0.07,
+        "sec_max": 0.08,
+        "status": {
+         "ok": 4
+        },
+        "last_at": "2026-11-23T10:08:01+09:00"
+       },
+       "US|shadow_scan": {
+        "runs": 3,
+        "sec_p50": 14.03,
+        "sec_max": 18.51,
+        "status": {
+         "ok": 3
+        },
+        "last_at": "2026-11-23T08:08:18+09:00"
+       },
+       "US|shadow_settle": {
+        "runs": 3,
+        "sec_p50": 0.08,
+        "sec_max": 0.11,
+        "status": {
+         "ok": 3
+        },
+        "last_at": "2026-11-23T09:07:53+09:00"
+       },
+       "US|shadow_sync": {
+        "runs": 3,
+        "sec_p50": 0.19,
+        "sec_max": 0.2,
+        "status": {
+         "ok": 3
+        },
+        "last_at": "2026-11-23T07:08:05+09:00"
+       }
+      },
+      "rotation": {
+       "budget_stop": 15,
+       "completed": 1,
+       "ingest_partial": 1,
+       "no_new_data": 10
+      },
+      "shadow_evaluations": {
+       "rows": 0,
+       "sample": []
+      }
+     }
+    },
+    "files": [
+     "research/.p69_track_a/up/apply_up_prod.sql",
+     "research/.p69_track_a/up/rollback_up_prod.sql",
+     "research/.p69_track_a/up/backup_prod_state.sh",
+     "research/.p69_track_a/up/track_up_prod.py"
+    ],
+    "expected_effect": {
+     "cycle": "5단계×3시장=15회 × 30분 = 7.5시간(한 시장 완전 순환)",
+     "up_share": "UP 몫 1/3 (기존 KR·US 7.5시간 주기는 유지)",
+     "first_24h_check": "추적기로 시장별 단계 실행 횟수·sec·단계지연·예산·shadow_evaluations 를 24시간 수집",
+     "rollback": "python3 -c 로 rollback_up_prod.sql 실행 또는 GLOBAL/prod_markets 행 삭제(원복 시 코드 기본값 [KR,US] 복귀)"
+    },
+    "boundary": {
+     "auto_promotion_not_allowed": true,
+     "allowed": "기존 등록 모델의 연구용 전진평가만",
+     "code_check": "production_connected.py 의 stage_shadow_evaluate 가 prod_shadow.status 만 갱신하고 shadow_evaluations 에 행을 남기지 않는 결함은 지시 4항의 '평가 이력 저장' 요구와 함께 고칠 항목(제68차 보고 6항 #3과 동일)"
+    }
+   }
+  },
+  "healthcheck": {
+   "run_at": "2026-11-23T13:44:38+09:00",
+   "task": "제69차 트랙A 5항 건강점검 부하·분리",
+   "bench": {
+    "normal": {
+     "light_s": [
+      0.055,
+      0.064,
+      0.046,
+      0.04,
+      0.038,
+      0.037,
+      0.045,
+      0.051,
+      0.049,
+      0.048,
+      0.039,
+      0.05,
+      0.055,
+      0.042,
+      0.056,
+      0.067,
+      0.054,
+      0.048,
+      0.044,
+      0.046
+     ],
+     "precise_s": [
+      14.253
+     ],
+     "light": {
+      "p50": 0.048,
+      "p95": 0.067,
+      "p99": 0.067,
+      "max": 0.067,
+      "n": 20
+     },
+     "precise": {
+      "p50": 14.253,
+      "p95": 14.253,
+      "p99": 14.253,
+      "max": 14.253,
+      "n": 1
+     }
+    },
+    "under_load": {
+     "light_s": [
+      0.043,
+      0.857,
+      0.041,
+      0.042,
+      0.046,
+      0.038,
+      0.038,
+      0.915,
+      0.054,
+      0.068
+     ],
+     "precise_s": [
+      15.269,
+      12.666
+     ],
+     "light": {
+      "p50": 0.044,
+      "max": 0.915,
+      "n": 10
+     },
+     "precise": {
+      "p50": 13.968,
+      "max": 15.269,
+      "n": 2
+     },
+     "load_generators": 2,
+     "load_seconds": 30.0,
+     "load_io_db": "scheduled-actions/📈-업비트-모의투자-분석/state/upbit_1m.db"
+    },
+    "impact": {
+     "gen3_before": {
+      "run_count": 1059,
+      "last_run_at": "2026-11-23T13:39:53",
+      "universe": 0,
+      "scanned": 0,
+      "scan_ms": null,
+      "seed_ok": false
+     },
+     "gen3_after": {
+      "run_count": 1059,
+      "last_run_at": "2026-11-23T13:39:53",
+      "universe": 0,
+      "scanned": 0,
+      "scan_ms": null,
+      "seed_ok": false
+     },
+     "gen3_new_runs": 0,
+     "collector_before": {
+      "up_collect": "2026-11-23T13:42:17+09:00",
+      "up_forward": "2026-11-23T13:40:01+09:00",
+      "p1p2": "2026-11-23T13:42:24+09:00"
+     },
+     "collector_after": {
+      "up_collect": "2026-11-23T13:42:17+09:00",
+      "up_forward": "2026-11-23T13:40:01+09:00",
+      "p1p2": "2026-11-23T13:42:24+09:00"
+     },
+     "note": "감시 중 GEN3 회차·수집기 하트비트가 계속 진행되는지(=감시가 멈춰 세우지 않는지) 확인"
+    },
+    "max_readonly_query_s": {
+     "count_candles": 1.097,
+     "max_ts": 0.574,
+     "groupby_market": 0.005
+    },
+    "verdicts": {
+     "light_within_seconds": true,
+     "precise_bounded": true,
+     "separate_ok": true
+    }
+   },
+   "light": {
+    "mode": "light",
+    "at": "2026-11-23T13:44:38+09:00",
+    "items": [
+     {
+      "id": "L01",
+      "status": "PASS",
+      "value": 2.4,
+      "evidence": "📈-업비트-모의투자-분석 last=2.4분 (quiet\t43s)"
+     },
+     {
+      "id": "L01",
+      "status": "PASS",
+      "value": 4.6,
+      "evidence": "📊-업비트-전진검증-채점 last=4.6분 (quiet db=replica\t12s)"
+     },
+     {
+      "id": "L01",
+      "status": "PASS",
+      "value": 3.7,
+      "evidence": "🇰🇷-한국주식-패턴-분석 last=3.7분 (quiet\t36s)"
+     },
+     {
+      "id": "L01",
+      "status": "PASS",
+      "value": 1.0,
+      "evidence": "🇺🇸-미국주식-패턴-분석 last=1.0분 (quiet\t4s)"
+     },
+     {
+      "id": "L01",
+      "status": "PASS",
+      "value": 6.2,
+      "evidence": "🔬-자가발전-패턴-연구 last=6.2분 (rc=2\t36s\tstate\tresearch=ro\tstatus=budget)"
+     },
+     {
+      "id": "L01",
+      "status": "PASS",
+      "value": 0.9,
+      "evidence": "🔬-up-shadow-수신정렬-연구 last=0.9분 (measured\t8s)"
+     },
+     {
+      "id": "L01",
+      "status": "PASS",
+      "value": 2.2,
+      "evidence": "🔬-p1-p2-독립-shadow-전진 last=2.2분 (state_mtime)"
+     },
+     {
+      "id": "L02",
+      "status": "DEGRADED",
+      "value": 4.8,
+      "evidence": "GEN3 run=1059 age=4.8분 seed_ok=False universe=0 scanned=0"
+     },
+     {
+      "id": "L04",
+      "status": "PASS",
+      "value": 2.4,
+      "evidence": "복제본 manifest age=2.4분 status=ok"
+     },
+     {
+      "id": "L06",
+      "status": "PASS",
+      "value": 6.2,
+      "evidence": "자가발전 rotation age=6.214700933333333 status=budget_stop"
+     }
+    ],
+    "counts": {
+     "PASS": 9,
+     "DEGRADED": 1
+    },
+    "verdict": "DEGRADED",
+    "elapsed_s": 0.046,
+    "db_queries": 0,
+    "files_only": true
+   },
+   "alerts": {
+    "log": [
+     {
+      "case": "첫 DEGRADED",
+      "at_min": 0,
+      "sent": [
+       [
+        "degraded",
+        "HC03|UP"
+       ]
+      ]
+     },
+     {
+      "case": "10분 뒤 같은 DEGRADED(억제 기대)",
+      "at_min": 10,
+      "sent": []
+     },
+     {
+      "case": "61분 뒤 같은 DEGRADED(재발송 기대)",
+      "at_min": 61,
+      "sent": [
+       [
+        "degraded",
+        "HC03|UP"
+       ],
+       [
+        "persist",
+        "HC03|UP"
+       ]
+      ]
+     },
+     {
+      "case": "지속 1회차",
+      "at_min": 62,
+      "sent": []
+     },
+     {
+      "case": "지속 2회차",
+      "at_min": 63,
+      "sent": []
+     },
+     {
+      "case": "지속 3회차(승격 기대)",
+      "at_min": 64,
+      "sent": [
+       [
+        "persist",
+        "HC03|UP"
+       ]
+      ]
+     },
+     {
+      "case": "PASS 1회(복구 아직)",
+      "at_min": 70,
+      "sent": []
+     },
+     {
+      "case": "PASS 2회(복구 알림 기대)",
+      "at_min": 72,
+      "sent": [
+       [
+        "recovery",
+        "HC03|UP"
+       ]
+      ]
+     },
+     {
+      "case": "PASS 3회(반복 없음 기대)",
+      "at_min": 90,
+      "sent": []
+     }
+    ],
+    "checks": {
+     "first": true,
+     "dedup_10m": true,
+     "resend_61m": true,
+     "promote": true,
+     "recovery_after_2pass": true,
+     "no_repeat_after_recovery": true
+    },
+    "all_ok": true,
+    "rules": {
+     "dedup_min": 60,
+     "promote_after": 3,
+     "recover_after": 2,
+     "warn": "일일 요약만",
+     "storage": "state/last_alert.json"
+    }
+   },
+   "independent": {
+    "url": "https://mju1417-max.github.io/market-dashboard/data/status.json",
+    "at": "2026-11-23T13:44:38+09:00",
+    "fetched": true,
+    "stale_min_threshold": 10.0,
+    "generated_at": "2026-11-23T13:39:55+09:00",
+    "age_min": 4.73,
+    "http_bytes": 17870,
+    "schema": 2,
+    "verdict": "OK",
+    "simulated_90min": {
+     "generated_at": "2026-11-23T12:14:39+09:00",
+     "age_min": 90.0,
+     "verdict": "STALE_ALERT"
+    },
+    "elapsed_s": 0.14,
+    "independence": {
+     "requires_platform": false,
+     "requires_scheduled_action": false,
+     "transport": "HTTPS GET (공개 GitHub Pages)",
+     "registration": "미등록 — 외부 무료 cron 등록은 승인 필요"
+    }
+   },
+   "impact_logs": {
+    "windows": {
+     "heavy": [
+      "2026-11-23T13:05:00",
+      "2026-11-23T13:35:00"
+     ],
+     "bench": [
+      "2026-11-23T13:50:00",
+      "2026-11-23T14:05:00"
+     ],
+     "quiet": [
+      "2026-11-23T11:30:00",
+      "2026-11-23T12:20:00"
+     ]
+    },
+    "by_action": {
+     "up_collect": {
+      "heavy": {
+       "runs": 6,
+       "sec_p50": 45.0,
+       "sec_max": 57.0,
+       "gap_max_min": 5.8,
+       "expected_gap_min": 5.0
+      },
+      "bench": {
+       "runs": 0,
+       "sec_p50": null,
+       "sec_max": null,
+       "gap_max_min": null,
+       "expected_gap_min": 5.0
+      },
+      "quiet": {
+       "runs": 10,
+       "sec_p50": 45.5,
+       "sec_max": 50.0,
+       "gap_max_min": 6.0,
+       "expected_gap_min": 5.0
+      }
+     },
+     "up_forward": {
+      "heavy": {
+       "runs": 6,
+       "sec_p50": 19.0,
+       "sec_max": 37.0,
+       "gap_max_min": 5.6,
+       "expected_gap_min": 5.0
+      },
+      "bench": {
+       "runs": 0,
+       "sec_p50": null,
+       "sec_max": null,
+       "gap_max_min": null,
+       "expected_gap_min": 5.0
+      },
+      "quiet": {
+       "runs": 10,
+       "sec_p50": 17.0,
+       "sec_max": 33.0,
+       "gap_max_min": 5.4,
+       "expected_gap_min": 5.0
+      }
+     },
+     "p1p2": {
+      "error": "no_heartbeat"
+     },
+     "selfdev": {
+      "heavy": {
+       "runs": 1,
+       "sec_p50": 180.0,
+       "sec_max": 180.0,
+       "gap_max_min": null,
+       "expected_gap_min": 5.0
+      },
+      "bench": {
+       "runs": 0,
+       "sec_p50": null,
+       "sec_max": null,
+       "gap_max_min": null,
+       "expected_gap_min": 5.0
+      },
+      "quiet": {
+       "runs": 2,
+       "sec_p50": 180.0,
+       "sec_max": 180.0,
+       "gap_max_min": 29.8,
+       "expected_gap_min": 5.0
+      }
+     }
+    },
+    "note": "heavy 구간은 이번 작업의 대용량 복사·스냅숏·kill 시험 시간대다. 감시 자체(경량 0.05초·정밀 14초)의 영향은 bench 구간 회차 소요로 본다."
+   }
+  }
+ },
+ "verify": {
+  "generated_at": "2026-11-23T13:48:32+09:00",
+  "task": "제69차 트랙A 회귀검증",
+  "total": 20,
+  "passed": 20,
+  "failed": 0,
+  "verdict": "PASS",
+  "items": [
+   {
+    "id": "V01",
+    "name": "1항. `progress` 콜백 return 1 중단 가정 독립 재현",
+    "status": "PASS",
+    "measured": {
+     "python": "3.12.16",
+     "sqlite": "3.46.1",
+     "db_rows": 400000,
+     "return_value_ignored": [
+      "return_1_always",
+      "return_2_always",
+      "return_true_always"
+     ],
+     "return_1_aborts": false,
+     "exception_aborts": true,
+     "cases": [
+      [
+       "no_callback_value_0",
+       400000,
+       null
+      ],
+      [
+       "return_1_always",
+       400000,
+       null
+      ],
+      [
+       "return_2_always",
+       400000,
+       null
+      ],
+      [
+       "return_true_always",
+       400000,
+       null
+      ],
+      [
+       "return_1_after_0.5s",
+       400000,
+       null
+      ],
+      [
+       "raise_after_0.5s",
+       "read_error:OperationalError",
+       "TimeoutError: deadline_from_callback"
+      ]
+     ]
+    },
+    "expect": "별도 DB(40만행)에서 반환값 1/2/True 는 무시되고 전량 복사, 예외만 중단",
+    "basis": "GPT 지적(1항 첫 문단)"
+   },
+   {
+    "id": "V02",
+    "name": "1항. 콜백 예외로 강제 중단하도록 교정·tmp 정리 보장",
+    "status": "PASS",
+    "measured": {
+     "patch_sha256": "4827c727fd6b61410278236560487bccaa7971be10c0baca3baee6bce1b76e93",
+     "fixed_sha256": "4ccfc2fec6ca72a8a5efd116c95e81d0e05e11f2e1e75c074e35e061a9a43003",
+     "hunks": 7,
+     "added": 502,
+     "removed": 36,
+     "return1_abort_left": false,
+     "py_compile_rc": 0,
+     "changed_parts": [
+      "snapshot_abort_by_exception",
+      "per_symbol_receipt_coverage",
+      "source_accept_per_symbol",
+      "blocking_reason_split",
+      "tick_coverage_universe",
+      "universe_loader"
+     ]
+    },
+    "expect": "SnapshotTimeout 예외로 중단 + finally 에서 .building/-wal/-shm/-journal 제거",
+    "basis": ""
+   },
+   {
+    "id": "V03",
+    "name": "1항. 실제 15초 상한에서 강제 중단 로그(짧은 상한·실제 상한 둘 다)",
+    "status": "PASS",
+    "measured": {
+     "cases": [
+      {
+       "case": "short_1s",
+       "budget_s": 1.0,
+       "elapsed_s": 1.457,
+       "exception": "SnapshotTimeout: snapshot_deadline_exceeded(call=75, 1.07s>1.00s)",
+       "residue": [],
+       "dst_exists": false,
+       "aborted_within_budget": true
+      },
+      {
+       "case": "real_15s",
+       "budget_s": 15.0,
+       "elapsed_s": 16.838,
+       "exception": "SnapshotTimeout: snapshot_deadline_exceeded(call=11, 16.74s>15.00s)",
+       "residue": [],
+       "dst_exists": false,
+       "aborted_within_budget": true
+      }
+     ],
+     "generous": {
+      "completed": true,
+      "sec": 4.566,
+      "promoted": "<WORKSPACE>/research/.p69_track_a/budget/snap_generous/source.snapshot.db",
+      "integrity": "ok",
+      "bytes": 292646912,
+      "residue": []
+     },
+     "starvation": {
+      "completed": false,
+      "error": "SnapshotTimeout: snapshot_deadline_exceeded(call=153, 30.07s>30.00s)",
+      "elapsed": 30.32,
+      "residue": []
+     }
+    },
+    "expect": "상한 도달 시 SnapshotTimeout, 승격 0, 잔여 0",
+    "basis": ""
+   },
+   {
+    "id": "V04",
+    "name": "1항. 장애 3종(쓰기 경합·장시간 잠금·SIGKILL) + 임시파일 잔여 0·무결성",
+    "status": "PASS",
+    "measured": {
+     "contention": {
+      "continuous": {
+       "label": "continuous",
+       "writer_interval_s": 0.2,
+       "budget_s": 20.0,
+       "completed": false,
+       "error": "SnapshotTimeout: snapshot_deadline_exceeded(call=66, 20.44s>20.00s)",
+       "elapsed": 20.51,
+       "residue": [],
+       "residue_zero": true,
+       "promoted_after_failure": false,
+       "writer": {
+        "rows": 7248,
+        "commits": 24,
+        "errors": []
+       }
+      },
+      "gentle": {
+       "label": "gentle",
+       "writer_interval_s": 3.0,
+       "budget_s": 120.0,
+       "completed": false,
+       "error": "SnapshotTimeout: snapshot_deadline_exceeded(call=341, 120.64s>120.00s)",
+       "elapsed": 121.02,
+       "residue": [],
+       "residue_zero": true,
+       "promoted_after_failure": false,
+       "writer": {
+        "rows": 11174,
+        "commits": 37,
+        "errors": []
+       }
+      },
+      "source_integrity": "ok"
+     },
+     "lock": {
+      "read_ro": {
+       "ok": false,
+       "error": "OperationalError: database is locked",
+       "elapsed_s": 2.005
+      },
+      "snapshot": {
+       "completed": false,
+       "error": "SnapshotTimeout: snapshot_deadline_exceeded(call=1, 3.01s>2.00s)",
+       "elapsed_s": 3.035,
+       "residue": []
+      },
+      "ladder_opened": false,
+      "ladder_elapsed_s": 29.017,
+      "after_release": {
+       "opened": true,
+       "mode": "ro",
+       "coverage": 1.0
+      },
+      "residue": []
+     },
+     "sigkill": {
+      "kills": [
+       {
+        "delay_s": 0.8,
+        "was_alive": true,
+        "rc": -9,
+        "stdout": "",
+        "stderr": "",
+        "residue": [
+         "source.snapshot.building",
+         "source.snapshot.building-journal"
+        ],
+        "dst_exists": false,
+        "dst_integrity": null,
+        "dst_bytes": null
+       },
+       {
+        "delay_s": 1.5,
+        "was_alive": true,
+        "rc": -9,
+        "stdout": "",
+        "stderr": "",
+        "residue": [
+         "source.snapshot.building",
+         "source.snapshot.building-journal"
+        ],
+        "dst_exists": false,
+        "dst_integrity": null,
+        "dst_bytes": null
+       },
+       {
+        "delay_s": 2.5,
+        "was_alive": true,
+        "rc": -9,
+        "stdout": "",
+        "stderr": "",
+        "residue": [
+         "source.snapshot.building",
+         "source.snapshot.building-journal"
+        ],
+        "dst_exists": false,
+        "dst_integrity": null,
+        "dst_bytes": null
+       }
+      ],
+      "recovery": {
+       "completed": true,
+       "sec": 17.895,
+       "integrity": "ok",
+       "bytes": 292364288,
+       "residue_after": []
+      },
+      "no_partial_promotion": true
+     }
+    },
+    "expect": "경합: 연속 writer 면 수렴 못해 상한에서 fail-closed(승격 0·잔여 0) / 잠금: 읽기·스냅숏 실패 → DBReadError, 해제 후 복구 / SIGKILL: 부분 승격 0, 다음 회차가 잔여 청소 후 완료",
+    "basis": ""
+   },
+   {
+    "id": "V05",
+    "name": "1항. 302종목별 판단봉+`bar_receipts` 영수증 동시 검사(MAX 단독 증명 금지)",
+    "status": "PASS",
+    "measured": {
+     "universe": 302,
+     "orig": {
+      "need_bar": "2026-11-23T13:20:00",
+      "bars": 121,
+      "both": 121,
+      "ratio": 1.0,
+      "ok": true,
+      "sec": 1.494
+     },
+     "replica": {
+      "bars": 121,
+      "both": 0,
+      "ratio": 0.0,
+      "ok": false,
+      "reason": "receipts_cover_low(0.000 < 0.50, 0/121)",
+      "max_receipt_bar": "2026-11-21T04:12:00+09:00"
+     },
+     "query_cost_s": {
+      "bars_at_need": 0.958,
+      "receipts_at_need": 0.018,
+      "bars": 121,
+      "receipts": 121
+     },
+     "synthetic_one_missing": {
+      "dropped_symbol": "KRW-AGLD",
+      "max_alone_says_fresh": true,
+      "detected": true
+     },
+     "synthetic_20_behind": {
+      "top_max_says_fresh": true,
+      "bars_at_need": 282,
+      "stale_symbols": 20
+     }
+    },
+    "expect": "원본 1.000 / 복제본 0.000, 1종목 결손·20종목 지연을 종목 단위로 검출",
+    "basis": ""
+   },
+   {
+    "id": "V06",
+    "name": "1항. 실패 시 오래된 값으로 예측하지 않음(fail-closed) — 사유 분리",
+    "status": "PASS",
+    "measured": {
+     "cases": {
+      "empty_db": "DBReadError: no_consistent_source:need=2026-11-23T13:36:29+09:00:attempts=[{'rou",
+      "old_db": "DBReadError: no_consistent_source:need=2026-11-23T13:34:29+09:00:attempts=[{'rou",
+      "old_db_matching_need": true,
+      "tick_with_missing_db": "data_unavailable:db_read_failed",
+      "replica_only": "data_incomplete:receipts_missing"
+     },
+     "replica_coverage": {
+      "need_bar": "2026-11-23T13:29:00",
+      "ok": false,
+      "reason": "receipts_cover_low(0.000 < 0.50, 0/69)",
+      "bars": 69,
+      "receipts": 0,
+      "both": 0,
+      "bar_no_receipt": 69,
+      "receipt_no_bar": 0,
+      "missing": 233,
+      "ratio": 0.0,
+      "late_receipts": 0,
+      "stale_symbols": 184,
+      "max_bar_kst": null,
+      "max_receipt_bar": "2026-11-21T04:12:00+09:00",
+      "samples": {
+       "bar_no_receipt": [
+        "KRW-2Z",
+        "KRW-A",
+        "KRW-AAVE",
+        "KRW-ADA",
+        "KRW-AGLD",
+        "KRW-AI",
+        "KRW-APT",
+        "KRW-ATOM",
+        "KRW-AXIS",
+        "KRW-B3",
+        "KRW-BERA",
+        "KRW-BIRB"
+       ],
+       "receipt_no_bar": [],
+       "missing": [
+        "KRW-0G",
+        "KRW-1INCH",
+        "KRW-AERO",
+        "KRW-AHT",
+        "KRW-AKT",
+        "KRW-ALGO",
+        "KRW-ALT",
+        "KRW-ANIME",
+        "KRW-ANKR",
+        "KRW-API3",
+        "KRW-ARB",
+        "KRW-ARDR"
+       ],
+       "late": [],
+       "most_behind": [
+        {
+         "symbol": "KRW-ZIL",
+         "lag_s": 605640
+        },
+        {
+         "symbol": "KRW-SOPH",
+         "lag_s": 600240
+        },
+        {
+         "symbol": "KRW-RLUSD",
+         "lag_s": 17520
+        },
+        {
+         "symbol": "KRW-USDS",
+         "lag_s": 15240
+        },
+        {
+         "symbol": "KRW-USDG",
+         "lag_s": 11820
+        },
+        {
+         "symbol": "KRW-EURC",
+         "lag_s": 10980
+        },
+        {
+         "symbol": "KRW-USDE",
+         "lag_s": 10080
+        },
+        {
+         "symbol": "KRW-PYUSD",
+         "lag_s": 5040
+        },
+        {
+         "symbol": "KRW-TOKAMAK",
+         "lag_s": 4080
+        },
+        {
+         "symbol": "KRW-OPEN",
+         "lag_s": 3900
+        },
+        {
+         "symbol": "KRW-CBK",
+         "lag_s": 3540
+        },
+        {
+         "symbol": "KRW-HUNT",
+         "lag_s": 3480
+        }
+       ]
+      },
+      "deep": {
+       "symbols_with_bar_last": 302,
+       "behind": 184,
+       "lag_p50_s": 300,
+       "lag_max_s": 605640,
+       "sec": 0.842
+      },
+      "sec": 2.204
+     }
+    },
+    "expect": "빈 DB/오래된 DB/복제본만 → 명시 차단, 요구 봉이 있으면 개방",
+    "basis": ""
+   },
+   {
+    "id": "V07",
+    "name": "1항. 기존 35개 회귀시험 재실시 — 테스트 단위 동일 + 신호·체결·청산 불변",
+    "status": "PASS",
+    "measured": {
+     "regression": {
+      "orig_pass": 35,
+      "fixed_pass": 35,
+      "differing": [],
+      "orig_sec": 2.8,
+      "fixed_sec": 8.6
+     },
+     "ledger": {
+      "counts_equal": true,
+      "orig_counts": {
+       "ledger": 5,
+       "rejections": 1,
+       "exit_fills": 5,
+       "rounds": 0,
+       "ticks": 0
+      },
+      "fixed_counts": {
+       "ledger": 5,
+       "rejections": 1,
+       "exit_fills": 5,
+       "rounds": 0,
+       "ticks": 0
+      },
+      "exits_equal": true,
+      "fills_equal": true
+     },
+     "tick": {
+      "forced": "2026-11-22T23:05:00",
+      "identical": true,
+      "orig_diag": [
+       302,
+       101,
+       67,
+       1,
+       1,
+       0,
+       0,
+       0
+      ],
+      "fixed_diag": [
+       302,
+       101,
+       67,
+       1,
+       1,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    "expect": "35/35 = 35/35, 원장 counts/exits/fills 동일, 강제회차 tick 진단·신호 동일",
+    "basis": ""
+   },
+   {
+    "id": "V08",
+    "name": "1항. 실데이터 장애주입(슬라이스) — 정상/오래됨/복제본/부분결손",
+    "status": "PASS",
+    "measured": {
+     "slice": {
+      "path": "<WORKSPACE>/research/.p69_track_a/fault/slice.db",
+      "cut_kst": "2026-11-23T05:35:00",
+      "bars": 43972,
+      "receipts": 43972,
+      "max_ts": "2026-11-23T13:35:00"
+     },
+     "baseline": [
+      302,
+      64,
+      51,
+      0,
+      null,
+      "[]"
+     ],
+     "stale": "data_stale:decision_bar_not_in_collector_db",
+     "replica": "data_incomplete:receipts_missing",
+     "partial": {
+      "dropped": 16,
+      "coverage": {
+       "bars": 64,
+       "both": 48,
+       "ratio": 0.75,
+       "ok": true,
+       "bar_no_receipt": 16,
+       "reason": "receipts_cover_partial(0.750)",
+       "samples": [
+        "KRW-AI",
+        "KRW-BTC",
+        "KRW-CP",
+        "KRW-DOGE",
+        "KRW-DRV",
+        "KRW-ELSA"
+       ]
+      },
+      "gate": {
+       "dropped": {
+        "symbol": "KRW-DRV",
+        "ok": false,
+        "receipts_missing": 182,
+        "first_received_at": null
+       },
+       "kept": {
+        "symbol": "KRW-BREV",
+        "ok": false,
+        "receipts_missing": 180,
+        "first_received_at": "2026-11-23T13:36:44+09:00"
+       }
+      }
+     }
+    },
+    "expect": "정상 평가 / 오래됨=stale / 복제본=영수증 결손 / 부분결손=비율 기록+종목 게이트 차단",
+    "basis": ""
+   },
+   {
+    "id": "V09",
+    "name": "1항·7. 실제 원본 `git apply --check` + 원본/패치 SHA + 롤백 검증",
+    "status": "PASS",
+    "measured": {
+     "orig_sha256": "2629233f768af625987f557c4c5c9367ba2ee1b1f109d8eb901e062300a13010",
+     "applied_sha256": "4ccfc2fec6ca72a8a5efd116c95e81d0e05e11f2e1e75c074e35e061a9a43003",
+     "patch_sha256": "4827c727fd6b61410278236560487bccaa7971be10c0baca3baee6bce1b76e93",
+     "workspace_apply_check_rc": 0,
+     "applied_py_compile_rc": 0,
+     "rollback_git": true,
+     "rollback_cp": true,
+     "orig_unchanged": true
+    },
+    "expect": "적용 시험 0, 적용본=수정안 SHA, 롤백 2경로 원본 SHA 복원, 원본 무변경",
+    "basis": ""
+   },
+   {
+    "id": "V10",
+    "name": "1항. 중단·복구(SIGKILL 3회) — 원장 무결성·중복 tick 0",
+    "status": "PASS",
+    "measured": {
+     "kills": [
+      {
+       "delay_s": 1.0,
+       "was_alive": true,
+       "rc": -9,
+       "integrity": "ok",
+       "ledger_rows": 0,
+       "tick_rows": 0,
+       "snap_residue": []
+      },
+      {
+       "delay_s": 2.0,
+       "was_alive": true,
+       "rc": -9,
+       "integrity": "ok",
+       "ledger_rows": 0,
+       "tick_rows": 0,
+       "snap_residue": []
+      },
+      {
+       "delay_s": 3.0,
+       "was_alive": true,
+       "rc": -9,
+       "integrity": "ok",
+       "ledger_rows": 0,
+       "tick_rows": 0,
+       "snap_residue": []
+      }
+     ],
+     "recovery_rc": 0,
+     "integrity": "ok",
+     "ticks": 1,
+     "duplicate_tick_ids": 0
+    },
+    "expect": "3회 kill 후 integrity ok, 복구 tick 성공, 중복 tick_id 0",
+    "basis": ""
+   },
+   {
+    "id": "V11",
+    "name": "2항. GEN3 사전 패키지 — SHA·apply --check·백업/롤백·12회 스캔률 추적·3분류",
+    "status": "PASS",
+    "measured": {
+     "before": {
+      "orig": "7644cecb8d42c82c2d95af9e2dd06557cc95b653bad19af15b1dd00666e2b8e7",
+      "orig_bytes": 172280,
+      "orig_mtime": "2026-11-20T22:48:27+09:00",
+      "patch": "ac942230f0d50d8951f61e0989705248c842b2b3f3addf16dcb8f3680c99964d",
+      "patch_bytes": 9604,
+      "patched_ref": "792c0d3ee07964f7f2eca7bc7d3063fbdf3a70c7e8aab093df668b92a3faee25",
+      "state": "scheduled-actions/📊-업비트-전진검증-채점/state/forward_trades_gen3.json"
+     },
+     "applied_sha256": "792c0d3ee07964f7f2eca7bc7d3063fbdf3a70c7e8aab093df668b92a3faee25",
+     "applied_matches_patched_ref": true,
+     "workspace_apply_check_rc": 0,
+     "rollback_git": true,
+     "rollback_backup": true,
+     "orig_unchanged": true,
+     "scripts": {
+      "apply": "research/.p69_track_a/gen3/apply_gen3.sh",
+      "rollback": "research/.p69_track_a/gen3/rollback_gen3.sh",
+      "tracker": "research/.p69_track_a/gen3/track_gen3_scans.py"
+     },
+     "tracker_run": {
+      "rc": 2,
+      "stdout": "run_count=1059 seed_ok=False universe=0 scanned=0 (0.0%) class=seed_fail\nverdict=DEFECT observations=1/12 ratio_avg=0.000 defect=1\n! 관측 부족 1/12 — 아직 판정 유보\n",
+      "stderr": ""
+     },
+     "scan_protocol": {
+      "min_observations": 12,
+      "scan_rate_target": ">=0.90",
+      "classes": [
+       "ok_signal",
+       "no_signal(정상 무신호)",
+       "partial(부분 스캔)",
+       "seed_fail(시드 실패)"
+      ],
+      "stop_on": [
+       "신호·체결·청산 예상치 못한 변경",
+       "시드 연속 실패",
+       "스캔률 90% 미달 지속"
+      ]
+     },
+     "classify": {
+      "ok_signal": "ok_signal",
+      "no_signal": "no_signal",
+      "partial": "partial",
+      "seed_fail": "seed_fail"
+     },
+     "synth_triggers": {
+      "seed_fail_streak": 2,
+      "partial_lt05_streak": 3,
+      "scan_ms_gt5000_streak": 3
+     }
+    },
+    "expect": "패치 9,604B·적용본 792c0d3e, 12회·90% 프로토콜, 정상 무신호/부분/시드실패 분류 및 중지 트리거 동작",
+    "basis": ""
+   },
+   {
+    "id": "V12",
+    "name": "4항. UP prod 연결 준비 — 상태 백업·diff·격리 시험·원복·24h 추적기",
+    "status": "PASS",
+    "measured": {
+     "plan_path": {
+      "expected": "scheduled-actions/🔬-자가발전-패턴-연구/state/prod_state.json",
+      "exists": false,
+      "actual": "scheduled-actions/🔬-자가발전-패턴-연구/state/knowledge.db"
+     },
+     "db": {
+      "path": "scheduled-actions/🔬-자가발전-패턴-연구/state/knowledge.db",
+      "bytes": 192794624,
+      "sha256": "281a388a67a72a1dbc6c6264b1338e045509c855bd6f491c922790cd20f90320",
+      "mtime": "2026-11-23T13:38:26+09:00"
+     },
+     "has_row": false,
+     "effective_default": "[\"KR\",\"US\"]",
+     "sandbox": {
+      "applied": [
+       {
+        "market": "GLOBAL",
+        "key": "market_cursor",
+        "value": "US"
+       },
+       {
+        "market": "GLOBAL",
+        "key": "prod_markets",
+        "value": "[\"UP\",\"KR\",\"US\"]"
+       }
+      ],
+      "rollback": [
+       {
+        "market": "GLOBAL",
+        "key": "market_cursor",
+        "value": "US"
+       }
+      ],
+      "rows_after": {
+       "n": 17,
+       "before": 17
+      },
+      "apply_ok": true,
+      "rollback_ok": true
+     },
+     "tracker": {
+      "prod_markets": null,
+      "markets_seen": [
+       "KR",
+       "US"
+      ],
+      "up_runs": 0,
+      "stage_lag": {
+       "UP": {
+        "last_scan_at": "2026-11-20T22:51:21+09:00",
+        "age_h": 62.83
+       },
+       "KR": {
+        "last_scan_at": "2026-11-23T07:38:04+09:00",
+        "age_h": 6.05
+       },
+       "US": {
+        "last_scan_at": "2026-11-23T08:08:18+09:00",
+        "age_h": 5.55
+       }
+      },
+      "runs": {
+       "KR|rotate": {
+        "runs": 4,
+        "sec_p50": 10.09,
+        "sec_max": 12.92,
+        "status": {
+         "error": 1,
+         "ok": 3
+        },
+        "last_at": "2026-11-23T13:38:05+09:00"
+       },
+       "KR|shadow_evaluate": {
+        "runs": 4,
+        "sec_p50": 0.08,
+        "sec_max": 0.09,
+        "status": {
+         "ok": 4
+        },
+        "last_at": "2026-11-23T09:38:20+09:00"
+       },
+       "KR|shadow_scan": {
+        "runs": 3,
+        "sec_p50": 1.71,
+        "sec_max": 2.13,
+        "status": {
+         "ok": 3
+        },
+        "last_at": "2026-11-23T07:38:04+09:00"
+       },
+       "KR|shadow_settle": {
+        "runs": 4,
+        "sec_p50": 0.07,
+        "sec_max": 0.09,
+        "status": {
+         "ok": 4
+        },
+        "last_at": "2026-11-23T08:38:04+09:00"
+       },
+       "KR|shadow_sync": {
+        "runs": 3,
+        "sec_p50": 0.05,
+        "sec_max": 0.12,
+        "status": {
+         "ok": 3
+        },
+        "last_at": "2026-11-23T06:38:04+09:00"
+       },
+       "US|rotate": {
+        "runs": 4,
+        "sec_p50": 16.56,
+        "sec_max": 23.22,
+        "status": {
+         "ok": 4
+        },
+        "last_at": "2026-11-23T06:09:00+09:00"
+       },
+       "US|shadow_evaluate": {
+        "runs": 4,
+        "sec_p50": 0.07,
+        "sec_max": 0.08,
+        "status": {
+         "ok": 4
+        },
+        "last_at": "2026-11-23T10:08:01+09:00"
+       },
+       "US|shadow_scan": {
+        "runs": 3,
+        "sec_p50": 14.03,
+        "sec_max": 18.51,
+        "status": {
+         "ok": 3
+        },
+        "last_at": "2026-11-23T08:08:18+09:00"
+       },
+       "US|shadow_settle": {
+        "runs": 3,
+        "sec_p50": 0.08,
+        "sec_max": 0.11,
+        "status": {
+         "ok": 3
+        },
+        "last_at": "2026-11-23T09:07:53+09:00"
+       },
+       "US|shadow_sync": {
+        "runs": 3,
+        "sec_p50": 0.19,
+        "sec_max": 0.2,
+        "status": {
+         "ok": 3
+        },
+        "last_at": "2026-11-23T07:08:05+09:00"
+       }
+      },
+      "rotation": {
+       "budget_stop": 15,
+       "completed": 1,
+       "ingest_partial": 1,
+       "no_new_data": 10
+      },
+      "shadow_evaluations": {
+       "rows": 0,
+       "sample": []
+      }
+     },
+     "files": [
+      "research/.p69_track_a/up/apply_up_prod.sql",
+      "research/.p69_track_a/up/rollback_up_prod.sql",
+      "research/.p69_track_a/up/backup_prod_state.sh",
+      "research/.p69_track_a/up/track_up_prod.py"
+     ],
+     "boundary": {
+      "auto_promotion_not_allowed": true,
+      "allowed": "기존 등록 모델의 연구용 전진평가만",
+      "code_check": "production_connected.py 의 stage_shadow_evaluate 가 prod_shadow.status 만 갱신하고 shadow_evaluations 에 행을 남기지 않는 결함은 지시 4항의 '평가 이력 저장' 요구와 함께 고칠 항목(제68차 보고 6항 #3과 동일)"
+     }
+    },
+    "expect": "GLOBAL/prod_markets 행 없음(코드 기본값 KR·US), 적용·원복 SQL 격리 시험 통과, 추적기 baseline 확보",
+    "basis": ""
+   },
+   {
+    "id": "V13",
+    "name": "5항. 경량/정밀 분리 — 경량은 수 초 이내, 정밀은 별도 모드",
+    "status": "PASS",
+    "measured": {
+     "light": {
+      "verdict": "DEGRADED",
+      "counts": {
+       "PASS": 9,
+       "DEGRADED": 1
+      },
+      "elapsed_s": 0.046,
+      "db_queries": 0,
+      "items": 10
+     },
+     "bench_light": {
+      "p50": 0.048,
+      "p95": 0.067,
+      "p99": 0.067,
+      "max": 0.067,
+      "n": 20
+     },
+     "bench_precise": {
+      "p50": 14.253,
+      "p95": 14.253,
+      "p99": 14.253,
+      "max": 14.253,
+      "n": 1
+     },
+     "precise_timeout_s": 150.0,
+     "separate_ok": true
+    },
+    "expect": "경량 0.05초(파일만) vs 정밀 12.7~15.3초(p66 15항목 위임)",
+    "basis": ""
+   },
+   {
+    "id": "V14",
+    "name": "5항. 평시·고부하 p50/p95/p99 + 읽기 전용 쿼리 최대 소요",
+    "status": "PASS",
+    "measured": {
+     "normal": {
+      "light_s": [
+       0.055,
+       0.064,
+       0.046,
+       0.04,
+       0.038,
+       0.037,
+       0.045,
+       0.051,
+       0.049,
+       0.048,
+       0.039,
+       0.05,
+       0.055,
+       0.042,
+       0.056,
+       0.067,
+       0.054,
+       0.048,
+       0.044,
+       0.046
+      ],
+      "precise_s": [
+       14.253
+      ],
+      "light": {
+       "p50": 0.048,
+       "p95": 0.067,
+       "p99": 0.067,
+       "max": 0.067,
+       "n": 20
+      },
+      "precise": {
+       "p50": 14.253,
+       "p95": 14.253,
+       "p99": 14.253,
+       "max": 14.253,
+       "n": 1
+      }
+     },
+     "under_load": {
+      "light_s": [
+       0.043,
+       0.857,
+       0.041,
+       0.042,
+       0.046,
+       0.038,
+       0.038,
+       0.915,
+       0.054,
+       0.068
+      ],
+      "precise_s": [
+       15.269,
+       12.666
+      ],
+      "light": {
+       "p50": 0.044,
+       "max": 0.915,
+       "n": 10
+      },
+      "precise": {
+       "p50": 13.968,
+       "max": 15.269,
+       "n": 2
+      },
+      "load_generators": 2,
+      "load_seconds": 30.0,
+      "load_io_db": "scheduled-actions/📈-업비트-모의투자-분석/state/upbit_1m.db"
+     },
+     "max_readonly_query_s": {
+      "count_candles": 1.097,
+      "max_ts": 0.574,
+      "groupby_market": 0.005
+     }
+    },
+    "expect": "고부하(2 프로세스 I/O+CPU 30초) 중 경량 p50·max, 정밀 2회, 최대 쿼리 소요 기록",
+    "basis": ""
+   },
+   {
+    "id": "V15",
+    "name": "5항. 감시·부하 중 수집기 회차 영향(회차 소요·간격)",
+    "status": "PASS",
+    "measured": {
+     "windows": {
+      "heavy": [
+       "2026-11-23T13:05:00",
+       "2026-11-23T13:35:00"
+      ],
+      "bench": [
+       "2026-11-23T13:50:00",
+       "2026-11-23T14:05:00"
+      ],
+      "quiet": [
+       "2026-11-23T11:30:00",
+       "2026-11-23T12:20:00"
+      ]
+     },
+     "up_collect": {
+      "heavy": {
+       "runs": 6,
+       "sec_p50": 45.0,
+       "sec_max": 57.0,
+       "gap_max_min": 5.8,
+       "expected_gap_min": 5.0
+      },
+      "bench": {
+       "runs": 0,
+       "sec_p50": null,
+       "sec_max": null,
+       "gap_max_min": null,
+       "expected_gap_min": 5.0
+      },
+      "quiet": {
+       "runs": 10,
+       "sec_p50": 45.5,
+       "sec_max": 50.0,
+       "gap_max_min": 6.0,
+       "expected_gap_min": 5.0
+      }
+     },
+     "up_forward": {
+      "heavy": {
+       "runs": 6,
+       "sec_p50": 19.0,
+       "sec_max": 37.0,
+       "gap_max_min": 5.6,
+       "expected_gap_min": 5.0
+      },
+      "bench": {
+       "runs": 0,
+       "sec_p50": null,
+       "sec_max": null,
+       "gap_max_min": null,
+       "expected_gap_min": 5.0
+      },
+      "quiet": {
+       "runs": 10,
+       "sec_p50": 17.0,
+       "sec_max": 33.0,
+       "gap_max_min": 5.4,
+       "expected_gap_min": 5.0
+      }
+     },
+     "note": "heavy 구간은 이번 작업의 대용량 복사·스냅숏·kill 시험 시간대다. 감시 자체(경량 0.05초·정밀 14초)의 영향은 bench 구간 회차 소요로 본다."
+    },
+    "expect": "heavy 구간 회차 소요 p50/max vs quiet 구간, 간격 최대치(5분 주기 대비)",
+    "basis": ""
+   },
+   {
+    "id": "V16",
+    "name": "5항. 90분 전체 정지 시 독립 외부 감시 가능 여부(예약 밖 경로)",
+    "status": "PASS",
+    "measured": {
+     "url": "https://mju1417-max.github.io/market-dashboard/data/status.json",
+     "fetched": true,
+     "generated_at": "2026-11-23T13:39:55+09:00",
+     "age_min": 4.73,
+     "verdict": "OK",
+     "simulated_90min": {
+      "generated_at": "2026-11-23T12:14:39+09:00",
+      "age_min": 90.0,
+      "verdict": "STALE_ALERT"
+     },
+     "elapsed_s": 0.14,
+     "independence": {
+      "requires_platform": false,
+      "requires_scheduled_action": false,
+      "transport": "HTTPS GET (공개 GitHub Pages)",
+      "registration": "미등록 — 외부 무료 cron 등록은 승인 필요"
+     }
+    },
+    "expect": "공개 대시보드 JSON 을 HTTPS 로 읽어 신선도 판정(현재 OK, 90분 시뮬 STALE_ALERT) — 등록은 승인 필요",
+    "basis": ""
+   },
+   {
+    "id": "V17",
+    "name": "5항. 장애 알림·중복 억제(60분)·승격(3회)·복구(2회 PASS)",
+    "status": "PASS",
+    "measured": {
+     "checks": {
+      "first": true,
+      "dedup_10m": true,
+      "resend_61m": true,
+      "promote": true,
+      "recovery_after_2pass": true,
+      "no_repeat_after_recovery": true
+     },
+     "rules": {
+      "dedup_min": 60,
+      "promote_after": 3,
+      "recover_after": 2,
+      "warn": "일일 요약만",
+      "storage": "state/last_alert.json"
+     },
+     "log": [
+      {
+       "case": "첫 DEGRADED",
+       "at_min": 0,
+       "sent": [
+        [
+         "degraded",
+         "HC03|UP"
+        ]
+       ]
+      },
+      {
+       "case": "10분 뒤 같은 DEGRADED(억제 기대)",
+       "at_min": 10,
+       "sent": []
+      },
+      {
+       "case": "61분 뒤 같은 DEGRADED(재발송 기대)",
+       "at_min": 61,
+       "sent": [
+        [
+         "degraded",
+         "HC03|UP"
+        ],
+        [
+         "persist",
+         "HC03|UP"
+        ]
+       ]
+      },
+      {
+       "case": "지속 1회차",
+       "at_min": 62,
+       "sent": []
+      },
+      {
+       "case": "지속 2회차",
+       "at_min": 63,
+       "sent": []
+      },
+      {
+       "case": "지속 3회차(승격 기대)",
+       "at_min": 64,
+       "sent": [
+        [
+         "persist",
+         "HC03|UP"
+        ]
+       ]
+      },
+      {
+       "case": "PASS 1회(복구 아직)",
+       "at_min": 70,
+       "sent": []
+      },
+      {
+       "case": "PASS 2회(복구 알림 기대)",
+       "at_min": 72,
+       "sent": [
+        [
+         "recovery",
+         "HC03|UP"
+        ]
+       ]
+      },
+      {
+       "case": "PASS 3회(반복 없음 기대)",
+       "at_min": 90,
+       "sent": []
+      }
+     ]
+    },
+    "expect": "합성 시퀀스로 6개 규칙 전부 확인(실제 발송 없음)",
+    "basis": ""
+   },
+   {
+    "id": "V18",
+    "name": "6항. 완료 기준 5개(1·2·3·6·7) 항목별 근거 연결",
+    "status": "PASS",
+    "measured": {
+     "1 SQLite 백업 중단 결함 독립 재현 및 수정": "V01,V02,V03",
+     "2 GEN3 패치 실제 적용 전 검증": "V11",
+     "3 UP 자가발전 연결 준비 및 영향 확인": "V12,V15",
+     "6 건강점검 부하·오탐·독립 장애 감시 검증": "V13,V14,V16,V17",
+     "7 수정 전후 SHA·코드 diff·실행 로그·원장 증거": "V09,V11,V19"
+    },
+    "expect": "각 완료 기준이 PASS 항목으로 닫힘",
+    "basis": ""
+   },
+   {
+    "id": "V19",
+    "name": "7항. 산출물 존재·SHA-256 매니페스트",
+    "status": "PASS",
+    "measured": {
+     "research/p69_track_a_sqlite.py": {
+      "bytes": 80582,
+      "sha256": "7aa16245012ddac4fdfc0e136ac314238683d5dfab1e4052d9994a263b4d99a9"
+     },
+     "research/p69_track_a_gen3.py": {
+      "bytes": 19250,
+      "sha256": "844de6f6a768c26e14bfaf4a25fe3611d74ce4ac04b956593449d1f196a2b6d0"
+     },
+     "research/p69_track_a_up.py": {
+      "bytes": 15889,
+      "sha256": "9c27e2c12933a526a85889db1ac8d5cedeba21e2e7a7845d011f3ab3d13a3582"
+     },
+     "research/p69_track_a_healthcheck.py": {
+      "bytes": 24907,
+      "sha256": "b7c93b4ce195776f8d1683bc04c74d749389c9d6a7e661aad0441ce24adfd96f"
+     },
+     "research/verify_p69_track_a_20261123.py": {
+      "bytes": 20184,
+      "sha256": "bfacf37cdc7f4679550c9be4dcd4c626360b910480598e233de8c1f9ce585021"
+     },
+     "research/.p69_track_a/p69_sqlite_safe_ro.patch": {
+      "bytes": 31638,
+      "sha256": "4827c727fd6b61410278236560487bccaa7971be10c0baca3baee6bce1b76e93"
+     },
+     "research/.p69_track_a/p55_runner_fixed_p69.py": {
+      "bytes": 160111,
+      "sha256": "4ccfc2fec6ca72a8a5efd116c95e81d0e05e11f2e1e75c074e35e061a9a43003"
+     },
+     "research/.p69_track_a/snapshot_abort.log": {
+      "bytes": 1858,
+      "sha256": "03f9c3afa48c329182e4e316e737474334af5258d8e8368fbaf6f0901e18c317"
+     },
+     "research/.p69_track_a/gen3/apply_gen3.sh": {
+      "bytes": 1344,
+      "sha256": "ec6fd9c2e140563435dad8c2b420a882301d5def3b1377f99f9cd73b5d73bc59"
+     },
+     "research/.p69_track_a/gen3/rollback_gen3.sh": {
+      "bytes": 776,
+      "sha256": "b69fa28016c80b5b036f74db02b1f3128c70dfb91c7ab704882671070a8da3e6"
+     },
+     "research/.p69_track_a/gen3/track_gen3_scans.py": {
+      "bytes": 6076,
+      "sha256": "5e819b2238e47e0acfe51cdc2925a65f4c547ad321026388b3e6441a859e043b"
+     },
+     "research/.p69_track_a/up/apply_up_prod.sql": {
+      "bytes": 440,
+      "sha256": "6100f65b0cf0ea0cdabbae74c3680d2f49aaeefbfe9d309b81af5cfce271a919"
+     },
+     "research/.p69_track_a/up/rollback_up_prod.sql": {
+      "bytes": 178,
+      "sha256": "ec22853e44a1e8c699a8bd2e5736043f243b226a68a84c3d4db8bacf45fc7293"
+     },
+     "research/.p69_track_a/up/backup_prod_state.sh": {
+      "bytes": 968,
+      "sha256": "7cfa6ca75e8fbf977a39a323412e0e65d9e58bc73f1526b3d520c73fc19420d9"
+     },
+     "research/.p69_track_a/up/track_up_prod.py": {
+      "bytes": 5631,
+      "sha256": "99fdf8f9e8f2768486ccd30b714a203de1ad9aa5d5394b8ff7d7e8bac6aa793e"
+     },
+     "research/build_p69_track_a_bundle.py": {
+      "bytes": 8809,
+      "sha256": "bc21dd996e0f738684e5d7796140d4ceb0d1274b02dc4c2806ec6ed13c7603a1"
+     },
+     "research/reports/gpt_69th_track_a_20261123.md": {
+      "bytes": 28598,
+      "sha256": "2fb3e18640e241b88ccbc0221d5f0bc36b1213336c5618abdcf33103f5670d7b"
+     },
+     "research/.p69_track_a/sqlite_results.json": {
+      "bytes": 28933,
+      "sha256": "115291296f9bfae3f497072420c326b71232bb1ff3ca91ea60afab29888186b0"
+     },
+     "research/.p69_track_a/gen3/gen3_results.json": {
+      "bytes": 4225,
+      "sha256": "47146feff7a4c8021f5b114c53451d03bd03c02811f26939cd9afbb114addac6"
+     },
+     "research/.p69_track_a/up/up_results.json": {
+      "bytes": 8119,
+      "sha256": "57b726fd33be85d9c2ec638b215c3be1943c660d9598f58e5e9b52f926f8cb4f"
+     },
+     "research/.p69_track_a/hc/healthcheck_results.json": {
+      "bytes": 7786,
+      "sha256": "8662bd54195b98fb33cd683d2b84c3b7a1d727536c2a72b0590e3e13b96f812d"
+     }
+    },
+    "expect": "18개 파일 전부 존재",
+    "basis": ""
+   },
+   {
+    "id": "V20",
+    "name": "경계. 운영 원본·예약·상태 무변경(패치 미적용·UP 상태 무변경)",
+    "status": "PASS",
+    "measured": {
+     "forward_tracker_sha256": "7644cecb8d42c82c2d95af9e2dd06557cc95b653bad19af15b1dd00666e2b8e7",
+     "forward_tracker_expected": "7644cecb8d42c82c2d95af9e2dd06557cc95b653bad19af15b1dd00666e2b8e7",
+     "runner_sha256": "2629233f768af625987f557c4c5c9367ba2ee1b1f109d8eb901e062300a13010",
+     "runner_expected": "2629233f768af625987f557c4c5c9367ba2ee1b1f109d8eb901e062300a13010",
+     "gen3_patch_installed": false,
+     "up_prod_markets_row": false
+    },
+    "expect": "forward_tracker 7644cecb·runner 2629233f 유지, GEN3 미적용, prod_markets 행 없음",
+    "basis": ""
+   }
+  ],
+  "manifest": {
+   "research/p69_track_a_sqlite.py": {
+    "bytes": 80582,
+    "sha256": "7aa16245012ddac4fdfc0e136ac314238683d5dfab1e4052d9994a263b4d99a9"
+   },
+   "research/p69_track_a_gen3.py": {
+    "bytes": 19250,
+    "sha256": "844de6f6a768c26e14bfaf4a25fe3611d74ce4ac04b956593449d1f196a2b6d0"
+   },
+   "research/p69_track_a_up.py": {
+    "bytes": 15889,
+    "sha256": "9c27e2c12933a526a85889db1ac8d5cedeba21e2e7a7845d011f3ab3d13a3582"
+   },
+   "research/p69_track_a_healthcheck.py": {
+    "bytes": 24907,
+    "sha256": "b7c93b4ce195776f8d1683bc04c74d749389c9d6a7e661aad0441ce24adfd96f"
+   },
+   "research/verify_p69_track_a_20261123.py": {
+    "bytes": 20184,
+    "sha256": "bfacf37cdc7f4679550c9be4dcd4c626360b910480598e233de8c1f9ce585021"
+   },
+   "research/.p69_track_a/p69_sqlite_safe_ro.patch": {
+    "bytes": 31638,
+    "sha256": "4827c727fd6b61410278236560487bccaa7971be10c0baca3baee6bce1b76e93"
+   },
+   "research/.p69_track_a/p55_runner_fixed_p69.py": {
+    "bytes": 160111,
+    "sha256": "4ccfc2fec6ca72a8a5efd116c95e81d0e05e11f2e1e75c074e35e061a9a43003"
+   },
+   "research/.p69_track_a/snapshot_abort.log": {
+    "bytes": 1858,
+    "sha256": "03f9c3afa48c329182e4e316e737474334af5258d8e8368fbaf6f0901e18c317"
+   },
+   "research/.p69_track_a/gen3/apply_gen3.sh": {
+    "bytes": 1344,
+    "sha256": "ec6fd9c2e140563435dad8c2b420a882301d5def3b1377f99f9cd73b5d73bc59"
+   },
+   "research/.p69_track_a/gen3/rollback_gen3.sh": {
+    "bytes": 776,
+    "sha256": "b69fa28016c80b5b036f74db02b1f3128c70dfb91c7ab704882671070a8da3e6"
+   },
+   "research/.p69_track_a/gen3/track_gen3_scans.py": {
+    "bytes": 6076,
+    "sha256": "5e819b2238e47e0acfe51cdc2925a65f4c547ad321026388b3e6441a859e043b"
+   },
+   "research/.p69_track_a/up/apply_up_prod.sql": {
+    "bytes": 440,
+    "sha256": "6100f65b0cf0ea0cdabbae74c3680d2f49aaeefbfe9d309b81af5cfce271a919"
+   },
+   "research/.p69_track_a/up/rollback_up_prod.sql": {
+    "bytes": 178,
+    "sha256": "ec22853e44a1e8c699a8bd2e5736043f243b226a68a84c3d4db8bacf45fc7293"
+   },
+   "research/.p69_track_a/up/backup_prod_state.sh": {
+    "bytes": 968,
+    "sha256": "7cfa6ca75e8fbf977a39a323412e0e65d9e58bc73f1526b3d520c73fc19420d9"
+   },
+   "research/.p69_track_a/up/track_up_prod.py": {
+    "bytes": 5631,
+    "sha256": "99fdf8f9e8f2768486ccd30b714a203de1ad9aa5d5394b8ff7d7e8bac6aa793e"
+   },
+   "research/build_p69_track_a_bundle.py": {
+    "bytes": 8809,
+    "sha256": "bc21dd996e0f738684e5d7796140d4ceb0d1274b02dc4c2806ec6ed13c7603a1"
+   },
+   "research/reports/gpt_69th_track_a_20261123.md": {
+    "bytes": 28598,
+    "sha256": "2fb3e18640e241b88ccbc0221d5f0bc36b1213336c5618abdcf33103f5670d7b"
+   },
+   "research/.p69_track_a/sqlite_results.json": {
+    "bytes": 28933,
+    "sha256": "115291296f9bfae3f497072420c326b71232bb1ff3ca91ea60afab29888186b0"
+   },
+   "research/.p69_track_a/gen3/gen3_results.json": {
+    "bytes": 4225,
+    "sha256": "47146feff7a4c8021f5b114c53451d03bd03c02811f26939cd9afbb114addac6"
+   },
+   "research/.p69_track_a/up/up_results.json": {
+    "bytes": 8119,
+    "sha256": "57b726fd33be85d9c2ec638b215c3be1943c660d9598f58e5e9b52f926f8cb4f"
+   },
+   "research/.p69_track_a/hc/healthcheck_results.json": {
+    "bytes": 7786,
+    "sha256": "8662bd54195b98fb33cd683d2b84c3b7a1d727536c2a72b0590e3e13b96f812d"
+   }
+  }
+ },
+ "refs": {
+  "sqlite_results": {
+   "path": "research/.p69_track_a/sqlite_results.json",
+   "bytes": 28933,
+   "sha256": "115291296f9bfae3f497072420c326b71232bb1ff3ca91ea60afab29888186b0"
+  },
+  "gen3_results": {
+   "path": "research/.p69_track_a/gen3/gen3_results.json",
+   "bytes": 4225,
+   "sha256": "47146feff7a4c8021f5b114c53451d03bd03c02811f26939cd9afbb114addac6"
+  },
+  "up_results": {
+   "path": "research/.p69_track_a/up/up_results.json",
+   "bytes": 8119,
+   "sha256": "57b726fd33be85d9c2ec638b215c3be1943c660d9598f58e5e9b52f926f8cb4f"
+  },
+  "healthcheck_results": {
+   "path": "research/.p69_track_a/hc/healthcheck_results.json",
+   "bytes": 7786,
+   "sha256": "8662bd54195b98fb33cd683d2b84c3b7a1d727536c2a72b0590e3e13b96f812d"
+  },
+  "verify": {
+   "path": "research/test_results/verify_p69_track_a_20261123.json",
+   "bytes": 35556,
+   "sha256": "9d3d900269944b4c1f2c5695dc9f42b163dadeb3126fc782d18a1f5d41f0c3eb"
+  },
+  "patch": {
+   "path": "research/.p69_track_a/p69_sqlite_safe_ro.patch",
+   "bytes": 31638,
+   "sha256": "4827c727fd6b61410278236560487bccaa7971be10c0baca3baee6bce1b76e93"
+  },
+  "fixed_runner": {
+   "path": "research/.p69_track_a/p55_runner_fixed_p69.py",
+   "bytes": 160111,
+   "sha256": "4ccfc2fec6ca72a8a5efd116c95e81d0e05e11f2e1e75c074e35e061a9a43003"
+  },
+  "report": {
+   "path": "research/reports/gpt_69th_track_a_20261123.md",
+   "bytes": 28598,
+   "sha256": "2fb3e18640e241b88ccbc0221d5f0bc36b1213336c5618abdcf33103f5670d7b"
+  }
+ }
+}

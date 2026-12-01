@@ -1,0 +1,506 @@
+{
+ "created": "2026-11-21T21:13:16+0900",
+ "ok": true,
+ "passed": 40,
+ "total": 40,
+ "tests": [
+  {
+   "test": "cost_csv_rows",
+   "ok": true,
+   "evidence": {
+    "csv": 1711,
+    "json": 1711
+   },
+   "note": null
+  },
+  {
+   "test": "monotonicity_D49_vs_C49_tier",
+   "ok": true,
+   "evidence": {
+    "violations": 0,
+    "n": 1711
+   },
+   "note": null
+  },
+  {
+   "test": "monotonicity_Dimpact_vs_C1x_tier",
+   "ok": true,
+   "evidence": {
+    "violations": 0,
+    "n": 1711
+   },
+   "note": null
+  },
+  {
+   "test": "decomposition_identity",
+   "ok": true,
+   "evidence": {
+    "max_resid": 6.661338147750939e-16
+   },
+   "note": null
+  },
+  {
+   "test": "double_count_equals_one_spread",
+   "ok": true,
+   "evidence": {
+    "mean_double_count": 0.26925,
+    "mean_spread": 0.26937
+   },
+   "note": null
+  },
+  {
+   "test": "reproduce_p49_table",
+   "ok": true,
+   "evidence": {
+    "max_abs_diff": 0.0,
+    "n": 15
+   },
+   "note": null
+  },
+  {
+   "test": "reproduce_p50_json_c49_c1x",
+   "ok": true,
+   "evidence": {
+    "diff_c49": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "diff_c1x": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "note": null
+  },
+  {
+   "test": "reproduce_p50_json_cbar_tolerance_le_005",
+   "ok": true,
+   "evidence": {
+    "max_abs_diff": 0.0021,
+    "note": "p50 실행(18:58) 뒤 호가 파일이 44행 늘어 시장 중앙 스프레드가 미세하게 달라짐"
+   },
+   "note": null
+  },
+  {
+   "test": "table_illusion_reproduced",
+   "ok": true,
+   "evidence": {
+    "trades_D_better_than_Cflat_but_not_Ctier": 1012,
+    "n": 1711,
+    "share": 0.5915
+   },
+   "note": null
+  },
+  {
+   "test": "forward_freeze_excludes_earlier",
+   "ok": true,
+   "evidence": {
+    "signals": 27,
+    "freeze_ts": 1795254786,
+    "min_decision": 1795254826,
+    "before_freeze": 0
+   },
+   "note": null
+  },
+  {
+   "test": "forward_denominator_keeps_all_signals",
+   "ok": true,
+   "evidence": {
+    "A": [
+     27,
+     18
+    ],
+    "A_cons": [
+     27,
+     18
+    ],
+    "B": [
+     27,
+     2
+    ],
+    "B_cons": [
+     27,
+     2
+    ],
+    "C_market": [
+     27,
+     18
+    ]
+   },
+   "note": null
+  },
+  {
+   "test": "forward_net_all_signal_is_unfilled_zero_included",
+   "ok": true,
+   "evidence": {
+    "A": [
+     -0.3482,
+     -0.2321,
+     18,
+     27
+    ],
+    "A_cons": [
+     -0.6789,
+     -0.4526,
+     18,
+     27
+    ],
+    "B": [
+     3.3901,
+     0.2511,
+     2,
+     27
+    ],
+    "B_cons": [
+     3.2031,
+     0.2373,
+     2,
+     27
+    ],
+    "C_market": [
+     -0.5444,
+     -0.3629,
+     18,
+     27
+    ]
+   },
+   "note": null
+  },
+  {
+   "test": "forward_gate_not_eligible",
+   "ok": true,
+   "evidence": {
+    "need_days": 14,
+    "need_independent_priced": 300,
+    "have_days": 1,
+    "have_priced": 18,
+    "eligible": false,
+    "reason": "14일·독립 가격확인 300건·CI 하한>0 — 현재 0/300"
+   },
+   "note": null
+  },
+  {
+   "test": "forward_credit_gap_recorded",
+   "ok": true,
+   "evidence": {
+    "ranges": [
+     {
+      "start": "2026-11-21T18:59:43+09:00",
+      "end": "2026-11-21T21:04:22+09:00",
+      "minutes": 124
+     }
+    ],
+    "total": 124
+   },
+   "note": null
+  },
+  {
+   "test": "bfilter_p50_uses_post_decision_quote",
+   "ok": true,
+   "evidence": {
+    "pass_rows": 2,
+    "violations": 0,
+    "median_lag": {
+     "median": 5.0,
+     "p90": 6.0,
+     "max": 6,
+     "positive_share": 1.0
+    }
+   },
+   "note": null
+  },
+  {
+   "test": "bfilter_strict_is_as_of",
+   "ok": true,
+   "evidence": {
+    "pass_strict": 0,
+    "violations": 0
+   },
+   "note": null
+  },
+  {
+   "test": "bfilter_entry_bar_is_future",
+   "ok": true,
+   "evidence": {
+    "median": 14.0,
+    "p90": 33.0,
+    "max": 33
+   },
+   "note": null
+  },
+  {
+   "test": "bfilter_s1_value_flip_detected",
+   "ok": true,
+   "evidence": {
+    "rule|v17": [
+     48,
+     49,
+     1
+    ],
+    "logistic|v16": [
+     255,
+     243,
+     64
+    ],
+    "logistic|v17": [
+     260,
+     239,
+     69
+    ],
+    "lightgbm|v16": [
+     318,
+     303,
+     91
+    ],
+    "lightgbm|v17": [
+     314,
+     313,
+     95
+    ]
+   },
+   "note": null
+  },
+  {
+   "test": "limit_classification_three_way",
+   "ok": true,
+   "evidence": [
+    [
+     "queue_through",
+     "queue_through"
+    ],
+    [
+     "queue_uncertain",
+     "queue_uncertain"
+    ],
+    [
+     "unfilled",
+     "unfilled"
+    ],
+    [
+     "no_bar",
+     "no_bar"
+    ]
+   ],
+   "note": null
+  },
+  {
+   "test": "limit_strict_excludes_touch_and_denominator_intact",
+   "ok": true,
+   "evidence": [],
+   "note": null
+  },
+  {
+   "test": "limit_49style_equals_optimistic",
+   "ok": true,
+   "evidence": "49차식(low<=limit 무조건)은 접촉 포함 팔과 같은 결과",
+   "note": null
+  },
+  {
+   "test": "models_copies_identical",
+   "ok": true,
+   "evidence": {
+    "v17_fold_models": "c1e1bec2993c284c",
+    "v16_frozen": "5ecc6d9afa97f17d"
+   },
+   "note": null
+  },
+  {
+   "test": "feature_schemas_separate",
+   "ok": true,
+   "evidence": {
+    "only_v17": [
+     "f_market_med60"
+    ],
+    "n16": 16,
+    "n17": 17
+   },
+   "note": null
+  },
+  {
+   "test": "ledgers_kept_separate",
+   "ok": true,
+   "evidence": {
+    "v16_ledger_models": {
+     "lightgbm_v16": 9
+    },
+    "v17_ledger_models": {
+     "rule": 72,
+     "logistic": 72,
+     "lightgbm": 72
+    }
+   },
+   "note": null
+  },
+  {
+   "test": "oos_reported_separately",
+   "ok": true,
+   "evidence": {
+    "v16_ap": 0.305054,
+    "v17_ap": 0.315142,
+    "positives": 2282,
+    "n_aligned": 21044,
+    "identical_share": 0.0,
+    "spearman": 0.980249,
+    "note": "v16 과 v17 은 같은 fold test 구간에서 따로 채점한다 — 합산 금지"
+   },
+   "note": null
+  },
+  {
+   "test": "two_way_ci_wider_when_clustered",
+   "ok": true,
+   "evidence": {
+    "iid_width": 0.4115,
+    "two_way_width": 2.4292
+   },
+   "note": null
+  },
+  {
+   "test": "two_way_ci_wider_in_all_cells",
+   "ok": true,
+   "evidence": {
+    "cells": 5,
+    "wider": 5
+   },
+   "note": null
+  },
+  {
+   "test": "tie_break_score_desc_symbol_asc",
+   "ok": true,
+   "evidence": {
+    "picked": [
+     "A"
+    ],
+    "skipped": {
+     "capacity_full": 2
+    }
+   },
+   "note": null
+  },
+  {
+   "test": "unfilled_kept_in_denominator",
+   "ok": true,
+   "evidence": {
+    "out": {
+     "signals": 2,
+     "taken": 1,
+     "skipped": {
+      "unfilled_or_no_price": 1
+     },
+     "net_all_signal_pct": 0.5
+    }
+   },
+   "note": null
+  },
+  {
+   "test": "max_concurrent_le_3",
+   "ok": true,
+   "evidence": {
+    "max_concurrent": 3,
+    "taken": 3
+   },
+   "note": null
+  },
+  {
+   "test": "cash_constraint_enforced",
+   "ok": true,
+   "evidence": {
+    "skipped": {
+     "cash_insufficient": 4
+    },
+    "maxc": 2
+   },
+   "note": null
+  },
+  {
+   "test": "sequential_arrival_respected",
+   "ok": true,
+   "evidence": {
+    "first_entry": "1970-01-01T09:34:20+09:00"
+   },
+   "note": null
+  },
+  {
+   "test": "portfolio_json_present",
+   "ok": true,
+   "evidence": {
+    "cells": 5
+   },
+   "note": null
+  },
+  {
+   "test": "recorder_selftest",
+   "ok": true,
+   "evidence": {
+    "fields_present": true,
+    "sizes_non_null": true,
+    "delay_positive": true,
+    "spread_gt_zero": true,
+    "reason_mapping": true,
+    "coverage": true,
+    "writes_only_in_shadow": true,
+    "absent_fields_stay_null": true
+   },
+   "note": null
+  },
+  {
+   "test": "recorder_fields",
+   "ok": true,
+   "evidence": {
+    "both_sides_observed": 3,
+    "estimated": 1,
+    "missing": 1
+   },
+   "note": null
+  },
+  {
+   "test": "recorder_live_probe_both_sides",
+   "ok": true,
+   "evidence": {
+    "market": "KRW-BTC",
+    "bid1": 80051000,
+    "ask1": 80099000,
+    "recv_delay_s": 0.537,
+    "spread_pct": 0.059944
+   },
+   "note": null
+  },
+  {
+   "test": "recorder_current_coverage_all_missing",
+   "ok": true,
+   "evidence": {
+    "missing": 27
+   },
+   "note": null
+  },
+  {
+   "test": "boundary_files_present",
+   "ok": true,
+   "evidence": [],
+   "note": null
+  },
+  {
+   "test": "frozen_artifacts_unchanged_since_p50",
+   "ok": true,
+   "evidence": {
+    "changed": [],
+    "checked": 7
+   },
+   "note": null
+  },
+  {
+   "test": "p51_outputs_exist",
+   "ok": true,
+   "evidence": [
+    "p51_track_a_quality.py",
+    "verify_p51_track_a.py"
+   ],
+   "note": null
+  }
+ ]
+}

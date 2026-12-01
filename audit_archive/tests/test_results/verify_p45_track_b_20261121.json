@@ -1,0 +1,419 @@
+{
+ "version": "p45trackb-verify/1.0.0",
+ "generated_at": "2026-11-21 12:01:00",
+ "summary_path": "research/evaluation_summaries/gpt_45th_track_b_20261121.json",
+ "checks": [
+  {
+   "id": "T1",
+   "name": "복합키 재개: 3시장 누락0·중복0·키집합 일치",
+   "ok": true,
+   "detail": {
+    "UP": {
+     "cases": 6,
+     "bad": 0,
+     "missing_total": 0,
+     "dup_total": 0
+    },
+    "KR": {
+     "cases": 6,
+     "bad": 0,
+     "missing_total": 0,
+     "dup_total": 0
+    },
+    "US": {
+     "cases": 6,
+     "bad": 0,
+     "missing_total": 0,
+     "dup_total": 0
+    }
+   }
+  },
+  {
+   "id": "T2",
+   "name": "단일키 누락은 '분 중간 중단'에서만 발생(테스트 민감도)",
+   "ok": true,
+   "detail": {
+    "UP": {
+     "single_cases": 3,
+     "mid_minute": 2,
+     "mid_minute_with_missing": 2,
+     "missing_rows": 38,
+     "aligned_cases_with_missing": 0,
+     "example": [
+      {
+       "symbol": "KRW-ZRO",
+       "bar_ts": 1795216260,
+       "kst": "2026-11-21 08:11:00"
+      }
+     ]
+    },
+    "KR": {
+     "single_cases": 3,
+     "mid_minute": 2,
+     "mid_minute_with_missing": 2,
+     "missing_rows": 701,
+     "aligned_cases_with_missing": 0,
+     "example": [
+      {
+       "symbol": "256840.KQ",
+       "bar_ts": 1795152300,
+       "kst": "2026-11-20 14:25:00"
+      },
+      {
+       "symbol": "256940.KQ",
+       "bar_ts": 1795152300,
+       "kst": "2026-11-20 14:25:00"
+      },
+      {
+       "symbol": "257720.KQ",
+       "bar_ts": 1795152300,
+       "kst": "2026-11-20 14:25:00"
+      }
+     ]
+    },
+    "US": {
+     "single_cases": 3,
+     "mid_minute": 2,
+     "mid_minute_with_missing": 2,
+     "missing_rows": 494,
+     "aligned_cases_with_missing": 0,
+     "example": [
+      {
+       "symbol": "AGNC",
+       "bar_ts": 1795209720,
+       "kst": "2026-11-21 06:22:00"
+      },
+      {
+       "symbol": "ALAB",
+       "bar_ts": 1795209720,
+       "kst": "2026-11-21 06:22:00"
+      },
+      {
+       "symbol": "AMAT",
+       "bar_ts": 1795209720,
+       "kst": "2026-11-21 06:22:00"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "T3",
+   "name": "복합키 재실행: 재선택 0행·삽입 0행(재작업 없음)",
+   "ok": true,
+   "detail": {
+    "UP": {
+     "rerun_selected": 0,
+     "rerun_inserted": 0
+    },
+    "KR": {
+     "rerun_selected": 0,
+     "rerun_inserted": 0
+    },
+    "US": {
+     "rerun_selected": 0,
+     "rerun_inserted": 0
+    }
+   }
+  },
+  {
+   "id": "T4",
+   "name": "격리 DB 현재 상태: panel 키집합 == source 키집합",
+   "ok": true,
+   "detail": {
+    "UP": {
+     "source": 25000,
+     "panel": 25000,
+     "equal": true,
+     "dup_rows": 0
+    },
+    "KR": {
+     "source": 25000,
+     "panel": 25000,
+     "equal": true,
+     "dup_rows": 0
+    },
+    "US": {
+     "source": 25000,
+     "panel": 25000,
+     "equal": true,
+     "dup_rows": 0
+    }
+   }
+  },
+  {
+   "id": "T5",
+   "name": "`order by bar_ts` 는 전순서가 아니다(동률·계획 의존성)",
+   "ok": true,
+   "detail": {
+    "per_market": {
+     "UP": {
+      "tie_minutes": 222,
+      "unordered_slots": 24778,
+      "plan_dependency_mismatch": 24882
+     },
+     "KR": {
+      "tie_minutes": 104,
+      "unordered_slots": 24787,
+      "plan_dependency_mismatch": 24840
+     },
+     "US": {
+      "tie_minutes": 529,
+      "unordered_slots": 22600,
+      "plan_dependency_mismatch": 22980
+     }
+    },
+    "recomputed": {
+     "us_tie_minutes": 529
+    }
+   }
+  },
+  {
+   "id": "T6",
+   "name": "A·D70c 동일 예산(220/회차)·38초 초과 0",
+   "ok": true,
+   "detail": {
+    "A": {
+     "rounds": 1152,
+     "requests": 253440,
+     "req_per_round": 220.0,
+     "seconds": 27361.152,
+     "sec_per_round": 23.751,
+     "max_round_sec": 23.75,
+     "gb_total": 13.261824,
+     "rounds_over_38s": 0,
+     "http_requests_issued_by_harness": 0,
+     "http_429_measured": null,
+     "note": "이 하네스는 오프라인 재생이다 — 실제 HTTP 호출 0회이므로 429/오류는 구성상 0 이고, 그 자체가 라이브 API 건강의 증거는 아니다(라이브 증거는 item10.fetch_log)."
+    },
+    "D70c": {
+     "rounds": 1152,
+     "requests": 253440,
+     "req_per_round": 220.0,
+     "seconds": 25719.552,
+     "sec_per_round": 22.326,
+     "max_round_sec": 23.75,
+     "gb_total": 17.236224,
+     "rounds_over_38s": 0,
+     "http_requests_issued_by_harness": 0,
+     "http_429_measured": null,
+     "note": "이 하네스는 오프라인 재생이다 — 실제 HTTP 호출 0회이므로 429/오류는 구성상 0 이고, 그 자체가 라이브 API 건강의 증거는 아니다(라이브 증거는 item10.fetch_log)."
+    },
+    "budget": {
+     "req_per_round": 220,
+     "note": "A·D70c 모두 스크리너·spark 포함 총 요청수가 같다(동일 예산)"
+    }
+   }
+  },
+  {
+   "id": "T7",
+   "name": "'0초 검증지연'은 대기 구간만(우선검증 0초 ∧ e2e>0 ∧ 수신지연 민감도 존재)",
+   "ok": true,
+   "detail": {
+    "queue_wait_priority": {
+     "n": 12,
+     "median_s": 0.0,
+     "p90_s": 0.0,
+     "min_s": 0,
+     "max_s": 0
+    },
+    "end_to_end_all": {
+     "n": 27,
+     "median_s": 179.0,
+     "p90_s": 959.0,
+     "min_s": 59,
+     "max_s": 1259
+    },
+    "sensitivity_keys": [
+     "0",
+     "216",
+     "487",
+     "55"
+    ]
+   }
+  },
+  {
+   "id": "T8",
+   "name": "지연 분해 산술 일관(위반 0)",
+   "ok": true,
+   "detail": {
+    "rows": 27,
+    "violations": []
+   }
+  },
+  {
+   "id": "T9",
+   "name": "세션 표기: 5세션 이상 · 세션별 사건 합 == 평가가능 사건",
+   "ok": true,
+   "detail": {
+    "sessions": 5,
+    "events_sum": 70,
+    "evaluable": 70
+   }
+  },
+  {
+   "id": "T10",
+   "name": "수신 표본 한계가 요약 caveat 에 명시(과장 없음)",
+   "ok": true,
+   "detail": {
+    "genuine_share": 0.135434,
+    "events_without_receipt": 26,
+    "caveat_has_receipts": true
+   }
+  },
+  {
+   "id": "T11",
+   "name": "시장 신선도: 마지막 봉·나이·판정 문구·라이브 최대시각이 모순 없음",
+   "ok": true,
+   "detail": {
+    "per_market": {
+     "UP": {
+      "to": "2026-11-21 11:53:00",
+      "age_min": 5.3,
+      "verdict": "수집 살아 있음",
+      "consistent": true,
+      "age_matches_clock": true,
+      "last_fetch": "2026-11-21T11:54:08.213022+09:00"
+     },
+     "KR": {
+      "to": "2026-11-20 15:44:00",
+      "age_min": 1214.3,
+      "verdict": "정지/휴장(마지막 봉 2026-11-20 15:44:00)",
+      "consistent": true,
+      "age_matches_clock": true,
+      "last_fetch": "2026-11-20T15:45:40.878373+09:00"
+     },
+     "US": {
+      "to": "2026-11-21 09:59:59",
+      "age_min": 118.3,
+      "verdict": "정지/휴장(마지막 봉 2026-11-21 09:59:59)",
+      "consistent": true,
+      "age_matches_clock": true,
+      "last_fetch": "2026-11-21T10:13:45.372673+09:00"
+     }
+    },
+    "live_max": {
+     "UP": "2026-11-21T02:58:00",
+     "KR": 1795157040,
+     "US": 1795222799
+    },
+    "vs_live": {
+     "UP": {
+      "summary_to_epoch": 1795229580,
+      "live_max_epoch": 1795229880,
+      "summary_not_ahead": true
+     },
+     "KR": {
+      "summary_to_epoch": 1795157040,
+      "live_max_epoch": 1795157040,
+      "summary_not_ahead": true
+     },
+     "US": {
+      "summary_to_epoch": 1795222799,
+      "live_max_epoch": 1795222799,
+      "summary_not_ahead": true
+     }
+    }
+   }
+  },
+  {
+   "id": "T12",
+   "name": "KR bar_receipts 0행 → '측정 불가'로 표기",
+   "ok": true,
+   "detail": {
+    "rows": 0,
+    "verdict": "수신 기록 0행"
+   }
+  },
+  {
+   "id": "T13",
+   "name": "monitor/latest.json query_error: 지속 구간 + 해소 확인",
+   "ok": true,
+   "detail": {
+    "query_error_publications": 23,
+    "healthy_publications": 7,
+    "window": [
+     "2026-11-21T09:45:23+09:00",
+     "2026-11-21T11:24:59+09:00"
+    ],
+    "current": []
+   }
+  },
+  {
+   "id": "T14",
+   "name": "라이브 DB 3종 쓰기 차단(mode=ro) 재실측",
+   "ok": true,
+   "detail": [
+    {
+     "market": "UP",
+     "write_blocked": true,
+     "error": "attempt to write a readonly database"
+    },
+    {
+     "market": "KR",
+     "write_blocked": true,
+     "error": "attempt to write a readonly database"
+    },
+    {
+     "market": "US",
+     "write_blocked": true,
+     "error": "attempt to write a readonly database"
+    }
+   ]
+  },
+  {
+   "id": "T15",
+   "name": "쓰기 대상이 research/ 안(OUT·요약·보고서·검증)뿐",
+   "ok": true,
+   "detail": {
+    "save_call_sites": [
+     "OUT / 'phase_a.json'",
+     "OUT / 'phase_b.json'",
+     "OUT / 'phase_c.json'",
+     "SUMMARY_PATH"
+    ],
+    "bad_save": [],
+    "direct_writes": [
+     "MONITOR_HISTORY",
+     "MONITOR_LOCAL",
+     "OUT",
+     "REPORT_PATH",
+     "REPORT_PATH.parent"
+    ],
+    "bad_direct": [],
+    "connects": [
+     "'file:%s?mode=ro' % path",
+     "db"
+    ],
+    "bad_connects": []
+   }
+  },
+  {
+   "id": "T16",
+   "name": "산출물 3종 존재 + 보고서 필수 절",
+   "ok": true,
+   "detail": {
+    "report": "research/reports/gpt_45th_track_b_report_20261121.md",
+    "report_bytes": 22040,
+    "summary": "research/evaluation_summaries/gpt_45th_track_b_20261121.json",
+    "artifacts": {
+     "report": "research/reports/gpt_45th_track_b_report_20261121.md",
+     "summary": "research/evaluation_summaries/gpt_45th_track_b_20261121.json",
+     "test_result": "research/test_results/verify_p45_track_b_20261121.json",
+     "isolated_dbs": [
+      "research/.p45track_b/ckpt_UP.db",
+      "research/.p45track_b/ckpt_KR.db",
+      "research/.p45track_b/ckpt_US.db"
+     ]
+    }
+   }
+  }
+ ],
+ "summary": {
+  "total": 16,
+  "passed": 16,
+  "failed": 0,
+  "all_pass": true
+ },
+ "elapsed_s": 46.07
+}

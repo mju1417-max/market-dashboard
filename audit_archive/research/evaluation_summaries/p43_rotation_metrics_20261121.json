@@ -1,0 +1,630 @@
+{
+ "version": "p41_rotation_24h/1.2.0 (43차 P0-A 7항목 보강)",
+ "generated_at": "2026-11-21 09:51:59 KST",
+ "window": {
+  "since": "2026-11-21 05:38:19 KST",
+  "hours_elapsed": 4.23,
+  "hours_planned": 24.0,
+  "reached_24h": false,
+  "slot_min": 30.0,
+  "note": "24시간 미도달 — 경과 4.23시간동안의 실측만 적는다(24h 로 꾸며내지 않음)"
+ },
+ "scheduled": {
+  "rounds": 9,
+  "expected_rounds": 9,
+  "completion_rate": 1.0,
+  "status": {
+   "no_new_data": 5,
+   "budget_stop": 2,
+   "error": 1,
+   "ingest_partial": 1
+  },
+  "checkpoint_status": {
+   "ok": 5,
+   "partial_checkpoint": 4
+  },
+  "run_status": {
+   "no_new_data": 5,
+   "partial": 3,
+   "error": 1
+  },
+  "deferred": {
+   "none": 7,
+   "deferred": 2
+  },
+  "resumed_rounds": 0,
+  "guarded_rounds": 0,
+  "no_json_rounds": 0,
+  "sec": {
+   "n": 9,
+   "median": 18.36,
+   "p90": 23.23,
+   "max": 23.38,
+   "min": 0.33
+  },
+  "gap_min": {
+   "n": 8,
+   "median": 30.1,
+   "max": 30.6
+  },
+  "first": "2026-11-21 05:38:19",
+  "last": "2026-11-21 09:38:24"
+ },
+ "by_origin": {
+  "scheduled": 12,
+  "test": 1
+ },
+ "scheduled_other_markets": {
+  "rounds": 3,
+  "by_market": {
+   "KR": 1,
+   "US": 2
+  },
+  "by_status": {
+   "US": {
+    "partial": 2
+   },
+   "KR": {
+    "partial": 1
+   }
+  },
+  "note": "KR·US rotate 단계(production_connected) — 30분 회차당 한 시장 한 단계. 정규 회차 집계에 섞지 않는다."
+ },
+ "heartbeat": {
+  "rounds": 10,
+  "by_origin": {
+   "scheduled": 9,
+   "test": 1
+  },
+  "no_json": 0,
+  "no_json_lines": []
+ },
+ "checkpoint": {
+  "status": "no_new_data",
+  "ckpt": "ok",
+  "pending": 0,
+  "pending_keys": [],
+  "dropped": [],
+  "at": "2026-11-21 09:38:39",
+  "deferred": [],
+  "run_key": "bd6a2ab415e2b70e",
+  "engine_sec": 14.88,
+  "remaining_s": 8.26,
+  "total_budget_s": 24.0
+ },
+ "rates": {
+  "ok_ratio": 0.5556,
+  "partial_ratio": 0.4444,
+  "error_ratio": 0.1111,
+  "error_ratio_legacy_checkpoint": 0.0,
+  "denominator_note": "ok_ratio/partial_ratio = checkpoint_status 모집단(n=9), error_ratio = run_status 모집단(n=9) — 서로 다른 모집단이다."
+ },
+ "metrics_42": {
+  "scheduled_expected": 9,
+  "scheduled_started": 9,
+  "scheduled_completed_ok": 0,
+  "scheduled_no_new_data": 5,
+  "scheduled_partial": 3,
+  "scheduled_error": 1,
+  "scheduled_busy_skip": 0,
+  "checkpoint_saved": 9,
+  "deferred_resumed": 2,
+  "deferred_rounds_with_successor": 2,
+  "deferred_steps_total": 3,
+  "deferred_steps_resumed": 3,
+  "deferred_rounds": 2,
+  "deferred_dropped": 0,
+  "timeout_no_json": 0,
+  "maximum_pending_age": {
+   "now_s": 0,
+   "pending_n": 0,
+   "dropped_max_age_s": null,
+   "ttl_sec": 21600,
+   "note": "지금 대기 중인 체크포인트 잔여 작업의 최대 나이(초). 없으면 0."
+  },
+  "partial_next_completion_rate": {
+   "denominator": "다음 정규 회차가 있는 partial_checkpoint 회차",
+   "n": 4,
+   "completed": 3,
+   "rate": 0.75,
+   "note": "**혼합 금지 경고** — 이 값은 오류 회복(06:08→06:38)·deferred 재개(07:08→07:37)·엔진 재실행(08:38→09:08)을 한 분모에 섞은 42차 지표다. 판정은 metrics_43.carryover 를 쓴다.",
+   "separated": {
+    "error_recovery": "metrics_43.carryover.error_recovery",
+    "deferred_resume": "metrics_43.carryover.deferred_resume",
+    "engine_carryover": "metrics_43.carryover.engine_carryover"
+   },
+   "detail": [
+    {
+     "at": "2026-11-21 06:08:03",
+     "rotation_id": "ROT_24d738a70ecf",
+     "ckpt": "partial_checkpoint",
+     "deferred": [],
+     "next_at": "2026-11-21 06:38:13",
+     "next_steps": null,
+     "not_resumed": []
+    },
+    {
+     "at": "2026-11-21 07:08:22",
+     "rotation_id": "ROT_cd24b9f1e7a3",
+     "ckpt": "partial_checkpoint",
+     "deferred": [
+      6,
+      8
+     ],
+     "next_at": "2026-11-21 07:37:54",
+     "next_steps": {
+      "6": "ok",
+      "8": "ok"
+     },
+     "not_resumed": []
+    },
+    {
+     "at": "2026-11-21 08:38:00",
+     "rotation_id": "ROT_a5772cef5137",
+     "ckpt": "partial_checkpoint",
+     "deferred": [],
+     "next_at": "2026-11-21 09:08:17",
+     "next_steps": null,
+     "not_resumed": [
+      "engine_unfinished"
+     ]
+    },
+    {
+     "at": "2026-11-21 09:08:17",
+     "rotation_id": "ROT_db74e3564f0b",
+     "ckpt": "partial_checkpoint",
+     "deferred": [
+      8
+     ],
+     "next_at": "2026-11-21 09:38:24",
+     "next_steps": {
+      "8": "ok"
+     },
+     "not_resumed": []
+    }
+   ]
+  },
+  "ttl_expired_drops": 0,
+  "superseded": {
+   "dropped": 0,
+   "runs": 0,
+   "note": "입력이 바뀌어 이전 run_key 의 pending 을 폐기한 수(superseded_by_new_input)."
+  },
+  "ledger_duplicates": {
+   "candidate_trials": {
+    "rows": 5712,
+    "distinct": 5712,
+    "dupes": 0,
+    "key": "trial_id"
+   },
+   "strategy_registry": {
+    "rows": 816,
+    "distinct": 816,
+    "dupes": 0,
+    "key": "(rule_id,market)"
+   },
+   "rotation_failure_links": {
+    "rows": 90,
+    "distinct": 8,
+    "dupes": 82,
+    "key": "(run_key,source_bucket)",
+    "research_dedup_rows": 8,
+    "research_uses": "distinct(run_key, source_bucket)",
+    "post_fix": {
+     "since": "2026-11-21 06:27:00",
+     "rows": 2,
+     "distinct": 2,
+     "dupes": 0,
+     "legacy_rows": 88,
+     "note": "legacy 는 41차 이전 회차가 rotation_id 기준 link_id 로 남긴 행이다(값은 같고 행만 많다). 중복 여부 판정은 post_fix 로 본다."
+    }
+   },
+   "research_panel": {
+    "rows": 364276,
+    "distinct": 364276,
+    "dupes": 0,
+    "key": "(market,symbol,bar_ts)"
+   },
+   "rotation_runs": {
+    "rows": 110,
+    "distinct": 110,
+    "dupes": 0,
+    "key": "rotation_id"
+   },
+   "all_unique": false,
+   "all_unique_post_fix": true,
+   "note": "재개 회차(resume_of/resume_ledger)가 같은 run_key 로 다시 돌아도 고유키 기준 중복이 0인지 매번 이 블록으로 확인한다."
+  },
+  "populations": {
+   "run_status": {
+    "denominator": "정규 회차 수(scheduled · UP)",
+    "values": "completed | no_new_data | partial | error | busy_skip",
+    "meaning": "회차가 **무엇을 했는지**. completed=엔진이 272 격자 평가를 끝냄, no_new_data=DEV 입력이 같아 재평가하지 않음(정상 동작이지만 '새 검증 성공'은 아니다), partial=budget_stop·ingest_partial·waiting_for_days, error=예외, busy_skip=잠금 경합 회피",
+    "sums_to_one": true
+   },
+   "checkpoint_status": {
+    "denominator": "체크포인트를 남긴 정규 회차 수",
+    "values": "ok | partial_checkpoint | error",
+    "meaning": "회차의 **재개 가능 상태**. ok=모든 단계 정상·deferred 없음, partial_checkpoint=deferred 있음 또는 엔진 미완(재개 필요), error=정상 완료 회차인데 단계 하나가 예외",
+    "sums_to_one": true
+   }
+  },
+  "run_status_rates": {
+   "denominator": "정규 회차 수(scheduled · UP)",
+   "n": 9,
+   "completed": 0.0,
+   "no_new_data": 0.5556,
+   "partial": 0.3333,
+   "error": 0.1111,
+   "busy_skip": 0.0,
+   "note": "no_new_data 는 새 가설 검증 성공이 아니다(입력 동일 → 재평가 생략). completed 만 '정상 완료'."
+  },
+  "checkpoint_rates": {
+   "denominator": "체크포인트를 남긴 정규 회차 수",
+   "n": 9,
+   "ok": 0.5556,
+   "partial_checkpoint": 0.4444,
+   "error": 0.0,
+   "note": "checkpoint_status='error' 는 정상 완료 회차의 단계 예외에만 붙는다. 엔진 status=error 회차는 unfinished → partial_checkpoint 로 남는다(그래서 옛 error_ratio 가 0이었다)."
+  },
+  "deferred_detail": [
+   {
+    "at": "2026-11-21 07:08:22",
+    "rotation_id": "ROT_cd24b9f1e7a3",
+    "run_status": "partial",
+    "checkpoint_status": "partial_checkpoint",
+    "run_key": null,
+    "tested": null,
+    "next_at": "2026-11-21 07:37:54",
+    "next_rotation_id": "ROT_db577e03f223",
+    "next_tested": null,
+    "next_steps": {
+     "6": "ok",
+     "8": "ok"
+    },
+    "resumed_all": true,
+    "not_resumed": [],
+    "resume_basis": "next_steps"
+   },
+   {
+    "at": "2026-11-21 09:08:17",
+    "rotation_id": "ROT_db74e3564f0b",
+    "run_status": "partial",
+    "checkpoint_status": "partial_checkpoint",
+    "run_key": null,
+    "tested": null,
+    "next_at": "2026-11-21 09:38:24",
+    "next_rotation_id": "ROT_0992156f3ea6",
+    "next_tested": null,
+    "next_steps": {
+     "8": "ok"
+    },
+    "resumed_all": true,
+    "not_resumed": [],
+    "resume_basis": "next_steps"
+   }
+  ],
+  "partial_detail": [
+   {
+    "at": "2026-11-21 06:08:03",
+    "rotation_id": "ROT_24d738a70ecf",
+    "run_status": "error",
+    "deferred": [],
+    "next_at": "2026-11-21 06:38:13",
+    "resumed_all": true,
+    "not_resumed": [],
+    "resume_basis": "next_run_status=no_new_data"
+   },
+   {
+    "at": "2026-11-21 07:08:22",
+    "rotation_id": "ROT_cd24b9f1e7a3",
+    "run_status": "partial",
+    "deferred": [
+     6,
+     8
+    ],
+    "next_at": "2026-11-21 07:37:54",
+    "resumed_all": true,
+    "not_resumed": [],
+    "resume_basis": "next_steps"
+   },
+   {
+    "at": "2026-11-21 08:38:00",
+    "rotation_id": "ROT_a5772cef5137",
+    "run_status": "partial",
+    "deferred": [],
+    "next_at": "2026-11-21 09:08:17",
+    "resumed_all": false,
+    "not_resumed": [
+     "engine_unfinished"
+    ],
+    "resume_basis": "next_run_status=partial"
+   },
+   {
+    "at": "2026-11-21 09:08:17",
+    "rotation_id": "ROT_db74e3564f0b",
+    "run_status": "partial",
+    "deferred": [
+     8
+    ],
+    "next_at": "2026-11-21 09:38:24",
+    "resumed_all": true,
+    "not_resumed": [],
+    "resume_basis": "next_steps"
+   }
+  ]
+ },
+ "metrics_43": {
+  "version": "43차 P0-A (7항목)",
+  "carryover": {
+   "error_recovery": {
+    "rounds": 1,
+    "recovered": 1,
+    "rate": 1.0,
+    "detail": [
+     {
+      "at": "2026-11-21 06:08:03",
+      "rotation_id": "ROT_24d738a70ecf",
+      "run_status": "error",
+      "deferred": [],
+      "next_at": "2026-11-21 06:38:13",
+      "next_rotation_id": "ROT_1d1cfd1165ec",
+      "next_run_status": "no_new_data",
+      "recovered": true,
+      "basis": "next_run_status=no_new_data"
+     }
+    ]
+   },
+   "deferred_resume": {
+    "rounds": 2,
+    "rounds_resumed": 2,
+    "round_rate": 1.0,
+    "steps": 3,
+    "steps_resumed": 3,
+    "step_rate": 1.0,
+    "rounds_without_successor": 0,
+    "detail": [
+     {
+      "at": "2026-11-21 07:08:22",
+      "rotation_id": "ROT_cd24b9f1e7a3",
+      "run_status": "partial",
+      "deferred": [
+       6,
+       8
+      ],
+      "next_at": "2026-11-21 07:37:54",
+      "next_rotation_id": "ROT_db577e03f223",
+      "next_run_status": "no_new_data",
+      "steps": {
+       "6": "ok",
+       "8": "ok"
+      },
+      "resumed_steps": [
+       6,
+       8
+      ],
+      "not_resumed": [],
+      "resumed": true,
+      "basis": "next_steps"
+     },
+     {
+      "at": "2026-11-21 09:08:17",
+      "rotation_id": "ROT_db74e3564f0b",
+      "run_status": "partial",
+      "deferred": [
+       8
+      ],
+      "next_at": "2026-11-21 09:38:24",
+      "next_rotation_id": "ROT_0992156f3ea6",
+      "next_run_status": "no_new_data",
+      "steps": {
+       "8": "ok"
+      },
+      "resumed_steps": [
+       8
+      ],
+      "not_resumed": [],
+      "resumed": true,
+      "basis": "next_steps"
+     }
+    ]
+   },
+   "engine_carryover": {
+    "rounds": 1,
+    "reached_eval": 0,
+    "rate": 0.0,
+    "detail": [
+     {
+      "at": "2026-11-21 08:38:00",
+      "rotation_id": "ROT_a5772cef5137",
+      "run_status": "partial",
+      "deferred": [],
+      "next_at": "2026-11-21 09:08:17",
+      "next_rotation_id": "ROT_db74e3564f0b",
+      "next_run_status": "partial",
+      "reached_eval": false
+     }
+    ]
+   },
+   "normal_rounds": 5,
+   "classes": {
+    "error_recovery": "status=error 회차 → 다음 정규 회차가 **오류 없이 정상 종료**. '회복'이지 '보류 작업 재개'가 아니다.",
+    "deferred_resume": "deferred 단계가 남았고 다음 정규 회차가 **그 단계를 실제 수행**(ok/skipped_no_new_data).",
+    "engine_carryover": "엔진이 미완(budget_stop·ingest_partial)이나 deferred 가 없어 이월 단계가 없다 → 다음 회차가 적재+평가 단계에 도달했는가(재실행)."
+   },
+   "never_summed": "회복 + 재개를 더한 '복구율' 같은 지표는 만들지 않는다. 세 갈래는 모집단도 판정도 다르다. 42차 보고의 partial_next_completion_rate=2/3 은 06:08 회복과 07:08 deferred 재개를 한 분모에 섞은 값이었다(이번에 분리)."
+  },
+  "timestamps": {
+   "available": true,
+   "rotation_id": "ROT_0992156f3ea6",
+   "fields": {
+    "scheduled_slot": "2026-11-21 09:37:38",
+    "run_started_at": "2026-11-21 09:38:24",
+    "run_finished_at": "2026-11-21 09:38:39",
+    "heartbeat_logged_at": "2026-11-21 09:38:40",
+    "engine_elapsed_s": 14.88,
+    "round_elapsed_s": 15.72
+   },
+   "offsets": {
+    "start_lag_from_slot_s": 45.6,
+    "finish_minus_start_s": 15.0,
+    "heartbeat_minus_finish_s": 1.0,
+    "round_minus_engine_s": 0.84
+   },
+   "explanation": "회차 '시작'은 rotation_runs.started_at 이다. heartbeat 줄은 회차가 **끝난 뒤** 남으므로 그 시각을 시작으로 인용하면 회차 전체 소요(예: 23.23초)만큼 뒤로 밀린다. 슬롯 대비 시작 지연은 앞단 KR·US rotate(같은 30분 슬롯에서 먼저 실행)가 만든다. engine_elapsed_s 는 적재+평가 단계 소요(stages_json), round 은 회차 전체(회차 준비·보존 포함).",
+   "sources": {
+    "slot": "meta.next_run_at − 간격",
+    "started": "rotation_runs.started_at",
+    "finished": "rotation_runs.finished_at",
+    "engine": "stages_json ingest_confirm+features_eval",
+    "round": "rotation_runs.sec",
+    "heartbeat": "check_heartbeat.log 줄의 시각"
+   },
+   "reference_0908": {
+    "available": true,
+    "rotation_id": "ROT_db74e3564f0b",
+    "fields": {
+     "scheduled_slot": "2026-11-21 09:07:38",
+     "run_started_at": "2026-11-21 09:08:17",
+     "run_finished_at": "2026-11-21 09:08:40",
+     "heartbeat_logged_at": "2026-11-21 09:08:41",
+     "engine_elapsed_s": 13.95,
+     "round_elapsed_s": 23.23
+    },
+    "offsets": {
+     "start_lag_from_slot_s": 38.6,
+     "finish_minus_start_s": 23.0,
+     "heartbeat_minus_finish_s": 1.0,
+     "round_minus_engine_s": 9.28
+    },
+    "explanation": "회차 '시작'은 rotation_runs.started_at 이다. heartbeat 줄은 회차가 **끝난 뒤** 남으므로 그 시각을 시작으로 인용하면 회차 전체 소요(예: 23.23초)만큼 뒤로 밀린다. 슬롯 대비 시작 지연은 앞단 KR·US rotate(같은 30분 슬롯에서 먼저 실행)가 만든다. engine_elapsed_s 는 적재+평가 단계 소요(stages_json), round 은 회차 전체(회차 준비·보존 포함).",
+    "sources": {
+     "slot": "meta.next_run_at − 간격",
+     "started": "rotation_runs.started_at",
+     "finished": "rotation_runs.finished_at",
+     "engine": "stages_json ingest_confirm+features_eval",
+     "round": "rotation_runs.sec",
+     "heartbeat": "check_heartbeat.log 줄의 시각"
+    }
+   },
+   "discrepancy": {
+    "report_value": "09:08:41",
+    "json_value": "09:08:17",
+    "report_field": "check_heartbeat.log 줄의 시각(회차 **종료 후** 기록)",
+    "json_field": "rotation_runs.started_at(회차 **시작**)",
+    "delta_s": 24.0,
+    "cause": "서로 다른 필드를 읽었다. 09:08:41 − 09:08:17 = 회차 전체 소요(23.23초) + 하트비트 기록 지연(1초). 보고서 표는 heartbeat 시각을 '시작'으로 옮겨 적은 것이 원인이다. 이제 표기는 json(회차 시작)으로 통일하고 heartbeat 는 별도 필드로 둔다.",
+    "resolution": "집계기 표기는 rotation_runs.started_at 을 쓰고, heartbeat_logged_at·engine_elapsed_s·round_elapsed_s 를 따로 낸다."
+   }
+  },
+  "deferred_vs_pending": {
+   "rounds": [
+    {
+     "at": "2026-11-21 07:08:22",
+     "rotation_id": "ROT_cd24b9f1e7a3",
+     "run_status": "partial",
+     "deferred": [
+      6,
+      8
+     ],
+     "run_key": null,
+     "queueable_steps": [
+      6
+     ],
+     "queue_exempt_steps": [
+      8
+     ],
+     "pending_before": 0,
+     "verdict": "not_queueable_no_run_key",
+     "why": "run_key=null(엔진이 평가 전에 멈춰 입력 식별자가 없음) → 이어할 대상 자체가 없다. 이월 판정은 다음 회차의 적재+평가 재실행으로 한다(engine_carryover)."
+    },
+    {
+     "at": "2026-11-21 09:08:17",
+     "rotation_id": "ROT_db74e3564f0b",
+     "run_status": "partial",
+     "deferred": [
+      8
+     ],
+     "run_key": null,
+     "queueable_steps": [],
+     "queue_exempt_steps": [
+      8
+     ],
+     "pending_before": 0,
+     "verdict": "not_queueable_no_run_key",
+     "why": "run_key=null(엔진이 평가 전에 멈춰 입력 식별자가 없음) → 이어할 대상 자체가 없다. 이월 판정은 다음 회차의 적재+평가 재실행으로 한다(engine_carryover)."
+    }
+   ],
+   "counts": {
+    "not_queueable_no_run_key": 2
+   },
+   "pending_entries": 0,
+   "pending_steps": 0,
+   "definition": {
+    "deferred": "회차가 못 한 단계 번호(5~8)",
+    "pending": "다음 회차가 이어할 큐 항목(5~7 + run_key 필요)"
+   },
+   "reconciled": true
+  },
+  "failure_links": {
+   "total_rows": 90,
+   "distinct_pairs": 8,
+   "duplicate_rows": 82,
+   "distinct_link_ids": 90,
+   "research_dedup_rows": 8,
+   "legacy": {
+    "since": "2026-11-21 06:27:00",
+    "rows": 88,
+    "distinct_pairs": 8,
+    "duplicate_groups": 8,
+    "extra_duplicate_rows": 80
+   },
+   "post_fix": {
+    "since": "2026-11-21 06:27:00",
+    "rows": 2,
+    "duplicate_groups": 0
+   },
+   "research_query": "select count(*) from (select distinct run_key, source_bucket from rotation_failure_links) — 연구 집계는 이 **중복제거 조회**를 쓴다(legacy 행 수를 세지 않는다).",
+   "note": "legacy 행은 41차 중복제거 배포(06:27) 이전 회차가 rotation_id 기준 link_id 로 남긴 같은 값의 반복 행이다. 값이 다르거나 사건이 다른 것이 아니므로 연구 지표는 중복제거 값을 쓴다."
+  },
+  "honest_24h": {
+   "hours_elapsed": 4.23,
+   "reached_24h": false,
+   "planned": 24.0,
+   "statement": "24시간 미도달 — 이 보고는 4.23시간 실측이다"
+  },
+  "no_new_data_is_not_success": {
+   "no_new_data_rounds": 5,
+   "rounds_with_passed_gt0": 0,
+   "note": "no_new_data = 입력 동일 → 재평가 생략. 새 가설 검증 성공(passed>0)과 같은 것으로 세지 않는다."
+  },
+  "populations_split": {
+   "run_status": {
+    "denominator": "정규 회차 수(scheduled · UP)",
+    "n": 9,
+    "completed": 0.0,
+    "no_new_data": 0.5556,
+    "partial": 0.3333,
+    "error": 0.1111,
+    "busy_skip": 0.0,
+    "note": "no_new_data 는 새 가설 검증 성공이 아니다(입력 동일 → 재평가 생략). completed 만 '정상 완료'."
+   },
+   "checkpoint_status": {
+    "denominator": "체크포인트를 남긴 정규 회차 수",
+    "n": 9,
+    "ok": 0.5556,
+    "partial_checkpoint": 0.4444,
+    "error": 0.0,
+    "note": "checkpoint_status='error' 는 정상 완료 회차의 단계 예외에만 붙는다. 엔진 status=error 회차는 unfinished → partial_checkpoint 로 남는다(그래서 옛 error_ratio 가 0이었다)."
+   },
+   "note": "두 모집단을 합산하지 않는다(42차 P0-B 그대로 유지)."
+  },
+  "checks": {
+   "recovery_separated_from_resume": true,
+   "timestamp_fields_present": true,
+   "deferred_pending_reconciled": true,
+   "legacy_duplicates_explicit": true,
+   "honest_24h": true
+  }
+ }
+}

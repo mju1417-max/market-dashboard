@@ -1,0 +1,1964 @@
+{
+ "meta": {
+  "track": "88A",
+  "market": "KR",
+  "report": "research/reports/gpt_88th_track_a_20261126.md",
+  "directive": "research/directives/gpt_88th_directive_20261126.md",
+  "boundaries": [
+   "운영 DB 무변경",
+   "운영 코드 무변경",
+   "11-25 일봉 운영 선적재 보류",
+   "실거래·자동주문·동결 전략·발송 잠금 유지"
+  ]
+ },
+ "operator_snapshot": {
+  "taken_at": "2026-11-26T14:21:00+0900",
+  "files": {
+   "kr_s16_data.db": {
+    "sha256": "f2c2b7d20d18b87e5b60cd7445059076dbd581a9f2787e5078b99f64c1eddad0",
+    "mtime": "2026-11-24 22:03:46",
+    "bytes": 16670720
+   },
+   "kr_vcp_data.db": {
+    "sha256": "f0ba15da3698e842ba20d83dc75e2aed853ed384a18af05b83440c211e6413f2",
+    "mtime": "2026-11-24 15:59:06",
+    "bytes": 44453888
+   },
+   "forward_trades_kr_s16.json": {
+    "sha256": "71e7cc125bc6bf99e4606b3718b63ceec2e999934056669306a2017d857d99ac",
+    "mtime": "2026-11-24 22:03:45",
+    "bytes": 335117
+   },
+   "forward_trades_kr_vcp.json": {
+    "sha256": "91e774b0093cacb41a6eb52eb2343ac1eba30cf01cb8bc0b4b8be1a7e8c760ee",
+    "mtime": "2026-11-24 22:03:45",
+    "bytes": 4918
+   },
+   "kr_s16_daily.log": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mtime": "2026-11-24 15:54:13",
+    "bytes": 0
+   },
+   "kr_vcp_daily.log": {
+    "sha256": "06f4ddeda56ced5a7212472419a07c9c439e8d75cda07f428435e504b4a6fd92",
+    "mtime": "2026-11-24 22:03:45",
+    "bytes": 724
+   },
+   "check_heartbeat.log": {
+    "sha256": "531ce4a69d02c72610235e414a2e07b2ff6cdce2c6a6104b16f16e386ec22da4",
+    "mtime": "2026-11-26 14:19:05",
+    "bytes": 55566
+   },
+   "snapshot/kr_s16_data.db": {
+    "sha256": "16add8ac70e90971ef19ae50aed2997e48db6c723e9e43a0cf36ad99bf7f8844",
+    "bytes": 16670720
+   },
+   "snapshot/forward_trades_kr_s16.json": {
+    "sha256": "71e7cc125bc6bf99e4606b3718b63ceec2e999934056669306a2017d857d99ac",
+    "bytes": 335117
+   },
+   "snapshot/kr_vcp_data.db": {
+    "sha256": "27310e586d9f19b6ed90cad426705457ec032fdfcfca03867374e333a2273951",
+    "bytes": 44453888
+   },
+   "snapshot/forward_trades_kr_vcp.json": {
+    "sha256": "91e774b0093cacb41a6eb52eb2343ac1eba30cf01cb8bc0b4b8be1a7e8c760ee",
+    "bytes": 4918
+   }
+  }
+ },
+ "operator_code": {
+  "research/forward_tracker_kr_s16.py": {
+   "sha256": "430c8e948ccb92621cbd3f2a12b88b588b93db782b3f258bf34701c66805369a",
+   "bytes": 81922
+  },
+  "patched_isolated": {
+   "path": "<WORKSPACE>/research/.p88_track_a/s16_patched/forward_tracker_kr_s16.py",
+   "sha256": "f789bd14334b2512491993b357ad00ff04d99eb3aba2523a6a12a5e1c4b95b71",
+   "diff": "research/.p88_track_a/s16_r1r2.patch"
+  }
+ },
+ "r1_r2": {
+  "mechanism": {
+   "R1": "todo_dates=trading_days_between(db_max,T_target) 만 커버리지 검사 → 부분 수집일이 DB 최대일이 되면 재검사 없이 평가일 T 로 확정",
+   "R2": "d==T_target and have==0 and got(회차 전체 수집량)>=20 → nontrading 마커 → 목표일 영구 후퇴",
+   "VCP_exempt": "VCP 는 complete_dates 로 매 회차 재계산, 무수신 판정도 날짜별 + 기준종목 확인 → 해당 없음"
+  },
+  "sandbox_values_87th": {
+   "coverage_pct": 49.4,
+   "signals": 32,
+   "note": "87차 사본 시험값(616/1,247). 이번 독립 재현은 59.2%(738/1,247) → 42건. 오늘 운영 실측은 live 참조"
+  },
+  "fix": {
+   "gate_lookback_days": 5,
+   "min_nontrading_attempts": 100,
+   "probe_symbols": 30,
+   "new_state_keys": [
+    "low_coverage_dates",
+    "collection_delayed:<date>",
+    "collect_attempts:<date>"
+   ],
+   "removed_behavior": "nontrading 마커 생성(실제 거래일)"
+  },
+  "tests": {
+   "A_unpatched": [
+    {
+     "label": "A1",
+     "target": null,
+     "rc": 0,
+     "elapsed_s": 36.9,
+     "target_date": "2026-11-25",
+     "as_of": "2026-11-24",
+     "data_gate": "incomplete",
+     "gate_dates": null,
+     "coverage": {
+      "2026-11-25": {
+       "have": 738,
+       "target": 1247,
+       "pct": 59.2
+      }
+     },
+     "gap_dates": [
+      "2026-11-25"
+     ],
+     "low_coverage_pre": null,
+     "new_signals": 0,
+     "signal_date": "2026-11-24",
+     "supply_latest": "2026-11-17",
+     "supply_fetched": 0,
+     "bars_fetched": 738,
+     "bars_attempted": null,
+     "nontrading_detected": "2026-11-26",
+     "collection_delayed": null,
+     "nontrading_keys": [
+      "nontrading:2026-11-26"
+     ],
+     "delayed_keys": [],
+     "daily_by_date": {
+      "2026-11-20": 1248,
+      "2026-11-23": 738,
+      "2026-11-24": 738,
+      "2026-11-25": 738
+     },
+     "note": "T(2026-11-24) — 목표일 2026-11-25 까지 데이터 미확정(결측 2026-11-25)",
+     "errors": [],
+     "signal_dates": [
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24"
+     ],
+     "signals_per_date_tail": null
+    },
+    {
+     "label": "A2",
+     "target": null,
+     "rc": 0,
+     "elapsed_s": 6.1,
+     "target_date": "2026-11-25",
+     "as_of": "2026-11-25",
+     "data_gate": "complete",
+     "gate_dates": null,
+     "coverage": null,
+     "gap_dates": null,
+     "low_coverage_pre": null,
+     "new_signals": 42,
+     "signal_date": "2026-11-25",
+     "supply_latest": "2026-11-17",
+     "supply_fetched": 0,
+     "bars_fetched": 0,
+     "bars_attempted": null,
+     "nontrading_detected": null,
+     "collection_delayed": null,
+     "nontrading_keys": [
+      "nontrading:2026-11-26"
+     ],
+     "delayed_keys": [],
+     "daily_by_date": {
+      "2026-11-20": 1248,
+      "2026-11-23": 738,
+      "2026-11-24": 738,
+      "2026-11-25": 738
+     },
+     "note": null,
+     "errors": [],
+     "signal_dates": [
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25"
+     ],
+     "signals_per_date_tail": null
+    }
+   ],
+   "B_patched": [
+    {
+     "label": "B1",
+     "target": null,
+     "rc": 0,
+     "elapsed_s": 38.6,
+     "target_date": "2026-11-26",
+     "as_of": "2026-11-24",
+     "data_gate": "incomplete",
+     "gate_dates": [
+      "2026-11-25",
+      "2026-11-26"
+     ],
+     "coverage": {
+      "2026-11-25": {
+       "have": 701,
+       "target": 1247,
+       "pct": 56.2
+      },
+      "2026-11-26": {
+       "have": 0,
+       "target": 1247,
+       "pct": 0.0
+      }
+     },
+     "gap_dates": [
+      "2026-11-25",
+      "2026-11-26"
+     ],
+     "low_coverage_pre": [
+      "2026-11-25",
+      "2026-11-26"
+     ],
+     "new_signals": 0,
+     "signal_date": "2026-11-24",
+     "supply_latest": "2026-11-17",
+     "supply_fetched": 0,
+     "bars_fetched": 701,
+     "bars_attempted": 1247,
+     "nontrading_detected": null,
+     "collection_delayed": [
+      "2026-11-26"
+     ],
+     "nontrading_keys": [],
+     "delayed_keys": [
+      "collection_delayed:2026-11-26"
+     ],
+     "daily_by_date": {
+      "2026-11-20": 1248,
+      "2026-11-23": 701,
+      "2026-11-24": 701,
+      "2026-11-25": 701
+     },
+     "note": "T(2026-11-24) — 목표일 2026-11-26 까지 데이터 미확정(결측 2026-11-25,2026-11-26)",
+     "errors": [],
+     "signal_dates": [
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24"
+     ],
+     "signals_per_date_tail": null
+    },
+    {
+     "label": "B2",
+     "target": null,
+     "rc": 0,
+     "elapsed_s": 37.1,
+     "target_date": "2026-11-26",
+     "as_of": "2026-11-25",
+     "data_gate": "incomplete",
+     "gate_dates": [
+      "2026-11-25",
+      "2026-11-26"
+     ],
+     "coverage": {
+      "2026-11-25": {
+       "have": 1247,
+       "target": 1247,
+       "pct": 100.0
+      },
+      "2026-11-26": {
+       "have": 0,
+       "target": 1247,
+       "pct": 0.0
+      }
+     },
+     "gap_dates": [
+      "2026-11-26"
+     ],
+     "low_coverage_pre": [
+      "2026-11-25",
+      "2026-11-26"
+     ],
+     "new_signals": 63,
+     "signal_date": "2026-11-25",
+     "supply_latest": "2026-11-17",
+     "supply_fetched": 0,
+     "bars_fetched": 576,
+     "bars_attempted": 576,
+     "nontrading_detected": null,
+     "collection_delayed": [
+      "2026-11-26"
+     ],
+     "nontrading_keys": [],
+     "delayed_keys": [
+      "collection_delayed:2026-11-26"
+     ],
+     "daily_by_date": {
+      "2026-11-20": 1259,
+      "2026-11-23": 1247,
+      "2026-11-24": 1247,
+      "2026-11-25": 1247
+     },
+     "note": "T(2026-11-25) — 목표일 2026-11-26 까지 데이터 미확정(결측 2026-11-26)",
+     "errors": [],
+     "signal_dates": [
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25"
+     ],
+     "signals_per_date_tail": null
+    },
+    {
+     "label": "B3",
+     "target": null,
+     "rc": 0,
+     "elapsed_s": 2.5,
+     "target_date": "2026-11-26",
+     "as_of": "2026-11-25",
+     "data_gate": "incomplete",
+     "gate_dates": [
+      "2026-11-26"
+     ],
+     "coverage": {
+      "2026-11-26": {
+       "have": 0,
+       "target": 1247,
+       "pct": 0.0
+      }
+     },
+     "gap_dates": [
+      "2026-11-26"
+     ],
+     "low_coverage_pre": [
+      "2026-11-26"
+     ],
+     "new_signals": 0,
+     "signal_date": "2026-11-25",
+     "supply_latest": "2026-11-17",
+     "supply_fetched": 0,
+     "bars_fetched": 30,
+     "bars_attempted": 30,
+     "nontrading_detected": null,
+     "collection_delayed": null,
+     "nontrading_keys": [],
+     "delayed_keys": [
+      "collection_delayed:2026-11-26"
+     ],
+     "daily_by_date": {
+      "2026-11-20": 1259,
+      "2026-11-23": 1247,
+      "2026-11-24": 1247,
+      "2026-11-25": 1247
+     },
+     "note": "T(2026-11-25) — 목표일 2026-11-26 까지 데이터 미확정(결측 2026-11-26)",
+     "errors": [],
+     "signal_dates": [
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25"
+     ],
+     "signals_per_date_tail": null
+    }
+   ],
+   "D2_chain": [
+    {
+     "label": "U_perm2",
+     "target": "2026-11-26",
+     "rc": 0,
+     "elapsed_s": 0.6,
+     "target_date": "2026-11-25",
+     "as_of": "2026-11-25",
+     "data_gate": "complete",
+     "gate_dates": null,
+     "coverage": null,
+     "gap_dates": null,
+     "low_coverage_pre": null,
+     "new_signals": 0,
+     "signal_date": "2026-11-25",
+     "supply_latest": "2026-11-17",
+     "supply_fetched": 0,
+     "bars_fetched": 0,
+     "bars_attempted": null,
+     "nontrading_detected": null,
+     "collection_delayed": null,
+     "nontrading_keys": [
+      "nontrading:2026-11-26"
+     ],
+     "delayed_keys": [],
+     "daily_by_date": {
+      "2026-11-20": 1248,
+      "2026-11-23": 738,
+      "2026-11-24": 738,
+      "2026-11-25": 738,
+      "2026-11-26": 1257
+     },
+     "note": null,
+     "errors": [],
+     "signal_dates": [
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25"
+     ],
+     "signals_per_date_tail": {
+      "2026-11-20": 58,
+      "2026-11-23": 28,
+      "2026-11-24": 38,
+      "2026-11-25": 42
+     }
+    }
+   ],
+   "D3_chain_patched": [
+    {
+     "label": "P_perm",
+     "target": "2026-11-26",
+     "rc": 0,
+     "elapsed_s": 5.5,
+     "target_date": "2026-11-26",
+     "as_of": "2026-11-26",
+     "data_gate": "complete",
+     "gate_dates": [
+      "2026-11-26"
+     ],
+     "coverage": null,
+     "gap_dates": null,
+     "low_coverage_pre": [],
+     "new_signals": 42,
+     "signal_date": "2026-11-26",
+     "supply_latest": "2026-11-17",
+     "supply_fetched": 0,
+     "bars_fetched": 0,
+     "bars_attempted": null,
+     "nontrading_detected": null,
+     "collection_delayed": null,
+     "nontrading_keys": [],
+     "delayed_keys": [],
+     "daily_by_date": {
+      "2026-11-20": 1248,
+      "2026-11-23": 738,
+      "2026-11-24": 738,
+      "2026-11-25": 738,
+      "2026-11-26": 1257
+     },
+     "note": null,
+     "errors": [],
+     "signal_dates": [
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26"
+     ],
+     "signals_per_date_tail": {
+      "2026-11-23": 28,
+      "2026-11-24": 38,
+      "2026-11-25": 42,
+      "2026-11-26": 42
+     }
+    }
+   ],
+   "E_impact": [
+    {
+     "label": "E1",
+     "target": "2026-11-26",
+     "rc": 0,
+     "elapsed_s": 36.7,
+     "target_date": "2026-11-26",
+     "as_of": "2026-11-20",
+     "data_gate": "incomplete",
+     "gate_dates": [
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26"
+     ],
+     "coverage": {
+      "2026-11-23": {
+       "have": 743,
+       "target": 1247,
+       "pct": 59.6
+      },
+      "2026-11-24": {
+       "have": 743,
+       "target": 1247,
+       "pct": 59.6
+      },
+      "2026-11-25": {
+       "have": 743,
+       "target": 1247,
+       "pct": 59.6
+      },
+      "2026-11-26": {
+       "have": 0,
+       "target": 1247,
+       "pct": 0.0
+      }
+     },
+     "gap_dates": [
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26"
+     ],
+     "low_coverage_pre": [
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26"
+     ],
+     "new_signals": 0,
+     "signal_date": "2026-11-20",
+     "supply_latest": "2026-11-17",
+     "supply_fetched": 0,
+     "bars_fetched": 743,
+     "bars_attempted": 1247,
+     "nontrading_detected": null,
+     "collection_delayed": [
+      "2026-11-26"
+     ],
+     "nontrading_keys": [],
+     "delayed_keys": [
+      "collection_delayed:2026-11-26"
+     ],
+     "daily_by_date": {
+      "2026-11-20": 1248,
+      "2026-11-23": 743,
+      "2026-11-24": 743,
+      "2026-11-25": 743
+     },
+     "note": "T(2026-11-20) — 목표일 2026-11-26 까지 데이터 미확정(결측 2026-11-23,2026-11-24,2026-11-25,2026-11-26)",
+     "errors": [],
+     "signal_dates": [
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20"
+     ],
+     "signals_per_date_tail": {
+      "2026-11-17": 72,
+      "2026-11-18": 85,
+      "2026-11-19": 89,
+      "2026-11-20": 58
+     }
+    },
+    {
+     "label": "E2",
+     "target": "2026-11-26",
+     "rc": 0,
+     "elapsed_s": 40.6,
+     "target_date": "2026-11-26",
+     "as_of": "2026-11-25",
+     "data_gate": "incomplete",
+     "gate_dates": [
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26"
+     ],
+     "coverage": {
+      "2026-11-23": {
+       "have": 1247,
+       "target": 1247,
+       "pct": 100.0
+      },
+      "2026-11-24": {
+       "have": 1247,
+       "target": 1247,
+       "pct": 100.0
+      },
+      "2026-11-25": {
+       "have": 1247,
+       "target": 1247,
+       "pct": 100.0
+      },
+      "2026-11-26": {
+       "have": 0,
+       "target": 1247,
+       "pct": 0.0
+      }
+     },
+     "gap_dates": [
+      "2026-11-26"
+     ],
+     "low_coverage_pre": [
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26"
+     ],
+     "new_signals": 113,
+     "signal_date": "2026-11-25",
+     "supply_latest": "2026-11-17",
+     "supply_fetched": 0,
+     "bars_fetched": 534,
+     "bars_attempted": 534,
+     "nontrading_detected": null,
+     "collection_delayed": [
+      "2026-11-26"
+     ],
+     "nontrading_keys": [],
+     "delayed_keys": [
+      "collection_delayed:2026-11-26"
+     ],
+     "daily_by_date": {
+      "2026-11-20": 1259,
+      "2026-11-23": 1247,
+      "2026-11-24": 1247,
+      "2026-11-25": 1247
+     },
+     "note": "T(2026-11-25) — 목표일 2026-11-26 까지 데이터 미확정(결측 2026-11-26) · 예산 소진(남은 신호일 1)",
+     "errors": [],
+     "signal_dates": [
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24"
+     ],
+     "signals_per_date_tail": {
+      "2026-11-19": 89,
+      "2026-11-20": 58,
+      "2026-11-23": 42,
+      "2026-11-24": 71
+     }
+    }
+   ]
+  },
+  "self_test": {
+   "prod": "OK · 신호 1 · 체결 1 · 청산 1 · 누적 9.590%",
+   "patched": "OK · 신호 1 · 체결 1 · 청산 1 · 누적 9.590%"
+  },
+  "subset_check": {
+   "unpatched_1125_signals": 42,
+   "patched_1125_signals": 63,
+   "overlap": 42,
+   "quiet_omission": 21,
+   "top5_patched": [
+    [
+     "069510",
+     "에스텍",
+     58.15
+    ],
+    [
+     "036030",
+     "케이티알파",
+     40.63
+    ],
+    [
+     "206640",
+     "바디텍메드",
+     38.06
+    ],
+    [
+     "094800",
+     "맵스리얼티",
+     30.76
+    ],
+    [
+     "086900",
+     "메디톡스",
+     30.76
+    ]
+   ],
+   "note": "부분집합: 미수정 42건 전부가 수정 63건에 포함"
+  }
+ },
+ "contamination_1123_1124": {
+  "2026-11-23": {
+   "prod_confirmed": 28,
+   "full_coverage_reeval": 42,
+   "overlap": 19,
+   "prod_only": [
+    "000640",
+    "018290",
+    "020560",
+    "051900",
+    "089890",
+    "090430",
+    "211050",
+    "340570",
+    "453340"
+   ],
+   "full_only": [
+    "001540",
+    "013890",
+    "013990",
+    "035080",
+    "037070",
+    "038290",
+    "044820",
+    "051160",
+    "053300",
+    "054950",
+    "059120",
+    "060150",
+    "192440",
+    "206640",
+    "206650",
+    "234340",
+    "298690",
+    "362320",
+    "376270",
+    "377450",
+    "389500",
+    "400760",
+    "493280"
+   ],
+   "prod_coverage_pct": 47.0,
+   "prod_supply_as_of": [
+    "2026-11-17",
+    "2026-11-19",
+    "2026-11-20"
+   ]
+  },
+  "2026-11-24": {
+   "prod_confirmed": 38,
+   "full_coverage_reeval": 71,
+   "overlap": 25,
+   "prod_only": [
+    "000640",
+    "020560",
+    "051900",
+    "086790",
+    "089890",
+    "092730",
+    "126340",
+    "211050",
+    "279570",
+    "293490",
+    "319400",
+    "328130",
+    "453340"
+   ],
+   "full_only": [
+    "000500",
+    "001080",
+    "001540",
+    "004100",
+    "005430",
+    "005610",
+    "005710",
+    "009160",
+    "013890",
+    "024090",
+    "032500",
+    "032820",
+    "033270",
+    "050890",
+    "051160",
+    "054800",
+    "059120",
+    "060150",
+    "064850",
+    "071200",
+    "094840",
+    "125490",
+    "178320",
+    "192440",
+    "199430",
+    "206640",
+    "206650",
+    "212560",
+    "214180",
+    "214450",
+    "234340",
+    "264660",
+    "295310",
+    "298690",
+    "304360",
+    "362320",
+    "376270",
+    "377300",
+    "389500",
+    "397030",
+    "400760",
+    "448900",
+    "455900",
+    "475400",
+    "493280",
+    "950210"
+   ],
+   "prod_coverage_pct": 43.9,
+   "prod_supply_as_of": [
+    "2026-11-17",
+    "2026-11-19",
+    "2026-11-20"
+   ]
+  }
+ },
+ "retro_separation": {
+  "retro_ledger": "research/.p87_track_b/retro_scored_1125.json",
+  "labels": {
+   "provenance": "retro_scored",
+   "excluded_from_realtime": true,
+   "scoring_mode": "backfill"
+  },
+  "prod_s16_signal_dates_max": "2026-11-24",
+  "prod_vcp_last_evaluated": "2026-11-26",
+  "daily_review_20261126_retro_mentions": 0,
+  "caveat": "오늘 15:46 운영 회차가 11-25 신호를 장부에 새로 등록한다(따라잡기). VCP 원장에는 late_fill 표시 필드가 없음(87차 D5)."
+ },
+ "today_2026_11_26": {
+  "s16": {
+   "2026-11-25": {
+    "official_n": 25,
+    "full_n": 63,
+    "overlap": 25,
+    "official_only": [],
+    "missing": 38,
+    "official_top3": [
+     [
+      "맵스리얼티",
+      30.76
+     ],
+     [
+      "메디톡스",
+      30.76
+     ],
+     [
+      "CJ대한통운",
+      23.41
+     ]
+    ],
+    "full_top3": [
+     [
+      "에스텍",
+      58.15
+     ],
+     [
+      "케이티알파",
+      40.63
+     ],
+     [
+      "바디텍메드",
+      38.06
+     ]
+    ],
+    "official_coverage_pct": 41.6
+   },
+   "2026-11-26": {
+    "official_n": 28,
+    "full_n": 74,
+    "overlap": 26,
+    "official_only": [
+     "009450",
+     "086900"
+    ],
+    "missing": 48,
+    "official_top3": [
+     [
+      "메디톡스",
+      30.76
+     ],
+     [
+      "CJ대한통운",
+      23.41
+     ],
+     [
+      "경동나비엔",
+      20.7
+     ]
+    ],
+    "full_top3": [
+     [
+      "에스텍",
+      58.15
+     ],
+     [
+      "한국공항",
+      30.71
+     ],
+     [
+      "CJ대한통운",
+      23.41
+     ]
+    ],
+    "official_coverage_pct": 41.6
+   }
+  },
+  "official_total": 53,
+  "full_total": 137,
+  "missing_total": 86,
+  "nontrading_marker": null,
+  "rounds": [
+   {
+    "round": 0,
+    "hb": "15:44:14",
+    "note": "in_session(15:45 정각까지) → VCP·S16 미실행"
+   },
+   {
+    "round": 1,
+    "hb": "15:49:31",
+    "s16": {
+     "target": "2026-11-26",
+     "as_of": "2026-11-24",
+     "coverage": {
+      "2026-11-25": "41.6%(515/1238)",
+      "2026-11-26": "41.6%(515/1238)"
+     },
+     "data_gate": "incomplete",
+     "gap_dates": [
+      "2026-11-25",
+      "2026-11-26"
+     ],
+     "new_signals": 0,
+     "bars_incomplete": 723,
+     "supply_latest": "2026-11-17"
+    },
+    "vcp": {
+     "as_of": "2026-11-24",
+     "cov_1125": "35.7%(349/981)",
+     "left": 631,
+     "new_signals": 0
+    },
+    "postclose": {
+     "absorbed": "state/absorbed_20261126.jsonl",
+     "daily_direct_reason": "postclose_due"
+    }
+   },
+   {
+    "round": 2,
+    "hb": "15:54:48",
+    "s16": {
+     "target": "2026-11-26",
+     "as_of": "2026-11-26",
+     "coverage": null,
+     "data_gate": "complete",
+     "gap_dates": null,
+     "new_signals": 53,
+     "split": {
+      "2026-11-25": 25,
+      "2026-11-26": 28
+     },
+     "no_bars": 724,
+     "supply_as_of": "2026-11-25",
+     "supply_fetched": "75+88"
+    },
+    "vcp": {
+     "as_of": "2026-11-24",
+     "cov_1125": "71.2%(699/981)",
+     "note": "미완결 일봉 — 신규 진입 판정 보류"
+    }
+   },
+   {
+    "round": 3,
+    "hb": "15:59:20",
+    "s16": {
+     "new_signals": 0,
+     "elapsed_s": 0.4
+    },
+    "vcp": {
+     "cov_1125": "99.9%(980/981)",
+     "cov_1126": "99.9%",
+     "new_signals": 1,
+     "fills": 1,
+     "signal": "044820 코스맥스비티아이 11-25, entry 2026-11-26 25,950"
+    }
+   },
+   {
+    "round": 4,
+    "hb": "16:04:02",
+    "s16": {
+     "new_signals": 0,
+     "elapsed_s": 0.9
+    },
+    "vcp": {
+     "new_signals": 0,
+     "elapsed_s": 1.5
+    }
+   },
+   {
+    "round": 5,
+    "hb": "16:08:51",
+    "s16": {
+     "new_signals": 0,
+     "bars_fetched": 0,
+     "data_gate": "complete"
+    },
+    "vcp": {
+     "new_signals": 0
+    }
+   }
+  ],
+  "s16_entries_today": {
+   "late_fills_1124": [
+    [
+     "279570",
+     "케이뱅크",
+     5140.0
+    ],
+    [
+     "097950",
+     "CJ제일제당",
+     189600.0
+    ],
+    [
+     "001060",
+     "JW중외제약",
+     22900.0
+    ]
+   ],
+   "replay_excluded": [
+    [
+     "094800",
+     "맵스리얼티",
+     6950.0,
+     "decision_after_fill"
+    ]
+   ],
+   "open_positions": 9
+  },
+  "vcp_open": [
+   [
+    "051160.KQ",
+    "지어소프트",
+    15300.0,
+    2.614
+   ],
+   [
+    "377450.KQ",
+    "리파인",
+    14520.0,
+    -0.138
+   ],
+   [
+    "044820.KS",
+    "코스맥스비티아이",
+    25950.0,
+    -1.156
+   ]
+  ],
+  "s16_db_rows_after": {
+   "2026-11-24": 548,
+   "2026-11-25": 515,
+   "2026-11-26": 515
+  },
+  "note": "11-25·11-26 행 515/1,238(41.6%)에서 확정, 후속 회차 no-op → 누락은 영구"
+ },
+ "live": {
+  "rounds": [
+   {
+    "observed_at": "2026-11-26T14:26:51+09:00",
+    "track": "S16",
+    "started_at": "2026-11-24T22:03:45+09:00",
+    "status": {
+     "started_at": "2026-11-24T22:03:45+09:00",
+     "budget_s": 32.0,
+     "errors": [],
+     "bars_fetched": 0,
+     "bars_incomplete": 0,
+     "supply_fetched": 0,
+     "new_signals": 0,
+     "entries": 0,
+     "settled": 0,
+     "seeded": false,
+     "db": "kr_s16_data.db",
+     "db_max_date": "2026-11-24",
+     "target_date": "2026-11-24",
+     "data_gate": "complete",
+     "backfill_dates": [],
+     "as_of": "2026-11-24",
+     "supply_latest": "2026-11-17",
+     "signal_date": "2026-11-24",
+     "elapsed_s": 0.4,
+     "fetcher": {
+      "ok": 0,
+      "err": 0
+     },
+     "stats": {
+      "signals_detected": 370,
+      "entries": 6,
+      "n_closed": 0,
+      "win_rate": null,
+      "avg_pnl_pct": null,
+      "total_return_pct": 0.586,
+      "open_positions": 6
+     }
+    },
+    "ledger": {
+     "last_run_at": "2026-11-24T22:03:45+09:00",
+     "signal_dates": [
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24"
+     ],
+     "last_signal_date": "2026-11-24",
+     "signals_per_date": {
+      "2026-11-17": 72,
+      "2026-11-18": 85,
+      "2026-11-19": 89,
+      "2026-11-20": 58,
+      "2026-11-23": 28,
+      "2026-11-24": 38
+     },
+     "new_signals": 298,
+     "pending": 38,
+     "open": 6,
+     "closed": 0
+    },
+    "db": {
+     "daily_tail": {
+      "2026-11-20": 1248,
+      "2026-11-23": 579,
+      "2026-11-24": 547
+     },
+     "supply_tail": {
+      "2026-11-18": 315,
+      "2026-11-19": 315,
+      "2026-11-20": 131
+     },
+     "meta_nontrading": [],
+     "meta_delayed": [],
+     "meta_probe": []
+    },
+    "heartbeat": [
+     "2026-11-26 14:08:59 KST\tquiet\t21s",
+     "2026-11-26 14:14:04 KST\tquiet\t20s",
+     "2026-11-26 14:19:04 KST\tquiet\t20s",
+     "2026-11-26 14:24:10 KST\tquiet\t21s"
+    ]
+   },
+   {
+    "observed_at": "2026-11-26T14:26:51+09:00",
+    "track": "VCP",
+    "started_at": "2026-11-24T22:03:44+09:00",
+    "status": {
+     "started_at": "2026-11-24T22:03:44+09:00",
+     "budget_s": 24.0,
+     "elapsed_s": 0.8,
+     "as_of": "2026-11-24",
+     "last_evaluated_date": "2026-11-24",
+     "new_signals": 0,
+     "fills": 0,
+     "settled": 0,
+     "pending": 0,
+     "open": 2,
+     "note": null,
+     "net": {
+      "attempted": false,
+      "fetched": 0,
+      "left": 0,
+      "target": "2026-11-24",
+      "note": null,
+      "dates": {},
+      "chunk": null
+     },
+     "errors": []
+    },
+    "ledger": {
+     "last_run_at": "2026-11-24T15:59:04+09:00",
+     "signal_dates": [
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24"
+     ],
+     "last_signal_date": null,
+     "signals_per_date": {
+      "2026-11-18": 1,
+      "2026-11-20": 1
+     },
+     "new_signals": null,
+     "pending": 0,
+     "open": 2,
+     "closed": 0
+    },
+    "db": {
+     "error": "OperationalError"
+    },
+    "heartbeat": [
+     "2026-11-26 14:08:59 KST\tquiet\t21s",
+     "2026-11-26 14:14:04 KST\tquiet\t20s",
+     "2026-11-26 14:19:04 KST\tquiet\t20s",
+     "2026-11-26 14:24:10 KST\tquiet\t21s"
+    ]
+   },
+   {
+    "observed_at": "2026-11-26T15:49:18+09:00",
+    "track": "VCP",
+    "started_at": "2026-11-26T15:48:35+09:00",
+    "status": {
+     "started_at": "2026-11-26T15:48:35+09:00",
+     "budget_s": 24.0,
+     "elapsed_s": 19.5,
+     "as_of": "2026-11-24",
+     "last_evaluated_date": "2026-11-24",
+     "new_signals": 0,
+     "fills": 0,
+     "settled": 0,
+     "pending": 0,
+     "open": 2,
+     "note": null,
+     "net": {
+      "attempted": true,
+      "fetched": 349,
+      "left": 631,
+      "target": "2026-11-26",
+      "note": null,
+      "dates": {
+       "2026-11-25": {
+        "have": 350,
+        "target": 981,
+        "coverage": 0.3568,
+        "fetched": 349,
+        "left": 631
+       }
+      },
+      "chunk": null
+     },
+     "errors": []
+    },
+    "ledger": {
+     "last_run_at": "2026-11-24T15:59:04+09:00",
+     "signal_dates": [
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24"
+     ],
+     "last_signal_date": null,
+     "signals_per_date": {
+      "2026-11-18": 1,
+      "2026-11-20": 1
+     },
+     "new_signals": null,
+     "pending": 0,
+     "open": 2,
+     "closed": 0
+    },
+    "db": {
+     "daily_tail": {
+      "2026-11-20": 980,
+      "2026-11-23": 980,
+      "2026-11-24": 980,
+      "2026-11-25": 350,
+      "2026-11-26": 350
+     },
+     "supply_tail": null,
+     "meta_nontrading": [],
+     "meta_delayed": [],
+     "meta_collect": {
+      "collect:2026-11-20": "{\"attempts\": 3, \"have\": 980, \"target\": 981, \"coverage\": 0.999, \"stall\": 0, \"at\": \"2026-11-20T20:21:06+09:00\", \"status\": \"complete\"}",
+      "collect:2026-11-23": "{\"attempts\": 3, \"have\": 980, \"target\": 981, \"coverage\": 0.999, \"stall\": 0, \"at\": \"2026-11-23T16:00:31+09:00\", \"status\": \"complete\"}",
+      "collect:2026-11-24": "{\"attempts\": 3, \"have\": 980, \"target\": 981, \"coverage\": 0.999, \"stall\": 0, \"at\": \"2026-11-24T15:59:02+09:00\", \"status\": \"complete\"}",
+      "collect:2026-11-25": "{\"attempts\": 1, \"have\": 350, \"target\": 981, \"coverage\": 0.3568, \"stall\": 0, \"at\": \"2026-11-26T15:48:54+09:00\", \"status\": \"collecting\"}"
+     }
+    },
+    "heartbeat": [
+     "2026-11-26 15:29:01 KST\tquiet\t22s",
+     "2026-11-26 15:34:40 KST\ttg-sent\t21s",
+     "2026-11-26 15:39:30 KST\tquiet\t21s",
+     "2026-11-26 15:44:14 KST\tquiet\t20s"
+    ]
+   },
+   {
+    "observed_at": "2026-11-26T15:49:48+09:00",
+    "track": "S16",
+    "started_at": "2026-11-26T15:48:58+09:00",
+    "status": {
+     "started_at": "2026-11-26T15:48:58+09:00",
+     "budget_s": 29.1,
+     "errors": [],
+     "bars_fetched": 515,
+     "bars_incomplete": 723,
+     "supply_fetched": 0,
+     "new_signals": 0,
+     "entries": 0,
+     "settled": 0,
+     "seeded": false,
+     "db": "kr_s16_data.db",
+     "db_max_date": "2026-11-24",
+     "target_date": "2026-11-26",
+     "universe_rows": 2740,
+     "data_gate": "incomplete",
+     "backfill_dates": [
+      "2026-11-25",
+      "2026-11-26"
+     ],
+     "coverage": {
+      "2026-11-25": {
+       "have": 515,
+       "target": 1238,
+       "pct": 41.6
+      },
+      "2026-11-26": {
+       "have": 515,
+       "target": 1238,
+       "pct": 41.6
+      }
+     },
+     "gap_dates": [
+      "2026-11-25",
+      "2026-11-26"
+     ],
+     "as_of": "2026-11-24",
+     "note": "T(2026-11-24) — 목표일 2026-11-26 까지 데이터 미확정(결측 2026-11-25,2026-11-26)",
+     "supply_latest": "2026-11-17",
+     "signal_date": "2026-11-24",
+     "elapsed_s": 29.8,
+     "fetcher": {
+      "ok": 0,
+      "err": 0
+     },
+     "stats": {
+      "signals_detected": 370,
+      "entries": 6,
+      "n_closed": 0,
+      "win_rate": null,
+      "avg_pnl_pct": null,
+      "total_return_pct": 0.586,
+      "open_positions": 6
+     }
+    },
+    "ledger": {
+     "last_run_at": "2026-11-26T15:49:28+09:00",
+     "signal_dates": [
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24"
+     ],
+     "last_signal_date": "2026-11-24",
+     "signals_per_date": {
+      "2026-11-17": 72,
+      "2026-11-18": 85,
+      "2026-11-19": 89,
+      "2026-11-20": 58,
+      "2026-11-23": 28,
+      "2026-11-24": 38
+     },
+     "new_signals": 298,
+     "pending": 38,
+     "open": 6,
+     "closed": 0
+    },
+    "db": {
+     "daily_tail": {
+      "2026-11-20": 1248,
+      "2026-11-23": 579,
+      "2026-11-24": 548,
+      "2026-11-25": 515,
+      "2026-11-26": 515
+     },
+     "supply_tail": {
+      "2026-11-18": 315,
+      "2026-11-19": 315,
+      "2026-11-20": 131
+     },
+     "meta_nontrading": [],
+     "meta_delayed": [],
+     "meta_collect": {}
+    },
+    "heartbeat": [
+     "2026-11-26 15:34:40 KST\ttg-sent\t21s",
+     "2026-11-26 15:39:30 KST\tquiet\t21s",
+     "2026-11-26 15:44:14 KST\tquiet\t20s",
+     "2026-11-26 15:49:31 KST\ttg-sent\t56s"
+    ]
+   },
+   {
+    "observed_at": "2026-11-26T15:54:41+09:00",
+    "track": "VCP",
+    "started_at": "2026-11-26T15:54:17+09:00",
+    "status": {
+     "started_at": "2026-11-26T15:54:17+09:00",
+     "budget_s": 24.0,
+     "elapsed_s": 19.4,
+     "as_of": "2026-11-24",
+     "last_evaluated_date": "2026-11-24",
+     "new_signals": 0,
+     "fills": 0,
+     "settled": 0,
+     "pending": 0,
+     "open": 2,
+     "note": "미완결 일봉(2026-11-25 커버리지 71%) — 신규 진입 판정 보류",
+     "net": {
+      "attempted": true,
+      "fetched": 349,
+      "left": 282,
+      "target": "2026-11-26",
+      "note": null,
+      "dates": {
+       "2026-11-25": {
+        "have": 699,
+        "target": 981,
+        "coverage": 0.7125,
+        "fetched": 349,
+        "left": 282
+       }
+      },
+      "chunk": null
+     },
+     "errors": []
+    },
+    "ledger": {
+     "last_run_at": "2026-11-26T15:54:36+09:00",
+     "signal_dates": [
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24"
+     ],
+     "last_signal_date": null,
+     "signals_per_date": {
+      "2026-11-18": 1,
+      "2026-11-20": 1
+     },
+     "new_signals": null,
+     "pending": 0,
+     "open": 2,
+     "closed": 0
+    },
+    "db": {
+     "daily_tail": {
+      "2026-11-20": 980,
+      "2026-11-23": 980,
+      "2026-11-24": 980,
+      "2026-11-25": 699,
+      "2026-11-26": 699
+     },
+     "supply_tail": null,
+     "meta_nontrading": [],
+     "meta_delayed": [],
+     "meta_collect": {
+      "collect:2026-11-20": "{\"attempts\": 3, \"have\": 980, \"target\": 981, \"coverage\": 0.999, \"stall\": 0, \"at\": \"2026-11-20T20:21:06+09:00\", \"status\": \"complete\"}",
+      "collect:2026-11-23": "{\"attempts\": 3, \"have\": 980, \"target\": 981, \"coverage\": 0.999, \"stall\": 0, \"at\": \"2026-11-23T16:00:31+09:00\", \"status\": \"complete\"}",
+      "collect:2026-11-24": "{\"attempts\": 3, \"have\": 980, \"target\": 981, \"coverage\": 0.999, \"stall\": 0, \"at\": \"2026-11-24T15:59:02+09:00\", \"status\": \"complete\"}",
+      "collect:2026-11-25": "{\"attempts\": 2, \"have\": 699, \"target\": 981, \"coverage\": 0.7125, \"stall\": 0, \"at\": \"2026-11-26T15:54:35+09:00\", \"status\": \"collecting\"}"
+     }
+    },
+    "heartbeat": [
+     "2026-11-26 15:34:40 KST\ttg-sent\t21s",
+     "2026-11-26 15:39:30 KST\tquiet\t21s",
+     "2026-11-26 15:44:14 KST\tquiet\t20s",
+     "2026-11-26 15:49:31 KST\ttg-sent\t56s"
+    ]
+   },
+   {
+    "observed_at": "2026-11-26T15:54:56+09:00",
+    "track": "S16",
+    "started_at": "2026-11-26T15:54:37+09:00",
+    "status": {
+     "started_at": "2026-11-26T15:54:37+09:00",
+     "budget_s": 31.2,
+     "errors": [],
+     "bars_fetched": 0,
+     "bars_incomplete": 0,
+     "supply_fetched": 0,
+     "new_signals": 53,
+     "entries": 4,
+     "settled": 0,
+     "seeded": false,
+     "db": "kr_s16_data.db",
+     "db_max_date": "2026-11-26",
+     "target_date": "2026-11-26",
+     "data_gate": "complete",
+     "backfill_dates": [],
+     "as_of": "2026-11-26",
+     "supply_latest": "2026-11-17",
+     "signal_date": "2026-11-26",
+     "per_date": {
+      "2026-11-25": {
+       "candidates": 25,
+       "price_filter_dropped": {
+        "no_bars": 724,
+        "below_ma20": 365,
+        "no_high": 2,
+        "out_of_dd": 72,
+        "no_supply": 0,
+        "supply_unpublished": 0
+       },
+       "supply_fetched": 75
+      },
+      "2026-11-26": {
+       "candidates": 28,
+       "price_filter_dropped": {
+        "no_bars": 724,
+        "below_ma20": 357,
+        "no_high": 2,
+        "out_of_dd": 67,
+        "no_supply": 0,
+        "supply_unpublished": 0
+       },
+       "supply_fetched": 88
+      }
+     },
+     "elapsed_s": 8.6,
+     "fetcher": {
+      "ok": 0,
+      "err": 0
+     },
+     "stats": {
+      "signals_detected": 423,
+      "entries": 9,
+      "n_closed": 0,
+      "win_rate": null,
+      "avg_pnl_pct": null,
+      "total_return_pct": 1.448,
+      "open_positions": 9
+     }
+    },
+    "ledger": {
+     "last_run_at": "2026-11-26T15:54:46+09:00",
+     "signal_dates": [
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26"
+     ],
+     "last_signal_date": "2026-11-26",
+     "signals_per_date": {
+      "2026-11-17": 72,
+      "2026-11-18": 85,
+      "2026-11-19": 89,
+      "2026-11-20": 58,
+      "2026-11-23": 28,
+      "2026-11-24": 38,
+      "2026-11-25": 25,
+      "2026-11-26": 28
+     },
+     "new_signals": 351,
+     "pending": 28,
+     "open": 9,
+     "closed": 0
+    },
+    "db": {
+     "daily_tail": {
+      "2026-11-20": 1248,
+      "2026-11-23": 579,
+      "2026-11-24": 548,
+      "2026-11-25": 515,
+      "2026-11-26": 515
+     },
+     "supply_tail": {
+      "2026-11-18": 357,
+      "2026-11-19": 357,
+      "2026-11-20": 190,
+      "2026-11-23": 109,
+      "2026-11-24": 109,
+      "2026-11-25": 109
+     },
+     "meta_nontrading": [],
+     "meta_delayed": [],
+     "meta_collect": {}
+    },
+    "heartbeat": [
+     "2026-11-26 15:39:30 KST\tquiet\t21s",
+     "2026-11-26 15:44:14 KST\tquiet\t20s",
+     "2026-11-26 15:49:31 KST\ttg-sent\t56s",
+     "2026-11-26 15:54:48 KST\tquiet\t32s"
+    ]
+   },
+   {
+    "observed_at": "2026-11-26T15:59:26+09:00",
+    "track": "S16",
+    "started_at": "2026-11-26T15:59:18+09:00",
+    "status": {
+     "started_at": "2026-11-26T15:59:18+09:00",
+     "budget_s": 31.2,
+     "errors": [],
+     "bars_fetched": 0,
+     "bars_incomplete": 0,
+     "supply_fetched": 0,
+     "new_signals": 0,
+     "entries": 0,
+     "settled": 0,
+     "seeded": false,
+     "db": "kr_s16_data.db",
+     "db_max_date": "2026-11-26",
+     "target_date": "2026-11-26",
+     "data_gate": "complete",
+     "backfill_dates": [],
+     "as_of": "2026-11-26",
+     "supply_latest": "2026-11-17",
+     "signal_date": "2026-11-26",
+     "elapsed_s": 0.4,
+     "fetcher": {
+      "ok": 0,
+      "err": 0
+     },
+     "stats": {
+      "signals_detected": 423,
+      "entries": 9,
+      "n_closed": 0,
+      "win_rate": null,
+      "avg_pnl_pct": null,
+      "total_return_pct": 1.448,
+      "open_positions": 9
+     }
+    },
+    "ledger": {
+     "last_run_at": "2026-11-26T15:59:19+09:00",
+     "signal_dates": [
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26"
+     ],
+     "last_signal_date": "2026-11-26",
+     "signals_per_date": {
+      "2026-11-17": 72,
+      "2026-11-18": 85,
+      "2026-11-19": 89,
+      "2026-11-20": 58,
+      "2026-11-23": 28,
+      "2026-11-24": 38,
+      "2026-11-25": 25,
+      "2026-11-26": 28
+     },
+     "new_signals": 351,
+     "pending": 28,
+     "open": 9,
+     "closed": 0
+    },
+    "db": {
+     "daily_tail": {
+      "2026-11-20": 1248,
+      "2026-11-23": 579,
+      "2026-11-24": 548,
+      "2026-11-25": 515,
+      "2026-11-26": 515
+     },
+     "supply_tail": {
+      "2026-11-18": 357,
+      "2026-11-19": 357,
+      "2026-11-20": 190,
+      "2026-11-23": 109,
+      "2026-11-24": 109,
+      "2026-11-25": 109
+     },
+     "meta_nontrading": [],
+     "meta_delayed": [],
+     "meta_collect": {}
+    },
+    "heartbeat": [
+     "2026-11-26 15:44:14 KST\tquiet\t20s",
+     "2026-11-26 15:49:31 KST\ttg-sent\t56s",
+     "2026-11-26 15:54:48 KST\tquiet\t32s",
+     "2026-11-26 15:59:20 KST\tquiet\t23s"
+    ]
+   },
+   {
+    "observed_at": "2026-11-26T15:59:26+09:00",
+    "track": "VCP",
+    "started_at": "2026-11-26T15:58:58+09:00",
+    "status": {
+     "started_at": "2026-11-26T15:58:58+09:00",
+     "budget_s": 24.0,
+     "elapsed_s": 18.0,
+     "as_of": "2026-11-26",
+     "last_evaluated_date": "2026-11-26",
+     "new_signals": 1,
+     "fills": 1,
+     "settled": 0,
+     "pending": 0,
+     "open": 3,
+     "note": null,
+     "net": {
+      "attempted": true,
+      "fetched": 283,
+      "left": 0,
+      "target": "2026-11-26",
+      "note": null,
+      "dates": {
+       "2026-11-25": {
+        "have": 980,
+        "target": 981,
+        "coverage": 0.999,
+        "fetched": 282,
+        "left": 0
+       },
+       "2026-11-26": {
+        "have": 980,
+        "target": 981,
+        "coverage": 0.999,
+        "fetched": 1,
+        "left": 0
+       }
+      },
+      "chunk": null
+     },
+     "errors": []
+    },
+    "ledger": {
+     "last_run_at": "2026-11-26T15:59:16+09:00",
+     "signal_dates": [
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26"
+     ],
+     "last_signal_date": null,
+     "signals_per_date": {
+      "2026-11-18": 1,
+      "2026-11-20": 1,
+      "2026-11-25": 1
+     },
+     "new_signals": null,
+     "pending": 0,
+     "open": 3,
+     "closed": 0
+    },
+    "db": {
+     "daily_tail": {
+      "2026-11-20": 980,
+      "2026-11-23": 980,
+      "2026-11-24": 980,
+      "2026-11-25": 980,
+      "2026-11-26": 980
+     },
+     "supply_tail": null,
+     "meta_nontrading": [],
+     "meta_delayed": [],
+     "meta_collect": {
+      "collect:2026-11-20": "{\"attempts\": 3, \"have\": 980, \"target\": 981, \"coverage\": 0.999, \"stall\": 0, \"at\": \"2026-11-20T20:21:06+09:00\", \"status\": \"complete\"}",
+      "collect:2026-11-23": "{\"attempts\": 3, \"have\": 980, \"target\": 981, \"coverage\": 0.999, \"stall\": 0, \"at\": \"2026-11-23T16:00:31+09:00\", \"status\": \"complete\"}",
+      "collect:2026-11-24": "{\"attempts\": 3, \"have\": 980, \"target\": 981, \"coverage\": 0.999, \"stall\": 0, \"at\": \"2026-11-24T15:59:02+09:00\", \"status\": \"complete\"}",
+      "collect:2026-11-25": "{\"attempts\": 3, \"have\": 980, \"target\": 981, \"coverage\": 0.999, \"stall\": 0, \"at\": \"2026-11-26T15:59:13+09:00\", \"status\": \"complete\"}",
+      "collect:2026-11-26": "{\"attempts\": 1, \"have\": 980, \"target\": 981, \"coverage\": 0.999, \"stall\": 0, \"at\": \"2026-11-26T15:59:14+09:00\", \"status\": \"complete\"}"
+     }
+    },
+    "heartbeat": [
+     "2026-11-26 15:44:14 KST\tquiet\t20s",
+     "2026-11-26 15:49:31 KST\ttg-sent\t56s",
+     "2026-11-26 15:54:48 KST\tquiet\t32s",
+     "2026-11-26 15:59:20 KST\tquiet\t23s"
+    ]
+   },
+   {
+    "observed_at": "2026-11-26T16:04:03+09:00",
+    "track": "S16",
+    "started_at": "2026-11-26T16:04:00+09:00",
+    "status": {
+     "started_at": "2026-11-26T16:04:00+09:00",
+     "budget_s": 32.0,
+     "errors": [],
+     "bars_fetched": 0,
+     "bars_incomplete": 0,
+     "supply_fetched": 0,
+     "new_signals": 0,
+     "entries": 0,
+     "settled": 0,
+     "seeded": false,
+     "db": "kr_s16_data.db",
+     "db_max_date": "2026-11-26",
+     "target_date": "2026-11-26",
+     "data_gate": "complete",
+     "backfill_dates": [],
+     "as_of": "2026-11-26",
+     "supply_latest": "2026-11-17",
+     "signal_date": "2026-11-26",
+     "elapsed_s": 0.9,
+     "fetcher": {
+      "ok": 0,
+      "err": 0
+     },
+     "stats": {
+      "signals_detected": 423,
+      "entries": 9,
+      "n_closed": 0,
+      "win_rate": null,
+      "avg_pnl_pct": null,
+      "total_return_pct": 1.448,
+      "open_positions": 9
+     }
+    },
+    "ledger": {
+     "last_run_at": "2026-11-26T16:04:01+09:00",
+     "signal_dates": [
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26"
+     ],
+     "last_signal_date": "2026-11-26",
+     "signals_per_date": {
+      "2026-11-17": 72,
+      "2026-11-18": 85,
+      "2026-11-19": 89,
+      "2026-11-20": 58,
+      "2026-11-23": 28,
+      "2026-11-24": 38,
+      "2026-11-25": 25,
+      "2026-11-26": 28
+     },
+     "new_signals": 351,
+     "pending": 28,
+     "open": 9,
+     "closed": 0
+    },
+    "db": {
+     "daily_tail": {
+      "2026-11-20": 1248,
+      "2026-11-23": 579,
+      "2026-11-24": 548,
+      "2026-11-25": 515,
+      "2026-11-26": 515
+     },
+     "supply_tail": {
+      "2026-11-18": 357,
+      "2026-11-19": 357,
+      "2026-11-20": 190,
+      "2026-11-23": 109,
+      "2026-11-24": 109,
+      "2026-11-25": 109
+     },
+     "meta_nontrading": [],
+     "meta_delayed": [],
+     "meta_collect": {}
+    },
+    "heartbeat": [
+     "2026-11-26 15:49:31 KST\ttg-sent\t56s",
+     "2026-11-26 15:54:48 KST\tquiet\t32s",
+     "2026-11-26 15:59:20 KST\tquiet\t23s",
+     "2026-11-26 16:04:02 KST\tquiet\t5s"
+    ]
+   },
+   {
+    "observed_at": "2026-11-26T16:04:03+09:00",
+    "track": "VCP",
+    "started_at": "2026-11-26T16:03:58+09:00",
+    "status": {
+     "started_at": "2026-11-26T16:03:58+09:00",
+     "budget_s": 24.0,
+     "elapsed_s": 1.5,
+     "as_of": "2026-11-26",
+     "last_evaluated_date": "2026-11-26",
+     "new_signals": 0,
+     "fills": 0,
+     "settled": 0,
+     "pending": 0,
+     "open": 3,
+     "note": null,
+     "net": {
+      "attempted": false,
+      "fetched": 0,
+      "left": 0,
+      "target": "2026-11-26",
+      "note": null,
+      "dates": {},
+      "chunk": null
+     },
+     "errors": []
+    },
+    "ledger": {
+     "last_run_at": "2026-11-26T15:59:16+09:00",
+     "signal_dates": [
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26"
+     ],
+     "last_signal_date": null,
+     "signals_per_date": {
+      "2026-11-18": 1,
+      "2026-11-20": 1,
+      "2026-11-25": 1
+     },
+     "new_signals": null,
+     "pending": 0,
+     "open": 3,
+     "closed": 0
+    },
+    "db": {
+     "daily_tail": {
+      "2026-11-20": 980,
+      "2026-11-23": 980,
+      "2026-11-24": 980,
+      "2026-11-25": 980,
+      "2026-11-26": 980
+     },
+     "supply_tail": null,
+     "meta_nontrading": [],
+     "meta_delayed": [],
+     "meta_collect": {
+      "collect:2026-11-20": "{\"attempts\": 3, \"have\": 980, \"target\": 981, \"coverage\": 0.999, \"stall\": 0, \"at\": \"2026-11-20T20:21:06+09:00\", \"status\": \"complete\"}",
+      "collect:2026-11-23": "{\"attempts\": 3, \"have\": 980, \"target\": 981, \"coverage\": 0.999, \"stall\": 0, \"at\": \"2026-11-23T16:00:31+09:00\", \"status\": \"complete\"}",
+      "collect:2026-11-24": "{\"attempts\": 3, \"have\": 980, \"target\": 981, \"coverage\": 0.999, \"stall\": 0, \"at\": \"2026-11-24T15:59:02+09:00\", \"status\": \"complete\"}",
+      "collect:2026-11-25": "{\"attempts\": 3, \"have\": 980, \"target\": 981, \"coverage\": 0.999, \"stall\": 0, \"at\": \"2026-11-26T15:59:13+09:00\", \"status\": \"complete\"}",
+      "collect:2026-11-26": "{\"attempts\": 1, \"have\": 980, \"target\": 981, \"coverage\": 0.999, \"stall\": 0, \"at\": \"2026-11-26T15:59:14+09:00\", \"status\": \"complete\"}"
+     }
+    },
+    "heartbeat": [
+     "2026-11-26 15:49:31 KST\ttg-sent\t56s",
+     "2026-11-26 15:54:48 KST\tquiet\t32s",
+     "2026-11-26 15:59:20 KST\tquiet\t23s",
+     "2026-11-26 16:04:02 KST\tquiet\t5s"
+    ]
+   }
+  ],
+  "source": "research/.p88_track_a/live/observe_20261126.jsonl"
+ },
+ "approvals": [
+  {
+   "id": "D-1",
+   "item": "11-23·11-24 신호 66건 low_coverage_confirmed 라벨링"
+  },
+  {
+   "id": "D-2",
+   "item": "R1·R2 패치 운영 적용(research/forward_tracker_kr_s16.py)"
+  },
+  {
+   "id": "D-3",
+   "item": "stale_supply 라벨(수급 창이 목표일 대비 오래된 신호)"
+  },
+  {
+   "id": "D-4",
+   "item": "11-23·11-24 커버리지 복구(운영 수집 여부)"
+  }
+ ]
+}

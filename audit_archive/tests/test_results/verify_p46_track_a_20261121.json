@@ -1,0 +1,301 @@
+{
+ "generated_at": "2026-11-21T14:33:09+09:00",
+ "checks": {
+  "no_timestamp_inversion": {
+   "pass_": true,
+   "n_rows": 1647,
+   "n_inverted": 0,
+   "note": "decision_at >= feature_available_at (모든 특징 창 최대 수신시각)"
+  },
+  "seven_timestamps_complete": {
+   "pass_": true,
+   "bar_close_equals_bar_ts_plus_60": true,
+   "written_after_decision": true,
+   "event_onset_null_share": 0.9982
+  },
+  "no_future_feature_data": {
+   "pass_": true,
+   "n_violation": 0,
+   "note": "결정봉 수신이 결정 시각 뒤인 행 수(0이어야 함)"
+  },
+  "entry_after_decision": {
+   "pass_": true,
+   "n_rows": 1079,
+   "n_ok": 1079,
+   "n_violation": 0
+  },
+  "ledger_reconciles_with_p45": {
+   "pass_": true,
+   "p45_rows": 1647,
+   "ledger_rows": 1647,
+   "receipt_mismatch": 0,
+   "n_signals": 549
+  },
+  "classification_partition": {
+   "pass_": true,
+   "counts": {
+    "invalid_asof": 1647
+   },
+   "unknown_receipt": 0
+  },
+  "models_identical_conditions": {
+   "pass_": true,
+   "n_aligned": 1079,
+   "budgets": [
+    3,
+    10,
+    30
+   ],
+   "costs": [
+    "0.05",
+    "0.10",
+    "0.20",
+    "0.30"
+   ],
+   "n_rows_used": 1079,
+   "note": "같은 행(수신검증)·같은 K·같은 비용·같은 진입/청산 함수"
+  },
+  "alignment_before_recomputed": {
+   "pass_": true,
+   "recomputed_lag_median": 362,
+   "reported_lag_median": 362.0,
+   "recomputed_actionable_300": 0,
+   "reported": 0
+  },
+  "alignment_after_present": {
+   "pass_": true,
+   "after_per_symbol": {
+    "lag_median_s": 73.0,
+    "p90": 239.0,
+    "samples": 8979,
+    "pct_le_60": 0.3558
+   },
+   "after_round": {
+    "lag_median_s": 280.0,
+    "actionable_rate": 0.9235
+   },
+   "strict_gate_lag": 568.0
+  },
+  "live_runner_measured": {
+   "pass_": true,
+   "runs": 5,
+   "last": {
+    "run_id": "P46LIVE-20261121143125",
+    "decision_at": 1795239085,
+    "decision_at_iso": "2026-11-21 14:31:25",
+    "n_symbols": 225,
+    "n_finite": 68,
+    "n_signals": 9,
+    "lag_median_s": 120.0,
+    "lag_p90_s": 355.0,
+    "lag_p10_s": 34.0,
+    "pct_le_60": 0.2978
+   },
+   "live_rows_in_db": 33
+  },
+  "logistic_decomp_adds_up": {
+   "pass_": true,
+   "by_model": {
+    "rule": {
+     "total": 9.2495,
+     "sum_parts": 9.2495,
+     "diff": 0.0
+    },
+    "logistic": {
+     "total": -74.1195,
+     "sum_parts": -74.1195,
+     "diff": 0.0
+    },
+    "lightgbm": {
+     "total": 44.8483,
+     "sum_parts": 44.8483,
+     "diff": 0.0
+    }
+   },
+   "p45_reproduction": {
+    "rule": true,
+    "logistic": true,
+    "lightgbm": true
+   }
+  },
+  "ensemble_dilution_confirmed": {
+   "pass_": true,
+   "lightgbm_net_sum": 44.8483,
+   "avg3_net_sum": -18.2279,
+   "filtered": 53.2432
+  },
+  "unresolved_retry_measured": {
+   "pass_": true,
+   "unresolved_total": 34221,
+   "resolved_minutes": 0,
+   "http": {
+    "KRW-ZIL": 404,
+    "KRW-SOPH": 404
+   },
+   "control": "60/60",
+   "delisted": {
+    "KRW-SOPH": false,
+    "KRW-ZIL": false
+   }
+  },
+  "live_db_read_only": {
+   "pass_": true,
+   "detail": {
+    "scheduled-actions/📈-업비트-모의투자-분석/state/upbit_1m.db": "blocked: attempt to write a readonly database",
+    "scheduled-actions/🇺🇸-미국주식-패턴-분석/state/us_1m.db": "blocked: attempt to write a readonly database",
+    "scheduled-actions/🇰🇷-한국주식-패턴-분석/state/kr_1m.db": "blocked: attempt to write a readonly database"
+   }
+  },
+  "p45_artifacts_present": {
+   "pass_": true,
+   "files": 7
+  },
+  "live_code_files_unchanged_untouched": {
+   "pass_": true,
+   "baseline_equal": true,
+   "mtime_before_task_start": true,
+   "note": "live 수집기/예산/forward/거래 파일의 check.sh·action.md 해시가 기준과 동일하고 mtime 이 작업 시작 전",
+   "files": {
+    "scheduled-actions/📈-업비트-모의투자-분석/check.sh": {
+     "mtime": "2026-11-21 10:41:21",
+     "sha1": "9f2c6444115dec4ac7a0f3215e3a6d139196a3dd"
+    },
+    "scheduled-actions/📈-업비트-모의투자-분석/action.md": {
+     "mtime": "2026-11-20 14:22:45",
+     "sha1": "7854c971d485c09fe951aab22e284dd1374a05f6"
+    },
+    "scheduled-actions/📊-업비트-전진검증-채점/check.sh": {
+     "mtime": "2026-11-21 08:25:23",
+     "sha1": "5497b137139014439518635750ba0c0773c169be"
+    },
+    "scheduled-actions/🔬-자가발전-패턴-연구/check.sh": {
+     "mtime": "2026-11-21 05:25:33",
+     "sha1": "3fc58617c1643784cd5541a0b94cf433e0c726b5"
+    },
+    "scheduled-actions/🇺🇸-미국주식-패턴-분석/check.sh": {
+     "mtime": "2026-11-21 04:43:16",
+     "sha1": "dc0c8a0c2e4bdf0d00e4c84859c6987fcb3e590e"
+    },
+    "scheduled-actions/🇰🇷-한국주식-패턴-분석/check.sh": {
+     "mtime": "2026-11-21 04:04:30",
+     "sha1": "9206dd6c2ba29de39f4212818d345eec15a2474a"
+    }
+   }
+  },
+  "write_scope_research_only": {
+   "pass_": true,
+   "writes": [
+    "research/.p46_shadow/alignment.json",
+    "research/.p46_shadow/audit_retry.json",
+    "research/.p46_shadow/decomp.json",
+    "research/.p46_shadow/ensemble.json",
+    "research/.p46_shadow/ledger_summary.json",
+    "research/.p46_shadow/live_code_baseline.json",
+    "research/.p46_shadow/live_runs.json",
+    "research/.p46_shadow/models.json",
+    "research/.p46_shadow/p46_shadow.db",
+    "research/.p46_shadow/p46_shadow.db-shm",
+    "research/.p46_shadow/p46_shadow.db-wal",
+    "research/.p46_shadow/telegram_46th_a.json"
+   ]
+  },
+  "entry_price_recomputed": {
+   "pass_": true,
+   "sampled": 120,
+   "mismatch": 0,
+   "note": "진입가 = 결정 이후 마감되는 첫 봉 종가(라이브 DB 행렬에서 재계산)"
+  },
+  "report_covers_all_items": {
+   "pass_": true,
+   "missing": [],
+   "chars": 11083
+  },
+  "deliverables_present": {
+   "pass_": true,
+   "sizes": {
+    "research/reports/gpt_46th_track_a_report_20261121.md": 16159,
+    "research/evaluation_summaries/gpt_46th_track_a_20261121.json": 58129,
+    "research/test_results/verify_p46_track_a_20261121.json": 8393
+   }
+  }
+ },
+ "detail": {
+  "p45_files": {
+   "up_shadow_research.db": {
+    "mtime": "2026-11-21 12:59:31",
+    "sha1": "998204306acf50eb89e33593b89ea709d4251e99"
+   },
+   "events.json": {
+    "mtime": "2026-11-21 12:53:18",
+    "sha1": "2054f9284290ed36e7f6e54abcc1bae0f832588c"
+   },
+   "oof_used.npz": {
+    "mtime": "2026-11-21 12:57:55",
+    "sha1": "4db50568da1d026ce5bbb82be669545a777e0e94"
+   },
+   "model_freeze.pkl": {
+    "mtime": "2026-11-21 12:34:01",
+    "sha1": "46c5ef2368ff56ae61af7b3281e6cc5998a805ef"
+   },
+   "panel.json": {
+    "mtime": "2026-11-21 12:46:36",
+    "sha1": "d507b6778432cac7b3cbd93b6f39380edb677923"
+   },
+   "audit302.json": {
+    "mtime": "2026-11-21 12:54:28",
+    "sha1": "66282c892a63bfd7539730f0b11c091da4502a0a"
+   },
+   "combos.json": {
+    "mtime": "2026-11-21 12:50:49",
+    "sha1": "1e25fd86bf18ad5bbd1027e7dd0a3bcfd994592b"
+   }
+  },
+  "live_code": {
+   "scheduled-actions/📈-업비트-모의투자-분석/check.sh": {
+    "mtime": "2026-11-21 10:41:21",
+    "sha1": "9f2c6444115dec4ac7a0f3215e3a6d139196a3dd"
+   },
+   "scheduled-actions/📈-업비트-모의투자-분석/action.md": {
+    "mtime": "2026-11-20 14:22:45",
+    "sha1": "7854c971d485c09fe951aab22e284dd1374a05f6"
+   },
+   "scheduled-actions/📊-업비트-전진검증-채점/check.sh": {
+    "mtime": "2026-11-21 08:25:23",
+    "sha1": "5497b137139014439518635750ba0c0773c169be"
+   },
+   "scheduled-actions/🔬-자가발전-패턴-연구/check.sh": {
+    "mtime": "2026-11-21 05:25:33",
+    "sha1": "3fc58617c1643784cd5541a0b94cf433e0c726b5"
+   },
+   "scheduled-actions/🇺🇸-미국주식-패턴-분석/check.sh": {
+    "mtime": "2026-11-21 04:43:16",
+    "sha1": "dc0c8a0c2e4bdf0d00e4c84859c6987fcb3e590e"
+   },
+   "scheduled-actions/🇰🇷-한국주식-패턴-분석/check.sh": {
+    "mtime": "2026-11-21 04:04:30",
+    "sha1": "9206dd6c2ba29de39f4212818d345eec15a2474a"
+   }
+  },
+  "p46_writes": [
+   "research/.p46_shadow/alignment.json",
+   "research/.p46_shadow/audit_retry.json",
+   "research/.p46_shadow/decomp.json",
+   "research/.p46_shadow/ensemble.json",
+   "research/.p46_shadow/ledger_summary.json",
+   "research/.p46_shadow/live_code_baseline.json",
+   "research/.p46_shadow/live_runs.json",
+   "research/.p46_shadow/models.json",
+   "research/.p46_shadow/p46_shadow.db",
+   "research/.p46_shadow/p46_shadow.db-shm",
+   "research/.p46_shadow/p46_shadow.db-wal",
+   "research/.p46_shadow/telegram_46th_a.json"
+  ]
+ },
+ "summary": {
+  "total": 20,
+  "passed": 20,
+  "failed": [],
+  "runtime_s": 0.43
+ },
+ "verdict": "PASS"
+}

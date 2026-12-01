@@ -1,0 +1,2892 @@
+{
+ "track": "p82_track_c",
+ "title": "제82차 트랙C — UP 시간대(09~13 KST) 진입 배제 독립 전진 A/B · KR 14:30 3종 · US 프리마켓 · 3시장 미포착 분해",
+ "generated_at_kst": "2026-11-24",
+ "label": "전진검증 중 · 비거래",
+ "rule": {
+  "version": "UP_TIME_GATE_SHADOW_V1",
+  "frozen_at_kst": "2026-11-24T07:40:00",
+  "signal": "GEN3_UP_MR120",
+  "arm_a": "baseline_no_gate",
+  "arm_b": "entry_block_0900_1300_kst",
+  "gate_basis": "entry_gate_ts=first_executable_bar_start(ceil_minute(decision))",
+  "gate_block_from": "09:00:00",
+  "gate_block_to": "13:00:00",
+  "gate_hours_kst": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "entry": "open of first bar starting at/after decision_epoch (max 300s wait)",
+  "expiry_sec": 300,
+  "hold_sec": 7200,
+  "exit": "close of last observable bar with ts <= entry_ts+hold_sec",
+  "fee_entry": 0.0005,
+  "fee_exit": 0.0005,
+  "slip_entry": 0.0005,
+  "slip_exit": 0.0005,
+  "roundtrip_cost_pct": 0.2,
+  "slots": 3,
+  "equity0": 100.0,
+  "cooldown_sec": 1800,
+  "notional_rule": "min(cash_at_entry, equity_cost/slots), fixed until exit",
+  "stress": {
+   "cost_x2_add_pct": 0.2,
+   "slip20bp_add_pct": 0.2
+  },
+  "label": "전진검증 중 · 비거래"
+ },
+ "rule_hash": "edafdcf2b7b88ff0",
+ "judgment_protocol": {
+  "primary": "동일 기간 3슬롯 포트폴리오 비용차감 손익(B−A)",
+  "primary_window": "2026-08-24~2026-11-17 (발견 전 86거래일) 먼저 고정, 11-18~11-23은 발견 구간으로 분리",
+  "secondary": [
+   "고유 알림당 순손익",
+   "체결률",
+   "확정 체결당 손익",
+   "실현/평가 MDD",
+   "놓친 이익·피한 손실",
+   "거래일 쌍대 차이 95% CI",
+   "상위 1/3/5건 제외",
+   "비용 2배 +20bp 개별·동시"
+  ],
+  "promotion_rule": "①B−A>0 & 거래일 쌍대 95% CI 하한>0 ②비용 스트레스 생존 ③상위 5건 제외 생존 ④플라시보 24창 중 상위 3위 ⑤신규 20거래일·차단 100건 이상. 미달은 전진검증 중·비거래 유지.",
+  "verdict": "미달 — 승격 없음. 실시간 5분 Shadow로만 관측한다."
+ },
+ "part1_up_gate": {
+  "replay_windows": {
+   "pre_discovery": {
+    "window": "pre_discovery",
+    "n_candidates": 62187,
+    "n_fillable": 55984,
+    "A": {
+     "arm": "A_baseline",
+     "n_fills": 2897,
+     "gates": {
+      "slot": 53029,
+      "cooldown": 58,
+      "no_cash": 0
+     },
+     "equity_end": 26.7945,
+     "portfolio_return_pct": -73.2055,
+     "total_pnl": -73.2055,
+     "mean_net": -0.1244,
+     "sum_net": -360.5112,
+     "win_rate": 0.4394,
+     "realized_mdd_pct": 75.4809,
+     "mtm_mdd_pct": 75.8916,
+     "avg_notional": 23.5507,
+     "n_alerts": 55984,
+     "n_blocked": null,
+     "fill_rate": 0.0517,
+     "pnl_per_alert_pct": -0.0064,
+     "pnl_per_fill_pct": -0.1244
+    },
+    "B": {
+     "arm": "B_gate_0913",
+     "n_fills": 2473,
+     "gates": {
+      "slot": 37845,
+      "cooldown": 51,
+      "no_cash": 0
+     },
+     "equity_end": 30.3183,
+     "portfolio_return_pct": -69.6817,
+     "total_pnl": -69.6817,
+     "mean_net": -0.1325,
+     "sum_net": -327.7936,
+     "win_rate": 0.4444,
+     "realized_mdd_pct": 72.4262,
+     "mtm_mdd_pct": 73.5118,
+     "avg_notional": 24.2048,
+     "n_alerts": 40369,
+     "n_blocked": 15615,
+     "fill_rate": 0.0613,
+     "pnl_per_alert_pct": -0.0081,
+     "pnl_per_fill_pct": -0.1325
+    },
+    "delta": {
+     "portfolio_return_pct": 3.5238,
+     "total_pnl": 3.5238,
+     "realized_mdd_pct": -3.0547,
+     "mtm_mdd_pct": -2.3798,
+     "n_fills": -424
+    },
+    "blocked_counterfactual": {
+     "n": 15615,
+     "sum_net_pct": -1388.2108,
+     "mean_net_pct": -0.0889,
+     "win_rate": 0.4409,
+     "missed_profit_pct": 10530.5,
+     "avoided_loss_pct": 11918.7108,
+     "ci95": [
+      -0.12442,
+      -0.053223
+     ]
+    },
+    "hours": {
+     "00": {
+      "n": 317,
+      "mean": -0.4478,
+      "sum": -141.95,
+      "win_pct": 43.5,
+      "blocked_hour": false
+     },
+     "01": {
+      "n": 3549,
+      "mean": -0.4227,
+      "sum": -1500.09,
+      "win_pct": 34.8,
+      "blocked_hour": false
+     },
+     "02": {
+      "n": 2594,
+      "mean": 0.0445,
+      "sum": 115.49,
+      "win_pct": 47.8,
+      "blocked_hour": false
+     },
+     "03": {
+      "n": 2042,
+      "mean": -0.1335,
+      "sum": -272.68,
+      "win_pct": 46.9,
+      "blocked_hour": false
+     },
+     "04": {
+      "n": 1399,
+      "mean": -0.0568,
+      "sum": -79.48,
+      "win_pct": 49.3,
+      "blocked_hour": false
+     },
+     "05": {
+      "n": 1557,
+      "mean": -0.6174,
+      "sum": -961.34,
+      "win_pct": 37.2,
+      "blocked_hour": false
+     },
+     "06": {
+      "n": 1911,
+      "mean": -0.2163,
+      "sum": -413.27,
+      "win_pct": 45.6,
+      "blocked_hour": false
+     },
+     "07": {
+      "n": 2652,
+      "mean": -0.0175,
+      "sum": -46.36,
+      "win_pct": 53.4,
+      "blocked_hour": false
+     },
+     "08": {
+      "n": 2148,
+      "mean": -0.2339,
+      "sum": -502.5,
+      "win_pct": 42.6,
+      "blocked_hour": false
+     },
+     "09": {
+      "n": 3489,
+      "mean": -0.1352,
+      "sum": -471.77,
+      "win_pct": 45.0,
+      "blocked_hour": true
+     },
+     "10": {
+      "n": 4594,
+      "mean": -0.2193,
+      "sum": -1007.59,
+      "win_pct": 40.1,
+      "blocked_hour": true
+     },
+     "11": {
+      "n": 4311,
+      "mean": -0.1186,
+      "sum": -511.31,
+      "win_pct": 43.2,
+      "blocked_hour": true
+     },
+     "12": {
+      "n": 3221,
+      "mean": 0.187,
+      "sum": 602.46,
+      "win_pct": 50.0,
+      "blocked_hour": true
+     },
+     "13": {
+      "n": 2010,
+      "mean": 0.1248,
+      "sum": 250.78,
+      "win_pct": 51.1,
+      "blocked_hour": false
+     },
+     "14": {
+      "n": 1758,
+      "mean": -0.2261,
+      "sum": -397.49,
+      "win_pct": 41.9,
+      "blocked_hour": false
+     },
+     "15": {
+      "n": 1837,
+      "mean": -0.2275,
+      "sum": -417.97,
+      "win_pct": 43.9,
+      "blocked_hour": false
+     },
+     "16": {
+      "n": 2020,
+      "mean": 0.0365,
+      "sum": 73.64,
+      "win_pct": 46.9,
+      "blocked_hour": false
+     },
+     "17": {
+      "n": 1895,
+      "mean": -0.0918,
+      "sum": -173.98,
+      "win_pct": 44.4,
+      "blocked_hour": false
+     },
+     "18": {
+      "n": 1866,
+      "mean": -0.0391,
+      "sum": -72.9,
+      "win_pct": 48.9,
+      "blocked_hour": false
+     },
+     "19": {
+      "n": 1690,
+      "mean": 0.0365,
+      "sum": 61.63,
+      "win_pct": 51.4,
+      "blocked_hour": false
+     },
+     "20": {
+      "n": 1460,
+      "mean": 0.0045,
+      "sum": 6.5,
+      "win_pct": 45.4,
+      "blocked_hour": false
+     },
+     "21": {
+      "n": 1857,
+      "mean": -0.1558,
+      "sum": -289.31,
+      "win_pct": 40.5,
+      "blocked_hour": false
+     },
+     "22": {
+      "n": 2598,
+      "mean": -0.2015,
+      "sum": -523.51,
+      "win_pct": 37.7,
+      "blocked_hour": false
+     },
+     "23": {
+      "n": 3209,
+      "mean": -0.2796,
+      "sum": -897.29,
+      "win_pct": 42.0,
+      "blocked_hour": false
+     }
+    },
+    "paired_daily": {
+     "n_days": 87,
+     "mean_diff": 0.0405,
+     "sum_diff": 3.5238,
+     "ci95_bootstrap": [
+      -0.538675,
+      0.62562
+     ],
+     "days_pos": 43,
+     "days_neg": 44,
+     "daily_A_sum": -73.2056,
+     "daily_B_sum": -69.6818
+    },
+    "structure": {
+     "A_enter": 2897,
+     "B_enter": 2473,
+     "A_slot_skipped": 53029,
+     "B_slot_skipped": 37845,
+     "A_slot_skipped_but_B_entered": 1205,
+     "B_slot_skipped_but_A_entered": 1115,
+     "note": "같은 신호라도 슬롯이 비는 순간에 따라 어느 팔이 잡는지가 달라진다(체결분 삭제 방식 아님)"
+    },
+    "exit_price_basis": {
+     "distribution": {
+      "0-5분": 49249,
+      "5-30분": 6382,
+      "30분 이상": 353
+     },
+     "n_no_price": 0,
+     "note": "만기 시점에 실제로 이용 가능했던 마지막 관측봉 종가로 청산(사후 복원·만기 이전 임의봉 사용 없음)"
+    }
+   },
+   "discovery": {
+    "window": "discovery",
+    "n_candidates": 5282,
+    "n_fillable": 4596,
+    "A": {
+     "arm": "A_baseline",
+     "n_fills": 219,
+     "gates": {
+      "slot": 4375,
+      "cooldown": 2,
+      "no_cash": 0
+     },
+     "equity_end": 84.9046,
+     "portfolio_return_pct": -15.0954,
+     "total_pnl": -15.0954,
+     "mean_net": -0.212,
+     "sum_net": -46.4208,
+     "win_rate": 0.4521,
+     "realized_mdd_pct": 22.4201,
+     "mtm_mdd_pct": 23.5904,
+     "avg_notional": 29.5306,
+     "n_alerts": 4596,
+     "n_blocked": null,
+     "fill_rate": 0.0477,
+     "pnl_per_alert_pct": -0.0101,
+     "pnl_per_fill_pct": -0.212
+    },
+    "B": {
+     "arm": "B_gate_0913",
+     "n_fills": 187,
+     "gates": {
+      "slot": 3109,
+      "cooldown": 2,
+      "no_cash": 0
+     },
+     "equity_end": 94.7697,
+     "portfolio_return_pct": -5.2303,
+     "total_pnl": -5.2303,
+     "mean_net": -0.0681,
+     "sum_net": -12.7305,
+     "win_rate": 0.5027,
+     "realized_mdd_pct": 20.8203,
+     "mtm_mdd_pct": 21.5595,
+     "avg_notional": 29.8429,
+     "n_alerts": 3298,
+     "n_blocked": 1298,
+     "fill_rate": 0.0567,
+     "pnl_per_alert_pct": -0.0039,
+     "pnl_per_fill_pct": -0.0681
+    },
+    "delta": {
+     "portfolio_return_pct": 9.8651,
+     "total_pnl": 9.8651,
+     "realized_mdd_pct": -1.5998,
+     "mtm_mdd_pct": -2.0309,
+     "n_fills": -32
+    },
+    "blocked_counterfactual": {
+     "n": 1298,
+     "sum_net_pct": -1083.0252,
+     "mean_net_pct": -0.8344,
+     "win_rate": 0.265,
+     "missed_profit_pct": 395.5427,
+     "avoided_loss_pct": 1478.5679,
+     "ci95": [
+      -0.940575,
+      -0.729026
+     ]
+    },
+    "hours": {
+     "00": {
+      "n": 7,
+      "mean": -2.2117,
+      "sum": -15.48,
+      "win_pct": 0.0,
+      "blocked_hour": false
+     },
+     "01": {
+      "n": 531,
+      "mean": -0.4565,
+      "sum": -242.42,
+      "win_pct": 39.2,
+      "blocked_hour": false
+     },
+     "02": {
+      "n": 345,
+      "mean": -0.4814,
+      "sum": -166.07,
+      "win_pct": 37.1,
+      "blocked_hour": false
+     },
+     "03": {
+      "n": 113,
+      "mean": -0.0006,
+      "sum": -0.06,
+      "win_pct": 42.5,
+      "blocked_hour": false
+     },
+     "04": {
+      "n": 202,
+      "mean": 0.1511,
+      "sum": 30.53,
+      "win_pct": 49.0,
+      "blocked_hour": false
+     },
+     "05": {
+      "n": 137,
+      "mean": 0.5704,
+      "sum": 78.14,
+      "win_pct": 57.7,
+      "blocked_hour": false
+     },
+     "06": {
+      "n": 121,
+      "mean": 0.2847,
+      "sum": 34.45,
+      "win_pct": 54.5,
+      "blocked_hour": false
+     },
+     "07": {
+      "n": 148,
+      "mean": 0.3679,
+      "sum": 54.45,
+      "win_pct": 54.7,
+      "blocked_hour": false
+     },
+     "08": {
+      "n": 38,
+      "mean": 0.0784,
+      "sum": 2.98,
+      "win_pct": 42.1,
+      "blocked_hour": false
+     },
+     "09": {
+      "n": 139,
+      "mean": -0.9827,
+      "sum": -136.6,
+      "win_pct": 20.1,
+      "blocked_hour": true
+     },
+     "10": {
+      "n": 264,
+      "mean": -0.7977,
+      "sum": -210.59,
+      "win_pct": 29.9,
+      "blocked_hour": true
+     },
+     "11": {
+      "n": 419,
+      "mean": -0.608,
+      "sum": -254.75,
+      "win_pct": 28.6,
+      "blocked_hour": true
+     },
+     "12": {
+      "n": 476,
+      "mean": -1.0107,
+      "sum": -481.09,
+      "win_pct": 24.6,
+      "blocked_hour": true
+     },
+     "13": {
+      "n": 461,
+      "mean": 0.0803,
+      "sum": 37.03,
+      "win_pct": 49.2,
+      "blocked_hour": false
+     },
+     "14": {
+      "n": 187,
+      "mean": 0.6194,
+      "sum": 115.83,
+      "win_pct": 66.3,
+      "blocked_hour": false
+     },
+     "15": {
+      "n": 159,
+      "mean": 0.7083,
+      "sum": 112.62,
+      "win_pct": 69.8,
+      "blocked_hour": false
+     },
+     "16": {
+      "n": 78,
+      "mean": 0.1646,
+      "sum": 12.84,
+      "win_pct": 57.7,
+      "blocked_hour": false
+     },
+     "17": {
+      "n": 125,
+      "mean": 0.3582,
+      "sum": 44.77,
+      "win_pct": 60.8,
+      "blocked_hour": false
+     },
+     "18": {
+      "n": 80,
+      "mean": 0.0444,
+      "sum": 3.55,
+      "win_pct": 47.5,
+      "blocked_hour": false
+     },
+     "19": {
+      "n": 62,
+      "mean": -0.2126,
+      "sum": -13.18,
+      "win_pct": 45.2,
+      "blocked_hour": false
+     },
+     "20": {
+      "n": 112,
+      "mean": 0.7097,
+      "sum": 79.49,
+      "win_pct": 41.1,
+      "blocked_hour": false
+     },
+     "21": {
+      "n": 166,
+      "mean": 0.7376,
+      "sum": 122.44,
+      "win_pct": 51.8,
+      "blocked_hour": false
+     },
+     "22": {
+      "n": 129,
+      "mean": -0.4049,
+      "sum": -52.24,
+      "win_pct": 35.7,
+      "blocked_hour": false
+     },
+     "23": {
+      "n": 97,
+      "mean": -1.3986,
+      "sum": -135.66,
+      "win_pct": 21.6,
+      "blocked_hour": false
+     }
+    },
+    "paired_daily": {
+     "n_days": 7,
+     "mean_diff": 1.4093,
+     "sum_diff": 9.8649,
+     "ci95_bootstrap": [
+      -1.202563,
+      4.102417
+     ],
+     "days_pos": 4,
+     "days_neg": 3,
+     "daily_A_sum": -15.0953,
+     "daily_B_sum": -5.2304
+    },
+    "structure": {
+     "A_enter": 219,
+     "B_enter": 187,
+     "A_slot_skipped": 4375,
+     "B_slot_skipped": 3109,
+     "A_slot_skipped_but_B_entered": 76,
+     "B_slot_skipped_but_A_entered": 72,
+     "note": "같은 신호라도 슬롯이 비는 순간에 따라 어느 팔이 잡는지가 달라진다(체결분 삭제 방식 아님)"
+    },
+    "exit_price_basis": {
+     "distribution": {
+      "0-5분": 3882,
+      "5-30분": 581,
+      "30분 이상": 133
+     },
+     "n_no_price": 0,
+     "note": "만기 시점에 실제로 이용 가능했던 마지막 관측봉 종가로 청산(사후 복원·만기 이전 임의봉 사용 없음)"
+    }
+   },
+   "all": {
+    "window": "all",
+    "n_candidates": 67469,
+    "n_fillable": 60580,
+    "A": {
+     "arm": "A_baseline",
+     "n_fills": 3115,
+     "gates": {
+      "slot": 57405,
+      "cooldown": 60,
+      "no_cash": 0
+     },
+     "equity_end": 23.2454,
+     "portfolio_return_pct": -76.7546,
+     "total_pnl": -76.7546,
+     "mean_net": -0.1285,
+     "sum_net": -400.2727,
+     "win_rate": 0.4404,
+     "realized_mdd_pct": 80.0656,
+     "mtm_mdd_pct": 80.337,
+     "avg_notional": 22.4676,
+     "n_alerts": 60580,
+     "n_blocked": null,
+     "fill_rate": 0.0514,
+     "pnl_per_alert_pct": -0.0066,
+     "pnl_per_fill_pct": -0.1285
+    },
+    "B": {
+     "arm": "B_gate_0913",
+     "n_fills": 2659,
+     "gates": {
+      "slot": 40955,
+      "cooldown": 53,
+      "no_cash": 0
+     },
+     "equity_end": 29.7505,
+     "portfolio_return_pct": -70.2495,
+     "total_pnl": -70.2495,
+     "mean_net": -0.1241,
+     "sum_net": -329.8689,
+     "win_rate": 0.449,
+     "realized_mdd_pct": 76.6231,
+     "mtm_mdd_pct": 77.5158,
+     "avg_notional": 23.1657,
+     "n_alerts": 43667,
+     "n_blocked": 16913,
+     "fill_rate": 0.0609,
+     "pnl_per_alert_pct": -0.0076,
+     "pnl_per_fill_pct": -0.1241
+    },
+    "delta": {
+     "portfolio_return_pct": 6.5051,
+     "total_pnl": 6.5051,
+     "realized_mdd_pct": -3.4425,
+     "mtm_mdd_pct": -2.8212,
+     "n_fills": -456
+    },
+    "blocked_counterfactual": {
+     "n": 16913,
+     "sum_net_pct": -2471.236,
+     "mean_net_pct": -0.1461,
+     "win_rate": 0.4274,
+     "missed_profit_pct": 10926.0427,
+     "avoided_loss_pct": 13397.2787,
+     "ci95": [
+      -0.17968,
+      -0.112037
+     ]
+    },
+    "hours": {
+     "00": {
+      "n": 324,
+      "mean": -0.4859,
+      "sum": -157.44,
+      "win_pct": 42.6,
+      "blocked_hour": false
+     },
+     "01": {
+      "n": 4080,
+      "mean": -0.4271,
+      "sum": -1742.51,
+      "win_pct": 35.4,
+      "blocked_hour": false
+     },
+     "02": {
+      "n": 2939,
+      "mean": -0.0172,
+      "sum": -50.58,
+      "win_pct": 46.6,
+      "blocked_hour": false
+     },
+     "03": {
+      "n": 2155,
+      "mean": -0.1266,
+      "sum": -272.74,
+      "win_pct": 46.7,
+      "blocked_hour": false
+     },
+     "04": {
+      "n": 1601,
+      "mean": -0.0306,
+      "sum": -48.95,
+      "win_pct": 49.3,
+      "blocked_hour": false
+     },
+     "05": {
+      "n": 1694,
+      "mean": -0.5214,
+      "sum": -883.2,
+      "win_pct": 38.8,
+      "blocked_hour": false
+     },
+     "06": {
+      "n": 2032,
+      "mean": -0.1864,
+      "sum": -378.82,
+      "win_pct": 46.2,
+      "blocked_hour": false
+     },
+     "07": {
+      "n": 2800,
+      "mean": 0.0029,
+      "sum": 8.1,
+      "win_pct": 53.4,
+      "blocked_hour": false
+     },
+     "08": {
+      "n": 2186,
+      "mean": -0.2285,
+      "sum": -499.52,
+      "win_pct": 42.5,
+      "blocked_hour": false
+     },
+     "09": {
+      "n": 3628,
+      "mean": -0.1677,
+      "sum": -608.36,
+      "win_pct": 44.0,
+      "blocked_hour": true
+     },
+     "10": {
+      "n": 4858,
+      "mean": -0.2508,
+      "sum": -1218.18,
+      "win_pct": 39.6,
+      "blocked_hour": true
+     },
+     "11": {
+      "n": 4730,
+      "mean": -0.162,
+      "sum": -766.06,
+      "win_pct": 41.9,
+      "blocked_hour": true
+     },
+     "12": {
+      "n": 3697,
+      "mean": 0.0328,
+      "sum": 121.38,
+      "win_pct": 46.7,
+      "blocked_hour": true
+     },
+     "13": {
+      "n": 2471,
+      "mean": 0.1165,
+      "sum": 287.81,
+      "win_pct": 50.7,
+      "blocked_hour": false
+     },
+     "14": {
+      "n": 1945,
+      "mean": -0.1448,
+      "sum": -281.66,
+      "win_pct": 44.2,
+      "blocked_hour": false
+     },
+     "15": {
+      "n": 1996,
+      "mean": -0.153,
+      "sum": -305.35,
+      "win_pct": 46.0,
+      "blocked_hour": false
+     },
+     "16": {
+      "n": 2098,
+      "mean": 0.0412,
+      "sum": 86.47,
+      "win_pct": 47.3,
+      "blocked_hour": false
+     },
+     "17": {
+      "n": 2020,
+      "mean": -0.064,
+      "sum": -129.21,
+      "win_pct": 45.4,
+      "blocked_hour": false
+     },
+     "18": {
+      "n": 1946,
+      "mean": -0.0356,
+      "sum": -69.35,
+      "win_pct": 48.8,
+      "blocked_hour": false
+     },
+     "19": {
+      "n": 1752,
+      "mean": 0.0277,
+      "sum": 48.45,
+      "win_pct": 51.2,
+      "blocked_hour": false
+     },
+     "20": {
+      "n": 1572,
+      "mean": 0.0547,
+      "sum": 85.99,
+      "win_pct": 45.1,
+      "blocked_hour": false
+     },
+     "21": {
+      "n": 2023,
+      "mean": -0.0825,
+      "sum": -166.87,
+      "win_pct": 41.5,
+      "blocked_hour": false
+     },
+     "22": {
+      "n": 2727,
+      "mean": -0.2111,
+      "sum": -575.75,
+      "win_pct": 37.6,
+      "blocked_hour": false
+     },
+     "23": {
+      "n": 3306,
+      "mean": -0.3124,
+      "sum": -1032.95,
+      "win_pct": 41.4,
+      "blocked_hour": false
+     }
+    },
+    "paired_daily": {
+     "n_days": 93,
+     "mean_diff": 0.0699,
+     "sum_diff": 6.5052,
+     "ci95_bootstrap": [
+      -0.478944,
+      0.642839
+     ],
+     "days_pos": 46,
+     "days_neg": 47,
+     "daily_A_sum": -76.7547,
+     "daily_B_sum": -70.2495
+    },
+    "structure": {
+     "A_enter": 3115,
+     "B_enter": 2659,
+     "A_slot_skipped": 57405,
+     "B_slot_skipped": 40955,
+     "A_slot_skipped_but_B_entered": 1284,
+     "B_slot_skipped_but_A_entered": 1190,
+     "note": "같은 신호라도 슬롯이 비는 순간에 따라 어느 팔이 잡는지가 달라진다(체결분 삭제 방식 아님)"
+    },
+    "exit_price_basis": {
+     "distribution": {
+      "0-5분": 53131,
+      "5-30분": 6963,
+      "30분 이상": 486
+     },
+     "n_no_price": 0,
+     "note": "만기 시점에 실제로 이용 가능했던 마지막 관측봉 종가로 청산(사후 복원·만기 이전 임의봉 사용 없음)"
+    }
+   }
+  },
+  "stress": {
+   "pre_discovery|cost_x2(+0.20%p)": {
+    "A_params": {
+     "arm": "A",
+     "n_fills": 2897,
+     "gates": {
+      "slot": 53029,
+      "cooldown": 58,
+      "no_cash": 0
+     },
+     "equity_end": 3.8809,
+     "portfolio_return_pct": -96.1191,
+     "total_pnl": -96.1191,
+     "mean_net": -0.3244,
+     "sum_net": -939.9112,
+     "win_rate": 0.3949,
+     "realized_mdd_pct": 96.3122,
+     "mtm_mdd_pct": null,
+     "avg_notional": 12.136,
+     "n_alerts": 55984,
+     "n_blocked": null,
+     "fill_rate": 0.0517,
+     "pnl_per_alert_pct": -0.0168,
+     "pnl_per_fill_pct": -0.3244
+    },
+    "B_params": {
+     "arm": "B",
+     "n_fills": 2473,
+     "gates": {
+      "slot": 37845,
+      "cooldown": 51,
+      "no_cash": 0
+     },
+     "equity_end": 5.8231,
+     "portfolio_return_pct": -94.1769,
+     "total_pnl": -94.1769,
+     "mean_net": -0.3325,
+     "sum_net": -822.3936,
+     "win_rate": 0.4003,
+     "realized_mdd_pct": 94.4783,
+     "mtm_mdd_pct": null,
+     "avg_notional": 13.4544,
+     "n_alerts": 40369,
+     "n_blocked": null,
+     "fill_rate": 0.0613,
+     "pnl_per_alert_pct": -0.0204,
+     "pnl_per_fill_pct": -0.3325
+    },
+    "A_port": -96.1191,
+    "B_port": -94.1769,
+    "delta": 1.9422
+   },
+   "pre_discovery|slip20bp(+0.20%p)": {
+    "A_params": {
+     "arm": "A",
+     "n_fills": 2897,
+     "gates": {
+      "slot": 53029,
+      "cooldown": 58,
+      "no_cash": 0
+     },
+     "equity_end": 3.8809,
+     "portfolio_return_pct": -96.1191,
+     "total_pnl": -96.1191,
+     "mean_net": -0.3244,
+     "sum_net": -939.9112,
+     "win_rate": 0.3949,
+     "realized_mdd_pct": 96.3122,
+     "mtm_mdd_pct": null,
+     "avg_notional": 12.136,
+     "n_alerts": 55984,
+     "n_blocked": null,
+     "fill_rate": 0.0517,
+     "pnl_per_alert_pct": -0.0168,
+     "pnl_per_fill_pct": -0.3244
+    },
+    "B_params": {
+     "arm": "B",
+     "n_fills": 2473,
+     "gates": {
+      "slot": 37845,
+      "cooldown": 51,
+      "no_cash": 0
+     },
+     "equity_end": 5.8231,
+     "portfolio_return_pct": -94.1769,
+     "total_pnl": -94.1769,
+     "mean_net": -0.3325,
+     "sum_net": -822.3936,
+     "win_rate": 0.4003,
+     "realized_mdd_pct": 94.4783,
+     "mtm_mdd_pct": null,
+     "avg_notional": 13.4544,
+     "n_alerts": 40369,
+     "n_blocked": null,
+     "fill_rate": 0.0613,
+     "pnl_per_alert_pct": -0.0204,
+     "pnl_per_fill_pct": -0.3325
+    },
+    "A_port": -96.1191,
+    "B_port": -94.1769,
+    "delta": 1.9422
+   },
+   "pre_discovery|both(+0.40%p)": {
+    "A_params": {
+     "arm": "A",
+     "n_fills": 2897,
+     "gates": {
+      "slot": 53029,
+      "cooldown": 58,
+      "no_cash": 0
+     },
+     "equity_end": 0.5598,
+     "portfolio_return_pct": -99.4402,
+     "total_pnl": -99.4402,
+     "mean_net": -0.5244,
+     "sum_net": -1519.3112,
+     "win_rate": 0.3552,
+     "realized_mdd_pct": 99.4476,
+     "mtm_mdd_pct": null,
+     "avg_notional": 7.6145,
+     "n_alerts": 55984,
+     "n_blocked": null,
+     "fill_rate": 0.0517,
+     "pnl_per_alert_pct": -0.0271,
+     "pnl_per_fill_pct": -0.5244
+    },
+    "B_params": {
+     "arm": "B",
+     "n_fills": 2473,
+     "gates": {
+      "slot": 37845,
+      "cooldown": 51,
+      "no_cash": 0
+     },
+     "equity_end": 1.1143,
+     "portfolio_return_pct": -98.8857,
+     "total_pnl": -98.8857,
+     "mean_net": -0.5325,
+     "sum_net": -1316.9936,
+     "win_rate": 0.3534,
+     "realized_mdd_pct": 98.9227,
+     "mtm_mdd_pct": null,
+     "avg_notional": 8.6862,
+     "n_alerts": 40369,
+     "n_blocked": null,
+     "fill_rate": 0.0613,
+     "pnl_per_alert_pct": -0.0326,
+     "pnl_per_fill_pct": -0.5325
+    },
+    "A_port": -99.4402,
+    "B_port": -98.8857,
+    "delta": 0.5545
+   },
+   "all|cost_x2(+0.20%p)": {
+    "A_params": {
+     "arm": "A",
+     "n_fills": 3115,
+     "gates": {
+      "slot": 57405,
+      "cooldown": 60,
+      "no_cash": 0
+     },
+     "equity_end": 2.9109,
+     "portfolio_return_pct": -97.0891,
+     "total_pnl": -97.0891,
+     "mean_net": -0.3285,
+     "sum_net": -1023.2727,
+     "win_rate": 0.3965,
+     "realized_mdd_pct": 97.2899,
+     "mtm_mdd_pct": null,
+     "avg_notional": 11.3632,
+     "n_alerts": 60580,
+     "n_blocked": null,
+     "fill_rate": 0.0514,
+     "pnl_per_alert_pct": -0.0169,
+     "pnl_per_fill_pct": -0.3285
+    },
+    "B_params": {
+     "arm": "B",
+     "n_fills": 2659,
+     "gates": {
+      "slot": 40955,
+      "cooldown": 53,
+      "no_cash": 0
+     },
+     "equity_end": 5.0485,
+     "portfolio_return_pct": -94.9515,
+     "total_pnl": -94.9515,
+     "mean_net": -0.3241,
+     "sum_net": -861.6689,
+     "win_rate": 0.4054,
+     "realized_mdd_pct": 95.7537,
+     "mtm_mdd_pct": null,
+     "avg_notional": 12.6317,
+     "n_alerts": 43667,
+     "n_blocked": null,
+     "fill_rate": 0.0609,
+     "pnl_per_alert_pct": -0.0197,
+     "pnl_per_fill_pct": -0.3241
+    },
+    "A_port": -97.0891,
+    "B_port": -94.9515,
+    "delta": 2.1376
+   },
+   "all|slip20bp(+0.20%p)": {
+    "A_params": {
+     "arm": "A",
+     "n_fills": 3115,
+     "gates": {
+      "slot": 57405,
+      "cooldown": 60,
+      "no_cash": 0
+     },
+     "equity_end": 2.9109,
+     "portfolio_return_pct": -97.0891,
+     "total_pnl": -97.0891,
+     "mean_net": -0.3285,
+     "sum_net": -1023.2727,
+     "win_rate": 0.3965,
+     "realized_mdd_pct": 97.2899,
+     "mtm_mdd_pct": null,
+     "avg_notional": 11.3632,
+     "n_alerts": 60580,
+     "n_blocked": null,
+     "fill_rate": 0.0514,
+     "pnl_per_alert_pct": -0.0169,
+     "pnl_per_fill_pct": -0.3285
+    },
+    "B_params": {
+     "arm": "B",
+     "n_fills": 2659,
+     "gates": {
+      "slot": 40955,
+      "cooldown": 53,
+      "no_cash": 0
+     },
+     "equity_end": 5.0485,
+     "portfolio_return_pct": -94.9515,
+     "total_pnl": -94.9515,
+     "mean_net": -0.3241,
+     "sum_net": -861.6689,
+     "win_rate": 0.4054,
+     "realized_mdd_pct": 95.7537,
+     "mtm_mdd_pct": null,
+     "avg_notional": 12.6317,
+     "n_alerts": 43667,
+     "n_blocked": null,
+     "fill_rate": 0.0609,
+     "pnl_per_alert_pct": -0.0197,
+     "pnl_per_fill_pct": -0.3241
+    },
+    "A_port": -97.0891,
+    "B_port": -94.9515,
+    "delta": 2.1376
+   },
+   "all|both(+0.40%p)": {
+    "A_params": {
+     "arm": "A",
+     "n_fills": 3115,
+     "gates": {
+      "slot": 57405,
+      "cooldown": 60,
+      "no_cash": 0
+     },
+     "equity_end": 0.3629,
+     "portfolio_return_pct": -99.6371,
+     "total_pnl": -99.6371,
+     "mean_net": -0.5285,
+     "sum_net": -1646.2727,
+     "win_rate": 0.3576,
+     "realized_mdd_pct": 99.6436,
+     "mtm_mdd_pct": null,
+     "avg_notional": 7.0919,
+     "n_alerts": 60580,
+     "n_blocked": null,
+     "fill_rate": 0.0514,
+     "pnl_per_alert_pct": -0.0272,
+     "pnl_per_fill_pct": -0.5285
+    },
+    "B_params": {
+     "arm": "B",
+     "n_fills": 2659,
+     "gates": {
+      "slot": 40955,
+      "cooldown": 53,
+      "no_cash": 0
+     },
+     "equity_end": 0.8533,
+     "portfolio_return_pct": -99.1467,
+     "total_pnl": -99.1467,
+     "mean_net": -0.5241,
+     "sum_net": -1393.4689,
+     "win_rate": 0.3603,
+     "realized_mdd_pct": 99.247,
+     "mtm_mdd_pct": null,
+     "avg_notional": 8.1,
+     "n_alerts": 43667,
+     "n_blocked": null,
+     "fill_rate": 0.0609,
+     "pnl_per_alert_pct": -0.0319,
+     "pnl_per_fill_pct": -0.5241
+    },
+    "A_port": -99.6371,
+    "B_port": -99.1467,
+    "delta": 0.4904
+   }
+  },
+  "topk": {
+   "pre_discovery|A|top1": {
+    "base_port": -73.2055,
+    "excl_port": -74.7647,
+    "n_fills": 2897,
+    "removed": [
+     [
+      "KRW-ZRO",
+      "2026-08-25",
+      17.59
+     ]
+    ]
+   },
+   "pre_discovery|A|top3": {
+    "base_port": -73.2055,
+    "excl_port": -77.3875,
+    "n_fills": 2897,
+    "removed": [
+     [
+      "KRW-ZRO",
+      "2026-08-25",
+      17.59
+     ],
+     [
+      "KRW-EDGE",
+      "2026-09-26",
+      18.74
+     ],
+     [
+      "KRW-FLOCK",
+      "2026-09-06",
+      17.804
+     ]
+    ]
+   },
+   "pre_discovery|A|top5": {
+    "base_port": -73.2055,
+    "excl_port": -81.0659,
+    "n_fills": 2897,
+    "removed": [
+     [
+      "KRW-ZRO",
+      "2026-08-25",
+      17.59
+     ],
+     [
+      "KRW-EDGE",
+      "2026-09-26",
+      18.74
+     ],
+     [
+      "KRW-FLOCK",
+      "2026-09-06",
+      17.804
+     ],
+     [
+      "KRW-SC",
+      "2026-09-11",
+      18.282
+     ],
+     [
+      "KRW-DOOD",
+      "2026-10-27",
+      34.227
+     ]
+    ]
+   },
+   "pre_discovery|B|top1": {
+    "base_port": -69.6817,
+    "excl_port": -71.7277,
+    "n_fills": 2473,
+    "removed": [
+     [
+      "KRW-CVC",
+      "2026-09-14",
+      21.819
+     ]
+    ]
+   },
+   "pre_discovery|B|top3": {
+    "base_port": -69.6817,
+    "excl_port": -75.0724,
+    "n_fills": 2473,
+    "removed": [
+     [
+      "KRW-CVC",
+      "2026-09-14",
+      21.819
+     ],
+     [
+      "KRW-CAP",
+      "2026-10-02",
+      24.454
+     ],
+     [
+      "KRW-SC",
+      "2026-09-11",
+      18.282
+     ]
+    ]
+   },
+   "pre_discovery|B|top5": {
+    "base_port": -69.6817,
+    "excl_port": -78.3597,
+    "n_fills": 2473,
+    "removed": [
+     [
+      "KRW-CVC",
+      "2026-09-14",
+      21.819
+     ],
+     [
+      "KRW-CAP",
+      "2026-10-02",
+      24.454
+     ],
+     [
+      "KRW-SC",
+      "2026-09-11",
+      18.282
+     ],
+     [
+      "KRW-ZRO",
+      "2026-08-25",
+      17.59
+     ],
+     [
+      "KRW-BLUR",
+      "2026-10-15",
+      25.835
+     ]
+    ]
+   },
+   "all|A|top1": {
+    "base_port": -76.7546,
+    "excl_port": -78.1073,
+    "n_fills": 3115,
+    "removed": [
+     [
+      "KRW-ZRO",
+      "2026-08-25",
+      17.59
+     ]
+    ]
+   },
+   "all|A|top3": {
+    "base_port": -76.7546,
+    "excl_port": -80.3827,
+    "n_fills": 3115,
+    "removed": [
+     [
+      "KRW-ZRO",
+      "2026-08-25",
+      17.59
+     ],
+     [
+      "KRW-EDGE",
+      "2026-09-26",
+      18.74
+     ],
+     [
+      "KRW-FLOCK",
+      "2026-09-06",
+      17.804
+     ]
+    ]
+   },
+   "all|A|top5": {
+    "base_port": -76.7546,
+    "excl_port": -83.5738,
+    "n_fills": 3115,
+    "removed": [
+     [
+      "KRW-ZRO",
+      "2026-08-25",
+      17.59
+     ],
+     [
+      "KRW-EDGE",
+      "2026-09-26",
+      18.74
+     ],
+     [
+      "KRW-FLOCK",
+      "2026-09-06",
+      17.804
+     ],
+     [
+      "KRW-SC",
+      "2026-09-11",
+      18.282
+     ],
+     [
+      "KRW-DOOD",
+      "2026-10-27",
+      34.227
+     ]
+    ]
+   },
+   "all|B|top1": {
+    "base_port": -70.2495,
+    "excl_port": -72.2571,
+    "n_fills": 2659,
+    "removed": [
+     [
+      "KRW-CVC",
+      "2026-09-14",
+      21.819
+     ]
+    ]
+   },
+   "all|B|top3": {
+    "base_port": -70.2495,
+    "excl_port": -75.5392,
+    "n_fills": 2659,
+    "removed": [
+     [
+      "KRW-CVC",
+      "2026-09-14",
+      21.819
+     ],
+     [
+      "KRW-CAP",
+      "2026-10-02",
+      24.454
+     ],
+     [
+      "KRW-SC",
+      "2026-09-11",
+      18.282
+     ]
+    ]
+   },
+   "all|B|top5": {
+    "base_port": -70.2495,
+    "excl_port": -78.7649,
+    "n_fills": 2659,
+    "removed": [
+     [
+      "KRW-CVC",
+      "2026-09-14",
+      21.819
+     ],
+     [
+      "KRW-CAP",
+      "2026-10-02",
+      24.454
+     ],
+     [
+      "KRW-SC",
+      "2026-09-11",
+      18.282
+     ],
+     [
+      "KRW-ZRO",
+      "2026-08-25",
+      17.59
+     ],
+     [
+      "KRW-BLUR",
+      "2026-10-15",
+      25.835
+     ]
+    ]
+   }
+  },
+  "topk_delta": {
+   "pre_discovery|top1": 3.037,
+   "pre_discovery|top3": 2.3151,
+   "pre_discovery|top5": 2.7062,
+   "all|top1": 5.8502,
+   "all|top3": 4.8435,
+   "all|top5": 4.8089
+  },
+  "placebo": {
+   "pre_discovery": {
+    "A_port": -73.2055,
+    "windows": [
+     {
+      "start_hour": 0,
+      "hours": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "port": -54.4019,
+      "n_fills": 2510,
+      "delta_vs_A": 18.8036
+     },
+     {
+      "start_hour": 1,
+      "hours": [
+       1,
+       2,
+       3,
+       4
+      ],
+      "port": -54.2126,
+      "n_fills": 2425,
+      "delta_vs_A": 18.9929
+     },
+     {
+      "start_hour": 2,
+      "hours": [
+       2,
+       3,
+       4,
+       5
+      ],
+      "port": -72.888,
+      "n_fills": 2532,
+      "delta_vs_A": 0.3175
+     },
+     {
+      "start_hour": 3,
+      "hours": [
+       3,
+       4,
+       5,
+       6
+      ],
+      "port": -67.7453,
+      "n_fills": 2464,
+      "delta_vs_A": 5.4602
+     },
+     {
+      "start_hour": 4,
+      "hours": [
+       4,
+       5,
+       6,
+       7
+      ],
+      "port": -79.7742,
+      "n_fills": 2527,
+      "delta_vs_A": -6.5687
+     },
+     {
+      "start_hour": 5,
+      "hours": [
+       5,
+       6,
+       7,
+       8
+      ],
+      "port": -65.4038,
+      "n_fills": 2488,
+      "delta_vs_A": 7.8017
+     },
+     {
+      "start_hour": 6,
+      "hours": [
+       6,
+       7,
+       8,
+       9
+      ],
+      "port": -77.7066,
+      "n_fills": 2522,
+      "delta_vs_A": -4.5011
+     },
+     {
+      "start_hour": 7,
+      "hours": [
+       7,
+       8,
+       9,
+       10
+      ],
+      "port": -69.9252,
+      "n_fills": 2489,
+      "delta_vs_A": 3.2803
+     },
+     {
+      "start_hour": 8,
+      "hours": [
+       8,
+       9,
+       10,
+       11
+      ],
+      "port": -70.4596,
+      "n_fills": 2498,
+      "delta_vs_A": 2.7459
+     },
+     {
+      "start_hour": 9,
+      "hours": [
+       9,
+       10,
+       11,
+       12
+      ],
+      "port": -69.6817,
+      "n_fills": 2473,
+      "delta_vs_A": 3.5238
+     },
+     {
+      "start_hour": 10,
+      "hours": [
+       10,
+       11,
+       12,
+       13
+      ],
+      "port": -74.0578,
+      "n_fills": 2491,
+      "delta_vs_A": -0.8523
+     },
+     {
+      "start_hour": 11,
+      "hours": [
+       11,
+       12,
+       13,
+       14
+      ],
+      "port": -82.5505,
+      "n_fills": 2483,
+      "delta_vs_A": -9.345
+     },
+     {
+      "start_hour": 12,
+      "hours": [
+       12,
+       13,
+       14,
+       15
+      ],
+      "port": -70.7133,
+      "n_fills": 2501,
+      "delta_vs_A": 2.4922
+     },
+     {
+      "start_hour": 13,
+      "hours": [
+       13,
+       14,
+       15,
+       16
+      ],
+      "port": -67.8656,
+      "n_fills": 2497,
+      "delta_vs_A": 5.3399
+     },
+     {
+      "start_hour": 14,
+      "hours": [
+       14,
+       15,
+       16,
+       17
+      ],
+      "port": -57.9781,
+      "n_fills": 2501,
+      "delta_vs_A": 15.2274
+     },
+     {
+      "start_hour": 15,
+      "hours": [
+       15,
+       16,
+       17,
+       18
+      ],
+      "port": -56.8357,
+      "n_fills": 2507,
+      "delta_vs_A": 16.3698
+     },
+     {
+      "start_hour": 16,
+      "hours": [
+       16,
+       17,
+       18,
+       19
+      ],
+      "port": -58.2491,
+      "n_fills": 2497,
+      "delta_vs_A": 14.9564
+     },
+     {
+      "start_hour": 17,
+      "hours": [
+       17,
+       18,
+       19,
+       20
+      ],
+      "port": -76.5756,
+      "n_fills": 2511,
+      "delta_vs_A": -3.3701
+     },
+     {
+      "start_hour": 18,
+      "hours": [
+       18,
+       19,
+       20,
+       21
+      ],
+      "port": -43.2002,
+      "n_fills": 2495,
+      "delta_vs_A": 30.0053
+     },
+     {
+      "start_hour": 19,
+      "hours": [
+       19,
+       20,
+       21,
+       22
+      ],
+      "port": -70.0477,
+      "n_fills": 2528,
+      "delta_vs_A": 3.1578
+     },
+     {
+      "start_hour": 20,
+      "hours": [
+       20,
+       21,
+       22,
+       23
+      ],
+      "port": -48.6483,
+      "n_fills": 2488,
+      "delta_vs_A": 24.5572
+     },
+     {
+      "start_hour": 21,
+      "hours": [
+       0,
+       21,
+       22,
+       23
+      ],
+      "port": -72.4952,
+      "n_fills": 2521,
+      "delta_vs_A": 0.7103
+     },
+     {
+      "start_hour": 22,
+      "hours": [
+       0,
+       1,
+       22,
+       23
+      ],
+      "port": -35.7744,
+      "n_fills": 2516,
+      "delta_vs_A": 37.4311
+     },
+     {
+      "start_hour": 23,
+      "hours": [
+       0,
+       1,
+       2,
+       23
+      ],
+      "port": -54.4389,
+      "n_fills": 2514,
+      "delta_vs_A": 18.7666
+     }
+    ],
+    "target_0913": {
+     "start_hour": 9,
+     "hours": [
+      9,
+      10,
+      11,
+      12
+     ],
+     "port": -69.6817,
+     "n_fills": 2473,
+     "delta_vs_A": 3.5238
+    },
+    "n_better": 12,
+    "n_windows": 24,
+    "delta_min": -9.345,
+    "delta_median": 4.4318,
+    "delta_max": 37.4311,
+    "note": "같은 3슬롯·같은 후보 스트림에서 임의의 4시간 창을 똑같이 차단한 대조군"
+   },
+   "discovery": {
+    "A_port": -15.0954,
+    "windows": [
+     {
+      "start_hour": 0,
+      "hours": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "port": -4.1258,
+      "n_fills": 186,
+      "delta_vs_A": 10.9696
+     },
+     {
+      "start_hour": 1,
+      "hours": [
+       1,
+       2,
+       3,
+       4
+      ],
+      "port": -19.1246,
+      "n_fills": 180,
+      "delta_vs_A": -4.0292
+     },
+     {
+      "start_hour": 2,
+      "hours": [
+       2,
+       3,
+       4,
+       5
+      ],
+      "port": -1.098,
+      "n_fills": 188,
+      "delta_vs_A": 13.9974
+     },
+     {
+      "start_hour": 3,
+      "hours": [
+       3,
+       4,
+       5,
+       6
+      ],
+      "port": -21.3961,
+      "n_fills": 182,
+      "delta_vs_A": -6.3007
+     },
+     {
+      "start_hour": 4,
+      "hours": [
+       4,
+       5,
+       6,
+       7
+      ],
+      "port": 4.8406,
+      "n_fills": 186,
+      "delta_vs_A": 19.936
+     },
+     {
+      "start_hour": 5,
+      "hours": [
+       5,
+       6,
+       7,
+       8
+      ],
+      "port": -24.1589,
+      "n_fills": 182,
+      "delta_vs_A": -9.0635
+     },
+     {
+      "start_hour": 6,
+      "hours": [
+       6,
+       7,
+       8,
+       9
+      ],
+      "port": 4.3344,
+      "n_fills": 191,
+      "delta_vs_A": 19.4298
+     },
+     {
+      "start_hour": 7,
+      "hours": [
+       7,
+       8,
+       9,
+       10
+      ],
+      "port": -6.7134,
+      "n_fills": 187,
+      "delta_vs_A": 8.382
+     },
+     {
+      "start_hour": 8,
+      "hours": [
+       8,
+       9,
+       10,
+       11
+      ],
+      "port": 2.0367,
+      "n_fills": 189,
+      "delta_vs_A": 17.1321
+     },
+     {
+      "start_hour": 9,
+      "hours": [
+       9,
+       10,
+       11,
+       12
+      ],
+      "port": -5.2303,
+      "n_fills": 187,
+      "delta_vs_A": 9.8651
+     },
+     {
+      "start_hour": 10,
+      "hours": [
+       10,
+       11,
+       12,
+       13
+      ],
+      "port": -5.9796,
+      "n_fills": 189,
+      "delta_vs_A": 9.1158
+     },
+     {
+      "start_hour": 11,
+      "hours": [
+       11,
+       12,
+       13,
+       14
+      ],
+      "port": 0.8929,
+      "n_fills": 190,
+      "delta_vs_A": 15.9883
+     },
+     {
+      "start_hour": 12,
+      "hours": [
+       12,
+       13,
+       14,
+       15
+      ],
+      "port": 7.3726,
+      "n_fills": 190,
+      "delta_vs_A": 22.468
+     },
+     {
+      "start_hour": 13,
+      "hours": [
+       13,
+       14,
+       15,
+       16
+      ],
+      "port": -10.097,
+      "n_fills": 192,
+      "delta_vs_A": 4.9984
+     },
+     {
+      "start_hour": 14,
+      "hours": [
+       14,
+       15,
+       16,
+       17
+      ],
+      "port": -18.422,
+      "n_fills": 189,
+      "delta_vs_A": -3.3266
+     },
+     {
+      "start_hour": 15,
+      "hours": [
+       15,
+       16,
+       17,
+       18
+      ],
+      "port": -7.6964,
+      "n_fills": 192,
+      "delta_vs_A": 7.399
+     },
+     {
+      "start_hour": 16,
+      "hours": [
+       16,
+       17,
+       18,
+       19
+      ],
+      "port": 12.1223,
+      "n_fills": 188,
+      "delta_vs_A": 27.2177
+     },
+     {
+      "start_hour": 17,
+      "hours": [
+       17,
+       18,
+       19,
+       20
+      ],
+      "port": -13.2285,
+      "n_fills": 192,
+      "delta_vs_A": 1.8669
+     },
+     {
+      "start_hour": 18,
+      "hours": [
+       18,
+       19,
+       20,
+       21
+      ],
+      "port": -19.6163,
+      "n_fills": 189,
+      "delta_vs_A": -4.5209
+     },
+     {
+      "start_hour": 19,
+      "hours": [
+       19,
+       20,
+       21,
+       22
+      ],
+      "port": -15.4011,
+      "n_fills": 192,
+      "delta_vs_A": -0.3057
+     },
+     {
+      "start_hour": 20,
+      "hours": [
+       20,
+       21,
+       22,
+       23
+      ],
+      "port": -13.2757,
+      "n_fills": 190,
+      "delta_vs_A": 1.8197
+     },
+     {
+      "start_hour": 21,
+      "hours": [
+       0,
+       21,
+       22,
+       23
+      ],
+      "port": -12.3699,
+      "n_fills": 190,
+      "delta_vs_A": 2.7255
+     },
+     {
+      "start_hour": 22,
+      "hours": [
+       0,
+       1,
+       22,
+       23
+      ],
+      "port": 2.8112,
+      "n_fills": 189,
+      "delta_vs_A": 17.9066
+     },
+     {
+      "start_hour": 23,
+      "hours": [
+       0,
+       1,
+       2,
+       23
+      ],
+      "port": -9.9285,
+      "n_fills": 187,
+      "delta_vs_A": 5.1669
+     }
+    ],
+    "target_0913": {
+     "start_hour": 9,
+     "hours": [
+      9,
+      10,
+      11,
+      12
+     ],
+     "port": -5.2303,
+     "n_fills": 187,
+     "delta_vs_A": 9.8651
+    },
+    "n_better": 9,
+    "n_windows": 24,
+    "delta_min": -9.0635,
+    "delta_median": 7.8905,
+    "delta_max": 27.2177,
+    "note": "같은 3슬롯·같은 후보 스트림에서 임의의 4시간 창을 똑같이 차단한 대조군"
+   }
+  },
+  "hour_quality": {
+   "pre_discovery": {
+    "00": {
+     "n": 12,
+     "mean": -1.4023,
+     "sum": -16.83,
+     "win_pct": 58.3,
+     "blocking_hour": false
+    },
+    "01": {
+     "n": 246,
+     "mean": -0.2828,
+     "sum": -69.57,
+     "win_pct": 38.2,
+     "blocking_hour": false
+    },
+    "02": {
+     "n": 19,
+     "mean": -0.1838,
+     "sum": -3.49,
+     "win_pct": 42.1,
+     "blocking_hour": false
+    },
+    "03": {
+     "n": 217,
+     "mean": -0.1549,
+     "sum": -33.61,
+     "win_pct": 40.6,
+     "blocking_hour": false
+    },
+    "04": {
+     "n": 39,
+     "mean": 0.4283,
+     "sum": 16.7,
+     "win_pct": 61.5,
+     "blocking_hour": false
+    },
+    "05": {
+     "n": 186,
+     "mean": -0.0118,
+     "sum": -2.19,
+     "win_pct": 49.5,
+     "blocking_hour": false
+    },
+    "06": {
+     "n": 58,
+     "mean": -0.4678,
+     "sum": -27.13,
+     "win_pct": 36.2,
+     "blocking_hour": false
+    },
+    "07": {
+     "n": 179,
+     "mean": 0.2155,
+     "sum": 38.58,
+     "win_pct": 45.8,
+     "blocking_hour": false
+    },
+    "08": {
+     "n": 63,
+     "mean": 0.4588,
+     "sum": 28.9,
+     "win_pct": 49.2,
+     "blocking_hour": false
+    },
+    "09": {
+     "n": 191,
+     "mean": -0.0514,
+     "sum": -9.82,
+     "win_pct": 38.7,
+     "blocking_hour": true
+    },
+    "10": {
+     "n": 65,
+     "mean": -0.405,
+     "sum": -26.32,
+     "win_pct": 38.5,
+     "blocking_hour": true
+    },
+    "11": {
+     "n": 183,
+     "mean": 0.0416,
+     "sum": 7.62,
+     "win_pct": 49.2,
+     "blocking_hour": true
+    },
+    "12": {
+     "n": 73,
+     "mean": -0.2141,
+     "sum": -15.63,
+     "win_pct": 42.5,
+     "blocking_hour": true
+    },
+    "13": {
+     "n": 173,
+     "mean": 0.1904,
+     "sum": 32.94,
+     "win_pct": 49.7,
+     "blocking_hour": false
+    },
+    "14": {
+     "n": 76,
+     "mean": -0.2868,
+     "sum": -21.8,
+     "win_pct": 50.0,
+     "blocking_hour": false
+    },
+    "15": {
+     "n": 166,
+     "mean": -0.2648,
+     "sum": -43.96,
+     "win_pct": 41.6,
+     "blocking_hour": false
+    },
+    "16": {
+     "n": 87,
+     "mean": 0.0049,
+     "sum": 0.43,
+     "win_pct": 41.4,
+     "blocking_hour": false
+    },
+    "17": {
+     "n": 147,
+     "mean": 0.0238,
+     "sum": 3.5,
+     "win_pct": 42.2,
+     "blocking_hour": false
+    },
+    "18": {
+     "n": 104,
+     "mean": -0.3521,
+     "sum": -36.62,
+     "win_pct": 44.2,
+     "blocking_hour": false
+    },
+    "19": {
+     "n": 127,
+     "mean": -0.3118,
+     "sum": -39.6,
+     "win_pct": 46.5,
+     "blocking_hour": false
+    },
+    "20": {
+     "n": 113,
+     "mean": -0.4739,
+     "sum": -53.55,
+     "win_pct": 38.9,
+     "blocking_hour": false
+    },
+    "21": {
+     "n": 131,
+     "mean": -0.0418,
+     "sum": -5.48,
+     "win_pct": 43.5,
+     "blocking_hour": false
+    },
+    "22": {
+     "n": 116,
+     "mean": -0.3459,
+     "sum": -40.13,
+     "win_pct": 44.8,
+     "blocking_hour": false
+    },
+    "23": {
+     "n": 126,
+     "mean": -0.3448,
+     "sum": -43.45,
+     "win_pct": 45.2,
+     "blocking_hour": false
+    }
+   },
+   "discovery": {
+    "00": {
+     "n": 3,
+     "mean": -3.1601,
+     "sum": -9.48,
+     "win_pct": 0.0,
+     "blocking_hour": false
+    },
+    "01": {
+     "n": 17,
+     "mean": 0.235,
+     "sum": 4.0,
+     "win_pct": 52.9,
+     "blocking_hour": false
+    },
+    "02": {
+     "n": 4,
+     "mean": 0.2271,
+     "sum": 0.91,
+     "win_pct": 75.0,
+     "blocking_hour": false
+    },
+    "03": {
+     "n": 18,
+     "mean": 0.1052,
+     "sum": 1.89,
+     "win_pct": 44.4,
+     "blocking_hour": false
+    },
+    "04": {
+     "n": 3,
+     "mean": 0.1131,
+     "sum": 0.34,
+     "win_pct": 33.3,
+     "blocking_hour": false
+    },
+    "05": {
+     "n": 18,
+     "mean": 0.5265,
+     "sum": 9.48,
+     "win_pct": 61.1,
+     "blocking_hour": false
+    },
+    "06": {
+     "n": 3,
+     "mean": -0.2686,
+     "sum": -0.81,
+     "win_pct": 33.3,
+     "blocking_hour": false
+    },
+    "07": {
+     "n": 13,
+     "mean": -0.4387,
+     "sum": -5.7,
+     "win_pct": 38.5,
+     "blocking_hour": false
+    },
+    "08": {
+     "n": 5,
+     "mean": 0.1866,
+     "sum": 0.93,
+     "win_pct": 60.0,
+     "blocking_hour": false
+    },
+    "09": {
+     "n": 13,
+     "mean": -0.7771,
+     "sum": -10.1,
+     "win_pct": 23.1,
+     "blocking_hour": true
+    },
+    "10": {
+     "n": 5,
+     "mean": -1.8727,
+     "sum": -9.36,
+     "win_pct": 20.0,
+     "blocking_hour": true
+    },
+    "11": {
+     "n": 13,
+     "mean": -1.0867,
+     "sum": -14.13,
+     "win_pct": 38.5,
+     "blocking_hour": true
+    },
+    "12": {
+     "n": 5,
+     "mean": -0.1162,
+     "sum": -0.58,
+     "win_pct": 40.0,
+     "blocking_hour": true
+    },
+    "13": {
+     "n": 13,
+     "mean": -0.882,
+     "sum": -11.47,
+     "win_pct": 46.2,
+     "blocking_hour": false
+    },
+    "14": {
+     "n": 5,
+     "mean": 1.1631,
+     "sum": 5.82,
+     "win_pct": 80.0,
+     "blocking_hour": false
+    },
+    "15": {
+     "n": 13,
+     "mean": 0.8059,
+     "sum": 10.48,
+     "win_pct": 69.2,
+     "blocking_hour": false
+    },
+    "16": {
+     "n": 4,
+     "mean": 0.8372,
+     "sum": 3.35,
+     "win_pct": 75.0,
+     "blocking_hour": false
+    },
+    "17": {
+     "n": 13,
+     "mean": -0.3982,
+     "sum": -5.18,
+     "win_pct": 38.5,
+     "blocking_hour": false
+    },
+    "18": {
+     "n": 5,
+     "mean": 0.1423,
+     "sum": 0.71,
+     "win_pct": 40.0,
+     "blocking_hour": false
+    },
+    "19": {
+     "n": 13,
+     "mean": 0.0163,
+     "sum": 0.21,
+     "win_pct": 38.5,
+     "blocking_hour": false
+    },
+    "20": {
+     "n": 5,
+     "mean": -0.3909,
+     "sum": -1.95,
+     "win_pct": 40.0,
+     "blocking_hour": false
+    },
+    "21": {
+     "n": 11,
+     "mean": 0.8295,
+     "sum": 9.12,
+     "win_pct": 63.6,
+     "blocking_hour": false
+    },
+    "22": {
+     "n": 7,
+     "mean": -0.9938,
+     "sum": -6.96,
+     "win_pct": 28.6,
+     "blocking_hour": false
+    },
+    "23": {
+     "n": 10,
+     "mean": -1.7941,
+     "sum": -17.94,
+     "win_pct": 20.0,
+     "blocking_hour": false
+    }
+   }
+  },
+  "meta": {
+   "window": [
+    "2026-08-24",
+    "2026-11-24"
+   ],
+   "discovery_window": [
+    "2026-11-18",
+    "2026-11-24"
+   ],
+   "lag_sec": 336,
+   "n_candidates_all": 67469,
+   "n_candidates_pre": 62187,
+   "n_candidates_disc": 5282,
+   "n_days_pre": 86,
+   "n_days_disc": 7,
+   "cutoff_kst": "2026-11-24 7h",
+   "symbols_scanned": 302,
+   "sources": [
+    "<WORKSPACE>/research/.p64_long_data/bars",
+    "<WORKSPACE>/scheduled-actions/📈-업비트-모의투자-분석/state/upbit_1m.db"
+   ],
+   "limitation": "재생은 DB에 남은 관측봉으로 후보를 재구성한다(실시간 5분 회차는 최근 15분 창만 부분 스캔하므로 재생 후보가 실시간보다 많다 — 실시간 스트림 재현은 replay_live_stream.py가 따로 맡는다). decision 지연은 라이브 GEN3 원장 634건의 중앙값 336s를 고정 적용."
+  }
+ },
+ "part1_live_stream": {
+  "rule": {
+   "version": "UP_TIME_GATE_SHADOW_V1",
+   "frozen_at_kst": "2026-11-24T07:40:00",
+   "signal": "GEN3_UP_MR120",
+   "arm_a": "baseline_no_gate",
+   "arm_b": "entry_block_0900_1300_kst",
+   "gate_basis": "entry_gate_ts=first_executable_bar_start(ceil_minute(decision))",
+   "gate_block_from": "09:00:00",
+   "gate_block_to": "13:00:00",
+   "gate_hours_kst": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "entry": "open of first bar starting at/after decision_epoch (max 300s wait)",
+   "expiry_sec": 300,
+   "hold_sec": 7200,
+   "exit": "close of last observable bar with ts <= entry_ts+hold_sec",
+   "fee_entry": 0.0005,
+   "fee_exit": 0.0005,
+   "slip_entry": 0.0005,
+   "slip_exit": 0.0005,
+   "roundtrip_cost_pct": 0.2,
+   "slots": 3,
+   "equity0": 100.0,
+   "cooldown_sec": 1800,
+   "notional_rule": "min(cash_at_entry, equity_cost/slots), fixed until exit",
+   "stress": {
+    "cost_x2_add_pct": 0.2,
+    "slip20bp_add_pct": 0.2
+   },
+   "label": "전진검증 중 · 비거래"
+  },
+  "rule_hash": "edafdcf2b7b88ff0",
+  "source": "<WORKSPACE>/scheduled-actions/📊-업비트-전진검증-채점/state/forward_trades_gen3.json",
+  "n_signals": 661,
+  "n_rows": 661,
+  "n_fillable": 561,
+  "n_expired": 100,
+  "regression": {
+   "n_entry_price_match": 554,
+   "max_entry_price_abs_diff": 0.0,
+   "n_pnl_match": 506,
+   "mean_abs_pnl_diff": 0.3229,
+   "max_abs_pnl_diff": 45.4113,
+   "note": "차이는 (a) 원장이 만기보다 이른 봉 종가로 청산한 457건의 청산규칙 차이와 (b) 원장 CLOSED_KEEP=600 절단에서 온다."
+  },
+  "A": {
+   "n_fills": 88,
+   "portfolio_return_pct": 4.8995,
+   "total_pnl": 4.8995,
+   "mean_net": 0.1699,
+   "win_rate": 0.5,
+   "realized_mdd_pct": 6.2343,
+   "gates": {
+    "slot": 473,
+    "cooldown": 0,
+    "no_cash": 0
+   }
+  },
+  "B": {
+   "n_fills": 76,
+   "portfolio_return_pct": 2.5197,
+   "total_pnl": 2.5197,
+   "mean_net": 0.105,
+   "win_rate": 0.5132,
+   "realized_mdd_pct": 5.8827,
+   "gates": {
+    "slot": 399,
+    "cooldown": 0,
+    "no_cash": 0
+   }
+  },
+  "delta_portfolio_pct": -2.3798,
+  "blocked": {
+   "n": 86,
+   "mean_net_pct": -1.357,
+   "sum_net_pct": -116.7025,
+   "win_rate": 0.2209,
+   "ci95": [
+    -1.884178,
+    -0.845075
+   ]
+  },
+  "window": [
+   "2026-11-19",
+   "2026-11-24"
+  ],
+  "label": "전진검증 중 · 비거래",
+  "caveat": "발견 구간(11-18~23). 성과 근거가 아니며, 실시간 스트림의 3슬롯 회계 대조용이다."
+ },
+ "part2": {
+  "kr_late_3way": {
+   "n": 1059,
+   "n_days": 10,
+   "A": {
+    "mean": -0.3701,
+    "sum": -391.983,
+    "win_pct": 25.7,
+    "n_trades": 1059
+   },
+   "B": {
+    "mean": 0.0,
+    "sum": 0.0,
+    "win_pct": 0.0,
+    "n_trades": 0
+   },
+   "C": {
+    "mean": -0.4369,
+    "sum": -462.725,
+    "win_pct": 28.3,
+    "n_trades": 869
+   },
+   "C_enter_rate": 0.8206,
+   "portfolio_pct": {
+    "A": -5.2436,
+    "B": 0.0,
+    "C": -4.24
+   },
+   "daily": {
+    "20767": {
+     "A": 0.881,
+     "B": 0.0,
+     "C": -2.23
+    },
+    "20768": {
+     "A": -4.239,
+     "B": 0.0,
+     "C": -14.836
+    },
+    "20769": {
+     "A": -95.411,
+     "B": 0.0,
+     "C": -182.274
+    },
+    "20770": {
+     "A": -67.713,
+     "B": 0.0,
+     "C": -74.928
+    },
+    "20773": {
+     "A": -101.936,
+     "B": 0.0,
+     "C": -87.997
+    },
+    "20774": {
+     "A": -77.607,
+     "B": 0.0,
+     "C": -75.287
+    },
+    "20775": {
+     "A": -6.978,
+     "B": 0.0,
+     "C": -10.19
+    },
+    "20776": {
+     "A": 5.214,
+     "B": 0.0,
+     "C": -3.374
+    },
+    "20777": {
+     "A": -42.845,
+     "B": 0.0,
+     "C": -11.608
+    },
+    "20780": {
+     "A": -1.348,
+     "B": 0.0,
+     "C": 0.0
+    }
+   },
+   "note": "A=즉시 진입(기존), B=14:30 이후 진입 생략(거래 0), C=다음 거래일 같은 규칙 재신호 시 진입. B·C는 진입하지 않은 신호를 0으로 두어 '알림당 순손익' 비교가 된다. 비용은 왕복 0.41%."
+  },
+  "kr_close_1520_1530": {
+   "symbol_days_in_session": 28364,
+   "no_bars_1520_1529": 28364,
+   "last_bar_at_1500": 5531,
+   "last_bar_1520_1529": 0,
+   "last_bar_at_1530": 349,
+   "max_last_tod": 56640,
+   "no_bars_1520_share_pct": 100.0,
+   "last_bar_at_1500_share_pct": 19.5,
+   "has_1530_close_share_pct": 1.2,
+   "interpretation": "수집기가 대부분 종목을 15:00 봉에서 끊는다(마지막 봉 15:00). 15:30 종가 봉은 일부 종목일에만 있어 실제 종가 체결을 데이터로 확인할 수 없는 경우가 대부분이다. 따라서 '14:50대 마지막 관측가 청산'은 시장 특성이 아니라 수집 한계이며, 15:20~15:29 부재를 수집 누락으로 단정할 근거도 없다."
+  },
+  "kr_exit_timing": {
+   "kr_s16": {
+    "n": 0
+   },
+   "kr_vcp": {
+    "n": 0
+   }
+  },
+  "us_premarket": {
+   "db": "<WORKSPACE>/scheduled-actions/🇺🇸-미국주식-패턴-분석/state/us_1m.db",
+   "symbol_days": 11423,
+   "symbol_days_with_premarket_bars": 6325,
+   "share_pct": 55.4,
+   "premarket_symboldays_all_zero_volume": 6325,
+   "premarket_zero_volume_share_pct": 100.0,
+   "premarket_vol_over_regular_median": null,
+   "verdict": "프리마켓 봉이 있어도 거래량 0 구간이 섞여 있어 '가격이 움직였다'만으로 체결 가능성을 확정할 수 없다. AUC 0.735는 예측 연구 결과로 유지하고 현 모델은 매수 추천에서 제외한다."
+  },
+  "missed_surge": {
+   "UP": {
+    "n_events": 9112,
+    "breakdown": {
+     "감시제외_평가누락": {
+      "n": 3551,
+      "share_pct": 39.0
+     },
+     "수신전_관측불가": {
+      "n": 2634,
+      "share_pct": 28.9
+     },
+     "패턴부재": {
+      "n": 2492,
+      "share_pct": 27.3
+     },
+     "포착_보유중이벤트": {
+      "n": 259,
+      "share_pct": 2.8
+     },
+     "가격이탈_이벤트전청산": {
+      "n": 176,
+      "share_pct": 1.9
+     }
+    },
+    "control": {
+     "baseline_signals": 16041,
+     "baseline_rows_all_filled": true,
+     "note": "분해는 '이벤트 직전 60분 창에 그 종목의 기존(B_GEN3) 신호가 있었는가'로 판정했다. 제81차 후보 원장의 B_GEN3 행은 체결된 진입만 담고 있어(전 행 b_filled=1) '미체결' 버킷은 이 원장으로 측정되지 않는다 — 미체결·슬롯 탈락은 UP 시간대 Shadow의 자체 원장(EXPIRED_NO_FILL·SKIP_SLOT·차단)으로 측정한다."
+    },
+    "cards_note": "CARDS 사후 +38% 같은 값을 당시 확정 가능한 수익으로 환산하지 않는다."
+   },
+   "KR": {
+    "n_events": 5885,
+    "breakdown": {
+     "감시제외_평가누락": {
+      "n": 2534,
+      "share_pct": 43.1
+     },
+     "수신전_관측불가": {
+      "n": 2088,
+      "share_pct": 35.5
+     },
+     "패턴부재": {
+      "n": 815,
+      "share_pct": 13.8
+     },
+     "포착_보유중이벤트": {
+      "n": 323,
+      "share_pct": 5.5
+     },
+     "가격이탈_이벤트전청산": {
+      "n": 125,
+      "share_pct": 2.1
+     }
+    },
+    "control": {
+     "baseline_signals": 9876,
+     "baseline_rows_all_filled": true,
+     "note": "분해는 '이벤트 직전 60분 창에 그 종목의 기존(B_GEN3) 신호가 있었는가'로 판정했다. 제81차 후보 원장의 B_GEN3 행은 체결된 진입만 담고 있어(전 행 b_filled=1) '미체결' 버킷은 이 원장으로 측정되지 않는다 — 미체결·슬롯 탈락은 UP 시간대 Shadow의 자체 원장(EXPIRED_NO_FILL·SKIP_SLOT·차단)으로 측정한다."
+    },
+    "cards_note": "CARDS 사후 +38% 같은 값을 당시 확정 가능한 수익으로 환산하지 않는다."
+   },
+   "US": {
+    "n_events": 2610,
+    "breakdown": {
+     "감시제외_평가누락": {
+      "n": 1442,
+      "share_pct": 55.2
+     },
+     "수신전_관측불가": {
+      "n": 607,
+      "share_pct": 23.3
+     },
+     "패턴부재": {
+      "n": 424,
+      "share_pct": 16.2
+     },
+     "포착_보유중이벤트": {
+      "n": 110,
+      "share_pct": 4.2
+     },
+     "가격이탈_이벤트전청산": {
+      "n": 27,
+      "share_pct": 1.0
+     }
+    },
+    "control": {
+     "baseline_signals": 4327,
+     "baseline_rows_all_filled": true,
+     "note": "분해는 '이벤트 직전 60분 창에 그 종목의 기존(B_GEN3) 신호가 있었는가'로 판정했다. 제81차 후보 원장의 B_GEN3 행은 체결된 진입만 담고 있어(전 행 b_filled=1) '미체결' 버킷은 이 원장으로 측정되지 않는다 — 미체결·슬롯 탈락은 UP 시간대 Shadow의 자체 원장(EXPIRED_NO_FILL·SKIP_SLOT·차단)으로 측정한다."
+    },
+    "cards_note": "CARDS 사후 +38% 같은 값을 당시 확정 가능한 수익으로 환산하지 않는다."
+   }
+  },
+  "reused": [
+   "research/.p81_track_c/out/cand_*_s0_*.parquet",
+   "research/.p81_track_c/out/events_*.parquet"
+  ]
+ },
+ "shadow_action": {
+  "path": "scheduled-actions/🔬-up-시간대-shadow-전진",
+  "files": {
+   "action": "action.md",
+   "check": "check.sh",
+   "runner": [
+    "runner/tg_engine.py",
+    "runner/time_gate_shadow.py",
+    "runner/RULE_v1.json"
+   ]
+  },
+  "check_test": {
+   "ok": true,
+   "code": "ok",
+   "message": "scheduled-action check scheduled-actions/🔬-up-시간대-shadow-전진 ran: quiet",
+   "data": {
+    "path": "scheduled-actions/🔬-up-시간대-shadow-전진",
+    "outcome": "quiet",
+    "exit_code": 1,
+    "stdout": "ok ticks=tick-1795474582 signals=18 open=6 closed=0 blocked=0 queued=1 equity A=0.0% B=0.0%\n",
+    "stderr_tail": ""
+   }
+  },
+  "state": {
+   "meta": {
+    "init_at": "1795473614",
+    "cursor": "1795474508"
+   },
+   "signals": 18,
+   "orders_by_arm_state": [
+    {
+     "arm": "A",
+     "state": "OPEN",
+     "n": 3
+    },
+    {
+     "arm": "A",
+     "state": "SKIP_SLOT",
+     "n": 2
+    },
+    {
+     "arm": "B",
+     "state": "OPEN",
+     "n": 3
+    },
+    {
+     "arm": "B",
+     "state": "SKIP_SLOT",
+     "n": 2
+    }
+   ],
+   "blocks": [
+    0,
+    0
+   ],
+   "ticks": [
+    4,
+    1795473614,
+    1795474582
+   ],
+   "notify": {
+    "n": 1,
+    "sent": 0,
+    "queued": 1
+   },
+   "last_tick": [
+    {
+     "tick_id": "tick-1795474582",
+     "run_at": 1795474582,
+     "n_new": 6,
+     "fill_a": 0,
+     "fill_b": 0,
+     "settled": 0,
+     "blocked": 0,
+     "pending": 12,
+     "expired": 0,
+     "src_age": 74,
+     "eq_a": 0.0,
+     "eq_b": 0.0
+    },
+    {
+     "tick_id": "tick-1795474482",
+     "run_at": 1795474482,
+     "n_new": 0,
+     "fill_a": 0,
+     "fill_b": 0,
+     "settled": 0,
+     "blocked": 0,
+     "pending": 0,
+     "expired": 0,
+     "src_age": 290,
+     "eq_a": 0.0,
+     "eq_b": 0.0
+    },
+    {
+     "tick_id": "tick-1795474413",
+     "run_at": 1795474413,
+     "n_new": 12,
+     "fill_a": 3,
+     "fill_b": 3,
+     "settled": 0,
+     "blocked": 0,
+     "pending": 14,
+     "expired": 0,
+     "src_age": 221,
+     "eq_a": 0.0,
+     "eq_b": 0.0
+    },
+    {
+     "tick_id": "tick-1795473614",
+     "run_at": 1795473614,
+     "n_new": 0,
+     "fill_a": 0,
+     "fill_b": 0,
+     "settled": 0,
+     "blocked": 0,
+     "pending": 0,
+     "expired": 0,
+     "src_age": 12,
+     "eq_a": 0.0,
+     "eq_b": 0.0
+    }
+   ]
+  },
+  "register_command": "scheduled-action register \"scheduled-actions/🔬-up-시간대-shadow-전진\"",
+  "register_note": "등록 직후 첫 회차는 GEN3 원장의 신규 신호부터 처리한다(과거 신호 소급 체결 없음)."
+ },
+ "verification": {
+  "n_tests": 20,
+  "n_pass": 20,
+  "n_fail": 0,
+  "result": "PASS",
+  "path": "research/test_results/verify_p82_track_c_20261124.json"
+ },
+ "artifacts": {
+  "report": "research/reports/gpt_82nd_track_c_20261124.md",
+  "eval_json": "research/evaluation_summaries/gpt_82nd_track_c_20261124.json",
+  "replay": "<WORKSPACE>/research/.evo_20261124_track2/shadow/out/replay_up_gate.json",
+  "live_stream": "<WORKSPACE>/research/.evo_20261124_track2/shadow/out/replay_live_stream.json",
+  "p2": "<WORKSPACE>/research/.evo_20261124_track2/out/p2_kr_us_missed.json",
+  "rule": "<WORKSPACE>/research/.evo_20261124_track2/shadow/RULE_v1.json"
+ }
+}

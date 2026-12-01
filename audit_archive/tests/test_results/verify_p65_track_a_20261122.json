@@ -1,0 +1,320 @@
+{
+ "built_kst": "2026-11-22T22:39:49+09:00",
+ "finished_kst": "2026-11-22T22:39:58+09:00",
+ "summary": "16/16 PASS",
+ "checks": [
+  {
+   "id": "V01_has_next_removed",
+   "result": "PASS",
+   "detail": {
+    "교정후_후보중_has_next0_행": 503039,
+    "교정전_후보": 1311293,
+    "교정후_d194_후보": 1759711,
+    "비율_in_after": 0.2859,
+    "64차_제외행_효과": {
+     "rows_total": 1759711,
+     "share_has_next_false": 0.2859,
+     "share_gap0": 0.7194,
+     "share_gap1": 0.1298,
+     "share_gap_gt1": 0.1508,
+     "event5_120_has_next_true": 0.0603,
+     "event5_120_has_next_false": 0.0237,
+     "net21_has_next_true": -0.5594,
+     "net21_has_next_false": -0.5965,
+     "n_has_next_false": 503039
+    },
+    "판단": "미래 봉 존재 여부를 후보 선정에 쓰지 않는다. 64차가 버린 무다음봉 후보의 사건률이 유의하게 낮다."
+   }
+  },
+  {
+   "id": "V02_causal_lowvol_threshold",
+   "result": "PASS",
+   "detail": {
+    "표본_재계산": [
+     {
+      "day": "20261013",
+      "recomputed": 0.0004,
+      "used": 0.0004
+     },
+     {
+      "day": "20261023",
+      "recomputed": 0.0004,
+      "used": 0.0004
+     },
+     {
+      "day": "20261102",
+      "recomputed": 0.0004,
+      "used": 0.0004
+     },
+     {
+      "day": "20261112",
+      "recomputed": 0.0004,
+      "used": 0.0004
+     },
+     {
+      "day": "20261120",
+      "recomputed": 0.0004,
+      "used": 0.0004
+     }
+    ],
+    "OOS_q20_구간전체": 0.0004,
+    "OOS_q20_인과_확장": [
+     0.0004,
+     0.0004
+    ],
+    "OOS_q20_인과_이동7일": [
+     0.0004,
+     0.0005
+    ],
+    "S4_비중_전체분위": 0.2001,
+    "S4_비중_인과": 0.1105,
+    "판단": "문턱은 해당 시점 이전 데이터만으로 계산한다(확장·이동 7일 모두 기록)."
+   }
+  },
+  {
+   "id": "V03_receive_at_separated",
+   "result": "PASS",
+   "detail": {
+    "n_pred": 33724,
+    "observed": 8664,
+    "assumed": 25060,
+    "최신봉_지연_최소초": 60.0,
+    "실측수신_지연_최소초": 0.0,
+    "실측수신_지연_중앙초": 51.0,
+    "수신시각_통계(전체수집기)": {
+     "n": 256878,
+     "p50_s": 194.0,
+     "p90_s": 553.0,
+     "share_gt_60s": 0.8542,
+     "share_gt_300s": 0.2259
+    },
+    "판단": "모든 예측은 결정시점 이전에 마감·수신된 봉만 사용한다. 90일 공식 데이터 구간은 REPLAY_DELAY_ASSUMED=194초로 명시."
+   }
+  },
+  {
+   "id": "V04_ledger_integrity",
+   "result": "PASS",
+   "detail": {
+    "root_events": 1205,
+    "distinct": 1205,
+    "고아추천": 0,
+    "고아예측": 0,
+    "회차별_예측수_분포": [
+     [
+      4,
+      8431
+     ]
+    ],
+    "상태전이_위반": 0,
+    "NEW_중복": 0,
+    "판단": "모든 회차는 기간별 4개 예측을 별도 저장하고, 상태 전이는 직전 회차와 일치한다."
+   }
+  },
+  {
+   "id": "V05_full_tracking_72h",
+   "result": "PASS",
+   "detail": {
+    "72h_결과": {
+     "CONFIRMED_72H": 2785,
+     "PENDING_72H": 5646
+    },
+    "DROPPED_추적": {
+     "CONFIRMED_72H": 364,
+     "PENDING_72H": 841
+    },
+    "PENDING_행": 7762,
+    "PENDING_은_데이터끝_이후": 7762,
+    "판단": "72h 미확정 예측은 실패가 아니라 평가 대기(PENDING)로 보존한다. DROPPED 이후에도 최초 포착+72h까지 추적한다."
+   }
+  },
+  {
+   "id": "V06_outcome_recompute",
+   "result": "PASS",
+   "detail": {
+    "표본": 40,
+    "불일치": 0,
+    "최대차(%p)": 0.0,
+    "판단": "원장 사후 성과를 원시 1분봉 단순 스캔으로 독립 재계산해 대조(진입가=r.fill_px)."
+   }
+  },
+  {
+   "id": "V07_uncalibrated_label",
+   "result": "PASS",
+   "detail": {
+    "상태분포": {
+     "RESEARCH_UNCALIBRATED": 33724
+    },
+    "근거_없는_행": 0,
+    "판단": "검증되지 않은 확률은 임의의 확정 숫자로 표기하지 않고 RESEARCH_UNCALIBRATED + 보정표 근거를 함께 남긴다."
+   }
+  },
+  {
+   "id": "V08_multihorizon_label_recompute",
+   "result": "PASS",
+   "detail": {
+    "비교": 30,
+    "불일치": 0,
+    "판단": "2h/72h +5% 도달 라벨을 원시 봉에서 독립 재계산"
+   }
+  },
+  {
+   "id": "V09_model_auc_reproduce",
+   "result": "PASS",
+   "detail": {
+    "재계산_AUC_OOS(부분표본)": 0.7135,
+    "기록_AUC_OOS": 0.712,
+    "표본": 60000,
+    "판단": "저장 모델로 OOS AUC를 다시 계산해 기록과 일치."
+   }
+  },
+  {
+   "id": "V10_ops_boundary",
+   "result": "PASS",
+   "detail": {
+    "위반": [],
+    "예약_액션_수": 13,
+    "운영DB_접근": "sqlite3 mode=ro (bar_receipts 읽기만)",
+    "판단": "자동주문·신규예약·운영 DB 쓰기 0. 신규 파일은 research/p65_*.py 뿐."
+   }
+  },
+  {
+   "id": "V11_file_boundary",
+   "result": "PASS",
+   "detail": {
+    "64차_원본_mtime": {
+     "p64_track_b_research.py": "21:46:48",
+     "p64_track_b_long_data.py": "21:18:05",
+     "p64_track_a_engine_audit.py": "21:07:52",
+     "p64_common_engine.py": "20:56:05"
+    },
+    "p64_track_b_파일수": 13,
+    "판단": "64차 원본·트랙B 산출은 21:50 이전 그대로이며 손대지 않았다."
+   }
+  },
+  {
+   "id": "V12_pending_vs_confirmed",
+   "result": "PASS",
+   "detail": {
+    "CONFIRMED_인데_데이터끝_넘김": 0,
+    "PENDING_정의일치": 7762,
+    "PENDING_총": 7762
+   }
+  },
+  {
+   "id": "V13_retention",
+   "result": "PASS",
+   "detail": {
+    "retention": {
+     "72h": [
+      865,
+      6507,
+      22636
+     ],
+     "7d": [
+      1440,
+      9636,
+      33724
+     ],
+     "30d": [
+      1440,
+      9636,
+      33724
+     ],
+     "90d": [
+      1440,
+      9636,
+      33724
+     ],
+     "all": [
+      1440,
+      9636,
+      33724
+     ]
+    },
+    "전체_추천": 9636,
+    "전체_예측": 33724,
+    "판단": "전 기간 보존 + 72h/7d/30d/90d/전체 창별 조회. 재생이 5일이라 30d·90d 창은 아직 7d와 같다."
+   }
+  },
+  {
+   "id": "V14_display_fields",
+   "result": "PASS",
+   "detail": {
+    "누락": [],
+    "표본": {
+     "market": "KRW-CASHCAT",
+     "first_seen_kst": "2026-11-17T09:00:00+09:00",
+     "first_price": 70.4,
+     "price": 70.4,
+     "horizon_min": 120,
+     "p_up5": 0.5990108658845558,
+     "p_up10": 0.28259163661927383,
+     "p_up20": 0.006271291537614367,
+     "exp_mfe_pct": 7.138230094295266,
+     "exp_end_ret_pct": 1.2100553877470015,
+     "exp_mae_pct": -3.205354999034229,
+     "p_down_first": 0.31941324106865926,
+     "t_hit_p25_min": 19,
+     "t_hit_p50_min": 42,
+     "t_hit_p75_min": 66,
+     "exp_net_end_pct": 0.6940553877470015,
+     "conf_score": 86.6,
+     "calib_status": "RESEARCH_UNCALIBRATED",
+     "latest_bar_kst": "2026-11-17T08:56:00+09:00",
+     "bar_receive_kst": "2026-11-17T08:59:14+09:00",
+     "data_lag_sec": 240,
+     "receive_at_source": "ASSUMED_194S",
+     "cur_gain_pct": 0.9943181818181657,
+     "peak_gain_pct": 1.7045454545454364,
+     "worst_gain_pct": 0.14204545454543638,
+     "target_hit": 0,
+     "status": "NEW"
+    },
+    "판단": "GPT 요구 표시항목(확률·상승폭·도달시간·하락위험·비용후수익·신뢰도·수신시각·지연) 전부 원장에서 조회 가능."
+   }
+  },
+  {
+   "id": "V15_before_after_table",
+   "result": "PASS",
+   "detail": {
+    "before_event5_auc": 0.8528,
+    "after194_event5_auc": 0.8501,
+    "before_profit_auc": 0.5384,
+    "after194_profit_auc": 0.5368,
+    "before_net21": -0.5498,
+    "after194_net21": -0.5553,
+    "판단": "교정 후에도 64차의 결론(사건 예측 강함·수익 예측 약함·비용 후 음수)이 유지되는지 직접 비교."
+   }
+  },
+  {
+   "id": "V16_report_numbers",
+   "result": "PASS",
+   "detail": {
+    "대조": [
+     [
+      "rounds",
+      1440,
+      true
+     ],
+     [
+      "root_events",
+      1205,
+      true
+     ],
+     [
+      "predictions",
+      33724,
+      true
+     ],
+     [
+      "rec_hit5_1440",
+      0.7298,
+      true
+     ]
+    ],
+    "평가요약_존재": true,
+    "판단": "보고서·평가요약·원장/요약 JSON의 숫자가 일치."
+   }
+  }
+ ]
+}

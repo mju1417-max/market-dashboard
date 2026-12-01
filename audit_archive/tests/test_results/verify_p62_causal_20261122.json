@@ -1,0 +1,223 @@
+{
+ "verified_kst": "2026-11-22T18:18:27+09:00",
+ "n_tests": 12,
+ "n_pass": 12,
+ "all_pass": true,
+ "results": [
+  {
+   "test": "V1 특징 패리티(62 vs 61 공유 틱)",
+   "pass": true,
+   "detail": {
+    "common_ticks": 3833,
+    "max_abs_diff": {
+     "r5": 0.0,
+     "r15": 0.0,
+     "r30": 0.0,
+     "tvx": 0.0,
+     "fill60": 0.0,
+     "supdist30": 0.0,
+     "hl15": 0.0,
+     "disthi60": 0.0,
+     "ma_ratio": 0.0
+    }
+   }
+  },
+  {
+   "test": "V2 WATCH 무변경 재현(61차 기록 일치)",
+   "pass": true,
+   "detail": {
+    "VAL_n": 123,
+    "VAL_prec": 0.2033,
+    "OOS_n": 354,
+    "OOS_prec": 0.2373,
+    "p61_OOS_n": 58
+   }
+  },
+  {
+   "test": "V3 미래정보 정적 검사(실행 경로)",
+   "pass": true,
+   "detail": {
+    "functions": [
+     "build_signals",
+     "gate_mask",
+     "first_fire",
+     "run_portfolio"
+    ],
+    "forbidden_tokens_found": [],
+    "measure_called_after_decision": true,
+    "episodes_used_only_in": [
+     "_legacy_dedup(대조 전용)",
+     "stage_watch_quality(진단)",
+     "stage_prep(라벨 생성)"
+    ]
+   }
+  },
+  {
+   "test": "V4 미래정보 실행 감사(파일·텐서 접근)",
+   "pass": true,
+   "detail": {
+    "n_signals_replayed": 61,
+    "tensor_keys_read": [
+     "disthi60",
+     "dr15",
+     "dt_min",
+     "fill60",
+     "hl15",
+     "hl30",
+     "mk",
+     "p_watch",
+     "r15",
+     "r30",
+     "r5",
+     "rs_pct15",
+     "rsi",
+     "supdist30",
+     "t",
+     "tvx",
+     "tvx_ratio"
+    ],
+    "files_read": [],
+    "forbidden_keys": [],
+    "episodes_files": [],
+    "evaluate_stage_audit": {
+     "files_read_during_selection": [],
+     "tensor_keys_read": [
+      "disthi60",
+      "dr15",
+      "dt_min",
+      "fill60",
+      "hl15",
+      "hl30",
+      "mk",
+      "p_watch",
+      "r15",
+      "r30",
+      "r5",
+      "rs_pct15",
+      "rsi",
+      "supdist30",
+      "t",
+      "tvx",
+      "tvx_ratio"
+     ],
+     "episodes_json_read": false,
+     "forbidden_keys_read": []
+    }
+   }
+  },
+  {
+   "test": "V5 인과 절단 재계산(틱까지 자른 봉)",
+   "pass": true,
+   "detail": {
+    "compared": 64,
+    "max_abs_diff": 1.0990891352591348e-07,
+    "note": "틱 이후 봉을 제거하고 재계산한 특징 = 저장 특징(미래봉 미사용 증명)"
+   }
+  },
+  {
+   "test": "V6 시간정합(판단→진입+5분→청산)",
+   "pass": true,
+   "detail": {
+    "n_trades": 403,
+    "bad_time": [],
+    "curve_order_issue": [],
+    "rule": "같은 시각이면 exit_at<=entry_at 청산을 먼저 처리(원장 재생 V7에서 확인)"
+   }
+  },
+  {
+   "test": "V7 단일원장 정합(재생·차단사유·성숙)",
+   "pass": true,
+   "detail": {
+    "equity_mismatch": [],
+    "reconciliation_issue": [],
+    "n_executed_rows": 403,
+    "n_blocked_rows": 69
+   }
+  },
+  {
+   "test": "V8 성숙/중도절단 판정",
+   "pass": true,
+   "detail": {
+    "synthetic_late_h120": "censored_data_end",
+    "ledger_censored_by_status": {
+     "mature": 0,
+     "censored_data_end": 0,
+     "censored_data_gap": 0
+    },
+    "note": "지평별 개별 판정 · 미성숙은 통계에서 제외하고 censored 로 기록"
+   }
+  },
+  {
+   "test": "V9 동결 무결성·Shadow 시각",
+   "pass": true,
+   "detail": {
+    "spec_sha256_match": true,
+    "frozen_kst": "2026-11-22T17:19:20+09:00",
+    "n_shadow_polls": 12,
+    "all_polls_after_freeze": true,
+    "window_upper_bound_ok": true,
+    "first_poll": "2026-11-22 17:20",
+    "last_poll": "2026-11-22 18:15"
+   }
+  },
+  {
+   "test": "V10 보호파일 무변경(61차·동결 WATCH)",
+   "pass": true,
+   "detail": {
+    "files": {
+     "entry_spec.json": {
+      "mtime_kst": "2026-11-22 16:53",
+      "older_than_prep": true
+     },
+     "compare.json": {
+      "mtime_kst": "2026-11-22 16:53",
+      "older_than_prep": true
+     },
+     "trades_ledger.json": {
+      "mtime_kst": "2026-11-22 16:53",
+      "older_than_prep": true
+     },
+     "frozen_watch_p61.json": {
+      "mtime_kst": "2026-11-22 16:45",
+      "older_than_prep": true
+     },
+     "p61_track_b_entry_redesign.py": {
+      "mtime_kst": "2026-11-22 16:51",
+      "older_than_prep": true
+     }
+    },
+    "frozen_watch_sha256_now": "a337387448fd8b86d782b9eaaaee1b179f22a418e59556ee51aceed71f3a7b43",
+    "frozen_watch_sha256_prep": "a337387448fd8b86d782b9eaaaee1b179f22a418e59556ee51aceed71f3a7b43",
+    "db_mode": "mode=ro",
+    "db_max_ts_kst": "2026-11-22 17:15"
+   }
+  },
+  {
+   "test": "V11 주문·REST·SQL쓰기 부재",
+   "pass": true,
+   "detail": {
+    "order_tokens_found": [],
+    "sql_write_found": [],
+    "ro_reads": true
+   }
+  },
+  {
+   "test": "V12 감사 ZIP 무결성",
+   "pass": true,
+   "detail": {
+    "zip": "p62_independent_audit_package_20261122.zip",
+    "n_members": 32,
+    "manifests_ok": true,
+    "issues": [],
+    "note": "패키지 자체 해시는 보고서·MANIFEST에 기록(재패키징 시 순환 방지)"
+   }
+  }
+ ],
+ "context": {
+  "spec_sha256": "03084956e5a9f8c08523f4e51f69afd1ce800ee23697ec9c35aca9074649a58c",
+  "frozen_kst": "2026-11-22T17:19:20+09:00",
+  "data_cutoff_kst": "2026-11-22 17:15",
+  "n_candidates": 887,
+  "variant": "V0_p61_frozen"
+ }
+}

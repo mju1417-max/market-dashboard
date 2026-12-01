@@ -1,0 +1,251 @@
+{
+ "generated_at_kst": "2026-11-24",
+ "track": "p82_track_c",
+ "n_tests": 20,
+ "n_pass": 20,
+ "n_fail": 0,
+ "result": "PASS",
+ "rule": {
+  "version": "UP_TIME_GATE_SHADOW_V1",
+  "hash": "edafdcf2b7b88ff0"
+ },
+ "tests": [
+  {
+   "id": "T1",
+   "test": "동결 규칙 파일(RULE_v1.json) == 코드 상수, 해시 일치",
+   "result": "PASS",
+   "detail": {
+    "hash": "edafdcf2b7b88ff0",
+    "version": "UP_TIME_GATE_SHADOW_V1"
+   }
+  },
+  {
+   "id": "T2",
+   "test": "게이트 경계 8사례(09:00 이상 ~ 13:00 미만 차단)",
+   "result": "PASS",
+   "detail": {
+    "08:59:00 확정": {
+     "allow": true,
+     "want": true
+    },
+    "08:59:30 확정(→09:00 실행)": {
+     "allow": false,
+     "want": false
+    },
+    "09:00:00": {
+     "allow": false,
+     "want": false
+    },
+    "09:00:01": {
+     "allow": false,
+     "want": false
+    },
+    "12:59:00": {
+     "allow": false,
+     "want": false
+    },
+    "12:59:59 확정(→13:00 실행)": {
+     "allow": true,
+     "want": true
+    },
+    "13:00:00": {
+     "allow": true,
+     "want": true
+    },
+    "13:00:30": {
+     "allow": true,
+     "want": true
+    }
+   }
+  },
+  {
+   "id": "T3",
+   "test": "차단 판정은 실제 진입 가능 시각 기준(신호 시각 아님)",
+   "result": "PASS",
+   "detail": {
+    "sig_1248_gate": 1795405740,
+    "sig_0859_gate": 1795392000,
+    "sig_1310_gate": 1795407000
+   }
+  },
+  {
+   "id": "T4",
+   "test": "예약 러너가 연구 폴더와 바이트 동일(과거 재생·실시간 같은 함수)",
+   "result": "PASS",
+   "detail": {
+    "engine": "34a0f32593d8",
+    "runner": "34a0f32593d8"
+   }
+  },
+  {
+   "id": "T5",
+   "test": "체결봉은 decision 이후 시작·300초 이내",
+   "result": "PASS",
+   "detail": {
+    "checked": 349,
+    "violations": []
+   }
+  },
+  {
+   "id": "T6",
+   "test": "청산=만기 이전 마지막 관측봉(사후 연장·임의봉 없음)",
+   "result": "PASS",
+   "detail": {
+    "checked": 190,
+    "violations": []
+   }
+  },
+  {
+   "id": "T7",
+   "test": "비용 왕복 0.20%만 1회 — 원장 손익 독립 재계산",
+   "result": "PASS",
+   "detail": {
+    "checked": 150,
+    "max_abs_diff": 0.0005
+   }
+  },
+  {
+   "id": "T8",
+   "test": "3슬롯 초과 없음·현금 음수 없음·손익 합계 일치",
+   "result": "PASS",
+   "detail": {
+    "n": 566,
+    "max_open": 3,
+    "total_pnl": 25.8802,
+    "recomputed": 25.880201,
+    "cash": 125.8802
+   }
+  },
+  {
+   "id": "T9",
+   "test": "차단이 슬롯을 비워 뒤 신호가 들어오는 구성 변화 재현",
+   "result": "PASS",
+   "detail": {
+    "A_enter": 2897,
+    "B_enter": 2473,
+    "A_slot_skipped": 53029,
+    "B_slot_skipped": 37845,
+    "A_slot_skipped_but_B_entered": 1205,
+    "B_slot_skipped_but_A_entered": 1115,
+    "note": "같은 신호라도 슬롯이 비는 순간에 따라 어느 팔이 잡는지가 달라진다(체결분 삭제 방식 아님)"
+   }
+  },
+  {
+   "id": "T10",
+   "test": "플라시보 24창 산출·09~13 순위 기록",
+   "result": "PASS",
+   "detail": {
+    "n_better": 12,
+    "n_windows": 24,
+    "median": 4.4318,
+    "target": 3.5238
+   }
+  },
+  {
+   "id": "T11",
+   "test": "실시간 원장과 진입가 회귀(완전 일치)",
+   "result": "PASS",
+   "detail": {
+    "match": 554,
+    "max_diff": 0.0,
+    "n_sig": 661
+   }
+  },
+  {
+   "id": "T12",
+   "test": "Shadow 드라이런 — A체결·B차단·중복 0",
+   "result": "PASS",
+   "detail": {
+    "fills1": 2,
+    "blocked1": 2,
+    "open": 2,
+    "blocks": 2,
+    "dup": 0,
+    "second_tick_fills": 0
+   }
+  },
+  {
+   "id": "T13",
+   "test": "늦게 도착한 신호 소급 체결 금지(관측 유예 초과는 EXPIRED)",
+   "result": "PASS",
+   "detail": {
+    "fills": 6,
+    "retro_fills": 0,
+    "expired": 4,
+    "pending": 474
+   }
+  },
+  {
+   "id": "T14",
+   "test": "차단 신호의 사후 대조 손익 측정",
+   "result": "PASS",
+   "detail": {
+    "measured": 2,
+    "blocks_measured": 2
+   }
+  },
+  {
+   "id": "T15",
+   "test": "원천(1분봉 DB·GEN3 원장) 쓰기 없음 — 읽기 전용 연결만",
+   "result": "PASS",
+   "detail": {
+    "db_sha": "8d71083e42aec131",
+    "ledger_sha": "1521d33c6c148d4c",
+    "note": "해시는 이번 검증 시점 기록(원천은 수집기가 계속 갱신한다)"
+   }
+  },
+  {
+   "id": "T16",
+   "test": "경계·체결·청산 단위시험",
+   "result": "PASS",
+   "detail": {
+    "n": 10,
+    "n_pass": 10
+   }
+  },
+  {
+   "id": "T17",
+   "test": "scheduled-action check 통과(quiet)",
+   "result": "PASS",
+   "detail": {
+    "outcome": "quiet",
+    "exit_code": 1,
+    "stdout": "ok ticks=tick-1795474582 signals=18 open=6 closed=0 blocked=0 queued=1 equity A=0.0% B=0.0%\n"
+   }
+  },
+  {
+   "id": "T18",
+   "test": "재생 창·거래일·후보 수 기록(발견 구간 분리)",
+   "result": "PASS",
+   "detail": {
+    "cutoff": "2026-11-24 7h",
+    "pre_days": 86,
+    "disc_days": 7,
+    "cand_pre": 62187,
+    "cand_disc": 5282
+   }
+  },
+  {
+   "id": "T19",
+   "test": "모든 산출물이 '전진검증 중 · 비거래'로만 표기",
+   "result": "PASS",
+   "detail": {
+    "label": "전진검증 중 · 비거래"
+   }
+  },
+  {
+   "id": "T20",
+   "test": "2부(KR 3종·15:30·US 프리마켓·미포착 분해) 산출물 합계 일치",
+   "result": "PASS",
+   "detail": {
+    "events": {
+     "UP": 9112,
+     "KR": 5885,
+     "US": 2610
+    },
+    "kr_late_n": 1059,
+    "kr_close": 1.2
+   }
+  }
+ ]
+}
