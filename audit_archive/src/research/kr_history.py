@@ -30,7 +30,7 @@ from pathlib import Path
 os.environ.setdefault("SQLITE_TMPDIR", "<WORKSPACE>/.sqltmp")
 Path("<WORKSPACE>/.sqltmp").mkdir(parents=True, exist_ok=True)
 
-ROOT = Path("<WORKSPACE>")
+ROOT = Path("/workspace")
 STATE = ROOT / "scheduled-actions" / "🇰🇷-한국주식-패턴-분석" / "state"
 LIVE = STATE / "kr_1m.db"
 ARCHIVE_DIR = STATE / "archive"

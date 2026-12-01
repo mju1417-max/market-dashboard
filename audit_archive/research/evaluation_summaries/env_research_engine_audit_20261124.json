@@ -41,7 +41,7 @@
    "RLIMIT_STACK_bytes": 8388608
   },
   "disk": {
-   "workspace_mount": "virtiofs (rw, <WORKSPACE>)",
+   "workspace_mount": "virtiofs (rw, /workspace)",
    "workspace_used_gb": 34,
    "usr_overlay_gb": [
     2.0,
@@ -356,7 +356,7 @@
     "version": "3.1.1"
    }
   ],
-  "user_site": "<WORKSPACE>/.local/lib/python3.12/site-packages (ENABLE_USER_SITE=True, HOME=<WORKSPACE>)",
+  "user_site": "<WORKSPACE>/.local/lib/python3.12/site-packages (ENABLE_USER_SITE=True, HOME=/workspace)",
   "system_site": "/usr/local/lib/python3.12/site-packages (읽기전용, 쓰기 시도 시 errno 30)",
   "no_externally_managed_marker": true,
   "pip_default_behaviour": "일반 `pip install`은 시스템 경로가 RO이므로 자동으로 user-site(<WORKSPACE>/.local)에 설치됨(시험: gplearn 설치 위치 확인 후 제거)"
@@ -788,7 +788,7 @@
   }
  },
  "persistence": {
-  "writable_only": "<WORKSPACE> (virtiofs rw, 영속) · /tmp (tmpfs 128MB, 휘발) · /dev/shm (tmpfs 64MB, 휘발) — /usr·/etc·<WORKSPACE>/memory는 쓰기 불가(RO 또는 권한 거부)",
+  "writable_only": "/workspace (virtiofs rw, 영속) · /tmp (tmpfs 128MB, 휘발) · /dev/shm (tmpfs 64MB, 휘발) — /usr·/etc·<WORKSPACE>/memory는 쓰기 불가(RO 또는 권한 거부)",
   "memory_ro": true,
   "system_site_ro": true,
   "evidence": [
@@ -797,12 +797,12 @@
    "11-16 데이터/스크립트 전부 잔존",
    "34GB 사용 중"
   ],
-  "conclusion": "설치 가능한 곳이 <WORKSPACE> 뿐이고 그곳이 영속 볼륨이므로 패키지·데이터는 재시작/업데이트에도 보존된다(시스템 경로 설치는 애초에 불가)"
+  "conclusion": "설치 가능한 곳이 /workspace 뿐이고 그곳이 영속 볼륨이므로 패키지·데이터는 재시작/업데이트에도 보존된다(시스템 경로 설치는 애초에 불가)"
  },
  "unverifiable": [
   "플랫폼 사용량(크레딧) 미터의 실제 차감 단위·집계 시점 — 샌드박스에서 계정 API/로그 접근 불가",
   "AI 추론 1회당 과금량과 Python 실행 1회당 과금량의 정확한 수치",
-  "컨테이너 재시작·앱 업데이트 시점의 <WORKSPACE> 마운트 유지 여부(직접 재시작 불가, 간접 증거만)",
+  "컨테이너 재시작·앱 업데이트 시점의 /workspace 마운트 유지 여부(직접 재시작 불가, 간접 증거만)",
   "예약 실행(check.sh)이 띄운 자식 프로세스가 실행 종료 후에도 사는지(예약 정의 변경 금지로 시험 불가)",
   "subagent 전용 shell의 타임아웃 — 동일 하네스로 추정(60/300s)하나 별도 실측 없음",
   "xgboost·catboost·pyqlib·nautilus_trader·tsfresh의 실제 학습/백테스트 성능"

@@ -381,7 +381,7 @@ title: "📊 제95차 — P91 수신·판단·진입 재계산 · UP 추가 7건
 ### 5.3 재현
 
 ```bash
-cd <WORKSPACE>
+cd /workspace
 python3 research/.p95/p91_recompute.py     # P91 재계산(공개 API 봉 보충) — 보충량에 따라 수 분
 python3 research/.p95/exit_study.py        # 청산 대안 4구성 × 1,451건 — 약 1분
 python3 research/.p95/build_data.py        # 백데이터 JSON 생성 — 즉시

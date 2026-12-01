@@ -107,7 +107,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-ROOT = Path("<WORKSPACE>")
+ROOT = Path("/workspace")
 sys.path.insert(0, str(ROOT / "research"))
 KST = timezone(timedelta(hours=9))
 
@@ -1681,8 +1681,33 @@ def alert_candidate(con, *, market, symbol, symbol_name, rec_id, tier, recv_ts, 
                                     downside_pct=items.get("downside_risk_pct"),
                                     gate_failing=(gate or {}).get("failing"),
                                     alert=alert_snap), ensure_ascii=False)))
+    # 발송 시점 예측값을 불변 원장에 고정(예측 성능 평가의 입력). 실패해도 발송은 그대로 진행.
+    _forecast_ledger_hook(alert=alert_snap, rec_id=rec_id, market=market, symbol=symbol,
+                          symbol_name=symbol_name, strategy=items.get("strategy"),
+                          decision_ts=decision_ts, event_key=key, send_state=state, tier=tier)
     return dict(out, stage=stage, state=state, sent=sent, block=block,
                 server_ts=srv_ts, message_id=msg_id)
+
+
+def _forecast_ledger_hook(*, alert, rec_id, market, symbol, symbol_name, strategy, decision_ts,
+                          event_key, send_state, tier):
+    """발송 시점 예측값을 **변경 불가능 원장**(research/forecast_ledger.py)에 고정한다.
+
+    왜: `exp_rise_pct`·`pred_prob` 가 본문에 찍혔다고 예측이 검증된 것은 아니다. 발송 스냅숏과
+    같은 값을 append-only 원장(해시 사슬)에 남겨, 나중에 값이 바뀌지 않았음을 확인하고
+    `research/forecast_eval.py` 가 실제 결과와 대조할 수 있게 한다.
+    **어떤 경우에도 예외를 올리지 않는다** — 원장 쓰기 실패가 발송·rec_live.db 기록을 깨면 안 된다.
+    """
+    try:
+        import forecast_ledger as FLE
+        FLE.hook_precursor(alert, rec_id=rec_id, market=market, symbol=str(symbol),
+                           symbol_name=symbol_name, strategy=strategy, decision_ts=decision_ts,
+                           event_key=event_key, send_state=send_state, tier=tier)
+    except Exception as exc:  # noqa: BLE001
+        try:
+            print("[forecast_ledger] hook skip: %s:%s" % (type(exc).__name__, exc), file=sys.stderr)
+        except Exception:
+            pass
 
 
 def find_precursor(con, market, symbol, before_ts, max_age_sec=6 * 3600):
@@ -2668,6 +2693,11 @@ def selftest(tmpdir=None):
     cfg["markets"] = {m: dict(enabled=True, min_jump_pct=5.0) for m in MARKETS}
     real_observe = globals()["observe_now"]
     global_obs = {}
+    # 모의 회귀가 **실제 예측 원장**을 오염시키지 않도록 경로를 임시로 돌린다(2026-12-01).
+    saved_ledger_env = {k: os.environ.get(k) for k in
+                        ("FORECAST_LEDGER_PATH", "FORECAST_LEDGER_ERROR_PATH")}
+    os.environ["FORECAST_LEDGER_PATH"] = str(tmp / "forecast_ledger_test.jsonl")
+    os.environ["FORECAST_LEDGER_ERROR_PATH"] = str(tmp / "forecast_ledger_errors_test.jsonl")
 
     def fake_observe(market, symbols, timeout=4.0):
         return {s: global_obs[s] for s in symbols if s in global_obs}
@@ -3348,6 +3378,11 @@ def selftest(tmpdir=None):
             t["lines"][0][:120])
     finally:
         globals()["observe_now"] = real_observe
+        for _k, _v in saved_ledger_env.items():
+            if _v is None:
+                os.environ.pop(_k, None)
+            else:
+                os.environ[_k] = _v
         os.environ.pop("REC_SURGE_ALERT_NO_SEND", None)
         reset_sender()
         SURGE_FILES = saved_files

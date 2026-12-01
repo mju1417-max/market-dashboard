@@ -34,7 +34,7 @@ from collections import deque
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-ROOT = Path("<WORKSPACE>")
+ROOT = Path("/workspace")
 sys.path.insert(0, str(ROOT / "research"))
 import rec_lifecycle as L  # noqa: E402
 

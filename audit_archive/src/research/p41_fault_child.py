@@ -20,7 +20,7 @@ import signal
 import sys
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 sys.path.insert(0, str(WS / "research"))
 
 import generation_rotation as GR          # noqa: E402

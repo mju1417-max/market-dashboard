@@ -7,7 +7,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 KST = dt.timezone(dt.timedelta(hours=9))
 LEDGER = WS / "scheduled-actions/🔬-자가발전-패턴-연구/state/knowledge.db"
 KR_DB = WS / "scheduled-actions/🇰🇷-한국주식-패턴-분석/state/kr_1m.db"

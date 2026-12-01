@@ -33,7 +33,7 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 KST = timezone(timedelta(hours=9))
-ROOT = Path("<WORKSPACE>")
+ROOT = Path("/workspace")
 sys.path.insert(0, str(ROOT / "research"))
 import rec_ledger as R  # noqa: E402
 try:                      # 84차(정욱님 `#16374`): 텔레그램은 항상 '종목명 (종목코드)'

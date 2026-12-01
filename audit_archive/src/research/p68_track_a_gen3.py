@@ -30,7 +30,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RESEARCH = WS / "research"
 WORK = RESEARCH / ".p68_track_a"
 KST = timezone(timedelta(hours=9))
@@ -115,11 +115,11 @@ def approval_package() -> dict:
     # 적용/롤백 커맨드(승인 시 그대로 실행)
     out["commands"] = dict(
         backup="cp research/forward_tracker.py research/forward_tracker.py.bak.p68 && sha256sum research/forward_tracker.py",
-        apply="cd <WORKSPACE> && git apply -p1 research/.p66_track_a/gen3_day_seed_v1.patch",
+        apply="cd /workspace && git apply -p1 research/.p66_track_a/gen3_day_seed_v1.patch",
         verify=("sha256sum research/forward_tracker.py   # 기대: %s" % sha256(PATCHED)),
         compile="python3 -m py_compile research/forward_tracker.py",
         rollback_cp="cp research/forward_tracker.py.bak.p68 research/forward_tracker.py",
-        rollback_git="cd <WORKSPACE> && git checkout -- research/forward_tracker.py",
+        rollback_git="cd /workspace && git checkout -- research/forward_tracker.py",
         post_check=("python3 -c \"import json;d=json.load(open('scheduled-actions/📊-업비트-전진검증-채점/state/"
                     "forward_trades_gen3.json'));print(json.dumps(d['last_scan'],ensure_ascii=False,indent=1))\""),
     )

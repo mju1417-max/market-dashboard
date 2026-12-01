@@ -40,7 +40,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 R = WS / "research"
 ACTIVE_DB = R / "sparse_grid.db"
 SHARD_DIR = R / "sparse_shards"

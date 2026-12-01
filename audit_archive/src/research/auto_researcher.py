@@ -60,7 +60,7 @@ from pathlib import Path
 import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view as swv
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RESEARCH = WS / "research"
 sys.path.insert(0, str(RESEARCH))
 

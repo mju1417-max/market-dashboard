@@ -11,7 +11,7 @@ import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 R = WS / "research"
 W = R / ".p68_track_a"
 OUT = R / "evaluation_summaries" / "gpt_68th_track_a_20261123.json"

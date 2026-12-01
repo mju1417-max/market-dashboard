@@ -13,7 +13,7 @@ import json
 import time
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 TR = RES / "test_results"
 FILES = {

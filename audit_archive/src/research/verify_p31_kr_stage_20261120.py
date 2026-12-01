@@ -17,7 +17,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 STATE = WS / "scheduled-actions" / "🇰🇷-한국장-일간-재탐색" / "state" / "evolved_rules_kr.json"
 BAK = STATE.with_name(STATE.name + ".bak_p31_pre_promotion")

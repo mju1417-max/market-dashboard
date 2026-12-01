@@ -13,7 +13,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 KST = timezone(timedelta(hours=9))
 SF = WS / "scheduled-actions" / "📊-업비트-전진검증-채점" / "state" / "forward_trades_gen3.json"
 OUT = WS / "research" / ".p67_track_a" / "live_samples.jsonl"

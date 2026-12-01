@@ -53,7 +53,7 @@ import statistics
 import sys
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 SA = WS / "scheduled-actions" / "🔬-자가발전-패턴-연구"
 LEDGER = SA / "state" / "knowledge.db"
 HB = SA / "state" / "check_heartbeat.log"

@@ -30,7 +30,7 @@ import p67_track_b_common as P           # noqa: E402  (읽기 전용 재사용)
 import p66_track_b_tracker as T          # noqa: E402
 
 ROOT = Path("<WORKSPACE>/research")
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 OUT68 = ROOT / ".p68_track_b"
 DATA = ROOT / ".p64_long_data"
 P65B = ROOT / ".p65_track_b"

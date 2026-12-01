@@ -30,7 +30,7 @@ import sqlite3
 import time
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 
 # 기본 결과 코드(1차) — 확장 코드는 base | (sub << 8)
 _BASE = {

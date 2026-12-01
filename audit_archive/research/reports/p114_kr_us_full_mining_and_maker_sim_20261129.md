@@ -389,7 +389,7 @@ KR은 실집행 단계에서 **전부 음수, CI도 음수**다. 후보 없음.
 
 재현:
 ```bash
-cd <WORKSPACE>
+cd /workspace
 python3 research/.p114/load_part.py kr0 ... ; python3 research/.p114/merge_canon.py kr kr0,kr1,kr2
 python3 research/.p114/build_features.py KR && python3 research/.p114/build_features.py US
 python3 research/.p114/analyze.py KR stage1 && python3 research/.p114/mining.py KR

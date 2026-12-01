@@ -26,7 +26,7 @@ from pathlib import Path
 
 KST = timezone(timedelta(hours=9))
 NOW = datetime.now(KST)
-BASE = Path("<WORKSPACE>")
+BASE = Path("/workspace")
 RES = BASE / "research"
 LIFE = RES / ".p58_lifecycle"
 CATALOG = LIFE / "lifecycle_catalog.db"

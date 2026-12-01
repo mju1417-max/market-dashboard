@@ -34,7 +34,7 @@ import threading
 import time
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 PROD = WS / "scheduled-actions" / "🔬-자가발전-패턴-연구" / "state" / "knowledge.db"
 US_SA = WS / "scheduled-actions" / "🇺🇸-미국주식-패턴-분석"

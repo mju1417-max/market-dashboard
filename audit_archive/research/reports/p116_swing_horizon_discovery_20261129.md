@@ -297,7 +297,7 @@ US 일별: 11-16 −1.78, 11-17 −0.24, 11-18 −1.34, 11-19 −2.66, 11-20 −
 | `research/.p116/invariance.py` | 미래참조 불변성 |
 
 ```bash
-cd <WORKSPACE>
+cd /workspace
 python3 research/.p116/build_bars.py UP KR US        # npy 캐논 → 15m/1h/1d
 python3 research/.p116/census.py UP KR US
 python3 research/.p116/dataset.py UP KR US

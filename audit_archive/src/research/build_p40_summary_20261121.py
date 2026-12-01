@@ -14,7 +14,7 @@ import sqlite3
 import time
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 SA = WS / "scheduled-actions"
 SD = SA / "🔬-자가발전-패턴-연구" / "state"

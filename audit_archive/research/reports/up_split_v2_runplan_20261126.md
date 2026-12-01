@@ -41,7 +41,7 @@
 ## 4. 실행 순서(각 단계 실패 시 즉시 중단, 다음 단계 금지)
 
 ```bash
-cd <WORKSPACE>
+cd /workspace
 E=research/p88_up_split_v2.py
 S="<WORKSPACE>/scheduled-actions/📈-업비트-모의투자-분석/state"
 python3 $E --state-dir "$S" --tag prod --prod-approval <번호> --phase preflight

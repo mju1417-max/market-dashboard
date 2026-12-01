@@ -35,7 +35,7 @@ import p63_common_engine as E63
 import p63_track_a_parity as P63
 import p64_common_engine as P64
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 OUT = RES / ".p64_track_a"
 P62 = RES / ".p62_causal"

@@ -19,7 +19,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 R = WS / "research"
 LOCAL = R / "collab"
 KST = timezone(timedelta(hours=9))

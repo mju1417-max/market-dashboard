@@ -45,7 +45,7 @@ from pathlib import Path
 import numpy as np
 
 RES = Path("<WORKSPACE>/research")
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 SA = WS / "scheduled-actions"
 OUT = RES / ".p45track_b"
 SUMMARY_PATH = RES / "evaluation_summaries" / "gpt_45th_track_b_20261121.json"

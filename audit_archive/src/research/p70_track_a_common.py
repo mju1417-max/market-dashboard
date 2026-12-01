@@ -23,7 +23,7 @@ import p68_track_b_multimarket as M68  # noqa: E402  (읽기 전용)
 import p71_ledger_ext as EX_P71         # noqa: E402  (제71차: pred_id 단일 규약)
 
 ROOT = Path("<WORKSPACE>/research")
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 OUT70 = ROOT / ".p70_track_a"
 MM70 = OUT70 / "mm"
 LIVE70 = OUT70 / "p70_live_ledger.db"

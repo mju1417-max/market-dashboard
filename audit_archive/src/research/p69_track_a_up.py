@@ -24,7 +24,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 R = WS / "research"
 WORK = R / ".p69_track_a" / "up"
 KST = timezone(timedelta(hours=9))
@@ -111,7 +111,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 KST = timezone(timedelta(hours=9))
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 KDB = next((WS / "scheduled-actions").glob("*자가발전-패턴-연구")) / "state" / "knowledge.db"
 MARKETS = ("UP", "KR", "US")
 

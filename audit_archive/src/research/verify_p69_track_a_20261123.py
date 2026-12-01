@@ -14,7 +14,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 R = WS / "research"
 W = R / ".p69_track_a"
 OUT = R / "test_results" / "verify_p69_track_a_20261123.json"

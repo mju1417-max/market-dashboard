@@ -28,7 +28,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-ROOT = Path("<WORKSPACE>")
+ROOT = Path("/workspace")
 SA = ROOT / "scheduled-actions"
 R = ROOT / "research"
 KST = timezone(timedelta(hours=9))

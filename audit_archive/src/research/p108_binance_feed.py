@@ -26,7 +26,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 UP_STATE = WS / "scheduled-actions" / "📈-업비트-모의투자-분석" / "state"
 HIST = UP_STATE / "market_history.json"
 HOST = "https://data-api.binance.vision"

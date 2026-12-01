@@ -67,7 +67,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import p108_hf_orderbook_feed as HFF          # 15초 호가 변화량 피드(P111)
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 UP_STATE = WS / "scheduled-actions" / "📈-업비트-모의투자-분석" / "state"
 BARS_DB = UP_STATE / "upbit_1m.db"
 MICRO_DB = UP_STATE / "upbit_micro.db"
@@ -647,8 +647,51 @@ def _exit_labels(seg_ts, high, low, close, jj, ci, entry):
     return out
 
 
+BAR_SUB_MARKETS = 10      # 한 질의로 읽는 종목 수 — candles_1m 유일 인덱스 (market, ts_utc) 를 탄다
+
+
+def _read_bars_chunked(b, markets, start_iso, start_ts, budget_end=None, sub=BAR_SUB_MARKETS):
+    """1분봉·수신기록을 **종목 묶음 단위**로 읽는다 → (bars, rec, budget_hit).
+
+    왜: `candles_1m` 의 유일 인덱스는 (market, ts_utc) 라서 전 종목 스캔(`where ts_utc >= ?`)은
+    1.45M행 전수(0.6~1.2초+), 종목 묶음 조회는 인덱스 구간(0.01~0.05초)이다. 종전 한 질의로
+    전 종목(6시간)이나 20종목×10일을 읽다가 예산 콜백이 질의를 끊으면 **읽은 것 전부를 잃고**
+    `OperationalError: interrupted` 만 남았다(15:55·16:11·16:40 실측). 지금은 묶음마다 읽어
+    예산을 넘기면 그때까지 읽은 묶음을 그대로 돌려준다 — 진척 0 이 되지 않는다.
+    """
+    bars_parts, rec_parts = [], []
+    hit = False
+    for i in range(0, len(markets), sub):
+        if budget_end is not None and time.monotonic() > budget_end:
+            hit = True
+            break
+        part = list(markets[i:i + sub])
+        if not part:
+            continue
+        q = ",".join("?" * len(part))
+        try:
+            bars_parts.append(pd.read_sql_query(
+                "select market, ts_utc, open, high, low, close, volume, trade_price"
+                f" from candles_1m where market in ({q}) and ts_utc >= ?", b,
+                params=tuple(part) + (start_iso,)))
+            rec_parts.append(pd.read_sql_query(
+                f"select market, bar_ts, received_at from bar_receipts where market in ({q})"
+                " and bar_ts >= ?", b, params=tuple(part) + (start_ts - 3600,)))
+        except sqlite3.OperationalError as exc:
+            # 하드 마감(회차가 곧 죽는 시점)에서만 여기로 온다 — 계획된 중단이므로 오류로 세지 않는다.
+            hit = True
+            if "interrupt" not in str(exc).lower():
+                raise
+            break
+    bars = pd.concat(bars_parts, ignore_index=True) if bars_parts else pd.DataFrame(
+        columns=["market", "ts_utc", "open", "high", "low", "close", "volume", "trade_price"])
+    rec = pd.concat(rec_parts, ignore_index=True) if rec_parts else pd.DataFrame(
+        columns=["market", "bar_ts", "received_at"])
+    return bars, rec, hit
+
+
 def build_samples(c, prod_bars: Path, micro: pd.DataFrame, days: int, rebuild: bool, budget_end: float,
-                  quiet=False, bnf=None, hfidx=None):
+                  quiet=False, bnf=None, hfidx=None, hard_end=None):
     """새 (수신·라벨 확정) 봉만 표본으로 쌓는다. look-ahead 없음.
 
     판단 시각 J = 그 봉의 **실수신 시각**(bar_receipts). 진입 = J 이후 첫 봉(3분 이내)의 시가.
@@ -660,7 +703,7 @@ def build_samples(c, prod_bars: Path, micro: pd.DataFrame, days: int, rebuild: b
     근접·진입 지연을 모두 만족하는 판단만 표본이 된다.
     """
     stats = dict(new=0, stale=0, immature=0, markets=0, sec=0.0, to_ts=None, hf_rows=0,
-                 cov_skip=0, span_skip=0, entry_lag_skip=0, gap_merged=0)
+                 cov_skip=0, span_skip=0, entry_lag_skip=0, gap_merged=0, budget_stop=0)
     t_start = time.monotonic()
     if not prod_bars.exists():
         stats["error"] = "bars_db_missing"
@@ -687,53 +730,68 @@ def build_samples(c, prod_bars: Path, micro: pd.DataFrame, days: int, rebuild: b
     b = ro(prod_bars)
     # 운영 1분봉 DB(230MB) 읽기가 캐시가 식은 회차에 수 초씩 걸린다 — 적재 예산을 넘기면
     # 질의 자체를 중단해 회차가 셸 timeout 에 잘리는 일을 막는다(2026-12-01).
+    # 소프트 마감(budget_end)은 **질의 사이**에서만 본다. 질의 자체를 끊는 진행 콜백은
+    # hard_end(회차가 실제로 죽는 시점)에만 걸어, 예산 때문에 시작한 질의가 잘려
+    # `OperationalError: interrupted` 로 **묶음 전체를 잃는** 일을 없앤다(2026-12-01 P0).
     try:
-        install_deadline(b, budget_end + 0.3)
+        install_deadline(b, None if hard_end is None else hard_end - 2.0)
     except Exception:
         pass
     mk_sel = None
     last_chunk = True
-    if full:
-        cur_mkt = (meta_get(c, "full_cursor") or "")
+    cur_mkt = (meta_get(c, "full_cursor") or "") if full else ""
+    mk_all = None
+    try:
+        mk_all = json.loads(meta_get(c, "market_list") or "null")
+    except Exception:
         mk_all = None
+    if not mk_all or (time.time() - float(meta_get(c, "market_list_at", 0) or 0) > 86400):
+        # `select distinct market` 는 230MB DB 에서 2~3초 — 하루에 한 번만 고친다.
         try:
-            mk_all = json.loads(meta_get(c, "market_list") or "null")
-        except Exception:
-            mk_all = None
-        if not mk_all or (time.time() - float(meta_get(c, "market_list_at", 0) or 0) > 86400):
-            # `select distinct market` 는 230MB DB 에서 2.5초 — 하루에 한 번만 고친다.
             mk_all = [r[0] for r in b.execute("select distinct market from candles_1m order by market")
                       if r[0] not in STABLE]
             meta_set(c, "market_list", json.dumps(mk_all))
             meta_set(c, "market_list_at", time.time())
             c.commit()
+        except sqlite3.OperationalError as exc:
+            # 하드 마감에 걸린 경우 — 목록은 다음 회차가 다시 만든다(표본 적재는 건너뛴다).
+            stats["budget_stop"] = True
+            stats["note"] = "market_list:%s" % exc
+            b.close()
+            stats["sec"] = round(time.monotonic() - t_start, 2)
+            return stats
+    if full:
         rest = [m for m in mk_all if m > cur_mkt]
         mk_sel = rest[:FULL_CHUNK]
         last_chunk = len(rest) <= FULL_CHUNK
         stats["full_last_chunk"] = bool(last_chunk)
-        if not mk_sel:
-            mk_sel = []
-    if mk_sel is not None:
-        if not mk_sel:
-            b.close()
-            stats["full_load"] = True
-            stats["sec"] = round(time.monotonic() - t_start, 2)
-            return stats
-        qmark = ",".join("?" * len(mk_sel))
-        bars = pd.read_sql_query(
-            "select market, ts_utc, open, high, low, close, volume, trade_price"
-            f" from candles_1m where market in ({qmark}) and ts_utc >= ?", b,
-            params=tuple(mk_sel) + (start_iso,))
-        rec = pd.read_sql_query(
-            f"select market, bar_ts, received_at from bar_receipts where market in ({qmark})"
-            " and bar_ts >= ?", b, params=tuple(mk_sel) + (start_ts - 3600,))
-    else:
-        bars = pd.read_sql_query(
-            "select market, ts_utc, open, high, low, close, volume, trade_price"
-            " from candles_1m where ts_utc >= ?", b, params=(start_iso,))
-        rec = pd.read_sql_query("select market, bar_ts, received_at from bar_receipts where bar_ts >= ?",
-                                b, params=(start_ts - 3600,))
-    b.close()
+    try:
+        if mk_sel is not None:
+            if not mk_sel:
+                # 2026-12-01 P0 수리 — **전 구간 훑기 커서 교착**: 커서가 마지막 종목(market_list 의 끝)에
+                #   도달하면 rest 가 비어 여기로 오는데, 종전에는 last_full_load 를 갱신하지 않고 돌아갔다.
+                #   그러면 full 상태가 영구히 유지되고 매 회차 0.04초 만에 "0행"으로 끝난다
+                #   (실측: 11-30 04:16Z 이후 32시간 표본 적재 0행, 50+회차). 여기서 주기를 닫는다.
+                meta_set(c, "last_full_load", time.time())
+                meta_set(c, "full_cursor", "")
+                c.commit()
+                stats["full_load"] = True
+                stats["full_cycle_done"] = True
+                b.close()
+                stats["sec"] = round(time.monotonic() - t_start, 2)
+                return stats
+            markets_in = mk_sel
+        else:
+            markets_in = mk_all
+        bars, rec, budget_hit = _read_bars_chunked(b, markets_in, start_iso, start_ts, budget_end)
+        if budget_hit:
+            stats["budget_hit"] = True
+    finally:
+        try:
+            install_deadline(b, None)
+        except Exception:
+            pass
+        b.close()
     if bars.empty:
         stats["full_load"] = bool(full)
         return stats
@@ -875,6 +933,15 @@ def build_samples(c, prod_bars: Path, micro: pd.DataFrame, days: int, rebuild: b
                 hx, hsnap, hlag = hfidx.asof(mk, J)
             if np.isfinite(hx[:, 0]).any() or np.isfinite(hx[:, -1]).any():
                 stats["hf_rows"] += int((hsnap > 0).sum())
+            # hf_ts 의 세 가지 뜻: >0 사용한 스냅숏 시각 · 0 **확인된 결석**(그 시각을 덮는 HF 창이
+            #   있는데 360초 안 스냅숏이 없음) · NULL 아직 확인 못함(HF 창 밖 — 다음 회차 소급 대상).
+            #   종전에는 창 밖도 0 으로 썼서, 6시간 창만 읽는 회차가 32시간前 표본을 "결석 확인"으로
+            #   오표기해 영원히 소급되지 않았다(2026-12-01 P0).
+            if hfidx is not None and hfidx.min_ts is not None:
+                hf_covered = J >= hfidx.min_ts
+            else:
+                hf_covered = np.zeros(len(J), dtype=bool)
+            hfts = np.where(hsnap > 0, hsnap, np.where(hf_covered, 0, -1)).astype(np.int64)
             bnv, bts = _asof_bn(mk, J, bnf)
             nb = len(J)
             m_all = np.concatenate([(mx if mx is not None else np.full((nb, len(FMX) - 2), np.nan)), bnv], 1)
@@ -913,7 +980,7 @@ def build_samples(c, prod_bars: Path, micro: pd.DataFrame, days: int, rebuild: b
                     (round(float(g_leg[q]) - cost, 4) if np.isfinite(g_leg[q]) else None),
                     (round(float(h_leg[q]) - cost, 4) if np.isfinite(h_leg[q]) else None),
                     (round(float(lead_leg), 1) if lead_leg is not None else None),
-                    (int(hsnap[q]) if hsnap[q] > 0 else 0),
+                    (int(hfts[q]) if hfts[q] >= 0 else None),
                     (round(float(hlag[q]), 1) if np.isfinite(hlag[q]) else None), now,
                     round(float(lab["x4"]["gross"][q]), 4),
                     round(float(lab["x5"]["gross"][q]), 4),
@@ -1956,12 +2023,36 @@ def run_round(c, budget, batch, batches, rebuild_days, quiet=False, rebuild=Fals
     ph["micro"] = round(time.monotonic() - _tp, 2)
     _PROGRESS.update(micro=st.get("micro"), phases=ph)
     _tp = time.monotonic()
+    # ①-b 15초 호가 색인 — **표본 적재 전에** 읽어 적재와 동시에 h피처를 붙인다(2026-12-01 P0).
+    #   종전에는 적재가 `hfidx=None` 으로 돌아 새 표본의 h0..h15 가 항상 비었고(hf_rows=0),
+    #   사후 소급은 평가 뒤 남는 시간(>2.2초)에만 돌아 늘 `OperationalError: interrupted` 로 끝났다
+    #   — 158,716건 중 135,572건(85%)이 hf_ts=0 인 직접 원인이다.
+    #   적재 직전 창은 6시간이면 충분하다(라벨은 120분 뒤 확정 — 그 안에 들어온다). 넓은 창(24시간)
+    #   소급은 남는 시간이 있을 때만 ⑤에서 다시 한다.
+    _hf_hours = int(os.environ.get("P108_HF_INGEST_LOOKBACK_H", "6") or 6)
+    if _left() > 6.5:
+        try:
+            hfraw, hfmeta = HFF.load_hf_frame(lookback_s=_hf_hours * 3600, db=hf_db_path(),
+                                              keep_raw=True,
+                                              deadline=min(time.monotonic() + 5.0, hard_end - 3.0))
+            if hfmeta.get("ok"):
+                hfidx = HFF.HFIndex(hfraw)
+            st["hf"] = dict(rows=int(hfmeta.get("rows") or 0), markets=(len(hfidx) if hfidx else 0),
+                            lookback_h=_hf_hours, ts_min=hfmeta.get("ts_min"),
+                            ts_max=hfmeta.get("ts_max"), error=hfmeta.get("error"),
+                            phase="ingest" if hfidx is not None else None)
+        except Exception as exc:
+            st["hf"] = dict(error=f"{type(exc).__name__}: {exc}", phase="ingest")
+    else:
+        st["hf"] = dict(skipped="budget", phase="ingest")
+    ph["hf_index"] = round(time.monotonic() - _tp, 2)
+    _tp = time.monotonic()
     # ② 표본 적재(수신 시각 기준 · look-ahead 없음)
     s0 = time.monotonic()
     try:
         ing = build_samples(c, BARS_DB, micro, rebuild_days, rebuild=rebuild,
-                            budget_end=min(hard_end - EVAL_RESERVE, t_start + budget * 0.35),
-                            quiet=quiet, bnf=None, hfidx=None)
+                            budget_end=min(hard_end - EVAL_RESERVE, t_start + budget * 0.5),
+                            quiet=quiet, bnf=None, hfidx=hfidx, hard_end=hard_end)
     except Exception as exc:
         ing = dict(new=0, error=f"{type(exc).__name__}: {exc}")
     st["ingest"] = ing
@@ -2032,26 +2123,28 @@ def run_round(c, budget, batch, batches, rebuild_days, quiet=False, rebuild=Fals
     _tp = time.monotonic()
     if _left() > 2.2:
         try:
-            # 24시간 창을 HFIndex 와 소급에 **한 번만** 읽어 쓴다. 종전에는 7일 창을 따로 또 읽어
-            # 두 번의 전수 읽기(합계 4~27초)가 회차 예산을 갈아먹었다(2026-12-01 실측).
-            lookback = int(os.environ.get("P108_HF_LOOKBACK_H", "24") or 24) * 3600
-            hfraw, hfmeta = HFF.load_hf_frame(lookback_s=lookback, db=hf_db_path(), keep_raw=True,
-                                              deadline=min(time.monotonic() + 2.6, hard_end - 0.9))
-            hfidx = HFF.HFIndex(hfraw)
-            st["hf"] = dict(rows=int(hfmeta.get("rows") or 0), markets=len(hfidx),
-                            ts_min=hfmeta.get("ts_min"), ts_max=hfmeta.get("ts_max"),
-                            error=hfmeta.get("error"))
+            # 적재 직전(①-b)에 읽은 색인이 아직 있으면 **다시 읽지 않는다**. 없을 때만 넓은 창
+            # (기본 12시간)으로 한 번 더 읽어, 오래된 미확인 표본(hf_ts IS NULL)을 소급한다.
+            if hfidx is None:
+                lookback = int(os.environ.get("P108_HF_LOOKBACK_H", "12") or 12) * 3600
+                hfraw, hfmeta = HFF.load_hf_frame(lookback_s=lookback, db=hf_db_path(), keep_raw=True,
+                                                  deadline=min(time.monotonic() + 6.0, hard_end - 0.9))
+                if hfmeta.get("ok"):
+                    hfidx = HFF.HFIndex(hfraw)
+                st["hf"] = dict(rows=int(hfmeta.get("rows") or 0), markets=(len(hfidx) if hfidx else 0),
+                                lookback_h=lookback // 3600, ts_min=hfmeta.get("ts_min"),
+                                ts_max=hfmeta.get("ts_max"), error=hfmeta.get("error"), phase="backfill")
         except Exception as exc:
-            st["hf"] = dict(error=f"{type(exc).__name__}: {exc}")
+            st["hf"] = dict(error=f"{type(exc).__name__}: {exc}", phase="backfill")
         ph["hf"] = round(time.monotonic() - _tp, 2)
         _tp = time.monotonic()
-        if hfidx is not None and len(hfidx) and _left() > 1.0:
+        if hfidx is not None and len(hfidx) and _left() > 1.2:
             try:
-                st["hf_backfill"] = backfill_hf(c, limit=2000, raw_frame=hfraw,
-                                                deadline=min(time.monotonic() + 1.6, hard_end - 0.7))
+                st["hf_backfill"] = backfill_hf(c, limit=4000, raw_frame=hfraw,
+                                                deadline=min(time.monotonic() + 1.8, hard_end - 0.7))
             except Exception as exc:
                 st["hf_backfill"] = f"{type(exc).__name__}: {exc}"
-    else:
+    elif not st.get("hf"):
         st["hf"] = dict(skipped="budget")
     ph["hf_backfill"] = round(time.monotonic() - _tp, 2)
     _tp = time.monotonic()

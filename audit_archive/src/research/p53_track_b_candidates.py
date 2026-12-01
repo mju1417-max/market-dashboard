@@ -70,7 +70,7 @@ if os.environ.get("P53_REEXEC") != "1" and os.path.isdir(_VENV_LIB) and _VENV_LI
         pass
 
 RES = Path("<WORKSPACE>/research")
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 UP_DB = WS / "scheduled-actions" / "📈-업비트-모의투자-분석" / "state" / "upbit_1m.db"
 P48_DB = RES / ".p48_shadow" / "p48_shadow.db"
 P48_FROZEN = RES / ".p48_shadow" / "lgbm_v16_frozen.pkl"

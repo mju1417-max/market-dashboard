@@ -49,7 +49,7 @@ import numpy as np
 
 warnings.filterwarnings("ignore")
 
-ROOT = Path("<WORKSPACE>")
+ROOT = Path("/workspace")
 RES = ROOT / "research"
 OUT = RES / ".p63_track_b"
 SAMPLE = OUT / "upbit_sample"

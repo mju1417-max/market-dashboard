@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 RES = Path("<WORKSPACE>/research")
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 sys.path.insert(0, str(RES))
 import p55_prospective_shadow_runner as R  # noqa: E402
 

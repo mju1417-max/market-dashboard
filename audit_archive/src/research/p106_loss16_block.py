@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 SRC = WS / "research" / "evaluation_summaries" / "p106_gen3_loss16_attribution_20261128.json"
 
 

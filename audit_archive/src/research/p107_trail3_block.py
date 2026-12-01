@@ -20,7 +20,7 @@ import os
 import time
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 LATEST = WS / "research" / "evaluation_summaries" / "gen3_trail3_ab_shadow_latest.json"
 STATE = WS / "scheduled-actions" / "🔬-gen3-트레일3-청산-ab-shadow" / "state" / "gen3_trail3_ab_shadow.json"
 RETRO = STATE.parent / "retro_probe.json"

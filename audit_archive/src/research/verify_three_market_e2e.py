@@ -203,7 +203,7 @@ def check_hygiene():
         if not p.is_file() or p.suffix not in (".json", ".md", ".txt", ".py", ".sh"):
             continue
         txt = p.read_text(errors="ignore")
-        if "<WORKSPACE>" in txt:
+        if "/workspace" in txt:
             bad.append(f"{p.name}:abs_path")
         if SECRET_PAT.search(txt):
             bad.append(f"{p.name}:secret_like")

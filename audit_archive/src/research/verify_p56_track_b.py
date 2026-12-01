@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 
 KST = timezone(timedelta(hours=9))
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 OUT = RES / ".p56_track_b"
 LIVE = OUT / "live"

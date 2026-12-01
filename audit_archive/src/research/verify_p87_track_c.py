@@ -27,7 +27,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-ROOT = Path("<WORKSPACE>")
+ROOT = Path("/workspace")
 sys.path.insert(0, str(ROOT / "research"))
 KST = timezone(timedelta(hours=9))
 

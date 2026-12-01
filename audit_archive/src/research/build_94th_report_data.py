@@ -12,7 +12,7 @@ import os
 import sqlite3
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 OUT = WS / "research" / "evaluation_summaries" / "gpt_94th_p91_research_rowid_20261127.json"
 KDB = WS / "scheduled-actions" / "🔬-자가발전-패턴-연구" / "state" / "knowledge.db"
 

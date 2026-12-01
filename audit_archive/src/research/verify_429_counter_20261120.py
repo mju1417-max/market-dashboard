@@ -18,7 +18,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 CHECK = WS / "scheduled-actions" / "📈-업비트-모의투자-분석" / "check.sh"
 OUT = WS / "research" / "verify_429_counter_20261120.json"
 

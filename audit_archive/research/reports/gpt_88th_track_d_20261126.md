@@ -84,7 +84,7 @@ kind: research-report
 - **소요**: 약 **6~8분**(해시 검증 포함, 실측 backup 6.8s·build 24s·verify 90s·swap 0.04s·post 25s·rollback 180s + 파일 sha).
 - **절차**(사본 시험과 동일한 순서):
 ```bash
-cd <WORKSPACE> && for ph in preflight backup build verify swap post manifest rollback; do \
+cd /workspace && for ph in preflight backup build verify swap post manifest rollback; do \
   python3 research/.p88_track_d/p88_d2_up_split.py \
     --state-dir "<WORKSPACE>/scheduled-actions/📈-업비트-모의투자-분석/state" \
     --tag prod --phase $ph --keep 7 --prod-approval <승인번호> || { echo "STOP at $ph"; break; }; done

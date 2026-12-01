@@ -363,7 +363,7 @@ def main() -> int:
 
         # ── T13 공개 적합성 ──
         blob = json.dumps(A.build(None, budget_s=5), ensure_ascii=False)
-        forbidden = ["KRW-", "Bearer", "<WORKSPACE>", "scheduled-actions/", "daily_budget", "cooldown_min"]
+        forbidden = ["KRW-", "Bearer", "/workspace", "scheduled-actions/", "daily_budget", "cooldown_min"]
         hits = [f for f in forbidden if f in blob]
         check("T13 공개 적합성 — 금지 문자열 없음", not hits, str(hits))
 

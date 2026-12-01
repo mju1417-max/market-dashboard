@@ -23,7 +23,7 @@ from pathlib import Path
 
 import numpy as np
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 sys.path.insert(0, str(RES))
 

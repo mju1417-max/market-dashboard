@@ -24,7 +24,7 @@ import sys, os, json, time, sqlite3, hashlib, inspect, bisect, heapq, collection
 import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view as swv
 
-WS = "<WORKSPACE>"
+WS = "/workspace"
 PD19 = f"{WS}/research/.pd19"
 VERSION = "online_evaluator/1.0.0"
 OUT_JSON = f"{WS}/research/online_eval_20261119.json"

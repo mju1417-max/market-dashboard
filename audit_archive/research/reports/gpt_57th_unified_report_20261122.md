@@ -189,7 +189,7 @@ python3 research/verify_p57_track_a.py      # 독립 검증 53검사
 
 1. **[승인 필요] 예약 `check.sh` 교체**. 적용은 운영 폴더에서 다음 한 줄이면 되고, 결과 해시가 `ebdb7b8f…` 와 같아야 한다.
    ```
-   cd <WORKSPACE> && git apply research/.p57_track_a/check_sh_flock.patch
+   cd /workspace && git apply research/.p57_track_a/check_sh_flock.patch
    sha256sum scheduled-actions/🔬-p1-p2-독립-shadow-전진/check.sh   # ebdb7b8f… 기대
    ```
    - 적용 시점: tick 간격(5분) **직후**(직전 tick 종료 후)에 하는 것이 가장 안전하다. 적용 직후 `scheduled-action check scheduled-actions/🔬-p1-p2-독립-shadow-전진` 를 한 번 돌려 ① 새 `check_sha` 기록 ② `locked=1`·`lock_wait`·`tick_persisted=true` 확인을 권한다.

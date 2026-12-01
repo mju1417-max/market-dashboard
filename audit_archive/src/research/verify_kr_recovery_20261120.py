@@ -22,7 +22,7 @@ import tempfile
 from datetime import datetime, timedelta
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 sys.path.insert(0, str(RES))
 import krx_calendar as CAL  # noqa: E402

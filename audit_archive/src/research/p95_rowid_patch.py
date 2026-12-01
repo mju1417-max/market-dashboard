@@ -26,7 +26,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 KST = timezone(timedelta(hours=9))
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 TARGET = WS / "research" / "monitor_research_20261120.py"
 BACKUP_DIR = WS / "research" / "backups_95th"
 

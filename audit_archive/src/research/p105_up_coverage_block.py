@@ -16,7 +16,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 
 
 def _f(x, nd=0, sign=False):

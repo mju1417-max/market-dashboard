@@ -30,7 +30,7 @@ import sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 UP_DIR = WS / "scheduled-actions" / "📈-업비트-모의투자-분석"
 DB = UP_DIR / "state" / "upbit_1m.db"
 STATE = WS / "research" / ".bk18" / "backfill_state.json"

@@ -23,7 +23,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 SA = WS / "scheduled-actions"
 GEN3 = SA / "📊-업비트-전진검증-채점" / "state" / "forward_trades_gen3.json"
 ARCH = SA / "📊-업비트-전진검증-채점" / "state" / "forward_trades_closed_archive.jsonl"

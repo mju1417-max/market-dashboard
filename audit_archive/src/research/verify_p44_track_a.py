@@ -20,7 +20,7 @@ import sys
 import time
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 OUT = RES / ".p44track_a"
 STATE = OUT / "state.json"

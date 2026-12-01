@@ -1,0 +1,100 @@
+{
+ "at": "2026-12-01T22:19:31",
+ "scope": "research_only — 자동 적용 금지, 독립 전진검증 통과 후 승인 절차 필요",
+ "failure_by_class": {
+  "발송 지연": {
+   "realtime": 0,
+   "backfill": 1
+  },
+  "수집 지연": {
+   "realtime": 0,
+   "backfill": 29
+  },
+  "종목 선택": {
+   "realtime": 0,
+   "backfill": 42
+  },
+  "진입 후 반전": {
+   "realtime": 0,
+   "backfill": 4
+  }
+ },
+ "failure_by_strategy": {},
+ "missed_surges": {
+  "realtime": 2275,
+  "backfill": 0,
+  "gate_blocked": 16,
+  "by_class": {
+   "발송 지연": 16,
+   "수집 지연": 385,
+   "종목 선택": 1874
+  }
+ },
+ "dual_time": {
+  "backfill": {
+   "n": 99,
+   "judged_fillable": 55,
+   "sent_fillable": 0,
+   "latency_mean_sec": null
+  },
+  "prospective": {
+   "n": 1801,
+   "judged_fillable": 1346,
+   "sent_fillable": 0,
+   "latency_mean_sec": null
+  }
+ },
+ "classes": [
+  "종목 선택",
+  "수집 지연",
+  "발송 지연",
+  "가격 이탈·미체결",
+  "진입 후 반전",
+  "청산 판단"
+ ],
+ "candidate_actions": [
+  {
+   "class_code": "종목 선택",
+   "action": "종목 선정 특징(거래대금 가속·상대강도) 확장",
+   "next_test": "놓친 급등 사건의 급등 전 특징을 비급등 대조군과 비교 → 순차 선정 A/B",
+   "status": "research_candidate",
+   "requires_independent_forward": true
+  },
+  {
+   "class_code": "수집 지연",
+   "action": "수신 지연 구간·우선 감시 종목의 수집 주기 단축",
+   "next_test": "동일 창에서 수집 지연 사건을 제외한 포착률 재계산 → 지연 <120초 구간만의 성과 비교",
+   "status": "research_candidate",
+   "requires_independent_forward": true
+  },
+  {
+   "class_code": "발송 지연",
+   "action": "판단→발송 경로 단축(대기열 즉시 발송·게이트 캐시)",
+   "next_test": "판단 시각 기준 체결가능 표본과 발송 시각 기준 표본의 순손익 차이(지연 비용) 측정",
+   "status": "research_candidate",
+   "requires_independent_forward": true
+  },
+  {
+   "class_code": "가격 이탈·미체결",
+   "action": "검토 범위·유효시간 재설계(동적 범위)",
+   "next_test": "가격 이탈률 vs 범위 폭의 곡선을 독립 구간에서 비교(체결률·순손익 동시)",
+   "status": "research_candidate",
+   "requires_independent_forward": true
+  },
+  {
+   "class_code": "진입 후 반전",
+   "action": "진입 필터(60분 기울기·당일 위치) 강화 후보",
+   "next_test": "반전 손실 표본의 진입 시점 특징을 대조군과 비교 → 새 독립 구간 A/B",
+   "status": "research_candidate",
+   "requires_independent_forward": true
+  },
+  {
+   "class_code": "청산 판단",
+   "action": "청산 규칙(고정 만기 vs 동적) 비교",
+   "next_test": "사전등록한 청산 규칙을 새 Shadow 데이터에서 검증(85차 트랙C 규약 준수)",
+   "status": "research_candidate",
+   "requires_independent_forward": true
+  }
+ ],
+ "provenance_rule": "백필(is_backfill=1)은 재학습 입력으로만 쓰고 실시간 포착·발송 실적으로 소급 계상하지 않는다."
+}

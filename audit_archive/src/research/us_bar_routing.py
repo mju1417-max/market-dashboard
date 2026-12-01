@@ -59,7 +59,7 @@ def history_files(state_dir):
     man = _load_manifest(state_dir) or {}
     out = []
     for p in man.get("history_files") or []:
-        q = Path(p) if os.path.isabs(str(p)) else Path("<WORKSPACE>") / str(p)
+        q = Path(p) if os.path.isabs(str(p)) else Path("/workspace") / str(p)
         if q.exists():
             out.append(q)
     return out

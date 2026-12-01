@@ -46,7 +46,7 @@ from pathlib import Path
 import numpy as np
 
 RES = Path("<WORKSPACE>/research")
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 DIAG = RES / ".p55_diag"
 P54_PY = RES / "p54_track_b_precursor_chasing.py"
 P54_DIR = RES / ".p54_shadow"
@@ -1576,7 +1576,7 @@ def build_package():
 
 ## 재현(읽기 전용, 운영 무수정)
 ```
-cd <WORKSPACE>
+cd /workspace
 .venv_research/bin/python research/p55_independent_diag.py --stage p0    # 6단계 진단(54차 원장·라이브 DB mode=ro)
 .venv_research/bin/python research/p55_independent_diag.py --stage p1    # 소스 6분류·SHA-256·gh 읽기
 .venv_research/bin/python research/p55_independent_diag.py --stage p2    # 원장 재구축

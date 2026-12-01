@@ -16,7 +16,7 @@ import sys
 import time
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 TMP = WS / "tmp" / "mr95_test"
 os.environ["DASH_STATE_DIR"] = str(TMP)
 os.environ.setdefault("MR_SAMPLE_KEYS_N", "48")

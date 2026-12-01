@@ -42,7 +42,7 @@ from pathlib import Path
 import numpy as np
 
 KST = dt.timezone(dt.timedelta(hours=9))
-WS = Path('<WORKSPACE>')
+WS = Path('/workspace')
 RES = WS / 'research'
 P55 = RES / '.p55_ws'
 P54 = RES / '.p54_ws'

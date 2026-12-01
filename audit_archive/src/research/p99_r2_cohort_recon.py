@@ -22,7 +22,7 @@ import statistics as st
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 SA = WS / "scheduled-actions"
 ST = SA / "📊-업비트-전진검증-채점" / "state"
 SH = SA / "🔬-p100-장세게이트-r2-shadow" / "state"

@@ -251,7 +251,7 @@ def t_p04():
             if abs(br - mk["base_rate"][W]) > 1e-5:
                 bad.append(f"{mkt}W{W} 기저율")
         for p in ("ledger_path", "feature_sample_path", "csv_path"):
-            if p in mk and not (RES.parent / mk[p]).exists() and not Path("<WORKSPACE>", mk[p]).exists():
+            if p in mk and not (RES.parent / mk[p]).exists() and not Path("/workspace", mk[p]).exists():
                 bad.append(f"{mkt} {p} 누락")
     check("p04-count", "양/음 합계·기저율·산출물 경로", not bad, dict(bad=bad[:6]))
 

@@ -102,7 +102,7 @@ kind: research-report
 ### 1.6 실행 절차(승인 후)
 
 ```bash
-cd <WORKSPACE> && for ph in preflight backup build verify integrated_pre swap post report; do \
+cd /workspace && for ph in preflight backup build verify integrated_pre swap post report; do \
   python3 research/.p87_track_a/p87_cutover.py \
     --state-dir "<WORKSPACE>/scheduled-actions/🇺🇸-미국주식-패턴-분석/state" \
     --tag prod --execute --phase $ph || { echo "STOP at $ph"; break; }; done

@@ -39,7 +39,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-ROOT = Path("<WORKSPACE>")
+ROOT = Path("/workspace")
 KST = timezone(timedelta(hours=9))
 WORK = Path(os.environ.get("REC_WORK_DIR") or (ROOT / "research" / ".p85_track_e"))
 

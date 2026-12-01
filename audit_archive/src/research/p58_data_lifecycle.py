@@ -53,7 +53,7 @@ NOW = datetime.now(KST)
 VERSION = "p58-lifecycle/1.0.0"
 SCHEMA_VERSION = "p58-catalog/1.0.0"
 
-BASE = Path("<WORKSPACE>")
+BASE = Path("/workspace")
 RES = BASE / "research"
 LIFE = RES / ".p58_lifecycle"
 CATALOG = LIFE / "lifecycle_catalog.db"

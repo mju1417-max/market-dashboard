@@ -45,7 +45,7 @@ from pathlib import Path
 
 import numpy as np
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 R = WS / "research"
 sys.path.insert(0, str(R))
 OP_DB = WS / "scheduled-actions" / "📈-업비트-모의투자-분석" / "state" / "upbit_1m.db"

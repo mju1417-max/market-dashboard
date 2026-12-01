@@ -34,7 +34,7 @@ from pathlib import Path
 
 import numpy as np
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 R = WS / "research"
 sys.path.insert(0, str(R))
 import sparse_grid as SG          # noqa: E402

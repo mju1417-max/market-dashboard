@@ -59,7 +59,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 KST = timezone(timedelta(hours=9))
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 SA = WS / "scheduled-actions"
 SUMM = RES / "evaluation_summaries"

@@ -1,0 +1,222 @@
+{
+ "schema": 2,
+ "kind": "daily_dev_latest_public",
+ "task_id": "DDEV-20261127-03",
+ "generated_at": "2026-11-27T08:57:49+09:00",
+ "market": "UP",
+ "objective": "같은 5분 회차에 실제로 도착한 '기존 EARLY_CAPTURE_R1 후보'와 '관찰목록 재평가 트리거'를 같은 점수로 경쟁시켜 하루 20건을 배분하면, 기존 단독(A)이나 관찰목록 단독(B)보다 고유 급등을 더 잡고 비용 차감 손익도 나은가?",
+ "labels": {
+  "replay": "혼합 팔 6일 진단(과거 재생) — 승격 근거 아님. A_POSTHOC=A_SEQ, B_POSTHOC=C_GAPRS 매핑",
+  "forward_shadow": "신규 Shadow 성숙 성과 — 판단 시점 기록 후 채점",
+  "correction": "DDEV-02 관찰목록 재평가(next_action N1) 이행"
+ },
+ "work": {
+  "work_id": "DDEV-20261127-03",
+  "date_kst": "2026-11-27",
+  "market": "UP",
+  "goal": "같은 5분 회차에 실제로 도착한 '기존 EARLY_CAPTURE_R1 후보'와 '관찰목록 재평가 트리거'를 같은 점수로 경쟁시켜 하루 20건을 배분하면, 기존 단독(A)이나 관찰목록 단독(B)보다 고유 급등을 더 잡고 비용 차감 손익도 나은가?",
+  "started_kst": "2026-11-27T08:46:36",
+  "finished_kst": "2026-11-27T08:57:49+09:00",
+  "evaluated_n": 3315,
+  "evaluated_detail": "고유 급등 724건 · 기존 후보 1942건(timely) · 관찰목록 트리거 1373건 · 혼합 회차 964개 · 팔 5개",
+  "comparators": [
+   "A_SEQ(기존·순차)",
+   "B_SEQ(관찰목록·순차)",
+   "C_GAPRS(혼합·갭+상대강도)",
+   "C_LGBM(혼합·동결 LightGBM)",
+   "C_R1(혼합·기존점수 통제)"
+  ],
+  "verdict": "DIAGNOSTIC_ONLY_NO_ADOPT: 6일 진단에서 혼합 팔은 포착과 손익을 동시에 이기지 못했다 — C_GAPRS 는 포착 18(2.49%)로 최고지만 손익 -0.50%(A -0.70%), C_LGBM 은 손익 +0.63%(PF 1.67)지만 포착 6(0.83%)이고 기존 포착 15건을 밀어냈다. 혼합의 사용하지 못한 슬롯은 31~46/120 으로 예산 20건보다 score 문턱이 병목이다. 규칙은 사전 고정(research/.p94_mix/spec.json 08:46:36, 평가 산출물 08:52 이후)했고 판정은 2026-11-27 09:00 KST 이후 전진 3일·60건에서만 한다.",
+  "blocked_reason": "혼합 팔은 진단에서 포착-손익 트레이드오프를 보였다. 채택 보류 이유: (1) 포착 최고 팔(C_GAPRS)의 손익이 A와 같고 (2) 손익 최고 팔(C_LGBM)이 포착을 15건 밀어냈고 (3) 6일은 진단 전용이기 때문.",
+  "next_task": "N1 전진 평가 실행 경로 — `research/p94_mix_forward.py --due` → `--build --tag fwd` → `p94_mix_build.py --tag fwd` → `p94_mix_eval.py --tag fwd`(frozen_thresholds.json 고정 문턱). N2 점수 2단 슬롯 분할(포착형 GAP_RS 12 + 모멘텀형 LGBM 8) 실험. N3 관찰목록 트리거 점수를 상대강도 대신 '직전 60분 대비 위치·거래대금 가속'으로 교체.",
+  "not_run": [
+   "실전 승격·live_enabled 변경·자동주문(별도 판단)",
+   "KR·US 혼합 팔(이번 작업은 UP 단일)",
+   "전진 구간 평가(2026-11-27 09:00 KST 이후 데이터가 쌓인 뒤)"
+  ],
+  "evidence_paths": [
+   "research/reports/gpt_92nd_p91_shadow_and_ddev03_20261127.md",
+   "research/evaluation_summaries/gpt_92nd_p91_shadow_and_ddev03_20261127.json",
+   "research/.p94_mix/spec.json",
+   "research/.p94_mix/eval_diag.json",
+   "research/.p94_mix/build_meta_diag.json",
+   "research/.p94_mix/frozen_thresholds.json",
+   "research/p94_mix_forward.py"
+  ]
+ },
+ "mixed": {
+  "window": [
+   "2026-11-21",
+   "2026-11-27"
+  ],
+  "events": 724,
+  "arms": {
+   "A_SEQ": {
+    "alerts": 86,
+    "captures": 17,
+    "recall_pct": 2.35,
+    "mean_pnl_pct": -0.7015,
+    "ci95": [
+     -1.7172,
+     0.2862
+    ],
+    "unused_slots": 34,
+    "false_alarms": 68,
+    "new_capture_vs_A": null,
+    "displaced_A_capture": null
+   },
+   "B_SEQ": {
+    "alerts": 90,
+    "captures": 14,
+    "recall_pct": 1.93,
+    "mean_pnl_pct": 0.0653,
+    "ci95": [
+     -1.3473,
+     1.5459
+    ],
+    "unused_slots": 30,
+    "false_alarms": 76,
+    "new_capture_vs_A": null,
+    "displaced_A_capture": null
+   },
+   "C_GAPRS": {
+    "alerts": 89,
+    "captures": 18,
+    "recall_pct": 2.49,
+    "mean_pnl_pct": -0.4977,
+    "ci95": [
+     -1.6487,
+     0.7432
+    ],
+    "unused_slots": 31,
+    "false_alarms": 69,
+    "new_capture_vs_A": 4,
+    "displaced_A_capture": 3
+   },
+   "C_LGBM": {
+    "alerts": 77,
+    "captures": 6,
+    "recall_pct": 0.83,
+    "mean_pnl_pct": 0.6298,
+    "ci95": [
+     -0.2919,
+     1.7981
+    ],
+    "unused_slots": 43,
+    "false_alarms": 71,
+    "new_capture_vs_A": 4,
+    "displaced_A_capture": 15
+   },
+   "C_R1": {
+    "alerts": 74,
+    "captures": 12,
+    "recall_pct": 1.66,
+    "mean_pnl_pct": 0.3214,
+    "ci95": [
+     -1.1736,
+     1.8178
+    ],
+    "unused_slots": 46,
+    "false_alarms": 61,
+    "new_capture_vs_A": 2,
+    "displaced_A_capture": 7
+   }
+  },
+  "note": "6일(11-21~26) 진단 전용 — 이 표에서 팔을 고르지 않는다. 관찰목록 트리거는 이미 상승이 시작된 상태라 '갭+상대강도'와 구조적으로 반대다(GAP_RS 승자의 9%만 관찰목록). 판정은 규칙을 고정한 뒤인 2026-11-27 09:00 KST 이후 전진 3일·60건에서만 한다."
+ },
+ "replay": {
+  "kind": "mixed_arm_diagnostic",
+  "window": [
+   "2026-11-21",
+   "2026-11-27"
+  ],
+  "test": [
+   "2026-11-24",
+   "2026-11-25",
+   "2026-11-26"
+  ],
+  "events": 724,
+  "arms": {
+   "A_POSTHOC": {
+    "recall_pct": 2.35,
+    "captured": 17,
+    "mean_pnl_pct": -0.7015,
+    "label": "A_SEQ(기존 순차)"
+   },
+   "B_POSTHOC": {
+    "recall_pct": 2.49,
+    "captured": 18,
+    "mean_pnl_pct": -0.4977,
+    "new_capture_339": 4,
+    "label": "C_GAPRS(혼합·회차 경쟁)"
+   }
+  },
+  "gate": {
+   "decision": "DIAGNOSTIC_ONLY",
+   "rule": "전진 구간에서 (1) C_GAPRS 또는 C_LGBM 의 고유 급등 포착 수 >= A_SEQ 포착 수, (2) 체결당 평균 손익 95% CI 하한 > 0, (3) 일별 짝지은 손익 차이(C-A) 평균 >= 0 — 세 조건을 모두 채우면 혼합 팔을 관측 전용 Shadow 로 연결한다."
+  },
+  "note": "audit 스키마 호환용 — A_POSTHOC=A_SEQ, B_POSTHOC=C_GAPRS(혼합)로 매핑했다(kind 로 명시)."
+ },
+ "forward_shadow": {
+  "available": true,
+  "n_rows": 292,
+  "n_settled": 0,
+  "first_seen_at": "2026-11-27T07:32:10+09:00",
+  "last_seen_at": "2026-11-27T08:53:18+09:00",
+  "matured_pnl": {
+   "n": 0,
+   "mean_pnl_pct": null
+  },
+  "note": "성숙 0건 — 판단 시점에 기록한 전진 표본은 진입 후 200분 채점에서만 성숙한다. DDEV-03 의 혼합 팔 전진 평가는 별도로 2026-11-27 09:00 KST 이후 구간을 쓴다"
+ },
+ "correction": {
+  "upstream": "DDEV-20261127-02 는 관찰목록 재평가를 HOLD 하고 '혼합 팔'을 다음 작업으로 남겼다",
+  "this_work": "그 혼합 팔을 진단하고 전진 평가 경로를 고정했다"
+ },
+ "queue": {
+  "task_id": "DDEV-20261127-03",
+  "verdict_status": "done",
+  "steps": {
+   "plan": "ok",
+   "build": "ok",
+   "features": "ok",
+   "arms": "ok",
+   "metrics": "ok",
+   "decompose": "ok",
+   "publish": "ok"
+  },
+  "retests": [
+   {
+    "retest_id": "RT-03-0f31b1ff",
+    "hypothesis_id": "P91_KR_REBOUND_POPULATION_CAUSE_1",
+    "status": "waiting"
+   },
+   {
+    "retest_id": "RT-03-341d0d24",
+    "hypothesis_id": "P91_KR_REBOUND_EXIT_MISMATCH_CAUSE_2",
+    "status": "waiting"
+   },
+   {
+    "retest_id": "RT-03-19b9ac3f",
+    "hypothesis_id": "P91_US_REBOUND_SESSION_CAUSE_1",
+    "status": "waiting"
+   },
+   {
+    "retest_id": "RT-03-2482baa3",
+    "hypothesis_id": "P91_US_REBOUND_SAMPLE_CAUSE_2",
+    "status": "waiting"
+   },
+   {
+    "retest_id": "RT-03-a73059dc",
+    "hypothesis_id": "H-UP-MIX-COMPETE",
+    "status": "waiting"
+   },
+   {
+    "retest_id": "RT-03-0b991a25",
+    "hypothesis_id": "H-UP-MIX-LGBM-TAIL",
+    "status": "waiting"
+   }
+  ]
+ },
+ "note": "과거 6일은 **진단용**, 판정은 사전 고정 규칙 이후(2026-11-27 09:00 KST~) 신규 전진에서만. 실전·발송·동결 전략 무변경(live_enabled=false)."
+}

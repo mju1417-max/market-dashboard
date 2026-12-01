@@ -36,7 +36,7 @@ from datetime import datetime, timezone, timedelta
 
 import numpy as np
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RESEARCH = WS / "research"
 sys.path.insert(0, str(RESEARCH))
 import auto_researcher as AR          # noqa: E402

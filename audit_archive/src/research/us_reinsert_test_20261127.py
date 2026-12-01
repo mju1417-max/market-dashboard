@@ -40,7 +40,7 @@ from pathlib import Path
 
 KST = timezone(timedelta(hours=9))
 ET = timezone(timedelta(hours=-5))
-ROOT = Path("<WORKSPACE>")
+ROOT = Path("/workspace")
 US_STATE = ROOT / "scheduled-actions" / "🇺🇸-미국주식-패턴-분석" / "state"
 WORK = ROOT / "research" / ".p91_track_b" / "us_copy"
 

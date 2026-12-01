@@ -16,7 +16,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 STATE = WS / "scheduled-actions" / "🇰🇷-한국장-일간-재탐색" / "state" / "evolved_rules_kr.json"
 OUT = RES / "kr_gen28_promotion_gate_20261120.json"

@@ -49,7 +49,7 @@ def main():
     man = C.jload(C.P68OUT / "manifest.json") or {}
     bad = []
     for rel, want in (man.get("files") or {}).items():
-        p = Path("<WORKSPACE>") / rel
+        p = Path("/workspace") / rel
         if not p.exists() or C.sha(p) != want:
             bad.append(rel)
     add("V1", "p68 산출물 20개 해시 불변(읽기 전용 참고)", not bad,
@@ -269,7 +269,7 @@ def main():
     files = {}
     for pat in ("p69_track_b_*.py",):
         for p in sorted(C.ROOT.glob(pat)):
-            files[str(p.relative_to("<WORKSPACE>"))] = C.sha(p)
+            files[str(p.relative_to("/workspace"))] = C.sha(p)
     for p in (C.REPORT, C.BACKDATA, C.VERIFY,
               C.OUT69 / "migration_audit.json", C.OUT69 / "status_split_initial.json",
               C.OUT69 / "leakage_audit.json", C.OUT69 / "ledger_tests.json",

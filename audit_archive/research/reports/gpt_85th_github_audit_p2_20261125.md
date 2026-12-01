@@ -93,7 +93,7 @@ check.sh (5분, 무변경)
 | **기존 게시 유지** | T06·T06b | 요약 누락 상태에서 `build_latest` 가 기존 최상위 10개 키를 전부 유지하고 `audit` 만 미확인으로 남김 | PASS |
 | 절 예외 | T07·T07b | 한 절이 예외 → 그 절만 `unconfirmed`, 나머지 정상, 예외형만 사유에 기록 | PASS |
 | 시간 예산 | T08 | 예산 0초 → 전 절 `budget` 미확인, 예외 없음 | PASS |
-| 공개 적합성 | T09·T09b | `KRW-`·`symbol_name`·`chat_tail`·`Bearer`·`daily_budget`·`cooldown`·`slots`·`cost_stress_pct`·`<WORKSPACE>`·토큰 사용자명 **0건**, 원장 종목코드/이름 **0건** | PASS |
+| 공개 적합성 | T09·T09b | `KRW-`·`symbol_name`·`chat_tail`·`Bearer`·`daily_budget`·`cooldown`·`slots`·`cost_stress_pct`·`/workspace`·토큰 사용자명 **0건**, 원장 종목코드/이름 **0건** | PASS |
 | 미확인 규칙 | T10 | 값이 없으면 0 이 아니라 미확인 | PASS |
 | DB 없음 | T11 | `rec_live.db` 없음 → `telegram_accepted` 미확인 + 사유(+요약 대체값) | PASS |
 | 결정성 | T12 | 같은 입력 → 같은 값(시각·계측 제외) | PASS |

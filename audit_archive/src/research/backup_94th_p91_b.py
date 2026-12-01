@@ -10,7 +10,7 @@ import re
 import shutil
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 OUT = WS / "research" / "backups_94th_p91"
 OUT.mkdir(parents=True, exist_ok=True)
 res = {}

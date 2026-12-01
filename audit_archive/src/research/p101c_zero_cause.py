@@ -13,7 +13,7 @@ import json, sqlite3, sys, datetime
 from pathlib import Path
 import numpy as np
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 REC_DB = WS / "scheduled-actions" / "🚀-실시간-추천-발송-연결" / "state" / "rec_live.db"
 REC_STATUS = WS / "scheduled-actions" / "🚀-실시간-추천-발송-연결" / "state" / "rec_daily_status.json"
 P101C = WS / "research" / ".p101c"

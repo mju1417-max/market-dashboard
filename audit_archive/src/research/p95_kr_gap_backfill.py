@@ -19,7 +19,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 KST = timezone(timedelta(hours=9))
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 DB = WS / "scheduled-actions" / "🇰🇷-한국주식-패턴-분석" / "state" / "kr_1m.db"
 OUT = WS / "research" / ".p95_kr_split" / "backfill_1520_1529.json"
 DAY = "2026-11-27"

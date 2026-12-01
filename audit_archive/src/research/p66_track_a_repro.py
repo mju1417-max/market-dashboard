@@ -30,7 +30,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RESEARCH = WS / "research"
 WORK = RESEARCH / ".p66_track_a" / "isolated_gen3_repro"
 PATCH_DIR = RESEARCH / ".p66_track_a"

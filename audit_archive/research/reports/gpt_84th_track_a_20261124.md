@@ -272,7 +272,7 @@ US DB를 **14:50:53 KST(ET 00:50, 장외)** 에 실제로 절체했다. 라이�
 > 대용량 중간 산출물(리허설·복원·드라이런 DB 사본 약 1.7GB)은 JSON 증빙만 남기고 삭제했다(스크립트로 재생성 가능). 운영 아카이브(`state/archive`, 2.0GB)는 그대로 보존했다.
 
 ```bash
-cd <WORKSPACE>
+cd /workspace
 export SQLITE_TMPDIR=<WORKSPACE>/.sqltmp
 python3 research/.p84_track_a/p84_us_prep.py
 python3 research/.p84_track_a/p84_us_cutover2.py build

@@ -1,0 +1,28 @@
+#!/bin/sh
+# 🔬 GEN3 트레일3% 청산 A/B Shadow — 5분마다 비거래 관측 1회차(무과금).
+#
+#   runner/gen3_trail3_ab_shadow.py tick --state state 1회 실행.
+#   · upbit 1분봉 DB·호가 DB·GEN3 원장은 mode=ro 로만 읽는다. 쓰기는 이 폴더의 state/ 뿐이다.
+#   · 관측 결과는 state/ 에만 남고 사용자·텔레그램·원장·예약으로 아무것도 내보내지 않는다(Shadow 전용·비발송).
+#   · 종료 코드: 정상 회차는 1(quiet — AI 실행을 열지 않는다).
+#     판정 최소선에 처음 도달한 회차에만 0(stdout=관측 요약), 예외·연속 잠금은 2(수리 턴).
+CHECK_DIR=$(cd "$(dirname "$0")" && pwd)
+cd "$CHECK_DIR" || exit 2
+mkdir -p state
+# 회차 로그 비대 방지(1MB 초과 시 마지막 500줄만 유지)
+if [ -f state/runner.err ] && [ "$(wc -c < state/runner.err)" -gt 1000000 ]; then
+    tail -n 500 state/runner.err > state/runner.err.tmp 2>/dev/null && mv state/runner.err.tmp state/runner.err
+fi
+timeout 45 python3 runner/gen3_trail3_ab_shadow.py tick --state state >> state/runner.err 2>&1
+RC=$?
+if [ "$RC" -eq 0 ]; then
+    # 판정 최소선 도달(1회) — 이때만 AI 실행을 연다.
+    tail -n 1 state/tick.log 2>/dev/null
+    exit 0
+fi
+if [ "$RC" -eq 1 ]; then
+    exit 1
+fi
+echo "gen3_trail3_ab_shadow rc=$RC" >&2
+tail -n 5 state/runner.err >&2 2>/dev/null
+exit 2

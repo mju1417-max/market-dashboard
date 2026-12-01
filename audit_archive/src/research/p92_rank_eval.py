@@ -31,7 +31,7 @@ from datetime import datetime, timedelta, timezone
 import numpy as np
 import pandas as pd
 
-WS = "<WORKSPACE>"
+WS = "/workspace"
 OUT = os.path.join(WS, "research", ".p92_rank")
 P89 = os.path.join(WS, "research", ".p89_p1")
 FROZEN = os.path.join(WS, "research", ".p45_shadow", "fold_models.pkl")

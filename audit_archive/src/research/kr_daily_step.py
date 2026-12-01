@@ -29,7 +29,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 KST = timezone(timedelta(hours=9))
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 KR_1M = WS / "scheduled-actions" / "🇰🇷-한국주식-패턴-분석" / "state" / "kr_1m.db"
 STEPS = ("lab", "report", "surge")   # lab(세션청크·재개) → report(요약) → surge(장시간 1회 시도)

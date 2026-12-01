@@ -31,7 +31,7 @@ from pathlib import Path
 
 import numpy as np
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 PY = sys.executable
 TMPROOT = RES / ".stage_verify"

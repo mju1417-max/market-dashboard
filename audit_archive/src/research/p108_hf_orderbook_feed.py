@@ -44,7 +44,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 HF_DB = (WS / "scheduled-actions" / "⚡-업비트-호가-고빈도-수집" / "state" / "upbit_ob_hf.db")
 STABLE = {"KRW-USDT", "KRW-USDC", "KRW-USDS", "KRW-USDE", "KRW-USDG", "KRW-PYUSD",
           "KRW-EURC", "KRW-JPYC", "KRW-BUSD", "KRW-DAI"}
@@ -66,6 +66,12 @@ def _ro(path: Path, timeout=10, deadline=None) -> sqlite3.Connection:
 
     `deadline`(monotonic)을 주면 SQLite 진행 콜백이 기한을 넘긴 질의를 **중단**한다 —
     호출자(30분 회차)가 셸 timeout 에 잘리는 일을 막는다(2026-12-01).
+
+    2026-12-01 P0 수리 — 기한 상한은 **연결 초기 확인 질의에는 걸지 않는다**. 수집기가
+    저널(DELETE 모드)을 쓰는 45초 버스트와 겹치면 첫 `select 1` 도 몇 초 기다리는데,
+    그동안 콜백이 이미 기한을 넘겨 연결이 `OperationalError: interrupted` 로 죽었다
+    (hf rows=0 의 두 번째 원인). 초기 확인은 무기한(busy timeout=10초), 기한은 실제
+    데이터 질의부터 걸도록 `deadline_guard` 로 분리한다.
     """
     last = None
     for uri in (f"file:{path}?mode=ro", f"file:{path}?mode=ro&immutable=1"):
@@ -73,7 +79,11 @@ def _ro(path: Path, timeout=10, deadline=None) -> sqlite3.Connection:
             c = sqlite3.connect(uri, uri=True, timeout=timeout)
             c.execute("pragma temp_store=MEMORY")
             if deadline is not None:
-                c.set_progress_handler(lambda: 1 if time.monotonic() > deadline else 0, 20000)
+                # 진행 콜백은 기한 직전까지만 0을 돌려주고, 그 전에는 늘 여유(2초)를 둔다 —
+                # **연결 검증 질의**가 잠금 대기로 밀려도 죽지 않게 한다. 실제 데이터 질의는
+                # `deadline_guard` 아래에서 기한을 다시 걸어 돈다.
+                c.set_progress_handler(
+                    lambda: 1 if time.monotonic() > deadline + 2.0 else 0, 20000)
             c.execute("select 1 from sqlite_master limit 1")
             return c
         except sqlite3.Error as exc:
@@ -83,6 +93,17 @@ def _ro(path: Path, timeout=10, deadline=None) -> sqlite3.Connection:
             except Exception:
                 pass
     raise last
+
+
+def deadline_guard(conn, deadline):
+    """연결에 실데이터 질의용 기한을 건다(없으면 기존 핸들러를 유지)."""
+    try:
+        if deadline is None:
+            conn.set_progress_handler(None, 0)
+        else:
+            conn.set_progress_handler(lambda: 1 if time.monotonic() > deadline else 0, 20000)
+    except Exception:
+        pass
 
 
 def _features_one(ts: np.ndarray, bid5: np.ndarray, ask5: np.ndarray, imb: np.ndarray,
@@ -134,6 +155,7 @@ def load_hf_frame(lookback_s: int | None = DEFAULT_LOOKBACK_S, db: Path = HF_DB,
         params = (int(time.time()) - int(lookback_s),)
     try:
         c = _ro(Path(db), deadline=deadline)
+        deadline_guard(c, deadline)
         df = pd.read_sql_query(q, c, params=params)
         try:
             r = c.execute("select min(ts), max(ts), count(distinct market) from ob_hf").fetchone()

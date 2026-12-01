@@ -28,7 +28,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-ROOT = Path("<WORKSPACE>")
+ROOT = Path("/workspace")
 RES = ROOT / "research"
 sys.path.insert(0, str(RES))
 import rec_ledger as R            # noqa: E402

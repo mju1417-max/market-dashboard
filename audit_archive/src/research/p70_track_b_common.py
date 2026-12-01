@@ -37,7 +37,7 @@ import p68_track_b_multimarket as M68     # noqa: E402  읽기 전용 순수 함
 import p69_track_b_common as C69          # noqa: E402  읽기 전용(p69 경로·receipt_map)
 
 ROOT = Path("<WORKSPACE>/research")
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 OUT70 = ROOT / ".p70_track_b"
 STATE70 = OUT70 / "state"
 LEDGER70 = OUT70 / "p70_multimarket_ledger.db"

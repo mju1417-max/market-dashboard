@@ -36,7 +36,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 KST = timezone(timedelta(hours=9))
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 SA_UP = WS / "scheduled-actions" / "📈-업비트-모의투자-분석"
 PROD_STATE = SA_UP / "state"
 MOD_PATH = SA_UP / "up_parallel_collect.py"

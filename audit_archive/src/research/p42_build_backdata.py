@@ -17,7 +17,7 @@ import sys
 import time
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 SUMS = RES / "evaluation_summaries"
 TESTS = RES / "test_results"

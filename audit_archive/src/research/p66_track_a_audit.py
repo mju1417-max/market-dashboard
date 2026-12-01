@@ -24,7 +24,7 @@ from pathlib import Path
 sys.path.insert(0, "<WORKSPACE>/research")
 import safe_ro  # noqa: E402
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RESEARCH = WS / "research"
 OUT_JSON = RESEARCH / "evaluation_summaries" / "gpt_66th_track_a_20261123.json"
 WORK = RESEARCH / ".p66_track_a" / "audit"

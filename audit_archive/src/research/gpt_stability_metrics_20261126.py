@@ -22,7 +22,7 @@ import sqlite3
 import statistics
 import sys
 
-WS = "<WORKSPACE>"
+WS = "/workspace"
 KST = datetime.timezone(datetime.timedelta(hours=9))
 BEFORE = (datetime.datetime(2026, 11, 25, 7, 50), datetime.datetime(2026, 11, 26, 7, 34))
 AFTER = (datetime.datetime(2026, 11, 26, 7, 45), datetime.datetime.now())

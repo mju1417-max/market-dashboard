@@ -23,7 +23,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 sys.path.insert(0, str(RES))
 import monitor_research_20261120 as MR   # noqa: E402

@@ -36,7 +36,7 @@ import sys
 from pathlib import Path
 
 RES = Path("<WORKSPACE>/research")
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 SA = WS / "scheduled-actions"
 SHADOW_STATE = SA / "🔬-up-shadow-수신정렬-연구" / "state"
 P50 = RES / ".p50_shadow"

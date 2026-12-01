@@ -18,7 +18,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 LEDGER = WS / "scheduled-actions/🔬-자가발전-패턴-연구/state/knowledge.db"
 OUT = WS / "research/evaluation_summaries/gpt_32nd_us_shadow_ledger_20261121.json"
 KST = dt.timezone(dt.timedelta(hours=9))

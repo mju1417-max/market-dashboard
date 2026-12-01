@@ -17,7 +17,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 OUT = RES / ".p55_followup_a"
 SH_5M = WS / "scheduled-actions" / "🔬-p1-p2-독립-shadow-전진"

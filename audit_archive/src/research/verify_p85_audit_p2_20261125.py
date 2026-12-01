@@ -232,7 +232,7 @@ def main() -> int:
     # ── T09 공개 적합성
     blob = json.dumps(base, ensure_ascii=False)
     forbidden = ["KRW-", "symbol_name", "chat_tail", "Bearer", "daily_budget", "cooldown",
-                 "slots", "cost_stress_pct", "<WORKSPACE>", "mju1417", "dashboard_pat"]
+                 "slots", "cost_stress_pct", "/workspace", "mju1417", "dashboard_pat"]
     hits = [f for f in forbidden if f in blob]
     check("T09 공개 적합성 — 금지 문자열 없음", not hits, str(hits))
     leaked = []

@@ -54,7 +54,7 @@ from pathlib import Path
 import numpy as np
 
 RES = Path("<WORKSPACE>/research")
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 OUT = RES / ".p52_shadow"
 P51 = RES / ".p51_shadow"
 

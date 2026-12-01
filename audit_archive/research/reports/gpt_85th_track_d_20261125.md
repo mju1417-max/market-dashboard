@@ -297,7 +297,7 @@ kind: report
 | KR/US | `research/.p85_track_d/artifacts/kr_us_result.json` |
 
 ```bash
-cd <WORKSPACE>
+cd /workspace
 export PYTHONPATH=<WORKSPACE>/research/.env_probe/pkgs   # numba 0.68.1
 # 1) 공식 90일 → KST 일자 파티션 (1회)
 #    DuckDB: bars/*.parquet → .p85_track_d/up_kst/kst_day=*

@@ -27,7 +27,7 @@ import sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 UP = WS / "scheduled-actions" / "📈-업비트-모의투자-분석"
 STATE = UP / "state"
 GRADE = WS / "scheduled-actions" / "📊-업비트-전진검증-채점" / "state"

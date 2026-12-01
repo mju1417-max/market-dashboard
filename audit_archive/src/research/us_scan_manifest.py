@@ -25,7 +25,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 KST = timezone(timedelta(hours=9))
-ROOT = Path("<WORKSPACE>")
+ROOT = Path("/workspace")
 STATE = ROOT / "scheduled-actions" / "🇺🇸-미국주식-패턴-분석" / "state"
 DB = STATE / "us_1m.db"
 OUT = STATE / "us_scan_manifest.json"

@@ -44,7 +44,7 @@ if os.environ.get("P54V_REEXEC") != "1" and os.path.isdir(_VENV_LIB) and _VENV_L
     os.execve(sys.executable, [sys.executable] + sys.argv, _env)
 
 RES = Path("<WORKSPACE>/research")
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 P52 = RES / ".p52_shadow"
 OUT = RES / ".p54_shadow"
 KST = _dt.timezone(_dt.timedelta(hours=9))

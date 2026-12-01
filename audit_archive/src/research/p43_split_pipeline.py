@@ -42,7 +42,7 @@ from pathlib import Path
 
 import numpy as np
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 OUT = WS / "research" / ".p43split"
 PROD = WS / "scheduled-actions" / "🔬-자가발전-패턴-연구" / "state" / "knowledge.db"
 KST = _dt.timezone(_dt.timedelta(hours=9))

@@ -321,7 +321,7 @@ heartbeat 발췌(같은 파일시스템인데 샌드박스에서만 ro):
 cp research/production_connected.py research/.p72_apply_72/backup/  # 등
 cp research/research_universe.py   research/.p72_apply_72/backup/
 # 1) 적용
-cd <WORKSPACE> && git apply -p1 research/.p72_work/kr_rotate_state_path.patch
+cd /workspace && git apply -p1 research/.p72_work/kr_rotate_state_path.patch
 # 2) (권장) 첫 회차 재빌드 비용 제거 — 지금 유효한 150 캐시를 state 로 프리시드
 mkdir -p "scheduled-actions/🔬-자가발전-패턴-연구/state/universe_cache"
 cp research/.p72_work/iso/ref/reports/universe_KR_150_20261120.json \
@@ -329,7 +329,7 @@ cp research/.p72_work/iso/ref/reports/universe_KR_150_20261120.json \
 # 3) KR rotate 1회 실측 → 이어서 sync/scan/settle/evaluate 4단계 확인
 python3 research/production_connected.py --db "<ledger>" --stage rotate --market KR --budget 16
 # 4) 롤백(문제 시)
-cd <WORKSPACE> && git apply -p1 -R research/.p72_work/kr_rotate_state_path.patch
+cd /workspace && git apply -p1 -R research/.p72_work/kr_rotate_state_path.patch
 ```
 프리시드를 권하는 이유: 17:08 회차는 유니버스 재빌드 → 저장 실패까지 **22.31초**(GR.rotate 진입 전)를 써서 16초 예산을 넘겼다. 프리시드 없이 패치를 적용하면 첫 KR rotate는 재빌드+저장에 8~22초를 쓰고 `budget_stop`(부분 체크포인트)으로 끝날 수 있다. 그건 오류가 아니고 `next_stage`가 rotate로 유지돼 다음 회차가 이어가지만, 4단계 진행 확인이 한 슬롯 더 걸린다(KR 순환 간격 실측 30~120분).
 

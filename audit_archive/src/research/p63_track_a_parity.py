@@ -55,7 +55,7 @@ import pandas as pd
 import p63_common_engine as E
 
 KST = timezone(timedelta(hours=9))
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 OUT = RES / ".p63_track_a"
 P61A = RES / ".p61_track_a"

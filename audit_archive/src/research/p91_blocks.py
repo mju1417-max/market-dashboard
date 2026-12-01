@@ -24,7 +24,7 @@ import sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 SA = WS / "scheduled-actions"
 R64 = SA / "🔬-up-shadow-entry-gap-r2" / "state"
 R_STATUS = R64 / "shadow_entry_gap_status.json"

@@ -31,7 +31,7 @@ import sqlite3
 import sys
 import time
 
-WS = "<WORKSPACE>"
+WS = "/workspace"
 sys.path.insert(0, os.path.join(WS, "research"))
 
 import auto_researcher as AR      # noqa: E402

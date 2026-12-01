@@ -22,7 +22,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 OUT = WS / "research" / ".p55_ws"
 OUT.mkdir(parents=True, exist_ok=True)
 KST = timezone(timedelta(hours=9))

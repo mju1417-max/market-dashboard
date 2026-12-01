@@ -12,7 +12,7 @@
 """
 import sys, os, json, sqlite3, subprocess, argparse
 
-WS = "<WORKSPACE>"
+WS = "/workspace"
 EVAL = f"{WS}/research/online_evaluator.py"
 LEDGER = f"{WS}/research/knowledge_ledger.py"
 DB = f"{WS}/research/knowledge.db"

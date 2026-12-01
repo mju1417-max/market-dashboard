@@ -26,7 +26,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-ROOT = Path("<WORKSPACE>")
+ROOT = Path("/workspace")
 KST = timezone(timedelta(hours=9))
 ACTION = ROOT / "scheduled-actions" / "🚀-실시간-추천-발송-연결"
 STATE = ACTION / "state"

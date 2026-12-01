@@ -31,7 +31,7 @@ from datetime import datetime, timedelta, timezone
 import numpy as np
 import pandas as pd
 
-WS = "<WORKSPACE>"
+WS = "/workspace"
 R = os.path.join(WS, "research")
 sys.path.insert(0, R)
 import p92_rank_eval as P  # noqa: E402  (take_daily · capture · recall_at_k · stats 재사용)

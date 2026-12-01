@@ -86,12 +86,12 @@ def main():
         "files": {},
     }
     for p in sorted(C.ROOT.glob("p70_track_a_*.py")):
-        back["files"][str(p.relative_to("<WORKSPACE>"))] = C.sha(p)
+        back["files"][str(p.relative_to("/workspace"))] = C.sha(p)
     for p in (OUT / "entry_causality_audit.json", OUT / "perf_before_after.json",
               OUT / "live_entry_check.json", OUT / "dedup_tests.json", OUT / "ops_precheck.json",
               OUT / "p70_live_ledger.db"):
         if Path(p).exists():
-            back["files"][str(Path(p).relative_to("<WORKSPACE>"))] = C.sha(p)
+            back["files"][str(Path(p).relative_to("/workspace"))] = C.sha(p)
     C.jsave(C.BACKDATA, back)
     # 보고서용 요약 표
     print(f"wrote {C.BACKDATA}")

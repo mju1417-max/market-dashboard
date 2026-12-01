@@ -23,7 +23,7 @@ import sys
 import time
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 sys.path.insert(0, str(WS / "research"))
 import production_connected as PC   # noqa: E402
 

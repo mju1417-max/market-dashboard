@@ -120,7 +120,7 @@ def t5_state_only(tmp):
     S = os.path.join(tmp, "t5")
     before = {p: os.stat(p).st_mtime for p in (SPEC, SRC_LEDGER)}
     os.makedirs(os.path.join(S, "cache"), exist_ok=True)
-    os.system(f'cd <WORKSPACE> && python3 research/p123_selfevolve.py --state "{S}" '
+    os.system(f'cd /workspace && python3 research/p123_selfevolve.py --state "{S}" '
               f'--budget 5 --market KR --gate-only > /dev/null 2>&1')
     after = {p: os.stat(p).st_mtime for p in (SPEC, SRC_LEDGER)}
     check("T5 재료 파일 무변경", before == after, f"{before} != {after}")

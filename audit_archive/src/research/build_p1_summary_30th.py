@@ -12,7 +12,7 @@ import json
 import sqlite3
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 OUT = RES / "evaluation_summaries" / "gpt_30th_p1_summary_20261120.json"
 KST = dt.timezone(dt.timedelta(hours=9))

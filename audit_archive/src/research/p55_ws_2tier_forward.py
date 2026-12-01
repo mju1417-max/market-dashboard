@@ -48,7 +48,7 @@ from pathlib import Path
 
 import numpy as np
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 OUT = RES / ".p55_ws"
 SESS_ROOT = OUT / "sessions"

@@ -30,7 +30,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 SA = WS / "scheduled-actions"
 US = SA / "🇺🇸-미국주식-패턴-분석"
 US_DB = US / "state" / "us_1m.db"

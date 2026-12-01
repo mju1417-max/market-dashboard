@@ -27,7 +27,7 @@ import tempfile
 import time
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 sys.path.insert(0, str(WS / "research"))
 import wal_replica as W  # noqa: E402
 

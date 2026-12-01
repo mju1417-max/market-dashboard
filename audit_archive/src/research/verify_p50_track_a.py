@@ -24,7 +24,7 @@ from pathlib import Path
 import numpy as np
 
 RES = Path("<WORKSPACE>/research")
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 SA = WS / "scheduled-actions"
 SHADOW_STATE = SA / "🔬-up-shadow-수신정렬-연구" / "state"
 UP_DB = SA / "📈-업비트-모의투자-분석" / "state" / "upbit_1m.db"

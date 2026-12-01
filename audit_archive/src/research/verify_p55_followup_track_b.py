@@ -30,7 +30,7 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import spearmanr
 
-WS = Path('<WORKSPACE>')
+WS = Path('/workspace')
 RES = WS / 'research'
 OUT = RES / '.p55_followup_b'
 LIVE = OUT / 'live'

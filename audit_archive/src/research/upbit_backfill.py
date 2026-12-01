@@ -44,7 +44,7 @@ import urllib.parse
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 UP_DIR = WS / "scheduled-actions" / "📈-업비트-모의투자-분석"
 DB_PATH = UP_DIR / "state" / "upbit_1m.db"
 CURSOR_PATH = UP_DIR / "state" / "collector_cursor.json"

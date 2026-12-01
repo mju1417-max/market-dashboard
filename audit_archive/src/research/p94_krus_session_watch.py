@@ -27,7 +27,7 @@ import sqlite3
 import sys
 from datetime import datetime, timedelta, timezone
 
-WS = "<WORKSPACE>"
+WS = "/workspace"
 sys.path.insert(0, os.path.join(WS, "research"))
 QUEUE_DB = os.path.join(WS, "scheduled-actions", "🔬-자가발전-패턴-연구", "state", "knowledge.db")
 KR_DB = os.path.join(WS, "scheduled-actions", "🇰🇷-한국주식-패턴-분석", "state", "kr_1m.db")

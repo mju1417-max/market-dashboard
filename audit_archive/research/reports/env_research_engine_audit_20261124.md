@@ -11,10 +11,10 @@
 
 ### ① 확인된 사실 (명령으로 실측)
 1. **CPU 2 vCPU**(Xeon Platinum 8488C, AVX-512 포함), **RAM 2.51 GB(여유 1.25~1.38 GB, 스왑 0)**, 단일 프로세스 **힙 상한 2 GB**(RLIMIT_DATA), **프로세스당 CPU 시간 300초** 하드리밋.
-2. **<WORKSPACE>만 쓰기 가능한 영속 볼륨**(virtiofs, 34 GB 사용 중). `/usr/local`·`/etc`·`<WORKSPACE>/memory`는 **읽기전용** → 시스템 경로 설치는 원천 불가. `pip install`은 자동으로 user-site(`<WORKSPACE>/.local`)에 떨어진다.
+2. **/workspace만 쓰기 가능한 영속 볼륨**(virtiofs, 34 GB 사용 중). `/usr/local`·`/etc`·`<WORKSPACE>/memory`는 **읽기전용** → 시스템 경로 설치는 원천 불가. `pip install`은 자동으로 user-site(`<WORKSPACE>/.local`)에 떨어진다.
 3. **단일 파일 512 MiB 상한** 실측(`EFBIG`, 536,870,912 bytes에서 정확히 절단). dd도 512 MiB에서 잘림.
 4. **컴파일러·타 언어 런타임 전무**(gcc/g++/make/cmake/node/go/rustc/java/R 없음 = **Python 3.12.16 단일**). `setuptools`·`pkg_resources`·`wheel`도 없다.
-5. **`/tmp`가 128 MB tmpfs** → 기본 상태의 `pip install`은 대용량 wheel에서 `No space left on device`로 실패. `TMPDIR`을 <WORKSPACE>로 지정하면 통과.
+5. **`/tmp`가 128 MB tmpfs** → 기본 상태의 `pip install`은 대용량 wheel에서 `No space left on device`로 실패. `TMPDIR`을 /workspace로 지정하면 통과.
 6. **PyPI 접근 정상**(JSON 0.11 s, 다운로드 221 MB/s). Julia 배포 CDN·DuckDB 확장 서버도 정상.
 7. **백그라운드 프로세스는 살아남지 못한다.** `setsid nohup`으로 띄운 프로세스는 **호출이 끝나는 순간 함께 소멸**(호출마다 PID 네임스페이스가 새로 만들어짐).
 8. **예약 `check.sh`는 60초 상한** — 수집 액션 하트비트 1,269회 실측: p50 47 s / p90 52 s / **최대 정확히 60 s / 60 s 초과 0회**.
@@ -53,7 +53,7 @@
 ### ④ 확인 불가 사항
 1. **플랫폼 크레딧 미터의 실제 차감 단위·집계 시점** — 샌드박스에서 계정 API·사용량 로그 접근 경로가 없다. (10항)
 2. **AI 추론 1회 / Python 실행 1회의 정확한 과금량** — 계측 지점이 노출되지 않는다.
-3. **컨테이너 재시작·앱 업데이트 시 `<WORKSPACE>` 유지 여부** — 재시작을 직접 유발할 수 없다(간접 증거만: 11-16 데이터가 그대로 남아 있음).
+3. **컨테이너 재시작·앱 업데이트 시 `/workspace` 유지 여부** — 재시작을 직접 유발할 수 없다(간접 증거만: 11-16 데이터가 그대로 남아 있음).
 4. **예약 실행이 띄운 자식 프로세스의 실행 후 생존** — 예약 정의를 바꾸지 않는 조건이라 시험 불가.
 5. **subagent 전용 shell 타임아웃** — 동일 하네스로 60/300초로 추정하나 별도 실측은 없음.
 6. **xgboost·catboost·pyqlib·nautilus_trader·tsfresh의 실제 학습·백테스트 성능** — wheel/의존성까지만 확인.
@@ -65,7 +65,7 @@
 **확인된 사실**
 - `python3 -m pip --version` → **pip 25.0.1** (Python 3.12.16). `ensurepip`·`venv` 모두 사용 가능.
 - 시스템 site-packages `/usr/local/lib/python3.12/site-packages` → **읽기전용**(`errno 30`, 쓰기 시험 실패). `/usr/local/bin`도 동일.
-- `ENABLE_USER_SITE=True`, `HOME=<WORKSPACE>` → user-site는 `<WORKSPACE>/.local/lib/python3.12/site-packages`(쓰기 가능, 현재 506 MB).
+- `ENABLE_USER_SITE=True`, `HOME=/workspace` → user-site는 `<WORKSPACE>/.local/lib/python3.12/site-packages`(쓰기 가능, 현재 506 MB).
 - `EXTERNALLY-MANAGED` 마커 없음 → `--break-system-packages` 불필요.
 - 프록시: `PICKLE_FORWARD_PROXY`(127.0.0.1:46627)가 환경에 있고 pip는 전용 설정 없이 동작. `PIP_NO_CACHE_DIR=1`.
 
@@ -75,7 +75,7 @@
 - `TMPDIR` 미지정 상태의 `pip install --dry-run`이 대용량 wheel 단계에서 **`[Errno 28] No space left on device`**로 실패 → `/tmp` 128 MB가 원인. `TMPDIR=<WORKSPACE>/...` 지정 시 정상 통과.
 
 **기술적 한계**
-- 시스템 전역 설치는 **불가능**(파일시스템 수준 RO). 따라서 모든 패키지는 `<WORKSPACE>`(=영속 볼륨)에만 설치되고, 이는 결과적으로 12항의 답(영구 보존)과 같아진다.
+- 시스템 전역 설치는 **불가능**(파일시스템 수준 RO). 따라서 모든 패키지는 `/workspace`(=영속 볼륨)에만 설치되고, 이는 결과적으로 12항의 답(영구 보존)과 같아진다.
 - `/tmp`가 128 MB이므로 **pip·sqlite·tar 등 임시파일을 쓰는 모든 도구에 `TMPDIR`/`SQLITE_TMPDIR` 지정이 필수**. 운영 스크립트도 같은 제약을 받는다.
 
 **확인 불가**
@@ -145,7 +145,7 @@
 **확인된 사실**
 - Julia 배포 CDN 접근 정상: `julia-1.11.7-linux-x86_64.tar.gz` **286.2 MB** HEAD 200, 실제 다운로드 **1.3 s(221 MB/s)**.
 - 압축 해제 **131 s**, 풀린 크기 **996 MB**(virtiofs에서 gzip 단일 스레드).
-- `julia-1.11.7/bin/julia` **정상 실행**(VERSION 1.11.7, 2 s). `JULIA_DEPOT_PATH`를 <WORKSPACE>로 두면 영속.
+- `julia-1.11.7/bin/julia` **정상 실행**(VERSION 1.11.7, 2 s). `JULIA_DEPOT_PATH`를 /workspace로 두면 영속.
 - Julia 할당 시험: 200 MB ✅ / 500 MB ✅ / 900 MB ✅ / **1,200 MB ❌**.
 - `Pkg.add("SymbolicRegression")` → 레지스트리·패키지 다운로드 성공(depot 238 MB), **프리컴파일이 270 s 안에 끝나지 않음**.
 - `using SymbolicRegression` 단독 → **110 s 후 `std::bad_alloc` abort**. 실제 탐색 실행도 **251 s에 `std::bad_alloc`**.
@@ -178,7 +178,7 @@
 | 프로세스 수 | 256 | `RLIMIT_NPROC` |
 | 파일 핸들 | 1024(soft)/4096(hard) | `RLIMIT_NOFILE` |
 | **단일 파일** | **536,870,912 bytes = 512 MiB** | 파이썬 `errno 27 EFBIG`, dd 512 MiB 절단 |
-| 저장장치 | `<WORKSPACE>` virtiofs **34 GB 사용 중**(statfs 값은 9.2 EB로 허위) | `du`, `statfs` |
+| 저장장치 | `/workspace` virtiofs **34 GB 사용 중**(statfs 값은 9.2 EB로 허위) | `du`, `statfs` |
 | `/usr` overlay | 2.0 GB (여유 1.7 GB, **RO 마운트**) | `df`, 쓰기 시험 |
 | `/tmp` | **tmpfs 128 MB** | `df`, mount |
 | `/dev/shm` | 64 MB | `df` |
@@ -322,19 +322,19 @@
 ## 12. 패키지·연구 데이터의 영구 보존
 
 **확인된 사실**
-- 쓰기 가능한 곳은 **`<WORKSPACE>`(virtiofs, rw)** 하나. `/usr/local`(RO 마운트)·`/etc`(권한 거부)·`<WORKSPACE>/memory`(RO) 모두 쓰기 불가. `/tmp`(128 MB)·`/dev/shm`(64 MB)은 쓰기가 되지만 휘발성이다.
+- 쓰기 가능한 곳은 **`/workspace`(virtiofs, rw)** 하나. `/usr/local`(RO 마운트)·`/etc`(권한 거부)·`<WORKSPACE>/memory`(RO) 모두 쓰기 불가. `/tmp`(128 MB)·`/dev/shm`(64 MB)은 쓰기가 되지만 휘발성이다.
 - `pip`은 시스템 경로가 RO이므로 **항상 user-site(`<WORKSPACE>/.local`)로 설치**된다.
-- 보존 증거: **11-23에 설치된 polars 2.1.0이 오늘 정상 import**, 11-21 생성 `.venv_research`(840 MB) 그대로, 11-16 스크립트·데이터 전부 잔존, `<WORKSPACE>` 총 **34 GB** 사용.
+- 보존 증거: **11-23에 설치된 polars 2.1.0이 오늘 정상 import**, 11-21 생성 `.venv_research`(840 MB) 그대로, 11-16 스크립트·데이터 전부 잔존, `/workspace` 총 **34 GB** 사용.
 
 **판정**
-- **패키지·연구 데이터는 영구 보존된다** — 다만 그것은 "<WORKSPACE>에 설치했기 때문"이 아니라 **"<WORKSPACE> 외에는 설치 자체가 불가능"** 하기 때문이다. 시스템 경로(`/usr/local`) 설치는 선택지가 아니다.
+- **패키지·연구 데이터는 영구 보존된다** — 다만 그것은 "/workspace에 설치했기 때문"이 아니라 **"/workspace 외에는 설치 자체가 불가능"** 하기 때문이다. 시스템 경로(`/usr/local`) 설치는 선택지가 아니다.
 - 컨테이너 재시작/업데이트를 직접 시험하지는 못했지만, 8일간 누적된 파일이 모두 남아 있고 볼륨이 별도 마운트(virtiofs, `memory`는 ro로 따로 마운트)되어 **영속 볼륨임이 간접 확인**된다.
 
 **기술적 한계**
-- `<WORKSPACE>`가 영속이므로 **용량 관리 책임도 사용자에게 있다**(현재 34 GB). 원장·parquet 파티션·julia depot 같은 대용량 산출물은 정리 규칙이 필요.
+- `/workspace`가 영속이므로 **용량 관리 책임도 사용자에게 있다**(현재 34 GB). 원장·parquet 파티션·julia depot 같은 대용량 산출물은 정리 규칙이 필요.
 - 단일 파일 512 MiB와 합쳐지면 **DB는 반드시 분할 아카이브**여야 한다.
 
-**확인 불가** — 앱 업데이트·마이그레이션 시 `<WORKSPACE>` 경로·마운트가 동일하게 유지되는지(공식 보장 문서 접근 불가).
+**확인 불가** — 앱 업데이트·마이그레이션 시 `/workspace` 경로·마운트가 동일하게 유지되는지(공식 보장 문서 접근 불가).
 
 ---
 

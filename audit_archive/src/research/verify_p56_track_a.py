@@ -30,7 +30,7 @@ sys.path.insert(0, str(RES))
 import p55_prospective_shadow_runner as R          # noqa: E402
 import p55_ws_feature_bridge_v2 as V2              # noqa: E402
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 ROOT = RES / ".p56_track_a"
 VDIR = ROOT / "verify"
 LIVE = WS / "scheduled-actions" / "🔬-p1-p2-독립-shadow-전진" / "state" / "prospective_shadow.db"

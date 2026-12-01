@@ -404,7 +404,7 @@ US DB는 **383.88MiB(512MiB의 74.98%)**이고 최신 세션 유입이 **65.38Mi
 
 **재현 명령**
 ```bash
-cd <WORKSPACE>
+cd /workspace
 export SQLITE_TMPDIR=<WORKSPACE>/.sqltmp
 python3 research/.p83_track_a/p83_us_backup.py
 python3 research/.p83_track_a/p83_us_split_test.py

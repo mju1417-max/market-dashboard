@@ -244,7 +244,7 @@ def t8_cli_smoke():
     tmp = tempfile.mkdtemp(prefix="p123v2t_")
     try:
         before = sorted(os.listdir("<WORKSPACE>/research/.p123"))
-        os.system(f'cd <WORKSPACE> && python3 research/p123_selfevolve.py --state "{tmp}" '
+        os.system(f'cd /workspace && python3 research/p123_selfevolve.py --state "{tmp}" '
                   f'--budget 3 --market KR --quiet > "{tmp}/../.p123v2_out" 2>&1')
         out = open(f"{tmp}/../.p123v2_out").read().strip().splitlines()[-1]
         d = json.loads(out)

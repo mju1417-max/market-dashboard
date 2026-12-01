@@ -32,7 +32,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 R = WS / "research"
 sys.path.insert(0, str(R))
 import common_ledger as CL          # noqa: E402

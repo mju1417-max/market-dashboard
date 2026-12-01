@@ -30,7 +30,7 @@ from datetime import datetime, timedelta, timezone
 import numpy as np
 import pandas as pd
 
-WS = "<WORKSPACE>"
+WS = "/workspace"
 sys.path.insert(0, os.path.join(WS, "research"))
 import p108_hf_orderbook_feed as HFF  # noqa: E402
 import p108_engine as E              # noqa: E402

@@ -15,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 KST = timezone(timedelta(hours=9))
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 ACT = WS / "scheduled-actions" / "🔬-자가발전-패턴-연구" / "state"
 DB = ACT / "knowledge.db"
 HB = ACT / "check_heartbeat.log"

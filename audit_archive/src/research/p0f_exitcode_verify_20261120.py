@@ -17,7 +17,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 ACTIONS = {
     "score": WS / "scheduled-actions" / "📊-업비트-전진검증-채점",
     "collect": WS / "scheduled-actions" / "📈-업비트-모의투자-분석",

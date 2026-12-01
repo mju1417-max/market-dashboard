@@ -49,7 +49,7 @@ from pathlib import Path
 import numpy as np
 
 KST = timezone(timedelta(hours=9))
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 OUT = RES / ".p61_track_a"          # 쓰기(신규)
 P60 = RES / ".p60_track_b"          # 읽기 전용

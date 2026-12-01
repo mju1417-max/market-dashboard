@@ -29,7 +29,7 @@ import p65_causal_fix as core
 import p65_multi_horizon_tracker as tk
 
 ROOT = Path("<WORKSPACE>/research")
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 OUT = core.OUT
 LEDGER = OUT / "recommendation_ledger.db"
 REPORT = ROOT / "reports" / "gpt_65th_track_a_20261122.md"

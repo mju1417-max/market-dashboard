@@ -25,7 +25,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 R = WS / "research"
 WORK = R / ".p69_track_a" / "gen3"
 KST = timezone(timedelta(hours=9))
@@ -125,7 +125,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 KST = timezone(timedelta(hours=9))
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 STATE = next((WS / "scheduled-actions").glob("*업비트-전진검증*")) / "state" / "forward_trades_gen3.json"
 LOG = Path(__file__).resolve().parent / "scan_track.jsonl"
 SCAN_MIN = 0.90

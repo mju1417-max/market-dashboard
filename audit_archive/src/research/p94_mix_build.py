@@ -28,7 +28,7 @@ from datetime import datetime, timedelta, timezone
 import numpy as np
 import pandas as pd
 
-WS = "<WORKSPACE>"
+WS = "/workspace"
 R = os.path.join(WS, "research")
 OUT = os.path.join(R, ".p94_mix")
 P93 = os.path.join(R, ".p93_watch")

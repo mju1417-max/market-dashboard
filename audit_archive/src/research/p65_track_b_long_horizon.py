@@ -391,7 +391,7 @@ def stage_probe():
                         "20240114", "20200930")]
     delisted = [{"market": mk, "date": d, **http_head(tmpl.format(mk=mk, y=d[:4], d=d))}
                 for mk in ("KRW-SOPH", "KRW-ZIL") for d in ("20260901", "20261115")]
-    du = shutil.disk_usage("<WORKSPACE>")
+    du = shutil.disk_usage("/workspace")
     mean_bytes = bytes_ok / max(ok, 1)
     files_per_day = ok / max(len(per_day), 1)
     raw_size = 306_854_488

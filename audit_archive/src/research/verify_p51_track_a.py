@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 
 RES = Path("<WORKSPACE>/research")
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 P51 = RES / ".p51_shadow"
 TEST_OUT = RES / "test_results" / "verify_p51_track_a_20261121.json"
 FREEZE_TS = int(__import__("datetime").datetime.fromisoformat(

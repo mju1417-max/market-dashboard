@@ -27,7 +27,7 @@ import zipfile
 from pathlib import Path
 
 RES = Path("<WORKSPACE>/research")
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 DIAG = RES / ".p55_diag"
 TG_CONFIG = RES / ".telegram_config.json"
 

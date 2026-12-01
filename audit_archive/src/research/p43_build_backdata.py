@@ -21,7 +21,7 @@ import json
 import statistics
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 KST = _dt.timezone(_dt.timedelta(hours=9))
 

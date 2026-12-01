@@ -23,7 +23,7 @@ import sqlite3
 import sys
 from datetime import datetime, timedelta, timezone
 
-WS = "<WORKSPACE>"
+WS = "/workspace"
 R = os.path.join(WS, "research")
 P94 = os.path.join(R, ".p94_mix")
 ES = os.path.join(R, "evaluation_summaries")

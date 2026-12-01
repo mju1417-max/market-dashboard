@@ -438,7 +438,7 @@ def main():
     res = {"built_kst": datetime.now(KST).strftime("%Y-%m-%dT%H:%M:%S+09:00"),
            "pass": sum(1 for v in V if v["pass"]), "total": len(V),
            "all_pass": all(v["pass"] for v in V),
-           "script": str(SCRIPT.relative_to("<WORKSPACE>")),
+           "script": str(SCRIPT.relative_to("/workspace")),
            "hashes": {"script": sha(SCRIPT), "frozen": sha(FROZEN), "cost": sha(COST),
                       "manifest": sha(DATA / "manifest.jsonl")},
            "checks": V}

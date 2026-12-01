@@ -21,7 +21,7 @@ import tempfile
 import time
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 sys.path.insert(0, str(WS / "research"))
 import safe_ro  # noqa: E402
 

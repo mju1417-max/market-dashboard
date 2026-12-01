@@ -25,7 +25,7 @@ import sys
 import time
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 SA = WS / "scheduled-actions"
 LEDGER0 = SA / "🔬-자가발전-패턴-연구" / "state" / "knowledge.db"

@@ -85,7 +85,7 @@ def main():
     skip_self = "research/test_results/verify_p69_track_b_20261123.json"
     man69_check = {k: v for k, v in man69.items() if k != skip_self}
     bad = [rel for rel, h in man69_check.items()
-           if not (Path("<WORKSPACE>") / rel).exists() or C.sha(Path("<WORKSPACE>") / rel) != h]
+           if not (Path("/workspace") / rel).exists() or C.sha(Path("/workspace") / rel) != h]
     add("V1", "p69 산출물 SHA-256 불변(읽기 전용 참고)", not bad,
         {"checked": len(man69_check), "mismatch": bad[:5],
          "excluded_self": skip_self})
@@ -385,7 +385,7 @@ def main():
     files = {}
     for pat in ("p70_track_b_*.py",):
         for p in sorted(C.ROOT.glob(pat)):
-            files[str(p.relative_to("<WORKSPACE>"))] = C.sha(p)
+            files[str(p.relative_to("/workspace"))] = C.sha(p)
     for p in (C.REPORT, C.BACKDATA, C.VERIFY, C.FROZEN_RULES,
               C.OUT70 / "live_last.json", C.OUT70 / "timing_stats.json",
               C.OUT70 / "feature_parity.json", C.OUT70 / "confirm_tests.json",

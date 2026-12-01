@@ -106,7 +106,7 @@ def main(argv=None) -> int:
                       "repeat_days": a.repeat_days,
                       "last_fired_kinds": [f"{x.get('market')}:{x.get('kind')}" for x in fresh]})
     print("\n".join(lines))
-    print("등록: cd <WORKSPACE> && python3 research/scan_coverage.py --cut 15:45   (대기열·knowledge.db 기록)")
+    print("등록: cd /workspace && python3 research/scan_coverage.py --cut 15:45   (대기열·knowledge.db 기록)")
     return 0
 
 

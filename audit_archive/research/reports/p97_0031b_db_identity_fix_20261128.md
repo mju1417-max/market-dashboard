@@ -118,7 +118,7 @@ wal_replica --resolve upbit_1m.db
 ## 6. 재현
 
 ```bash
-cd <WORKSPACE>
+cd /workspace
 python3 -m py_compile research/monitor_research_20261120.py research/wal_replica.py research/collab_ledger.py
 python3 research/test_p97b_replica_identity.py          # 11/11
 python3 research/test_p94_rowid_invalidation.py        # 10/10

@@ -23,7 +23,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 R = WS / "research"
 sys.path.insert(0, str(R))
 import auto_researcher as AR          # noqa: E402

@@ -30,7 +30,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-ROOT = Path("<WORKSPACE>")
+ROOT = Path("/workspace")
 SA = ROOT / "scheduled-actions"
 REC_STATE = SA / "🚀-실시간-추천-발송-연결" / "state"
 REC_DB = REC_STATE / "rec_live.db"

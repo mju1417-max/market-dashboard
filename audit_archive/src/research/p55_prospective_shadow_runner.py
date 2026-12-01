@@ -50,7 +50,7 @@ from pathlib import Path
 import numpy as np
 
 RES = Path("<WORKSPACE>/research")
-WS_DIR = Path("<WORKSPACE>")
+WS_DIR = Path("/workspace")
 DIAG = RES / ".p55_diag"
 PROSP = RES / ".p55_prospective"
 P54_PY = RES / "p54_track_b_precursor_chasing.py"

@@ -37,7 +37,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 KST = timezone(timedelta(hours=9))
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 UP_STATE = WS / "scheduled-actions" / "📈-업비트-모의투자-분석" / "state"
 UP_DB = UP_STATE / "upbit_1m.db"
 

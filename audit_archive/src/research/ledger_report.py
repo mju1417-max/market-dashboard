@@ -34,7 +34,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RESEARCH = WS / "research"
 sys.path.insert(0, str(RESEARCH))
 import online_evaluator as OE  # noqa: E402  (시장별 IS/OOS 날짜 정의 재사용)

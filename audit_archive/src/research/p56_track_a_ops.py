@@ -32,7 +32,7 @@ import p55_prospective_shadow_runner as R  # noqa: E402
 
 ROOT = RES / ".p56_track_a"
 OUT = ROOT / "p4_ops.json"
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 LIVE = WS / "scheduled-actions" / "🔬-p1-p2-독립-shadow-전진" / "state" / "prospective_shadow.db"
 ACTION = WS / "scheduled-actions" / "🔬-p1-p2-독립-shadow-전진"
 UP = WS / "scheduled-actions" / "📈-업비트-모의투자-분석"
@@ -335,7 +335,7 @@ def storage_cpu(st):
                           mirror_db_bytes=(MIRROR.stat().st_size if MIRROR.exists() else None),
                           archive_bytes=(ARCHIVE.stat().st_size if ARCHIVE.exists() else None),
                           disk_usage={k: v for k, v in zip(("total", "used", "free"),
-                                                           __import__("shutil").disk_usage("<WORKSPACE>"))},
+                                                           __import__("shutil").disk_usage("/workspace"))},
                           disk_note="가상 FS 라 statvfs 값이 비현실적일 수 있다(컨테이너). 실제 증가량은 DB 바이트로 본다."),
                 cpu=dict(production_tick_elapsed_ms=dict(n=len(el), p50=(sorted(el)[len(el) // 2] if el else None),
                                                          mean=round(sum(el) / len(el), 1) if el else None,

@@ -44,7 +44,7 @@ from pathlib import Path
 import numpy as np
 
 RES = Path("<WORKSPACE>/research")
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 SA = WS / "scheduled-actions"
 P45 = RES / ".p45_shadow"
 UP_STATE = SA / "📈-업비트-모의투자-분석" / "state"

@@ -30,7 +30,7 @@ from pathlib import Path
 import numpy as np
 
 KST = timezone(timedelta(hours=9))
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 sys.path.insert(0, str(RES))
 import p59_early_uptrend_strategy as m  # noqa: E402  (읽기 전용 import · main 실행 없음)

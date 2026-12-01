@@ -34,7 +34,7 @@ import traceback
 
 import numpy as np
 
-WS = "<WORKSPACE>"
+WS = "/workspace"
 sys.path.insert(0, os.path.join(WS, "research"))
 sys.path.insert(0, os.path.join(WS, "research", ".p101"))
 import gen3_causal_common as G  # noqa: E402

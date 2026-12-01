@@ -46,7 +46,7 @@ from pathlib import Path
 import numpy as np
 
 RES = Path("<WORKSPACE>/research")
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 UP_DB = WS / "scheduled-actions" / "📈-업비트-모의투자-분석" / "state" / "upbit_1m.db"
 OUT = RES / ".p51_shadow"
 PANEL_NPZ = OUT / "panel_p51.npz"

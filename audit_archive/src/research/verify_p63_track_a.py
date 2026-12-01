@@ -36,7 +36,7 @@ import p63_common_engine as E
 import p63_track_a_parity as P
 
 KST = timezone(timedelta(hours=9))
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 OUT = RES / ".p63_track_a"
 TEST_JSON = RES / "test_results" / "verify_p63_track_a_20261122.json"

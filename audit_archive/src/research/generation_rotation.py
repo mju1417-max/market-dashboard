@@ -45,7 +45,7 @@ from pathlib import Path
 
 import numpy as np
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RESEARCH = WS / "research"
 sys.path.insert(0, str(RESEARCH))
 

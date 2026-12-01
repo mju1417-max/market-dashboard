@@ -26,7 +26,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 STATE = WS / "scheduled-actions" / "🇰🇷-한국주식-패턴-분석" / "state"
 KST = timezone(timedelta(hours=9))

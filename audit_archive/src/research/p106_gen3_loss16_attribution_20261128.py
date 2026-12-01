@@ -23,7 +23,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RESEARCH = WS / "research"
 EVAL = RESEARCH / "evaluation_summaries"
 STATE = WS / "scheduled-actions" / "📊-업비트-전진검증-채점" / "state"

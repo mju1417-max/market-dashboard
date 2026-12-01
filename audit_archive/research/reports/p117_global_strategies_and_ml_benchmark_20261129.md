@@ -292,7 +292,7 @@ inputs:
 
 재현:
 ```bash
-cd <WORKSPACE>
+cd /workspace
 python3 research/.p117/build117.py pass1 KR; python3 research/.p117/build117.py pass2 KR 0 3170
 python3 research/.p117/build117.py pass1 US; python3 research/.p117/build117.py pass2 US 0 2448
 python3 research/.p117/build117.py pass1 UP; python3 research/.p117/build117.py pass2 UP 0 304

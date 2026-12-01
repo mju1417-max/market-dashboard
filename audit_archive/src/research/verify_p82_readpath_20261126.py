@@ -22,7 +22,7 @@ import sqlite3
 import sys
 import time
 
-WS = "<WORKSPACE>"
+WS = "/workspace"
 RUNNER = os.path.join(WS, "scheduled-actions/🔬-p78-shadow-전진/runner/p79_shadow.py")
 SCRATCH = os.path.join(WS, "research/.p82_verify")
 OUT = []

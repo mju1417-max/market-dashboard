@@ -49,7 +49,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 BASE = Path("<WORKSPACE>/research/.p57_track_a")
-WSROOT = Path("<WORKSPACE>")
+WSROOT = Path("/workspace")
 PROD = WSROOT / "scheduled-actions" / "🔬-p1-p2-독립-shadow-전진" / "check.sh"
 ACTION = PROD.parent
 STATE = ACTION / "state"

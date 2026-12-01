@@ -42,7 +42,7 @@ FILES = {
 
 # 금지 토큰 — 하나라도 있으면 게시하지 않는다(임계값·파라미터·경로·식별자 노출 방지).
 FORBIDDEN = [
-    "<WORKSPACE>", "scheduled-actions/", "research/.p", "joblib", ".db ",
+    "/workspace", "scheduled-actions/", "research/.p", "joblib", ".db ",
     "ret_from_open", "ret60", "ret15", "range_pos", "conds", "thr",
     "PREREG_H60", "hh60", "vratio5", "KR_DROPGAP", "UP_BREAK60", "US_DROPGAP",
     "KR_BREAK_VR25", "KR_PARAB_H72", "KR_INDEXDIP_RANGE", "KR_INDEXDIP_MLP_A",

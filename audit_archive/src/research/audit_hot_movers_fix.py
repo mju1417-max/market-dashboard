@@ -22,7 +22,7 @@ from pathlib import Path
 sys.path.insert(0, "<WORKSPACE>/research")
 import forward_tracker as FT  # noqa: E402
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 OUT = WS / "research" / "hot_movers_fix_20261119.json"
 DB = {
     "UP": (WS / "scheduled-actions/📈-업비트-모의투자-분석/state/upbit_1m.db", "UP_ZVOL_GATE"),

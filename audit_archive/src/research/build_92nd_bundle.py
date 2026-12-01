@@ -159,7 +159,7 @@ def main():
         },
         "artifacts": {
             "report": "research/reports/gpt_92nd_ops_and_chronology_20261127.md",
-            "backdata": str(OUT.relative_to("<WORKSPACE>")),
+            "backdata": str(OUT.relative_to("/workspace")),
             "mdd_script": "research/mdd_gate_shadow_92.py",
             "chrono_script": "research/shadow_chronology_92.py",
             "chrono_verdicts": "scheduled-actions/🔬-up-shadow-entry-gap-r2/state/chronology_verdicts_20261127.json",

@@ -24,7 +24,7 @@ import json
 import sqlite3
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 SA = WS / "scheduled-actions"
 F_PATH = SA / "🔬-up-shadow-entry-gap-r2" / "state" / "shadow_early_capture.jsonl"
 A_PATH = SA / "🔬-up-shadow-entry-gap-r2" / "state" / "shadow_entry_gap.jsonl"

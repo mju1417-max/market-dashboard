@@ -71,7 +71,7 @@ python3 research/daily_report_generator.py --cutoff "2026-11-29 04:00"   (--send
 rc=0 · stderr 없음 · 64~88초 · 945줄 · 블록 실패 0 · "읽지 못했다" 0
 출력 JSON: {"note":"생성만(미발송)","cutoff":"2026-11-29 04:00","up_confirmed":74~75}
 ```
-- 워크스페이스 루트(`<WORKSPACE>`, 액션이 실행하는 cwd)에서도 동일하게 rc 0 확인.
+- 워크스페이스 루트(`/workspace`, 액션이 실행하는 cwd)에서도 동일하게 rc 0 확인.
 - 드라이런 산출물: `.tmp_p101r2/action_cwd.md`·`.json`, 신설 섹션만 뽑은 **`research/reports/p101_r2_04am_sections_20261128.md`**(164줄, 보여주기용).
 
 ## 7. 변경·신규 파일

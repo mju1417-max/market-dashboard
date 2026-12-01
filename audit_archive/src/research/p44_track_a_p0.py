@@ -27,7 +27,7 @@ from pathlib import Path
 
 import numpy as np
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 OUT = RES / ".p44track_a"
 OUT.mkdir(parents=True, exist_ok=True)

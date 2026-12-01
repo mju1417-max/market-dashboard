@@ -24,7 +24,7 @@ import sys
 import time
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 STATE = WS / "scheduled-actions" / "🇰🇷-한국장-일간-재탐색" / "state"
 CANON = RES / "strategy_lab_KR.json"

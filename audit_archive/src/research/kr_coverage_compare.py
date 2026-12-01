@@ -55,7 +55,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 KST = timezone(timedelta(hours=9))
-ROOT = Path("<WORKSPACE>")
+ROOT = Path("/workspace")
 KR_STATE = ROOT / "scheduled-actions" / "🇰🇷-한국주식-패턴-분석" / "state"
 KR_DB = KR_STATE / "kr_1m.db"
 RESCAN_STATE = ROOT / "scheduled-actions" / "🇰🇷-한국장-일간-재탐색" / "state"

@@ -127,7 +127,7 @@ monitor/latest.json                  1362337  monitor: latest 2026-11-28 07:51 K
 ## 7. 재현
 
 ```bash
-cd <WORKSPACE>
+cd /workspace
 python3 -m py_compile research/scan_coverage.py research/export_dashboard_json.py \
     research/collab_ledger.py research/daily_report_generator.py research/push_scan_coverage_api.py
 sh -n "scheduled-actions/📊-업비트-전진검증-채점/check.sh"

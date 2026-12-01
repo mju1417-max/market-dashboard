@@ -29,7 +29,7 @@ import sys
 import time
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 PROBE = WS / "tmp" / "rot_probe"
 LEDGER = PROBE / "knowledge.db"
 SOURCE = PROBE / "upbit_1m.db"

@@ -179,7 +179,7 @@ F1이 중요한 이유: 실시간 평가는 종목당 특징을 하나씩 계산
 
 ```bash
 # 1) 등록 (check 는 항상 quiet 설계 → fired 증명이 없으므로 --allow-unproven)
-cd <WORKSPACE>
+cd /workspace
 scheduled-action register "scheduled-actions/🔬-p78-shadow-전진" --allow-unproven
 #    → 등록 시 check.sh 가 1회 실행되어 exit 1(quiet)이면 통과. 첫 실행 시각이 반환된다.
 

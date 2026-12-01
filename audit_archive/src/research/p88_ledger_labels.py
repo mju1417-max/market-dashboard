@@ -31,7 +31,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-ROOT = Path("<WORKSPACE>")
+ROOT = Path("/workspace")
 SA = ROOT / "scheduled-actions"
 KR_STATE = SA / "🇰🇷-한국주식-패턴-분석" / "state"
 S16_PATH = KR_STATE / "forward_trades_kr_s16.json"

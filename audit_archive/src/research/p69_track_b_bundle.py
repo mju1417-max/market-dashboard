@@ -146,7 +146,7 @@ def build_backdata():
                 "research/p69_track_b_bundle.py", "research/.p69_track_b/leakage_audit.json",
                 "research/.p69_track_b/migration_audit.json", "research/.p69_track_b/status_split_initial.json",
                 "research/.p69_track_b/ledger_tests.json", "research/.p69_track_b/confirm_result.json"):
-        p = Path("<WORKSPACE>") / rel
+        p = Path("/workspace") / rel
         if p.exists():
             back["artifacts"][rel] = C.sha(p)
     con.close(); p68.close()

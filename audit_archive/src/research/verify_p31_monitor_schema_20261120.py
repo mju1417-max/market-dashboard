@@ -17,7 +17,7 @@ import re
 import sys
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 sys.path.insert(0, str(RES))
 import monitor_research_20261120 as MR  # noqa: E402
@@ -127,7 +127,7 @@ def main():
     # ⑤ 공개 문서 위생(절대경로/전화/이메일)
     blob = json.dumps(doc, ensure_ascii=False)
     bad = []
-    if "<WORKSPACE>" in blob or "/home/" in blob or re.search(r"[A-Za-z]:\\\\", blob):
+    if "/workspace" in blob or "/home/" in blob or re.search(r"[A-Za-z]:\\\\", blob):
         bad.append("absolute_path")
     if re.search(r"\+82\s?10-?\d{4}-?\d{4}", blob):
         bad.append("phone")

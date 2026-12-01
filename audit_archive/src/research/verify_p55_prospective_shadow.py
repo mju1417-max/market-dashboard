@@ -35,7 +35,7 @@ import zipfile
 from pathlib import Path
 
 RES = Path("<WORKSPACE>/research")
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 DIAG = RES / ".p55_diag"
 PROSP = RES / ".p55_prospective"
 ACTION = WS / "scheduled-actions" / "🔬-p1-p2-독립-shadow-전진"

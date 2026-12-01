@@ -12,7 +12,7 @@
 import argparse, json, shutil, sqlite3, sys, time, hashlib
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 sys.path.insert(0, str(RES))
 import auto_researcher as AR   # noqa: E402

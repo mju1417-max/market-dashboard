@@ -1,0 +1,492 @@
+#!/bin/sh
+# 🔬 자가발전 패턴 연구 — 30분마다 무과금(AI 호출 0)으로 **새 데이터를 파는** 연구 회차를 돌린다.
+#
+# 108차 개편(2026-11-29)
+#   증상: `tested=0` 이 하루 종일 이어졌다. 원인은 두 가지였다.
+#     ① 엔진(auto_researcher)의 게이트가 **DEV 입력 서명**이라, DEV 창이 하루에 한 번만 넓어지는 동안
+#        서명이 같아 272 격자를 아예 돌리지 않았다(`eval=same_dev_signature`).
+#     ② 하루 한 번 서명이 바뀐 회차는 적재(16초)+격자(21초)가 30~40초 예산을 넘겨 `budget_stop`.
+#   개편: 회차마다 **P108 엔진**(research/p108_engine.py)이 표본을 증분 적재하고, 데이터에서 역추출한
+#     조건 후보를 1~2 배치씩 실제로 평가한다(0원 파이썬). 세대교체(auto_researcher 272 격자)는
+#     회전 유지보수로 낮춰 4회차마다 한 번만 돌린다(고정비용 30초 때문에 매 회차에 넣으면 40초를 넘는다).
+#
+# 회차 구성
+#   · 일반 회차: P108 엔진(--budget 14, shell-budget 20 · timeout 21) → 운영 연결 한 단계(budget 10, timeout 26)
+#   · 적재 회차(P122, 이번 시장의 next_stage=rotate): P108 을 쉬고 rotate 에 budget 32 · timeout 42
+#   · 따라잡기 회차(KR/US 패널 4시간↑ 또는 rotate 정체): P108 을 쉬고 rotate 에 budget 36 · timeout 44(연속 2회까지)
+#   · 유지보수 회차(1/4 또는 평가 대기): 세대교체 회전(--budget 26/34, timeout 38). P108 은 쉰다.
+#   셸 상한 60초 안에서 일반 46초·적재 42초·따라잡기 44초·유지보수 38초로 끝난다
+#   (2026-12-01 실측 일반 24~40초. P108 은 스스로 마감을 지켜 JSON 을 내고, 셸이 SIGKILL 하는 일은 없다).
+#   ※ 2026-12-01 수리: `timeout 18` + 엔진 마감이 import 시간만큼 어긋나 4회 연속 rc=124 였다.
+#     엔진이 `--shell-budget`(프로세스 시작 기준)으로 스스로 끝내고, 단계 우선순위를
+#     '평가 먼저 → 보강 나중'으로 바꿨다. 자세한 실측은 action.md 참조.
+#
+# P123 편입(2026-12-01)
+#   일반 회차에만(적재·따라잡기·유지보수 회차는 35~46초를 이미 쓰므로 건너뛴다) 남은 시간으로
+#   `research/p123_selfevolve.py` 를 돌린다. 예산 = min(12, 45 - 경과 - 2)초, 하한 4초, 셸 timeout = 예산+3초.
+#   ⇒ 최악(경과 27초 + timeout 15)에도 42초로 60초를 넘지 않고, 목표(45초)도 지킨다. 4초 미만이면 아예 건너뛴다.
+#   P123 은 상태·원장·캐시를 전부 state/p123/ 아래에만 쓴다(샌드박스 규칙). 3시장 순환 진화 + OOS 승격 게이트.
+#
+# 원장 위치(중요)
+#   이 액션의 원장은 **state/knowledge.db** 로 고정한다(예약 샌드박스는 state/ 밖이 읽기전용).
+#   P108 은 자기 원장 state/p108_engine.db 를 따로 쓴다(세대교체 원장과 섞지 않는다).
+#   운영 DB(upbit_1m.db, upbit_micro.db)는 **mode=ro** 로만 읽는다.
+#
+# 종료: 항상 exit 1(quiet) — 어떤 경우에도 AI를 깨우지 않는다. 이상은 heartbeat 줄에 상태로 남긴다.
+
+CHECK_DIR=$(cd "$(dirname "$0")" && pwd)
+WS=$(cd "$CHECK_DIR/../.." && pwd)
+STATE="$CHECK_DIR/state"
+T0=$(date +%s 2>/dev/null || echo 0)
+mkdir -p "$STATE" 2>/dev/null || true
+LEDGER="$STATE/knowledge.db"
+P108_DB="$STATE/p108_engine.db"
+R_ACCESS="ro"
+PROBE="$WS/research/.ar_probe_$$"
+if (: > "$PROBE") 2>/dev/null; then
+    rm -f "$PROBE" 2>/dev/null
+    R_ACCESS="rw"
+fi
+printf '%s\n' "$LEDGER" > "$STATE/ledger_path.txt" 2>/dev/null || true
+# SQLITE_CANTOPEN(14) 재발 방지 — 임시파일을 state/ 안 디스크로 돌린다(기본 TMPDIR 이 작은 tmpfs).
+mkdir -p "$STATE/tmp" 2>/dev/null || true
+TMPDIR="$STATE/tmp"
+export TMPDIR
+# 2026-11-30 P122(D2): 적재 청크 240초 → 600초.
+#   `ingest_chunk` 의 비용은 데이터 양이 아니라 **청크마다 반복되는 구간 조회**(전 종목 2시간 창, 약 20만행)가
+#   지배한다. 실측(같은 30분 구간·운영 원장 사본): 240초 청크 18.1초(10회 조회) → 600초 3.7초(3회) → 1200초 5.24초.
+#   즉 600초가 같은 데이터를 4.9배 싸게 넣는다. 커서 단위가 10분으로 굵어지지만 회차마다 최소 1청크가
+#   전진하는 성질은 그대로다(상한은 auto_researcher.MAX_BUDGET_SEC). 원복: 이 줄을 지우면 240초.
+export AR_INGEST_CHUNK_SEC=600
+
+# ── 회차 출처(run_origin) 판별 — 정규 예약 / 수동 테스트 / AI 수동
+ORIGIN=""
+OEVID=""
+if [ -n "${ROT_RUN_ORIGIN:-}" ]; then
+    case "$ROT_RUN_ORIGIN" in
+        scheduled|test|manual|unknown) ORIGIN="$ROT_RUN_ORIGIN" ;;
+        *) ORIGIN="unknown" ;;
+    esac
+    OEVID="env:ROT_RUN_ORIGIN"
+elif [ -f "$STATE/force_origin" ]; then
+    ORIGIN=$(head -n1 "$STATE/force_origin" 2>/dev/null | tr -d ' \r\n')
+    case "$ORIGIN" in
+        scheduled|test|manual) OEVID="force_file" ;;
+        *) ORIGIN="unknown"; OEVID="force_file_invalid" ;;
+    esac
+else
+    ORIGIN=$(python3 - "$CHECK_DIR/meta.json" <<'PYORIGIN' 2>/dev/null
+import json, sys, datetime as dt
+try:
+    m = json.loads(open(sys.argv[1], encoding="utf-8").read())
+    t = dt.datetime.fromisoformat(str(m.get("next_run_at")).replace("Z", "+00:00"))
+    delta = abs((dt.datetime.now(dt.timezone.utc) - t).total_seconds())
+    print("scheduled" if delta <= 180 else "test")
+except Exception:
+    print("unknown")
+PYORIGIN
+)
+    case "$ORIGIN" in
+        scheduled) OEVID="slot_within_180s" ;;
+        test) OEVID="off_slot" ;;
+        *) ORIGIN="unknown"; OEVID="meta_unreadable" ;;
+    esac
+fi
+export ROT_RUN_ORIGIN="$ORIGIN"
+
+# ── 회차 종류 결정: 유지보수(세대교체) / 일반(P108 탐색)
+DEC=$(python3 - "$STATE" <<'PYDEC' 2>/dev/null || echo 0
+import json, sys, time
+from pathlib import Path
+st = Path(sys.argv[1])
+p = st / ".p108_round_no"
+try:
+    n = int((p.read_text() or "0").strip())
+except Exception:
+    n = 0
+n += 1
+try:
+    p.write_text(str(n))
+except Exception:
+    pass
+def load(name):
+    try:
+        d = json.loads((st / name).read_text(encoding="utf-8"))
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+rot = load(".rot_last.json")
+ck = (load("rotation_checkpoint.json").get("markets") or {}).get("UP") or {}
+dfr = (rot.get("deferred_steps") or []) + (ck.get("deferred_steps") or [] if isinstance(ck, dict) else [])
+ep = bool(rot.get("eval_pending")) or bool(ck.get("eval_pending") if isinstance(ck, dict) else False) or (4 in dfr)
+try:
+    last_m = float((st / ".p108_last_maint").read_text().strip() or 0)
+except Exception:
+    last_m = 0
+maint = (n % 4 == 0) or (ep and (time.time() - last_m) > 1500)
+if maint:
+    try:
+        (st / ".p108_last_maint").write_text(str(int(time.time())))
+    except Exception:
+        pass
+print(1 if maint else 0)
+PYDEC
+)
+
+P108_OUT=""
+P108_LINE="p108=-"
+BN_LINE="bn=-"
+P108_SKIP=0
+ROT_SKIP=0
+CATCHUP=0
+CATCHUP_INFO="-"
+ROT_BUDGET=0; ROT_TOTAL=0; ROT_TIMEOUT=0
+PROD_BUDGET=10; PROD_TIMEOUT=26
+
+# ── 적재 백로그 판정(읽기 전용, AI 0원) — 2026-11-30 P122 수리
+#   `next_stage=rotate` 가 `ingest_partial` 때문에 고정되면 Shadow 스캔·라벨·평가가 멈춘다.
+#   KR·US 회전이 정체했거나 패널 적재가 4시간 넘게 밀린 회차는 P108 을 쉬고 운영 연결에 시간을 몰아준다.
+#   (기준값은 research/production_connected.py 의 CATCHUP_BACKLOG_SEC·CATCHUP_MARKETS 가 정한다.)
+#
+#   2026-11-30 P122(D2): KR 패널 커서가 11-27 15:04 에서 70시간 고정됐다. 원인은 ① 일반 회차의
+#   rotate 예산이 10초(총 12초)뿐이라 3분 청크(1.5~2.5초)를 몇 개 못 넣고 끝나는 것, ② 그 예산으로는
+#   하루에 필요한 130청크(200~300초)의 1/5 만 공급되는 것, ③ 백로그 판정 자체가 UP DB 의
+#   `max(ts_utc)` 전수 스캔(21초)에 걸려 6초 timeout 으로 죽어 **따라잡기 회차가 한 번도 열리지
+#   않은 것**이었다. 수리: 이번 회차가 실제로 `rotate` 를 돌릴 차례면 P108 을 쉬고 적재에
+#   32초 예산을 준다(UP 유지보수 회전과 같은 수준). 다음 단계를 `--backlog` 의 `next_stage` 로 판정한다.
+ROTATE_ROUND=0
+if [ "$DEC" != "1" ]; then
+    CATCHUP_INFO=$(timeout 8 python3 "$WS/research/production_connected.py" --db "$LEDGER" --backlog \
+        2>/dev/null | python3 -c '
+import sys, json
+raw = sys.stdin.read().strip()
+try:
+    d = json.loads(raw.splitlines()[-1]) if raw else {}
+except Exception:
+    d = {}
+cur = str(d.get("cursor") or "-")
+ns = str(((d.get("markets") or {}).get(cur) or {}).get("next_stage") or "-")
+wl = [(int((v or {}).get("backlog_sec") or 0), k) for k, v in (d.get("markets") or {}).items()
+      if (v or {}).get("catchup_watch")]
+mkt = max(wl)[1] if wl and max(wl)[0] >= 3600 else "-"
+print("%d %d %s %s %s %s" % (1 if d.get("catchup_needed") else 0, int(d.get("max_backlog_sec") or 0),
+                          ",".join(d.get("rotate_stuck_markets") or []) or "-", cur, ns, mkt))
+' 2>/dev/null)
+    CU_NEED=0; CU_SEC=0; CU_STUCK="-"; CU_CUR="-"; CU_NEXT="-"; CU_MKT="-"
+    set -- $CATCHUP_INFO
+    [ -n "${1:-}" ] && CU_NEED="$1"
+    [ -n "${2:-}" ] && CU_SEC="$2"
+    [ -n "${3:-}" ] && CU_STUCK="$3"
+    [ -n "${4:-}" ] && CU_CUR="$4"
+    [ -n "${5:-}" ] && CU_NEXT="$5"
+    [ -n "${6:-}" ] && CU_MKT="$6"
+    case "$CU_NEED" in ''|*[!0-9]*) CU_NEED=0 ;; esac
+    case "$CU_SEC" in ''|*[!0-9]*) CU_SEC=0 ;; esac
+    # 적재 회차 판정 — 이번에 돌 시장의 다음 단계가 `rotate` 면 적재가 주인공이다.
+    case "$CU_NEXT" in rotate) ROTATE_ROUND=1 ;; esac
+    # 따라잡기는 연속 2회까지만 — 아니라면 P108 탐색이 계속 굻지 않게 한다.
+    CU_STREAK=$(cat "$STATE/.catchup_streak" 2>/dev/null || echo 0)
+    case "$CU_STREAK" in ''|*[!0-9]*) CU_STREAK=0 ;; esac
+    if [ "$CU_NEED" = "1" ] && [ "$CU_STREAK" -lt 2 ]; then
+        CATCHUP=1
+        echo $((CU_STREAK + 1)) > "$STATE/.catchup_streak" 2>/dev/null || true
+    else
+        CATCHUP=0
+        echo 0 > "$STATE/.catchup_streak" 2>/dev/null || true
+    fi
+    CATCHUP_INFO="${CU_SEC}s stuck=$CU_STUCK next=$CU_CUR:$CU_NEXT big=$CU_MKT"
+fi
+
+if [ "$DEC" = "1" ]; then
+    # 유지보수 회차 — 세대교체 회전(적재·272 격자·세대 표). P108 은 쉰다.
+    P108_SKIP=1
+    ROT_BUDGET=26; ROT_TOTAL=34; ROT_TIMEOUT=38
+elif [ "$CATCHUP" = "1" ]; then
+    # 따라잡기 회차 — P108 을 쉬고 운영 연결(적재·Shadow 단계)에 36초 예산을 준다.
+    P108_SKIP=1
+    ROT_SKIP=1
+    PROD_BUDGET=36; PROD_TIMEOUT=44
+elif [ "$ROTATE_ROUND" = "1" ]; then
+    # 적재 회차(P122) — 이번 시장의 다음 단계가 rotate 다. P108 을 쉬고 적재에 32초를 준다.
+    #   rotate 예산 32 → generation_rotation 총예산 34 · 엔진 예산 ≈ 27초(UP 유지보수와 같은 수준).
+    P108_SKIP=1
+    ROT_SKIP=1
+    PROD_BUDGET=32; PROD_TIMEOUT=42
+else
+    # 일반 회차 — P108 자가발전 탐색이 주인공. 회전은 건너뛴다.
+    ROT_SKIP=1
+    ROT_BUDGET=0; ROT_TOTAL=0; ROT_TIMEOUT=0
+    # 운영 연결 rotate 는 '새 데이터 없음'이어도 고정비용(보존·서명)이 커서 실측 14~18초가 걸린다.
+    #   종전 8초 timeout 은 완주 불가였다(SIGKILL → stdout 0 = 정지의 직접 원인). 26초로 둔다.
+    PROD_BUDGET=10; PROD_TIMEOUT=26
+fi
+
+# ── ① P108 자가발전 엔진 (0원 파이썬) — 표본 증분 적재 + 데이터 역추출 후보 1~2배치 평가
+if [ "$P108_SKIP" = "1" ]; then
+    if [ "$CATCHUP" = "1" ]; then
+        P108_LINE="p108=skipped(catchup)"
+    elif [ "$ROTATE_ROUND" = "1" ]; then
+        P108_LINE="p108=skipped(ingest-round)"
+    else
+        P108_LINE="p108=skipped(maint)"
+    fi
+else
+    _sec=$(date +%S 2>/dev/null || echo 0)
+    _sec=${_sec#0}
+    sleep "$(( ${_sec:-0} % 3 ))" 2>/dev/null || true
+    # ①-0 외부 선행 재료(바이낸스 1분봉) — 회차마다 20종목씩 순환 수집(실패해도 조용히 계속)
+    #   2026-12-01 수리: 예산 4초·셸 6초에서는 마지막 커밋/집계가 끝나기 전에 잘려 stdout 이 비었고
+    #   (`bn=cut`), 회차마다 6초를 그냥 버렸다. 내부 워치독(SIGALRM)이 예산+1.2초에 JSON 을
+    #   반드시 내고, 셸 timeout 은 4초. 실측 2~3초·JSON 보장(단, 예약 샌드박스에서는 바깥 네트워크가
+    #   막혀 DNS 에서 멈추면 4초에 잘리고 `bn=cut` 으로 남는다 — 엔진은 기존 바이낸스 봉을 그대로 읽는다).
+    BN_OUT=$(timeout 4 python3 "$WS/research/p108_binance_feed.py" --state "$STATE" \
+        --budget 1.2 --symbols 20 --quiet 2>>"$STATE/p108_err.log")
+    BN_LINE=$(printf '%s' "$BN_OUT" | python3 -c '
+import sys, json
+raw = sys.stdin.read().strip()
+try:
+    d = json.loads(raw.splitlines()[-1]) if raw else {}
+except Exception:
+    d = {}
+d = d or {}
+print("bn=%s/%s%s" % (d.get("markets"), d.get("rows_total"), ("!" + str(d.get("error"))[:40] if d.get("error") else ""))
+' 2>/dev/null)
+    if [ -z "$BN_LINE" ]; then BN_LINE="bn=cut"; fi
+    P108_OUT=$(timeout -s ABRT -k 3 21 python3 "$WS/research/p108_engine.py" --state "$STATE" \
+        --ledger "$LEDGER" --budget 14 --batch 16 --batches 2 --quiet --shell-budget 20 \
+        2>>"$STATE/p108_err.log")
+    P108_RC=$?
+    if [ -z "$P108_OUT" ]; then
+        P108_LINE="p108=no-json(rc=$P108_RC)"
+    else
+        P108_LINE=$(printf '%s' "$P108_OUT" | python3 -c '
+import sys, json
+raw = sys.stdin.read().strip()
+try:
+    d = json.loads(raw.splitlines()[-1]) if raw else {}
+except Exception:
+    d = {}
+d = d or {}
+print("p108=st=%s tested=%s(new=%s,ref=%s) pass=%s watch=%s w=%s rows=%s ev=%s ing=%s sec=%s" % (
+    d.get("status"), d.get("tested"), d.get("new"), d.get("ref"), d.get("pass_"),
+    d.get("watch"), d.get("win"), d.get("rows"), d.get("ev"), d.get("ingest"), d.get("sec")))
+' 2>/dev/null)
+        if [ -z "$P108_LINE" ]; then P108_LINE="p108=parse-error(rc=$P108_RC)"; fi
+    fi
+    printf '%s' "$P108_OUT" > "$STATE/.p108_last.json" 2>/dev/null || true
+fi
+
+# ── ② 운영 연결 자기발전: KR·US 세대교체 + 진짜 미래 Shadow 한 단계(UP→KR→US 순환, 1시장)
+#   셸 timeout > 내부 예산+2초 여유가 되게 둔다(작으면 rotate 가 중간에 SIGKILL 되어 JSON 이 사라진다).
+#   P122: 따라잡기 회차는 커서 시장이 아니라 **백로그가 가장 큰 시장**을 직결로 돌린다.
+#   (커서가 US 인 15분 동안 KR 적재는 아무 진전도 없었다 — 그동안 시장은 계속 러를 끼고 있었다.)
+if [ "$ROT_SKIP" = "1" ]; then
+    case "$CATCHUP" in
+        1) case "$CU_MKT" in
+               KR|US) PROD_ARGS="--stage rotate --market $CU_MKT" ;;
+               *) PROD_ARGS="--stage next" ;;
+           esac ;;
+        *) PROD_ARGS="--stage next" ;;
+    esac
+    PROD_OUT=$(timeout "$PROD_TIMEOUT" python3 "$WS/research/production_connected.py" $PROD_ARGS \
+        --db "$LEDGER" --budget "$PROD_BUDGET" --quiet 2>>"$STATE/auto_researcher_err.log")
+    printf '%s' "$PROD_OUT" > "$STATE/.prod_last.json" 2>/dev/null || true
+fi
+
+# ── ③ 유지보수 회차: 세대교체 회전(auto_researcher 272 격자 + 원장 단계)
+if [ "$ROT_SKIP" = "1" ]; then
+    OUT=""
+    RC=0
+    ROT_NOTE="rot=skipped(p108-round)"
+    : > "$STATE/.rot_skipped_ts" 2>/dev/null || true
+else
+    OUT=$(timeout "$ROT_TIMEOUT" python3 "$WS/research/generation_rotation.py" --market upbit \
+            --budget "$ROT_BUDGET" --total-budget "$ROT_TOTAL" --state-dir "$STATE" \
+            --run-origin "$ORIGIN" --origin-evidence "$OEVID" \
+            --db "$LEDGER" --quiet 2>>"$STATE/auto_researcher_err.log")
+    RC=$?
+    ROT_NOTE=""
+fi
+
+# ── ③-2 P123 기호 회귀 증분 진화 (0원 파이썬, 일반 회차 한정 · 60초 상한 가드)
+#   예산 = min(12, 45 - 경과 - 2)초. 하한 4초 미만이면 건너뛴다(셸 상한도 그만큼 줄어든다).
+#   엔진은 3시장을 순환 진화하고, 명예의 전당 후보를 OOS 팩으로 채점해 승격 원장(state/p123/promoted.jsonl)에 남긴다.
+P123_LINE="p123=-"
+P123_DIR="$STATE/p123"
+if [ "$P108_SKIP" = "0" ] && [ "$ROT_SKIP" = "1" ]; then
+    _n2=$(date +%s 2>/dev/null || echo 0)
+    _el=$((_n2 - T0))
+    [ "$_el" -lt 0 ] && _el=0
+    P123_BUDGET=$((45 - _el - 2))
+    [ "$P123_BUDGET" -gt 12 ] && P123_BUDGET=12
+    if [ "$P123_BUDGET" -ge 4 ]; then
+        P123_OUT=$(timeout -k 2 $((P123_BUDGET + 3)) python3 "$WS/research/p123_selfevolve.py" \
+            --state "$P123_DIR" --budget "$P123_BUDGET" --quiet 2>>"$STATE/p123_err.log")
+        P123_LINE=$(printf '%s' "$P123_OUT" | P123_BUDGET="$P123_BUDGET" python3 -c '
+import os, sys, json
+raw = sys.stdin.read().strip()
+try:
+    d = json.loads(raw.splitlines()[-1]) if raw else {}
+except Exception:
+    d = {}
+if not isinstance(d, dict) or not d:
+    print("p123=no-json")
+else:
+    g = d.get("gate") or {}
+    b = d.get("build") or {}
+    best = d.get("best")
+    print("p123=st=%s mk=%s budget=%s cache=%s(b%s) gens=%s/%s life=%s gate=%s/prom%s inv=%s best=%s sec=%s led=%s+%s%s" % (
+        "err" if d.get("error") else "ok", d.get("market"), os.environ.get("P123_BUDGET", "-"),
+        d.get("cache"), ("%ss" % b.get("sec")) if b else "-",
+        d.get("gens"), d.get("gen_total"), d.get("gen_life"),
+        (g.get("n") if g else 0), (g.get("promoted") if g else 0), (g.get("inv") or "-"),
+        ("%+.4f" % best) if isinstance(best, (int, float)) else "-", d.get("sec"),
+        d.get("ledger"), ("+%s" % d.get("ledger_new")) if d.get("ledger_new") else "",
+        (" err=" + str(d.get("error"))[:60]) if d.get("error") else ""))
+' 2>/dev/null)
+        if [ -z "$P123_LINE" ]; then P123_LINE="p123=parse-error"; fi
+        printf '%s' "$P123_OUT" > "$STATE/.p123_last.json" 2>/dev/null || true
+    else
+        P123_LINE="p123=skip(el=${_el}s)"
+    fi
+else
+    # 적재·따라잡기·유지보수 회차는 이미 35~46초를 쓰므로 P123 을 원천 차단(60초 초과 방지).
+    if [ "$DEC" = "1" ]; then P123_LINE="p123=skip(maint)";
+    elif [ "$CATCHUP" = "1" ]; then P123_LINE="p123=skip(catchup)";
+    elif [ "$ROTATE_ROUND" = "1" ]; then P123_LINE="p123=skip(ingest)";
+    else P123_LINE="p123=skip"; fi
+fi
+
+# ── ④ 요약 1줄 추출
+LINE=$(printf '%s' "$OUT" | python3 -c '
+import sys, json
+raw = sys.stdin.read().strip()
+try:
+    d = json.loads(raw.splitlines()[-1]) if raw else {}
+except Exception:
+    d = {}
+if not isinstance(d, dict) or not d:
+    print("not-run")
+else:
+    e = d.get("engine") or d
+    dfr = d.get("deferred_steps") or []
+    print("status=%s new=%s panel=%s tested=%s passed=%s frozen=%s sec=%s ingest=%s rot=%s gen=%s shadow=%s ckpt=%s def=%s stop=%s eval=%s" % (
+        e.get("status"), e.get("new_rows"), e.get("panel_total"), e.get("tested"),
+        e.get("passed"), len(e.get("frozen") or []), e.get("sec"), e.get("ingest_done"),
+        d.get("status"), d.get("new_gen"), (d.get("shadow") or {}).get("registered"),
+        d.get("checkpoint_status"), (",".join(str(x) for x in dfr) if dfr else "-"),
+        d.get("stop_reason"), (e.get("eval_gate") or ("needed" if d.get("eval_pending") else "-"))))
+' 2>/dev/null)
+if [ -z "$LINE" ]; then LINE="no-json"; fi
+[ "$ROT_SKIP" = "1" ] && LINE="rot=skipped"
+
+if [ "$ROT_SKIP" != "1" ]; then
+    printf '%s' "$OUT" > "$STATE/.rot_last.json" 2>/dev/null || true
+    TZ=Asia/Seoul date '+%Y-%m-%d %H:%M:%S KST' > "$STATE/.rot_last_ts" 2>/dev/null || true
+    python3 - "$STATE" <<'PY' 2>>"$STATE/auto_researcher_err.log" || true
+import json, os, sys
+from pathlib import Path
+st = Path(sys.argv[1])
+def load(name):
+    try:
+        d = json.loads((st / name).read_text(encoding="utf-8"))
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+rot = load(".rot_last.json"); prod = load(".prod_last.json")
+try: at = (st / ".rot_last_ts").read_text().strip()
+except Exception: at = None
+try:
+    ck_all = json.loads((st / "rotation_checkpoint.json").read_text(encoding="utf-8"))
+    ck = (ck_all.get("markets") or {}).get("UP")
+except Exception:
+    ck = None
+doc = dict(at=at, market="UP", status=rot.get("status"), checkpoint_status=rot.get("checkpoint_status"),
+           run_status=rot.get("run_status"), rotation_id=rot.get("rotation_id"),
+           stop_reason=rot.get("stop_reason"), eval_pending=rot.get("eval_pending"),
+           eval_gate=rot.get("eval_gate"), deferred_steps=rot.get("deferred_steps") or [],
+           stages=rot.get("stages") or [], budget=rot.get("budget"),
+           engine={k: (rot.get("engine") or {}).get(k) for k in (
+               "status", "new_rows", "panel_total", "tested", "passed", "sec", "sec_ingest",
+               "sec_eval", "ingest_done", "run_key", "eval_needed", "eval_gate",
+               "prior_status_of_run_key")},
+           error=rot.get("error"), note=rot.get("note"), resume=rot.get("resumed"),
+           production=dict(market=prod.get("market"), stage=prod.get("stage"),
+                           status=prod.get("status"), sec=prod.get("sec"),
+                           detail=(prod.get("detail") or {}) if isinstance(prod.get("detail"), dict) else None),
+           checkpoint=ck)
+tmp = str(st / "rotation_status.json.tmp")
+with open(tmp, "w", encoding="utf-8") as f:
+    json.dump(doc, f, ensure_ascii=False, default=str, indent=1)
+os.replace(tmp, str(st / "rotation_status.json"))
+PY
+fi
+
+# 연구 큐 연결용 원장 경로(정보) — P108 이 이미 처리한다.
+PROD_LINE=$(printf '%s' "${PROD_OUT:-}" | python3 -c '
+import sys, json
+raw = sys.stdin.read().strip()
+try:
+    d = json.loads(raw.splitlines()[-1]) if raw else {}
+except Exception:
+    d = {}
+d = d or {}
+x = d.get("detail") or {}
+print("prod=%s/%s/%s sig=%s exp=%s settled=%s gen=%s" % (
+    d.get("market"), d.get("stage"), d.get("status"),
+    x.get("signals_added", x.get("registered", 0)), x.get("expired", 0),
+    x.get("settled", 0), x.get("new_gen")))
+' 2>/dev/null)
+if [ -z "$PROD_LINE" ]; then PROD_LINE="prod=-"; fi
+
+# ── ⑤ 하트비트
+NOW=$(date +%s 2>/dev/null || echo 0)
+ELAPSED=$((NOW - T0))
+if [ "$ELAPSED" -lt 0 ]; then ELAPSED=0; fi
+TS=$(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M:%S KST' 2>/dev/null) || TS="unknown KST"
+ST="ok"
+if [ "$RC" -eq 124 ]; then ST="timeout"; fi
+if [ "$RC" -ne 0 ] && [ "$RC" -ne 124 ]; then ST="rc=$RC"; fi
+case "$LINE" in
+    *"status=busy_skip"*|*"sqlite_errorcode"*) ST="$ST lock-skip" ;;
+esac
+if [ "$LINE" = "no-json" ]; then ST="$ST no-json"; fi
+# ── ⑤-1 P119 1시간봉 피처 신선도(관측만 · 읽기 전용 · AI 0)
+#   `research/.p119/feat_{UP,KR,US}.npz`(P123 기호 회귀·KR/US 1시간봉 Shadow 의 원천)는
+#   04시 종합 보고 회차가 `research/.p119/daily_update.py` 로 하루 1회 갱신한다(샌드박스는 research/ 쓰기 불가).
+#   여기서는 마지막 봉이 몇 시간 전인지만 읽어 하트비트에 남긴다 — 30시간 넘으면 STALE 로 표시.
+#   (이 관측은 어떤 AI 도 깨우지 않는다. 04시 보고서가 update_status.json 의 lag_h 와 함께 읽는다.)
+P119_LINE=$(python3 - <<'PYP119' 2>/dev/null
+import json, time
+now, parts, worst = time.time(), [], 0.0
+for m in ("UP", "KR", "US"):
+    try:
+        d = json.load(open("<WORKSPACE>/research/.p119/build_%s.json" % m, encoding="utf-8"))
+        h = (now - int(d["last_ts"])) / 3600.0
+        worst = max(worst, h)
+        parts.append("%s%.1fh" % (m, h))
+    except Exception:
+        parts.append("%s?" % m)
+print(("p119=STALE(lag=" if worst > 30 else "p119=lag=") + "/".join(parts) + (")" if worst > 30 else ""))
+PYP119
+)
+[ -z "$P119_LINE" ] && P119_LINE="p119=-"
+
+LOG="$STATE/check_heartbeat.log"
+if [ "$(TZ=Asia/Seoul date '+%M' 2>/dev/null)" = "00" ]; then
+    tail -n 2000 "$LOG" > "$LOG.tmp" 2>/dev/null && mv "$LOG.tmp" "$LOG" 2>/dev/null || rm -f "$LOG.tmp" 2>/dev/null
+    tail -n 2000 "$STATE/auto_researcher_err.log" > "$STATE/auto_researcher_err.log.tmp" 2>/dev/null \
+        && mv "$STATE/auto_researcher_err.log.tmp" "$STATE/auto_researcher_err.log" 2>/dev/null || true
+    tail -n 2000 "$STATE/p108_err.log" > "$STATE/p108_err.log.tmp" 2>/dev/null \
+        && mv "$STATE/p108_err.log.tmp" "$STATE/p108_err.log" 2>/dev/null || true
+    tail -n 2000 "$STATE/p123_err.log" > "$STATE/p123_err.log.tmp" 2>/dev/null \
+        && mv "$STATE/p123_err.log.tmp" "$STATE/p123_err.log" 2>/dev/null || true
+fi
+printf '%s\t%s\t%ss\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\torigin=%s(%s) cu=%s/%s ingest=%s\t%s\t%s\n' \
+    "$TS" "$ST" "$ELAPSED" "state" "research=$R_ACCESS" "$LINE" "$P108_LINE" "${BN_LINE:--}" "$PROD_LINE" \
+    "round=$DEC" "$ROT_NOTE" "$ORIGIN" "$OEVID" "$CATCHUP" "$CATCHUP_INFO" "$ROTATE_ROUND" "$P123_LINE" "$P119_LINE" >> "$LOG" 2>/dev/null || true
+
+case "$LINE" in
+    *"status=busy_skip"*) exit 1 ;;
+esac
+exit 1

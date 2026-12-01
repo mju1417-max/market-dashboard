@@ -62,7 +62,7 @@ import numpy as np
 import pandas as pd
 
 KST = timezone(timedelta(hours=9))
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 OUT = RES / ".p62_causal"
 P61B = RES / ".p61_track_b"

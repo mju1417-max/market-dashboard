@@ -96,11 +96,11 @@ date: 2026-11-23
 
 ```
 cp research/forward_tracker.py research/forward_tracker.py.bak.p68 && sha256sum research/forward_tracker.py
-cd <WORKSPACE> && git apply -p1 research/.p66_track_a/gen3_day_seed_v1.patch
+cd /workspace && git apply -p1 research/.p66_track_a/gen3_day_seed_v1.patch
 sha256sum research/forward_tracker.py        # 기대 792c0d3ee07964f7…
 python3 -m py_compile research/forward_tracker.py
 # 롤백: cp research/forward_tracker.py.bak.p68 research/forward_tracker.py
-#       (또는) cd <WORKSPACE> && git checkout -- research/forward_tracker.py
+#       (또는) cd /workspace && git checkout -- research/forward_tracker.py
 ```
 
 **롤백 트리거**: `day_seed.ok` 연속 2회 false · 실제 스캔/전체 <0.5가 연속 3회 · `scan_ms>5000` 연속 3회 · 같은 입력에서 신호·체결·청산 1건이라도 불일치 · `rc=124` 또는 예외 1회.

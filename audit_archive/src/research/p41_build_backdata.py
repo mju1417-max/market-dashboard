@@ -7,7 +7,7 @@ import json
 import time
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 EVAL = RES / "evaluation_summaries"
 TR = RES / "test_results"

@@ -29,7 +29,7 @@ import sqlite3
 import sys
 from datetime import datetime, timedelta, timezone
 
-WS = "<WORKSPACE>"
+WS = "/workspace"
 QUEUE_DB = os.path.join(WS, "scheduled-actions", "🔬-자가발전-패턴-연구", "state", "knowledge.db")
 BACKUP_DIR = os.path.join(WS, "research", "backups_92nd")
 OUT_DIR = os.path.join(WS, "research", ".p94_krus")

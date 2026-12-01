@@ -29,7 +29,7 @@ from datetime import datetime, timedelta, timezone
 import numpy as np
 import pandas as pd
 
-WS = "<WORKSPACE>"
+WS = "/workspace"
 OUT = os.path.join(WS, "research", ".p92_rank")
 POOL = os.path.join(WS, "research", ".p90_early", "pool.pkl")
 UP_DB = os.path.join(WS, "scheduled-actions", "📈-업비트-모의투자-분석", "state", "upbit_1m.db")

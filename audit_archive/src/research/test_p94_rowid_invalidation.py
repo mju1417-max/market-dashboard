@@ -18,7 +18,7 @@ import tempfile
 import time
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 TMP = WS / "tmp" / "mr94_test"
 os.environ["DASH_STATE_DIR"] = str(TMP)
 sys.path.insert(0, str(WS / "research"))

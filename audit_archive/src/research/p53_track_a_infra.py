@@ -33,7 +33,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 SH = RES / ".p53_shadow"
 SH.mkdir(parents=True, exist_ok=True)

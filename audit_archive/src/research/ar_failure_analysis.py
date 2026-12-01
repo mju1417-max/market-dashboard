@@ -18,7 +18,7 @@ import sqlite3
 from collections import Counter
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 DB_DEFAULT = WS / "scheduled-actions/🔬-자가발전-패턴-연구/state/knowledge.db"
 OUT = WS / "research" / "ar_failure_analysis_20261119.json"
 

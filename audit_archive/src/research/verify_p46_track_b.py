@@ -35,7 +35,7 @@ import sys
 import time
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 RES = WS / "research"
 SA = WS / "scheduled-actions"
 OUTDIR = RES / ".p46_track_b"

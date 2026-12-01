@@ -24,7 +24,7 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path("<WORKSPACE>")
+ROOT = Path("/workspace")
 RES = ROOT / "research"
 OUT = RES / ".p63_track_b"
 P62 = RES / ".p62_causal"

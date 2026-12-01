@@ -1,0 +1,25 @@
+{
+ "schema": "p105_apply/1",
+ "applied_at": "2026-11-28T18:27:39+09:00",
+ "applied_epoch": 1795858059,
+ "stage": 1,
+ "config": {
+  "workers": 3,
+  "rps": 8.0,
+  "budget_s": 16.0,
+  "max_s": 29.0,
+  "rate_scope": "file:/tmp/.upbit_candle_bucket",
+  "micro_allow_base": 54,
+  "limited_windows": "06:00/08:30/09:00 은 연장 없이 그 예산까지만"
+ },
+ "rollback": "state/archive/check_pre_p105_20261128.sh",
+ "baseline": {
+  "quote": "2026-11-28 00:00~18:27 KST 기존 순차 수집(회차 고유 101~119마켓)"
+ },
+ "note": "P105 지시 #22061. 1단계 적용. 2단계(8.0rps/36초)는 1단계 실측 확인 뒤. 첫 병렬 회차(collect_metrics 첫 줄) = 적용 시각.",
+ "stage_note": "1단계 확정값. 처음 18:28~18:33 은 7.5rps·32초로 돌려 회차 240마켓을 확인했고, 그 설정은 수집 직후 경과가 38초까지 올라 micro 가 호가만 받는 회차가 생겼다(18:33 tk0/100). 그래서 수집 상한을 29초로 줄이고 캔들 8.0rps(실측 한도 8회/초)로 올려 회차 234마켓·micro 정상을 동시에 유지했다. micro 허용 기준은 50→54초.",
+ "decisions": {
+  "not_applied_stage2": "2단계(연장 36초·회차 288마켓)는 micro 를 호가만으로 낮추는 맞교환이라 적용하지 않았다.",
+  "why_not_302": "캔들 8회/초 × 302 = 38초 → micro 15~16초와 60초 상한을 함께 지킬 수 없다. 필요 종목은 매 회차 전수 조회된다."
+ }
+}

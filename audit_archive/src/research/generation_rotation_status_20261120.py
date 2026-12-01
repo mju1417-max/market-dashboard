@@ -18,7 +18,7 @@ import sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 R = WS / "research"
 ACT = WS / "scheduled-actions" / "🔬-자가발전-패턴-연구"
 LEDGER = ACT / "state" / "knowledge.db"

@@ -1129,7 +1129,7 @@ SECRET_PATTERNS = [
     ("user_name", re.compile(r"사용자")),
     ("chat_id", re.compile(r"\"chat_id\"\s*:\s*\"?-?\d{6,}")),
 ]
-ALLOWED_EMAIL = ("noreply@github.com", "mju1417-max@users.noreply.github.com")
+ALLOWED_EMAIL = ("<EMAIL_REDACTED>", "mju1417-max@users.noreply.github.com")
 ALLOWED_SUBSTR = ("github.com/mju1417-max", "mju1417-max/market-dashboard")
 
 

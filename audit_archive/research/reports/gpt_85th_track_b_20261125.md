@@ -277,7 +277,7 @@ T1 확정봉 우선 / T2 임시→확정 교체·표시 해제·증거 2건 / T3
 ### 7.2 재현 명령
 
 ```bash
-cd <WORKSPACE>
+cd /workspace
 python3 research/.p85_track_b/p85_calendar_regression.py        # 43/43
 US_RESEARCH_DIR=<WORKSPACE>/research python3 research/.p85_track_b/p85_gate_unit_test.py   # 8/8
 python3 research/.p85_track_b/p85_partial_regression.py         # 26/26

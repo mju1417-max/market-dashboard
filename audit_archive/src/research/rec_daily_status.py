@@ -47,7 +47,7 @@ except Exception:         # 원장 모듈이 없으면 같은 술어를 그대�
     _SCOPE_OK = False
     R_ref = None
 
-ROOT = Path("<WORKSPACE>")
+ROOT = Path("/workspace")
 KST = timezone(timedelta(hours=9))
 WORK = Path(os.environ.get("REC_WORK_DIR") or (ROOT / "research" / ".p85_track_e"))
 DB_DEFAULT = Path(os.environ.get("REC_LIVE_DB") or (ROOT / "research" / ".p84_track_b" / "rec_live.db"))

@@ -43,7 +43,7 @@ import time
 from datetime import datetime, timedelta, timezone
 
 KST = timezone(timedelta(hours=9))
-ROOT = "<WORKSPACE>"
+ROOT = "/workspace"
 PROD_STATE = f"{ROOT}/scheduled-actions/📈-업비트-모의투자-분석/state"
 W = f"{ROOT}/research/.p88_track_d"
 os.environ.setdefault("SQLITE_TMPDIR", f"{ROOT}/.sqltmp")

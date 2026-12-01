@@ -22,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
-WS = Path("<WORKSPACE>")
+WS = Path("/workspace")
 SA = WS / "scheduled-actions"
 OUT = WS / "research" / "evaluation_summaries" / "audit38_full_event_measure_20261121.json"
 

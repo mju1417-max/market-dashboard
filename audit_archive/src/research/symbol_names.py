@@ -23,7 +23,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-ROOT = Path("<WORKSPACE>")
+ROOT = Path("/workspace")
 CACHE = Path(os.environ.get("SYMBOL_NAMES_CACHE") or (ROOT / "research" / ".symbol_names_cache.json"))
 KR_DB = Path(os.environ.get("SYMBOL_NAMES_KR_DB")
              or (ROOT / "scheduled-actions" / "🇰🇷-한국주식-패턴-분석" / "state" / "kr_1m.db"))
