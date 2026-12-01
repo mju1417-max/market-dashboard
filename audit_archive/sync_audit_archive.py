@@ -1164,10 +1164,13 @@ def commit_stage(ctx: Ctx, plans: list[Plan]) -> list[str]:
 # 원격 대조
 # ---------------------------------------------------------------------------
 def ls_tree(repo: Path, ref: str) -> dict[str, str]:
-    r = git(repo, "ls-tree", "-r", ref, "--", "audit_archive", check=False)
+    r = git(repo, "-c", "core.quotepath=false", "ls-tree", "-r", "-z", ref,
+            "--", "audit_archive", check=False)
     out = {}
-    for line in r.stdout.splitlines():
-        meta, _, path = line.partition("\t")
+    for entry in r.stdout.split("\0"):
+        if not entry:
+            continue
+        meta, _, path = entry.partition("\t")
         parts = meta.split()
         if len(parts) == 3:
             out[path] = parts[2]
@@ -1204,7 +1207,8 @@ def verify_remote(ctx: Ctx, run_id: str, sample_count: int = 3) -> dict:
                             "remote_sha256": sha256_bytes(body),
                             "match": sha256_bytes(body) == local_sha})
         except Exception as e:
-            samples.append({"path": path, "error": f"{type(e).__name__}: {e}"})
+            msg = f"{type(e).__name__}: {e}".replace(str(ctx.repo), "<REPO>")
+            samples.append({"path": path, "error": msg})
     ok = not missing and not extra and not differ and all(s.get("match") for s in samples)
     return {
         "run_id": run_id,
@@ -1219,6 +1223,25 @@ def verify_remote(ctx: Ctx, run_id: str, sample_count: int = 3) -> dict:
         "raw_samples": samples,
         "verdict": "PASS — 원격 게시 파일이 로컬과 일치" if ok else "FAIL — 원격 대조 불일치",
     }
+
+
+def push_with_rebuild(ctx: Ctx, msg: str, attempts: int = 5) -> str | None:
+    """origin/main 위에 커밋을 만들어 푸시한다. 경합으로 밀리면 새 base 로 다시 만든다.
+
+    반환값: 푸시한 커밋 SHA (모두 실패하면 None)
+    """
+    for attempt in range(attempts):
+        git_retry(ctx.repo, "fetch", "origin", "--prune", attempts=3, base=1.0)
+        commit = commit_isolated(ctx.repo, "audit_archive", msg, base="origin/main")
+        if not commit:
+            return "clean"
+        git(ctx.repo, "update-ref", "-m", "audit_archive sync", TEMP_REF, commit)
+        r = git(ctx.repo, "push", "-q", "origin", f"{TEMP_REF}:main", check=False)
+        if r.returncode == 0:
+            return commit
+        ctx.log(f"push 실패({attempt+1}/{attempts}): {(r.stderr or '').strip()[:160]}")
+        time.sleep((2 ** attempt) + random.uniform(0, 0.4))
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -1280,6 +1303,7 @@ def scan_all(ctx: Ctx, plans: list[Plan]) -> tuple[list[dict], dict]:
         findings.extend(scan_bytes(plan.data, f"audit_archive/{plan.rel}", ctx.pii))
 
     planned = {f"audit_archive/{p.rel}" for p in plans}
+    planned.add("audit_archive/audit/remote_verify.json")  # 매 회차 재생성(이전 회차 오류문이 스캔을 걸지 않게)
     for fp in sorted(ctx.root.rglob("*")):
         if not fp.is_file():
             continue
@@ -1492,21 +1516,12 @@ def _run_locked(ctx: Ctx) -> int:
         ctx.log("--no-push 또는 변경 없음: 푸시 생략")
         return 0
 
-    # 푸시(백오프 재시도) — 경합으로 밀리면 새 origin/main 위에 커밋을 다시 만든다
-    pushed = False
-    for attempt in range(4):
-        r = git(ctx.repo, "push", "-q", "origin", f"{TEMP_REF}:main", check=False)
-        if r.returncode == 0:
-            pushed = True
-            break
-        ctx.log(f"push 실패({attempt+1}/4): {(r.stderr or '').strip()[:160]}")
-        time.sleep((2 ** attempt) + random.uniform(0, 0.4))
-        git(ctx.repo, "fetch", "origin", "--prune", check=False)
-        recommit = commit_isolated(ctx.repo, "audit_archive", msg, base="origin/main")
-        if recommit:
-            git(ctx.repo, "update-ref", "-m", "audit_archive sync retry", TEMP_REF, recommit)
+    if time.time() > ctx.deadline + 60:
+        ctx.log("시간 예산 초과로 푸시를 생략한다(커밋은 로컬에 보관)")
+        return 5
+    pushed = push_with_rebuild(ctx, msg)
     if not pushed:
-        ctx.log("푸시 실패 — 커밋은 로컬 main 에 남아 있다")
+        ctx.log("푸시 실패 — 커밋은 로컬에 남아 있다")
         return 4
 
     verdict = {"run_id": run_id, "verdict": "SKIPPED — 시간 예산 초과로 대조 생략"}
@@ -1515,10 +1530,7 @@ def _run_locked(ctx: Ctx) -> int:
             verdict = verify_remote(ctx, run_id)
             atomic_write(ctx.root / "audit" / "remote_verify.json", jdump(verdict))
             vmsg = f"audit_archive: remote verify {run_id} ({'PASS' if verdict['verdict'].startswith('PASS') else 'FAIL'})"
-            commit2 = commit_isolated(ctx.repo, "audit_archive", vmsg, base="origin/main")
-            if commit2:
-                git(ctx.repo, "update-ref", "-m", "audit_archive verify", TEMP_REF, commit2)
-                git_retry(ctx.repo, "push", "-q", "origin", f"{TEMP_REF}:main", attempts=3)
+            commit2 = push_with_rebuild(ctx, vmsg, attempts=3)
         except Exception as e:
             ctx.log(f"원격 대조 실패: {e}")
             verdict = {"run_id": run_id, "verdict": f"ERROR — {e}"}
