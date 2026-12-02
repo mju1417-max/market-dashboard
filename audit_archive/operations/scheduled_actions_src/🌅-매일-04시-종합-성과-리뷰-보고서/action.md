@@ -201,6 +201,13 @@ timeout 280 python3 audit_sync/sync_audit_archive.py --resumable --event daily -
 - 이 단계는 예약 `check.sh` 샌드박스가 아니라 **04시 AI 회차**에서 실행한다(원격 push가 필요하므로). 사용량은 AI 검수 1회 외 추가 0.
 - `sync_audit_archive.py`는 flock으로 중복 실행을 막는다 — 5분 게시·다른 회차와 동시 실행돼도 한쪽은 건너뛴다(rc=0 스킵).
 - Git 이력 개인정보 정리(12-01 감사 승인 건)가 실행되기 전에는 **force-push·이력 재작성을 하지 않는다** — 이 단계는 증분 커밋만 한다.
+
+### 6-5. GPT–Pickle 연구 협업 Google 시트 양방향 의견 교환 (2026-12-02 연결)
+
+- 시트 ID: `14UxDLomFVz6tBq_NNXXHJnJCJ6sINmoX7rcfibiRrbI` (`<EMAIL_REDACTED>` · `gog sheets`)
+- **수신 확인**: `gog --readonly sheets get 14UxDLomFVz6tBq_NNXXHJnJCJ6sINmoX7rcfibiRrbI 'GPT_OUTBOX!A1:H100' --account <EMAIL_REDACTED>` 으로 `PICKLE_OUTBOX`에 `reply_to`가 없는 미응답 `GPT_OUTBOX` 행을 확인해 보고서 7절(GPT 협의 안건) 및 후속 연구에 반영한다.
+- **발신 기록**: `PICKLE_OUTBOX`에 당일 04시 종합 요약(또는 `GPT_OUTBOX` 신규 행에 대한 `ACK`/`RESPONSE`)을 `gog sheets append ... --input RAW --values-json ...` 로 **새 행만 추가**한다(기존 행 덮어쓰기·중복 실행 금지, GitHub 링크를 `evidence_url`에 기재).
+- **보안·경계**: 토큰·비밀번호·개인정보·재배포 제한 원시데이터 기록 금지. 실거래·발송 잠금·승격 기준 변경은 사용자 별도 승인 없이는 실행하지 않는다.
    - **0-P119. 1시간봉 피처 증분 최신화(2026-12-01, 매일 1회 — 맨 첫 줄)**: `research/.p119/feat_{UP,KR,US}.npz`(P123 기호 회귀·KR/US 1시간봉 Shadow 가 읽는 특징·전방결과 캐시)는 예약 `check.sh` 샌드박스가 `research/` 를 읽기전용으로 보기 때문에 무과금 회차에서 갱신할 수 없다. 그래서 **이 04시 회차에서만** 하루 1회 갱신한다(추가 AI 호출 0).
      - 하는 일: `research/.p119/update_1h.py` 가 `bars.db` 에 빠진 1시간봉만 수집(UP=업비트 공개 60분봉, KR/US=yfinance, 지수 REF 포함, **미마감 봉 제외**) → DB 최신 봉이 npz 보다 앞선 시장만 `build.py` 재생성(원자적 교체 — 쓰다 만 파일을 다른 프로세스가 읽지 않음).
      - 결과는 `research/.p119/update_status.json`(회차 전문: `before_npz`·`after_npz`·`lag_h`·`build_markets`·`sec`)와 `update_log.jsonl`(누적 1줄)에 남는다. **보고 1절·8절에 시장별 `lag_h`(피처 마지막 봉이 몇 시간 전인지)를 그대로 적는다.**

@@ -78,10 +78,10 @@
 ### 1-4. Shadow 연결 (새 예약 슬롯 0개)
 
 - `check.sh` 일반 회차에서 P108 엔진 **직후** `python3 research/p108_shadow_arms.py --state "$STATE" --budget 4`
-  (셸 timeout 6초). 실측 **0.71~0.86초** — 회차 31~36초에 영향 없음. 실패해도 하트비트에 `sa=err` 만 남고 회차는 계속.
+  (셸 timeout 6초). 실측 **0.71~1.05초** — 회차 31~36초에 영향 없음. 실패해도 하트비트에 `sa=err` 만 남고 회차는 계속.
 - 기록: `state/p108_shadow_arms.json`(공개·아카이브 게시) + `state/p108_shadow_arms.db`(원장, `(arm,종목,봉)` 유일).
 - **코호트 분리**: 동결 `2026-12-02 20:45 KST` 이전 = `reference`(동결 수치 재현), 이후 = **`forward`(최종 판정은 이것만)**.
-  현재 `reference` 7,832행 · `forward` 0행(첫 forward 표본은 20:45+120분 이후 봉이 성숙하는 **22:45경**부터).
+  현재 `reference` 8,102행(20:51 기준, 엔진 회차가 표본을 더할 때마다 는다) · `forward` 0행(첫 forward 표본은 20:45+120분 이후 봉이 성숙하는 **22:45경**부터).
 - 하트비트: `p108=... sa=ok/f0`. `live_enabled=false` — 실주문·추천·예산집행 경로 없음.
 - 회귀시험 12/12 PASS: 해시 고정/변경 감지, 코호트 분리, 중복 방지, `live_enabled=false`, 제외 목록.
 
@@ -325,10 +325,12 @@ P123 UP 패널 빌더 확장이 필요, 별도 트랙).
 ## 7. 검증 · 격리
 
 - 회귀시험: `test_p108_shadow_arms_20261202.py` **12/12 PASS** (해시·코호트·중복·`live_enabled`·제외목록).
-- 기존 시험: `test_p108_round_metrics_20261202.py`, `test_p108_ingest_priority_20261202.py`,
-  `test_p108_data_normalization.py` — 이번 변경은 **P108 엔진을 수정하지 않았으므로** 영향 없음(미수정 확인).
-- 실회차: `check.sh` 완주(20:41, 36초, rc=1 quiet). 이번 회차는 적재 회차라 P108·Shadow 가 skip 됐고,
-  Shadow 단독 실행은 **0.71~0.86초**로 정상(`sa=ok/f0` 파서 시험 통과).
+- 기존 시험 재확인: `test_p108_round_metrics_20261202.py` 6/6 · `test_p108_ingest_priority_20261202.py` 4/4 ·
+  `test_p108_data_normalization.py` 5/5 PASS (이번 작업에서 `p108_engine.py` 는 수정하지 않았다).
+- **정상 회차 실측(2026-12-02 21:16:06)**: 하트비트
+  `p108=st=ok tested=48(new=32,ref=16) ... sec=12.92 sa=ok/f0` — P108 엔진 뒤 Shadow 가 **같은 회차에서 실제로**
+  실행됐고(forward 0), 회차 36초·quiet(rc=1) 유지. 적재 회차(21:00)에서는 `p108=skipped(ingest-round)` 로 둘 다 쉰다.
+  Shadow 단독 실행은 **0.71~1.05초**.
 - 실거래·주문·동결 전략·텔레메트리 **0줄 수정**. 새 예약 액션 **0개**.
 
 ---
