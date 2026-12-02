@@ -17,7 +17,7 @@ cd /workspace || { echo "workspace root 없음" >&2; exit 2; }
 
 # 60초 상한 안에서 끝나야 한다. 2026-11-28 #21914: 회차 맨 앞에 급등 진행 중 알림(최대 10초 예산)이
 # 추가돼 timeout 을 45→52초로 올렸다(회차 실측 19~33초 + 알림 10초).
-timeout 52 python3 research/rec_market_link.py --scheduled-round --send-mode live \
+timeout -k 2 55 python3 research/rec_market_link.py --scheduled-round --send-mode live \
     --trigger scheduled --out "$DIR/state/last_round_detail.json" \
     > "$DIR/state/last_round.json" 2> "$DIR/state/last_error.txt"
 rc=$?

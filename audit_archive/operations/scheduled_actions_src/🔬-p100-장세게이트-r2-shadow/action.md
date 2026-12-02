@@ -45,6 +45,18 @@ schedule:
 - `research/evaluation_summaries/p100_reg_gate_r2_shadow_latest.json` — 집계 사본. **check 샌드박스는 자기 `state/` 밖이 읽기전용**이라 tick 이 만들 수 없다. 04시 보고 앞단계나 메인 에이전트가 아래로 갱신한다:
   `python3 scheduled-actions/🔬-p100-장세게이트-r2-shadow/runner/p100_reg_gate_shadow.py summary --state scheduled-actions/🔬-p100-장세게이트-r2-shadow/state`
 
+## 2026-12-02 추가 — P1 역추출 관측 팔(추가 플래그만, R2 규칙 불변)
+
+`research/reports/upbit_p1_p5_research_20261202.md` 의 P1 결과를 **관측 전용**으로 계승한다. **R2·R1·R4 규칙과 판정 기준은 한 글자도 바꾸지 않았고**, 새 예약 액션도 만들지 않았다(활성 상한 유지).
+
+- `runner/p100_arms.py` — 판단 시각까지 수신된 1분봉만으로 `range_pos`·`dist_low60`·`tv5_share`·`ret60` 을 계산해 세 팔의 참/거짓을 관측 행에 기록한다.
+  - `arm_ext`: `range_pos >= 0.60` & `dist_low60 >= 3.0%` (P1-B 확장상태 — DEV→OOS 리프트 2.61→2.50)
+  - `arm_ext_vol`: `arm_ext` & `tv5_share >= 0.10` (확장+거래집중, 2.96→2.53)
+  - `arm_dlow5`: `dist_low60 >= 5.4%` (단일 최고 리프트 3.54→3.48)
+- **전진 관측 스캔**: 매 tick 마다 `fetch_log` 최근 15분 종목을 훑어 위 상태를 기록한다(`state/arm_scan`). 60분 창 봉이 **40개 미만인 희소 종목은 평가하지 않는다** — 희소 표본에서는 60분 저점이 과소평가되어 연구 기준(조밀 60봉)과 달라진다. 경보는 종목당 60분 1회, 60분 뒤 1분봉으로 `net_hold`·`net_tp5` 를 채운다(진입=경보+60초 첫 봉 시가, 청산=+60분 종가). **발송·주문·예산 집행 없음.**
+- tick 시간 예산: 팔 채우기는 25초, 스캔은 30초를 넘으면 그 회차를 건너뛴다(`budget_skip_scan`). 실측 tick 2.4~11.8초(check.sh 상한 45초).
+- 관측 팔이 예외로 죽어도 tick 은 기존 R2 경로·통계를 그대로 낸다(`arm_scan_status=error:...` 만 남는다).
+
 ## 판정 기준(사전 고정 · p100 6항)
 
 전진 표본에서 ①차단군 평균 < 잔존군 평균 **5일 연속** ②**일(day) 블록 부트스트랩 95% CI 하한 > 0** ③차단율 **≤ 35%** ④**GEN3·ZVOL 양쪽 같은 부호** — 4개를 모두 채워야 "판정 검토 가능"으로 표기한다. 성숙 최소선은 청산 **200건**·**5일**. 그 전까지 모든 표기는 **`전진검증 중 · 비거래`** 이고, 이 액션은 **승격하지 않는다**(`live_enabled`·동결 파라미터·기존 원장 무수정).

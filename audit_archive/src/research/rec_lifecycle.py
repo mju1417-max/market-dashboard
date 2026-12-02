@@ -759,10 +759,13 @@ def collect_missed_surges(con, *, markets, bars: Bars, now, lookback_sec=24 * 36
     at = at or iso(now_epoch())
     since = int(now) - int(lookback_sec)
     added, scanned = 0, 0
+    existing_keys = {r[0] for r in con.execute("SELECT event_key FROM missed_surge")}
     for market in markets:
         for ev in load_surge_events(market, since):
             scanned += 1
             key = "%s|%s|%d" % (market, ev["symbol"], int(ev["start_ts"]) // 60)
+            if key in existing_keys:
+                continue
             attr = attribute_surge(con, market=market, ev=ev, bars=bars, now=now, stale_sec=stale_sec)
             cur = con.execute(
                 "INSERT OR IGNORE INTO missed_surge(event_key,market,symbol,symbol_name,start_ts,"
@@ -772,6 +775,8 @@ def collect_missed_surges(con, *, markets, bars: Bars, now, lookback_sec=24 * 36
                  ev["max_jump_pct"], ev["n_hits"], 1 if attr["captured"] else 0,
                  attr["class_code"], 1 if attr["gate_blocked"] else 0,
                  json.dumps(attr["detail"], ensure_ascii=False), at))
+            if cur.rowcount:
+                existing_keys.add(key)
             added += cur.rowcount
     con.commit()
     return {"scanned": scanned, "added": added,

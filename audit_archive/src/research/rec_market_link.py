@@ -1101,11 +1101,24 @@ def acquire_lock():
         os.close(fd)
         return True
     except FileExistsError:
+        stale = False
+        try:
+            pid_txt = LOCK_PATH.read_text(encoding="utf-8", errors="ignore").strip()
+            if pid_txt.isdigit():
+                pid = int(pid_txt)
+                try:
+                    os.kill(pid, 0)
+                except ProcessLookupError:
+                    stale = True
+                except PermissionError:
+                    stale = False
+        except OSError:
+            pass
         try:
             age = time.time() - LOCK_PATH.stat().st_mtime
         except OSError:
             age = 0
-        if age > 600:                       # 죽은 잠금만 회수한다(10분)
+        if stale or age > 90:              # 죽은 프로세스·만료 잠금 즉시 회수
             LOCK_PATH.unlink(missing_ok=True)
             return acquire_lock()
         return False

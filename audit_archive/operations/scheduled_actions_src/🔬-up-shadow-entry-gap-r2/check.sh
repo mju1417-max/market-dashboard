@@ -19,7 +19,7 @@ PYTHONDONTWRITEBYTECODE=1
 export PYTHONDONTWRITEBYTECODE
 START=$(date +%s 2>/dev/null || echo 0)
 
-timeout 50 python3 "$D/runner/shadow_entry_gap.py" --run --state "$STATE" > "$OUT" 2>> "$LOG"
+timeout -k 2 55 python3 "$D/runner/shadow_entry_gap.py" --run --state "$STATE" > "$OUT" 2>> "$LOG"
 RC=$?
 [ -f "$OUT" ] && cat "$OUT" >> "$LOG" 2>/dev/null || true
 

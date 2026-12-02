@@ -633,6 +633,23 @@ def load_state(state_dir: str, reg_epoch: int) -> dict:
 
 
 # ------------------------------------------------------------------ tick
+def _arm_stats_fwd(fwd: list) -> dict:
+    """P1 역추출 관측 팔 통계(없거나 실패하면 빈 블록)."""
+    try:
+        import p100_arms as ARMS_MOD
+        return ARMS_MOD.stats(fwd)
+    except Exception as exc:  # noqa: BLE001
+        return dict(error=str(exc)[:120])
+
+
+def _arm_scan_stats(L: dict) -> dict:
+    try:
+        import p100_arms as ARMS_MOD
+        return ARMS_MOD.scan_stats(L.get("arm_scan"))
+    except Exception as exc:  # noqa: BLE001
+        return dict(error=str(exc)[:120])
+
+
 def tick(state_dir: str, asof=None) -> dict:
     t0 = time.monotonic()
     os.makedirs(state_dir, exist_ok=True)
@@ -695,6 +712,36 @@ def tick(state_dir: str, asof=None) -> dict:
             res["status"] = "skipped_lock"
             res["note"] = str(exc)[:160]
 
+    # 2b) P1 역추출 관측 팔(2026-12-02) — 추가 플래그만 기록. 실패해도 R2 경로·통계에는 영향 없음.
+    try:
+        import p100_arms as ARMS_MOD
+        need_arm = [o for o in L["obs"] if o.get("gate_state") == "ok" and o.get("arm_flags") is None]
+        if need_arm and (time.monotonic() - t0) < 25:
+            cons_a = open_dbs()
+            try:
+                ra = ARMS_MOD.fill(need_arm, cons_a, max_n=60)
+            finally:
+                for con, _ in cons_a:
+                    con.close()
+            res["arms"] = ra
+    except Exception as exc:  # noqa: BLE001 — 관측 팔 실패가 기존 tick 을 막지 않는다
+        res["arms_status"] = "error:%s" % str(exc)[:120]
+
+    # 2c) P1-B 전조 상태 전진 관측(경보만 기록, 발송·주문 없음) — 실패해도 무시
+    try:
+        import p100_arms as ARMS_MOD
+        scan = L.setdefault("arm_scan", dict(alerts=[], last_at=None))
+        if (time.monotonic() - t0) > 30:
+            raise RuntimeError("budget_skip_scan")
+        cons_s = open_dbs()
+        try:
+            res["arm_scan"] = ARMS_MOD.scan_step(cons_s, scan, now, max_symbols=250)
+        finally:
+            for con, _ in cons_s:
+                con.close()
+    except Exception as exc:  # noqa: BLE001
+        res["arm_scan_status"] = "error:%s" % str(exc)[:120]
+
     # 3) 원장 상태 동기화(체결·청산·no_fill)
     for o in L["obs"]:
         rec = led.get(o["id"])
@@ -713,6 +760,8 @@ def tick(state_dir: str, asof=None) -> dict:
                       maturity_forward=maturity(fwd, cs_f),
                       obs_total=len(L["obs"]), obs_forward=len(fwd),
                       gate_ok=sum(1 for o in fwd if o.get("gate_state") == "ok"),
+                      arms=_arm_stats_fwd(fwd),
+                      arm_scan=_arm_scan_stats(L),
                       retro_summary=L.get("retro_summary"))
 
     res["forward"] = dict(n=cs_f.get("n_closed"), block_rate=cs_f.get("block_rate"),
@@ -727,7 +776,8 @@ def tick(state_dir: str, asof=None) -> dict:
     L["last_status"] = res
 
     pend = os.path.join(state_dir, "verdict_pending.json")
-    if L["stats"]["maturity_forward"]["matured"] and not os.path.exists(pend):
+    done_marker = os.path.join(state_dir, "verdict_notified.json")
+    if L["stats"]["maturity_forward"]["matured"] and not os.path.exists(pend) and not os.path.exists(done_marker):
         save_json(pend, dict(at=iso(now), rule_id=RULE_ID,
                              forward=L["stats"]["forward"], r4=r4_stats(fwd),
                              note="전진 표본 성숙 — 판정 검토 필요. 검토 후 이 파일을 지우면 다시 quiet."))
@@ -859,6 +909,8 @@ def summary(state_dir: str, out_path: str = SUMMARY_OUT) -> dict:
         gate=L["gate"], params=L.get("params"), verify_plan=VERIFY_PLAN,
         registered_at=L.get("registered_at"), last_tick_at=L.get("last_tick_at"),
         forward=cs_f, forward_r4=r4_stats(fwd), maturity=mat,
+        arms=_arm_stats_fwd(fwd),
+        arm_scan=_arm_scan_stats(L),
         retro=retro,
         counts=dict(obs_total=len(L["obs"]), obs_forward=len(fwd),
                     gate_ok=sum(1 for o in fwd if o.get("gate_state") == "ok"),

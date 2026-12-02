@@ -245,6 +245,19 @@ CREATE TABLE IF NOT EXISTS p108_rounds(
   round_id TEXT PRIMARY KEY, at TEXT, window_id TEXT, budget_s REAL, sec REAL,
   tested INTEGER, promoted INTEGER, watch INTEGER, rej INTEGER, tested_new INTEGER,
   tested_refresh INTEGER, feed TEXT, note TEXT, json TEXT);
+CREATE TABLE IF NOT EXISTS p108_holds(
+  cand_id TEXT PRIMARY KEY, family TEXT, spec TEXT, status TEXT NOT NULL, reason TEXT NOT NULL,
+  dev_mean_net REAL, dev_n INTEGER, dev_days INTEGER, oos_mean_net REAL, oos_n INTEGER,
+  oos_days INTEGER, conds_json TEXT, detail_json TEXT, registered_at TEXT, updated_at TEXT,
+  released_at TEXT, release_note TEXT);
+CREATE VIEW IF NOT EXISTS p108_promotion_status_v AS
+SELECT p.cand_id, p.promoted_at, p.status AS status_raw,
+       CASE WHEN h.status = 'hold_pending_oos' THEN 'hold_pending_oos'
+            WHEN h.status = 'released' THEN 'promoted_released'
+            ELSE p.status END AS status_effective,
+       h.reason AS hold_reason, h.dev_mean_net, h.oos_mean_net, h.registered_at, h.released_at
+FROM p108_promotions p
+LEFT JOIN p108_holds h ON h.cand_id = p.cand_id;
 """
 
 
@@ -1570,6 +1583,10 @@ def _spec_eval(df, sel, s_dev, s_oos, day, ts, sym, pop_oos, n_oos, alpha_eff, n
         reason = "too_few_episodes"
     elif ep["ci_lo"] is None or ep["ci_lo"] <= 0:
         reason = "episode_ci_not_positive"
+    elif dev["mean_net"] is None or dev["mean_net"] <= 0:
+        # P2(2026-12-02): 개발구간 평균이 0 이하인 후보는 '검증된 것'이 아니다 —
+        # OOS 3일 양수만으로 승격되지 않도록 hold_pending_oos 로 분리한다(자동 승격 차단).
+        verdict, reason = "hold_pending_oos", "dev_mean_not_positive"
     else:
         verdict = "promoted"
     if verdict != "promoted" and prec_ok and oos["n"] >= MIN_OOS_SEL \
@@ -1645,9 +1662,10 @@ def evaluate(c, cand_id, window_id, family, conds, df, prep, data_version, alpha
             base[bn] = _metrics(_bo, hit_l, net_l, day, lead_l)
         legacy["baselines"] = base
     passed = [k for k, v in per.items() if v["verdict"] == "promoted"]
+    held = [k for k, v in per.items() if v["verdict"] == "hold_pending_oos"]
     watched = [k for k, v in per.items() if v["verdict"] == "watch"]
-    verdict = "promoted" if passed else ("watch" if watched else "rejected")
-    pool = passed or watched or list(per)
+    verdict = ("promoted" if passed else ("hold_pending_oos" if held else ("watch" if watched else "rejected")))
+    pool = passed or held or watched or list(per)
     best = max(pool, key=lambda k: (per[k]["ep"]["ci_lo"] if per[k]["ep"]["ci_lo"] is not None else -9,
                                     per[k]["oos"]["mean_net"] if per[k]["oos"]["mean_net"] is not None else -9))
     b = per[best]
@@ -1704,6 +1722,17 @@ def store_trial(c, rec, source):
 
 def promote(c, rec):
     """승격 — 같은 후보가 같은 OOS **일 구간**에서 두 번째 판정을 받지 못하게 한다(오염 방지)."""
+    if rec.get("verdict") == "hold_pending_oos":
+        return False, "hold_pending_oos"
+    if rec.get("spec_pass") is None:
+        # 청산 규격 중 승격 통과가 없으면(hold 포함) 승격 원장에 쓰지 않는다.
+        return False, None
+    try:
+        hr = c.execute("select status from p108_holds where cand_id=?", (rec["cand_id"],)).fetchone()
+        if hr and hr[0] == "hold_pending_oos":
+            return False, "hold_registry"
+    except sqlite3.OperationalError:
+        pass
     oos_start = str(rec.get("oos_start"))
     oos_end = str(rec.get("oos_end"))
     prev = c.execute("select decision from p108_oos_ledger where cand_id=? and oos_start=? and oos_end=?",
@@ -1920,6 +1949,13 @@ def _family_pass(c, family, df, st, deadline, batch, batches, refresh_batch=True
                              mean_net=rec.get("mean_net")))
                 elif why:
                     st.setdefault("promote_blocked", []).append(why)
+            elif rec["verdict"] == "hold_pending_oos":
+                st["hold"] = st.get("hold", 0) + 1
+                out["hold"] = out.get("hold", 0) + 1
+                out.setdefault("holds", []).append(
+                    dict(cand_id=cand_id, spec=rec.get("spec"), reason=rec.get("reason"),
+                         dev_mean=(rec.get("dev") or {}).get("mean_net"),
+                         oos_mean=rec.get("mean_net")))
             elif rec["verdict"] == "watch":
                 st["watch"] += 1
                 out["watch"] += 1
@@ -2000,7 +2036,7 @@ def run_round(c, budget, batch, batches, rebuild_days, quiet=False, rebuild=Fals
                                                         look_span_max_min=LOOK_SPAN_MAX_MIN,
                                                         fwd_cov_min=FWD_COV_MIN),
               at=now_kst(), steps=[], tested=0, tested_new=0,
-              tested_refresh=0, promoted=0, watch=0, rejected=0, budget=budget, families={})
+              tested_refresh=0, promoted=0, watch=0, rejected=0, hold=0, budget=budget, families={})
     micro = None
     bnf = None
     hfidx = None
@@ -2228,7 +2264,7 @@ def _emit_line(st):
         fam = (st.get("families") or {}).get("m1") or {}
         line = dict(status="ok" if st.get("ok") else "error", tested=st.get("tested", 0),
                     new=st.get("tested_new", 0), ref=st.get("tested_refresh", 0),
-                    pass_=st.get("promoted", 0), watch=st.get("watch", 0),
+                    pass_=st.get("promoted", 0), watch=st.get("watch", 0), hold=st.get("hold", 0),
                     sec=st.get("sec"), win=(st.get("window") or {}).get("id"),
                     rows=(st.get("window") or {}).get("rows"), ev=(st.get("window") or {}).get("events5"),
                     ev120=(st.get("window") or {}).get("events5_120"),
