@@ -136,43 +136,86 @@ def _features_one(ts: np.ndarray, bid5: np.ndarray, ask5: np.ndarray, imb: np.nd
 
 
 def load_hf_frame(lookback_s: int | None = DEFAULT_LOOKBACK_S, db: Path = HF_DB,
-                  quiet: bool = True, keep_raw: bool = False, deadline=None):
+                  quiet: bool = True, keep_raw: bool = False, deadline=None,
+                  markets=None, ts_from=None, ts_to=None, diag: bool = True,
+                  retry_no_deadline: bool = True, chunk: int = 40):
     """`upbit_ob_hf.db` → (DataFrame[market, ts, avail, *FHF], meta). 없으면 (None, meta).
 
     `keep_raw=True` 면 원천 열(ask1·bid1·spread_bp10·ask5_krw·bid5_krw·imb_all_bp)도 남긴다
     (자체 점검·재계산 대조용). 엔진 경로는 메모리 절약을 위해 남기지 않는다.
+
+    2026-12-02 P108 적재 정지 수리 — **필요한 종목·시각만 읽는 길**을 연다.
+      `ob_hf` 는 `WITHOUT ROWID` + PK(market, ts) 라 `where ts >= ?` 는 **전 테이블 스캔**이다
+      (12-02 실측: 928,382행·68MB → 캐시가 식으면 9.7~16.2초, 따뜻하면 0.5초).
+      P108 회차(14초)에서 이 읽기가 먼저 예산을 다 써 적재가 `bars.empty` 로 끝났다.
+      `markets=[...]` 를 주면 40종목씩 끊어 `market in (…) and ts >= ?` 로 질의해
+      PK 구간 검색(`SEARCH ob_hf USING PRIMARY KEY (market=? AND ts>?)`)이 된다 —
+      같은 6시간 창 303종목이 0.16초(따뜻한 캐시)이고, 읽는 페이지도 종목별 최근 구간뿐이다.
+      `diag=False` 면 `select min(ts), max(ts), count(distinct market)` 전 스캔(진단용)을 건너뛴다.
+      `retry_no_deadline=False` 면 기한 초과 시 **무기한 재시도 없이** 포기한다(회차 예산 보호).
     """
     t0 = time.monotonic()
     meta = dict(db=str(db), ok=False, rows=0, markets=0)
     if not Path(db).exists():
         meta["error"] = "hf_db_missing"
         return None, meta
-    q = ("select market, ts, ask1, bid1, spread_bp10, ask5_krw, bid5_krw, imb_all_bp"
-         " from ob_hf")
-    params: tuple = ()
-    if lookback_s:
-        q += " where ts >= ?"
-        params = (int(time.time()) - int(lookback_s),)
+    lo = int(ts_from) if ts_from is not None else (int(time.time()) - int(lookback_s) if lookback_s else None)
+    hi = int(ts_to) if ts_to is not None else None
+    mks = [m for m in dict.fromkeys(markets or []) if m] or None
+
+    def _q(n_mk: int):
+        w = []
+        if n_mk:
+            w.append("market in (%s)" % ",".join("?" * n_mk))
+        if lo is not None:
+            w.append("ts >= ?")
+        if hi is not None:
+            w.append("ts <= ?")
+        return ("select market, ts, ask1, bid1, spread_bp10, ask5_krw, bid5_krw, imb_all_bp from ob_hf"
+                + ((" where " + " and ".join(w)) if w else ""))
+
+    def _read(conn):
+        if not mks:
+            return pd.read_sql_query(_q(0), conn, params=tuple(([lo] if lo is not None else [])
+                                                              + ([hi] if hi is not None else [])))
+        parts = []
+        for i in range(0, len(mks), max(1, int(chunk))):
+            part = mks[i:i + max(1, int(chunk))]
+            sql = _q(len(part))
+            p = tuple(part) + tuple(([lo] if lo is not None else [])) + tuple(([hi] if hi is not None else []))
+            parts.append(pd.read_sql_query(sql, conn, params=p))
+            if deadline is not None and time.monotonic() > deadline:
+                meta["chunks_partial"] = True
+                break
+        if not parts:
+            return pd.DataFrame(columns=COLS)
+        return pd.concat(parts, ignore_index=True)
+
     try:
         c = _ro(Path(db), deadline=deadline)
         deadline_guard(c, deadline)
         try:
-            df = pd.read_sql_query(q, c, params=params)
+            df = _read(c)
         except Exception as exc:
             # 기한에서 끊긴 읽기는 **한 번만** 기한 없이 다시 읽는다(0.3~8s 변동 — 잠금·I/O
             # 스파이크에 묶음 전체를 잃지 않게 한다, 2026-12-01 P0). 두 번 다 늦으면 회차가
             # 죽는 것보다 낫다 — 이 읽기는 어차피 회차 말미 보강이고, 실패하면 다음 회차가 잇는다.
             meta["error"] = f"{type(exc).__name__}: {exc}"
+            if not retry_no_deadline:
+                raise
             try:
                 c.close()
             except Exception:
                 pass
             c = _ro(Path(db), deadline=None)
-            df = pd.read_sql_query(q, c, params=params)
+            df = _read(c)
             meta["retried_without_deadline"] = True
-        try:
-            r = c.execute("select min(ts), max(ts), count(distinct market) from ob_hf").fetchone()
-        except Exception:
+        if diag:
+            try:
+                r = c.execute("select min(ts), max(ts), count(distinct market) from ob_hf").fetchone()
+            except Exception:
+                r = None
+        else:
             r = None
         c.close()
     except Exception as exc:
@@ -208,7 +251,8 @@ def load_hf_frame(lookback_s: int | None = DEFAULT_LOOKBACK_S, db: Path = HF_DB,
                 ts_min=int(out.ts.min()), ts_max=int(out.ts.max()),
                 read_sec=round(time.monotonic() - t0, 2),
                 db_min_ts=(int(r[0]) if r and r[0] else None),
-                db_max_ts=(int(r[1]) if r and r[1] else None))
+                db_max_ts=(int(r[1]) if r and r[1] else None),
+                filtered=bool(mks), ts_from=lo, ts_to=hi)
     return out, meta
 
 

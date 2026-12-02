@@ -676,6 +676,27 @@ try:
     for sym in pool_symbols[rot_start:] + pool_symbols[:rot_start]:
         push(sym, "rot")
 
+    # 2026-12-02 P1: **순환 몫 보장**. 큐가 hot(추적·급등)→res(연구 60)→rot 순서라 예산(38초)이
+    #   hot/research 에서 먼저 소진되면 rot 은 회차당 1종목이었다(실측 2026-12-02 10:13:
+    #   processed 155 = hot 101 + res 53 + rot 1 → 1,400종목 풀 순환에 7일). 그래서 hot/research
+    #   12건마다 순환 1건을 끼워 **회차당 최소 10종목**은 순환하게 한다(hot 은 여전히 우선이고,
+    #   큐에서 빠지는 종목은 없다 — 순서만 바뀐다).
+    ROT_RESERVE = 12
+    ROT_EVERY = 10
+    rot_queue = [(s, t) for s, t in queue if t == "rot"]
+    head_queue = [(s, t) for s, t in queue if t != "rot"]
+    if rot_queue:
+        first, rest_rot = rot_queue[:ROT_RESERVE], rot_queue[ROT_RESERVE:]
+        spliced, ri = [], 0
+        for i, item in enumerate(head_queue):
+            spliced.append(item)
+            if ri < len(first) and (i + 1) % ROT_EVERY == 0:
+                spliced.append(first[ri])
+                ri += 1
+        spliced.extend(first[ri:])
+        spliced.extend(rest_rot)
+        queue = spliced
+
     processed = 0
     bars_new = 0            # 85차: 실제 새 행(정규화 후)
     bars_confirmed = 0      # 85차: 임시봉을 확정봉으로 교체한 건수

@@ -464,6 +464,60 @@ def _asof_micro(sym: str, judge: np.ndarray, mm: pd.DataFrame):
     return out, ts
 
 
+HF_PAD_S = 400 + STALE_MAX_SEC + 60   # 판단시각 − (가장 긴 지평 400초 + 최대 수신지연 600초 + 여유)
+#   표본의 bar_ts = 판단시각 − 60 − delay_s 이고 delay 는 최대 STALE_MAX_SEC(600초)까지 있다.
+#   여유가 480초뿐이면 backfill_hf 의 `bar_ts between raw.ts.min() .. ` 하한에 걸려
+#   정작 소급할 표본이 빠진다(12-02 실측: 316 NULL 중 96건만 붙음).
+
+
+def hf_target_spec(c, limit=4000):
+    """`hf_ts` 가 NULL 인 표본이 **실제로 필요로 하는** (종목, 시각 범위) — 최신 표본 우선.
+
+    `ob_hf` 는 PK(market, ts) 라 종목을 지정해야 구간 검색이 된다.
+    판단시각 J = bar_ts + 60 + delay_s (엔진의 수신시각 정의와 동일).
+    """
+    rows = c.execute("select symbol, bar_ts, delay_s from p108_samples where hf_ts is null"
+                     " order by bar_ts desc limit ?", (int(limit),)).fetchall()
+    if not rows:
+        return None
+    mk = sorted({r[0] for r in rows if r[0]})
+    js = [int(r[1]) + 60 + int(round(r[2] or 0)) for r in rows]
+    return mk, min(js) - HF_PAD_S, max(js) + 60, len(rows)
+
+
+def attach_hf(c, deadline=None, limit=4000):
+    """NULL 인 표본에 15초 호가 변화량을 **필요한 종목·구간만 읽어** 붙인다(2026-12-02 수리).
+
+    종전 경로는 6/12/24/168시간 창을 `where ts >= ?` 로 읽었는데, 이 테이블은 PK 가
+    (market, ts) 인 WITHOUT ROWID 라 **전 테이블 스캔**이다(68MB · 캐시가 식으면 9.7~16.2초,
+    진단용 min/max 질의까지 두 번 스캔). 그 비용이 P108 회차 예산을 먼저 먹어 적재를 죽였다.
+    지금은 표본이 필요한 종목·시각 범위만 PK 구간으로 읽고(0.05~0.3초), 값은 채워 넣지 않는다.
+    """
+    out = dict(null_rows=0, attached=0)
+    if deadline is not None and time.monotonic() > deadline:
+        return dict(out, skipped="deadline")
+    spec = hf_target_spec(c, limit=limit)
+    if spec is None:
+        return dict(out, skipped="no_null_rows")
+    mk, lo, hi, n = spec
+    out.update(null_rows=int(n), markets=len(mk), span_s=int(hi - lo))
+    try:
+        raw, meta = HFF.load_hf_frame(lookback_s=None, db=hf_db_path(), keep_raw=True,
+                                      markets=mk, ts_from=lo, ts_to=hi, diag=False,
+                                      retry_no_deadline=False, deadline=deadline)
+    except Exception as exc:
+        return dict(out, error=f"{type(exc).__name__}: {exc}")
+    out.update(read_rows=int(meta.get("rows") or 0), read_sec=meta.get("read_sec"),
+               read_error=meta.get("error"))
+    if raw is None or len(raw) == 0:
+        return out
+    try:
+        out["attached"] = int(backfill_hf(c, raw_frame=raw, limit=limit, deadline=deadline))
+    except Exception as exc:
+        out["attach_error"] = f"{type(exc).__name__}: {exc}"
+    return out
+
+
 def backfill_hf(c, hfdb: Path = None, limit=8000, deadline=None, raw_frame=None):
     """이미 쌓인 표본에 15초 호가 변화량을 소급해 붙인다(판단 시각 J 이전 스냅숏만).
 
@@ -2012,14 +2066,18 @@ def run_round(c, budget, batch, batches, rebuild_days, quiet=False, rebuild=Fals
               hard_end=None):
     """한 회차. `hard_end`(monotonic)까지 **반드시** 끝내고 JSON 을 낸다(셸 timeout 보다 먼저).
 
-    단계 우선순위(2026-12-01 수리)
+    단계 우선순위(2026-12-01 수리 · 2026-12-02 P108 적재 정지 재수리)
       ① 마이크로 적재(표본에 m피처를 넣는 유일한 경로) — 짧은 상한
-      ② 표본 적재(새 데이터)
-      ③ 분석 창 적재 + 1분봉 계열 평가  ← **연구 성과의 본체. 항상 먼저 확보한다**
-      ④ 보강(바이낸스·15초 호가 적재와 소급) — 남는 시간에만. 기한을 넘으면 중단하고 다음 회차에 잇는다
+      ② 표본 적재(새 데이터)  ← **항상 첫 번째 본작업. 여기서 0행이면 연구가 멈춘다**
+      ②-b 새 표본이 필요로 하는 15초 호가만 종목·구간 한정으로 읽어 붙인다(0.05~0.3초)
+      ③ 분석 창 적재 + 1분봉 계열 평가  ← 연구 성과의 본체
+      ④ 보강(바이낸스·오래된 HF NULL 소급) — 남는 시간에만. 기한을 넘기면 다음 회차에 잇는다
       ⑤ mx/hf 계열 평가(이미 쌓인 피처로 돈다), 정리·큐
-    종전에는 ④가 ③보다 앞에 있어, 파일 캐시가 식은 회차(바이낸스 2.5초+마이크로 3초+HF 27초+소급 9초)에
-    창 적재(4~20초)까지 더해지면 18초 셸 timeout 에 잘려 평가 0건·rc=124 였다(2026-12-01 11:04~11:32 실측).
+
+    2026-12-02 실측: 종전에는 `hf_index` 가 15초 호가 색인을 6시간 창 전 테이블 스캔으로 먼저 읽어
+    (9.7~16.2초) 적재의 `t_start+7` 마감을 이미 지나게 했고, 적재가 `bars.empty`·`new=0` 으로
+    끝났다(12-01 23:32~12-02 17:26 표본 0행). 지금은 적재가 먼저고, HF 는 적재가 끝난 뒤
+    필요한 종목·시각만 읽는다. 그래서 HF 가 느린 회차에도 표본은 쌓이고 평가가 돈다.
     """
     t_start = time.monotonic()
     if hard_end is None:
@@ -2039,8 +2097,6 @@ def run_round(c, budget, batch, batches, rebuild_days, quiet=False, rebuild=Fals
               tested_refresh=0, promoted=0, watch=0, rejected=0, hold=0, budget=budget, families={})
     micro = None
     bnf = None
-    hfidx = None
-    hfraw = None
     ph = {}
     st["phases"] = ph
     st["hard_end_left_s"] = round(_left(), 2)
@@ -2058,44 +2114,47 @@ def run_round(c, budget, batch, batches, rebuild_days, quiet=False, rebuild=Fals
         st["micro"] = dict(error=f"{type(exc).__name__}: {exc}")
     ph["micro"] = round(time.monotonic() - _tp, 2)
     _PROGRESS.update(micro=st.get("micro"), phases=ph)
-    _tp = time.monotonic()
-    # ①-b 15초 호가 색인 — **표본 적재 전에** 읽어 적재와 동시에 h피처를 붙인다(2026-12-01 P0).
-    #   종전에는 적재가 `hfidx=None` 으로 돌아 새 표본의 h0..h15 가 항상 비었고(hf_rows=0),
-    #   사후 소급은 평가 뒤 남는 시간(>2.2초)에만 돌아 늘 `OperationalError: interrupted` 로 끝났다
-    #   — 158,716건 중 135,572건(85%)이 hf_ts=0 인 직접 원인이다.
-    #   적재 직전 창은 6시간이면 충분하다(라벨은 120분 뒤 확정 — 그 안에 들어온다). 넓은 창(24시간)
-    #   소급은 남는 시간이 있을 때만 ⑤에서 다시 한다.
-    _hf_hours = int(os.environ.get("P108_HF_INGEST_LOOKBACK_H", "6") or 6)
-    if _left() > 6.5:
-        try:
-            hfraw, hfmeta = HFF.load_hf_frame(lookback_s=_hf_hours * 3600, db=hf_db_path(),
-                                              keep_raw=True,
-                                              deadline=min(time.monotonic() + 5.0, hard_end - 3.0))
-            if hfmeta.get("ok"):
-                hfidx = HFF.HFIndex(hfraw)
-            st["hf"] = dict(rows=int(hfmeta.get("rows") or 0), markets=(len(hfidx) if hfidx else 0),
-                            lookback_h=_hf_hours, ts_min=hfmeta.get("ts_min"),
-                            ts_max=hfmeta.get("ts_max"), error=hfmeta.get("error"),
-                            phase="ingest" if hfidx is not None else None)
-        except Exception as exc:
-            st["hf"] = dict(error=f"{type(exc).__name__}: {exc}", phase="ingest")
-    else:
-        st["hf"] = dict(skipped="budget", phase="ingest")
-    ph["hf_index"] = round(time.monotonic() - _tp, 2)
+    # ①-b (2026-12-02 수리) 15초 호가 색인을 **적재보다 먼저 읽지 않는다**.
+    #   종전에는 `hf_index`(6시간 창 전 테이블 스캔: 928,382행·68MB, 캐시가 식으면 9.7~16.2초)가
+    #   먼저 돌고, 적재는 `t_start + budget*0.5`(=7초) 마감을 이미 지나 `bars.empty` 로 끝났다.
+    #   → 12-01 23:32 ~ 12-02 17:26 신규 표본 **0행**(회차는 계속 돌며 같은 10일 창만 재평가).
+    #   지금은 적재가 먼저 끝나고, 새 표본이 실제로 필요로 하는 종목·시각만 읽어 붙인다(②-b).
+    ph["hf_index"] = 0.0
     _tp = time.monotonic()
     # ② 표본 적재(수신 시각 기준 · look-ahead 없음)
+    #   예산 마감은 **적재를 시작한 시점**부터 센다. 종전 `t_start + budget*0.5` 는 앞 단계가
+    #   조금만 늦어도 이미 과거여서, 읽기 루프가 첫 종목도 못 읽고 0행으로 끝났다(12-02 실측).
+    #   상한은 하드 마감(평가 몫 EVAL_RESERVE 를 남김)과 `budget*0.45` 중 짧은 쪽.
     s0 = time.monotonic()
+    ing_end = min(hard_end - EVAL_RESERVE, s0 + max(2.5, budget * 0.45))
     try:
         ing = build_samples(c, BARS_DB, micro, rebuild_days, rebuild=rebuild,
-                            budget_end=min(hard_end - EVAL_RESERVE, t_start + budget * 0.5),
-                            quiet=quiet, bnf=None, hfidx=hfidx, hard_end=hard_end)
+                            budget_end=ing_end, quiet=quiet, bnf=None, hfidx=None, hard_end=hard_end)
     except Exception as exc:
         ing = dict(new=0, error=f"{type(exc).__name__}: {exc}")
     st["ingest"] = ing
+    st["ingest"]["budget_s"] = round(ing_end - s0, 2)
     st["steps"].append(dict(name="samples", sec=round(time.monotonic() - s0, 2),
                             **{k: ing.get(k) for k in ("new", "markets", "stale", "immature")}))
     ph["ingest"] = round(time.monotonic() - _tp, 2)
     _PROGRESS.update(ingest=ing, steps=st["steps"], phases=ph)
+    # ②-b 새 표본에 15초 호가 변화량을 붙인다 — **필요한 종목·시각만** 읽는다(PK 구간 검색).
+    #   전 테이블 스캔이 아니라 종목별 최근 구간만 읽으므로 0.05~0.3초이고, 기한에 못 끝내면
+    #   그냥 NULL 로 남겨 다음 회차가 잇는다(값을 0으로 메우지 않는다).
+    _tp = time.monotonic()
+    try:
+        if _left() > EVAL_RESERVE + 0.6:
+            st["hf_attach"] = attach_hf(c, deadline=min(time.monotonic() + 2.5,
+                                                       hard_end - EVAL_RESERVE), limit=4000)
+            if st["hf_attach"].get("attached") or st["hf_attach"].get("null_rows"):
+                st["hf"] = dict(phase="attach", **{k: st["hf_attach"].get(k) for k in
+                                                   ("markets", "read_rows", "read_sec", "error")})
+        else:
+            st["hf_attach"] = dict(skipped="budget")
+    except Exception as exc:
+        st["hf_attach"] = dict(error=f"{type(exc).__name__}: {exc}")
+    ph["hf_attach"] = round(time.monotonic() - _tp, 2)
+    _PROGRESS.update(hf_attach=st.get("hf_attach"), phases=ph)
     _tp = time.monotonic()
     # ③ 분석 창
     win = choose_window(c, "m1")
@@ -2157,29 +2216,15 @@ def run_round(c, budget, batch, batches, rebuild_days, quiet=False, rebuild=Fals
         st["binance"] = dict(skipped="budget")
     ph["backfill"] = round(time.monotonic() - _tp, 2)
     _tp = time.monotonic()
-    if _left() > 2.2:
+    if _left() > 1.2:
+        # ⑤-b 오래된 미확인 표본(hf_ts IS NULL) 소급 — ②-b 와 같은 **종목·구간 한정** 읽기다.
+        #   전 테이블 스캔(6~12시간 창)을 다시 하던 종전 경로는 늘 기한에 끊겨
+        #   `OperationalError: interrupted` 만 남기고 예산을 버렸다(12-01 85% 결측의 원인).
         try:
-            # 적재 직전(①-b)에 읽은 색인이 아직 있으면 **다시 읽지 않는다**. 없을 때만 넓은 창
-            # (기본 12시간)으로 한 번 더 읽어, 오래된 미확인 표본(hf_ts IS NULL)을 소급한다.
-            if hfidx is None:
-                lookback = int(os.environ.get("P108_HF_LOOKBACK_H", "12") or 12) * 3600
-                hfraw, hfmeta = HFF.load_hf_frame(lookback_s=lookback, db=hf_db_path(), keep_raw=True,
-                                                  deadline=min(time.monotonic() + 6.0, hard_end - 0.9))
-                if hfmeta.get("ok"):
-                    hfidx = HFF.HFIndex(hfraw)
-                st["hf"] = dict(rows=int(hfmeta.get("rows") or 0), markets=(len(hfidx) if hfidx else 0),
-                                lookback_h=lookback // 3600, ts_min=hfmeta.get("ts_min"),
-                                ts_max=hfmeta.get("ts_max"), error=hfmeta.get("error"), phase="backfill")
+            st["hf_backfill"] = attach_hf(c, deadline=min(time.monotonic() + 1.8, hard_end - 0.7),
+                                          limit=8000)
         except Exception as exc:
-            st["hf"] = dict(error=f"{type(exc).__name__}: {exc}", phase="backfill")
-        ph["hf"] = round(time.monotonic() - _tp, 2)
-        _tp = time.monotonic()
-        if hfidx is not None and len(hfidx) and _left() > 1.2:
-            try:
-                st["hf_backfill"] = backfill_hf(c, limit=4000, raw_frame=hfraw,
-                                                deadline=min(time.monotonic() + 1.8, hard_end - 0.7))
-            except Exception as exc:
-                st["hf_backfill"] = f"{type(exc).__name__}: {exc}"
+            st["hf_backfill"] = dict(error=f"{type(exc).__name__}: {exc}")
     elif not st.get("hf"):
         st["hf"] = dict(skipped="budget")
     ph["hf_backfill"] = round(time.monotonic() - _tp, 2)

@@ -1,0 +1,584 @@
+{
+ "kind": "audit_p0_p1_recovery",
+ "at_kst": "2026-12-02T17:50:12",
+ "p0": {
+  "cut_kst": "2026-12-01T21:56:27",
+  "new_predictions": {
+   "precursor_by_market_state": [
+    {
+     "market": "KR",
+     "send_state": "SENT",
+     "n": 40,
+     "a": 1796194863,
+     "b": 1796194863
+    },
+    {
+     "market": "UP",
+     "send_state": "SHADOW_ONLY",
+     "n": 202,
+     "a": 1796130919,
+     "b": 1796200987
+    }
+   ],
+   "ledger_rows_before": 1476,
+   "ledger_rows_after": 1722,
+   "ledger_rows_added_since_cut": 246,
+   "ledger_added_by_origin": {
+    "backfill": 236,
+    "live_hook": 10
+   },
+   "shadow_handoff_new": [
+    {
+     "market": "KR",
+     "state": "PENDING",
+     "n": 40
+    },
+    {
+     "market": "UP",
+     "state": "PENDING",
+     "n": 14
+    },
+    {
+     "market": "UP",
+     "state": "SCORED",
+     "n": 190
+    },
+    {
+     "market": "UP",
+     "state": "SKIPPED",
+     "n": 2
+    }
+   ]
+  },
+  "hook": {
+   "code_call": "rec_surge_alert._forecast_ledger_hook → forecast_ledger.hook_precursor",
+   "root_cause": "예약 check 샌드박스는 자기 state/ 밖이 읽기 전용 → research/state 원장 쓰기 실패. hook_precursor 내부 except 가 예외를 삼키고 log_error 경로(같은 research/state)도 실패해 흔적 0.",
+   "evidence": {
+    "canonical_live_hook_rows_before": 0,
+    "canonical_backfill_rows_before": 1476,
+    "error_file_present": false,
+    "spool_created_at": "2026-12-02T17:13:08",
+    "spool_rows_at_check": 10,
+    "spool_chain": "PASS",
+    "spool_origin": "live_hook"
+   },
+   "fix": "check.sh 가 FORECAST_LEDGER_PATH/ERROR_PATH 를 액션 state/ 로 지정하고, 04시에 --import-spool 로 정본 병합(사슬 검증·멱등·origin 보존)"
+  },
+  "scoring": {
+   "kr_symbol_mismatch": {
+    "detail": "shadow_handoff KR 심볼=6자리 코드(000120), kr_1m.db 키=야후식(000120.KS/.KQ) → 0봉 → 지평+1일 뒤 SKIPPED(no_bars)",
+    "skipped_no_bars_kr": 108,
+    "rescored": 36,
+    "still_no_bars": 72
+   },
+   "queue_starvation": {
+    "detail": "pending_shadow_handoff 조회 limit 이 곧 작업 limit 이라 창에 봉이 없는 행이 앞자리를 차지하면 뒤의 채점 가능 행이 영구히 밀림 → 지평 경과 PENDING UP 204건",
+    "overdue_pending_before": {
+     "UP": 204,
+     "KR": 41
+    },
+    "scored_catchup": 209,
+    "overdue_after": {
+     "KR_1d_rows_bar_gap": 37
+    }
+   },
+   "fixes": [
+    "rec_lifecycle.symbol_variants (KR .KS/.KQ 시도)",
+    "rec_shadow_score: 봉 이력 0이면 즉시 SKIPPED(no_bar_coverage)",
+    "score_pass: 후보를 넓게 읽고 종결(SCORED/SKIPPED) 건수로 상한",
+    "forecast_rescore_nobar_20261202.py: 과거 오채점 36건 정정 + correction_record"
+   ]
+  },
+  "eval": {
+   "generated_at": "2026-12-02T17:49:58",
+   "ledger": {
+    "count": 1722,
+    "verified": true,
+    "by_origin": {
+     "backfill": 1712,
+     "live_hook": 10
+    },
+    "by_record_kind": {
+     "backfill": 1712,
+     "live": 10
+    },
+    "last_hash": "ee683ed1c0229282c31f1ee54d6850329442bc73bb8ad608020488cb0de9f7a9"
+   },
+   "coverage": {
+    "predictions": 1722,
+    "scored": 1595,
+    "scored_by_record_kind": {
+     "backfill": 1595
+    },
+    "overdue_pending": {
+     "KR": 37
+    }
+   },
+   "metrics": {
+    "1_rise_error": {
+     "state": "measured",
+     "n": 1508,
+     "mae_pct": 1.0654,
+     "rmse_pct": 2.2795,
+     "bias_pct": -0.3584,
+     "median_ae_pct": 0.6166,
+     "pred_mean_pct": 1.1011,
+     "actual_mean_pct": 1.4595,
+     "actual_p90_pct": 2.9167,
+     "note": "실제값=shadow_handoff.max_pct(같은 지평 MFE). 예상 상승률은 '고점 중앙값' 예측이라 개별 실현 최고치와의 오차는 구조적으로 크다(분포 폭)."
+    },
+    "2_target_hit": {
+     "state": "measured",
+     "n": 1595,
+     "hit_rate": 0.1022,
+     "miss_rate": 0.8978,
+     "target_pct_median": 3.0
+    },
+    "3_calibration_brier": {
+     "state": "measured",
+     "n": 1007,
+     "brier": 0.2696,
+     "brier_baseline": 0.2494,
+     "brier_skill": -0.0812,
+     "base_rate": 0.5253,
+     "pred_mean": 0.406,
+     "ece": 0.1196,
+     "mce": 0.8148,
+     "auc": 0.5022,
+     "note": "예측확률=발송 본문 pred_prob(조건 버킷 전진 **비용차감 승률**), 정답=같은 지평 비용차감 순손익>0."
+    },
+    "3b_pred_prob_vs_target_hit": {
+     "state": "measured",
+     "n": 1007,
+     "brier": 0.1957,
+     "base_rate_target_hit": 0.1033,
+     "pred_mean": 0.406,
+     "auc": 0.4051,
+     "note": "pred_prob 정의(비용차감 승률)와 목표 도달률은 다른 사건이다 — 두 값을 섞어 '보정 오차'로 해석하면 안 된다. 문안 용어('상승 예측 확률') 정합성 점검용."
+    },
+    "4_capture": {
+     "state": "measured",
+     "n_events": 1312,
+     "captured": 22,
+     "missed": 1290,
+     "capture_rate": 0.0168,
+     "miss_rate": 0.9832,
+     "lead_sec_median": 1728.5,
+     "window": {
+      "pre_sec": 3600,
+      "post_sec": 300
+     },
+     "by_market": {
+      "KR": {
+       "n": 760,
+       "captured": 0,
+       "capture_rate": 0.0,
+       "lead_sec_median": null
+      },
+      "UP": {
+       "n": 165,
+       "captured": 22,
+       "capture_rate": 0.1333,
+       "lead_sec_median": 1728.5
+      },
+      "US": {
+       "n": 387,
+       "captured": 0,
+       "capture_rate": 0.0,
+       "lead_sec_median": null
+      }
+     },
+     "watchlist": {
+      "n_events": 190,
+      "captured": 22,
+      "capture_rate": 0.1158,
+      "by_market": {
+       "UP": {
+        "n": 164,
+        "captured": 22,
+        "capture_rate": 0.1341
+       },
+       "KR": {
+        "n": 26,
+        "captured": 0,
+        "capture_rate": 0.0
+       }
+      },
+      "note": "원장에 예측이 한 번이라도 있던 종목의 급등만 모아 본 비율 — '우리가 보는 종목에서 놓쳤나'를 보는 값"
+     },
+     "note": "포착=급등 시작 60분 전~5분 후 같은 시장·종목 예측이 원장에 존재(그 예측의 실제 발송 여부와 무관 — '예측 단계에서 잡았나'만 본다). 분모(전 시장 급등)와 분자(전략 후보 예측)의 범위가 달라 낮게 나오는 것이 정상이며, 감시 종목 한정 값은 watchlist 에 따로 둔다.",
+     "supplement_missed_surge": {
+      "note": "별도 원장(missed_surge) 분류 — 포착률 계산에는 넣지 않는다(정의·기간 다름).",
+      "by_market_class": [
+       {
+        "market": "KR",
+        "class": "종목 선택",
+        "n": 1416,
+        "from": "2026-11-24T09:03:56",
+        "to": "2026-12-02T15:35:21"
+       },
+       {
+        "market": "UP",
+        "class": "발송 지연",
+        "n": 17,
+        "from": "2026-11-25T09:53:36",
+        "to": "2026-12-02T10:38:42"
+       },
+       {
+        "market": "UP",
+        "class": "수집 지연",
+        "n": 63,
+        "from": "2026-11-28T10:25:46",
+        "to": "2026-12-02T17:38:31"
+       },
+       {
+        "market": "UP",
+        "class": "종목 선택",
+        "n": 148,
+        "from": "2026-11-24T08:33:42",
+        "to": "2026-12-02T17:18:21"
+       },
+       {
+        "market": "US",
+        "class": "수집 지연",
+        "n": 542,
+        "from": "2026-11-24T08:33:44",
+        "to": "2026-12-02T09:12:13"
+       },
+       {
+        "market": "US",
+        "class": "종목 선택",
+        "n": 490,
+        "from": "2026-11-24T07:53:59",
+        "to": "2026-12-02T08:29:15"
+       }
+      ]
+     }
+    },
+    "5_reach_time": {
+     "state": "measured",
+     "eta_predicted_n": 0,
+     "eta_pred_median_min": null,
+     "target_reach": {
+      "state": "measured",
+      "n": 75,
+      "median_min": 29.0,
+      "mean_min": 28.1
+     },
+     "max_reach": {
+      "state": "measured",
+      "n": 664,
+      "median_min": 14.0
+     },
+     "eta_error": {
+      "state": "unmeasured",
+      "n": 0,
+      "note": "원장에 eta_min 수치가 0건 — 발송 본문 '예상 시간 범위'는 수치가 아니고 (조건 버킷 eta_min 미산출) 예측 도달시간 오차를 잴 수 없다"
+     }
+    },
+    "6_fillable_net": {
+     "state": "measured",
+     "up_1m_first_fillable": {
+      "state": "measured",
+      "n": 834,
+      "basis": "업비트 1분봉 첫 체결가(판단 뒤 첫 봉 시가)",
+      "mean_pct": -0.3073,
+      "mean_trim5_pct": -0.4243,
+      "median_pct": -0.3815,
+      "p05_pct": -2.2,
+      "p25_pct": -2.2,
+      "p75_pct": 0.5098,
+      "win_rate": 0.3801,
+      "sum_pct": -256.3,
+      "fill_delay_sec_median": 26.0
+     },
+     "ledger_entry_ref": {
+      "state": "measured",
+      "n": 1595,
+      "basis": "원장 진입 기준가(shadow_handoff.entry_ref)",
+      "mean_pct": 0.099,
+      "mean_trim5_pct": 0.0153,
+      "median_pct": 0.0469,
+      "p05_pct": -2.2,
+      "p25_pct": -0.8098,
+      "p75_pct": 0.7934,
+      "win_rate": 0.5172,
+      "sum_pct": 157.9,
+      "fill_delay_sec_median": null
+     },
+     "rule": "진입=집행 가능가, 청산=손절 우선(-2%p) → 목표(+3%p) → 만기 종가(shadow_handoff 의 target/stop), 비용=원장 cost_bp(없으면 시장 기본 {'UP': 20.0, 'KR': 25.0, 'US': 15.0})",
+     "excluded": {
+      "note": "1분봉이 희박하거나 체결 지연이 300초를 넘는 표본은 재생 불가로 제외(손실로 계상하지 않음)",
+      "replay_ok": 834,
+      "skipped": 749
+     }
+    },
+    "7_vs_baseline": {
+     "rise_mae": {
+      "state": "measured",
+      "n": 1502,
+      "mae_model_pct": 1.0651,
+      "mae_baseline_pct": 1.0594,
+      "skill": -0.0053,
+      "baseline": "같은 전략·시장의 직전 예측(원장) 이동중앙값"
+     },
+     "prob_brier": {
+      "state": "measured",
+      "n": 1001,
+      "brier_model": 0.2697,
+      "brier_baseline": 0.2507,
+      "skill": -0.0757,
+      "baseline": "같은 전략·시장의 직전 실측 비용차감 승률(원장, 인과)"
+     },
+     "state": "measured"
+    }
+   },
+   "notes": [
+    "채점 지연 의심 — 지평이 지난 뒤에도 PENDING 인 채점 행: {\"KR\": 37} (해당 예측은 평가 표본에서 빠져 있다)"
+   ]
+  },
+  "audit_archive_scope": {
+   "rules": [
+    "research/state/*forecast* → forward/prediction_ledger",
+    "research/evaluation_summaries/*.json → research/evaluation_summaries"
+   ],
+   "archived_ledger_rows_before": 1476,
+   "archived_eval_generated_at_before": "2026-12-01T21:56:27",
+   "conclusion": "동기화 범위에는 포함되어 있었고, 상류(원장·평가)가 멈춰 있어 게시물도 같이 멈춰 있었다."
+  }
+ },
+ "p1": {
+  "coverage_snapshot": {
+   "as_of": "2026-12-02T16:24:06+09:00",
+   "markets": {
+    "UP": {
+     "target": 305,
+     "completed": 301,
+     "coverage_pct": 98.7,
+     "session_state": "24h",
+     "fetch_errors": 0,
+     "completed_basis": "bars_today(window_probe)",
+     "visited_today": 302,
+     "unprocessed": 4
+    },
+    "KR": {
+     "target": 3234,
+     "completed": 643,
+     "coverage_pct": 19.9,
+     "session_state": "postclose",
+     "fetch_errors": 0,
+     "completed_basis": "bars_in_session(candles_1m)",
+     "visited_today": 522,
+     "unprocessed": 2591,
+     "attribution": {
+      "visited_on_date": 522,
+      "visited_error_on_date": 0,
+      "visited_quarantined_on_date": 0,
+      "missing_total": 2591,
+      "missing_unvisited": 2544,
+      "missing_error": 0,
+      "missing_quarantined": 0,
+      "missing_visited_no_bars": 47
+     },
+     "round": {
+      "visited": 9,
+      "rotation": 9,
+      "priority": 0,
+      "budget_s": 42.0,
+      "elapsed_s": 46.6,
+      "naver_seconds": 8.21,
+      "at": "2026-12-02T15:45:26+09:00",
+      "order_mode": "lru",
+      "pending_priority": 0
+     }
+    },
+    "US": {
+     "target": 1400,
+     "completed": 113,
+     "coverage_pct": 8.1,
+     "session_state": "closed",
+     "fetch_errors": 0,
+     "completed_basis": "bars_on_last_session_day(window_probe)",
+     "visited_today": 113,
+     "unprocessed": 1287
+    }
+   }
+  },
+  "platform_blank": {
+   "kr_rounds_today": 125,
+   "kr_session_rounds": 43,
+   "session_rounds_without_blank": 81,
+   "blanks": [
+    {
+     "from": "2026-12-01T23:35:26",
+     "to": "2026-12-02T04:05:42",
+     "minutes": 270.3,
+     "lost_rounds": 53
+    },
+    {
+     "from": "2026-12-02T11:45:58",
+     "to": "2026-12-02T15:01:22",
+     "minutes": 195.4,
+     "lost_rounds": 38
+    }
+   ],
+   "note": "KR·US·UP·채점 4개 액션 heartbeat 에 같은 공백이 동시에 나타나 플랫폼 공백(크레딧 소진)으로 판정"
+  },
+  "kr_throughput": {
+   "observed_round": {
+    "visited": 9,
+    "budget_s": 42.0,
+    "elapsed_s": 46.6,
+    "naver_seconds": 8.21,
+    "t_universe_s": 6.19,
+    "t_after_naver_s": 14.47
+   },
+   "rounds_avg": {
+    "symbols_per_round": 12.1,
+    "basis": "세션 43회차 방문 522종목"
+   },
+   "root_cause": "rollback journal 쓰기 잠금 — 연구·채점 엔진이 kr_1m.db 를 길게 읽는 동안 commit 이 대기(3초/회)",
+   "reproduction": {
+    "setup": "3초 읽기 트랜잭션을 연속 유지하는 리더 + 실제 수집기 코드(강제 장중) 42초 예산",
+    "results": [
+     {
+      "commit_every": 1,
+      "visited": 9,
+      "commit_wait_s": 27.03,
+      "rotation_s": 29.7
+     },
+     {
+      "commit_every": 3,
+      "visited": 24,
+      "commit_wait_s": 24.34,
+      "rotation_s": 31.1
+     },
+     {
+      "commit_every": 6,
+      "visited": 48,
+      "commit_wait_s": 17.64,
+      "rotation_s": 29.3
+     },
+     {
+      "commit_every": 10,
+      "visited": 90,
+      "commit_wait_s": 8.98,
+      "rotation_s": 29.9
+     },
+     {
+      "commit_every": 8,
+      "visited": 58,
+      "commit_wait_s": 14.16,
+      "rotation_s": 29.3
+     }
+    ],
+    "no_contention": {
+     "visited": 102,
+     "rotation_s": 26.8,
+     "commit_wait_s": 2.94
+    }
+   },
+   "fix": "COMMIT_EVERY=8 배치 커밋 + 방문 원장은 커밋된 종목만 기록(손실 최대 8종목, 다음 회차 재수집) + 회차 통계에 commit_wait_s/rotation_s 기록"
+  },
+  "kr_db": {
+   "live": {
+    "bytes": 288759808,
+    "mib": 275.4,
+    "rows": 1762802,
+    "min_kst": "2026-11-26T09:00:00",
+    "max_kst": "2026-12-02T15:44:00",
+    "symbols": 3141
+   },
+   "parts": {
+    "count": 4,
+    "sum_rows": 11480363
+   },
+   "merged_view": {
+    "rows": 8924152,
+    "min_kst": "2026-11-10T09:00:00",
+    "max_kst": "2026-12-02T15:44:00",
+    "query_seconds": 12.4
+   },
+   "compat_check": {
+    "query": "000120.KS 2026-11-11~11-26(라이브 최소 이전)",
+    "rows": 3719,
+    "ok": true
+   },
+   "note": "부품이 누적 바이트 사본이라 물리 행 13,243,165 vs 통합 고유 8,924,152(중복 4.3M) — 조회는 뷰가 중복 제거, 저장은 중복 보유"
+  },
+  "us_db": {
+   "before": {
+    "mib": 456.738,
+    "pct_of_cap": 89.21,
+    "headroom_mib": 55.26,
+    "rows": 2865654
+   },
+   "after": {
+    "mib": 111.973,
+    "pct_of_cap": 21.87,
+    "headroom_mib": 400.03,
+    "rows": 699975
+   },
+   "verify": {
+    "overlap": 0,
+    "missing": 0,
+    "extra": 0,
+    "keys_pass": true,
+    "content_match": true
+   },
+   "integrated_post": {
+    "rows": 8372750,
+    "symbols": 2486,
+    "content_sha256": "0783449cd7b1b52eb25c830771cfad152849375632b39c8ad0ef3b0d80cf79bf",
+    "PASS": null
+   },
+   "swap": {
+    "at_kst": "2026-12-02T17:36:37+09:00",
+    "old_live_kept": "<WORKSPACE>/scheduled-actions/🇺🇸-미국주식-패턴-분석/state/archive/us_1m_precutover_20261202T173637.db",
+    "hist_path": "<WORKSPACE>/scheduled-actions/🇺🇸-미국주식-패턴-분석/state/archive/us_1m_hist_pre20261127_20261202T173637.db"
+   },
+   "growth_basis": {
+    "recent_rows_per_session": [
+     732489,
+     700539,
+     622649,
+     225190
+    ],
+    "bytes_per_row": 167,
+    "note": "여유 55.3MiB≈347k행 — 다음 세션(≈600k행)에 상한 도달"
+   }
+  },
+  "us_queue": {
+   "before": {
+    "at": "2026-12-02T10:13:54.104896+09:00",
+    "processed": 155,
+    "tag_counts": {
+     "hot": 101,
+     "res": 53,
+     "rot": 1
+    },
+    "avg_req_sec": 0.1868
+   },
+   "after_test": [
+    {
+     "processed": 78,
+     "tag_counts": {
+      "hot": 72,
+      "rot": 6
+     },
+     "avg_req_sec": 0.3685
+    },
+    {
+     "processed": 59,
+     "tag_counts": {
+      "hot": 54,
+      "rot": 5
+     },
+     "avg_req_sec": 0.5361
+    }
+   ],
+   "fix": "hot/research 큐에 순환 1건을 10건마다 끼워 회차당 최소 ~5-15종목 순환(종전 1)",
+   "note": "US 표본은 강제 실행 테스트(US_FORCE_RUN=1·US_TEST_MODE=1, 임시 state)라 운영 18:00 KST 프리마켓부터 실측"
+  }
+ }
+}
