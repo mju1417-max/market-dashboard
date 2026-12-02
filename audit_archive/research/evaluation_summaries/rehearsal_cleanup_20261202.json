@@ -1,0 +1,129 @@
+{
+ "action": "리허설 잔여 정리 + 최종 체크 (KR DB 안전 분할 · Git 이력 PII 계획 · 04시 동기화 연결 3건 마무리)",
+ "executed_at_kst": "2026-12-02T15:10:00+09:00",
+ "scope_note": "사용자 지시: 승인 ①(A/B/C)은 결정 대기 유지, 원격 force-push 금지, 리허설 잔여 정리·최종 체크만 마무리",
+ "deleted": [
+  {
+   "path": "scheduled-actions/🇰🇷-한국주식-패턴-분석/state/archive/kr_1m_precutover_20261202T083059.db",
+   "bytes": 508006400,
+   "reason": "08:30 실패 시도 백업 — sha256 9de2a370d9a503288d8059f4c01ecd22126466db85e82aab38ee87d45b633e37 (검증 백업·정본 파트와 바이트 동일)"
+  },
+  {
+   "path": "scheduled-actions/🇰🇷-한국주식-패턴-분석/state/archive/kr_1m_precutover_20261202T083620.db",
+   "bytes": 508006400,
+   "reason": "08:36 실패 시도 백업 — 같은 sha256 9de2a370…(중복)"
+  },
+  {
+   "path": "scheduled-actions/🇰🇷-한국주식-패턴-분석/state/archive/kr_1m_hist_20261119_20261125.db",
+   "bytes": 508006400,
+   "reason": "08:41 중단 시도 산출 파트 — manifest 미등재, PRAGMA quick_check=malformed(btree 오류 다수), candles_1m 조회 불가(손상 잔여물)"
+  },
+  {
+   "path": "research/.kr_split_20261202/rehearsal/",
+   "size_du": "1.5G",
+   "size_basis": "삭제 전 du -sh 실측 · 파일별 MiB는 삭제 전 목록 실측",
+   "files": [
+    "state/kr_1m.db (484.5MiB, sha256 9de2a370…)",
+    "state/archive/kr_1m_precutover_20261202T081720.db (484.5MiB, sha256 9de2a370…)",
+    "state/kr_1m_split_stage_1795618800.db (484.5MiB, 중간 산출)",
+    "state/kr_1m_split_stage_1795618800.db-journal (80.9MiB)"
+   ],
+   "reason": "08:17 예행연습 사본 — 정본 파트·검증 백업과 바이트 동일한 사본 + 중간 산출물"
+  },
+  {
+   "path": "research/.git_history_plan/{dryrun.git,verify_clone,seed,seed2}",
+   "size_du": {"dryrun.git": "44M", "verify_clone": "275M", "seed": "16K", "seed2": "172K"},
+   "reason": "번들에서 12~15초에 재생성 가능한 드라이런·복원테스트 클론 — 삭제 전 verify_clone 작업트리 clean(미커밋 0) 확인. 드라이런 값은 ball*.json/allobjects*.txt/filter2.log/dryrun_result.json에 보존"
+  },
+  {
+   "path": ".sqltmp/{bench_a.db,bench_b.db}",
+   "bytes": 16785408,
+   "reason": "분할 속도 벤치 사본"
+  }
+ ],
+ "deleted_total": {
+  "exact_bytes_known": 1540804608,
+  "exact_bytes_note": "archive 잔여 3개(508,006,400B×3) + .sqltmp 벤치(8,392,704B×2)",
+  "du_measured": {"research/.kr_split_20261202/rehearsal": "1.5G", "research/.git_history_plan 클론 4개": "319M"},
+  "total_approx_gib": 3.24
+ },
+ "measured_dir_sizes": {
+  "research/.git_history_plan": {"before": "363M", "after": "45M"},
+  "research/.kr_split_20261202": {"before": "1.5G", "after": "296K"},
+  "scheduled-actions/🇰🇷-한국주식-패턴-분석/state/archive": {"before": "6.6G", "after": "5.2G"},
+  ".sqltmp": {"after": "4.0K"}
+ },
+ "kept": [
+  "research/.git_history_plan/market-dashboard_prehistory_20261202.bundle (43,108,245B, sha256 1157ebe3a0b5b7273454eb649374200eeaff7373ff3b9ffa955f13b396f80522)",
+  "research/.git_history_plan/{ball.json,ball_after.json,allobjects.txt,allobjects_after.txt,filter2.log,replacements.txt,dryrun_result.json,README.md,스크립트·로그}",
+  "scheduled-actions/🇰🇷-한국주식-패턴-분석/state/archive/ manifest 등재 파트 4개",
+  "scheduled-actions/🇰🇷-한국주식-패턴-분석/state/archive/kr_1m_precutover_20261202T084505.db (검증 백업)",
+  "research/.kr_split_20261202/{orig.json,v4_orig.json,v4_part.json,v4_new.json,v4_result.json,*_run.log}"
+ ],
+ "not_touched": {
+  "older_discarded_copies": "kr_1m_hist_20261110_20261116*.db·…20261117·…20261118* 13개 2,667.8MiB (manifest excluded에 '폐기 리허설·분할 사본'으로 기록됨)",
+  "cutover_backups": "kr_1m_precutover_20261125T073121.db(291.4MiB)·kr_1m_precutover_20261127T154207.db(512.0MiB) — 의도적 절체 백업",
+  "reason": "이번 지시 범위(오늘 리허설 잔여) 밖"
+ },
+ "post_cleanup_checks": {
+  "kr_union_view": {
+   "attached_parts": ["h0", "h1", "h2", "h3"],
+   "rows": 8889508,
+   "range_kst": "2026-11-10 09:00 ~ 2026-12-02 15:04",
+   "symbols": 3188,
+   "verdict": "PASS — 이력 소실 0"
+  },
+  "kr_live_db": {
+   "bytes": 282324992,
+   "mib": 269.25,
+   "rows": 1719885,
+   "max_bar_kst": "2026-12-02 15:09",
+   "quick_check": "ok",
+   "sidecar_files": [],
+   "cap_pct_of_512mib": 52.6
+  },
+  "collector": {
+   "last_rounds": ["2026-12-02 15:01 KST tg-sent 44s", "2026-12-02 15:06 KST quiet 46s"],
+   "verdict": "PASS — 절체 후 정상 가동, 신규 봉 유입(15:09)"
+  },
+  "research_engine": {
+   "last_heartbeat": "2026-12-02 14:56:49 KST rc=2 budget_stop(기존 유형의 예산 회차)",
+   "verdict": "판정 유지 — KR rotate 09:27 ok·패널 체크포인트 갱신 이력 그대로"
+  },
+  "remote_git": {
+   "origin_main_head": "5b81b102fef508b1f490cd9216d4dcbe1d7f4944",
+   "head_committed_at_kst": "2026-12-02 11:46:25",
+   "force_push_executed": false,
+   "pii_blobs_still_reachable_in_history": 4,
+   "head_tree_pii_hits": 0,
+   "note": "과거 PII blob 4개가 origin/main에서 여전히 도달 가능 = 이력 미재작성(force-push 없음) 실측 증거. HEAD 트리 리터럴 0건"
+  },
+  "published_artifacts": {
+   "kr_db_split_cutover_20261202.md": "local==remote sha256 MATCH",
+   "kr_db_split_cutover_20261202.json": "local==remote sha256 MATCH",
+   "git_history_pii_cleanup_plan_20261202.md": "remote=정규화본(리터럴 3개 → <REDACTED>), 차이는 그 리터럴뿐",
+   "git_history_pii_cleanup_verification_20261202.json": "remote=정규화본(동일)"
+  },
+  "audit_sync_state": {
+   "run_phase": "idle",
+   "stale_checkpoint": false
+  },
+  "resumable_feature": {
+   "test_json": "research/evaluation_summaries/sync_audit_resumable_test_20261202.json",
+   "first_run_exit": 5,
+   "first_run_phase_saved": "db_snapshots",
+   "second_run_exit": 0,
+   "action_md_section": "6-4 (rc 판정표 0/3/4/5/6 포함)"
+  }
+ },
+ "decision_pending": "승인 ① Git 이력 정리 옵션 A(filter-repo+force-push)/B(저장소 재생성)/C(유지) — 사용자 선택 대기",
+ "evidence_files": [
+  "research/reports/rehearsal_cleanup_20261202.md",
+  "research/.git_history_plan/dryrun_result.json",
+  "research/.git_history_plan/README.md",
+  "research/reports/git_history_pii_cleanup_plan_20261202.md",
+  "research/evaluation_summaries/git_history_pii_cleanup_verification_20261202.json",
+  "research/reports/kr_db_split_cutover_20261202.md",
+  "research/evaluation_summaries/kr_db_split_cutover_20261202.json"
+ ]
+}
