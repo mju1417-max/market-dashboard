@@ -41,6 +41,7 @@ import p108_hf_orderbook_feed as HFF  # noqa: E402
 
 KST = timezone(timedelta(hours=9))
 TMP = os.path.join(WS, "tmp", "p108_ingest_priority_test")
+ALL_MK = ("KRW-TST", "KRW-AAA", "KRW-BBB", "KRW-CCC", "KRW-DDD", "KRW-EEE")
 RESULT = {"test": "p108_ingest_priority", "at": datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S"),
           "checks": {}, "fails": []}
 
@@ -167,9 +168,11 @@ def test_filtered_read_equals_full(hf_path):
 # ── T2: attach_hf 는 NULL 만, 인라인과 같은 값으로 ───────────────────────────
 def test_attach_matches_inline(bars_path, hf_path, state_dir, bars_meta):
     print("\n[2] attach_hf — NULL 표본만 채우고 값이 인라인 부착과 같은가")
+    old_env = os.environ.get("P108_HF_DB")
+    os.environ["P108_HF_DB"] = hf_path
     c = prepare_state(state_dir)
     try:
-        E.meta_set(c, "market_list", json.dumps(["KRW-TST"]))
+        E.meta_set(c, "market_list", json.dumps(sorted(ALL_MK)))
         E.meta_set(c, "market_list_at", time.time())
         c.commit()
         frame, _ = HFF.load_hf_frame(lookback_s=None, db=HFF.Path(hf_path), keep_raw=True,
@@ -184,12 +187,16 @@ def test_attach_matches_inline(bars_path, hf_path, state_dir, bars_meta):
         # ② 같은 데이터를 HF 없이 적재한 뒤 attach_hf 로 붙인다
         c.execute("delete from p108_samples")
         c.execute("delete from p108_ckpt")
+        # 첫 적재가 전 구간 주기를 닫아 두었으면 다음은 6시간 창만 읽는다. 같은 표본을 다시 만들기 위해
+        # 주기를 되돌린다(전 구간 훑기 1청크 = 6종목).
+        E.meta_set(c, "last_full_load", "0")
+        E.meta_set(c, "full_cursor", "")
         c.commit()
         st_plain = E.build_samples(c, E.Path(bars_path), None, 10, rebuild=False,
                                    budget_end=time.monotonic() + 30.0, hfidx=None)
         null_before = c.execute("select count(*) from p108_samples where hf_ts is null").fetchone()[0]
-        spec = E.hf_target_spec(c, limit=4000)
-        out = E.attach_hf(c, deadline=time.monotonic() + 20.0, limit=4000)
+        spec = E.hf_target_spec(c, limit=50000)
+        out = E.attach_hf(c, deadline=time.monotonic() + 20.0, limit=50000)
         after = c.execute("select bar_ts, hf_ts, h0, h15 from p108_samples where hf_ts is not null"
                           " and hf_ts>0 order by bar_ts").fetchall()
         same = (len(inline) == len(after) and
@@ -197,21 +204,25 @@ def test_attach_matches_inline(bars_path, hf_path, state_dir, bars_meta):
                     and abs(float(a[2]) - float(b[2])) < 1e-12 and abs(float(a[3]) - float(b[3])) < 1e-12
                     for a, b in zip(inline, after)))
         asked_mk = set(spec[0]) if spec else set()
-        if same and n_inline > 0 and null_before == st_plain["new"] and asked_mk == {"KRW-TST"}:
+        if same and n_inline > 0 and null_before == st_plain["new"] and asked_mk == set(ALL_MK):
             ok("attach_hf_matches_inline", inline=int(n_inline), attached=int(out.get("attached", 0)),
                null_before=int(null_before), read_rows=out.get("read_rows"),
-               span_s=out.get("span_s"), markets=sorted(asked_mk))
+               span_s=out.get("span_s"), markets=len(asked_mk))
         else:
             fail("attach_hf_matches_inline",
                  f"inline={n_inline} after={len(after)} same={same} null_before={null_before} "
                  f"new={st_plain['new']} attach={out}")
     finally:
         c.close()
+        if old_env is None:
+            os.environ.pop("P108_HF_DB", None)
+        else:
+            os.environ["P108_HF_DB"] = old_env
 
 
 # ── T3: 느린 HF 가 적재를 죽이지 않는다 ─────────────────────────────────────
 def test_slow_hf_does_not_starve_ingest(bars_path, hf_path, state_dir):
-    print("\n[3] 느린 HF — 적재가 HF 보다 먼저 끝나고 평가까지 가는가")
+    print("\n[3] 느린 HF — 적재가 먼저 끝나고 평가까지 가는가 (넓은 HF 읽기는 아예 없다)")
     c = prepare_state(state_dir)
     order = []
     orig_build = E.build_samples
@@ -223,8 +234,12 @@ def test_slow_hf_does_not_starve_ingest(bars_path, hf_path, state_dir):
         return orig_build(*a, **k)
 
     def load_wrap(*a, **k):
-        order.append("hf")
-        time.sleep(SLOW)              # 차가운 페이지 캐시에서의 전 테이블 스캔(실측 9.7~16.2초)을 축약
+        # 종목 필터 없는 **전 테이블 스캔**(종전 경로)은 차가운 캐시에서 9.7~16.2초였다 → 4초로 축약.
+        if not k.get("markets"):
+            order.append("hf-wide")
+            time.sleep(SLOW)
+        else:
+            order.append("hf-target")
         return orig_load(*a, **k)
 
     E.build_samples = build_wrap
@@ -242,10 +257,13 @@ def test_slow_hf_does_not_starve_ingest(bars_path, hf_path, state_dir):
                          hard_end=t0 + 14.0)
         wall = round(time.monotonic() - t0, 2)
         new = int((st.get("ingest") or {}).get("new") or 0)
+        fam = (st.get("families") or {}).get("m1") or {}
         okk = bool(st.get("ok")) and new > 0 and order and order[0] == "ingest" \
-            and st["phases"].get("hf_index") == 0.0 and st.get("window")
-        detail = dict(new=new, order_=order[:4], wall_s=wall, window=bool(st.get("window")),
-                      tested=st.get("tested"), hf_attach=st.get("hf_attach"),
+            and "hf-wide" not in order and st["phases"].get("hf_index") == 0.0 \
+            and (bool(st.get("window")) or bool(fam))
+        detail = dict(new=new, order_=order[:5], wall_s=wall, window=bool(st.get("window")),
+                      m1=str(fam.get("status")), tested=st.get("tested"),
+                      hf_attach=st.get("hf_attach"),
                       phases={k: st["phases"].get(k) for k in ("micro", "ingest", "hf_attach", "window_load")})
         if okk:
             ok("slow_hf_keeps_ingest", **detail)
@@ -291,10 +309,10 @@ def main():
     os.makedirs(TMP, exist_ok=True)
     bars_path = os.path.join(TMP, "upbit_1m.db")
     hf_path = os.path.join(TMP, "upbit_ob_hf.db")
-    bars = build_bars_db(bars_path, markets=("KRW-TST", "KRW-AAA"), n_bars=420, end_ago_min=200)
-    build_hf_db(hf_path, markets=("KRW-TST", "KRW-AAA"), ts_from=bars["ts0"] - 3600,
-                ts_to=bars["ts1"] + 600, step=15,
-                mids={"KRW-TST": 1000.0, "KRW-AAA": 1100.0})
+    bars = build_bars_db(bars_path, markets=ALL_MK, n_bars=900, end_ago_min=200)
+    build_hf_db(hf_path, markets=ALL_MK,
+                ts_from=bars["ts0"] - 3600, ts_to=bars["ts1"] + 600, step=15,
+                mids={mk: 1000.0 + 100.0 * i for i, mk in enumerate(ALL_MK)})
     test_filtered_read_equals_full(hf_path)
     test_attach_matches_inline(bars_path, hf_path, os.path.join(TMP, "state_attach"), bars)
     test_slow_hf_does_not_starve_ingest(bars_path, hf_path, os.path.join(TMP, "state_slow"))

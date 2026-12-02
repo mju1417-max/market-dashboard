@@ -1,138 +1,83 @@
 {
- "at": "2026-12-02 16:57:37 KST",
+ "at": "2026-12-02 17:57:00 KST",
  "market": "UP",
- "status": "ingest_partial",
+ "status": "budget_stop",
  "checkpoint_status": "partial_checkpoint",
  "run_status": "partial",
- "rotation_id": "ROT_19e74bc22c46",
- "stop_reason": "ingest_partial",
+ "rotation_id": "ROT_b7171d42c258",
+ "stop_reason": "timeout_guard",
  "eval_pending": false,
- "eval_gate": "ingest_partial",
+ "eval_gate": null,
  "deferred_steps": [
+  5,
   6,
+  7,
   8
  ],
- "stages": [
-  {
-   "name": "connect",
-   "status": "ok",
-   "budget_s": 2.0,
-   "elapsed_s": 0.05
-  },
-  {
-   "name": "preserve_baseline",
-   "status": "ok",
-   "budget_s": 1.0,
-   "elapsed_s": 0.01,
-   "rows": 197356,
-   "cached": true
-  },
-  {
-   "name": "ingest_confirm",
-   "status": "partial",
-   "budget_s": 26.0,
-   "elapsed_s": 24.66,
-   "engine_status": "ingest_partial",
-   "new_rows": 64,
-   "ingest_done": false,
-   "resume_at": 1796151780
-  },
-  {
-   "name": "features_eval",
-   "status": "partial",
-   "budget_s": 26.0,
-   "elapsed_s": 1.99,
-   "tested": 0,
-   "passed": 0,
-   "engine_status": "ingest_partial"
-  },
-  {
-   "name": "preserve",
-   "status": "ok",
-   "budget_s": 3.0,
-   "elapsed_s": 5.52,
-   "rows_before": 197356,
-   "rows_after": 197356,
-   "sample_checked": 300,
-   "sample_missing": 0,
-   "sample_changed": 0
-  },
-  {
-   "name": "shadow_register",
-   "status": "deferred",
-   "budget_s": 0.8,
-   "elapsed_s": 0.01,
-   "reason": "budget"
-  },
-  {
-   "name": "failure_link",
-   "status": "ok",
-   "budget_s": 1.0,
-   "elapsed_s": 0.04
-  },
-  {
-   "name": "recollection",
-   "status": "deferred",
-   "budget_s": 0.8,
-   "elapsed_s": 0.0,
-   "reason": "budget"
-  }
- ],
- "budget": {
-  "total_s": 34.0,
-  "engine_s": 26.0,
-  "used_s": 33.38,
-  "remaining_s": 0.62
- },
+ "stages": [],
+ "budget": null,
  "engine": {
-  "status": "ingest_partial",
-  "new_rows": 64,
-  "panel_total": 205749,
-  "tested": 0,
-  "passed": 0,
-  "sec": 26.65,
-  "sec_ingest": 24.66,
-  "sec_eval": 1.99,
-  "ingest_done": false,
+  "status": null,
+  "new_rows": null,
+  "panel_total": null,
+  "tested": null,
+  "passed": null,
+  "sec": null,
+  "sec_ingest": null,
+  "sec_eval": null,
+  "ingest_done": null,
   "run_key": null,
   "eval_needed": null,
-  "eval_gate": "ingest_partial",
+  "eval_gate": null,
   "prior_status_of_run_key": null
  },
- "error": null,
- "note": null,
+ "error": "timeout_guard",
+ "note": "하드 마감(예산+35.2s) 도달 — 셸 timeout 으로 SIGKILL 되기 전에 JSON 을 남겼다. 미수행 단계는 다음 회차가 체크포인트/원장에서 이어한다.",
  "resume": null,
  "production": {
   "market": "UP",
-  "stage": "shadow_sync",
+  "stage": "shadow_scan",
   "status": "ok",
-  "sec": 0.12,
+  "sec": 11.46,
   "detail": {
-   "candidates": 0,
-   "registered": 0,
-   "prod_ids": []
+   "status": "ok",
+   "signals_added": 0,
+   "expired": 0,
+   "blocked": 0,
+   "cutoff_gate": {
+    "state": "unknown",
+    "source": "replica_manifest",
+    "reason": "gate_state_missing"
+   },
+   "shadows": 0,
+   "symbols": 60,
+   "scanned_symbols": 0,
+   "details": [],
+   "scan_gap_skipped": []
   }
  },
  "checkpoint": {
   "market": "UP",
-  "rotation_id": "ROT_19e74bc22c46",
-  "at": "2026-12-02 16:57:37",
+  "rotation_id": "ROT_b7171d42c258",
+  "at": "2026-12-02 17:56:59",
   "checkpoint_status": "partial_checkpoint",
-  "status": "ingest_partial",
+  "status": "budget_stop",
   "run_status": "partial",
   "deferred_steps": [
+   5,
    6,
+   7,
    8
   ],
-  "stop_reason": "ingest_partial",
+  "stop_reason": "timeout_guard",
   "eval_pending": false,
-  "eval_gate": "ingest_partial",
   "run_key": null,
+  "run_key_source": null,
   "input_snapshot_id": null,
   "data_cutoff": 1796194500,
   "resume_decision": {
-   "decision": "no_pending",
-   "reason": "run_key_absent"
+   "decision": "timeout_guard",
+   "note": "체크포인트의 run_key·엔진 요약은 보존된다(덮어쓰지 않음)"
   },
   "run_origin": "scheduled",
   "origin_evidence": "slot_within_180s",
@@ -155,74 +100,14 @@
    "sec_ingest": 24.66,
    "sec_eval": 1.99
   },
-  "resumed": null,
-  "sec": 33.34,
+  "sec": 35.2,
   "total_budget_s": 34.0,
-  "remaining_s": 0.66,
   "stages": [
    {
-    "name": "connect",
-    "status": "ok",
-    "budget_s": 2.0,
-    "elapsed_s": 0.05
-   },
-   {
-    "name": "preserve_baseline",
-    "status": "ok",
-    "budget_s": 1.0,
-    "elapsed_s": 0.01,
-    "rows": 197356,
-    "cached": true
-   },
-   {
-    "name": "ingest_confirm",
-    "status": "partial",
-    "budget_s": 26.0,
-    "elapsed_s": 24.66,
-    "engine_status": "ingest_partial",
-    "new_rows": 64,
-    "ingest_done": false,
-    "resume_at": 1796151780
-   },
-   {
-    "name": "features_eval",
-    "status": "partial",
-    "budget_s": 26.0,
-    "elapsed_s": 1.99,
-    "tested": 0,
-    "passed": 0,
-    "engine_status": "ingest_partial"
-   },
-   {
-    "name": "preserve",
-    "status": "ok",
-    "budget_s": 3.0,
-    "elapsed_s": 5.52,
-    "rows_before": 197356,
-    "rows_after": 197356,
-    "sample_checked": 300,
-    "sample_missing": 0,
-    "sample_changed": 0
-   },
-   {
-    "name": "shadow_register",
+    "name": "timeout_guard",
     "status": "deferred",
-    "budget_s": 0.8,
-    "elapsed_s": 0.01,
-    "reason": "budget"
-   },
-   {
-    "name": "failure_link",
-    "status": "ok",
-    "budget_s": 1.0,
-    "elapsed_s": 0.04
-   },
-   {
-    "name": "recollection",
-    "status": "deferred",
-    "budget_s": 0.8,
-    "elapsed_s": 0.0,
-    "reason": "budget"
+    "budget_s": 35.2,
+    "elapsed_s": 35.2
    }
   ],
   "pending": [],

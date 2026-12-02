@@ -253,7 +253,11 @@ def _make_bars_db(path, t0, minutes=400, markets=4):
 
 def t5_invariance():
     """미래 봉 교란 — 라벨이 확정된(J+120분 ≤ T) 표본은 바뀌지 않아야 한다."""
-    t0 = int(datetime(2026, 11, 20, 0, 0, tzinfo=timezone.utc).timestamp())
+    # 2026-12-02 수리: 종전 t0 는 2026-11-20 고정이었는데, 적재 창은 **최근 10일**이라
+    #   날짜가 흐르면 표본이 0건이 되어 이 시험이 저절로 실패했다(11-30 이후).
+    #   봉 구간을 "지금부터 430분 전 시작"으로 두어, T=t0+300분이 라벨 확정 경계(now-120분)와
+    #   겹치게 만든다 — 전반부는 확정, 후반부는 미확정인 대조가 유지된다.
+    t0 = int((datetime.now(timezone.utc).timestamp() - 430 * 60) // 60 * 60)
     src = os.path.join(TMP, "bars_A.db")
     for p in (src, src.replace("_A", "_B")):
         if os.path.exists(p):

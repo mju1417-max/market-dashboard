@@ -9,7 +9,7 @@
 - **P0**: 원장이 멈춘 것은 "예측이 없어서"가 아니라 **실시간 훅이 샌드박스 권한 때문에 조용히 실패**했기 때문이다
   (정본 1,476행 **전부** `origin=backfill`, `live_hook` 0행 — 같은 기간 신규 판단은 231건 있었다).
   훅 원장을 액션 `state/` 로 돌려 **실제 `live_hook` 10행이 17:13~17:43에 기록**되고 사슬 PASS 를 확인했다.
-  원장은 **1,476 → 1,722행(+246)**, 평가 JSON 은 **12-01 21:56 → 12-02 17:50** 로 갱신됐다.
+  원장은 **1,476 → 1,725행(+249)**, 평가 JSON 은 **12-01 21:56 → 12-02 18:06** 으로 갱신됐다.
 - **P0 채점**: KR 채점이 **심볼 표기 불일치**(`000120` vs `000120.KS`)로 항상 0봉 → 전부 SKIPPED 되고,
   그 PENDING/SKIPPED 행이 회차 상한을 차지해 **UP 채점까지 막고 있었다**(지평 경과 PENDING UP 204건).
   수리 후 **209건 즉시 채점 + 과거 오채점 36건 정정**.
@@ -51,8 +51,8 @@
   `FORECAST_LEDGER_PATH`/`FORECAST_LEDGER_ERROR_PATH` 를 **액션 `state/`** 로 지정.
   `forecast_ledger.py --import-spool` 신설 — 스풀 사슬 검증 후 **새 행만** 정본에 병합(멱등, `origin` 보존).
 - **실제 동작 검증(운영)**: 17:12 수리 직후 첫 회차부터 스풀 파일이 생성되어
-  **17:13:08~17:43 에 `live_hook` 10행**(UP `SHADOW_ONLY`, 사슬 PASS)이 기록됐다. 정본 병합 후
-  `forecast_eval` 이 `by_record_kind = {backfill: 1712, live: 10}` 으로 **분리 집계**한다.
+  **17:13~18:06 에 `live_hook` 13행**(UP `SHADOW_ONLY`, 사슬 PASS)이 기록됐다. 정본 병합 후
+  `forecast_eval` 이 `by_record_kind = {backfill: 1712, live: 13}` 으로 **분리 집계**한다.
 
 ### 3) 결과 자동 채점 — **두 개의 구조적 결함**을 찾아 고쳤다
 
@@ -83,18 +83,18 @@
 
 | 항목 | 값 |
 |---|---|
-| 원장 | 1,722행 · 사슬 **PASS** · seq 1722 · `last_hash ee683ed1…` |
-| 기록 종류 | backfill 1,712 · **live 10** |
-| 채점 | 1,595 / 1,722 (UP 1,581 · KR 14) |
-| 1) 상승률 오차 | MAE 1.065%p · RMSE 2.280%p · 편향 −0.358%p (n=1,508) |
-| 2) 목표 도달 적중률 | 10.2% (n=1,595) |
-| 3) 보정·Brier | Brier 0.2696 (기준 0.2494, **skill −0.081**) · ECE 0.120 · AUC 0.5022 |
-| 4) 급등 사전포착률 | 1.7% (사건 1,308 · 포착 22) |
-| 5) 도달시간 | 목표 29.0분(n=75) · 최고 14.0분(n=663) · eta 예측 0건(미측정) |
-| 6) 집행가 순수익 | 평균 **−0.306%p** · 중앙 −0.381%p · 승률 38.1% (n=833) |
-| 7) baseline 대비 | 상승률 MAE skill −0.005 · 확률 Brier skill −0.076 |
+| 원장 | 1,725행 · 사슬 **PASS** · seq 1725 · `last_hash 7634889f…` |
+| 기록 종류 | backfill 1,712 · **live 13** |
+| 채점 | 1,599 / 1,725 |
+| 1) 상승률 오차 | MAE 1.064%p · RMSE 2.277%p · 편향 −0.359%p (n=1,512) |
+| 2) 목표 도달 적중률 | 10.2% (n=1,599) |
+| 3) 보정·Brier | Brier 0.2692 (기준 0.2494, **skill −0.079**) · ECE 0.119 · AUC 0.5039 |
+| 4) 급등 사전포착률 | 1.7% (사건 1,313 · 포착 22) |
+| 5) 도달시간 | 목표 29.0분(n=75) · 최고 14.0분(n=666) · eta 예측 0건(미측정) |
+| 6) 집행가 순수익 | 평균 **−0.310%p** · 중앙 −0.383%p · 승률 37.9% (n=836) |
+| 7) baseline 대비 | 상승률 MAE skill −0.005 · 확률 Brier skill −0.074 |
 
-> **해석 주의(그대로 보고)**: 파이프라인은 정상화됐지만 **예측력 지표는 아직 음수**다(Brier skill −0.081, 순수익 평균 −0.306%p).
+> **해석 주의(그대로 보고)**: 파이프라인은 정상화됐지만 **예측력 지표는 아직 음수**다(Brier skill −0.079, 순수익 평균 −0.310%p).
 > 이는 “원장이 안 늘어난다”는 문제와 별개로, 예측 자체의 문제다. 수치를 좋게 만들지 않기 위해 그대로 적는다.
 
 ---
@@ -184,8 +184,9 @@
   → **7일에 한 바퀴**. 미방문 종목의 마지막 봉 중앙값이 36.6시간 전이었다.
 - 수리: hot/research **10건마다 순환 1건**을 끼워 넣어(최소 12종목 예약) 회차당 순환을 보장. 큐에서 빠지는
   종목은 없고 **순서만** 바뀐다(hot 은 여전히 앞).
-- 테스트(강제 실행·임시 state): 회차 처리 78·59건에서 **rot 6·5건**(종전 1). 예산·네트워크 속도에 따라
-  **5~15종목/회차** → 1,400 풀을 **1~1.5세션**에 순환. 운영 실측은 18:00 KST 프리마켓부터 쌓인다.
+- 테스트(강제 실행·임시 state): 회차 처리 78·59건에서 **rot 6·5건**(종전 1).
+- **운영 첫 실측(18:04 KST 프리마켓 회차)**: 처리 47 = hot 43 + **rot 4**(종전 1), 오류 0, 38.1초.
+  네트워크가 느린 회차(0.645초/건)라 처리량이 적었고, 정규장 평시(0.187초/건)면 **rot 12~15** 로 늘어난다.
 
 ---
 
@@ -193,12 +194,22 @@
 
 - 보고서: `research/reports/audit_p0_p1_recovery_20261202.md` (이 문서)
 - 백데이터: `research/evaluation_summaries/audit_p0_p1_recovery_20261202.json`
-- 예측 평가: `research/evaluation_summaries/forecast_eval_latest.json` · `.md` (17:50 갱신, 사슬 PASS)
+- 예측 평가: `research/evaluation_summaries/forecast_eval_latest.json` · `.md` (18:06 갱신, 사슬 PASS)
 - US 절체 증거: `research/evaluation_summaries/p87_us_cutover_prod.json`
 - KR 재채점 증거: `research/evaluation_summaries/forecast_rescore_nobar_20261202.json`
 - 회귀 테스트: `tests/test_forecast_eval.py` **24/24 PASS**(스풀 병합 2건 신규) · `forecast_ledger --selftest` 13/13 ·
   `forecast_eval --selftest` PASS
-- 감사 아카이브: `audit_sync/sync_audit_archive.py --resumable` 게시(이 문서 작성 직후) — 원격 검증 결과는 아래 “게시 결과”에 적는다.
+- 감사 아카이브: `audit_sync/sync_audit_archive.py --resumable` 게시(이 문서 작성 직후) — 아래 “게시 결과”.
+
+### 게시 결과(원격 검증)
+
+- run_id `20261202T175047-91d6a2` · event `daily` · head `f7edca15b0fc4a5e93dcc4dc4188ebc31157904f`
+- `audit/remote_verify.json`: **PASS** — local head == remote head, 파일 2,925 = 2,925,
+  missing/unexpected/hash_mismatch 모두 0, raw 표본 SHA 일치.
+- 원격(`origin/main`) 내용 확인: `audit_archive/forward/prediction_ledger/forecast_immutable_ledger.jsonl`
+  **1,722행**(head hash `ee683ed1…` = 정본과 동일) · `research/evaluation_summaries/forecast_eval_latest.json`
+  (generated_at 2026-12-02T17:49:58) · `research/reports/audit_p0_p1_recovery_20261202.md`(이 문서).
+- `--verify-run` 재검증: files 2,850 · problems 0 · **PASS**(manifest `284e2e43…`).
 
 ## 남은 것·위험(그대로)
 
@@ -207,4 +218,4 @@
 2. **KR 37건**은 창 안 봉이 없어 12-03 16:03 자동 SKIPPED 예정. **72건**은 그 구간 봉이 아예 없어 복구 불가(정직한 미측정).
 3. **KR 순환 개선효과**는 재현 실험(58/회차)으로 검증했고, 운영 수치는 12-03 장중 회차에서 확인해야 한다.
 4. **US 순환 보장**도 18:00 KST 프리마켓 이후 `queue_stats.json` 의 `tag_counts.rot` 로 확인 필요.
-5. 지표 자체는 여전히 음수(6절 −0.306%p, Brier skill −0.081) — 파이프라인 문제와 별개인 **예측력 문제**다.
+5. 지표 자체는 여전히 음수(6절 −0.310%p, Brier skill −0.079) — 파이프라인 문제와 별개인 **예측력 문제**다.
