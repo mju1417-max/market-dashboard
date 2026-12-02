@@ -1,0 +1,116 @@
+{
+ "action": "Git 과거 이력 PII 정리 실행 (옵션 A: filter-repo + origin/main force-push)",
+ "executed_at_kst": "2026-12-02T15:22:00+09:00",
+ "approval": "사용자 승인 — 옵션 A (2026-12-02, main agent 경유 지시)",
+ "backup": {
+  "previous_bundle": {
+   "path": "research/.git_history_plan/market-dashboard_prehistory_20261202.bundle",
+   "bytes": 43108245,
+   "sha256": "1157ebe3a0b5b7273454eb649374200eeaff7373ff3b9ffa955f13b396f80522",
+   "head": "1fe610a04964c0f6e9697bd0593fd42c062064bd",
+   "verify": "PASS — The bundle records a complete history"
+  },
+  "pre_rewrite_bundle": {
+   "path": "research/.git_history_plan/exec_20261202/pre_rewrite_24cb14d9.bundle",
+   "bytes": 59081075,
+   "sha256": "983f2407b9a5c0739b1f31ed5a9a0dfd834ddcb1caefb9f4c2c82a6c8617df77",
+   "head": "24cb14d99b05c609e8e8f1fe96955b158b35a16e",
+   "commits": 6661,
+   "verify": "PASS — complete history",
+   "restore_test": "PASS — clone HEAD 24cb14d9 · 6,661커밋 · tree 01f13547b4e457dc460748824b9be075b0394871 (원본과 동일)"
+  }
+ },
+ "rewrite": {
+  "tool": "git filter-repo --force --replace-text replacements.txt",
+  "replacements": {
+   "chat_id_literal": "<CHAT_ID_REDACTED>",
+   "bot_id_literal": "<BOT_ID_REDACTED>",
+   "bot_name_literal": "<BOT_NAME_REDACTED>"
+  },
+  "base_head": "24cb14d99b05c609e8e8f1fe96955b158b35a16e",
+  "new_head": "8c5b039a2dcefd6ed8a16b0979efe71a9b6ce1ec",
+  "commits_before": 6661,
+  "commits_after": 6661,
+  "head_tree_before": "01f13547b4e457dc460748824b9be075b0394871",
+  "head_tree_after": "01f13547b4e457dc460748824b9be075b0394871",
+  "head_tree_identical": true,
+  "elapsed_new_history_s": 21.91,
+  "elapsed_total_s": 28.85
+ },
+ "blob_inventory_diff": {
+  "blobs_before": 11871,
+  "blobs_after": 11869,
+  "removed_blobs": [
+   "112ffe78adce3ae67952450c7aea5b89fcaa90aa",
+   "675e41e02751389a19bce14d0db4953ec8df7c37",
+   "93fe18a62db60eb25454326c668c1c9ae933ec2b",
+   "af7f57361f88e4ae74dcc49283717522b0e84258"
+  ],
+  "added_blobs": [
+   "0302187bdf2eaef0da981d443d32dad493bfc59a",
+   "8f6feee5c52a43e0a13a6e43112d3d8d2558c434"
+  ],
+  "unchanged_blobs": 11867,
+  "changed_files": [
+   "audit_archive/research/reports/gpt_88th_consolidated_20261126.md",
+   "audit_archive/research/evaluation_summaries/gpt_88th_consolidated_20261126.json"
+  ]
+ },
+ "pre_rewrite_scan": {
+  "blobs": 11871,
+  "blobs_with_pii": 4,
+  "pii_hits": 27,
+  "head_tree_files": 2957,
+  "head_tree_pii_hits": 0
+ },
+ "post_rewrite_local_scan": {"blobs": 11869, "blobs_with_pii": 0, "pii_hits": 0},
+ "push": {
+  "command": "git push --force-with-lease=main:24cb14d9… origin main",
+  "result": "+ 24cb14d9...8c5b039a main -> main (forced update)",
+  "remote_head_before": "24cb14d99b05c609e8e8f1fe96955b158b35a16e",
+  "remote_head_after": "8c5b039a2dcefd6ed8a16b0979efe71a9b6ce1ec",
+  "remote_refs": ["refs/heads/main"],
+  "lost_commits": 0
+ },
+ "local_clones_resynced": [
+  {"path": "audit_sync/md_clone", "method": "worktree patch 백업(29,001,671B) → fetch+reset --hard", "head": "84f2e3d46818aa5ae09d03194b166fb370e3c671", "clean": true},
+  {"path": "dashboard-repo", "method": "fetch+reset --hard", "head": "84f2e3d46818aa5ae09d03194b166fb370e3c671", "clean": true},
+  {"path": "tmp/md_repo", "method": "로컬 fetch(md_clone)+reset --hard", "head": "84f2e3d46818aa5ae09d03194b166fb370e3c671", "clean": true},
+  {"path": ".tmp_md_latest", "method": "fetch+reset --hard", "head": "84f2e3d46818aa5ae09d03194b166fb370e3c671", "clean": true},
+  {"path": ".p88_tb_repo", "method": "fetch+reset --hard", "head": "84f2e3d46818aa5ae09d03194b166fb370e3c671", "clean": true}
+ ],
+ "uptime_tests": {
+  "dashboard_5min_publisher": {
+   "commits_after_rewrite": ["787c4fb7 monitor: latest 2026-12-02 15:24 KST", "660da39e monitor: latest 2026-12-02 15:29 KST"],
+   "verdict": "PASS"
+  },
+  "auto_snapshot": {"commit": "8c90fe01 Auto snapshot 2026-12-02 15:29 KST", "verdict": "PASS"},
+  "pages_dashboard": {"url": "https://mju1417-max.github.io/market-dashboard/data/status.json", "http": 200, "bytes": 38549, "generated_at": "2026-12-02T15:29:14+09:00", "verdict": "PASS"},
+  "audit_sync": {"run_id": "20261202T153105-32c6bf", "rc": 0, "commit": "2fb314c0", "remote_compare": "PASS", "elapsed_s": 218.7, "verdict": "PASS"},
+  "pre_rewrite_sync": {"run_id": "20261202T151134-92a5d5", "rc": 0, "remote": "PASS"}
+ },
+ "final_remote_scan": {
+  "method": "GitHub에서 새로 clone(HEAD 84f2e3d46818aa5ae09d03194b166fb370e3c671) 후 전 오브젝트 스캔",
+  "blobs": 12024,
+  "blobs_with_pii": 0,
+  "pii_hits": 0,
+  "old_pii_blobs_present": 0,
+  "head_tree_pii_hits": 0,
+  "verdict": "PASS"
+ },
+ "residual_risk": [
+  "GitHub 캐시/이벤트 페이지에 과거 커밋 직링크가 일정 시간 남을 수 있음(이력 접근은 불가)",
+  "작업 전 저장소를 클론한 제3자 사본은 소멸하지 않음"
+ ],
+ "rollback": "pre_rewrite_24cb14d9.bundle 또는 12-01 번들로 클론 → git push --force origin main",
+ "evidence_files": [
+  "research/reports/git_history_rewrite_execution_20261202.md",
+  "research/reports/git_history_pii_cleanup_plan_20261202.md",
+  "research/evaluation_summaries/git_history_pii_cleanup_verification_20261202.json",
+  "research/.git_history_plan/exec_20261202/before_scan.json",
+  "research/.git_history_plan/exec_20261202/after_scan.json",
+  "research/.git_history_plan/exec_20261202/old_blobs.txt",
+  "research/.git_history_plan/exec_20261202/new_blobs.txt",
+  "research/.git_history_plan/exec_20261202/post_rewrite_remote_scan.json"
+ ]
+}
