@@ -1,0 +1,398 @@
+{
+ "schema": "p108_lineage_selection/1.0.0",
+ "generated_at": "2026-12-02T20:29:06+09:00",
+ "engine": "p108/1.3.0",
+ "exit": "exit/tp456-nostop-120m-slots3-ep",
+ "snapshot": {
+  "sha256_16": "c8ffdd5ee59065c4",
+  "rows": 163777,
+  "symbols": 124,
+  "max_bar_ts": 1796202480,
+  "max_day": "2026-12-02",
+  "sum_x5_gross": -28618.232
+ },
+ "protocol": {
+  "dev_days": [
+   20786,
+   20787
+  ],
+  "oos_days": [
+   20788,
+   20789
+  ],
+  "freeze_at": "2026-12-02 20:45:00",
+  "note": "선택은 DEV, OOS 는 채점만. 동결 이후 표본은 shadow arms 가 따로 센다."
+ },
+ "p0_arms": {
+  "freeze_at": "2026-12-02 20:45:00",
+  "exit": {
+   "tp_pct": 5.0,
+   "hold_min": 120,
+   "stop_pct": null,
+   "cost": "stored: measured spread+0.10% if micro else 0.60% fallback",
+   "entry": "first 1m bar open after receipt, ≤180s, else no-fill",
+   "slots": 3,
+   "budget_per_day": 10,
+   "cooldown_min": 30
+  },
+  "arms": {
+   "A": {
+    "name": "눌림+거래량 (pullback+volume)",
+    "family": "m1",
+    "conds": [
+     {
+      "feature": "ret_from_open",
+      "op": "<=",
+      "thr": -0.10843373835086823
+     },
+     {
+      "feature": "vol_ratio",
+      "op": ">=",
+      "thr": 0.9260066151618958
+     }
+    ],
+    "spec_hash": "50f098c9c6a70db1",
+    "source": "m1 best_dev_net (p108_research_focus_20261202 §2-2)",
+    "prior": {
+     "oos_net": 2.307,
+     "oos_prec": 0.6875,
+     "oos_n": 96,
+     "ep_ci_lo": 0.5388,
+     "dev_net": 0.6128
+    },
+    "needs": [],
+    "feature_coverage": {},
+    "eligible_rows": 3631,
+    "oos_all": {
+     "n": 109,
+     "prec": 0.6055,
+     "mean_net": 1.1944,
+     "median": 4.55,
+     "win": 0.6147,
+     "n_days": 2,
+     "n_days_pos": 2,
+     "per_day": 54.5,
+     "lead_med": null,
+     "ci_lo": 0.6733456140350877,
+     "ci_hi": 1.765525,
+     "ep_ci_lo": -0.7435813909774449,
+     "ep_n": 6
+    },
+    "oos_fifo": {
+     "n": 11,
+     "prec": 0.4545,
+     "mean_net": 0.0047,
+     "median": -1.4554,
+     "win": 0.4545,
+     "n_days": 2,
+     "n_days_pos": 1,
+     "per_day": 5.5,
+     "lead_med": null,
+     "ci_lo": -0.9042285714285713,
+     "ep_ci_lo": -0.27307500000000007
+    },
+    "dev_all": {
+     "n": 709,
+     "prec": 0.4683,
+     "mean_net": 0.1607,
+     "win": 0.5388
+    }
+   },
+   "B": {
+    "name": "눌림+얇은 매도잔량 (pullback+thin asks)",
+    "family": "mx",
+    "conds": [
+     {
+      "feature": "log_ask_depth",
+      "op": "<=",
+      "thr": 17.495963710302536
+     },
+     {
+      "feature": "ret_from_open",
+      "op": "<=",
+      "thr": -0.10843373835086823
+     }
+    ],
+    "spec_hash": "72eb6a50a1b421cb",
+    "source": "mx best_dev_net (p108_research_focus_20261202 §2-2)",
+    "prior": {
+     "oos_net": 1.9102,
+     "oos_prec": 0.6,
+     "oos_n": 130,
+     "ep_ci_lo": -0.5184,
+     "dev_net": 0.7926
+    },
+    "needs": [
+     "log_ask_depth"
+    ],
+    "feature_coverage": {
+     "log_ask_depth": 0.1801
+    },
+    "eligible_rows": 1064,
+    "oos_all": {
+     "n": 130,
+     "prec": 0.6,
+     "mean_net": 1.9102,
+     "median": 4.555,
+     "win": 0.6462,
+     "n_days": 2,
+     "n_days_pos": 1,
+     "per_day": 65.0,
+     "lead_med": null,
+     "ci_lo": -0.18090298507462688,
+     "ci_hi": 4.134090476190476,
+     "ep_ci_lo": -0.5183576719576717,
+     "ep_n": 5
+    },
+    "oos_fifo": {
+     "n": 9,
+     "prec": 0.4444,
+     "mean_net": 0.3442,
+     "median": -1.4554,
+     "win": 0.4444,
+     "n_days": 2,
+     "n_days_pos": 1,
+     "per_day": 4.5,
+     "lead_med": null,
+     "ci_lo": -1.7457666666666665,
+     "ep_ci_lo": -1.7457666666666665
+    },
+    "dev_all": {
+     "n": 734,
+     "prec": 0.4973,
+     "mean_net": -0.0566,
+     "win": 0.5218
+    }
+   },
+   "C": {
+    "name": "승격 1호식+매수호가 불균형 (pump+depth imbalance)",
+    "family": "mx",
+    "conds": [
+     {
+      "feature": "ret_from_open",
+      "op": ">=",
+      "thr": 0.05970149114727974
+     },
+     {
+      "feature": "range_pos",
+      "op": ">=",
+      "thr": 0.2857142984867096
+     },
+     {
+      "feature": "depth_imb",
+      "op": ">=",
+      "thr": 0.16370402647223514
+     }
+    ],
+    "spec_hash": "7f56c1a696a7f5f3",
+    "source": "p108_research_focus_20261202 §5-4 failure filter (DEV median)",
+    "prior": {
+     "oos_net": 1.1835,
+     "oos_prec": 0.6815,
+     "oos_n": 248,
+     "ep_ci_lo": null,
+     "dev_net": -0.622
+    },
+    "needs": [
+     "depth_imb"
+    ],
+    "feature_coverage": {
+     "depth_imb": 0.1801
+    },
+    "eligible_rows": 1085,
+    "oos_all": {
+     "n": 248,
+     "prec": 0.6815,
+     "mean_net": 1.1835,
+     "median": 3.987,
+     "win": 0.7097,
+     "n_days": 2,
+     "n_days_pos": 1,
+     "per_day": 124.0,
+     "lead_med": null,
+     "ci_lo": -6.371896666666667,
+     "ci_hi": 2.2232238532110107,
+     "ep_ci_lo": -6.755369457013575,
+     "ep_n": 8
+    },
+    "oos_fifo": {
+     "n": 12,
+     "prec": 0.5833,
+     "mean_net": 0.8728,
+     "median": 3.961,
+     "win": 0.5833,
+     "n_days": 2,
+     "n_days_pos": 1,
+     "per_day": 6.0,
+     "lead_med": null,
+     "ci_lo": -1.04195,
+     "ep_ci_lo": -1.04195
+    },
+    "dev_all": {
+     "n": 765,
+     "prec": 0.4261,
+     "mean_net": -0.824,
+     "win": 0.502
+    }
+   },
+   "D": {
+    "name": "승격 1호식+스프레드 필터 (pump+wide spread)",
+    "family": "mx",
+    "conds": [
+     {
+      "feature": "ret_from_open",
+      "op": ">=",
+      "thr": 0.05970149114727974
+     },
+     {
+      "feature": "range_pos",
+      "op": ">=",
+      "thr": 0.2857142984867096
+     },
+     {
+      "feature": "spread_bp",
+      "op": ">=",
+      "thr": 28.1
+     }
+    ],
+    "spec_hash": "df9fddc8240e5c91",
+    "source": "p108_research_focus_20261202 §5-4 (OOS 95% CI 하한 최초 양수)",
+    "prior": {
+     "oos_net": 0.4628,
+     "oos_prec": 0.5859,
+     "oos_n": 297,
+     "ep_ci_lo": 0.4343,
+     "dev_net": -1.8472
+    },
+    "needs": [
+     "spread_bp"
+    ],
+    "feature_coverage": {
+     "spread_bp": 0.2696
+    },
+    "eligible_rows": 1907,
+    "oos_all": {
+     "n": 297,
+     "prec": 0.5859,
+     "mean_net": 0.4628,
+     "median": 3.978,
+     "win": 0.6094,
+     "n_days": 2,
+     "n_days_pos": 2,
+     "per_day": 148.5,
+     "lead_med": null,
+     "ci_lo": 0.4342850533807826,
+     "ci_hi": 0.9641875,
+     "ep_ci_lo": 0.26125,
+     "ep_n": 8
+    },
+    "oos_fifo": {
+     "n": 13,
+     "prec": 0.6154,
+     "mean_net": 1.4574,
+     "median": 3.97,
+     "win": 0.6154,
+     "n_days": 2,
+     "n_days_pos": 2,
+     "per_day": 6.5,
+     "lead_med": null,
+     "ci_lo": 0.003933333333333307,
+     "ep_ci_lo": 0.003933333333333344
+    },
+    "dev_all": {
+     "n": 742,
+     "prec": 0.2763,
+     "mean_net": -2.5293,
+     "win": 0.3464
+    }
+   },
+   "E": {
+    "name": "승격 1호식+체결 우위 (pump+trade-side imbalance)",
+    "family": "mx",
+    "conds": [
+     {
+      "feature": "ret_from_open",
+      "op": ">=",
+      "thr": 0.05970149114727974
+     },
+     {
+      "feature": "range_pos",
+      "op": ">=",
+      "thr": 0.2857142984867096
+     },
+     {
+      "feature": "bar5_imb",
+      "op": ">=",
+      "thr": 1.0868
+     }
+    ],
+    "spec_hash": "052eadc59a86edb0",
+    "source": "p108_research_focus_20261202 §5-4",
+    "prior": {
+     "oos_net": 0.3118,
+     "oos_prec": 0.6296,
+     "oos_n": 270,
+     "ep_ci_lo": null,
+     "dev_net": -0.9081
+    },
+    "needs": [
+     "bar5_imb"
+    ],
+    "feature_coverage": {
+     "bar5_imb": 0.2696
+    },
+    "eligible_rows": 1914,
+    "oos_all": {
+     "n": 270,
+     "prec": 0.6296,
+     "mean_net": 0.3118,
+     "median": 3.987,
+     "win": 0.6556,
+     "n_days": 2,
+     "n_days_pos": 1,
+     "per_day": 135.0,
+     "lead_med": null,
+     "ci_lo": -8.297213888888889,
+     "ci_hi": 1.6362619658119668,
+     "ep_ci_lo": -8.06469334365325,
+     "ep_n": 8
+    },
+    "oos_fifo": {
+     "n": 12,
+     "prec": 0.5833,
+     "mean_net": 0.8728,
+     "median": 3.961,
+     "win": 0.5833,
+     "n_days": 2,
+     "n_days_pos": 1,
+     "per_day": 6.0,
+     "lead_med": null,
+     "ci_lo": -1.04195,
+     "ep_ci_lo": -1.04195
+    },
+    "dev_all": {
+     "n": 856,
+     "prec": 0.4171,
+     "mean_net": -0.9341,
+     "win": 0.4895
+    }
+   }
+  },
+  "excluded_live_candidate": {
+   "promoted": [
+    "2ef5aa11c253d9de",
+    "64a2ab7545a97709",
+    "9119ab759e0e8038",
+    "801e71ac4e5f8b37",
+    "697beb36a7248202",
+    "4cabb26e9991a9fe"
+   ],
+   "hold": [
+    "64a2ab7545a97709",
+    "697beb36a7248202",
+    "4cabb26e9991a9fe"
+   ]
+  },
+  "note": "이번 OOS(12-01·12-02)는 후보 선정에 이미 쓰였다. 아래 OOS 수치는 '선택 표본 재현'이며, 최종 성과 판정은 동결 이후 표본(p108_shadow_arms)만 쓴다."
+ }
+}
