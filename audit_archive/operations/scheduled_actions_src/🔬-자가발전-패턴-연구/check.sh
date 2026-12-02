@@ -283,6 +283,21 @@ print("p108=st=%s tested=%s(new=%s,ref=%s) pass=%s watch=%s w=%s rows=%s ev=%s i
         if [ -z "$P108_LINE" ]; then P108_LINE="p108=parse-error(rc=$P108_RC)"; fi
     fi
     printf '%s' "$P108_OUT" > "$STATE/.p108_last.json" 2>/dev/null || true
+    # ①-b P108 동결 5공식(A~E) 비거래 Shadow — **새 예약 슬롯 없이** 같은 회차 안에서 관측만 기록한다.
+    #   실주문·추천·예산집행 경로 없음(live_enabled=false). 실패해도 P108 회차를 죽이지 않는다.
+    SA_OUT=$(timeout 6 python3 "$WS/research/p108_shadow_arms.py" --state "$STATE" --budget 4 --quiet \
+        2>>"$STATE/p108_err.log")
+    SA_LINE=$(printf '%s' "$SA_OUT" | python3 -c '
+import sys, json
+raw = sys.stdin.read().strip()
+try:
+    d = json.loads(raw.splitlines()[-1]) if raw else {}
+except Exception:
+    d = {}
+d = d or {}
+print("sa=%s/f%s" % (d.get("status", "-"), d.get("fwd", "-")))
+' 2>/dev/null)
+    if [ -n "$SA_LINE" ]; then P108_LINE="$P108_LINE $SA_LINE"; fi
 fi
 
 # ── ② 운영 연결 자기발전: KR·US 세대교체 + 진짜 미래 Shadow 한 단계(UP→KR→US 순환, 1시장)

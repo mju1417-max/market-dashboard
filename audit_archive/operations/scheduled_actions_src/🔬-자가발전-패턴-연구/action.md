@@ -112,11 +112,24 @@ T3 지표 파일·24h 집계·경보 중복 · T4 계보 · T5 `backfill_hf(mark
 보고서·백데이터: `research/reports/p108_research_focus_20261202.md` ·
 `research/evaluation_summaries/p108_research_focus_20261202.json`(표본 스냅숏 지문 포함).
 
+## 2026-12-02 P108 계승 — 동결 5공식 비거래 Shadow (#28624 P0)
+
+P108 유망공식 A~E 를 **spec hash 로 동결**하고, 일반 회차마다 `research/p108_shadow_arms.py` 가
+표본 원장에서 그 조건에 맞는 신표본을 골라 `state/p108_shadow_arms.json`(공개) +
+`state/p108_shadow_arms.db`(원장)에 기록한다. **새 예약 슬롯 없음 · `live_enabled=false`**
+(실주문·추천·예산집행 경로 없음). 실패해도 P108 회차를 죽이지 않고 하트비트에 `sa=ok/f<n>` 만 남는다.
+
+- 코호트: 동결 `2026-12-02 20:45 KST` 이전 표본은 `reference`(동결 수치 재현용), 이후는 `forward`(**최종 판정은 forward 만**).
+- 제외: 승격 6건·보류 3건은 `excluded_live_candidate` 로 실전 후보에서 뺀다(사유 포함).
+- 다음 세대 가설: `state/p108_feature_agenda.json`(7개 특징·국면 분리·NX1~NX4)을 남긴다.
+- 회귀시험: `research/tests/test_p108_shadow_arms_20261202.py` **12/12 PASS**.
+- 보고서: `research/reports/p108_lineage_selection_20261202.md` · 백데이터 `research/evaluation_summaries/p108_lineage_selection_20261202.json`.
+
 ## 회차 구성 (`check.sh`, 항상 `exit 1` quiet)
 
 | 회차 | 무엇을 하나 | 예산 |
 | --- | --- | --- |
-| 일반(대부분) | `research/p108_engine.py --budget 14 / timeout 20` → 운영 연결 한 단계(`production_connected`, budget 10 / timeout 26) → **P123 기호 회귀 증분 진화**(budget ≤12 / timeout 예산+3) | ≤ 45초 |
+| 일반(대부분) | `research/p108_engine.py --budget 14 / timeout 20` → **동결 5공식 Shadow**(`p108_shadow_arms.py`, budget 4 / timeout 6) → 운영 연결 한 단계(`production_connected`, budget 10 / timeout 26) → **P123 기호 회귀 증분 진화**(budget ≤12 / timeout 예산+3) | ≤ 45초 |
 | 적재(이번 시장 `next_stage=rotate`) | P108 을 쉬고 rotate 에 **budget 32 / timeout 42** (2026-11-30 P122) | ≤ 42초 |
 | 따라잡기(백로그 또는 회전 정체) | **백로그가 가장 큰 시장**을 `--stage rotate --market` 으로 직결, **budget 36 / timeout 44** | ≤ 44초 |
 | 유지보수(1/4 또는 회전 평가 대기) | 세대교체 회전 `generation_rotation.py --budget 26/34` (P108 은 쉼) | ≤ 38초 |
