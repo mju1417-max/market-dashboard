@@ -163,6 +163,38 @@ schedule:
    python3 research/daily_report_generator.py --cutoff "$(TZ=Asia/Seoul date +%Y-%m-%d) 04:00"
    python3 research/publish_p101_r2_public.py --push   # P101 정정·R2 별도 판정 공개 요약 게시(제99차 4항)
    ```
+
+### 6-4. 예측 평가 갱신 → 감사 아카이브 게시(2026-12-02 연결, AI 호출 0)
+
+보고서 발송·검수가 끝난 **뒤(04시대 후반)**, 아래 두 단계를 순서대로 돌린다. 둘 다 Python 0원이다.
+
+```
+# (a) 예측 평가 갱신(P4) — 원장 backfill 후 평가 JSON 재작성(같은 회차에 실리게 먼저)
+timeout 240 python3 research/forecast_ledger.py --backfill; echo "forecast_backfill_rc=$?"
+timeout 240 python3 research/forecast_eval.py --no-bars; echo "forecast_eval_rc=$?"
+# (b) 감사 아카이브 게시 — --resumable 로 반드시 실행한다(아래 근거)
+timeout 280 python3 audit_sync/sync_audit_archive.py --resumable --event daily --budget 220; echo "audit_sync_rc=$?"
+```
+
+**왜 `--resumable`·예산 220초인가(2026-12-02 실측)**: 기본 예산 45초는 수집(collect_files 44.1초)만으로
+소진돼 커밋·푸시까지 단일 회차로 못 미친다. `--resumable`은 예산 초과를 실패 대신 **단계 체크포인트**
+(`.audit_sync/state.json`의 `run_phase`: collect→db_snapshots→db_deltas→scan→commit_stage→commit→push→verify)
+으로 저장하고 다음 회차가 이어서 하게 한다. 커밋·푸시 전에는 원격이 변하지 않으므로 부분 실행이
+게시물을 망치지 않는다. 이어받기 실측: 40초 예산 회차가 `run_phase=db_snapshots`로 종료(rc=5) 후,
+240초 재실행이 plan_cache·DB 워터마크로 collect 6.5초에 통과해 정상 종료(rc=0, 검증 JSON:
+`research/evaluation_summaries/sync_audit_resumable_test_20261202.json`).
+
+**종료 코드 판정(정상 완료 오기 금지)**:
+- `rc=0` — 그 회차 완료(원격 대조 PASS/SKIPPED 포함). `audit/remote_verify.json`의 run_id·verdict를 보고에 적는다.
+- `rc=5` — 예산 초과로 체크포인트 저장. **완료로 표기하지 않고** `run_phase` 값을 8절(전날 활동 타임라인)에 적고, 다음 회차(또는 다음 날 04시)에서 이어서 완료된다.
+- `rc=3` — 비밀정보·개인정보 스캔 걸림(커밋 중단). **게시 실패로 보고**하고 원본 정리·설정 추가가 필요하다.
+- `rc=4/6` — 푸시 실패/원격 대조 불일치. 커밋은 로컬에 남아 있으므로 다음 회차가 재시도한다.
+- 위 4개 rc와 `forecast_*_rc`는 **보고서 5절(전달 규칙)·8절에 그대로 적는다.** 실패를 성공으로 바꿔 쓰지 않는다.
+
+**경계**:
+- 이 단계는 예약 `check.sh` 샌드박스가 아니라 **04시 AI 회차**에서 실행한다(원격 push가 필요하므로). 사용량은 AI 검수 1회 외 추가 0.
+- `sync_audit_archive.py`는 flock으로 중복 실행을 막는다 — 5분 게시·다른 회차와 동시 실행돼도 한쪽은 건너뛴다(rc=0 스킵).
+- Git 이력 개인정보 정리(12-01 감사 승인 건)가 실행되기 전에는 **force-push·이력 재작성을 하지 않는다** — 이 단계는 증분 커밋만 한다.
    - **0-P119. 1시간봉 피처 증분 최신화(2026-12-01, 매일 1회 — 맨 첫 줄)**: `research/.p119/feat_{UP,KR,US}.npz`(P123 기호 회귀·KR/US 1시간봉 Shadow 가 읽는 특징·전방결과 캐시)는 예약 `check.sh` 샌드박스가 `research/` 를 읽기전용으로 보기 때문에 무과금 회차에서 갱신할 수 없다. 그래서 **이 04시 회차에서만** 하루 1회 갱신한다(추가 AI 호출 0).
      - 하는 일: `research/.p119/update_1h.py` 가 `bars.db` 에 빠진 1시간봉만 수집(UP=업비트 공개 60분봉, KR/US=yfinance, 지수 REF 포함, **미마감 봉 제외**) → DB 최신 봉이 npz 보다 앞선 시장만 `build.py` 재생성(원자적 교체 — 쓰다 만 파일을 다른 프로세스가 읽지 않음).
      - 결과는 `research/.p119/update_status.json`(회차 전문: `before_npz`·`after_npz`·`lag_h`·`build_markets`·`sec`)와 `update_log.jsonl`(누적 1줄)에 남는다. **보고 1절·8절에 시장별 `lag_h`(피처 마지막 봉이 몇 시간 전인지)를 그대로 적는다.**
