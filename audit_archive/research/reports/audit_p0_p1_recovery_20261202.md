@@ -73,7 +73,12 @@
   `research/evaluation_summaries/*.json` → `research/evaluation_summaries`.
   실제 감사 클론(`audit_archive/forward/prediction_ledger/forecast_immutable_ledger.jsonl`, 1,476행)과
   `research/evaluation_summaries/forecast_eval_latest.json`(12-01 21:56)이 **정본과 동일하게 낡아** 있었다.
-- 즉 **게시 경로 문제가 아니라 상류(원장·평가)가 멈춘 문제**였다. 상류를 고친 뒤 아래 “게시” 절에서 재동기화한다.
+- 즉 **게시 경로 문제가 아니라 상류(원장·평가)가 멈춘 문제**였다. 상류를 고친 뒤 아래 “게시” 절에서 재동기화했다.
+- **추가로 찾은 결함(같은 파일에서 수리)**: `find_stale()` 이 `expected_paths` 를 "이번 회차에 다시 쓴 파일"로만
+  만들어, 직전 회차와 같아 `plan_cache` 로 건너뛴 파일을 매번 **stale 로 오판**했다. 실제로 18:22·18:30 회차에서
+  `operations/scheduled_actions_src/` 아래 **운영 스크립트 12개**(KR·⚡ check.sh, 🌅 action.md/meta.json 등)가
+  게시본에서 삭제됐다(소스에는 그대로 있음). 이번 회차에 **원본을 확인한 모든 경로**(plans + 캐시 단축분)를
+  기대 목록에 넣도록 고친 뒤 재동기화해 **deleted 0** 과 12개 복원을 확인했다.
 
 ### 5) `backfill` / `live` 분리 집계 유지
 
@@ -210,7 +215,10 @@
 | 회차 | run_id | 커밋 | 검증 |
 |---|---|---|---|
 | 1차 | `20261202T175047-91d6a2` | `f7edca15` | PASS — head 일치 · 2,925=2,925 · missing/unexpected/mismatch 0 |
-| 2차(최종) | `20261202T180655-e606d5` | `2a14424d` | PASS — head 일치 · 2,920=2,920 · missing/unexpected/mismatch 0 · 비밀정보 스캔 findings 0 |
+| 2차 | `20261202T180655-e606d5` | `2a14424d` | PASS — head 일치 · 2,920=2,920 · missing/unexpected/mismatch 0 · 비밀정보 스캔 findings 0 |
+| 3차 | `20261202T182212-f65599` | `fd6fc319` | PASS — 2,925=2,925 |
+| 4차 | `20261202T183014-d8e7c1` | `cfbe29a6` | PASS — 2,917=2,917 (이 회차에서 `find_stale` 오판 12건 발생) |
+| 5차(복원·최종) | `20261202T183547-51f667` | `57e155e0` | PASS — 2,929=2,929 · **deleted 0** · 삭제 12건 복원 확인 |
 
 - 원격(`origin/main`) 내용 확인: `audit_archive/forward/prediction_ledger/forecast_immutable_ledger.jsonl`
   **1,725행**(head hash `7634889f…` = 정본과 동일) · `research/evaluation_summaries/forecast_eval_latest.json`
