@@ -1019,6 +1019,14 @@ def build_md(d):
                    ("pnl_spread_top_bottom", "상위−하위 20% 순손익(%p)")):
         a("| %s | %s |" % (lab, s3["win_any"]["model"][k]))
     a("")
+    a("개발한 판별식(표준화 로지스틱)의 OOS AUC 는 **%.3f** — 0.5와 구분되지 않는다. 계수는 "
+      "JSON `s3_rebound.win_any.model.logit_coefs_top` 에 남겼다(참고: ret15 %.3f, ret30 %.3f, "
+      "dist_low60 %+.3f)." % (
+          s3["win_any"]["model"].get("lg_auc") or 0,
+          (s3["win_any"]["model"].get("logit_coefs_top") or {}).get("ret15", 0),
+          (s3["win_any"]["model"].get("logit_coefs_top") or {}).get("ret30", 0),
+          (s3["win_any"]["model"].get("logit_coefs_top") or {}).get("dist_low60", 0)))
+    a("")
     a("**판정**: 신호가 없다. OOS AUC %.3f(무작위 0.5와 구분 안 됨), 상위−하위 20%% 순손익 차이도 "
       "%+.3f%%p 로 **부호가 반대**다. 기존 P1 의 '반등 성공 판별 불가' 결론을 다변량으로도 "
       "뒷받침한다." % (s3["win_any"]["model"]["gb_auc"],
