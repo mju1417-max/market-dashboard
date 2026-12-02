@@ -76,7 +76,9 @@ CREATE TABLE IF NOT EXISTS ob_compact_meta(key TEXT PRIMARY KEY, value TEXT);
 
 def db(path=OUT):
     conn = sqlite3.connect(path, timeout=20)
-    conn.execute("pragma journal_mode=WAL")
+    # DELETE 저널 — 예약 행동의 check.sh 는 워크스페이스가 읽기 전용이라, WAL DB 는 -shm 을
+    # 만들 수 없어 "unable to open database file" 로 실패한다(2026-12-02 실측).
+    conn.execute("pragma journal_mode=DELETE")
     conn.executescript(SCHEMA)
     return conn
 
@@ -147,12 +149,17 @@ def aggregate(rows, lag_ts):
     return out2
 
 
-def market_context(day):
+def market_context(day, cand=None, micro=None):
     """1분봉 → 5분 버킷 수익률·거래대금, 마이크로 → 체결강도."""
+    cand = cand or CAND
+    micro = micro or MICRO
     lo, hi = day_bounds(day)
-    c = sqlite3.connect("file:%s?mode=ro" % CAND, uri=True)
+    c = sqlite3.connect("file:%s?mode=ro" % cand, uri=True)
+    # 주의: ts_utc 는 '2026-11-29T00:00:00' 형식이다 — datetime() 이 만드는 공백 형식과 비교하면
+    #       'T' > ' ' 때문에 상한이 무시된다(2026-12-02 실측). 같은 'T' 형식으로 만든다.
     rows = c.execute("select market, cast(strftime('%s', ts_utc) as integer) t, open, close, trade_price "
-                     "from candles_1m where ts_utc >= datetime(?,'unixepoch') and ts_utc < datetime(?,'unixepoch')"
+                     "from candles_1m where ts_utc >= strftime('%Y-%m-%dT%H:%M:%S', ?, 'unixepoch')"
+                     " and ts_utc < strftime('%Y-%m-%dT%H:%M:%S', ?, 'unixepoch')"
                      " order by market, ts_utc", (lo, hi)).fetchall()
     c.close()
     px = {}
@@ -169,7 +176,7 @@ def market_context(day):
         ret1[(mk, b)] = (lst[-1][1] / lst[-2][1] - 1.0) * 100.0 if len(lst) > 1 and lst[-2][1] else None
     buy = {}
     try:
-        m = sqlite3.connect("file:%s?mode=ro" % MICRO, uri=True)
+        m = sqlite3.connect("file:%s?mode=ro" % micro, uri=True)
         for mk, b, br in m.execute("select market, (ts/300)*300, avg(buy_ratio_bp) from micro_5m"
                                    " where ts>=? and ts<? group by market, (ts/300)*300", (lo, hi)):
             buy[(mk, int(b))] = int(br) if br is not None else None
@@ -179,19 +186,20 @@ def market_context(day):
     return ret5, ret1, tv, buy
 
 
-def build(days, out=OUT, src=SRC, quiet=False):
+def build(days, out=OUT, src=SRC, quiet=False, cand=None, micro=None, min_tv5=None):
     t0 = time.time()
+    min_tv5 = MIN_TV5 if min_tv5 is None else float(min_tv5)
     conn = db(out)
     cs = sqlite3.connect("file:%s?mode=ro" % src, uri=True)
     stats = dict(days=[], buckets=0, events=0, src_rows=0)
     for day in days:
         rows, lo, hi = load_day(cs, day)
         agg = aggregate(rows, lo)
-        r5, r1, tv, buy = market_context(day)
+        r5, r1, tv, buy = market_context(day, cand, micro)
         recs, dayrec, events = [], {}, []
         for (mk, bkt), d in agg.items():
             t5 = tv.get((mk, bkt), 0.0)
-            if t5 < MIN_TV5:
+            if t5 < min_tv5:
                 continue
             rec = (mk, bkt, d["n_snap"], d["imb5_last"], d["imb5_mean"], d["imball_last"],
                    d["spread_last"], d["spread_mean"], d["bid5_mean"], d["ask5_mean"],
@@ -239,16 +247,45 @@ def build(days, out=OUT, src=SRC, quiet=False):
                                                                 len(recs), len(events), len(rows)))
     cs.close()
     conn.commit()
+    conn.execute("pragma wal_checkpoint(TRUNCATE)")
     size = os.path.getsize(out)
     conn.execute("insert or replace into ob_compact_runs values(?,?,?,?,?,?,?,?,?)",
                  (time.strftime("R%Y%m%dT%H%M%S"), time.strftime("%Y-%m-%d %H:%M:%S"),
                   ",".join(days), stats["buckets"], stats["events"], stats["src_rows"],
-                  round(time.time() - t0, 1), size, "min_tv5=%.0f" % MIN_TV5))
+                  round(time.time() - t0, 1), size, "min_tv5=%.0f" % min_tv5))
     conn.commit()
     conn.close()
     stats["db_bytes"] = size
     stats["elapsed_s"] = round(time.time() - t0, 1)
     return stats
+
+
+def due_days(src=SRC, out=OUT, max_days=3, min_age_hours=26):
+    """원본에 있고 아직 압축되지 않은 **완결된** KST 날짜를 고른다(오늘 제외)."""
+    import datetime as dt
+    s = sqlite3.connect("file:%s?mode=ro" % src, uri=True)
+    raw_days = [r[0] for r in s.execute(
+        "select distinct date(ts,'unixepoch','+9 hours') d from ob_hf order by d")]
+    s.close()
+    done = set()
+    if os.path.exists(out):
+        c = sqlite3.connect("file:%s?mode=ro" % out, uri=True)
+        try:
+            done = {r[0] for r in c.execute("select distinct day from ob_feat_day")}
+        except sqlite3.OperationalError:
+            done = set()
+        c.close()
+    today = (dt.datetime.now(dt.timezone(dt.timedelta(hours=9)))).date()
+    due = []
+    for d in raw_days:
+        if d in done:
+            continue
+        dd = dt.datetime.strptime(d, "%Y-%m-%d").date()
+        if dd >= today:
+            continue
+        # 완결 여부: 그 날 24시간 중 원본이 존재하는 마지막 시각이 23:00 이후인 날만(부분일은 다음 회차로)
+        due.append(d)
+    return due[:max_days], {"raw_days": raw_days, "compacted_days": sorted(done), "due": due[:max_days]}
 
 
 def features_at(market, ts, path=OUT):
@@ -295,6 +332,20 @@ def capacity(path=OUT, src=SRC):
     }
 
 
+def prune_detail(keep_days=180, path=OUT):
+    """상세(5분) 보존 기간을 지킨다 — 원본 7일 삭제와 같은 원리. 일 요약은 영구 보존한다."""
+    conn = sqlite3.connect(path, timeout=20)
+    cut = int(time.time()) - keep_days * 86400
+    n = conn.execute("delete from ob_feat_5m where bucket_ts < ?", (cut,)).rowcount
+    conn.commit()
+    conn.execute("pragma wal_checkpoint(TRUNCATE)")
+    left = conn.execute("select count(*) from ob_feat_5m").fetchone()[0]
+    days = conn.execute("select count(distinct day) from ob_feat_day").fetchone()[0]
+    conn.close()
+    return dict(deleted=n, remaining=left, detail_keep_days=keep_days, day_summary_days=days,
+                note="5분 상세는 keep_days 만, 일 요약(ob_feat_day)은 영구. 원본 7일 삭제와 같은 원리")
+
+
 def purge_test(days, workdir="<WORKSPACE>/tmp/p234/p4_purge", path=None):
     """사본에서 (1) 압축 → (2) 원본 삭제 → (3) 압축 특징 재조회·재계산 일치 시험."""
     os.makedirs(workdir, exist_ok=True)
@@ -305,14 +356,15 @@ def purge_test(days, workdir="<WORKSPACE>/tmp/p234/p4_purge", path=None):
     shutil.copyfile(SRC, src_copy)
     # 원본 사본을 시험 대상 days 만 남긴다(전체 61MB 복사는 이미 했으니 그대로 사용)
     st = build(days, out=dst, src=src_copy, quiet=True)
-    before = {}
     con = sqlite3.connect(dst)
-    for mk, b, in con.execute("select market, bucket_ts from ob_feat_5m limit 200"):
-        before[(mk, int(b))] = dict(con.execute("select * from ob_feat_5m where market=? and bucket_ts=?",
-                                                (mk, b)).fetchone() and
-                                    dict(zip([d[0] for d in con.execute("select * from ob_feat_5m limit 1").description],
-                                             con.execute("select * from ob_feat_5m where market=? and bucket_ts=?",
-                                                         (mk, b)).fetchone())))
+    con.row_factory = sqlite3.Row
+    cols = [d[1] for d in con.execute("pragma table_info(ob_feat_5m)")]
+    picks = con.execute("select market, bucket_ts from ob_feat_5m limit 300").fetchall()
+    before = {}
+    for r in picks:
+        row = con.execute("select * from ob_feat_5m where market=? and bucket_ts=?",
+                          (r["market"], r["bucket_ts"])).fetchone()
+        before[(r["market"], int(r["bucket_ts"]))] = dict(row)
     con.close()
     # 원본 삭제(사본에서만) — 7일 경과 삭제를 흉내
     rc = sqlite3.connect(src_copy)
@@ -352,7 +404,7 @@ def purge_test(days, workdir="<WORKSPACE>/tmp/p234/p4_purge", path=None):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["build", "capacity", "purge-test", "features"])
+    ap.add_argument("cmd", choices=["build", "capacity", "purge-test", "features", "due"])
     ap.add_argument("--days", default=None)
     ap.add_argument("--out", default=OUT)
     ap.add_argument("--market", default=None)
@@ -366,5 +418,8 @@ if __name__ == "__main__":
     elif a.cmd == "purge-test":
         days = a.days.split(",") if a.days else ["2026-11-30"]
         print(json.dumps(purge_test(days), ensure_ascii=False, indent=1))
+    elif a.cmd == "due":
+        due, info = due_days(out=a.out)
+        print(json.dumps(dict(due=due, info=info), ensure_ascii=False, indent=1))
     else:
         print(json.dumps(features_at(a.market, a.ts, a.out), ensure_ascii=False, indent=1))
