@@ -203,13 +203,17 @@
 
 ### 게시 결과(원격 검증)
 
-- run_id `20261202T175047-91d6a2` · event `daily` · head `f7edca15b0fc4a5e93dcc4dc4188ebc31157904f`
-- `audit/remote_verify.json`: **PASS** — local head == remote head, 파일 2,925 = 2,925,
-  missing/unexpected/hash_mismatch 모두 0, raw 표본 SHA 일치.
+| 회차 | run_id | 커밋 | 검증 |
+|---|---|---|---|
+| 1차 | `20261202T175047-91d6a2` | `f7edca15` | PASS — head 일치 · 2,925=2,925 · missing/unexpected/mismatch 0 |
+| 2차(최종) | `20261202T180655-e606d5` | `2a14424d` | PASS — head 일치 · 2,920=2,920 · missing/unexpected/mismatch 0 · 비밀정보 스캔 findings 0 |
+
 - 원격(`origin/main`) 내용 확인: `audit_archive/forward/prediction_ledger/forecast_immutable_ledger.jsonl`
-  **1,722행**(head hash `ee683ed1…` = 정본과 동일) · `research/evaluation_summaries/forecast_eval_latest.json`
-  (generated_at 2026-12-02T17:49:58) · `research/reports/audit_p0_p1_recovery_20261202.md`(이 문서).
+  **1,725행**(head hash `7634889f…` = 정본과 동일) · `research/evaluation_summaries/forecast_eval_latest.json`
+  (generated_at 2026-12-02T18:06:39, `by_origin {backfill:1712, live_hook:13}`) ·
+  `research/evaluation_summaries/audit_p0_p1_recovery_20261202.json` · `research/reports/audit_p0_p1_recovery_20261202.md`(이 문서).
 - `--verify-run` 재검증: files 2,850 · problems 0 · **PASS**(manifest `284e2e43…`).
+- 이후 **04시 일일 동기화**(6-4절)가 같은 경로로 이어받는다.
 
 ## 남은 것·위험(그대로)
 
