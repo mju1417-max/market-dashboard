@@ -539,10 +539,12 @@ python3 research/.p123/v2.py
 
 | 항목 | 값 |
 |---|---|
-| run_id | `20261202T220912-445e72` |
-| 게시 커밋(이 문서·매니페스트를 넣은 커밋) | **`e372f60e995797a3a554fdbc90708c86499480d9`** (`e372f60e`) |
-| 원격 검증 커밋(그 위) | `1f467a05` — `audit_archive: remote verify 20261202T220912-445e72 (PASS)` |
-| changed / deleted | 166 / 1(휘발성 `pending_report.json` — 보고 큐 파일) |
+| 1차 run_id | `20261202T220912-445e72` |
+| 1차 게시 커밋(보고서·매니페스트 최초 게시) | **`e372f60e995797a3a554fdbc90708c86499480d9`** (`e372f60e`) |
+| 2차 run_id(§11 결과 반영) | `20261202T221349-4a2ab6` — changed 117 · **deleted 0** · PASS |
+| 2차 게시 커밋 | `360660981a47260183212a1cd9062fbfccd13593` (`36066098`) |
+| 원격 검증 커밋(각 회차 위) | `1f467a05` — `audit_archive: remote verify 20261202T220912-445e72 (PASS)` |
+| changed / deleted(1차) | 166 / 1(휘발성 `pending_report.json` — 보고 큐 파일) |
 | 비밀정보 스캔 | **findings 0 (PASS)** — 파일 173·80.9MB 스캔, 캐시 2,772 |
 | 원격 대조 | **PASS** — local_head = remote_head `e372f60e…` · tree 2,950=2,950 · missing/unexpected/hash_mismatch 0 |
 | 게시 후 아카이브 | 2,880파일 · 256,827,107B · 카테고리 합계 일치 |
@@ -552,7 +554,7 @@ python3 research/.p123/v2.py
   - https://github.com/mju1417-max/market-dashboard/blob/main/audit_archive/research/reports/master_asset_export_20261202.md
   - https://github.com/mju1417-max/market-dashboard/blob/main/audit_archive/research/evaluation_summaries/master_asset_manifest_20261202.json
   - https://github.com/mju1417-max/market-dashboard/blob/e372f60e995797a3a554fdbc90708c86499480d9/audit_archive/research/reports/master_asset_export_20261202.md (커밋 고정 링크)
-- **자기 참조 한계(정직하게)**: 이 §11을 채워 다시 게시하면 문서 바이트가 바뀌므로 그 재게시 커밋 SHA는 이 문서 안에 고정할 수 없다. 콘텐츠가 실린 커밋은 위 `e372f60e`, 그 뒤 원격 HEAD는 검증 커밋 `1f467a05`이고, **파일별 최종 SHA-256·바이트·mtime은 `audit_archive/manifest.json`의 `files[]`**에 항상 최신으로 남는다.
+- **자기 참조 한계(정직하게)**: 이 §11 표를 채워 다시 게시하면 문서 바이트가 바뀌므로 그 재게시 커밋 SHA는 이 문서 안에 고정할 수 없다(1차 `e372f60e` → 2차 `36066098` → 3차는 이 표 갱신분). **파일별 최종 SHA-256·바이트·mtime은 `audit_archive/manifest.json`의 `files[]`**에 항상 최신으로 남고, 원격 HEAD는 `git ls-remote`로 확인할 수 있다.
 
 ---
 
