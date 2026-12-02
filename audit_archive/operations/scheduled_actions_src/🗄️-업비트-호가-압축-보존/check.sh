@@ -49,14 +49,19 @@ for d, max_ts in raw:
     if dd >= today:
         continue
     # 완결성: 5분 회차 수집이라 하루 마지막 스냅숏은 23:40~23:55 사이가 정상이다(23:30 이후면 완결일).
+    #   다만 플랫폼 공백으로 하루가 일찍 끝난 날(실측 11-30 22:03)을 영원히 미루면 7일 뒤 원본과 함께
+    #   사라진다 → 2일 이상 지난 날은 **부분일로도 반드시 압축**한다(커버리지를 함께 기록).
     last_hm = dt.datetime.fromtimestamp(max_ts, KST).strftime("%H:%M")
-    if last_hm < "23:30":
-        skipped_partial.append({"day": d, "last_snapshot_kst": last_hm})
+    age_days = (today - dd).days
+    partial = last_hm < "23:30"
+    if partial and age_days < 2:
+        skipped_partial.append({"day": d, "last_snapshot_kst": last_hm, "age_days": age_days})
         continue
     # 7일 삭제까지 남은 시간
     end = int(dt.datetime.combine(dd, dt.time(23, 59, 59), KST).timestamp())
     left_h = round((end + 7 * 86400 - time.time()) / 3600.0, 1)
-    due.append({"day": d, "delete_in_hours": left_h})
+    due.append({"day": d, "delete_in_hours": left_h, "partial": partial,
+                "last_snapshot_kst": last_hm})
 
 facts = {"due": due, "skipped_partial": skipped_partial,
          "compacted_days": sorted(done)[-5:], "compact_db_bytes": compact_bytes,

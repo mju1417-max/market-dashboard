@@ -16,7 +16,7 @@ flexible: true
 
 1. 압축 대상 확인:
    `python3 research/p4_ob_compaction.py due`
-   → `due` 목록(원본에는 있으나 아직 압축 안 된 **완결된** KST 날짜, 최대 3일)을 본다.
+   → `due` 목록(원본에는 있으나 아직 압축 안 된 KST 날짜, 최대 3일)을 본다. `partial: true` 는 그 날 호가가 일찍 끊긴 경우다 — **2일 이상 지난 부분일은 반드시 압축**한다(미루면 7일 뒤 원본과 함께 사라진다). `skipped_partial` 은 아직 2일이 안 된 부분일이다.
 2. 있으면 압축 실행(날짜마다 30~90초):
    `python3 research/p4_ob_compaction.py build --days <날짜1,날짜2>`
    → 출력의 `buckets`·`events`·`src_rows`·`db_bytes` 를 기록한다.
