@@ -61,7 +61,7 @@ def log(msg):
 
 # ─────────────────────────────────────────────────────────────── 표본 적재
 def load_samples(c, cache=None):
-    """표본 원장을 읽는다. `cache` 가 있으면 그 파일(parquet)을 우선 쓴다 —
+    """표본 원장을 읽는다. `cache` 가 있으면 그 파일(pickle 스냅숏)을 우선 쓴다 —
 
     엔진은 15분마다 표본을 적재하고 재적재 때 같은 날짜의 행을 **다시 쓴다**. 그래서 같은 스크립트를
     10분 간격으로 돌리면 오늘 날짜(OOS) 표본이 늘어 수치가 달라진다. 보고서·백데이터가 같은 값을
@@ -69,12 +69,12 @@ def load_samples(c, cache=None):
     """
     cache = Path(cache) if cache else None
     if cache and cache.exists():
-        df = pd.read_parquet(cache)
+        df = pd.read_pickle(cache)          # parquet 엔진(pyarrow)이 없는 환경이라 pickle 을 쓴다
     else:
         df = pd.read_sql_query("select * from p108_samples where x5_gross is not null", c)
         if cache:
             cache.parent.mkdir(parents=True, exist_ok=True)
-            df.to_parquet(cache, index=False)
+            df.to_pickle(cache)
     df = df.sort_values(["day_i", "bar_ts", "symbol"], kind="mergesort").reset_index(drop=True)
     for k, tp in E.EXITS:
         df[f"{k}_net"] = df[f"{k}_gross"].astype(float) - df["cost_pct"].astype(float)
@@ -805,7 +805,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--sections", default="all")
     ap.add_argument("--out", default=str(OUT))
-    ap.add_argument("--cache", default=None, help="표본 스냅숏(parquet). 없으면 지금 DB 로 만들어 저장")
+    ap.add_argument("--cache", default=None, help="표본 스냅숏(pickle). 없으면 지금 DB 로 만들어 저장")
     a = ap.parse_args(argv)
     want = set(["all"] if a.sections == "all" else a.sections.split(","))
     c = ro(EDB)

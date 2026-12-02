@@ -86,6 +86,32 @@ KRW-BTC 실측 11:30~14:45 KST 봉의 수신 지연이 1~3시간(최대 10,827�
 (수신 600초 초과)이 그 구간을 **정직하게** 제외했다 — 그때는 실제로 거래할 수 없던 봉이다.
 또 6시간 창에서 121봉 연속(3분 이하 결번)을 만족하는 종목은 159개 중 32개뿐(중앙 최장 연속 26봉)이다.
 
+## 2026-12-02 P108 1.3.0 — 매 회차 지표·정체 자동 복구·계보 연결 (#28584 3·8 · #28582 9)
+
+증상: 표본 적재량·HF 결합률·실측 비용 적용률이 **회차마다 어디에도 남지 않아**, 12-02 오전처럼 적재가
+0행으로 멈춰도 하트비트의 `ing=0` 한 글자 말고는 알 수 없었다. 또 새 공식·기존 공식 개선·독립 검증 결과가
+원장(`p108_engine.db`)에만 쌓여 04시 보고·감사가 매번 손으로 다시 세야 했다.
+
+바꾼 것(새 예약 슬롯 0개, 전부 이 액션 안):
+
+| 항목 | 구현 | 확인 |
+|---|---|---|
+| 회차 지표 | `build_samples` 가 새 행의 `measured/hf/no_receipt` 를 세고, `attach_hf(mark=회차 now)` 가 **이번 회차 신표본**에 붙인 수를 `new_hf` 로 되돌린다 → `state/p108_round_metrics.json`(공개·아카이브 게시) + `.jsonl`(원장) | 19:55 회차 `new=124 · hf=124(100%) · measured=124(100%)` |
+| 집계 | 24시간·당일·누적(1시간 캐시, `full scan` 1회/시간) 3단 | `last24h`·`today`·`cumulative` |
+| 정체 감지 | meta `zero_new_streak`·`zero_test_streak`. **적재 0행 3회** → `full_cursor` 초기화·`last_full_load=0`(다음 회차 전 구간 훑기), **시험 0건 3회** → `census3%`·`last_refresh_dv%` 삭제 | 시험 T2 |
+| 경보 | 6회 연속 → `state/p108_alerts.jsonl`(같은 경보 6시간 중복 금지) + 하트비트 `stag=` | 시험 T2·T3 |
+| 계보 | `state/p108_lineage.json` — 승격·보류·최근 판정·**다음 방향** 4회차마다 자동 생성 | 6승격·3보류 연결 |
+| 하트비트 | `p108=...[ing=124 hf%=100 cost%=100 stag=-]` | check.sh 1줄 |
+
+실측(2026-12-02 19:55 수동 회차): `check.sh` 완주 31초 · P108 11.3초 · `tested=62(new=46,ref=16)` ·
+`ing=124 hf%=100 cost%=100` · `scheduled-action check` quiet(exit 1) 정상.
+회귀시험 신규 `research/tests/test_p108_round_metrics_20261202.py` **5/5 PASS**(T1 카운터 · T2 3회 복구/6회 경보 ·
+T3 지표 파일·24h 집계·경보 중복 · T4 계보 · T5 `backfill_hf(mark=)`). 기존 4종(P0 적재우선·데이터정규화·P113·P122) PASS.
+(이 과정에서 경보 중복 방지가 aware−naive 시각 뺄셈 `TypeError` 로 조용히 무력화된 것을 시험이 잡아 고쳤다.)
+
+보고서·백데이터: `research/reports/p108_research_focus_20261202.md` ·
+`research/evaluation_summaries/p108_research_focus_20261202.json`(표본 스냅숏 지문 포함).
+
 ## 회차 구성 (`check.sh`, 항상 `exit 1` quiet)
 
 | 회차 | 무엇을 하나 | 예산 |

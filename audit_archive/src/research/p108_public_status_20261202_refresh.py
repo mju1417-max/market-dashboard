@@ -79,6 +79,12 @@ def main():
         note="모든 시험의 OOS 가 1~3일이다 — 승격·기각 판정의 표본 폭이 3일을 넘지 않는다.")
 
     doc = dict(old)
+    # 2026-12-02 P108 1.3.0 — 매 회차 지표(적재량·HF 결합률·실측 비용 적용률)와 정체 감지를 공개 상태에 싣는다.
+    #   엔진이 회차마다 state/p108_round_metrics.json 을 쓰고, 감사 아카이브가 state/*.json 을 게시한다.
+    try:
+        rm = json.loads((STATUS.parent / "p108_round_metrics.json").read_text(encoding="utf-8"))
+    except Exception:
+        rm = None
     doc.update(
         schema="p108_public_status/1.0.0",
         generated_at=now.isoformat(timespec="seconds"),
@@ -91,6 +97,11 @@ def main():
             resolution="2026-12-02 부터는 적재 뒤 **필요한 종목·구간만** 읽어 붙인다(전 테이블 스캔 제거).",
         ),
         candidates_trials=trials,
+        per_round_metrics=rm,
+        stagnation=dict(
+            alert_file="scheduled-actions/🔬-자가발전-패턴-연구/state/p108_alerts.jsonl",
+            rule="적재 0행/시험 0건 3회 연속 → 자동 복구(전 구간 훑기 재무장·센서스 서명 초기화), 6회 → 경보. 새 예약 슬롯 없음.",
+            engine="p108/1.3.0"),
         recovery_2026_12_02=dict(
             found_by="GPT 독립 감사 #28377 (P2) 2026-12-02 17:35 / research/reports/audit_p2_p3_research_20261202.md",
             symptom="12-01 23:32 이후 신규 표본 적재 0행(12-02 0건). 회차는 계속 돌며 같은 10일 창만 재평가.",

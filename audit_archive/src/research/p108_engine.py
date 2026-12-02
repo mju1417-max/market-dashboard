@@ -2118,7 +2118,8 @@ def _streak_update(c, st) -> None:
     except Exception:
         zs = ts_ = 0
     zs = 0 if (new > 0 or budget_stop) else zs + 1
-    ts_ = 0 if tested > 0 else ts_ + 1
+    # 예산에 잘린 회차는 "연구 정체"가 아니다 — 시험 0건 연속에서도 뺀다(2026-12-02 20:04 실측).
+    ts_ = 0 if (tested > 0 or budget_stop) else ts_ + 1
     meta_set(c, "zero_new_streak", str(zs))
     meta_set(c, "zero_test_streak", str(ts_))
     st["streaks"] = dict(zero_new=zs, zero_test=ts_, budget_stop=budget_stop)

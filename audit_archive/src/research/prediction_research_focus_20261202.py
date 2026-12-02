@@ -1189,8 +1189,11 @@ def build_md(d):
     a("")
     a("| 후보 | 상태 | 근거 | 다음 |")
     a("|---|---|---|---|")
+    st_map = {"rejected": "기각", "candidate": "후보", "validated_detection_only": "탐지력만 검증",
+              "adopted_in_eval": "평가지표 반영"}
     for c in d.get("next_gen") or []:
-        a("| %s | %s | %s | %s |" % (c["what"], c["status"], c["evidence"], c["next"]))
+        a("| %s | %s | %s | %s |" % (c["what"], st_map.get(c["status"], c["status"]),
+                                     c["evidence"], c["next"]))
     a("")
     a("이 표는 매 실행마다 JSON `next_gen` 으로 재생성된다 — 새 공식·개선·기각·독립 검증 결과가 "
       "같은 자리에 누적되고, 다음 회차 연구가 이 상태를 읽고 이어간다.")
