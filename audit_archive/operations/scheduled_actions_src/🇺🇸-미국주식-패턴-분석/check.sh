@@ -34,7 +34,9 @@ UNIVERSE_PATH = STATE_DIR / "us_universe.json"
 FORCE_RUN = os.environ.get("US_FORCE_RUN") == "1"
 TEST_MODE = os.environ.get("US_TEST_MODE") == "1"
 
-TIME_BUDGET_SEC = 38.0
+# 2026-12-02 P1: 순환 몫 보장(ROT_EVERY)으로 오래된 종목의 큰 창을 받기 시작해 회차 총소요가
+#   40→44~51초로 늘었다(실측 18:09·18:17·18:25). 60초 상한 여유를 확보하려고 수집 예산만 2초 줄인다.
+TIME_BUDGET_SEC = 36.0
 FETCH_CAP_DEFAULT = 250      # symbols per run while Yahoo is healthy
 FETCH_CAP_CEILING = 280
 FETCH_CAP_THROTTLED = 90     # after a 429 episode
