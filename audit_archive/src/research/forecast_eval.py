@@ -557,6 +557,11 @@ def m_vs_baseline(rows):
 
 
 # ---------------------------------------------------------------- build
+def _record_kind(r):
+    """origin → 기록 종류: 실시간 훅 = live, 그 외(백필) = backfill."""
+    return "live" if (r.get("origin") == "live_hook") else "backfill"
+
+
 def evaluate(ledger_path=FL.LEDGER_PATH, db_path=FL.REC_DB, bars_path=UP_1M, use_bars=True,
              out_path=None, write=True):
     t0 = time.time()
@@ -637,13 +642,14 @@ def evaluate(ledger_path=FL.LEDGER_PATH, db_path=FL.REC_DB, bars_path=UP_1M, use
         "ledger": {"path": ledger_path, "verified": bool(ver.get("ok")), "count": ver.get("count"),
                    "last_seq": ver.get("last_seq"), "last_hash": ver.get("last_hash"),
                    "error_count": ver.get("error_count", 0), "head_mismatch": ver.get("head_mismatch"),
+                   "by_origin": {}, "by_record_kind": {},
                    "exp_rise_measured": sum(1 for r in rows if r.get("_pred_rise") is not None),
                    "pred_prob_measured": sum(1 for r in rows if r.get("_pred_prob") is not None),
                    "eta_measured": sum(1 for r in rows if r.get("eta_min") is not None)},
         "coverage": {"predictions": len(rows), "scored": len(scored),
                      "scored_with_pred_rise": sum(1 for r in scored if r.get("_pred_rise") is not None),
                      "scored_with_pred_prob": sum(1 for r in scored if r.get("_pred_prob") is not None),
-                     "by_market": {}, "outcome_sources": {}},
+                     "by_market": {}, "outcome_sources": {}, "scored_by_record_kind": {}},
         "metrics": {},
         "notes": [],
     }
@@ -651,6 +657,10 @@ def evaluate(ledger_path=FL.LEDGER_PATH, db_path=FL.REC_DB, bars_path=UP_1M, use
         mk = r.get("market") or "-"
         c = d["coverage"]["by_market"].setdefault(mk, {"predictions": 0, "scored": 0})
         c["predictions"] += 1
+        org = r.get("origin") or "-"
+        d["ledger"]["by_origin"][org] = d["ledger"]["by_origin"].get(org, 0) + 1
+        kind = _record_kind(r)
+        d["ledger"]["by_record_kind"][kind] = d["ledger"]["by_record_kind"].get(kind, 0) + 1
         if r.get("_actual_mfe") is not None:
             c["scored"] += 1
         elif r.get("_unscored_reason"):
@@ -659,6 +669,10 @@ def evaluate(ledger_path=FL.LEDGER_PATH, db_path=FL.REC_DB, bars_path=UP_1M, use
         src = r.get("_outcome_src")
         if src:
             d["coverage"]["outcome_sources"][src] = d["coverage"]["outcome_sources"].get(src, 0) + 1
+        if r.get("_actual_mfe") is not None:
+            kind = _record_kind(r)
+            sb = d["coverage"]["scored_by_record_kind"]
+            sb[kind] = sb.get(kind, 0) + 1
 
     m = d["metrics"]
     m["1_rise_error"] = m_rise_error([(r.get("_pred_rise"), r.get("_actual_mfe")) for r in scored])
@@ -763,6 +777,10 @@ def to_markdown(d):
     L.append("- 생성: %s · 원장 `%s` %d행 · 사슬 %s" % (
         d["generated_at"], os.path.basename(d["ledger"]["path"]), d["ledger"]["count"],
         "PASS" if d["ledger"]["verified"] else "FAIL"))
+    bk = d["ledger"].get("by_record_kind") or {}
+    if bk:
+        L.append("- 기록 종류: 실시간(live) %d행 · 백필(backfill) %d행 — 실시간 0행이면 훅 기록이 막힌 것이다."
+                 % (bk.get("live", 0), bk.get("backfill", 0)))
     L.append("- 판단 구간: %s ~ %s · 예측 %d건 · 채점 %d건" % (
         d["window"]["first_decision"], d["window"]["last_decision"],
         d["coverage"]["predictions"], d["coverage"]["scored"]))

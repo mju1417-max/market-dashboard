@@ -44,6 +44,7 @@
 사용
   python3 research/forecast_ledger.py --verify
   python3 research/forecast_ledger.py --stats
+  python3 research/forecast_ledger.py --import-spool         # 발송 회차 스풀(live_hook) 정본 병합
   python3 research/forecast_ledger.py --backfill            # 기존 rec_live.db 기록분 편입
   python3 research/forecast_ledger.py --backfill --dry-run  # 무엇이 들어갈지만 계산
   python3 research/forecast_ledger.py --selftest            # 네트워크·실데이터 0
@@ -66,6 +67,10 @@ LEDGER_PATH = os.path.join(STATE_DIR, "forecast_immutable_ledger.jsonl")
 HEAD_PATH = os.path.join(STATE_DIR, "forecast_immutable_ledger.head.json")
 ERROR_PATH = os.path.join(STATE_DIR, "forecast_ledger_errors.jsonl")
 REC_DB = os.path.join(WS, "scheduled-actions", "🚀-실시간-추천-발송-연결", "state", "rec_live.db")
+# 예약 check 샌드박스는 자기 state/ 밖이 읽기 전용이라, 발송 회차의 실시간 훅은 **그 액션 state/**에
+#   같은 형식(append-only + 해시 사슬)의 스풀 원장을 쓴다. 이 경로를 정본 원장으로 합쳐 넣는다.
+SPOOL_PATH = os.path.join(WS, "scheduled-actions", "🚀-실시간-추천-발송-연결", "state",
+                          "forecast_immutable_ledger.jsonl")
 SCHEMA = "forecast_immutable_ledger/v1"
 KST = timezone(timedelta(hours=9))
 
@@ -470,6 +475,53 @@ def backfill_rows(db_path=REC_DB, limit=None):
     return rows[:limit] if limit else rows
 
 
+def import_spool(spool_path=None, path=None, head_path=None, dry_run=False) -> dict:
+    """발송 회차 스풀 원장(액션 state/) → 정본 원장 병합.
+
+    왜 필요한가: `check.sh` 샌드박스는 자기 state/ 밖이 읽기 전용이라 실시간 훅이
+    `research/state/forecast_immutable_ledger.jsonl` 에 **쓸 수 없다**(2026-12-02 실측: 정본 1,476행이
+    전부 origin=backfill, live_hook 0행). 그래서 훅은 액션 state/ 에 같은 형식으로 쓰고,
+    이 함수가 사슬을 검증한 뒤 **새 행만** 정본 끝에 덧붙인다(forecast_id 멱등).
+
+    · origin 은 스풀 값을 그대로 살린다 → 실시간(live_hook)과 백필(backfill) 분리 집계가 유지된다.
+    · 정본을 먼저 넣으면 백필이 같은 forecast_id 를 건너뛰므로, **스풀을 백필보다 먼저** 돌린다.
+    """
+    sp = spool_path or SPOOL_PATH
+    path, head_path = default_paths(path, head_path)
+    out = {"spool": sp, "spool_exists": os.path.exists(sp), "spool_rows": 0,
+           "spool_verified": None, "added": 0, "duplicate": 0, "dest": path}
+    if not out["spool_exists"]:
+        out["note"] = "스풀 없음(아직 실시간 훅이 쓴 행이 없다)"
+        return out
+    ver = verify_chain(sp)
+    out["spool_verified"] = bool(ver.get("ok"))
+    out["spool_count"] = ver.get("count")
+    rows = [r for _, r in iter_records(sp) if "_broken" not in r and r.get("forecast_id")]
+    out["spool_rows"] = len(rows)
+    if not ver.get("ok"):
+        out["note"] = ("스풀 사슬 검증 실패 — 병합하지 않는다: %s"
+                       % json.dumps(ver.get("errors", [])[:2], ensure_ascii=False))
+        return out
+    have = load_ids(path)
+    fresh = []
+    for r in rows:
+        if r.get("forecast_id") in have or r.get("forecast_id") in {x.get("forecast_id") for x in fresh}:
+            out["duplicate"] += 1
+            continue
+        r = dict(r)
+        r.setdefault("origin", "live_hook")
+        fresh.append(r)
+    if dry_run:
+        out["would_add"] = len(fresh)
+        return out
+    if fresh:
+        res = record_many(fresh, path, head_path)
+        out["added"] = res.get("added", 0)
+        out["duplicate"] += res.get("duplicate", 0)
+    out["verify"] = verify_chain(path)
+    return out
+
+
 # ---------------------------------------------------------------- stats / cli
 def stats(path=None) -> dict:
     out = {"count": 0, "origin": {}, "market": {}, "stage": {}, "measured": {},
@@ -536,6 +588,21 @@ def selftest() -> int:
         chk("훅: 쓰기 실패해도 예외 없음", res is None)
         chk("훅 실패는 오류 파일에만 남는다",
             os.path.exists(os.environ["FORECAST_LEDGER_ERROR_PATH"]))
+        # 스풀 병합 — 실시간 훅이 액션 state/ 에 쓴 원장을 정본으로 옮긴다(멱등·origin 보존).
+        spool = os.path.join(td, "spool.jsonl")
+        s1 = build_record(rec_id="live1", market="UP", symbol="KRW-Y", decision_ts=3000,
+                          horizon_sec=3600, exp_rise_pct=2.0, pred_prob=0.5)
+        s2 = build_record(rec_id="abc", market="UP", symbol="KRW-X", decision_ts=1000,
+                          horizon_sec=3600, exp_rise_pct=1.5, pred_prob=0.42)   # 정본과 중복
+        record_many([s1, s2], spool)
+        res = import_spool(spool, p, h)
+        chk("스풀 병합: 신규 1·중복 1", res["added"] == 1 and res["duplicate"] == 1, str(res))
+        chk("스풀 병합 후 사슬 정상", verify_chain(p, h)["ok"])
+        origins = {}
+        for _, r in iter_records(p):
+            origins[r.get("origin")] = origins.get(r.get("origin"), 0) + 1
+        chk("스풀 병합: origin=live_hook 보존", origins.get("live_hook") == 2, str(origins))
+        chk("스풀 재병합: 멱등(추가 0)", import_spool(spool, p, h)["added"] == 0)
         chk("기본 경로가 환경변수를 따른다",
             default_paths()[0] == os.environ["FORECAST_LEDGER_PATH"])
     for k, v in saved_env.items():
@@ -552,6 +619,8 @@ def main(argv=None) -> int:
     ap.add_argument("--verify", action="store_true")
     ap.add_argument("--stats", action="store_true")
     ap.add_argument("--backfill", action="store_true")
+    ap.add_argument("--import-spool", nargs="?", const=SPOOL_PATH, default=None,
+                    help="발송 회차 스풀 원장(기본: 🚀-실시간-추천-발송-연결/state/)을 정본에 병합")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--db", default=REC_DB)
@@ -560,6 +629,10 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     if a.selftest:
         return selftest()
+    if a.import_spool:
+        res = import_spool(a.import_spool, a.path, dry_run=a.dry_run)
+        print(json.dumps(res, ensure_ascii=False, indent=1))
+        return 0 if (res.get("spool_verified") in (True, None)) else 1
     if a.backfill:
         rows = backfill_rows(a.db)
         a.path = a.path or default_paths()[0]

@@ -699,6 +699,15 @@ try:
     yahoo_window = 0
     yahoo_full = 0
     yahoo_429 = 0
+    # 2026-12-02 P0: 회차당 방문이 9~13종목으로 떨어진 원인은 **쓰기 잠금 대기**였다(실측·재현:
+    #   연구 엔진이 kr_1m.db 를 길게 읽는 동안 rollback journal 은 쓰기를 막고, 종목마다 commit 하면
+    #   commit 마다 3초씩 기다린다 → 9종목×3초=27초로 예산이 끝났다). 커밋을 3종목 단위로 묶어
+    #   대기 횟수를 1/3로 줄이고, 대기 시간을 회차 통계(state/scan_coverage_round.json)에 남긴다.
+    #   실패 시 데이터 손실은 최대 3종목(다음 회차가 같은 창을 다시 받는다).
+    COMMIT_EVERY = 3
+    pending_writes = 0
+    pending_visits = []
+    commit_wait_s = 0.0
 
     def parse_yahoo_rows(ysym, ydata):
         rows = []
@@ -786,8 +795,18 @@ try:
                      status='ok', error_msg=NULL, candles_saved=excluded.candles_saved""",
                 (ysym, info["name"], info["market"], now.isoformat(), cnt),
             )
-            conn.commit()
             visit_ok = True
+            pending_writes += 1
+            pending_visits.append((ysym, code))
+            if pending_writes >= COMMIT_EVERY:
+                t_commit = time.monotonic()
+                conn.commit()
+                commit_wait_s += time.monotonic() - t_commit
+                pending_writes = 0
+                for _ys, _c in pending_visits:
+                    round_visited.append(_ys)
+                    last_visit[_c] = int(time.time())
+                pending_visits.clear()
             if ysym in q_entries and _q_release(ysym):   # 94차: 재시도 성공 → 격리 해제
                 q_released += 1
         except Exception as ce:
@@ -838,10 +857,7 @@ try:
             if processed % len(rotation_codes) == 0:
                 cycles += 1
         idx = processed % len(rotation_codes)
-        if visit_ok:
-            # 성공한 방문만 원장에 적는다 → 실패 종목은 '가장 오래된' 자리에 남아 다음 회차에 다시 맨 앞에서 재시도된다.
-            round_visited.append(ysym)
-            last_visit[code] = int(time.time())   # 열쇠는 유니버스 코드(ysym 아님) — rotation_codes 와 같은 단위
+        # 방문 원장(last_visit)·round_visited 는 **커밋된 종목만** 적는다(배치 커밋과 정합).
         # 부분 저장(회차 도중 상한에 잘려도 처리 위치·방문 원장을 잃지 않게)
         _el = time.monotonic() - START_MONO
         if _el - _last_flush >= CURSOR_FLUSH_SEC:
@@ -865,6 +881,16 @@ try:
             except Exception:
                 pass
         time.sleep(yahoo_pause)
+
+    if pending_writes:
+        t_commit = time.monotonic()
+        conn.commit()
+        commit_wait_s += time.monotonic() - t_commit
+        pending_writes = 0
+    for _ys, _c in pending_visits:
+        round_visited.append(_ys)
+        last_visit[_c] = int(time.time())
+    pending_visits.clear()
 
     db_tot, db_syms = conn.execute("SELECT COALESCE(SUM(candles_saved), 0), COUNT(CASE WHEN candles_saved > 0 THEN 1 END) FROM fetch_log").fetchone()
 
@@ -1012,7 +1038,9 @@ try:
                       "rotation": processed, "errors": errors,
                       "yahoo_requests": yahoo_requests, "yahoo_429": yahoo_429,
                       "naver_symbols": naver_syms, "naver_seconds": naver_sec,
-                      "t_universe_s": t_universe_s, "t_after_naver_s": t_after_naver_s},
+                      "t_universe_s": t_universe_s, "t_after_naver_s": t_after_naver_s,
+                      "commit_every": COMMIT_EVERY, "commit_wait_s": round(commit_wait_s, 2),
+                      "rotation_s": round(time.monotonic() - START_MONO - t_after_naver_s, 1)},
             "budget_s": TIME_BUDGET_SEC,
             "elapsed_s": round(time.monotonic() - START_MONO, 1),
             "source": "scheduled-actions/🇰🇷-한국주식-패턴-분석/check.sh",

@@ -262,6 +262,19 @@ def ensure_schema(con):
 
 
 # ─────────────────────────────────────────────────────── 시장 1분봉(읽기 전용)
+def symbol_variants(market, symbol):
+    """1분봉 DB 조회용 심볼 변형(우선순위 순).
+
+    KR: 유니버스·추천 원장은 6자리 코드(`005930`), 1분봉 DB는 야후식 접미사(`005930.KS`/`.KQ`)를
+    쓴다. 2026-12-02 실측: 접미사 없이 조회하면 KR 은 **항상 0행**이라 Shadow 채점이 전부
+    PENDING(지평 경과 41건)으로 남아 UP 채점 대기열까지 막았다. 두 표기를 모두 시도한다.
+    """
+    s = str(symbol)
+    if market == "KR" and "." not in s:
+        return [s + ".KS", s + ".KQ", s]
+    return [s]
+
+
 class Bars:
     """시장별 1분봉 DB 읽기 전용 접근자(연결 캐시)."""
 
@@ -299,11 +312,15 @@ class Bars:
                   else (utc_iso(start_ep), utc_iso(end_ep)))
         try:
             out = []
-            for ts, o, h, l, cl in c.execute(
-                    "SELECT ts_utc, open, high, low, close FROM candles_1m WHERE %s=? AND ts_utc>=? "
-                    "AND ts_utc<=? ORDER BY ts_utc" % key, (str(symbol), lo, hi)):
-                ep = int(ts) if isinstance(ts, (int, float)) else parse_ts(str(ts) + "+00:00")
-                out.append((ep, o, h, l, cl))
+            for cand in symbol_variants(market, symbol):
+                out = []
+                for ts, o, h, l, cl in c.execute(
+                        "SELECT ts_utc, open, high, low, close FROM candles_1m WHERE %s=? AND ts_utc>=? "
+                        "AND ts_utc<=? ORDER BY ts_utc" % key, (cand, lo, hi)):
+                    ep = int(ts) if isinstance(ts, (int, float)) else parse_ts(str(ts) + "+00:00")
+                    out.append((ep, o, h, l, cl))
+                if out:
+                    break
             return out
         except Exception:
             return []
@@ -317,12 +334,14 @@ class Bars:
         if not TS_INT.get(market):
             hi = utc_iso(hi)
         try:
-            row = c.execute("SELECT close, ts_utc FROM candles_1m WHERE %s=? AND ts_utc<=? "
-                            "ORDER BY ts_utc DESC LIMIT 1" % key, (str(symbol), hi)).fetchone()
-            if not row:
-                return None
-            ep = int(row[1]) if isinstance(row[1], (int, float)) else parse_ts(str(row[1]) + "+00:00")
-            return float(row[0]), ep
+            for cand in symbol_variants(market, symbol):
+                row = c.execute("SELECT close, ts_utc FROM candles_1m WHERE %s=? AND ts_utc<=? "
+                                "ORDER BY ts_utc DESC LIMIT 1" % key, (cand, hi)).fetchone()
+                if row:
+                    ep = (int(row[1]) if isinstance(row[1], (int, float))
+                          else parse_ts(str(row[1]) + "+00:00"))
+                    return float(row[0]), ep
+            return None
         except Exception:
             return None
 

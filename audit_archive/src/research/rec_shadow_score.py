@@ -40,8 +40,18 @@ def _score_row(con, row, bars, now):
     h = int(row["horizon_sec"])
     rows = bars.rows(mkt, sym, j0, j0 + h)
     if len(rows) < 2:
-        # 지평이 오래 지났는데 봉이 전혀 없으면 영구 대기 대신 SKIPPED 로 닫는다(사유 기록).
+        # 2026-12-02 P0: **그 종목의 1분봉이 아예 없는 경우**(수집기가 본 적 없음·심볼 표기 불일치)는
+        #   하루를 더 기다리지 않고 지금 닫는다. 종전에는 41건이 '지평+1일'까지 PENDING 으로 남아
+        #   회당 상한(10건)을 차지해 **다른 시장(UP) 채점까지 막았다**(실측: 지평 경과 PENDING 245건).
+        #   봉은 있는데 그 창만 비었으면(자료 공백) 종전대로 지평+1일 뒤 SKIPPED 로 닫는다.
+        if bars.last_close(mkt, sym) is None:
+            con.execute("UPDATE shadow_handoff SET state='SKIPPED', scored_at=?, score_basis='no_bar_coverage',"
+                        " score_note=? WHERE rec_id=? AND state='PENDING'",
+                        (R.iso(now), "%s %s 1분봉 없음(수집 이력 0 또는 심볼 표기 불일치)" % (mkt, sym), rid))
+            con.commit()
+            return dict(rec_id=rid, result="SKIPPED", n_bars=0, basis="no_bar_coverage")
         if now > j0 + h + 86400:
+            # 지평이 오래 지났는데 봉이 전혀 없으면 영구 대기 대신 SKIPPED 로 닫는다(사유 기록).
             con.execute("UPDATE shadow_handoff SET state='SKIPPED', scored_at=?, score_basis='no_bars',"
                         " score_note=? WHERE rec_id=? AND state='PENDING'",
                         (R.iso(now), "지평 구간 1분봉 없음(자료 공백)", rid))
@@ -66,11 +76,22 @@ def _score_row(con, row, bars, now):
 
 
 def score_pass(con, *, bars=None, now=None, limit=25, scope=None, verbose=False):
+    """지평이 지난 Shadow 행을 채점한다.
+
+    2026-12-02 P0: 상한(limit)은 '**종결(SCORED/SKIPPED)한 건수**'로 센다. 종전에는 조회 상한이
+    곧 작업 상한이라, 그 창(window)에 봉이 없는 PENDING 행이 앞자리를 차지하면 회차마다 같은
+    행만 다시 보고 끝나 **뒤의 채점 가능한 행이 영구히 밀렸다**(실측: 지평 경과 PENDING 245건 중
+    UP 204건 미채점). 후보를 넓게 읽고 종결 건수로 멈춘다.
+    """
     now = int(now or time.time())
     bars = bars or L.Bars()
-    rows = R.pending_shadow_handoff(con, now=now, limit=limit, scope=scope)
-    out = dict(checked=len(rows), scored=0, skipped=0, pending=0, details=[])
+    rows = R.pending_shadow_handoff(con, now=now, limit=max(limit * 8, limit + 40), scope=scope)
+    out = dict(checked=0, scored=0, skipped=0, pending=0, details=[])
+    done = 0
     for row in rows:
+        if done >= limit:
+            break
+        out["checked"] += 1
         try:
             r = _score_row(con, row, bars, now)
         except Exception as exc:            # 채점 실패는 원장을 깨지 않는다
@@ -79,6 +100,8 @@ def score_pass(con, *, bars=None, now=None, limit=25, scope=None, verbose=False)
         key = {"SCORED": "scored", "SKIPPED": "skipped", "PENDING": "pending"}.get(r["result"])
         if key:
             out[key] += 1
+        if r["result"] in ("SCORED", "SKIPPED"):
+            done += 1
         if verbose:
             print(" ", r)
     return out
