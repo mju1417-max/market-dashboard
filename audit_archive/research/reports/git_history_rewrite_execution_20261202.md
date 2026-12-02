@@ -64,8 +64,17 @@
 ## 6. 최종 원격 이력 재스캔
 
 - 원격에서 **새로 클론**(HEAD `84f2e3d4`)해 전 오브젝트 스캔: blob 12,024개 · **PII 0건**
+- 이후 게시 3회(실행 기록·계획서 상태 갱신 포함) 뒤 **다시 새로 클론**(HEAD `481664e8` · 6,677커밋)해
+  재스캔: blob 12,314개 · **PII 0건** (`exec_20261202/final_remote_scan_20261202.json`)
 - 기존 노출 blob 4개(`112ffe78`·`675e41e0`·`93fe18a6`·`af7f5736`)는 원격 클론에 **존재하지 않음**
 - `origin/main` 트리 파일 전체 리터럴 0건
+
+### 로컬 클론 잔여 객체 정리
+
+로컬 클론 5개는 재작성 전 이력을 이미 fetch해 두어 **unreachable 객체로 PII blob 4개를 여전히 보관**하고
+있었다(reflog가 gc 보존을 유도). `git reflog expire --expire=now --all && git gc --prune=now`를 5개
+클론(`audit_sync/md_clone`·`dashboard-repo`·`tmp/md_repo`·`.tmp_md_latest`·`.p88_tb_repo`)에 실행해
+전부 제거(4개 blob `cat-file` 불가, md_clone 전 오브젝트 스캔 0건).
 
 ## 7. 남는 사항·주의
 

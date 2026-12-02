@@ -90,14 +90,28 @@
   "pre_rewrite_sync": {"run_id": "20261202T151134-92a5d5", "rc": 0, "remote": "PASS"}
  },
  "final_remote_scan": {
-  "method": "GitHub에서 새로 clone(HEAD 84f2e3d46818aa5ae09d03194b166fb370e3c671) 후 전 오브젝트 스캔",
-  "blobs": 12024,
+  "measured_at_kst": "2026-12-02T15:56",
+  "method": "GitHub에서 새로 clone(HEAD 481664e8) 후 전 오브젝트 스캔",
+  "remote_head": "481664e83cca7e14e28fc05b6a73908dbcd2c35f",
+  "commits": 6677,
+  "blobs": 12314,
   "blobs_with_pii": 0,
   "pii_hits": 0,
   "old_pii_blobs_present": 0,
   "head_tree_pii_hits": 0,
   "verdict": "PASS"
  },
+ "local_clone_object_purge": {
+  "why": "로컬 클론들이 재작성 전 이력을 fetch해 두어 unreachable 객체로 PII blob 4개를 들고 있었다(reflog가 gc 보존을 유도)",
+  "action": "git reflog expire --expire=now --all && git gc --prune=now (5개 클론)",
+  "result": "5개 클론 모두 PII blob 4개 cat-file 불가·전 오브젝트 스캔 0건 (audit_sync/md_clone 12,312 blob 기준)",
+  "clones": ["audit_sync/md_clone", "dashboard-repo", "tmp/md_repo", ".tmp_md_latest", ".p88_tb_repo"]
+ },
+ "audit_archive_publishes_after_rewrite": [
+  {"run_id": "20261202T153105-32c6bf", "rc": 0, "remote": "PASS", "content": "post-rewrite resync test"},
+  {"run_id": "20261202T153914-dd08ed", "rc": 0, "remote": "PASS", "content": "git history rewrite execution record (option A)"},
+  {"run_id": "20261202T154928-809ead", "rc": 0, "remote": "PASS", "content": "git history plan status -> executed"}
+ ],
  "residual_risk": [
   "GitHub 캐시/이벤트 페이지에 과거 커밋 직링크가 일정 시간 남을 수 있음(이력 접근은 불가)",
   "작업 전 저장소를 클론한 제3자 사본은 소멸하지 않음"
