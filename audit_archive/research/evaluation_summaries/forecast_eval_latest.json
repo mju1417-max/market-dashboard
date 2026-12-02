@@ -1,41 +1,42 @@
 {
  "schema": "forecast_eval/v1",
- "generated_at": "2026-12-02T20:10:07",
+ "generated_at": "2026-12-03T04:05:47",
  "window": {
   "first_decision": "2026-11-26T14:27:46",
-  "last_decision": "2026-12-02T18:03:37"
+  "last_decision": "2026-12-03T03:48:32"
  },
  "ledger": {
   "path": "<WORKSPACE>/research/state/forecast_immutable_ledger.jsonl",
   "verified": true,
-  "count": 1725,
-  "last_seq": 1725,
-  "last_hash": "7634889f3b20f2d76e26692bdfee651bab18cd06656b0e66e9a391bf835443bd",
+  "count": 1897,
+  "last_seq": 1897,
+  "last_hash": "6c59ac42ff58c6343c1be8a04ed9a44c310dcdaa110f576dc3da1eb7fa59d0ea",
   "error_count": 0,
   "head_mismatch": null,
   "by_origin": {
    "backfill": 1712,
-   "live_hook": 13
+   "live_hook": 185
   },
   "by_record_kind": {
    "backfill": 1712,
-   "live": 13
+   "live": 185
   },
-  "exp_rise_measured": 1530,
-  "pred_prob_measured": 1029,
+  "exp_rise_measured": 1702,
+  "pred_prob_measured": 1201,
   "eta_measured": 0
  },
  "coverage": {
-  "predictions": 1725,
-  "scored": 1612,
-  "scored_with_pred_rise": 1525,
-  "scored_with_pred_prob": 1024,
+  "predictions": 1897,
+  "scored": 1773,
+  "scored_with_pred_rise": 1686,
+  "scored_with_pred_prob": 1185,
   "by_market": {
    "UP": {
-    "predictions": 1605,
-    "scored": 1600,
+    "predictions": 1777,
+    "scored": 1761,
     "unscored_reason": {
-     "shadow_handoff 상태=SKIPPED(채점 전)": 5
+     "shadow_handoff 상태=SKIPPED(채점 전)": 5,
+     "shadow_handoff 상태=PENDING(채점 전)": 11
     }
    },
    "KR": {
@@ -48,34 +49,35 @@
    }
   },
   "outcome_sources": {
-   "shadow_handoff": 1612
+   "shadow_handoff": 1773
   },
   "scored_by_record_kind": {
    "backfill": 1599,
-   "live": 13
+   "live": 174
   },
   "overdue_pending": {
-   "KR": 37
+   "KR": 37,
+   "UP": 1
   }
  },
  "metrics": {
   "1_rise_error": {
    "state": "measured",
-   "n": 1525,
-   "mae_pct": 1.0635,
-   "rmse_pct": 2.2708,
-   "bias_pct": -0.357,
-   "median_ae_pct": 0.6208,
-   "pred_mean_pct": 1.1035,
-   "actual_mean_pct": 1.4604,
-   "actual_p90_pct": 2.9126,
+   "n": 1686,
+   "mae_pct": 1.0789,
+   "rmse_pct": 2.2604,
+   "bias_pct": -0.3536,
+   "median_ae_pct": 0.6297,
+   "pred_mean_pct": 1.1205,
+   "actual_mean_pct": 1.4741,
+   "actual_p90_pct": 2.9787,
    "note": "실제값=shadow_handoff.max_pct(같은 지평 MFE). 예상 상승률은 '고점 중앙값' 예측이라 개별 실현 최고치와의 오차는 구조적으로 크다(분포 폭)."
   },
   "2_target_hit": {
    "state": "measured",
-   "n": 1612,
-   "hit_rate": 0.1017,
-   "miss_rate": 0.8983,
+   "n": 1773,
+   "hit_rate": 0.1043,
+   "miss_rate": 0.8957,
    "target_pct_median": 3.0,
    "by_pred_prob": {
     "p>=0.5": {
@@ -83,50 +85,50 @@
      "hit_rate": 0.0252
     },
     "p<0.5": {
-     "n": 1453,
-     "hit_rate": 0.1101
+     "n": 1614,
+     "hit_rate": 0.1121
     },
     "note": "pred_prob 는 '비용차감 승률'이라 목표 도달률과 방향이 다를 수 있다(고승률 버킷 = 변동 작은 소폭 상승)."
    }
   },
   "3_calibration_brier": {
    "state": "measured",
-   "n": 1024,
-   "brier": 0.2693,
-   "brier_baseline": 0.2494,
-   "brier_skill": -0.0797,
-   "base_rate": 0.5244,
-   "pred_mean": 0.4046,
-   "ece": 0.12,
-   "mce": 0.8148,
+   "n": 1185,
+   "brier": 0.2724,
+   "brier_baseline": 0.2495,
+   "brier_skill": -0.0914,
+   "base_rate": 0.5215,
+   "pred_mean": 0.393,
+   "ece": 0.1287,
+   "mce": 0.8159,
    "bins": [
     {
      "range": "0.1-0.2",
-     "n": 4,
-     "pred_mean": 0.1852,
+     "n": 6,
+     "pred_mean": 0.1841,
      "observed": 1.0,
-     "gap": 0.8148
+     "gap": 0.8159
     },
     {
      "range": "0.2-0.3",
-     "n": 91,
-     "pred_mean": 0.2625,
-     "observed": 0.4615,
-     "gap": 0.199
+     "n": 127,
+     "pred_mean": 0.2595,
+     "observed": 0.4882,
+     "gap": 0.2287
     },
     {
      "range": "0.3-0.4",
-     "n": 404,
-     "pred_mean": 0.3565,
-     "observed": 0.5347,
-     "gap": 0.1781
+     "n": 521,
+     "pred_mean": 0.3521,
+     "observed": 0.524,
+     "gap": 0.1719
     },
     {
      "range": "0.4-0.5",
-     "n": 366,
-     "pred_mean": 0.4396,
-     "observed": 0.5164,
-     "gap": 0.0768
+     "n": 372,
+     "pred_mean": 0.4395,
+     "observed": 0.5134,
+     "gap": 0.074
     },
     {
      "range": "0.5-0.6",
@@ -143,35 +145,35 @@
      "gap": 0.34
     }
    ],
-   "auc": 0.5045,
+   "auc": 0.5021,
    "note": "예측확률=발송 본문 pred_prob(조건 버킷 전진 **비용차감 승률**), 정답=같은 지평 비용차감 순손익>0."
   },
   "3b_pred_prob_vs_target_hit": {
    "state": "measured",
-   "n": 1024,
-   "brier": 0.1946,
-   "base_rate_target_hit": 0.1025,
-   "pred_mean": 0.4046,
-   "auc": 0.4098,
+   "n": 1185,
+   "brier": 0.1885,
+   "base_rate_target_hit": 0.1063,
+   "pred_mean": 0.393,
+   "auc": 0.422,
    "note": "pred_prob 정의(비용차감 승률)와 목표 도달률은 다른 사건이다 — 두 값을 섞어 '보정 오차'로 해석하면 안 된다. 문안 용어('상승 예측 확률') 정합성 점검용."
   },
   "4_capture": {
    "state": "measured",
-   "n_events": 1320,
-   "captured": 22,
-   "missed": 1298,
-   "capture_rate": 0.0167,
-   "miss_rate": 0.9833,
-   "lead_sec_median": 1728.5,
+   "n_events": 1458,
+   "captured": 25,
+   "missed": 1433,
+   "capture_rate": 0.0171,
+   "miss_rate": 0.9829,
+   "lead_sec_median": 1755.0,
    "strict": {
-    "captured": 20,
-    "capture_rate": 0.0152,
-    "lead_sec_median": 1777.0,
+    "captured": 23,
+    "capture_rate": 0.0158,
+    "lead_sec_median": 1799.0,
     "definition": "급등 시작 시각 이전(lead>0)에 같은 종목 예측이 원장에 있었던 사건"
    },
    "in_progress": {
     "captured": 2,
-    "capture_rate": 0.0015,
+    "capture_rate": 0.0014,
     "definition": "급등 시작 뒤 0~300초 사이에 처음 예측이 들어온 사건"
    },
    "window": {
@@ -192,19 +194,19 @@
      "in_progress_lag_sec_median": null
     },
     "UP": {
-     "n": 167,
-     "captured": 22,
-     "capture_rate": 0.1317,
-     "lead_sec_median": 1728.5,
-     "strict": 20,
-     "strict_rate": 0.1198,
-     "strict_lead_sec_median": 1777.0,
+     "n": 193,
+     "captured": 25,
+     "capture_rate": 0.1295,
+     "lead_sec_median": 1755.0,
+     "strict": 23,
+     "strict_rate": 0.1192,
+     "strict_lead_sec_median": 1799.0,
      "in_progress": 2,
-     "in_progress_rate": 0.012,
+     "in_progress_rate": 0.0104,
      "in_progress_lag_sec_median": 93.5
     },
     "US": {
-     "n": 393,
+     "n": 505,
      "captured": 0,
      "capture_rate": 0.0,
      "lead_sec_median": null,
@@ -217,24 +219,24 @@
     }
    },
    "watchlist": {
-    "n_events": 191,
-    "captured": 22,
-    "capture_rate": 0.1152,
-    "strict": 20,
-    "strict_rate": 0.1047,
+    "n_events": 219,
+    "captured": 25,
+    "capture_rate": 0.1142,
+    "strict": 23,
+    "strict_rate": 0.105,
     "in_progress": 2,
-    "in_progress_rate": 0.0105,
-    "strict_lead_sec_median": 1777.0,
+    "in_progress_rate": 0.0091,
+    "strict_lead_sec_median": 1799.0,
     "by_market": {
      "UP": {
-      "n": 165,
-      "captured": 22,
-      "strict": 20,
+      "n": 193,
+      "captured": 25,
+      "strict": 23,
       "in_progress": 2,
-      "capture_rate": 0.1333,
-      "strict_rate": 0.1212,
-      "in_progress_rate": 0.0121,
-      "strict_lead_sec_median": 1777.0
+      "capture_rate": 0.1295,
+      "strict_rate": 0.1192,
+      "in_progress_rate": 0.0104,
+      "strict_lead_sec_median": 1799.0
      },
      "KR": {
       "n": 26,
@@ -263,37 +265,37 @@
      {
       "market": "UP",
       "class": "발송 지연",
-      "n": 17,
+      "n": 20,
       "from": "2026-11-25T09:53:36",
-      "to": "2026-12-02T10:38:42"
+      "to": "2026-12-03T02:08:31"
      },
      {
       "market": "UP",
       "class": "수집 지연",
-      "n": 65,
+      "n": 72,
       "from": "2026-11-28T10:25:46",
-      "to": "2026-12-02T19:33:20"
+      "to": "2026-12-03T02:58:24"
      },
      {
       "market": "UP",
       "class": "종목 선택",
-      "n": 148,
+      "n": 151,
       "from": "2026-11-24T08:33:42",
-      "to": "2026-12-02T17:18:21"
+      "to": "2026-12-02T23:18:06"
      },
      {
       "market": "US",
       "class": "수집 지연",
-      "n": 552,
+      "n": 633,
       "from": "2026-11-24T08:33:44",
-      "to": "2026-12-02T19:29:10"
+      "to": "2026-12-03T03:44:37"
      },
      {
       "market": "US",
       "class": "종목 선택",
-      "n": 490,
+      "n": 508,
       "from": "2026-11-24T07:53:59",
-      "to": "2026-12-02T08:29:15"
+      "to": "2026-12-03T02:04:50"
      }
     ]
    }
@@ -304,14 +306,14 @@
    "eta_pred_median_min": null,
    "target_reach": {
     "state": "measured",
-    "n": 76,
-    "median_min": 29.0,
-    "mean_min": 28.4
+    "n": 92,
+    "median_min": 27.5,
+    "mean_min": 27.7
    },
    "max_reach": {
     "state": "measured",
-    "n": 677,
-    "median_min": 13.0
+    "n": 771,
+    "median_min": 12.0
    },
    "eta_error": {
     "state": "unmeasured",
@@ -323,75 +325,75 @@
    "state": "measured",
    "up_1m_first_fillable": {
     "state": "measured",
-    "n": 847,
+    "n": 941,
     "basis": "업비트 1분봉 첫 체결가(판단 뒤 첫 봉 시가)",
-    "mean_pct": -0.3149,
-    "mean_trim5_pct": -0.4327,
-    "median_pct": -0.3832,
+    "mean_pct": -0.3248,
+    "mean_trim5_pct": -0.4392,
+    "median_pct": -0.4179,
     "p05_pct": -2.2,
     "p25_pct": -2.2,
-    "p75_pct": 0.5092,
-    "win_rate": 0.3766,
-    "sum_pct": -266.7,
-    "fill_delay_sec_median": 26.0
+    "p75_pct": 0.4993,
+    "win_rate": 0.3688,
+    "sum_pct": -305.6,
+    "fill_delay_sec_median": 27.0
    },
    "ledger_entry_ref": {
     "state": "measured",
-    "n": 1612,
+    "n": 1773,
     "basis": "원장 진입 기준가(shadow_handoff.entry_ref)",
-    "mean_pct": 0.0961,
-    "mean_trim5_pct": 0.0126,
-    "median_pct": 0.0446,
+    "mean_pct": 0.0949,
+    "mean_trim5_pct": 0.0169,
+    "median_pct": 0.0433,
     "p05_pct": -2.2,
-    "p25_pct": -0.8173,
-    "p75_pct": 0.7967,
-    "win_rate": 0.5161,
-    "sum_pct": 154.8,
+    "p25_pct": -0.8154,
+    "p75_pct": 0.8,
+    "win_rate": 0.5149,
+    "sum_pct": 168.3,
     "fill_delay_sec_median": null
    },
    "rule": "진입=집행 가능가, 청산=손절 우선(-2%p) → 목표(+3%p) → 만기 종가(shadow_handoff 의 target/stop), 비용=원장 cost_bp(없으면 시장 기본 {'UP': 20.0, 'KR': 25.0, 'US': 15.0})",
    "excluded": {
     "note": "1분봉이 희박하거나 체결 지연이 300초를 넘는 표본은 재생 불가로 제외(손실로 계상하지 않음)",
-    "replay_ok": 847,
-    "skipped": 753,
+    "replay_ok": 941,
+    "skipped": 820,
     "reasons": {
-     "봉 희박(<30봉)": 656,
-     "판단 이후 1분봉 없음": 85,
+     "봉 희박(<30봉)": 713,
+     "판단 이후 1분봉 없음": 95,
      "체결 지연(>300초)": 12
     },
     "ledger_ref_of_skipped": {
-     "n": 753,
-     "mean_pct": 0.2789,
-     "median_pct": 0.2367,
-     "win_rate": 0.6016,
+     "n": 820,
+     "mean_pct": 0.2912,
+     "median_pct": 0.263,
+     "win_rate": 0.6061,
      "note": "재생 제외 표본의 기준가 순손익 — 집행가 성과가 아니라 참고값(대체 금지)"
     }
    },
    "paired_fillable_vs_entry_ref": {
     "state": "measured",
-    "n": 847,
-    "mean_diff_pct": -0.2315,
+    "n": 941,
+    "mean_diff_pct": -0.2335,
     "median_diff_pct": 0.0,
     "p25_diff_pct": -0.4986,
     "p75_diff_pct": 0.0,
-    "fill_better_rate": 0.2574,
-    "px_gap_median_pct": 0.1445,
+    "fill_better_rate": 0.2529,
+    "px_gap_median_pct": 0.1441,
     "by_delay": {
      "0-5초": {
-      "n": 65,
-      "mean_diff_pct": -0.3363
+      "n": 75,
+      "mean_diff_pct": -0.3196
      },
      "5-30초": {
-      "n": 399,
-      "mean_diff_pct": -0.2541
+      "n": 433,
+      "mean_diff_pct": -0.2292
      },
      "30-120초": {
-      "n": 324,
-      "mean_diff_pct": -0.1564
+      "n": 366,
+      "mean_diff_pct": -0.203
      },
      "120-300초": {
-      "n": 59,
-      "mean_diff_pct": -0.3748
+      "n": 67,
+      "mean_diff_pct": -0.3308
      }
     },
     "note": "같은 표본(재생 가능 836건)에서 기준가(entry_ref) 순손익과 집행가(first_fillable) 순손익의 짝차이. diff = 집행가 − 기준가."
@@ -400,25 +402,25 @@
   "7_vs_baseline": {
    "rise_mae": {
     "state": "measured",
-    "n": 1519,
-    "mae_model_pct": 1.0632,
-    "mae_baseline_pct": 1.0588,
-    "skill": -0.0042,
+    "n": 1680,
+    "mae_model_pct": 1.0787,
+    "mae_baseline_pct": 1.0679,
+    "skill": -0.0101,
     "baseline": "같은 전략·시장의 직전 예측(원장) 이동중앙값"
    },
    "prob_brier": {
     "state": "measured",
-    "n": 1018,
-    "brier_model": 0.2694,
+    "n": 1179,
+    "brier_model": 0.2724,
     "brier_baseline": 0.2507,
-    "skill": -0.0743,
+    "skill": -0.0866,
     "baseline": "같은 전략·시장의 직전 실측 비용차감 승률(원장, 인과)"
    },
    "state": "measured"
   }
  },
  "notes": [
-  "채점 지연 의심 — 지평이 지난 뒤에도 PENDING 인 채점 행: {\"KR\": 37} (해당 예측은 평가 표본에서 빠져 있다)"
+  "채점 지연 의심 — 지평이 지난 뒤에도 PENDING 인 채점 행: {\"KR\": 37, \"UP\": 1} (해당 예측은 평가 표본에서 빠져 있다)"
  ],
- "elapsed_sec": 24.36
+ "elapsed_sec": 4.63
 }

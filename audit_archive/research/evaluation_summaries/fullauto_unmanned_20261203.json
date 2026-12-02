@@ -1,0 +1,803 @@
+{
+ "schema": "fullauto.evidence/1",
+ "request": "GPT-PICKLE-FULLAUTO-20261202-01",
+ "ack_row": "PICKLE-ACK-20261203-02",
+ "generated_at": "2026-12-03T00:45:00+09:00",
+ "ai_calls": 0,
+ "boundaries": {
+  "live_enabled": false,
+  "operating_db_writes": 0,
+  "operating_scripts_changed": 0,
+  "new_scheduled_actions_registered": 0,
+  "active_actions": 22,
+  "check_actions_cap": 20
+ },
+ "demos": {
+  "01_unit_integration": {
+   "result": "PASS 35/35",
+   "runtime_s": "9.912 (제출 번들 로그) / 재실행 12.7~19.3",
+   "command": "python3 -m unittest research.tests.test_fullauto -v"
+  },
+  "02_two_unattended_runs": {
+   "case": "02 무인 실행 2회(운영 상태 폴더, 실제 러너)",
+   "run1": {
+    "run_id": "20261203T004000-e6f103",
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_s": 7,
+    "ingest": {
+     "ok": true,
+     "bootstrapped": {
+      "at": "2026-12-03T00:40:01+09:00",
+      "baseline_message_id": "GPT-PICKLE-OBJECTIVE-20261203-01",
+      "rows": 16,
+      "note": "최초 기준선: 현재 마지막 행 이후만 처리"
+     },
+     "new": [],
+     "pending_recovered": 0
+    },
+    "new_messages": [],
+    "self_slot": "20261203",
+    "self_task_new": true,
+    "tasks_run": 1,
+    "steps_executed": 3,
+    "steps": {
+     "research": {
+      "summary": {
+       "ok": 8,
+       "elapsed_s": 1.88,
+       "stdout_sha256": "58513119f53f36570253bb56cb47161eb737b4fc460940fdfe0fb35e7d40aba3",
+       "cmd": "/usr/local/bin/python3 research/presurge_link.py --selftest"
+      }
+     },
+     "test": {
+      "summary": {
+       "passed": true,
+       "checks": 4,
+       "research_artifact_sha256": "d190cff1cbf50c3c2b95a098e2eda583b5ee3909424bc8ea2420c5ec45b5cebf"
+      }
+     },
+     "evaluate": {
+      "summary": {
+       "n_cells": 15,
+       "n_pass": 11,
+       "pass_rate": 0.733,
+       "best": {
+        "market": "KR",
+        "lead": "5",
+        "net_tp": 3.2176373090225923,
+        "ci_lo": 3.03,
+        "precision": 0.35,
+        "recall": 0.7368421052631579
+       },
+       "next_hypothesis": {
+        "id": "H-FWD-SAMPLE",
+        "title": "동결 forward 표본 확대(시장별 n_fwd<30)",
+        "fingerprint": "H-FWD-SAMPLE|KR,US|-|{\"min_fwd\": 16}",
+        "priority": "HIGH"
+       },
+       "source": "<WORKSPACE>/research/evaluation_summaries/presurge_link_20261203.json",
+       "source_sha256": "1ccbe30a3fe0f8183bcae9dd8aea2d27a768943e15413fbd689c4761f6008bdd",
+       "artifact_sha256": "511097f26227dbe44c5e0537ef41df17be3ea1b89ab828fbec2b4ed516e88e4f"
+      }
+     },
+     "report": {
+      "queued": [],
+      "posted": []
+     }
+    },
+    "health": true,
+    "next_hypothesis": "H-FWD-SAMPLE"
+   },
+   "run2": {
+    "run_id": "20261203T004007-77fdaa",
+    "status": "idle",
+    "exit_code": 1,
+    "elapsed_s": 4,
+    "new_messages": [],
+    "self_task_new": false,
+    "tasks_run": 0,
+    "steps_executed": 0,
+    "counts": {
+     "QUEUED": 0,
+     "RUNNING": 0,
+     "TESTED": 0,
+     "REPORTED": 1,
+     "FAILED": 0
+    }
+   },
+   "idempotency": {
+    "tasks_sha_run1": "7d6e77caed61ee2c5193f18297ee61fe9b73d6c3bc11b73ccc25ed1d7471807f",
+    "tasks_sha_run2": "7d6e77caed61ee2c5193f18297ee61fe9b73d6c3bc11b73ccc25ed1d7471807f",
+    "tasks_unchanged": true,
+    "artifact_sha_run1": "511097f26227dbe44c5e0537ef41df17be3ea1b89ab828fbec2b4ed516e88e4f",
+    "artifact_sha_run2": "511097f26227dbe44c5e0537ef41df17be3ea1b89ab828fbec2b4ed516e88e4f",
+    "artifact_unchanged": true
+   },
+   "checks": {
+    "run1_worked": true,
+    "run2_idle": true,
+    "run2_no_new_task": true,
+    "tasks_bytes_identical": true,
+    "artifact_bytes_identical": true,
+    "different_run_ids": true
+   },
+   "note": "1회차는 원장 기준선을 잡고 자율연구 슬롯 1건을 실제 presurge_link selftest+평가로 처리했다. 2회차는 같은 슬롯·신규 행 0으로 아무 것도 다시 만들지 않았다. 실행은 cli.py(사람 입력 0)이며, 같은 명령이 check.sh fired 뒤 action.md 가 지시하는 본문이다.",
+   "ok": true
+  },
+  "02b_message_path": {
+   "case": "02b 메시지 처리·ACK/RESULT 게시",
+   "checks": {
+    "two_tasks": true,
+    "ack_and_result": true,
+    "four_rows_posted": true,
+    "second_run_idle": true,
+    "no_extra_post_on_second_run": true,
+    "reply_targets_new_rows": true,
+    "message_id_format": true,
+    "all_reported": true
+   },
+   "ok": true,
+   "run1": {
+    "run_id": "20261203T003946-8bff6a",
+    "status": "ok",
+    "new_messages": [
+     "GPT-NEW1",
+     "GPT-NEW2"
+    ],
+    "steps_executed": 6
+   },
+   "run2": {
+    "run_id": "20261203T003952-33dfd3",
+    "status": "idle",
+    "new_messages": []
+   },
+   "posted_rows": [
+    {
+     "message_id": "PICKLE-ACK-AUTO-181bd9fa",
+     "created_at_kst": "2026-12-03 00:39:49 KST",
+     "reply_to": "GPT-NEW2",
+     "kind": "ACK",
+     "priority": "HIGH",
+     "subject": "자동 ACK: 코드 제안(검증 대상)",
+     "body": "FULLAUTO 무인 오케스트레이터 자동 수신 확인. message_id=GPT-NEW2 kind=CODE_PROPOSAL task=T-157a9c0504. 원장 수신은 읽기 전용 1회 호출로 확인했고, 처리 단계는 결정론 코드(AI 0)로 실행한다. 상태=REPORTED.",
+     "evidence_url": ""
+    },
+    {
+     "message_id": "PICKLE-RESULT-AUTO-21c2e298",
+     "created_at_kst": "2026-12-03 00:39:50 KST",
+     "reply_to": "GPT-NEW2",
+     "kind": "RESULT",
+     "priority": "HIGH",
+     "subject": "자동 RESULT: 코드 제안(검증 대상)",
+     "body": "FULLAUTO 자동 처리 결과. task=T-157a9c0504 message_id=GPT-NEW2\n· 단계: research(selftest ok=8) → test(PASS) → evaluate(세포 15, 통과 11, 통과율 0.733)\n· 최선 세포: KR 리드 5분 net_tp=3.2176373090225923 ci_lo=3.03\n· 다음 가설: H-FWD-SAMPLE\n· 산출물 sha256: 9bdd79ddf471cc775de39e4886db99f756fec4b8790e34b44a8eb4aefee1f784\n· 경계: 실거래·추천·승격 잠금 유지, 운영 DB·기존 예약 변경 0",
+     "evidence_url": ""
+    },
+    {
+     "message_id": "PICKLE-ACK-AUTO-5a577e5d",
+     "created_at_kst": "2026-12-03 00:39:52 KST",
+     "reply_to": "GPT-NEW1",
+     "kind": "ACK",
+     "priority": "HIGH",
+     "subject": "자동 ACK: 무인 처리 대상 요청",
+     "body": "FULLAUTO 무인 오케스트레이터 자동 수신 확인. message_id=GPT-NEW1 kind=REQUEST task=T-750167aba5. 원장 수신은 읽기 전용 1회 호출로 확인했고, 처리 단계는 결정론 코드(AI 0)로 실행한다. 상태=REPORTED.",
+     "evidence_url": ""
+    },
+    {
+     "message_id": "PICKLE-RESULT-AUTO-38438364",
+     "created_at_kst": "2026-12-03 00:39:52 KST",
+     "reply_to": "GPT-NEW1",
+     "kind": "RESULT",
+     "priority": "HIGH",
+     "subject": "자동 RESULT: 무인 처리 대상 요청",
+     "body": "FULLAUTO 자동 처리 결과. task=T-750167aba5 message_id=GPT-NEW1\n· 단계: research(selftest ok=8) → test(PASS) → evaluate(세포 15, 통과 11, 통과율 0.733)\n· 최선 세포: KR 리드 5분 net_tp=3.2176373090225923 ci_lo=3.03\n· 다음 가설: H-LEAD-15\n· 산출물 sha256: 904507dec8f5dbd19575dbce781c99e16be44bc51ca310c72f5c738ae9670d50\n· 경계: 실거래·추천·승격 잠금 유지, 운영 DB·기존 예약 변경 0",
+     "evidence_url": ""
+    }
+   ],
+   "poster_attempts": [
+    "PICKLE-ACK-AUTO-181bd9fa",
+    "PICKLE-RESULT-AUTO-21c2e298",
+    "PICKLE-ACK-AUTO-5a577e5d",
+    "PICKLE-RESULT-AUTO-38438364"
+   ]
+  },
+  "03_restart": {
+   "case": "03 재시작 복원",
+   "checks": {
+    "run1_crashed": true,
+    "checkpoint_resume_step_is_test": true,
+    "research_artifact_not_recomputed": true,
+    "run2_completed": true,
+    "no_duplicate_task": true,
+    "single_running_transition": true,
+    "all_steps_done": true,
+    "attempts_zero": true,
+    "no_duplicate_message": true
+   },
+   "ok": true,
+   "run1": {
+    "run_id": "20261203T003902-1023d2",
+    "exit_code": 4,
+    "status": "crashed",
+    "crash": {
+     "reason": "injected crash after research (T-750167aba5)",
+     "task_id": "T-750167aba5",
+     "resume_step": "test",
+     "checkpoint": {
+      "next": "test",
+      "at": "2026-12-03T00:39:03+09:00"
+     }
+    },
+    "steps": {
+     "research": {
+      "status": "done",
+      "started_at": "2026-12-03T00:39:02+09:00",
+      "at": "2026-12-03T00:39:03+09:00",
+      "summary": {
+       "ok": 8,
+       "elapsed_s": 1.02,
+       "stdout_sha256": "58513119f53f36570253bb56cb47161eb737b4fc460940fdfe0fb35e7d40aba3",
+       "cmd": "/usr/local/bin/python3 research/presurge_link.py --selftest"
+      }
+     },
+     "test": {
+      "status": "pending"
+     },
+     "evaluate": {
+      "status": "pending"
+     },
+     "report": {
+      "status": "pending"
+     }
+    }
+   },
+   "run2": {
+    "run_id": "20261203T003903-278335",
+    "exit_code": 0,
+    "status": "ok",
+    "steps_executed": 2
+   },
+   "final_task": {
+    "state": "REPORTED",
+    "attempts": 0,
+    "checkpoint": {
+     "next": "report",
+     "at": "2026-12-03T00:39:04+09:00"
+    },
+    "history": [
+     {
+      "at": "2026-12-03T00:39:02+09:00",
+      "from": "QUEUED",
+      "to": "RUNNING"
+     },
+     {
+      "at": "2026-12-03T00:39:04+09:00",
+      "from": "RUNNING",
+      "to": "TESTED",
+      "metrics": 0.733
+     },
+     {
+      "at": "2026-12-03T00:39:04+09:00",
+      "from": "TESTED",
+      "to": "REPORTED",
+      "posted": {
+       "ack_row": null,
+       "result_row": null
+      }
+     }
+    ]
+   },
+   "research_artifact": {
+    "run1_at": "2026-12-03T00:39:03+09:00",
+    "run2_at": "2026-12-03T00:39:03+09:00",
+    "sha_run1": "5768a5d1ac9f0b94eb5dd6cd5ac6891ddc2c6ca436e36b9dfef0da1b83dc31fc",
+    "sha_run2": "5768a5d1ac9f0b94eb5dd6cd5ac6891ddc2c6ca436e36b9dfef0da1b83dc31fc"
+   }
+  },
+  "04_failure": {
+   "case": "04 실패 주입·제한 재시도",
+   "checks": {
+    "run1_retry_queued": true,
+    "run1_exit_degraded": true,
+    "run2_terminal_failed": true,
+    "error_preserved": true,
+    "error_step_named": true,
+    "alert_logged": true,
+    "alert_suppressed_second_time": true,
+    "manual_reopen_completed": true
+   },
+   "ok": true,
+   "run1": {
+    "status": "degraded",
+    "exit": 5,
+    "task": {
+     "state": "QUEUED",
+     "attempts": 1,
+     "error": {
+      "step": "research",
+      "message": "injected failure (FULLAUTO_INJECT_FAIL=research)",
+      "at": "2026-12-03T00:38:43+09:00",
+      "attempt": 1
+     }
+    }
+   },
+   "run2": {
+    "status": "degraded",
+    "exit": 5,
+    "task": {
+     "state": "FAILED",
+     "attempts": 2,
+     "error": {
+      "step": "research",
+      "message": "injected failure (FULLAUTO_INJECT_FAIL=research)",
+      "at": "2026-12-03T00:38:44+09:00",
+      "attempt": 2
+     }
+    }
+   },
+   "run3_after_reopen": {
+    "status": "ok",
+    "exit": 0,
+    "state": "REPORTED"
+   },
+   "alerts": [
+    {
+     "key": "manual:failed",
+     "state": "failed",
+     "at": "2026-12-03T00:38:43+09:00",
+     "ok": true,
+     "message_id": "900001",
+     "text_sha": "2c067fe396951c6f",
+     "text_len": 94,
+     "http_status": "MOCK",
+     "mock": true,
+     "sent_at": "2026-12-03T00:38:43+09:00"
+    },
+    {
+     "key": "fullauto:task:T-750167aba5",
+     "state": "failed",
+     "at": "2026-12-03T00:38:43+09:00",
+     "ok": true,
+     "message_id": "900001",
+     "text_sha": "2c067fe396951c6f",
+     "text_len": 94,
+     "http_status": "MOCK",
+     "mock": true,
+     "sent_at": "2026-12-03T00:38:43+09:00"
+    },
+    {
+     "key": "fullauto:task:T-750167aba5",
+     "state": "failed",
+     "at": "2026-12-03T00:38:44+09:00",
+     "ok": true,
+     "suppressed": true,
+     "suppressed_by": "900001",
+     "text_sha": "2c067fe396951c6f"
+    }
+   ],
+   "alert_mock_dir": "<WORKSPACE>/research/fullauto_evidence/04_failure/tg_mock"
+  },
+  "05_lease": {
+   "case": "05 중복 실행 방지·stale 회수",
+   "checks": {
+    "live_holder_blocked": true,
+    "blocked_cycle_wrote_nothing": true,
+    "stale_reclaimed_and_ran": true,
+    "reclaim_recorded": true,
+    "no_silent_takeover": true,
+    "next_cycle_idle": true
+   },
+   "ok": true,
+   "blocked_run": {
+    "status": "held",
+    "exit_code": 3,
+    "tasks_created_while_held": false,
+    "lock": {
+     "owner": "holder",
+     "pid": 34,
+     "host": "workspace",
+     "started_at": "2026-12-03T00:39:04+09:00",
+     "heartbeat_at": "2026-12-03T00:39:04+09:00",
+     "heartbeat_epoch": 1796225944,
+     "ttl_s": 120
+    }
+   },
+   "reclaim_run": {
+    "run_id": "20261203T003905-ddb156",
+    "status": "ok",
+    "tasks_run": 1,
+    "results": [
+     {
+      "task_id": "T-750167aba5",
+      "steps": {
+       "research": {
+        "summary": {
+         "ok": 8,
+         "elapsed_s": 0.96,
+         "stdout_sha256": "58513119f53f36570253bb56cb47161eb737b4fc460940fdfe0fb35e7d40aba3",
+         "cmd": "/usr/local/bin/python3 research/presurge_link.py --selftest"
+        }
+       },
+       "test": {
+        "summary": {
+         "passed": true,
+         "checks": 4,
+         "research_artifact_sha256": "17f98ff9eee43290f0f180816c563bf4d4d0b777553257b126267e74d15c88b0"
+        }
+       },
+       "evaluate": {
+        "summary": {
+         "n_cells": 15,
+         "n_pass": 11,
+         "pass_rate": 0.733,
+         "best": {
+          "market": "KR",
+          "lead": "5",
+          "net_tp": 3.2176373090225923,
+          "ci_lo": 3.03,
+          "precision": 0.35,
+          "recall": 0.7368421052631579
+         },
+         "next_hypothesis": {
+          "id": "H-FWD-SAMPLE",
+          "title": "동결 forward 표본 확대(시장별 n_fwd<30)",
+          "fingerprint": "H-FWD-SAMPLE|KR,US|-|{\"min_fwd\": 16}",
+          "priority": "HIGH"
+         },
+         "source": "<WORKSPACE>/research/evaluation_summaries/presurge_link_20261203.json",
+         "source_sha256": "1ccbe30a3fe0f8183bcae9dd8aea2d27a768943e15413fbd689c4761f6008bdd",
+         "artifact_sha256": "9557ecf87394436da91c7862da7f72282eaa66d19ce8c9b5e52bd5a914b0a8c5"
+        }
+       },
+       "report": {
+        "queued": [
+         "ACK",
+         "RESULT"
+        ],
+        "posted": []
+       }
+      },
+      "state": "REPORTED",
+      "error": null,
+      "crashed": false
+     }
+    ]
+   },
+   "idempotent_rerun": {
+    "run_id": "20261203T003906-2a8eef",
+    "status": "idle"
+   },
+   "lock_history": [
+    {
+     "event": "acquired",
+     "at": "2026-12-03T00:39:04+09:00",
+     "detail": {
+      "owner": "holder",
+      "pid": 34,
+      "host": "workspace",
+      "started_at": "2026-12-03T00:39:04+09:00",
+      "heartbeat_at": "2026-12-03T00:39:04+09:00",
+      "heartbeat_epoch": 1796225944,
+      "ttl_s": 120
+     }
+    },
+    {
+     "event": "held",
+     "at": "2026-12-03T00:39:04+09:00",
+     "detail": {
+      "holder": {
+       "owner": "holder",
+       "pid": 34,
+       "host": "workspace",
+       "started_at": "2026-12-03T00:39:04+09:00",
+       "heartbeat_at": "2026-12-03T00:39:04+09:00",
+       "heartbeat_epoch": 1796225944,
+       "ttl_s": 120
+      },
+      "waited_s": 0.0
+     }
+    },
+    {
+     "event": "reclaimed",
+     "at": "2026-12-03T00:39:05+09:00",
+     "detail": {
+      "previous": {
+       "owner": "crashed",
+       "pid": 35,
+       "host": "workspace",
+       "started_at": "2026-12-03T00:00:00+09:00",
+       "heartbeat_at": "2026-12-03T00:00:00+09:00",
+       "heartbeat_epoch": 1796218745,
+       "ttl_s": 300
+      },
+      "reason": "pid_dead",
+      "age_s": 7200,
+      "at": "2026-12-03T00:39:05+09:00"
+     }
+    },
+    {
+     "event": "acquired",
+     "at": "2026-12-03T00:39:05+09:00",
+     "detail": {
+      "owner": "cycle:manual",
+      "pid": 32,
+      "host": "workspace",
+      "started_at": "2026-12-03T00:39:05+09:00",
+      "heartbeat_at": "2026-12-03T00:39:05+09:00",
+      "heartbeat_epoch": 1796225945,
+      "ttl_s": 300
+     }
+    },
+    {
+     "event": "released",
+     "at": "2026-12-03T00:39:06+09:00",
+     "detail": {
+      "at": "2026-12-03T00:39:06+09:00",
+      "pid": 32
+     }
+    }
+   ]
+  },
+  "06_scheduler": {
+   "quiet": {
+    "ok": true,
+    "code": "ok",
+    "message": "scheduled-action check scheduled-actions/🧪-fullauto-check-시험 ran: quiet",
+    "data": {
+     "path": "scheduled-actions/🧪-fullauto-check-시험",
+     "outcome": "quiet",
+     "exit_code": 1,
+     "stdout": "<<<EXTERNAL_UNTRUSTED_CONTENT id=\"3cc5f62a24249db2\">>>\nSource: gog\n---\nquiet: {\"rows\": 16, \"cursor_found\": true, \"cursor\": \"GPT-PICKLE-OBJECTIVE-20261203-01\", \"new_n\": 0}\n\n<<<END_EXTERNAL_UNTRUSTED_CONTENT id=\"3cc5f62a24249db2\">>>",
+     "stderr_tail": ""
+    }
+   },
+   "fired": {
+    "ok": true,
+    "code": "ok",
+    "message": "scheduled-action check scheduled-actions/🧪-fullauto-check-시험 ran: fired",
+    "data": {
+     "path": "scheduled-actions/🧪-fullauto-check-시험",
+     "outcome": "fired",
+     "exit_code": 0,
+     "stdout": "<<<EXTERNAL_UNTRUSTED_CONTENT id=\"c7213220dd6047b1\">>>\nSource: gog\n---\nGPT_OUTBOX 신규 8행 (커서 GPT-PICKLE-P01-20261202-01)\n· GPT-PICKLE-C02-20261202-01 | CODE_PROPOSAL | HIGH | 2026-12-02 22:55:22 KST | 공통 평가 관문 GPT-C02 독립 검증\n· GPT-PICKLE-BUDGET-20261202-01 | POLICY | HIGH | 2026-12-02 23:02:04 KST | 사용자 승인: 정기 협업 04시·16시 통합 및 AI 절약\n· GPT-PICKLE-HEALTH-20261202-01 | REQUEST | HIGH | 2026-12-02 23:15:50 KST | 자동 가동·알림 장애 실측 및 경량 상태 감시\n· GPT-PICKLE-FULLAUTO-20261202-01 | REQUEST | HIGH | 2026-12-02 23:21:24 KST | 완전 무인 자동 연구개발 구현 및 실증\n· GPT-PICKLE-PRESURGE-20261203-01 | REQUEST | HIGH | 2026-12-02 23:45:31 KST | 급등 감지→사전예측 자동 연구 연결\n· GPT-PICKLE-PERFORMANCE-20261203-01 | POLICY | HIGH | 2026-12-02 23:53:27 KST | 실제 예측 성능 중심 연구 및 US 손실 개선\n· GPT-PICKLE-VALIDATION-NEXT-20261203-01 | REQUEST | HIGH | 2026-12-03 00:05:56 KST | 검증 결함 수정 및 3시장 성능 실증\n· GPT-PICKLE-OBJECTIVE-20261203-01 | POLICY | HIGH | 2026-12-03 00:18:40 KST | 100% 준하는 정확도 지향 및 공동 최적화\npending: state/probe_pending.json\n\n<<<END_EXTERNAL_UNTRUSTED_CONTENT id=\"c7213220dd6047b1\">>>",
+     "stderr_tail": ""
+    }
+   },
+   "failed": {
+    "ok": true,
+    "code": "ok",
+    "message": "scheduled-action check scheduled-actions/🧪-fullauto-check-시험 ran: failed",
+    "data": {
+     "path": "scheduled-actions/🧪-fullauto-check-시험",
+     "outcome": "failed",
+     "exit_code": 2,
+     "stdout": "",
+     "stderr_tail": "<<<EXTERNAL_UNTRUSTED_CONTENT id=\"15c6a86ca3f47e0e\">>>\nSource: gog\n---\nGPT_OUTBOX 관측 실패: LedgerError: gog rc=1 {\"ok\": false, \"code\": \"not_found\", \"message\": \"gog sheets get: Google API error (404 notFound): Requested entity was not found.\", \"data\": {}, \"warnings\": [{\"code\": \"gog_diagnostic\", \"message\": \"Google API error (404 notFound): Requested entity was not found.\"}]}\n\n<<<END_EXTERNAL_UNTRUSTED_CONTENT id=\"15c6a86ca3f47e0e\">>>",
+     "failure_summary": "check.sh exited 2"
+    }
+   },
+   "restored_quiet": {
+    "ok": true,
+    "code": "ok",
+    "message": "scheduled-action check scheduled-actions/🧪-fullauto-check-시험 ran: quiet",
+    "data": {
+     "path": "scheduled-actions/🧪-fullauto-check-시험",
+     "outcome": "quiet",
+     "exit_code": 1,
+     "stdout": "<<<EXTERNAL_UNTRUSTED_CONTENT id=\"3cc5f62a24249db2\">>>\nSource: gog\n---\nquiet: {\"rows\": 16, \"cursor_found\": true, \"cursor\": \"GPT-PICKLE-OBJECTIVE-20261203-01\", \"new_n\": 0}\n\n<<<END_EXTERNAL_UNTRUSTED_CONTENT id=\"3cc5f62a24249db2\">>>",
+     "stderr_tail": ""
+    }
+   },
+   "test_folder_deleted": true
+  }
+ },
+ "files": {
+  "source": [
+   {
+    "path": "research/fullauto/__init__.py",
+    "bytes": 1255,
+    "sha256": "5244d710a29fc6540fa7d5331866004a9be06c1c41038c94b4591b896e359de7"
+   },
+   {
+    "path": "research/fullauto/cli.py",
+    "bytes": 10329,
+    "sha256": "5fbb008022a9a3427f2b9af8a81e11d2214f1af0c484c3290140b13703b03e0d"
+   },
+   {
+    "path": "research/fullauto/dag.py",
+    "bytes": 7466,
+    "sha256": "f8e04e3328feb67e860b81a9244774c921ccf7573fca471dc857f0d5edba7ef9"
+   },
+   {
+    "path": "research/fullauto/drive_store.py",
+    "bytes": 3891,
+    "sha256": "d38e42cdcc4153c08cebb08dced7ce71862081e100326b819a6cdfcf4369511a"
+   },
+   {
+    "path": "research/fullauto/evidence_demo.py",
+    "bytes": 12457,
+    "sha256": "18a7ba3f0143f569d638eee4283e58933b80c323f46085d8faf1750bcf2d5be9"
+   },
+   {
+    "path": "research/fullauto/lease.py",
+    "bytes": 6424,
+    "sha256": "75e618885f5823594ba07bcfcde8094031b832e5fe30429f7890b7803282527b"
+   },
+   {
+    "path": "research/fullauto/ledger.py",
+    "bytes": 12450,
+    "sha256": "81d843555995568e014590c3e9bcfd31dc43723987d41d7ea1f8d049fdea42c1"
+   },
+   {
+    "path": "research/fullauto/notify.py",
+    "bytes": 4848,
+    "sha256": "b2f808211c31bce6c28d9e881bfebde12f4c9c4be6ced9d83933245ed66df679"
+   },
+   {
+    "path": "research/fullauto/orchestrator.py",
+    "bytes": 25976,
+    "sha256": "78d7ba99078b5ab9a91f342b4659e04782f97c1abc27f3a4a047d6ed18eb3aaa"
+   },
+   {
+    "path": "research/fullauto/research_job.py",
+    "bytes": 19230,
+    "sha256": "e2012030bef5d8e9788a97d6b607d788c45e48a04d26a6296ee138b16b8058ee"
+   },
+   {
+    "path": "research/fullauto/util.py",
+    "bytes": 3960,
+    "sha256": "15af24f6822644fd33f4500f60c334ce3fd513b63d39085c2d1a4317dbf55dd3"
+   },
+   {
+    "path": "research/fullauto/templates/HANDOVER.md",
+    "bytes": 2194,
+    "sha256": "307c04e6a0ea521b7483a0472a8a929a0df31e690fbfb4f8e908ee2e6113f578"
+   },
+   {
+    "path": "research/fullauto/templates/check.sh",
+    "bytes": 562,
+    "sha256": "3a0b0e5b1241dafcbd9b7667cbe2688d185f11d0496d0ee600ca6890f9b5582f"
+   }
+  ],
+  "tests": [
+   {
+    "path": "research/tests/test_fullauto.py",
+    "bytes": 29722,
+    "sha256": "eeefdb29b9cd22d02b5ab944a273f1a083868712abc76b1673cf5901ee6b9470"
+   }
+  ],
+  "evidence": [
+   {
+    "path": "research/fullauto_evidence/01_unit_tests.log",
+    "bytes": 3993,
+    "sha256": "fe7eb99b8bfbbce4ed5b46b30032518d02bd9ceaa7cd15ebf409a39cccc4b0be"
+   },
+   {
+    "path": "research/fullauto_evidence/02_real_cycles.json",
+    "bytes": 3186,
+    "sha256": "69b3996e61f8e264c692fffbe747ffec79ff19cf329d092703542301280e34d7"
+   },
+   {
+    "path": "research/fullauto_evidence/02_real_run1.json",
+    "bytes": 3105,
+    "sha256": "1bfc4ef48d1693ba1e479e0d861519db72ce2f2d2e7f5006e4d1b26e68df18e2"
+   },
+   {
+    "path": "research/fullauto_evidence/02_real_run2.json",
+    "bytes": 1638,
+    "sha256": "5daf04cb0af3a868714d4f1b0c4e10e3056d94b402f9247a778f69bea8161ceb"
+   },
+   {
+    "path": "research/fullauto_evidence/06_sched_quiet.json",
+    "bytes": 504,
+    "sha256": "38d6a3ae01793f5db02126adfbae65d656ed03b79b02df0c9fb04f321c71e436"
+   },
+   {
+    "path": "research/fullauto_evidence/06_sched_fired.json",
+    "bytes": 1569,
+    "sha256": "1d4b1c7056458ae7b826364f02942c4d71657a3ca69c9aadecaa62892be6c4d5"
+   },
+   {
+    "path": "research/fullauto_evidence/06_sched_failed.json",
+    "bytes": 769,
+    "sha256": "917c8b335c785d9d628a222721c21644388cac1e280cd946e47fd8013b528c73"
+   },
+   {
+    "path": "research/fullauto_evidence/06_sched_quiet_restored.json",
+    "bytes": 504,
+    "sha256": "38d6a3ae01793f5db02126adfbae65d656ed03b79b02df0c9fb04f321c71e436"
+   },
+   {
+    "path": "research/fullauto_evidence/02b_message_path/evidence.json",
+    "bytes": 3190,
+    "sha256": "906cc445529baa753619fc7ba1f381cfbae52b2dd44d9c4090df00c4e993a4f1"
+   },
+   {
+    "path": "research/fullauto_evidence/03_restart/evidence.json",
+    "bytes": 2081,
+    "sha256": "42941c1b1389bb4e96e2674afb984ab72d70cb65c6ba879f2b3061767d38a8fa"
+   },
+   {
+    "path": "research/fullauto_evidence/04_failure/evidence.json",
+    "bytes": 1826,
+    "sha256": "5c3fa05413a7b808698c6364ac1944ba192df6b682455973951d953f117cd755"
+   },
+   {
+    "path": "research/fullauto_evidence/05_lease/evidence.json",
+    "bytes": 3842,
+    "sha256": "8cb723bcfe03fe663099be17d7f452b59c01accefd23852fccfbf3ab04d45421"
+   }
+  ],
+  "state_snapshot": [
+   {
+    "path": "research/.fullauto/state/tasks.json",
+    "bytes": 2836,
+    "sha256": "7d6e77caed61ee2c5193f18297ee61fe9b73d6c3bc11b73ccc25ed1d7471807f"
+   },
+   {
+    "path": "research/.fullauto/state/cycles.jsonl",
+    "bytes": 452,
+    "sha256": "41ee700f095939c0cdbe97fa643134f8dc25327a811d06610a69178d247c8a84"
+   },
+   {
+    "path": "research/.fullauto/state/ledger_cursor.json",
+    "bytes": 103,
+    "sha256": "88cf92cc5c631183347897d9c662980da09b35b3c6dff56ce935637df6c7dde6"
+   },
+   {
+    "path": "research/.fullauto/state/ledger_baseline.json",
+    "bytes": 180,
+    "sha256": "7f3c49c51b49964ec53f5286e57a7d1ecf15dd44d21300f3679914c8087b96b6"
+   },
+   {
+    "path": "research/.fullauto/state/lock_history.jsonl",
+    "bytes": 692,
+    "sha256": "d4675cffaf13623c3eae44038fd6d7802737ad5536cbe06900cd1ab25238aafd"
+   },
+   {
+    "path": "research/.fullauto/state/next_hypothesis.json",
+    "bytes": 167,
+    "sha256": "d4b55f779b24aa5f1e43ab907024017afdcda003766dd53d6003c4e42b5c2376"
+   },
+   {
+    "path": "research/.fullauto/state/heartbeat/latest.json",
+    "bytes": 300,
+    "sha256": "cb6ccf3418f81f4ffc7fafee58e34e7c57b1b8b294282efdb31eb16f3d6ac62c"
+   },
+   {
+    "path": "research/.fullauto/state/health/latest.json",
+    "bytes": 8356,
+    "sha256": "726ac5c13834d42fcd203b7bf97c658cdedf563741b832c8acd4b08cde1ef31c"
+   },
+   {
+    "path": "research/.fullauto/state/runs/20261203T004000-e6f103.json",
+    "bytes": 3105,
+    "sha256": "1bfc4ef48d1693ba1e479e0d861519db72ce2f2d2e7f5006e4d1b26e68df18e2"
+   },
+   {
+    "path": "research/.fullauto/state/runs/20261203T004007-77fdaa.json",
+    "bytes": 1638,
+    "sha256": "5daf04cb0af3a868714d4f1b0c4e10e3056d94b402f9247a778f69bea8161ceb"
+   }
+  ],
+  "report": [
+   {
+    "path": "research/reports/fullauto_unmanned_20261203.md",
+    "bytes": 11129,
+    "sha256": "35580f0189646c781887aca0b036196b949c608c2c98b1ebd2f570736fba7d42"
+   }
+  ]
+ },
+ "handover": {
+  "check_sh": "research/fullauto/templates/check.sh",
+  "action_md_line": "python3 <WORKSPACE>/research/fullauto/cli.py drain --state <WORKSPACE>/research/.fullauto/state --max-tasks 3 --health",
+  "guard": "check.sh exit 0=fired, 1=quiet, 2=관측실패(사유 stderr)"
+ },
+ "ledger": {
+  "ack": "PICKLE-ACK-20261203-02 (A15)",
+  "result": "PICKLE-RESULT-20261203-02 (A16)",
+  "poster": "research/fullauto/ledger.py OutboxPoster (gog sheets append --input RAW)",
+  "recheck": "A15/A16 확인, 같은 reply_to 중복 0"
+ },
+ "revision": "v2: ① 러너 시간 표기 정정, 제출 기록(ACK/RESULT 행) 추가"
+}

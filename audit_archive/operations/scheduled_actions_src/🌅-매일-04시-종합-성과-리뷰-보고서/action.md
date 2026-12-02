@@ -241,6 +241,15 @@ timeout 280 python3 audit_sync/sync_audit_archive.py --resumable --event daily -
    - 원천: 전진검증 장부 7종 · 모의투자 장부 · `upbit_1m.db`/`kr_1m.db`/`us_1m.db` 수신 영수증 · P78 Shadow DB · `telegram_delivery.jsonl` + `rec_ledger.message_link` · 하트비트/`meta.json` · 연구 대기열 — 전부 `mode=ro`(읽기 전용).
    - 본문에 **`자동 생성 · AI 검수 대기`** 배지가 자동으로 붙습니다.
    - **집계 기준 시각 04:00 KST 엄수**: 창은 [전일 04:00, 당일 04:00). **04:04에 확정된 건은 04시 확정 수치에 넣지 않습니다**(`settled_at` 기준 열을 따로 병기).
+- **Drive 증분 공유·백업 (2026-12-02 GPT v3.0 11항, AI 호출 0)**: 04시 보고서 발송·검수와 6-4(감사 아카이브 게시)가 끝난 **뒤** 아래 한 줄을 돌린다. 오늘자 04시 보고서를 `DAILY_REPORTS`에 올리고, 연구 상태·원장 요약을 `BACKUP`에 해시 기반 증분 백업하며, 그 목록을 `MANIFEST`에 남긴다.
+   ```sh
+   timeout 280 python3 research/drive_sync_v3.py --run --verify-download --budget-s 240; echo "drive_sync_rc=$?"
+   ```
+   - 대상: `DAILY_REPORTS` ← `research/reports/daily_auto_preview_{YYYYMMDD}.md`·`research/evaluation_summaries/daily_auto_preview_{YYYYMMDD}.json`, `BACKUP` ← `forecast_eval_latest.json`·`three_market_expected_upside_latest.json`·`scan_coverage_latest.json`·`research/.p118/finalists.json`·`swing_shadow.json`·`kr_1h_swing_shadow.json`, `MANIFEST` ← `drive_sync_manifest_{YYYYMMDD}.json`(자동 생성). 스펙은 `research/.drive_sync_v3/spec.json`.
+   - 판정: 해시가 같은 파일은 전송하지 않고(중복 제거), 업로드 뒤 **재다운로드 SHA-256 이 일치할 때만** `verified` 로 기록한다.
+   - rc: `0` 완료(스킵 포함) · `3` 예산 초과 체크포인트(다음 회차 이어받기 — `--status`의 `checkpoint.remaining`을 8절에 적는다) · `2` 업로드/해시 불일치 실패 또는 대상 파일 누락(`missing_patterns`) · `4` 대상이 하나도 없음(보고서 미생성 등 — 실패로 보고) · `124` 셸 타임아웃. **2·3·4·124를 완료로 표기하지 않는다.**
+   - 보고 5절·8절에 `counters`(upload·upload_version·skip_unchanged·dedupe_skip·verified·hash_mismatch·failed)와 `run_id`를 그대로 적는다.
+   - 경계: 원시 DB·시세·모델 가중치·비밀값은 대상이 아니다. 원격 삭제·덮어쓰기 없음(내용이 바뀌면 `_v2` 로 새로 올림). Drive 권한 확대·외부 공유 금지.
 2. **AI(내가) 검수한다**
    - 보고서 맨 앞 `## ⏱ 맨 앞 3줄 — 실측 요약`(제88차 1항)은 생성기가 원천에서 **자동 실측**한 3줄입니다: ①`ENTRY_GAP R2` Shadow 전진 표본(후보·진입/취소·성숙/200·블록/10·첫 평가 예정) ②UP 연구 평가 재개 여부(마지막 평가·그 뒤 회차·입력 워터마크·미평가 시간) ③추천 자격을 막는 조건(전역 잠금·승인·후보 게이트 차단 사유·24h 실시간 추천). 검수에서 **지우거나 다시 쓰지 않고**, 값이 원천과 다르면 원천 경로·재현 명령과 함께 근거를 남깁니다(원자료: 백데이터 JSON `top3_88`).
    - 핵심 수치(시장별 확정 청산·평균 순손익·서버 접수 건수·7-3 정합 5종)와 **예외·이상치**만 확인하고, 필요한 해석·결론(1~8절 서술)을 덧붙입니다.
