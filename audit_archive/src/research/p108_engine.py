@@ -2147,8 +2147,11 @@ def run_round(c, budget, batch, batches, rebuild_days, quiet=False, rebuild=Fals
             st["hf_attach"] = attach_hf(c, deadline=min(time.monotonic() + 2.5,
                                                        hard_end - EVAL_RESERVE), limit=4000)
             if st["hf_attach"].get("attached") or st["hf_attach"].get("null_rows"):
-                st["hf"] = dict(phase="attach", **{k: st["hf_attach"].get(k) for k in
-                                                   ("markets", "read_rows", "read_sec", "error")})
+                # 04시 보고·감사 스크립트가 읽는 키(`rows`·`markets`)를 그대로 둔다.
+                st["hf"] = dict(phase="attach", rows=st["hf_attach"].get("read_rows"),
+                                markets=st["hf_attach"].get("markets"),
+                                read_sec=st["hf_attach"].get("read_sec"),
+                                error=st["hf_attach"].get("error"))
         else:
             st["hf_attach"] = dict(skipped="budget")
     except Exception as exc:
