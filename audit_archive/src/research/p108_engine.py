@@ -357,17 +357,26 @@ def _kst_day(ts: np.ndarray):
     return d.astype(np.int64), tod
 
 
-def load_micro_frame(deadline=None):
-    """micro_5m 전체 + 버킷별 실제 가용 시각(run_ts+elapsed). 마이크로 피처까지 계산."""
+def load_micro_frame(deadline=None, since_ts=None):
+    """micro_5m + 버킷별 실제 가용 시각(run_ts+elapsed) + 마이크로 피처.
+
+    `since_ts` 를 주면 그 이후 버킷만 읽는다(2026-12-02). 종전에는 28MB 전체(34만행)를 늘 읽었는데,
+    콜드 I/O 에서는 1.8초 기한을 넘겨 SQL 이 중단되고 `return None` → 새 표본이 전부
+    `cost_src=fallback`(0.50% 보수 비용) 이 됐다(12-01 저녁부터 12-02 전 표본, 실측).
+    지금은 적재가 실제로 보는 구간(보통 6시간)만 읽어 0.1~0.3초에 끝난다.
+    """
     if not MICRO_DB.exists():
         return None
     try:
         c = ro(MICRO_DB)
         install_deadline(c, deadline)
-        m = pd.read_sql_query(
-            "select market, ts, bar_top5_bp, spread_bp10, bid_depth5_krw, bid_conc5_bp,"
-            " ask_depth5_krw, ask_conc5_bp, bid_size5, ask_size5, bid_size1, ask_size1,"
-            " buy_ratio_bp, net_buy_krw, n_trades from micro_5m", c)
+        mq = ("select market, ts, bar_top5_bp, spread_bp10, bid_depth5_krw, bid_conc5_bp,"
+              " ask_depth5_krw, ask_conc5_bp, bid_size5, ask_size5, bid_size1, ask_size1,"
+              " buy_ratio_bp, net_buy_krw, n_trades from micro_5m")
+        if since_ts is not None:
+            m = pd.read_sql_query(mq + " where ts >= ?", c, params=(int(since_ts),))
+        else:
+            m = pd.read_sql_query(mq, c)
         av = pd.read_sql_query("select bucket_ts, max(run_ts) as run_ts,"
                                " max(coalesce(elapsed_ms,0)) as el from micro_runs group by bucket_ts", c)
         c.close()
@@ -2101,13 +2110,21 @@ def run_round(c, budget, batch, batches, rebuild_days, quiet=False, rebuild=Fals
     st["phases"] = ph
     st["hard_end_left_s"] = round(_left(), 2)
     # ① 마이크로 — 새 표본에 m0..m11 을 붙이는 유일한 경로다. 기한이 모자라면 이번 회차는 건너뛴다.
+    #   2026-12-02: 적재가 볼 구간(보통 6시간, 전 구간 훑기 회차는 `days`일)만 읽는다. 전체 28MB 는
+    #   콜드에서 기한을 넘겨 `None` 이 됐고, 그 회차 표본은 전부 `cost_src=fallback`(0.50%) 이 됐다.
     _tp = time.monotonic()
     try:
-        if _left() > 2.2:
-            micro = load_micro_frame(deadline=min(time.monotonic() + 1.8, hard_end - 1.0))
+        if _left() > 2.6:
+            _full_ld = rebuild or (time.time() - float(meta_get(c, "last_full_load", 0) or 0)
+                                   >= FULL_LOAD_EVERY)
+            _since = time.time() - ((rebuild_days * 86400) if _full_ld else (6 * 3600)) - 3600
+            micro = load_micro_frame(deadline=min(time.monotonic() + 2.2, hard_end - 1.0),
+                                     since_ts=_since)
             st["micro"] = dict(rows=(0 if micro is None else int(len(micro))),
                                markets=(0 if micro is None else int(micro.market.nunique())),
-                               last_ts=(None if micro is None or micro.empty else int(micro.ts.max())))
+                               last_ts=(None if micro is None or micro.empty else int(micro.ts.max())),
+                               since_h=round((time.time() - _since) / 3600.0, 1),
+                               full=bool(_full_ld))
         else:
             st["micro"] = dict(skipped="budget")
     except Exception as exc:
