@@ -686,6 +686,19 @@ def part_replay(rows, ev):
     out["skipped_ref_only"] = {"n": len(refs), "mean": f(statistics.mean(refs), 4),
                                "median": f(statistics.median(refs), 4),
                                "win_rate": f(sum(1 for x in refs if x > 0) / len(refs), 4)}
+    # 민감도 — 제외 표본을 '기준가 그대로'와 '짝비교 평균 패널티'로 채워 전체 평균의 범위를 본다(대체 아님)
+    ok_sum = sum(r["_net_up_1m_first_fillable"] for r in pairs)
+    ref_skip_sum = sum(refs)
+    n_all = len(pairs) + len(refs)
+    out["coverage_sensitivity"] = {
+        "n_replay": len(pairs), "n_skipped": len(refs),
+        "fill_mean_replay_only": f(ok_sum / len(pairs), 4),
+        "if_skipped_at_ref": f((ok_sum + ref_skip_sum) / n_all, 4),
+        "if_skipped_at_ref_plus_paired_penalty": f(
+            (ok_sum + ref_skip_sum + len(refs) * statistics.mean(dif)) / n_all, 4),
+        "note": "제외 표본의 집행가 성과는 모른다. 위 두 값은 '패널티 0'과 '짝비교 평균 패널티' 가정의 "
+                "민감도 범위이며 실제 성과로 쓰지 않는다.",
+    }
     # 사전포착 엄격 분리(원장 사건 기준) — forecast_eval 4번과 독립 재계산
     cap = ((ev.get("metrics") or {}).get("4_capture") or {}) if isinstance(ev.get("metrics"), dict) else (ev.get("4_capture") or {})
     out["strict_capture"] = {"overall": {"n_events": cap.get("n_events"),
@@ -1108,6 +1121,15 @@ def build_md(d):
     for k, v in s5["paired_by_delay"].items():
         a("| %s | %d | %+.3f | %+.3f |" % (k, v["n"], v["diff_mean"], v["diff_median"]))
     a("")
+    cs = s5.get("coverage_sensitivity") or {}
+    if cs:
+        a("**민감도**: 재생 가능 %d건만의 집행가 평균은 **%+.3f%%p**다. 제외 %d건을 '기준가 그대로'로 "
+          "채우면 %+.3f%%p, '짝비교 평균 패널티'로 채우면 %+.3f%%p — 실제 성과는 이 사이 어딘가다. "
+          "즉 헤드라인 %+.3f%%p 는 **재생 가능 표본 조건부** 값이고, 수집 커버리지가 늘면 달라질 수 있다."
+          % (cs["n_replay"], cs["fill_mean_replay_only"], cs["n_skipped"],
+             cs["if_skipped_at_ref"], cs["if_skipped_at_ref_plus_paired_penalty"],
+             cs["fill_mean_replay_only"]))
+        a("")
     a("**경고**: 제외 %d건의 기준가 순손익(평균 %+.3f%%)을 집행가 성과로 읽으면 안 된다. 집행가 기준 "
       "전체 평균은 %.3f%%p 이고, 같은 표본에서 집행가는 기준가보다 %.3f%%p 낮다."
       % (s5["skipped"], s5["skipped_ref_only"]["mean"], d["ledger"]["fillable_mean"],

@@ -99,14 +99,14 @@ KRW-BTC 실측 11:30~14:45 KST 봉의 수신 지연이 1~3시간(최대 10,827�
 | 회차 지표 | `build_samples` 가 새 행의 `measured/hf/no_receipt` 를 세고, `attach_hf(mark=회차 now)` 가 **이번 회차 신표본**에 붙인 수를 `new_hf` 로 되돌린다 → `state/p108_round_metrics.json`(공개·아카이브 게시) + `.jsonl`(원장) | 19:55 회차 `new=124 · hf=124(100%) · measured=124(100%)` |
 | 집계 | 24시간·당일·누적(1시간 캐시, `full scan` 1회/시간) 3단 | `last24h`·`today`·`cumulative` |
 | 정체 감지 | meta `zero_new_streak`·`zero_test_streak`. **적재 0행 3회** → `full_cursor` 초기화·`last_full_load=0`(다음 회차 전 구간 훑기), **시험 0건 3회** → `census3%`·`last_refresh_dv%` 삭제 | 시험 T2 |
-| 경보 | 6회 연속 → `state/p108_alerts.jsonl`(같은 경보 6시간 중복 금지) + 하트비트 `stag=` | 시험 T2·T3 |
+| 경보 | 6회 연속 → `state/p108_alerts.jsonl`(같은 경보 6시간 중복 금지) + 하트비트 `stag=`. **예산에 먹혀 시험 0건**도 따로 세어(meta `zero_test_budget_streak`) 6회면 `tested_zero_budget` 경보 — 엔진 고장과 시간 배분 문제를 구분한다 | 시험 T2·T3·T6 |
 | 계보 | `state/p108_lineage.json` — 승격·보류·최근 판정·**다음 방향** 4회차마다 자동 생성 | 6승격·3보류 연결 |
 | 하트비트 | `p108=...[ing=124 hf%=100 cost%=100 stag=-]` | check.sh 1줄 |
 
 실측(2026-12-02 19:55 수동 회차): `check.sh` 완주 31초 · P108 11.3초 · `tested=62(new=46,ref=16)` ·
 `ing=124 hf%=100 cost%=100` · `scheduled-action check` quiet(exit 1) 정상.
-회귀시험 신규 `research/tests/test_p108_round_metrics_20261202.py` **5/5 PASS**(T1 카운터 · T2 3회 복구/6회 경보 ·
-T3 지표 파일·24h 집계·경보 중복 · T4 계보 · T5 `backfill_hf(mark=)`). 기존 4종(P0 적재우선·데이터정규화·P113·P122) PASS.
+회귀시험 신규 `research/tests/test_p108_round_metrics_20261202.py` **6/6 PASS**(T1 카운터 · T2 3회 복구/6회 경보 ·
+T3 지표 파일·24h 집계·경보 중복 · T4 계보 · T5 `backfill_hf(mark=)` · T6 예산성 시험 0건 경보). 기존 4종(P0 적재우선·데이터정규화·P113·P122) PASS.
 (이 과정에서 경보 중복 방지가 aware−naive 시각 뺄셈 `TypeError` 로 조용히 무력화된 것을 시험이 잡아 고쳤다.)
 
 보고서·백데이터: `research/reports/p108_research_focus_20261202.md` ·

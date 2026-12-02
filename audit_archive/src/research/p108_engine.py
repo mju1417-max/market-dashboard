@@ -2118,11 +2118,16 @@ def _streak_update(c, st) -> None:
     except Exception:
         zs = ts_ = 0
     zs = 0 if (new > 0 or budget_stop) else zs + 1
-    # 예산에 잘린 회차는 "연구 정체"가 아니다 — 시험 0건 연속에서도 뺀다(2026-12-02 20:04 실측).
+    # 예산에 잘린 회차는 "엔진 정체"가 아니다 — 캐시를 지우는 복구 대상에서는 뺀다(2026-12-02 20:04 실측).
+    #   다만 "예산에 계속 먹혀 시험이 0건"도 연구 정체다. 그건 따로 세어 6회에 **경보만** 낸다
+    #   (engine 고장과 시간 배분 문제를 구분한다 — 지금 창 123k행에서 m1_pass 가 3.5초만 받는 실측).
     ts_ = 0 if (tested > 0 or budget_stop) else ts_ + 1
+    ztb = int(meta_get(c, "zero_test_budget_streak", 0) or 0)
+    ztb = ztb + 1 if (tested == 0 and budget_stop) else 0
     meta_set(c, "zero_new_streak", str(zs))
     meta_set(c, "zero_test_streak", str(ts_))
-    st["streaks"] = dict(zero_new=zs, zero_test=ts_, budget_stop=budget_stop)
+    meta_set(c, "zero_test_budget_streak", str(ztb))
+    st["streaks"] = dict(zero_new=zs, zero_test=ts_, zero_test_budget=ztb, budget_stop=budget_stop)
     rec = []
     if zs == 3:
         try:
@@ -2142,9 +2147,10 @@ def _streak_update(c, st) -> None:
     if rec:
         st["stagnation"] = dict(detected_at=now_kst(), zero_new_streak=zs, zero_test_streak=ts_,
                                 recovery=rec)
-    if zs >= 6 or ts_ >= 6:
+    if zs >= 6 or ts_ >= 6 or ztb >= 6:
+        alert = "ingest_zero" if zs >= 6 else ("tested_zero" if ts_ >= 6 else "tested_zero_budget")
         st["stagnation"] = dict(detected_at=now_kst(), zero_new_streak=zs, zero_test_streak=ts_,
-                                recovery=rec, alert="ingest_zero" if zs >= 6 else "tested_zero")
+                                zero_test_budget_streak=ztb, recovery=rec, alert=alert)
     try:
         c.commit()
     except Exception:

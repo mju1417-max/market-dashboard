@@ -204,10 +204,30 @@ def t5_backfill_mark():
         fail("T5_backfill_mark", f"{det} rows_with_hf={got}")
 
 
+def t6_budget_zero_test():
+    """예산에 먹혀 시험이 0건인 회차 — 캐시 복구 대상은 아니지만 6회면 경보(tested_zero_budget)."""
+    d = new_state("state_budget")
+    c = E.db_open(d / "p108_engine.db")
+    st = dict(ingest=dict(new=50, budget_hit=True), tested=0)
+    for _ in range(6):
+        E._streak_update(c, st)
+    zt = int(E.meta_get(c, "zero_test_streak", 0) or 0)
+    ztb = int(E.meta_get(c, "zero_test_budget_streak", 0) or 0)
+    alert = (st.get("stagnation") or {}).get("alert")
+    E._streak_update(c, dict(ingest=dict(new=10), tested=5))
+    ztb2 = int(E.meta_get(c, "zero_test_budget_streak", 0) or 0)
+    c.close()
+    good = (ztb == 6 and zt == 0 and alert == "tested_zero_budget" and ztb2 == 0)
+    if good:
+        ok("T6_budget_zero_test", zero_test_budget=ztb, zero_test_nonbudget=zt, alert=alert, reset=ztb2)
+    else:
+        fail("T6_budget_zero_test", f"ztb={ztb} zt={zt} alert={alert} reset={ztb2}")
+
+
 def main():
     TMP.mkdir(parents=True, exist_ok=True)
     print(f"P108 회차 지표·정체·계보 회귀시험 — {RESULT['at']}")
-    for fn in (t1_quality, t2_streak, t3_round_metrics, t4_lineage, t5_backfill_mark):
+    for fn in (t1_quality, t2_streak, t3_round_metrics, t4_lineage, t5_backfill_mark, t6_budget_zero_test):
         try:
             fn()
         except Exception as exc:
