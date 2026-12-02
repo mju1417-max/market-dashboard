@@ -22,7 +22,7 @@ status: 완료 — 실측 기반. 미구현·미확인·공유 제한은 본문�
 
 | 항목 | 실측 값 | 접근 경로 |
 |---|---|---|
-| 공개 감사 아카이브 | **2,875파일 · 255,810,876B(≈244MiB)** | `audit_archive/manifest.json` |
+| 공개 감사 아카이브 | 게시 전 **2,875파일 · 255,810,876B(≈244MiB)** → 게시 후 **2,880파일 · 256.8MB**(§11) | `audit_archive/manifest.json` |
 | 저장소 | `mju1417-max/market-dashboard` **main** | https://github.com/mju1417-max/market-dashboard/tree/main/audit_archive |
 | 게시 직전 HEAD | `ee1fbb30` (6,681커밋) | 게시 후 커밋 SHA는 §11 |
 | 연구·운영 파이썬 | **507모듈 · 298,781행** (최상위 `research/*.py`) | `audit_archive/src/research/` (1,524파일) |
@@ -504,6 +504,7 @@ python3 research/.p123/v2.py
 - **게시 경로**: `audit_archive/research/evaluation_summaries/master_asset_manifest_20261202.json`
 - **최상위 키**: `repo`(URL·HEAD·커밋 수) · `archive`(파일 수·바이트·카테고리·비밀 스캔) · `documents`(대표 보고서 14 + 인덱스) · `sources`(48모듈: 경로·URL·SHA256·커밋·역할·활성/과거) · `databases`(29항목: 테이블·컬럼·행 수·기간·공유 등급) · `history_parts`(3시장 파트·통합 행수·sha) · `actions`(34개: 주기·상태·게시 경로) · `formulas`(37) · `research_results`(9) · `tests`(18: rc·결과·소요) · `telegram` · `ntfy` · `asset_classes` · `limits`.
 - **자기 참조 회피**: 매니페스트 자신이 포함된 커밋 SHA는 파일 안에 쓸 수 없으므로 `repo.head_commit_at_build`(게시 직전 `ee1fbb30`)만 기록하고, **게시 커밋 SHA는 이 문서 §11**에 적는다.
+- **스냅숏 기준**: `archive.published_files`·`published_bytes`는 매니페스트 생성 시점(21:35) 값이다. 게시 후 최신 값은 `audit_archive/manifest.json`과 이 문서 §11에 있다(파일 수는 게시 후 2,880).
 - **누락**: `archive.excluded` 75,058파일(대용량·중복·캐시·비밀 설정) — 개별 사유는 매니페스트 `excluded_files_this_run`과 `manifest.json` `exclude_reason`에 있다. 대표: `upbit_1m.db`(305MiB)·이력 파트·`.npz`·`.joblib`·`__pycache__`.
 - **중복**: 동일 내용 113파일은 내용 해시로 한 번만 게시(`duplicate_content_files`).
 
@@ -535,10 +536,23 @@ python3 research/.p123/v2.py
 ## 11. 게시·원격 검증 (실행 기록)
 
 - 게시 명령: `python3 audit_sync/sync_audit_archive.py --resumable --event research-complete`
-- 결과: **RUN_ID / 커밋 / 원격 검증 결과는 이 절에 게시 직후 기재**(아래).
-- 원격 검증 항목: `git ls-tree` 파일 수 대조 · raw HTTP 표본 SHA-256 · **비밀정보 스캔 findings 0** · `--verify-run` 세 장부 정합.
 
-<!-- PUBLISH_RESULT -->
+| 항목 | 값 |
+|---|---|
+| run_id | `20261202T220912-445e72` |
+| 게시 커밋(이 문서·매니페스트를 넣은 커밋) | **`e372f60e995797a3a554fdbc90708c86499480d9`** (`e372f60e`) |
+| 원격 검증 커밋(그 위) | `1f467a05` — `audit_archive: remote verify 20261202T220912-445e72 (PASS)` |
+| changed / deleted | 166 / 1(휘발성 `pending_report.json` — 보고 큐 파일) |
+| 비밀정보 스캔 | **findings 0 (PASS)** — 파일 173·80.9MB 스캔, 캐시 2,772 |
+| 원격 대조 | **PASS** — local_head = remote_head `e372f60e…` · tree 2,950=2,950 · missing/unexpected/hash_mismatch 0 |
+| 게시 후 아카이브 | 2,880파일 · 256,827,107B · 카테고리 합계 일치 |
+| 사람이 읽는 무결성 장부 | `audit_archive/audit/integrity_summary.json` · `secret_scan_report.json` · `remote_verify.json` |
+
+- 원격 실제 존재 확인(공개 URL):
+  - https://github.com/mju1417-max/market-dashboard/blob/main/audit_archive/research/reports/master_asset_export_20261202.md
+  - https://github.com/mju1417-max/market-dashboard/blob/main/audit_archive/research/evaluation_summaries/master_asset_manifest_20261202.json
+  - https://github.com/mju1417-max/market-dashboard/blob/e372f60e995797a3a554fdbc90708c86499480d9/audit_archive/research/reports/master_asset_export_20261202.md (커밋 고정 링크)
+- **자기 참조 한계(정직하게)**: 이 §11을 채워 다시 게시하면 문서 바이트가 바뀌므로 그 재게시 커밋 SHA는 이 문서 안에 고정할 수 없다. 콘텐츠가 실린 커밋은 위 `e372f60e`, 그 뒤 원격 HEAD는 검증 커밋 `1f467a05`이고, **파일별 최종 SHA-256·바이트·mtime은 `audit_archive/manifest.json`의 `files[]`**에 항상 최신으로 남는다.
 
 ---
 
