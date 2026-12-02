@@ -97,8 +97,8 @@ SCAN_MTIME=$(stat -c %Y "$SCAN_OUT" 2>/dev/null || echo 0)
 SCAN_AGE=$(( $(date +%s 2>/dev/null || echo 0) - SCAN_MTIME ))
 if [ ! -f "$SCAN_OUT" ] || [ "$SCAN_AGE" -ge "$SCAN_TTL" ]; then
     ELAPSED_SCAN=$(( $(date +%s 2>/dev/null || echo 0) - T0 ))
-    if [ "$ELAPSED_SCAN" -lt 34 ]; then
-        timeout 26 python3 "$CHECK_DIR/../../research/scan_coverage.py" --light \
+    if [ "$ELAPSED_SCAN" -lt 30 ]; then
+        timeout 20 python3 "$CHECK_DIR/../../research/scan_coverage.py" --light \
             --out "$SCAN_OUT" --quiet >> "$SCAN_LOG" 2>&1
         SCAN_RC=$?
         if [ "$SCAN_RC" -eq 0 ]; then SCAN_REFRESHED=1; fi
