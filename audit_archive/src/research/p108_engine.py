@@ -72,7 +72,7 @@ UP_STATE = WS / "scheduled-actions" / "📈-업비트-모의투자-분석" / "st
 BARS_DB = UP_STATE / "upbit_1m.db"
 MICRO_DB = UP_STATE / "upbit_micro.db"
 
-ENGINE_VERSION = "p108/1.2.0"
+ENGINE_VERSION = "p108/1.3.0"
 FEATURE_VERSION = "feat/1m18+micro12+hf16"
 EXIT_VERSION = "exit/tp456-nostop-120m-slots3-ep"
 
@@ -494,13 +494,16 @@ def hf_target_spec(c, limit=4000):
     return mk, min(js) - HF_PAD_S, max(js) + 60, len(rows)
 
 
-def attach_hf(c, deadline=None, limit=4000):
+def attach_hf(c, deadline=None, limit=4000, mark=None):
     """NULL 인 표본에 15초 호가 변화량을 **필요한 종목·구간만 읽어** 붙인다(2026-12-02 수리).
 
     종전 경로는 6/12/24/168시간 창을 `where ts >= ?` 로 읽었는데, 이 테이블은 PK 가
     (market, ts) 인 WITHOUT ROWID 라 **전 테이블 스캔**이다(68MB · 캐시가 식으면 9.7~16.2초,
     진단용 min/max 질의까지 두 번 스캔). 그 비용이 P108 회차 예산을 먼저 먹어 적재를 죽였다.
     지금은 표본이 필요한 종목·시각 범위만 PK 구간으로 읽고(0.05~0.3초), 값은 채워 넣지 않는다.
+
+    `mark`(이번 회차 표본의 `created_at`)를 주면 **이번 회차 신표본 결합률**을 함께 센다
+    (`new_rows`·`new_attached`) — #28584 3항의 회차 지표.
     """
     out = dict(null_rows=0, attached=0)
     if deadline is not None and time.monotonic() > deadline:
@@ -521,13 +524,15 @@ def attach_hf(c, deadline=None, limit=4000):
     if raw is None or len(raw) == 0:
         return out
     try:
-        out["attached"] = int(backfill_hf(c, raw_frame=raw, limit=limit, deadline=deadline))
+        det = backfill_hf(c, raw_frame=raw, limit=limit, deadline=deadline, mark=mark, detail=True)
+        out.update(det if isinstance(det, dict) else dict(attached=int(det or 0)))
     except Exception as exc:
         out["attach_error"] = f"{type(exc).__name__}: {exc}"
     return out
 
 
-def backfill_hf(c, hfdb: Path = None, limit=8000, deadline=None, raw_frame=None):
+def backfill_hf(c, hfdb: Path = None, limit=8000, deadline=None, raw_frame=None,
+                mark=None, detail=False):
     """이미 쌓인 표본에 15초 호가 변화량을 소급해 붙인다(판단 시각 J 이전 스냅숏만).
 
     왜 필요한가: HF 수집을 켜기 전(2026-11-29 06:22)에 적재된 표본과, 엔진 재적재 전에
@@ -552,10 +557,11 @@ def backfill_hf(c, hfdb: Path = None, limit=8000, deadline=None, raw_frame=None)
     hi = int(raw.ts.max())
     hcols = ",".join(f"h{i}=?" for i in range(len(FHF)))
     total = 0
+    n_new = n_new_att = 0
     for mk, g in raw.groupby("market", sort=False):
         if deadline is not None and time.monotonic() > deadline:
             break
-        rows = c.execute("select rowid, bar_ts, delay_s from p108_samples"
+        rows = c.execute("select rowid, bar_ts, delay_s, created_at from p108_samples"
                          " where symbol=? and bar_ts between ? and ? and hf_ts is null"
                          " order by bar_ts", (mk, lo, hi)).fetchall()
         if not rows:
@@ -574,20 +580,27 @@ def backfill_hf(c, hfdb: Path = None, limit=8000, deadline=None, raw_frame=None)
         lag = np.where(ok, judge - snap, np.nan).astype(np.float64)
         ok &= np.isfinite(lag) & (lag >= 0) & (lag <= HF_MAX_AGE_S)
         upd = []
-        for n, (rid, _bts, _d) in enumerate(rows):
+        for n, (rid, _bts, _d, cat) in enumerate(rows):
             if time.monotonic() > deadline if deadline is not None else False:
                 break
+            is_new = bool(mark) and cat == mark
+            if is_new:
+                n_new += 1
             if not ok[n]:
                 upd.append((None,) * len(FHF) + (None, 0, rid))
                 continue
             vals = tuple(None if not np.isfinite(v) else float(v) for v in mat[idx[n]])
             upd.append(vals + (float(lag[n]), int(snap[n]), rid))
+            if is_new:
+                n_new_att += 1
         c.executemany(f"update p108_samples set {hcols}, hf_lag_s=?, hf_ts=? where rowid=?", upd)
         total += len(upd)
         if total >= limit:
             break
     if total:
         c.commit()
+    if detail:
+        return dict(attached=int(total), new_rows=int(n_new), new_attached=int(n_new_att))
     return total
 
 
@@ -878,6 +891,7 @@ def build_samples(c, prod_bars: Path, micro: pd.DataFrame, days: int, rebuild: b
         rmap[(mk, int(bt))] = int(rt)
 
     now = now_kst()
+    stats["now"] = now
     cols = ("market,symbol,bar_ts,day,day_i,tod,price,entry_ts,delay_s,"
             + ",".join(f"f{i}" for i in range(18)) + ","
             + ",".join(f"m{i}" for i in range(14)) + ","
@@ -1035,6 +1049,7 @@ def build_samples(c, prod_bars: Path, micro: pd.DataFrame, days: int, rebuild: b
                 else:
                     src = "measured"
                     cost = spread / 100.0 + FEE_ROUND_TRIP * 100
+                _round_quality(stats, src, int(hsnap[q]), bool(fb[q]), 1)
                 mrow = m_all[q].tolist()
                 hrow = hx[q].tolist()
                 lead_leg = lm[q] if np.isfinite(lm[q]) else None
@@ -2071,6 +2086,246 @@ def _family_pass(c, family, df, st, deadline, batch, batches, refresh_batch=True
     return out
 
 
+def _round_quality(stats, src, hsnap, fb, n) -> None:
+    """이번 회차 **새 표본**의 품질 카운터를 적재 통계에 누적한다(질의 0회).
+
+    `p108/1.3.0`(2026-12-02 #28584 3항): 매 회차 `신규 표본 · HF 결합률 · 실측 비용 적용률`을
+    남기기 위해, 적재 루프가 이미 가진 값에서 센다.
+    """
+    if not n:
+        return
+    stats["new_measured"] = int(stats.get("new_measured", 0)) + int(src == "measured")
+    stats["new_hf"] = int(stats.get("new_hf", 0)) + int(hsnap > 0)
+    stats["new_no_receipt"] = int(stats.get("new_no_receipt", 0)) + int(bool(fb))
+
+
+def _streak_update(c, st) -> None:
+    """적재 0행·시험 0건 **연속 회차**를 세고, 3회부터 자동 복구를 걸어 둔다.
+
+    복구는 새 예약 슬롯 없이 이 엔진 안에서만 한다:
+      · 적재 0행 3회 → `full_cursor` 를 비우고 `last_full_load=0` 으로 만들어 다음 회차가 전 구간을 훑게 한다.
+        (2026-12-02 실측: 적재 정지의 실제 원인이 "같은 6시간 창만 읽기" 였다.)
+      · 시험 0건 3회 → 창 센서스·재평가 서명을 지워 후보 생성·재평가를 강제한다.
+    6회가 넘으면 `p108_alerts.jsonl` 에 경보를 남긴다(사람이 보는 곳은 04시 보고·감사 아카이브).
+    """
+    ing = st.get("ingest") or {}
+    new = int(ing.get("new") or 0)
+    budget_stop = bool(ing.get("budget_stop") or ing.get("budget_hit"))
+    tested = int(st.get("tested") or 0)
+    try:
+        zs = int(meta_get(c, "zero_new_streak", 0) or 0)
+        ts_ = int(meta_get(c, "zero_test_streak", 0) or 0)
+    except Exception:
+        zs = ts_ = 0
+    zs = 0 if (new > 0 or budget_stop) else zs + 1
+    ts_ = 0 if tested > 0 else ts_ + 1
+    meta_set(c, "zero_new_streak", str(zs))
+    meta_set(c, "zero_test_streak", str(ts_))
+    st["streaks"] = dict(zero_new=zs, zero_test=ts_, budget_stop=budget_stop)
+    rec = []
+    if zs == 3:
+        try:
+            meta_set(c, "last_full_load", "0")
+            meta_set(c, "full_cursor", "")
+            rec.append("full_scan_armed")
+        except Exception:
+            pass
+    if ts_ == 3:
+        try:
+            for k in ("census3", "last_refresh_dv"):
+                for (key,) in c.execute("select key from p108_meta where key like ?", (k + "%",)).fetchall():
+                    c.execute("delete from p108_meta where key=?", (key,))
+            rec.append("census_refresh_armed")
+        except Exception:
+            pass
+    if rec:
+        st["stagnation"] = dict(detected_at=now_kst(), zero_new_streak=zs, zero_test_streak=ts_,
+                                recovery=rec)
+    if zs >= 6 or ts_ >= 6:
+        st["stagnation"] = dict(detected_at=now_kst(), zero_new_streak=zs, zero_test_streak=ts_,
+                                recovery=rec, alert="ingest_zero" if zs >= 6 else "tested_zero")
+    try:
+        c.commit()
+    except Exception:
+        pass
+
+
+def _round_metrics_write(state: Path, c, st) -> None:
+    """매 회차 지표를 `p108_round_metrics.json`(공개 상태) + `.jsonl`(원장)에 남긴다.
+
+    적재 건수·HF 결합률·실측 비용 적용률은 이번 회차 값과 누적(1시간 캐시)을 함께 둔다.
+    `scheduled-actions/*/state/*.json` 은 감사 아카이브가 그대로 게시하므로 이 파일이 곧 공개 기록이다.
+    """
+    ing = st.get("ingest") or {}
+    new = int(ing.get("new") or 0)
+    nm = int(ing.get("new_measured") or 0)
+    nh = int(ing.get("new_hf") or 0)
+    now = datetime.now(timezone(timedelta(hours=9)))
+    ent = dict(at=now.strftime("%Y-%m-%d %H:%M:%S"), engine=ENGINE_VERSION,
+               window=(st.get("window") or {}).get("id"), tested=int(st.get("tested") or 0),
+               promoted=int(st.get("promoted") or 0),
+               new=new, new_hf=nh, new_measured=nm,
+               hf_join_rate_new=(round(nh / new, 4) if new else None),
+               cost_measured_rate_new=(round(nm / new, 4) if new else None),
+               hf_join_rate_attach=(round(float((st.get("hf_attach") or {}).get("attached") or 0)
+                                          / max(int((st.get("hf_attach") or {}).get("null_rows") or 0), 1), 4)
+                                    if (st.get("hf_attach") or {}).get("null_rows") else None),
+               streaks=st.get("streaks"), stagnation=st.get("stagnation"),
+               note=st.get("note"), error=st.get("error"))
+    path_j = state / "p108_round_metrics.jsonl"
+    try:
+        with open(path_j, "a", encoding="utf-8") as f:
+            f.write(json.dumps(ent, ensure_ascii=False) + "\n")
+    except Exception:
+        return
+    # 최근 24시간 집계 — 파일 꼬리만 읽는다(전체를 다시 쓰지 않는다).
+    try:
+        lines = path_j.read_text(encoding="utf-8").splitlines()[-240:]
+    except Exception:
+        lines = []
+    rows = []
+    for ln in lines:
+        try:
+            rows.append(json.loads(ln))
+        except Exception:
+            pass
+    cut = (now - timedelta(hours=24)).strftime("%Y-%m-%d %H:%M:%S")
+    last24 = [r for r in rows if str(r.get("at", "")) >= cut]
+    today = [r for r in last24 if str(r.get("at", "")).startswith(now.strftime("%Y-%m-%d"))]
+
+    def _agg(rs):
+        n_new = sum(int(r.get("new") or 0) for r in rs)
+        n_hf = sum(int(r.get("new_hf") or 0) for r in rs)
+        n_m = sum(int(r.get("new_measured") or 0) for r in rs)
+        return dict(rounds=len(rs), new=n_new, new_hf=n_hf, new_measured=n_m,
+                    hf_join_rate=(round(n_hf / n_new, 4) if n_new else None),
+                    cost_measured_rate=(round(n_m / n_new, 4) if n_new else None),
+                    zero_new_rounds=sum(1 for r in rs if int(r.get("new") or 0) == 0),
+                    zero_test_rounds=sum(1 for r in rs if int(r.get("tested") or 0) == 0),
+                    tested=sum(int(r.get("tested") or 0) for r in rs),
+                    promoted=sum(int(r.get("promoted") or 0) for r in rs))
+
+    # 누적(원장 전체) — 1시간에 한 번만 센다(full scan 16만행).
+    cum = None
+    try:
+        at = float(meta_get(c, "rates_cum_at", 0) or 0)
+        cached = meta_get(c, "rates_cum")
+        if cached and (time.time() - at) < 3600:
+            cum = json.loads(cached)
+        else:
+            install_deadline(c, time.monotonic() + 0.9)
+            r = c.execute("select count(*), sum(micro_ts is not null), sum(hf_ts>0),"
+                          " sum(case when cost_src='measured' then 1 else 0 end) from p108_samples").fetchone()
+            cum = dict(rows=int(r[0] or 0), micro=int(r[1] or 0), hf=int(r[2] or 0), measured=int(r[3] or 0),
+                       hf_join_rate=round((r[2] or 0) / max(r[0] or 1, 1), 4),
+                       cost_measured_rate=round((r[3] or 0) / max(r[0] or 1, 1), 4),
+                       micro_rate=round((r[1] or 0) / max(r[0] or 1, 1), 4))
+            meta_set(c, "rates_cum", json.dumps(cum))
+            meta_set(c, "rates_cum_at", time.time())
+    except Exception:
+        install_deadline(c, None)
+    finally:
+        install_deadline(c, None)
+    doc = dict(schema="p108_round_metrics/1.0.0", generated_at=now.strftime("%Y-%m-%d %H:%M:%S"),
+               engine=ENGINE_VERSION, latest=ent, last24h=_agg(last24), today=_agg(today),
+               cumulative=cum,
+               definition=dict(new="이번 회차 새로 적재된 라벨 확정 표본 수",
+                               hf_join_rate_new="이번 회차 새 표본 중 15초 호가 스냅숏이 붙은 비율",
+                               cost_measured_rate_new="이번 회차 새 표본 중 실측 스프레드 비용을 쓴 비율",
+                               hf_join_rate_attach="이번 회차 HF 부착 대상(NULL) 중 실제로 붙인 비율"))
+    try:
+        tmp = str(state / "p108_round_metrics.json.tmp")
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(doc, f, ensure_ascii=False, indent=1, default=str)
+        os.replace(tmp, str(state / "p108_round_metrics.json"))
+    except Exception:
+        pass
+    # 경보는 별도 파일(공개 아카이브에 그대로 게시된다). 같은 사유가 6시간 안에 겹치지 않게 한다.
+    stg = st.get("stagnation") or {}
+    if stg.get("alert"):
+        try:
+            path_a = state / "p108_alerts.jsonl"
+            last = ""
+            if path_a.exists():
+                tail = path_a.read_text(encoding="utf-8").splitlines()[-1:]
+                last = tail[0] if tail else ""
+            dup = False
+            if last:
+                try:
+                    d = json.loads(last)
+                    naive_now = now.replace(tzinfo=None)      # 파싱값은 naive 다(aware-naive 는 TypeError)
+                    dup = (d.get("alert") == stg.get("alert") and
+                           (naive_now - datetime.strptime(d.get("at", "1970-01-01 00:00:00"),
+                                                          "%Y-%m-%d %H:%M:%S")).total_seconds() < 6 * 3600)
+                except Exception:
+                    dup = False
+            if not dup:
+                with open(path_a, "a", encoding="utf-8") as f:
+                    f.write(json.dumps(dict(at=now.strftime("%Y-%m-%d %H:%M:%S"), **stg,
+                                            new=new, tested=ent["tested"], window=ent["window"]),
+                                       ensure_ascii=False) + "\n")
+        except Exception:
+            pass
+
+
+def _lineage_write(state: Path, c, st) -> None:
+    """#28582 9항 — 새 공식·기존 공식 개선·독립 검증·다음 연구 방향을 **자동으로 연결**한다.
+
+    매 회차 원장(승격·보류·시험)을 읽어 `p108_lineage.json` 한 장으로 묶는다(질의 3회, 0.05초).
+    04시 종합 보고와 감사 아카이브가 이 파일 하나로 "무엇이 새로 발견되고 무엇이 뒤집혔는가"를 본다.
+    """
+    out = dict(schema="p108_lineage/1.0.0", at=now_kst(), engine=ENGINE_VERSION, promotions=[],
+               holds=[], recent_trials=[], next_direction=[], sources=[])
+    try:
+        for cid, cj, mj, at in c.execute(
+                "select cand_id, conds_json, metrics_json, promoted_at from p108_promotions"
+                " order by promoted_at desc limit 12"):
+            m = json.loads(mj or "{}")
+            out["promotions"].append(dict(cand_id=cid, promoted_at=at, conds=json.loads(cj),
+                                          spec=m.get("spec"), oos_net=m.get("mean_net"),
+                                          oos_days=[m.get("oos_start"), m.get("oos_end")],
+                                          ep_ci_lo=m.get("ep_ci_lo")))
+        for cid, spec, cj, dm, om, reason, reg in c.execute(
+                "select cand_id, spec, conds_json, dev_mean_net, oos_mean_net, reason, registered_at"
+                " from p108_holds where status='hold_pending_oos' order by registered_at desc limit 12"):
+            out["holds"].append(dict(cand_id=cid, spec=spec, conds=json.loads(cj), dev_net=dm,
+                                     oos_net=om, reason=reason, registered_at=reg))
+        for row in c.execute("select cand_id, verdict, reason, mean_net, ep_ci_lo, evaluated_at"
+                             " from p108_trials where verdict in ('promoted','hold_pending_oos','watch')"
+                             " order by evaluated_at desc limit 8"):
+            out["recent_trials"].append(dict(cand_id=row[0], verdict=row[1], reason=row[2],
+                                             mean_net=row[3], ep_ci_lo=row[4], at=row[5]))
+    except Exception as exc:
+        out["error"] = f"{type(exc).__name__}: {exc}"
+    # 다음 방향은 지금 상태에서 기계적으로 정한다(사람/AI 판단 아님).
+    try:
+        n_p = len(out["promotions"])
+        n_h = len(out["holds"])
+        w = st.get("window") or {}
+        if n_p:
+            out["next_direction"].append(
+                "승격 공식 %d건을 최신 표본에서 재검증한다(independent future): research/p108_focus_20261202.py" % n_p)
+        if n_h:
+            out["next_direction"].append(
+                "hold_pending_oos %d건은 DEV 비용 기준(추정 0.60 vs 실측)을 통일해 재판정한다" % n_h)
+        if (st.get("ingest") or {}).get("new", 0) == 0 and not (st.get("ingest") or {}).get("budget_hit"):
+            out["next_direction"].append("적재 0행 — 전 구간 훑기/수집기 지연을 우선 확인한다")
+        if w.get("days", 0) and w.get("days", 0) < 6:
+            out["next_direction"].append("분석 창이 %d일로 얇다 — 표본이 쌓이는 대로 같은 창을 다시 판정한다" % w["days"])
+        out["sources"].append("state/p108_engine.db")
+        if (state / "p108_round_metrics.json").exists():
+            out["sources"].append("state/p108_round_metrics.json")
+    except Exception:
+        pass
+    try:
+        tmp = str(state / "p108_lineage.json.tmp")
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(out, f, ensure_ascii=False, indent=1, default=str)
+        os.replace(tmp, str(state / "p108_lineage.json"))
+    except Exception:
+        pass
+
+
 def run_round(c, budget, batch, batches, rebuild_days, quiet=False, rebuild=False, feed_json=None,
               hard_end=None):
     """한 회차. `hard_end`(monotonic)까지 **반드시** 끝내고 JSON 을 낸다(셸 timeout 보다 먼저).
@@ -2151,6 +2406,11 @@ def run_round(c, budget, batch, batches, rebuild_days, quiet=False, rebuild=Fals
         ing = dict(new=0, error=f"{type(exc).__name__}: {exc}")
     st["ingest"] = ing
     st["ingest"]["budget_s"] = round(ing_end - s0, 2)
+    # 적재 0행·시험 0건 연속 회차 감지+자동 복구(#28584 8항) — 새 예약 슬롯 없이 이 엔진 안에서만.
+    try:
+        _streak_update(c, st)
+    except Exception as exc:
+        st["streaks"] = dict(error=f"{type(exc).__name__}: {exc}")
     st["steps"].append(dict(name="samples", sec=round(time.monotonic() - s0, 2),
                             **{k: ing.get(k) for k in ("new", "markets", "stale", "immature")}))
     ph["ingest"] = round(time.monotonic() - _tp, 2)
@@ -2162,7 +2422,11 @@ def run_round(c, budget, batch, batches, rebuild_days, quiet=False, rebuild=Fals
     try:
         if _left() > EVAL_RESERVE + 0.6:
             st["hf_attach"] = attach_hf(c, deadline=min(time.monotonic() + 2.5,
-                                                       hard_end - EVAL_RESERVE), limit=4000)
+                                                       hard_end - EVAL_RESERVE), limit=4000,
+                                        mark=(st.get("ingest") or {}).get("now"))
+            if st["hf_attach"].get("new_attached") is not None:
+                st["ingest"]["new_hf"] = int(st["hf_attach"]["new_attached"])
+                st["ingest"]["new_hf_null"] = int(st["hf_attach"].get("new_rows") or 0)
             if st["hf_attach"].get("attached") or st["hf_attach"].get("null_rows"):
                 # 04시 보고·감사 스크립트가 읽는 키(`rows`·`markets`)를 그대로 둔다.
                 st["hf"] = dict(phase="attach", rows=st["hf_attach"].get("read_rows"),
@@ -2334,6 +2598,9 @@ def _emit_line(st):
                     rows=(st.get("window") or {}).get("rows"), ev=(st.get("window") or {}).get("events5"),
                     ev120=(st.get("window") or {}).get("events5_120"),
                     samples=st.get("samples_total"), ingest=(st.get("ingest") or {}).get("new"),
+                    hf=(st.get("ingest") or {}).get("new_hf"),
+                    meas=(st.get("ingest") or {}).get("new_measured"),
+                    stag=(st.get("stagnation") or {}).get("alert"),
                     note=st.get("note"), error=st.get("error"), wall_s=round(proc_age_s(), 2),
                     specs=fam.get("exits"))
         sys.stdout.write(json.dumps(line, ensure_ascii=False) + "\n")
@@ -2430,6 +2697,27 @@ def main(argv=None):
         pass
     finally:
         install_deadline(c, None)
+    # ── 회차 지표·계보를 공개 상태 파일로 남긴다(#28584 3항 · #28582 9항).
+    #    실패해도 회차를 죽이지 않는다(모두 try/except).
+    try:
+        _round_metrics_write(state, c, st)
+        try:
+            rm = json.loads((state / "p108_round_metrics.json").read_text(encoding="utf-8"))
+            st["round_metrics"] = dict(latest=rm.get("latest"), last24h=rm.get("last24h"),
+                                       cumulative=rm.get("cumulative"))
+        except Exception:
+            pass
+    except Exception as exc:
+        st["round_metrics_error"] = f"{type(exc).__name__}: {exc}"
+    try:
+        # 계보는 매 회차는 무겁고(질의 3회) 변하지 않으므로 4회차마다 쓴다.
+        n_lin = int(meta_get(c, "lineage_round_no", 0) or 0) + 1
+        meta_set(c, "lineage_round_no", str(n_lin))
+        if n_lin % 4 == 1 or st.get("promoted"):
+            _lineage_write(state, c, st)
+        st["lineage"] = str(state / "p108_lineage.json")
+    except Exception as exc:
+        st["lineage_error"] = f"{type(exc).__name__}: {exc}"
     out = state / "p108_status.json"
     try:
         tmp = str(out) + ".tmp"

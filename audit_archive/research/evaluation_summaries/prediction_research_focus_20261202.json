@@ -1,0 +1,2715 @@
+{
+ "schema": "prediction_research_focus/v1",
+ "generated_at": "2026-12-02T20:07:30",
+ "source_directive": "GPT #28582 (2026-12-02 19:33)",
+ "live_enabled": false,
+ "ledger": {
+  "count": 1725,
+  "verified": true,
+  "last_hash": "7634889f3b20f2d76e26692bdfee651bab18cd06656b0e66e9a391bf835443bd",
+  "scored": 1612,
+  "fillable_mean": -0.3149,
+  "capture": {
+   "n_events": 1320,
+   "captured": 22,
+   "capture_rate": 0.0167,
+   "strict": {
+    "captured": 20,
+    "capture_rate": 0.0152,
+    "lead_sec_median": 1777.0,
+    "definition": "급등 시작 시각 이전(lead>0)에 같은 종목 예측이 원장에 있었던 사건"
+   },
+   "in_progress": {
+    "captured": 2,
+    "capture_rate": 0.0015,
+    "definition": "급등 시작 뒤 0~300초 사이에 처음 예측이 들어온 사건"
+   }
+  }
+ },
+ "s1_ledger": {
+  "n": 1024,
+  "pred_dist": {
+   "n": 1024,
+   "unique_3dp": 219,
+   "mean": 0.4046,
+   "p10": 0.302,
+   "p50": 0.4,
+   "p90": 0.5217,
+   "share_at_mode": 0.0459
+  },
+  "outcome_variants": {
+   "end_net_win(현행)": {
+    "n": 1024,
+    "brier": 0.26929,
+    "base_rate": 0.5244,
+    "brier_climatology": 0.2494,
+    "brier_skill": -0.0797,
+    "auc": 0.5045,
+    "reliability": 0.02052,
+    "resolution": 0.00178,
+    "uncertainty": 0.2494
+   },
+   "policy_net_win(손절→목표→만기)": {
+    "n": 1024,
+    "brier": 0.26692,
+    "base_rate": 0.5186,
+    "brier_climatology": 0.24966,
+    "brier_skill": -0.0692,
+    "auc": 0.5148,
+    "reliability": 0.01781,
+    "resolution": 0.00195,
+    "uncertainty": 0.24966
+   },
+   "target_hit(+3% 도달)": {
+    "n": 1024,
+    "brier": 0.1946,
+    "base_rate": 0.1025,
+    "brier_climatology": 0.09202,
+    "brier_skill": -1.1147,
+    "auc": 0.4098,
+    "reliability": 0.10035,
+    "resolution": 0.00093,
+    "uncertainty": 0.09202
+   },
+   "gross_end_positive(비용 전)": {
+    "n": 1024,
+    "brier": 0.27326,
+    "base_rate": 0.5459,
+    "brier_climatology": 0.24789,
+    "brier_skill": -0.1023,
+    "auc": 0.5056,
+    "reliability": 0.0258,
+    "resolution": 0.00162,
+    "uncertainty": 0.24789
+   }
+  },
+  "by_tier": {
+   "매수 부적합": {
+    "n": 869,
+    "pred_mean": 0.4001,
+    "obs": 0.5224,
+    "auc": 0.5105
+   },
+   "실험 후보": {
+    "n": 5
+   },
+   "전진검증 중": {
+    "n": 150,
+    "pred_mean": 0.4286,
+    "obs": 0.54,
+    "auc": 0.4442
+   }
+  },
+  "by_origin": {
+   "backfill": {
+    "n": 1011,
+    "pred_mean": 0.4056,
+    "obs": 0.5242,
+    "auc": 0.5039
+   },
+   "live_hook": {
+    "n": 13
+   }
+  },
+  "recal_split": {
+   "dev_n": 716,
+   "oos_n": 308,
+   "dev_window": [
+    "2026-11-28T19:58:50",
+    "2026-12-01T05:22:53"
+   ],
+   "oos_window": [
+    "2026-12-01T05:22:53",
+    "2026-12-02T18:03:37"
+   ],
+   "oos": {
+    "raw": {
+     "brier": 0.28393,
+     "brier_skill": -0.1717,
+     "auc": 0.5546,
+     "base_rate": 0.5877,
+     "reliability": 0.04522,
+     "resolution": 0.00205
+    },
+    "isotonic": {
+     "brier": 0.25353,
+     "brier_skill": -0.0463,
+     "auc": 0.5418
+    },
+    "dev_constant": {
+     "brier": 0.2505,
+     "brier_skill": -0.0338,
+     "auc": 0.5
+    }
+   }
+  },
+  "value_resolution": {
+   "dev_groups_n>=20": 3,
+   "oos_covered": 9,
+   "oos_total": 308,
+   "oos_auc_dev_group_rate": null,
+   "gamma": 0.2981,
+   "note": "DEV 에서 값별 실측 승률을 고정해 OOS 에 적용한 AUC — 값 자체의 해상도(전이 포함)"
+  },
+  "tier_outcomes": {
+   "매수 부적합": {
+    "n": 869,
+    "pred_mean": 0.4001,
+    "end_win": 0.5224,
+    "target_hit": 0.0955,
+    "end_mean_pct": 0.2285,
+    "mfe_mean_pct": 1.4453
+   },
+   "전진검증 중": {
+    "n": 150,
+    "pred_mean": 0.4286,
+    "end_win": 0.54,
+    "target_hit": 0.1467,
+    "end_mean_pct": 0.3856,
+    "mfe_mean_pct": 1.6754
+   }
+  },
+  "definition_gap": {
+   "n": 1024,
+   "end_win_rate": 0.5244,
+   "policy_win_rate": 0.5186,
+   "disagree_rate": 0.0156,
+   "brier_end": 0.26929,
+   "brier_policy": 0.26692,
+   "note": "pred_prob 는 '청산 정책 순손익>0'으로 학습됐고 평가는 '만기 종가−비용>0'이다. 불일치율이 작은 것은 shadow end_pct 가 대부분 손절·목표와 같은 부호이기 때문이다 — 정의 불일치는 주원인이 아니라 2차 요인이다."
+  },
+  "verdict": "AUC 0.50 의 주원인은 ① 예측 대상 모집단 불일치(학습=GEN3 실제 체결, 평가=발송 판단 전체 — '매수 부적합' 869건 포함)로 인한 -0.12 수준 이동과 ② 해상도 부족( Murphy resolution ≈0.002 vs reliability ≈0.021 )이다. 정의 불일치는 1.6%로 2차 요인이다. 재보정은 Brier 를 기후 기준선 근처로 되돌릴 뿐 AUC 는 바꾸지 못한다."
+ },
+ "s2_three_probs": {
+  "sample": {
+   "panel_rows": 166898,
+   "dev_n": 109364,
+   "oos_n": 57534,
+   "oos_nonoverlap_n": 1080,
+   "window": [
+    "2026-11-21 01:00:00+09:00",
+    "2026-12-02 07:00:00+09:00"
+   ],
+   "features": [
+    "ret5",
+    "ret15",
+    "ret30",
+    "ret60",
+    "vol_ratio",
+    "tv5_share",
+    "vcontract",
+    "rng60",
+    "range_pos",
+    "dist_high60",
+    "dist_low60",
+    "ret_from_open",
+    "up_frac",
+    "prior15",
+    "log_tv60",
+    "rs_btc15",
+    "rs_btc60",
+    "xs_rank15",
+    "xs_rank60",
+    "z_ret5"
+   ],
+   "label_rates": {
+    "y1_surge5": 0.1254,
+    "y1b_spike5": 0.0118,
+    "y2_target3": 0.23,
+    "y3_net_stop_first": 0.268,
+    "y3_net_tp_first": 0.3507
+   },
+   "dev_rates": {
+    "y1_surge5": 0.1271,
+    "y1b_spike5": 0.013,
+    "y2_target3": 0.2333,
+    "y3_net_stop_first": 0.2757
+   },
+   "oos_rates": {
+    "y1_surge5": 0.1222,
+    "y1b_spike5": 0.0095,
+    "y2_target3": 0.2238,
+    "y3_net_stop_first": 0.2534
+   }
+  },
+  "models": {
+   "p1_surge5": {
+    "label": "y1_surge5",
+    "train_n": 109364,
+    "train_rate": 0.1271,
+    "results": {
+     "oos_all": {
+      "n": 57534,
+      "base_rate": 0.1222,
+      "gb": {
+       "brier": 0.09535,
+       "brier_skill": 0.1113,
+       "auc": 0.7965,
+       "reliability": 0.001,
+       "resolution": 0.00991
+      },
+      "logistic": {
+       "brier": 0.09674,
+       "brier_skill": 0.0984,
+       "auc": 0.7766
+      },
+      "gb_ap": 0.3081,
+      "gb_lift_decile": {
+       "top": {
+        "decile": 10,
+        "n": 5754,
+        "rate": 0.3472
+       },
+       "bottom": {
+        "decile": 1,
+        "n": 5754,
+        "rate": 0.0
+       },
+       "lift_top_vs_base": 2.84,
+       "monotone": true,
+       "table": [
+        {
+         "decile": 1,
+         "n": 5754,
+         "rate": 0.0
+        },
+        {
+         "decile": 2,
+         "n": 5753,
+         "rate": 0.0
+        },
+        {
+         "decile": 3,
+         "n": 5753,
+         "rate": 0.0172
+        },
+        {
+         "decile": 4,
+         "n": 5754,
+         "rate": 0.0469
+        },
+        {
+         "decile": 5,
+         "n": 5753,
+         "rate": 0.0774
+        },
+        {
+         "decile": 6,
+         "n": 5753,
+         "rate": 0.1175
+        },
+        {
+         "decile": 7,
+         "n": 5754,
+         "rate": 0.143
+        },
+        {
+         "decile": 8,
+         "n": 5753,
+         "rate": 0.1936
+        },
+        {
+         "decile": 9,
+         "n": 5753,
+         "rate": 0.2795
+        },
+        {
+         "decile": 10,
+         "n": 5754,
+         "rate": 0.3472
+        }
+       ]
+      },
+      "gb_bins": [
+       {
+        "range": "0.0-0.2",
+        "n": 43412,
+        "pred": 0.0527,
+        "obs": 0.0668
+       },
+       {
+        "range": "0.2-0.4",
+        "n": 11169,
+        "pred": 0.2793,
+        "obs": 0.2708
+       },
+       {
+        "range": "0.4-0.6",
+        "n": 2584,
+        "pred": 0.473,
+        "obs": 0.368
+       },
+       {
+        "range": "0.6-0.8",
+        "n": 369,
+        "pred": 0.6574,
+        "obs": 0.4255
+       }
+      ]
+     },
+     "oos_nonoverlap": {
+      "n": 1080,
+      "base_rate": 0.1194,
+      "gb": {
+       "brier": 0.09643,
+       "brier_skill": 0.0831,
+       "auc": 0.784,
+       "reliability": 0.00259,
+       "resolution": 0.00828
+      },
+      "logistic": {
+       "brier": 0.09588,
+       "brier_skill": 0.0884,
+       "auc": 0.7682
+      },
+      "gb_ap": 0.2863,
+      "gb_lift_decile": {
+       "top": {
+        "decile": 10,
+        "n": 108,
+        "rate": 0.3241
+       },
+       "bottom": {
+        "decile": 1,
+        "n": 108,
+        "rate": 0.0
+       },
+       "lift_top_vs_base": 2.713,
+       "monotone": true,
+       "table": [
+        {
+         "decile": 1,
+         "n": 108,
+         "rate": 0.0
+        },
+        {
+         "decile": 2,
+         "n": 108,
+         "rate": 0.0
+        },
+        {
+         "decile": 3,
+         "n": 108,
+         "rate": 0.0185
+        },
+        {
+         "decile": 4,
+         "n": 108,
+         "rate": 0.037
+        },
+        {
+         "decile": 5,
+         "n": 108,
+         "rate": 0.0833
+        },
+        {
+         "decile": 6,
+         "n": 108,
+         "rate": 0.1111
+        },
+        {
+         "decile": 7,
+         "n": 108,
+         "rate": 0.1759
+        },
+        {
+         "decile": 8,
+         "n": 108,
+         "rate": 0.213
+        },
+        {
+         "decile": 9,
+         "n": 108,
+         "rate": 0.2315
+        },
+        {
+         "decile": 10,
+         "n": 108,
+         "rate": 0.3241
+        }
+       ]
+      },
+      "gb_bins": [
+       {
+        "range": "0.0-0.2",
+        "n": 796,
+        "pred": 0.0533,
+        "obs": 0.0691
+       },
+       {
+        "range": "0.2-0.4",
+        "n": 214,
+        "pred": 0.2766,
+        "obs": 0.2243
+       },
+       {
+        "range": "0.4-0.6",
+        "n": 59,
+        "pred": 0.4835,
+        "obs": 0.3898
+       },
+       {
+        "range": "0.6-0.8",
+        "n": 11,
+        "pred": 0.6419,
+        "obs": 0.2727
+       }
+      ],
+      "gb_auc_ci": [
+       0.749,
+       0.8202
+      ],
+      "within_symbol": {
+       "auc": 0.5515,
+       "symbols": 9
+      },
+      "symbol_level": {
+       "spearman": 0.6869,
+       "symbols": 19
+      },
+      "top_decile_precision": 0.3241,
+      "perm_importance": {
+       "rng60": 0.01317,
+       "ret_from_open": 0.00276,
+       "log_tv60": 0.00254,
+       "dist_low60": 0.00052,
+       "vcontract": 0.00033,
+       "z_ret5": 0.00028,
+       "dist_high60": 0.00024,
+       "vol_ratio": 0.00012
+      }
+     }
+    }
+   },
+   "p1b_spike5": {
+    "label": "y1b_spike5",
+    "train_n": 109364,
+    "train_rate": 0.013,
+    "results": {
+     "oos_all": {
+      "n": 57534,
+      "base_rate": 0.0095,
+      "gb": {
+       "brier": 0.00924,
+       "brier_skill": 0.0153,
+       "auc": 0.8676,
+       "reliability": 9e-05,
+       "resolution": 0.0001
+      },
+      "logistic": {
+       "brier": 0.00902,
+       "brier_skill": 0.0384,
+       "auc": 0.8591
+      },
+      "gb_ap": 0.0659,
+      "gb_lift_decile": {
+       "top": {
+        "decile": 10,
+        "n": 5754,
+        "rate": 0.0527
+       },
+       "bottom": {
+        "decile": 1,
+        "n": 5754,
+        "rate": 0.0
+       },
+       "lift_top_vs_base": 5.563,
+       "monotone": true,
+       "table": [
+        {
+         "decile": 1,
+         "n": 5754,
+         "rate": 0.0
+        },
+        {
+         "decile": 2,
+         "n": 5753,
+         "rate": 0.0
+        },
+        {
+         "decile": 3,
+         "n": 5753,
+         "rate": 0.0
+        },
+        {
+         "decile": 4,
+         "n": 5754,
+         "rate": 0.0003
+        },
+        {
+         "decile": 5,
+         "n": 5753,
+         "rate": 0.003
+        },
+        {
+         "decile": 6,
+         "n": 5753,
+         "rate": 0.0045
+        },
+        {
+         "decile": 7,
+         "n": 5754,
+         "rate": 0.0045
+        },
+        {
+         "decile": 8,
+         "n": 5753,
+         "rate": 0.0116
+        },
+        {
+         "decile": 9,
+         "n": 5753,
+         "rate": 0.0181
+        },
+        {
+         "decile": 10,
+         "n": 5754,
+         "rate": 0.0527
+        }
+       ]
+      },
+      "gb_bins": [
+       {
+        "range": "0.0-0.2",
+        "n": 57236,
+        "pred": 0.0095,
+        "obs": 0.0088
+       },
+       {
+        "range": "0.2-0.4",
+        "n": 289,
+        "pred": 0.2569,
+        "obs": 0.1488
+       },
+       {
+        "range": "0.4-0.6",
+        "n": 9,
+        "pred": 0.4468,
+        "obs": 0.0
+       }
+      ]
+     },
+     "oos_nonoverlap": {
+      "n": 1080,
+      "base_rate": 0.0093,
+      "gb": {
+       "brier": 0.00918,
+       "brier_skill": -0.0009,
+       "auc": 0.8526,
+       "reliability": 0.00018,
+       "resolution": 9e-05
+      },
+      "logistic": {
+       "brier": 0.00889,
+       "brier_skill": 0.0314,
+       "auc": 0.8322
+      },
+      "gb_ap": 0.078,
+      "gb_lift_decile": {
+       "top": {
+        "decile": 10,
+        "n": 108,
+        "rate": 0.0556
+       },
+       "bottom": {
+        "decile": 1,
+        "n": 108,
+        "rate": 0.0
+       },
+       "lift_top_vs_base": 6.005,
+       "monotone": true,
+       "table": [
+        {
+         "decile": 1,
+         "n": 108,
+         "rate": 0.0
+        },
+        {
+         "decile": 2,
+         "n": 108,
+         "rate": 0.0
+        },
+        {
+         "decile": 3,
+         "n": 108,
+         "rate": 0.0
+        },
+        {
+         "decile": 4,
+         "n": 108,
+         "rate": 0.0
+        },
+        {
+         "decile": 5,
+         "n": 108,
+         "rate": 0.0093
+        },
+        {
+         "decile": 6,
+         "n": 108,
+         "rate": 0.0093
+        },
+        {
+         "decile": 7,
+         "n": 108,
+         "rate": 0.0
+        },
+        {
+         "decile": 8,
+         "n": 108,
+         "rate": 0.0093
+        },
+        {
+         "decile": 9,
+         "n": 108,
+         "rate": 0.0093
+        },
+        {
+         "decile": 10,
+         "n": 108,
+         "rate": 0.0556
+        }
+       ]
+      },
+      "gb_bins": [
+       {
+        "range": "0.0-0.2",
+        "n": 1071,
+        "pred": 0.0101,
+        "obs": 0.0084
+       },
+       {
+        "range": "0.2-0.4",
+        "n": 9,
+        "pred": 0.2581,
+        "obs": 0.1111
+       }
+      ],
+      "gb_auc_ci": [
+       0.6532,
+       0.9193
+      ],
+      "within_symbol": {
+       "auc": 0.6498,
+       "symbols": 3
+      },
+      "symbol_level": {
+       "spearman": 0.5608,
+       "symbols": 19
+      },
+      "top_decile_precision": 0.0556,
+      "perm_importance": {
+       "xs_rank60": 0.00024,
+       "z_ret5": 0.0001,
+       "vcontract": 9e-05,
+       "ret30": 8e-05,
+       "log_tv60": 5e-05,
+       "range_pos": 5e-05,
+       "prior15": 3e-05,
+       "dist_low60": 3e-05
+      }
+     }
+    }
+   },
+   "p2_target3": {
+    "label": "y2_target3",
+    "train_n": 109364,
+    "train_rate": 0.2333,
+    "results": {
+     "oos_all": {
+      "n": 57534,
+      "base_rate": 0.2238,
+      "gb": {
+       "brier": 0.13812,
+       "brier_skill": 0.2049,
+       "auc": 0.8111,
+       "reliability": 0.00071,
+       "resolution": 0.03263
+      },
+      "logistic": {
+       "brier": 0.14565,
+       "brier_skill": 0.1615,
+       "auc": 0.7865
+      },
+      "gb_ap": 0.478,
+      "gb_lift_decile": {
+       "top": {
+        "decile": 10,
+        "n": 5754,
+        "rate": 0.545
+       },
+       "bottom": {
+        "decile": 1,
+        "n": 5754,
+        "rate": 0.0
+       },
+       "lift_top_vs_base": 2.435,
+       "monotone": true,
+       "table": [
+        {
+         "decile": 1,
+         "n": 5754,
+         "rate": 0.0
+        },
+        {
+         "decile": 2,
+         "n": 5753,
+         "rate": 0.0
+        },
+        {
+         "decile": 3,
+         "n": 5753,
+         "rate": 0.0003
+        },
+        {
+         "decile": 4,
+         "n": 5754,
+         "rate": 0.0699
+        },
+        {
+         "decile": 5,
+         "n": 5753,
+         "rate": 0.2018
+        },
+        {
+         "decile": 6,
+         "n": 5753,
+         "rate": 0.2779
+        },
+        {
+         "decile": 7,
+         "n": 5754,
+         "rate": 0.3234
+        },
+        {
+         "decile": 8,
+         "n": 5753,
+         "rate": 0.3798
+        },
+        {
+         "decile": 9,
+         "n": 5753,
+         "rate": 0.4396
+        },
+        {
+         "decile": 10,
+         "n": 5754,
+         "rate": 0.545
+        }
+       ]
+      },
+      "gb_bins": [
+       {
+        "range": "0.0-0.2",
+        "n": 27758,
+        "pred": 0.051,
+        "obs": 0.0483
+       },
+       {
+        "range": "0.2-0.4",
+        "n": 15831,
+        "pred": 0.2958,
+        "obs": 0.3108
+       },
+       {
+        "range": "0.4-0.6",
+        "n": 11483,
+        "pred": 0.485,
+        "obs": 0.4534
+       },
+       {
+        "range": "0.6-0.8",
+        "n": 2389,
+        "pred": 0.6656,
+        "obs": 0.5714
+       },
+       {
+        "range": "0.8-1.0",
+        "n": 73,
+        "pred": 0.8259,
+        "obs": 0.5753
+       }
+      ]
+     },
+     "oos_nonoverlap": {
+      "n": 1080,
+      "base_rate": 0.2269,
+      "gb": {
+       "brier": 0.14403,
+       "brier_skill": 0.1788,
+       "auc": 0.7924,
+       "reliability": 0.00168,
+       "resolution": 0.03211
+      },
+      "logistic": {
+       "brier": 0.15032,
+       "brier_skill": 0.1429,
+       "auc": 0.7665
+      },
+      "gb_ap": 0.4772,
+      "gb_lift_decile": {
+       "top": {
+        "decile": 10,
+        "n": 108,
+        "rate": 0.5093
+       },
+       "bottom": {
+        "decile": 1,
+        "n": 108,
+        "rate": 0.0
+       },
+       "lift_top_vs_base": 2.245,
+       "monotone": true,
+       "table": [
+        {
+         "decile": 1,
+         "n": 108,
+         "rate": 0.0
+        },
+        {
+         "decile": 2,
+         "n": 108,
+         "rate": 0.0
+        },
+        {
+         "decile": 3,
+         "n": 108,
+         "rate": 0.0
+        },
+        {
+         "decile": 4,
+         "n": 108,
+         "rate": 0.1389
+        },
+        {
+         "decile": 5,
+         "n": 108,
+         "rate": 0.1944
+        },
+        {
+         "decile": 6,
+         "n": 108,
+         "rate": 0.2963
+        },
+        {
+         "decile": 7,
+         "n": 108,
+         "rate": 0.3333
+        },
+        {
+         "decile": 8,
+         "n": 108,
+         "rate": 0.3611
+        },
+        {
+         "decile": 9,
+         "n": 108,
+         "rate": 0.4352
+        },
+        {
+         "decile": 10,
+         "n": 108,
+         "rate": 0.5093
+        }
+       ]
+      },
+      "gb_bins": [
+       {
+        "range": "0.0-0.2",
+        "n": 495,
+        "pred": 0.0516,
+        "obs": 0.0465
+       },
+       {
+        "range": "0.2-0.4",
+        "n": 302,
+        "pred": 0.2915,
+        "obs": 0.3146
+       },
+       {
+        "range": "0.4-0.6",
+        "n": 227,
+        "pred": 0.4858,
+        "obs": 0.4053
+       },
+       {
+        "range": "0.6-0.8",
+        "n": 55,
+        "pred": 0.6672,
+        "obs": 0.6182
+       },
+       {
+        "range": "0.8-1.0",
+        "n": 1,
+        "pred": 0.8017,
+        "obs": 1.0
+       }
+      ],
+      "gb_auc_ci": [
+       0.7641,
+       0.8161
+      ],
+      "within_symbol": {
+       "auc": 0.5679,
+       "symbols": 9
+      },
+      "symbol_level": {
+       "spearman": 0.862,
+       "symbols": 19
+      },
+      "top_decile_precision": 0.5093,
+      "perm_importance": {
+       "rng60": 0.03605,
+       "log_tv60": 0.00659,
+       "ret_from_open": 0.00332,
+       "ret60": 0.00259,
+       "rs_btc60": 0.00184,
+       "tv5_share": 0.0009,
+       "z_ret5": 0.00084,
+       "vcontract": 0.0005
+      }
+     }
+    }
+   },
+   "p3_net_stop_first": {
+    "label": "y3_net_stop_first",
+    "train_n": 109364,
+    "train_rate": 0.2757,
+    "results": {
+     "oos_all": {
+      "n": 57534,
+      "base_rate": 0.2534,
+      "gb": {
+       "brier": 0.17837,
+       "brier_skill": 0.0572,
+       "auc": 0.6609,
+       "reliability": 0.00043,
+       "resolution": 0.00998
+      },
+      "logistic": {
+       "brier": 0.18402,
+       "brier_skill": 0.0273,
+       "auc": 0.6282
+      },
+      "gb_ap": 0.3699,
+      "gb_lift_decile": {
+       "top": {
+        "decile": 10,
+        "n": 5754,
+        "rate": 0.4385
+       },
+       "bottom": {
+        "decile": 1,
+        "n": 5754,
+        "rate": 0.0768
+       },
+       "lift_top_vs_base": 1.73,
+       "monotone": true,
+       "table": [
+        {
+         "decile": 1,
+         "n": 5754,
+         "rate": 0.0768
+        },
+        {
+         "decile": 2,
+         "n": 5753,
+         "rate": 0.1151
+        },
+        {
+         "decile": 3,
+         "n": 5753,
+         "rate": 0.1655
+        },
+        {
+         "decile": 4,
+         "n": 5754,
+         "rate": 0.204
+        },
+        {
+         "decile": 5,
+         "n": 5753,
+         "rate": 0.2646
+        },
+        {
+         "decile": 6,
+         "n": 5753,
+         "rate": 0.2967
+        },
+        {
+         "decile": 7,
+         "n": 5754,
+         "rate": 0.3027
+        },
+        {
+         "decile": 8,
+         "n": 5753,
+         "rate": 0.3082
+        },
+        {
+         "decile": 9,
+         "n": 5753,
+         "rate": 0.3621
+        },
+        {
+         "decile": 10,
+         "n": 5754,
+         "rate": 0.4385
+        }
+       ]
+      },
+      "gb_bins": [
+       {
+        "range": "0.0-0.2",
+        "n": 18056,
+        "pred": 0.1274,
+        "obs": 0.1218
+       },
+       {
+        "range": "0.2-0.4",
+        "n": 31726,
+        "pred": 0.3092,
+        "obs": 0.2866
+       },
+       {
+        "range": "0.4-0.6",
+        "n": 7634,
+        "pred": 0.4511,
+        "obs": 0.4225
+       },
+       {
+        "range": "0.6-0.8",
+        "n": 118,
+        "pred": 0.6397,
+        "obs": 0.5169
+       }
+      ]
+     },
+     "oos_nonoverlap": {
+      "n": 1080,
+      "base_rate": 0.2722,
+      "gb": {
+       "brier": 0.1866,
+       "brier_skill": 0.0581,
+       "auc": 0.6575,
+       "reliability": 0.00075,
+       "resolution": 0.0104
+      },
+      "logistic": {
+       "brier": 0.19361,
+       "brier_skill": 0.0227,
+       "auc": 0.6162
+      },
+      "gb_ap": 0.3947,
+      "gb_lift_decile": {
+       "top": {
+        "decile": 10,
+        "n": 108,
+        "rate": 0.4907
+       },
+       "bottom": {
+        "decile": 1,
+        "n": 108,
+        "rate": 0.0833
+       },
+       "lift_top_vs_base": 1.803,
+       "monotone": false,
+       "table": [
+        {
+         "decile": 1,
+         "n": 108,
+         "rate": 0.0833
+        },
+        {
+         "decile": 2,
+         "n": 108,
+         "rate": 0.1296
+        },
+        {
+         "decile": 3,
+         "n": 108,
+         "rate": 0.2222
+        },
+        {
+         "decile": 4,
+         "n": 108,
+         "rate": 0.2037
+        },
+        {
+         "decile": 5,
+         "n": 108,
+         "rate": 0.287
+        },
+        {
+         "decile": 6,
+         "n": 108,
+         "rate": 0.3241
+        },
+        {
+         "decile": 7,
+         "n": 108,
+         "rate": 0.287
+        },
+        {
+         "decile": 8,
+         "n": 108,
+         "rate": 0.3148
+        },
+        {
+         "decile": 9,
+         "n": 108,
+         "rate": 0.3796
+        },
+        {
+         "decile": 10,
+         "n": 108,
+         "rate": 0.4907
+        }
+       ]
+      },
+      "gb_bins": [
+       {
+        "range": "0.0-0.2",
+        "n": 331,
+        "pred": 0.127,
+        "obs": 0.148
+       },
+       {
+        "range": "0.2-0.4",
+        "n": 571,
+        "pred": 0.3127,
+        "obs": 0.2872
+       },
+       {
+        "range": "0.4-0.6",
+        "n": 175,
+        "pred": 0.4547,
+        "obs": 0.4571
+       },
+       {
+        "range": "0.6-0.8",
+        "n": 3,
+        "pred": 0.6431,
+        "obs": 0.3333
+       }
+      ],
+      "gb_auc_ci": [
+       0.6352,
+       0.685
+      ],
+      "within_symbol": {
+       "auc": 0.6071,
+       "symbols": 13
+      },
+      "symbol_level": {
+       "spearman": 0.3123,
+       "symbols": 19
+      },
+      "top_decile_precision": 0.4907,
+      "perm_importance": {
+       "rng60": 0.01563,
+       "log_tv60": 0.00681,
+       "rs_btc60": 0.00432,
+       "ret_from_open": 0.0031,
+       "dist_high60": 0.00143,
+       "dist_low60": 0.00098,
+       "ret5": 0.0009,
+       "ret60": 0.00073
+      }
+     }
+    }
+   },
+   "p3b_net_tp_first": {
+    "label": "y3_net_tp_first",
+    "train_n": 109364,
+    "train_rate": 0.3595,
+    "results": {
+     "oos_all": {
+      "n": 57534,
+      "base_rate": 0.3338,
+      "gb": {
+       "brier": 0.19706,
+       "brier_skill": 0.1139,
+       "auc": 0.7087,
+       "reliability": 0.00087,
+       "resolution": 0.0245
+      },
+      "logistic": {
+       "brier": 0.20373,
+       "brier_skill": 0.0839,
+       "auc": 0.6881
+      },
+      "gb_ap": 0.5055,
+      "gb_lift_decile": {
+       "top": {
+        "decile": 10,
+        "n": 5754,
+        "rate": 0.5714
+       },
+       "bottom": {
+        "decile": 1,
+        "n": 5754,
+        "rate": 0.0719
+       },
+       "lift_top_vs_base": 1.712,
+       "monotone": true,
+       "table": [
+        {
+         "decile": 1,
+         "n": 5754,
+         "rate": 0.0719
+        },
+        {
+         "decile": 2,
+         "n": 5753,
+         "rate": 0.1238
+        },
+        {
+         "decile": 3,
+         "n": 5753,
+         "rate": 0.1658
+        },
+        {
+         "decile": 4,
+         "n": 5754,
+         "rate": 0.2786
+        },
+        {
+         "decile": 5,
+         "n": 5753,
+         "rate": 0.3402
+        },
+        {
+         "decile": 6,
+         "n": 5753,
+         "rate": 0.3913
+        },
+        {
+         "decile": 7,
+         "n": 5754,
+         "rate": 0.4225
+        },
+        {
+         "decile": 8,
+         "n": 5753,
+         "rate": 0.4601
+        },
+        {
+         "decile": 9,
+         "n": 5753,
+         "rate": 0.5126
+        },
+        {
+         "decile": 10,
+         "n": 5754,
+         "rate": 0.5714
+        }
+       ]
+      },
+      "gb_bins": [
+       {
+        "range": "0.0-0.2",
+        "n": 15795,
+        "pred": 0.1252,
+        "obs": 0.1103
+       },
+       {
+        "range": "0.2-0.4",
+        "n": 17677,
+        "pred": 0.3219,
+        "obs": 0.3243
+       },
+       {
+        "range": "0.4-0.6",
+        "n": 19852,
+        "pred": 0.4841,
+        "obs": 0.4667
+       },
+       {
+        "range": "0.6-0.8",
+        "n": 3954,
+        "pred": 0.6706,
+        "obs": 0.583
+       },
+       {
+        "range": "0.8-1.0",
+        "n": 256,
+        "pred": 0.8321,
+        "obs": 0.6328
+       }
+      ]
+     },
+     "oos_nonoverlap": {
+      "n": 1080,
+      "base_rate": 0.3509,
+      "gb": {
+       "brier": 0.20615,
+       "brier_skill": 0.095,
+       "auc": 0.6884,
+       "reliability": 0.00149,
+       "resolution": 0.02259
+      },
+      "logistic": {
+       "brier": 0.21063,
+       "brier_skill": 0.0753,
+       "auc": 0.6679
+      },
+      "gb_ap": 0.5141,
+      "gb_lift_decile": {
+       "top": {
+        "decile": 10,
+        "n": 108,
+        "rate": 0.6019
+       },
+       "bottom": {
+        "decile": 1,
+        "n": 108,
+        "rate": 0.1204
+       },
+       "lift_top_vs_base": 1.715,
+       "monotone": false,
+       "table": [
+        {
+         "decile": 1,
+         "n": 108,
+         "rate": 0.1204
+        },
+        {
+         "decile": 2,
+         "n": 108,
+         "rate": 0.1111
+        },
+        {
+         "decile": 3,
+         "n": 108,
+         "rate": 0.2407
+        },
+        {
+         "decile": 4,
+         "n": 108,
+         "rate": 0.3333
+        },
+        {
+         "decile": 5,
+         "n": 108,
+         "rate": 0.3333
+        },
+        {
+         "decile": 6,
+         "n": 108,
+         "rate": 0.3704
+        },
+        {
+         "decile": 7,
+         "n": 108,
+         "rate": 0.4722
+        },
+        {
+         "decile": 8,
+         "n": 108,
+         "rate": 0.4352
+        },
+        {
+         "decile": 9,
+         "n": 108,
+         "rate": 0.4907
+        },
+        {
+         "decile": 10,
+         "n": 108,
+         "rate": 0.6019
+        }
+       ]
+      },
+      "gb_bins": [
+       {
+        "range": "0.0-0.2",
+        "n": 281,
+        "pred": 0.1247,
+        "obs": 0.1246
+       },
+       {
+        "range": "0.2-0.4",
+        "n": 304,
+        "pred": 0.3218,
+        "obs": 0.352
+       },
+       {
+        "range": "0.4-0.6",
+        "n": 392,
+        "pred": 0.485,
+        "obs": 0.449
+       },
+       {
+        "range": "0.6-0.8",
+        "n": 98,
+        "pred": 0.6728,
+        "obs": 0.5816
+       },
+       {
+        "range": "0.8-1.0",
+        "n": 5,
+        "pred": 0.8258,
+        "obs": 0.8
+       }
+      ],
+      "gb_auc_ci": [
+       0.6627,
+       0.7082
+      ],
+      "within_symbol": {
+       "auc": 0.5873,
+       "symbols": 13
+      },
+      "symbol_level": {
+       "spearman": 0.7108,
+       "symbols": 19
+      },
+      "top_decile_precision": 0.6019,
+      "perm_importance": {
+       "rng60": 0.02853,
+       "log_tv60": 0.00978,
+       "rs_btc60": 0.00435,
+       "ret_from_open": 0.00352,
+       "ret5": 0.00053,
+       "xs_rank60": 0.00048,
+       "vcontract": 0.00046,
+       "tv5_share": 0.0003
+      }
+     }
+    }
+   }
+  },
+  "note": "①급등(+5% 도달) ②목표(+3% 도달) ③비용차감 수익(손절우선 정책)을 각각 학습. 1분 패널은 겹침이 커서 비중첩(종목당 60분) OOS 를 판정 기준으로 둔다. ③의 손절/목표 도달 순서는 1분봉으로 알 수 없어 두 가정을 모두 냈다."
+ },
+ "s3_rebound": {
+  "sample": {
+   "n": 2745,
+   "dev_n": 1557,
+   "oos_n": 1188,
+   "win_rate": 0.3636,
+   "dev_mean_pnl": -0.3134,
+   "oos_mean_pnl": -0.6458,
+   "features": [
+    "ret5",
+    "ret15",
+    "ret30",
+    "ret60",
+    "vol_ratio",
+    "tv5_share",
+    "vcontract",
+    "rng60",
+    "range_pos",
+    "dist_high60",
+    "dist_low60",
+    "ret_from_open",
+    "up_frac",
+    "prior15",
+    "log_tv60",
+    "btc_ret60",
+    "rs_btc60",
+    "m_intraday_pos",
+    "m_day_range_pct",
+    "m_ret_60m_pct",
+    "feat_age_sec"
+   ]
+  },
+  "win_any": {
+   "dev": {
+    "n": 1557,
+    "rate": 0.3854,
+    "mean_pnl": -0.3134
+   },
+   "oos": {
+    "n": 1188,
+    "rate": 0.335,
+    "mean_pnl": -0.6458
+   },
+   "model": {
+    "n": 1188,
+    "base": 0.335,
+    "gb_auc": 0.4999,
+    "gb_brier": 0.24091,
+    "gb_brier_skill": -0.0814,
+    "gb_ap": 0.3485,
+    "lg_auc": 0.5181,
+    "lift": {
+     "top": {
+      "decile": 10,
+      "n": 119,
+      "rate": 0.4034
+     },
+     "bottom": {
+      "decile": 1,
+      "n": 119,
+      "rate": 0.3782
+     },
+     "lift_top_vs_base": 1.204,
+     "monotone": false,
+     "table": [
+      {
+       "decile": 1,
+       "n": 119,
+       "rate": 0.3782
+      },
+      {
+       "decile": 2,
+       "n": 119,
+       "rate": 0.3361
+      },
+      {
+       "decile": 3,
+       "n": 119,
+       "rate": 0.3025
+      },
+      {
+       "decile": 4,
+       "n": 118,
+       "rate": 0.3729
+      },
+      {
+       "decile": 5,
+       "n": 119,
+       "rate": 0.3193
+      },
+      {
+       "decile": 6,
+       "n": 119,
+       "rate": 0.2773
+      },
+      {
+       "decile": 7,
+       "n": 118,
+       "rate": 0.3136
+      },
+      {
+       "decile": 8,
+       "n": 119,
+       "rate": 0.2941
+      },
+      {
+       "decile": 9,
+       "n": 119,
+       "rate": 0.3529
+      },
+      {
+       "decile": 10,
+       "n": 119,
+       "rate": 0.4034
+      }
+     ]
+    },
+    "auc_ci": [
+     0.4622,
+     0.5469
+    ],
+    "pnl_top20": -0.6089,
+    "pnl_bottom20": -0.4,
+    "pnl_spread_top_bottom": -0.2089,
+    "perm_importance": {
+     "rs_btc60": 0.0098,
+     "ret15": 0.0092,
+     "ret30": 0.0074,
+     "dist_high60": 0.0071,
+     "log_tv60": 0.0063,
+     "ret5": 0.0059,
+     "tv5_share": 0.0017,
+     "m_day_range_pct": 0.0015
+    },
+    "logit_coefs_top": {
+     "ret15": -0.2318,
+     "ret30": -0.2045,
+     "ret5": 0.1987,
+     "dist_low60": 0.1921,
+     "rs_btc60": 0.1727,
+     "dist_high60": 0.1587,
+     "range_pos": -0.1542,
+     "m_day_range_pct": 0.1454,
+     "prior15": 0.1429,
+     "ret_from_open": 0.1236
+    },
+    "logit_intercept": -0.4732
+   }
+  },
+  "win_big": {
+   "dev": {
+    "n": 1557,
+    "rate": 0.1214,
+    "mean_pnl": -0.3134
+   },
+   "oos": {
+    "n": 1188,
+    "rate": 0.0976,
+    "mean_pnl": -0.6458
+   },
+   "model": {
+    "n": 1188,
+    "base": 0.0976,
+    "gb_auc": 0.534,
+    "gb_brier": 0.09671,
+    "gb_brier_skill": -0.0976,
+    "gb_ap": 0.1221,
+    "lg_auc": 0.5593,
+    "lift": {
+     "top": {
+      "decile": 10,
+      "n": 119,
+      "rate": 0.1261
+     },
+     "bottom": {
+      "decile": 1,
+      "n": 119,
+      "rate": 0.0672
+     },
+     "lift_top_vs_base": 1.291,
+     "monotone": false,
+     "table": [
+      {
+       "decile": 1,
+       "n": 119,
+       "rate": 0.0672
+      },
+      {
+       "decile": 2,
+       "n": 119,
+       "rate": 0.0924
+      },
+      {
+       "decile": 3,
+       "n": 119,
+       "rate": 0.0924
+      },
+      {
+       "decile": 4,
+       "n": 118,
+       "rate": 0.1186
+      },
+      {
+       "decile": 5,
+       "n": 119,
+       "rate": 0.0756
+      },
+      {
+       "decile": 6,
+       "n": 119,
+       "rate": 0.0924
+      },
+      {
+       "decile": 7,
+       "n": 118,
+       "rate": 0.1441
+      },
+      {
+       "decile": 8,
+       "n": 119,
+       "rate": 0.0756
+      },
+      {
+       "decile": 9,
+       "n": 119,
+       "rate": 0.0924
+      },
+      {
+       "decile": 10,
+       "n": 119,
+       "rate": 0.1261
+      }
+     ]
+    },
+    "auc_ci": [
+     0.4995,
+     0.5848
+    ],
+    "pnl_top20": -1.0208,
+    "pnl_bottom20": -0.4041,
+    "pnl_spread_top_bottom": -0.6167,
+    "perm_importance": {
+     "m_day_range_pct": 0.026,
+     "ret30": 0.023,
+     "ret15": 0.0204,
+     "up_frac": 0.0191,
+     "rng60": 0.0094,
+     "btc_ret60": 0.0088,
+     "rs_btc60": 0.0077,
+     "m_ret_60m_pct": 0.003
+    },
+    "logit_coefs_top": {
+     "ret30": -0.4057,
+     "m_day_range_pct": 0.3552,
+     "dist_low60": 0.2257,
+     "rng60": -0.2222,
+     "rs_btc60": 0.1993,
+     "ret5": 0.1767,
+     "m_ret_60m_pct": -0.1411,
+     "feat_age_sec": 0.138,
+     "up_frac": 0.135,
+     "range_pos": -0.1228
+    },
+    "logit_intercept": -2.0767
+   }
+  },
+  "max_cohen_d_dev": {
+   "btc_ret60": 0.12156812021980316,
+   "feat_age_sec": 0.09173353718000499,
+   "m_day_range_pct": 0.07564341095884249,
+   "ret30": 0.06102710549070829,
+   "vol_ratio": 0.05726052490503869
+  },
+  "verdict": "단변량 차별력은 DEV 최대 |d|≈0.12 로 여전히 작다. 다변량 모델의 OOS AUC·상하위 20% 순손익 스프레드가 이를 넘어서는지가 판정 기준이다."
+ },
+ "s4_precursor": {
+  "sample": {
+   "B_cases": 176,
+   "controls": 768,
+   "D_captured": 37,
+   "dev_pos": 118,
+   "dev_neg": 497,
+   "oos_pos": 58,
+   "oos_neg": 271,
+   "features": [
+    "ret5",
+    "ret15",
+    "ret30",
+    "ret60",
+    "vol_ratio",
+    "tv5_share",
+    "vcontract",
+    "rng60",
+    "range_pos",
+    "dist_high60",
+    "dist_low60",
+    "ret_from_open",
+    "up_frac",
+    "prior15",
+    "log_tv60"
+   ]
+  },
+  "gb": {
+   "auc": 0.8142,
+   "ap": 0.4803,
+   "brier_skill": 0.1889,
+   "lift": {
+    "top": {
+     "decile": 10,
+     "n": 33,
+     "rate": 0.4848
+    },
+    "bottom": {
+     "decile": 1,
+     "n": 33,
+     "rate": 0.0
+    },
+    "lift_top_vs_base": 2.75,
+    "monotone": false,
+    "table": [
+     {
+      "decile": 1,
+      "n": 33,
+      "rate": 0.0
+     },
+     {
+      "decile": 2,
+      "n": 33,
+      "rate": 0.0
+     },
+     {
+      "decile": 3,
+      "n": 33,
+      "rate": 0.0303
+     },
+     {
+      "decile": 4,
+      "n": 33,
+      "rate": 0.1212
+     },
+     {
+      "decile": 5,
+      "n": 33,
+      "rate": 0.1212
+     },
+     {
+      "decile": 6,
+      "n": 32,
+      "rate": 0.1562
+     },
+     {
+      "decile": 7,
+      "n": 33,
+      "rate": 0.0909
+     },
+     {
+      "decile": 8,
+      "n": 33,
+      "rate": 0.2424
+     },
+     {
+      "decile": 9,
+      "n": 33,
+      "rate": 0.5152
+     },
+     {
+      "decile": 10,
+      "n": 33,
+      "rate": 0.4848
+     }
+    ]
+   },
+   "auc_ci": [
+    0.7835,
+    0.8591
+   ]
+  },
+  "logistic": {
+   "auc": 0.8626,
+   "ap": 0.603,
+   "brier_skill": 0.3046,
+   "lift": {
+    "top": {
+     "decile": 10,
+     "n": 33,
+     "rate": 0.6667
+    },
+    "bottom": {
+     "decile": 1,
+     "n": 33,
+     "rate": 0.0
+    },
+    "lift_top_vs_base": 3.782,
+    "monotone": true,
+    "table": [
+     {
+      "decile": 1,
+      "n": 33,
+      "rate": 0.0
+     },
+     {
+      "decile": 2,
+      "n": 33,
+      "rate": 0.0
+     },
+     {
+      "decile": 3,
+      "n": 33,
+      "rate": 0.0606
+     },
+     {
+      "decile": 4,
+      "n": 33,
+      "rate": 0.0606
+     },
+     {
+      "decile": 5,
+      "n": 33,
+      "rate": 0.0606
+     },
+     {
+      "decile": 6,
+      "n": 32,
+      "rate": 0.0938
+     },
+     {
+      "decile": 7,
+      "n": 33,
+      "rate": 0.0909
+     },
+     {
+      "decile": 8,
+      "n": 33,
+      "rate": 0.2424
+     },
+     {
+      "decile": 9,
+      "n": 33,
+      "rate": 0.4848
+     },
+     {
+      "decile": 10,
+      "n": 33,
+      "rate": 0.6667
+     }
+    ]
+   },
+   "auc_ci": [
+    0.8084,
+    0.9013
+   ]
+  },
+  "oos_common_symbols": {
+   "n": 257,
+   "pos": 51,
+   "auc": 0.7757
+  },
+  "within_symbol": {
+   "auc": 0.7833,
+   "symbols": 8,
+   "note": "같은 종목 안에서 놓친 급등 직전 상태 vs 평시를 가르는 능력"
+  },
+  "oos_rule_at_dev_threshold": {
+   "top10": {
+    "thr": 0.5416,
+    "sel_n": 33,
+    "share": 0.1003,
+    "precision": 0.4848,
+    "recall": 0.2759,
+    "lift": 2.75
+   },
+   "top20": {
+    "thr": 0.3531,
+    "sel_n": 66,
+    "share": 0.2006,
+    "precision": 0.5,
+    "recall": 0.569,
+    "lift": 2.836
+   },
+   "top30": {
+    "thr": 0.265,
+    "sel_n": 99,
+    "share": 0.3009,
+    "precision": 0.4141,
+    "recall": 0.7069,
+    "lift": 2.349
+   }
+  },
+  "base_rate_oos": 0.1763,
+  "published_reference": {
+   "note": "P1 보고서(2026-12-02 09:15) 공개값 — 같은 기간·같은 사건-대조군 정의",
+   "U1_ext": {
+    "dev_lift": 2.61,
+    "oos_lift": 2.5,
+    "oos_precision": 0.119,
+    "recall_B": 0.636
+   },
+   "U2_ext_tv": {
+    "dev_lift": 2.96,
+    "oos_lift": 2.52,
+    "oos_precision": 0.12,
+    "recall_B": 0.426
+   },
+   "U3_up": {
+    "dev_lift": 2.29,
+    "oos_lift": 2.27,
+    "oos_precision": 0.108,
+    "recall_B": 0.58
+   }
+  },
+  "D_fire_rate_at_top10": 0.1351,
+  "formula": {
+   "model": "standardized_logistic",
+   "intercept": -2.0447,
+   "coefs": {
+    "ret5": -0.186,
+    "ret15": -0.0633,
+    "ret30": 0.024,
+    "ret60": 0.3199,
+    "vol_ratio": 0.0314,
+    "tv5_share": 0.7226,
+    "vcontract": 0.2021,
+    "rng60": 0.0925,
+    "range_pos": 0.9482,
+    "dist_high60": -1.2475,
+    "dist_low60": 0.0195,
+    "ret_from_open": 0.3825,
+    "up_frac": 0.0451,
+    "prior15": 0.2752,
+    "log_tv60": -0.8149
+   }
+  },
+  "verdict": null
+ },
+ "s5_replay": {
+  "scored_up": 1600,
+  "replay_ok": 847,
+  "skipped": 753,
+  "by_reason": {
+   "봉 희박": {
+    "n": 656,
+    "ledger_ref_mean": 0.2852,
+    "horizon_3600": 656
+   },
+   "판단 이후 1분봉 없음": {
+    "n": 85,
+    "ledger_ref_mean": 0.3947,
+    "horizon_3600": 85
+   },
+   "체결 지연": {
+    "n": 12,
+    "ledger_ref_mean": -0.8864,
+    "horizon_3600": 12
+   }
+  },
+  "sparse_bars_dist": {
+   "n": 656,
+   "p10": 8.0,
+   "median": 18.0,
+   "p90": 27.0,
+   "under10": 84
+  },
+  "by_hour_kst": {
+   "19시": 69,
+   "10시": 58,
+   "06시": 54,
+   "07시": 53,
+   "09시": 51,
+   "15시": 51,
+   "17시": 49,
+   "14시": 36,
+   "16시": 36,
+   "18시": 35,
+   "11시": 29,
+   "20시": 28
+  },
+  "top_symbols": {
+   "KRW-MON": 17,
+   "KRW-BABY": 13,
+   "KRW-CYBER": 13,
+   "KRW-VVV": 11,
+   "KRW-AI": 11,
+   "KRW-FF": 11,
+   "KRW-BREV": 10,
+   "KRW-FCT2": 10,
+   "KRW-ARDR": 10,
+   "KRW-BARD": 9,
+   "KRW-POL": 9,
+   "KRW-MET2": 9
+  },
+  "no_bar_symbols": {
+   "KRW-BABY": 3,
+   "KRW-TIA": 2,
+   "KRW-FF": 2,
+   "KRW-ARX": 2,
+   "KRW-ENSO": 2,
+   "KRW-ZETA": 2,
+   "KRW-STEEM": 2,
+   "KRW-MET2": 2,
+   "KRW-MON": 2,
+   "KRW-API3": 2,
+   "KRW-BREV": 2,
+   "KRW-AERO": 2
+  },
+  "paired": {
+   "n": 847,
+   "fill_mean": -0.3149,
+   "ref_mean": -0.0834,
+   "diff_mean": -0.2315,
+   "diff_median": 0.0,
+   "fill_better_rate": 0.2574,
+   "sign_flip": 137
+  },
+  "paired_by_delay": {
+   "0-5초": {
+    "n": 65,
+    "diff_mean": -0.3363,
+    "diff_median": 0.0
+   },
+   "5-30초": {
+    "n": 399,
+    "diff_mean": -0.2541,
+    "diff_median": 0.0
+   },
+   "30-120초": {
+    "n": 324,
+    "diff_mean": -0.1564,
+    "diff_median": 0.0
+   },
+   "120-300초": {
+    "n": 59,
+    "diff_mean": -0.3748,
+    "diff_median": -0.2247
+   }
+  },
+  "px_gap_median_pct": 0.1445,
+  "skipped_ref_only": {
+   "n": 753,
+   "mean": 0.2789,
+   "median": 0.2367,
+   "win_rate": 0.6016
+  },
+  "strict_capture": {
+   "overall": {
+    "n_events": 1320,
+    "strict": 20,
+    "strict_rate": 0.0152,
+    "in_progress": 2,
+    "in_progress_rate": 0.0015
+   },
+   "watchlist": {
+    "n_events": 191,
+    "strict": 20,
+    "strict_rate": 0.1047,
+    "in_progress": 2,
+    "in_progress_rate": 0.0105,
+    "strict_lead_sec_median": 1777.0
+   }
+  }
+ },
+ "s6_compare": {
+  "state": "measured",
+  "n": 869,
+  "features": [
+   "ret5",
+   "ret15",
+   "ret30",
+   "ret60",
+   "vol_ratio",
+   "tv5_share",
+   "vcontract",
+   "rng60",
+   "range_pos",
+   "dist_high60",
+   "dist_low60",
+   "ret_from_open",
+   "up_frac",
+   "prior15",
+   "log_tv60"
+  ],
+  "note": "같은 원장 판단 행에서 '기존 pred_prob'와 '신규 ③(CORE 특징) 모델'을 같은 정답으로 채점",
+  "end_net_win": {
+   "n": 869,
+   "old": {
+    "n": 869,
+    "brier": 0.26738,
+    "base_rate": 0.5132,
+    "brier_climatology": 0.24982,
+    "brier_skill": -0.0703,
+    "auc": 0.5156,
+    "reliability": 0.01907,
+    "resolution": 0.00195,
+    "uncertainty": 0.24982,
+    "auc_ci": [
+     0.4669,
+     0.5801
+    ]
+   },
+   "new": {
+    "n": 869,
+    "brier": 0.27669,
+    "base_rate": 0.5132,
+    "brier_climatology": 0.24982,
+    "brier_skill": -0.1075,
+    "auc": 0.5286,
+    "reliability": 0.02715,
+    "resolution": 0.0008,
+    "uncertainty": 0.24982,
+    "auc_ci": [
+     0.5104,
+     0.552
+    ]
+   },
+   "corr": 0.2249
+  },
+  "policy_net_win": {
+   "n": 869,
+   "old": {
+    "n": 869,
+    "brier": 0.26459,
+    "base_rate": 0.5063,
+    "brier_climatology": 0.24996,
+    "brier_skill": -0.0585,
+    "auc": 0.5276,
+    "reliability": 0.01623,
+    "resolution": 0.00233,
+    "uncertainty": 0.24996,
+    "auc_ci": [
+     0.486,
+     0.5798
+    ]
+   },
+   "new": {
+    "n": 869,
+    "brier": 0.27178,
+    "base_rate": 0.5063,
+    "brier_climatology": 0.24996,
+    "brier_skill": -0.0873,
+    "auc": 0.5447,
+    "reliability": 0.02311,
+    "resolution": 0.0013,
+    "uncertainty": 0.24996,
+    "auc_ci": [
+     0.533,
+     0.5595
+    ]
+   },
+   "corr": 0.2249
+  },
+  "live_link": {
+   "state": "ready",
+   "rule": "이 절은 매 실행마다 원장 전체(backfill+live_hook)를 다시 결합해 채점한다. live_hook 이 채점되는 대로 같은 표에 자동으로 들어온다.",
+   "live_hook_rows_available": 13,
+   "live_hook_scored": 13,
+   "coverage_of_ledger_up": 0.8486,
+   "ledger_up_candidates": 1024
+  }
+ },
+ "s7_swing": {
+  "daily": {
+   "last_tick": "2026-12-02T19:58:38+09:00",
+   "tier": "전진검증 중 · 비거래",
+   "stats": {
+    "rules": {
+     "KR_M": {
+      "n": 0,
+      "n_sig": 0,
+      "n_entries": 0,
+      "n_open": 0,
+      "n_closed": 0,
+      "n_filled": 0,
+      "n_skip_slot": 0,
+      "n_void": 0
+     },
+     "KR_S": {
+      "n": 0,
+      "n_sig": 0,
+      "n_entries": 0,
+      "n_open": 0,
+      "n_closed": 0,
+      "n_filled": 0,
+      "n_skip_slot": 0,
+      "n_void": 0
+     },
+     "US": {
+      "n": 0,
+      "n_sig": 0,
+      "n_entries": 0,
+      "n_open": 0,
+      "n_closed": 0,
+      "n_filled": 0,
+      "n_skip_slot": 0,
+      "n_void": 0
+     },
+     "UP": {
+      "n": 0,
+      "n_sig": 0,
+      "n_entries": 0,
+      "n_open": 0,
+      "n_closed": 0,
+      "n_filled": 0,
+      "n_skip_slot": 0,
+      "n_void": 0
+     },
+     "US_HGB_E": {
+      "n": 0,
+      "n_sig": 10,
+      "n_entries": 3,
+      "n_open": 3,
+      "n_closed": 0,
+      "n_filled": 3,
+      "n_skip_slot": 0,
+      "n_void": 3
+     }
+    },
+    "total": {
+     "n_closed": 0,
+     "mean": null
+    },
+    "maturity": {
+     "state": "미성숙",
+     "need": "청산 25건 · 21일",
+     "days": 3,
+     "per_rule": {
+      "KR_M": 0,
+      "KR_S": 0,
+      "US": 0,
+      "UP": 0,
+      "US_HGB_E": 0
+     }
+    },
+    "stale_days": {
+     "UP": 1,
+     "KR": 0,
+     "US": 1
+    },
+    "coverage": {
+     "UP": {
+      "date": "2026-12-01",
+      "verified": 301,
+      "universe": 302,
+      "ratio": 0.9967
+     },
+     "KR": {
+      "date": "2026-12-02",
+      "verified": 300,
+      "universe": 300,
+      "ratio": 1.0
+     },
+     "US": {
+      "date": "2026-12-01",
+      "verified": 300,
+      "universe": 300,
+      "ratio": 1.0
+     }
+    },
+    "started_at": "2026-11-29T16:59:13+09:00",
+    "forward_days": 3,
+    "detected_through": {
+     "UP": "2026-12-01",
+     "KR": "2026-12-02",
+     "US": "2026-12-01"
+    },
+    "latest_confirmed": {
+     "UP": "2026-12-01",
+     "KR": "2026-12-02",
+     "US": "2026-12-01"
+    }
+   },
+   "coverage": {
+    "UP": {
+     "date": "2026-12-01",
+     "verified": 301,
+     "universe": 302,
+     "ratio": 0.9967
+    },
+    "KR": {
+     "date": "2026-12-02",
+     "verified": 300,
+     "universe": 300,
+     "ratio": 1.0
+    },
+    "US": {
+     "date": "2026-12-01",
+     "verified": 300,
+     "universe": 300,
+     "ratio": 1.0
+    }
+   },
+   "portfolio": {
+    "UP": {
+     "slots": 5,
+     "n_filled": 0,
+     "n_skip": 0,
+     "max_concurrent": 0,
+     "return_pct": 0.0,
+     "mdd_pct": 0.0,
+     "n_closed": 0,
+     "trades_per_day": null,
+     "days": 0
+    },
+    "KR": {
+     "slots": 5,
+     "n_filled": 0,
+     "n_skip": 0,
+     "max_concurrent": 0,
+     "return_pct": 0.0,
+     "mdd_pct": 0.0,
+     "n_closed": 0,
+     "trades_per_day": null,
+     "days": 0
+    },
+    "US": {
+     "slots": 5,
+     "n_filled": 3,
+     "n_skip": 0,
+     "n_closed": 0,
+     "max_concurrent": 3,
+     "return_pct": 0.0,
+     "mdd_pct": 0.0,
+     "trades_per_day": 0.0,
+     "days": 1,
+     "capital_model": "초기자본 100 · 슬롯5 · 종목당 20% · 비복리 · 실현+보유평가"
+    }
+   }
+  },
+  "kr_1h": {
+   "last_tick": "2026-12-02T19:54:58+09:00",
+   "tier": "전진검증 중 · 비거래",
+   "stats": {
+    "rules": {
+     "KR_INDEXDIP_RANGE": {
+      "n": 0,
+      "n_sig": 0,
+      "n_open": 0,
+      "n_closed": 0,
+      "n_void": 0,
+      "n_filled": 0,
+      "n_skip_slot": 0,
+      "n_spec_closed": 0,
+      "void_reasons": {}
+     },
+     "KR_BREAK_VR25": {
+      "n": 0,
+      "n_sig": 1,
+      "n_open": 1,
+      "n_closed": 0,
+      "n_void": 0,
+      "n_filled": 0,
+      "n_skip_slot": 1,
+      "n_spec_closed": 0,
+      "void_reasons": {}
+     },
+     "KR_PARAB_H72": {
+      "n": 0,
+      "n_sig": 41,
+      "n_open": 40,
+      "n_closed": 0,
+      "n_void": 1,
+      "n_filled": 5,
+      "n_skip_slot": 35,
+      "n_spec_closed": 1,
+      "void_reasons": {
+       "no_fill_thin_volume": 1
+      },
+      "spec": {
+       "n": 1,
+       "mean": 0.0975,
+       "median": 0.0975,
+       "win": 1.0,
+       "ci_lo": null,
+       "ci_hi": null,
+       "sum": 0.0975,
+       "mean_ex_top5": 0.0975,
+       "pf": null,
+       "tp_hit": 1.0,
+       "avg_hours": 22.0,
+       "worst": 0.0975,
+       "best": 0.0975,
+       "days": 1,
+       "per_day": 1.0,
+       "first_sig": "11-30 10:00",
+       "last_sig": "11-30 10:00"
+      }
+     },
+     "KR_INDEXDIP_MLP_A": {
+      "n": 0,
+      "n_sig": 0,
+      "n_open": 0,
+      "n_closed": 0,
+      "n_void": 0,
+      "n_filled": 0,
+      "n_skip_slot": 0,
+      "n_spec_closed": 0,
+      "void_reasons": {}
+     }
+    },
+    "total": {
+     "n_closed": 0,
+     "mean": null,
+     "n_sig": 42
+    },
+    "maturity": {
+     "state": "미성숙",
+     "need": "청산 25건 · 21일",
+     "days": 3,
+     "per_rule": {
+      "KR_INDEXDIP_RANGE": 0,
+      "KR_BREAK_VR25": 0,
+      "KR_PARAB_H72": 0,
+      "KR_INDEXDIP_MLP_A": 0
+     }
+    },
+    "coverage": {
+     "bar_kst": "12-02 14:00",
+     "verified": 281,
+     "universe": 281,
+     "ratio": 1.0
+    },
+    "stale_days": 0,
+    "latest_confirmed": 1796187600,
+    "latest_confirmed_kst": "12-02 14:00",
+    "detected_through": 1796187600,
+    "started_at": "2026-11-29T20:42:01+09:00",
+    "forward_days": 3,
+    "refresh": {
+     "key": 1796187600.0,
+     "key_iso": "2026-12-02T14:00+09:00",
+     "next_idx": 281,
+     "fetched": 843,
+     "errors": 0,
+     "batches": 9,
+     "complete": true,
+     "ref_key": 1796187600.0,
+     "last_error": null,
+     "last_fetch_at": "2026-12-02T15:40:18+09:00",
+     "passes": 3,
+     "ref_fetched": 1300,
+     "deep_day": "2026-12-02"
+    }
+   },
+   "coverage": {
+    "bar_kst": "12-02 14:00",
+    "verified": 281,
+    "universe": 281,
+    "ratio": 1.0
+   },
+   "portfolio": {
+    "slots": 5,
+    "n_filled": 5,
+    "n_closed": 0,
+    "max_concurrent": 5,
+    "return_pct": 0.0,
+    "mdd_pct": 2.317,
+    "n_skip": 36,
+    "capital_model": "초기자본 100 · 슬롯5 · 종목당 20% · 비복리 · 실현+보유평가",
+    "trades_per_day": 0.0,
+    "days": 1
+   }
+  },
+  "us_1h": {
+   "last_tick": "2026-12-02T11:05:11+00:00",
+   "tier": "전진검증 중 · 비거래",
+   "stats": {
+    "rules": {
+     "US_1H_HGB_Z": {
+      "n": 1,
+      "mean": 0.0985,
+      "median": 0.0985,
+      "win": 1.0,
+      "ci_lo": null,
+      "ci_hi": null,
+      "sum": 0.0985,
+      "mean_ex_top5": 0.0985,
+      "pf": null,
+      "tp_hit": 1.0,
+      "avg_hours": 20.0,
+      "worst": 0.0985,
+      "best": 0.0985,
+      "days": 1,
+      "per_day": 1.0,
+      "first_sig": "12-01 02:30",
+      "last_sig": "12-01 02:30",
+      "n_sig": 15,
+      "n_open": 13,
+      "n_closed": 1,
+      "n_void": 1,
+      "n_filled": 5,
+      "n_skip_slot": 9,
+      "void_reasons": {
+       "no_fill_thin_volume": 1
+      },
+      "slot5": {
+       "n": 0
+      }
+     }
+    },
+    "total": {
+     "n_closed": 1,
+     "mean": 0.0985,
+     "n_sig": 15,
+     "n_late_skipped": 14
+    },
+    "maturity": {
+     "state": "미성숙",
+     "need": "청산 25건 · 21일",
+     "days": 3,
+     "per_rule": {
+      "US_1H_HGB_Z": 1
+     }
+    },
+    "coverage": {
+     "bar_kst": "12-02 05:30",
+     "verified": 293,
+     "universe": 293,
+     "ratio": 1.0,
+     "latest_kst": "12-02 05:30"
+    },
+    "stale_days": 0,
+    "latest_confirmed": 1796157000,
+    "latest_confirmed_kst": "12-02 05:30",
+    "detected_through": 1796157000,
+    "started_at": "2026-11-29T23:08:10+00:00",
+    "forward_days": 3,
+    "refresh": {
+     "key": 1796209200,
+     "key_iso": "2026-12-02T11:00+00:00",
+     "next_idx": 0,
+     "fetched": 0,
+     "errors": 0,
+     "batches": 0,
+     "complete": false,
+     "ref_key": 1796158800,
+     "last_error": null,
+     "last_fetch_at": "2026-12-01T21:49:59+00:00",
+     "passes": 0,
+     "ref_fetched": 427,
+     "deep_day": "2026-12-01",
+     "last_miss": 1
+    }
+   },
+   "coverage": {
+    "bar_kst": "12-02 05:30",
+    "verified": 293,
+    "universe": 293,
+    "ratio": 1.0,
+    "latest_kst": "12-02 05:30"
+   },
+   "portfolio": {
+    "slots": 5,
+    "n_filled": 5,
+    "n_closed": 0,
+    "max_concurrent": 5,
+    "return_pct": 0.0,
+    "mdd_pct": 0.0,
+    "n_skip": 9,
+    "capital_model": "초기자본 100 · 슬롯5 · 종목당 20% · 비복리 · 실현+보유평가",
+    "trades_per_day": 0.0,
+    "days": 1
+   },
+   "late_skipped": 14
+  },
+  "gap_separation": {
+   "platform_gap": {
+    "us_late_skipped": 14,
+    "us_coverage_bar": "12-02 05:30",
+    "kr_coverage_bar": "12-02 14:00",
+    "stale_days_daily": {
+     "UP": 1,
+     "KR": 0,
+     "US": 1
+    }
+   },
+   "internal_gap": {
+    "daily_rules_zero_signals": [
+     "KR_M",
+     "KR_S",
+     "US",
+     "UP"
+    ],
+    "kr_slot_starved": 35
+   },
+   "rule": "수집 공백(플랫폼)은 신호를 만든 뒤 진입봉을 놓친 것으로 규칙 성능과 섞지 않는다. 재개 시점부터 자동 복구·연구 재개가 되도록 스윙 Shadow 는 last_tick·coverage·stale_days 를 매 회차 남긴다."
+  }
+ },
+ "next_gen": [
+  {
+   "id": "PRED_BUCKET_RATE",
+   "what": "기존 pred_prob(조건 버킷 전진 승률)",
+   "status": "rejected",
+   "evidence": "OOS AUC 0.504, Brier skill -0.080",
+   "next": "모집단을 실제 매수 tier 로 고정하고 값별 해상도를 새로 만든다"
+  },
+  {
+   "id": "PROB3_NET_CORE",
+   "what": "③ 비용차감 확률(CORE 15특징, 손절우선)",
+   "status": "candidate",
+   "evidence": "OOS AUC 0.657·같은종목 0.607·Brier skill +0.058",
+   "next": "감시 우선순위로 배포, live_hook 채점 축적 후 기존 대체 판정"
+  },
+  {
+   "id": "SPIKE5_WATCH",
+   "what": "①b 5분 +5% 스파이크 확률",
+   "status": "candidate",
+   "evidence": "OOS AUC 0.853·같은종목 0.650",
+   "next": "종목 선별(무엇)에만 쓰고 타이밍 신호로 쓰지 않는다"
+  },
+  {
+   "id": "PRECURSOR_EXT",
+   "what": "미포착 급등 전조(표준화 로지스틱 15특징)",
+   "status": "validated_detection_only",
+   "evidence": "OOS AUC 0.814·공통종목 0.776·같은종목 0.783, 상위10% 리프트 2.75×",
+   "next": "매수 진입이 아니라 감시 우선순위·경보로 쓰고, 청산 규칙과 결합해 기대값 시험"
+  },
+  {
+   "id": "REBOUND_DISCRIM",
+   "what": "반등 성공·실패 판별(다변량)",
+   "status": "rejected",
+   "evidence": "OOS AUC 0.500, 상하위 스프레드 -0.209%p",
+   "next": "호가 불균형·체결 강도 등 새 특징 없이는 재시도하지 않는다"
+  },
+  {
+   "id": "CAPTURE_STRICT",
+   "what": "사전포착/진행중 분리 지표",
+   "status": "adopted_in_eval",
+   "evidence": "사전 20건(1.52%) vs 진행중 2건(0.15%)",
+   "next": "forecast_eval 4번에 영구 반영 — 이후 모든 보고가 이 정의를 쓴다"
+  }
+ ],
+ "elapsed_sec": 108.6
+}

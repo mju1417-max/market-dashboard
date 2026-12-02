@@ -374,40 +374,94 @@ def m_capture(preds, events):
         lo, hi = e["first_ts"] - CAPTURE_PRE_SEC, e["first_ts"] + CAPTURE_POST_SEC
         j = bisect.bisect_left(arr, lo)
         cap = j < len(arr) and arr[j] <= hi
-        m = res.setdefault(e["market"], {"n": 0, "cap": 0, "lead_sec": []})
+        # 엄격 분리 — 사전포착(급등 시작 전 예측, lead>0) vs 진행 중 포착(시작 뒤 0~300초).
+        strict_ts = None
+        k = bisect.bisect_right(arr, e["first_ts"]) - 1
+        if k >= 0 and arr[k] >= lo:
+            strict_ts = arr[k]
+        prog_ts = None
+        if j < len(arr) and e["first_ts"] < arr[j] <= e["first_ts"] + CAPTURE_POST_SEC:
+            prog_ts = arr[j]
+        m = res.setdefault(e["market"], {"n": 0, "cap": 0, "strict": 0, "prog": 0,
+                                         "lead_sec": [], "prog_lag_sec": []})
         m["n"] += 1
         if cap:
             m["cap"] += 1
             m["lead_sec"].append(e["first_ts"] - arr[j])
+        if strict_ts is not None:
+            m["strict"] += 1
+            m["lead_sec_strict"] = m.get("lead_sec_strict", [])
+            m["lead_sec_strict"].append(e["first_ts"] - strict_ts)
+        if prog_ts is not None:
+            m["prog"] += 1
+            m["prog_lag_sec"].append(prog_ts - e["first_ts"])
     # 감시 종목 한정 포착률 — 원장에 한 번이라도 예측이 있던 종목의 급등만 모아 본 비율.
     watched = set(by_sym)
     ev_w = [e for e in ev if (e["market"], str(e["symbol"])) in watched]
     cap_w = 0
+    strict_w = 0
+    prog_w = 0
     wl = {}
     for e in ev_w:
         arr = by_sym[(e["market"], str(e["symbol"]))]
         j = bisect.bisect_left(arr, e["first_ts"] - CAPTURE_PRE_SEC)
         hit = j < len(arr) and arr[j] <= e["first_ts"] + CAPTURE_POST_SEC
+        k = bisect.bisect_right(arr, e["first_ts"]) - 1
+        strict = k >= 0 and arr[k] >= e["first_ts"] - CAPTURE_PRE_SEC
+        prog = (j < len(arr) and e["first_ts"] < arr[j] <= e["first_ts"] + CAPTURE_POST_SEC)
         cap_w += 1 if hit else 0
-        w = wl.setdefault(e["market"], {"n": 0, "captured": 0})
+        strict_w += 1 if strict else 0
+        prog_w += 1 if prog else 0
+        w = wl.setdefault(e["market"], {"n": 0, "captured": 0, "strict": 0, "in_progress": 0,
+                                        "lead_sec_strict": []})
         w["n"] += 1
         w["captured"] += 1 if hit else 0
+        w["strict"] += 1 if strict else 0
+        w["in_progress"] += 1 if prog else 0
+        if strict:
+            w["lead_sec_strict"].append(e["first_ts"] - arr[k])
     for w in wl.values():
         w["capture_rate"] = _f(w["captured"] / w["n"]) if w["n"] else None
+        w["strict_rate"] = _f(w["strict"] / w["n"]) if w["n"] else None
+        w["in_progress_rate"] = _f(w["in_progress"] / w["n"]) if w["n"] else None
+        w["strict_lead_sec_median"] = (_f(statistics.median(w["lead_sec_strict"]))
+                                       if w["lead_sec_strict"] else None)
+    strict_lead_w = [x for w in wl.values() for x in w.get("lead_sec_strict", [])]
+    for w in wl.values():
+        w.pop("lead_sec_strict", None)
     n = sum(v["n"] for v in res.values())
     cap = sum(v["cap"] for v in res.values())
+    strict = sum(v["strict"] for v in res.values())
+    prog = sum(v["prog"] for v in res.values())
     by = {}
     for mk, v in sorted(res.items()):
         by[mk] = {"n": v["n"], "captured": v["cap"], "capture_rate": _f(v["cap"] / v["n"]),
-                  "lead_sec_median": _f(statistics.median(v["lead_sec"])) if v["lead_sec"] else None}
+                  "lead_sec_median": _f(statistics.median(v["lead_sec"])) if v["lead_sec"] else None,
+                  "strict": v["strict"], "strict_rate": _f(v["strict"] / v["n"]),
+                  "strict_lead_sec_median": (_f(statistics.median(v["lead_sec_strict"]))
+                                             if v.get("lead_sec_strict") else None),
+                  "in_progress": v["prog"], "in_progress_rate": _f(v["prog"] / v["n"]),
+                  "in_progress_lag_sec_median": (_f(statistics.median(v["prog_lag_sec"]))
+                                                 if v["prog_lag_sec"] else None)}
     leads = [x for v in res.values() for x in v["lead_sec"]]
+    strict_leads = [x for v in res.values() for x in v.get("lead_sec_strict", [])]
     return {"state": "measured", "n_events": n, "captured": cap, "missed": n - cap,
             "capture_rate": _f(cap / n), "miss_rate": _f(1 - cap / n),
             "lead_sec_median": _f(statistics.median(leads)) if leads else None,
+            "strict": {"captured": strict, "capture_rate": _f(strict / n),
+                       "lead_sec_median": _f(statistics.median(strict_leads)) if strict_leads else None,
+                       "definition": "급등 시작 시각 이전(lead>0)에 같은 종목 예측이 원장에 있었던 사건"},
+            "in_progress": {"captured": prog, "capture_rate": _f(prog / n),
+                            "definition": "급등 시작 뒤 0~%d초 사이에 처음 예측이 들어온 사건" % CAPTURE_POST_SEC},
             "window": {"pre_sec": CAPTURE_PRE_SEC, "post_sec": CAPTURE_POST_SEC},
             "by_market": by,
             "watchlist": {"n_events": len(ev_w), "captured": cap_w,
                           "capture_rate": _f(cap_w / len(ev_w)) if ev_w else None,
+                          "strict": strict_w, "strict_rate": _f(strict_w / len(ev_w)) if ev_w else None,
+                          "in_progress": prog_w,
+                          "in_progress_rate": _f(prog_w / len(ev_w)) if ev_w else None,
+                          "strict_lead_sec_median": _f(statistics.median(strict_lead_w))
+                          if strict_lead_w else None,
                           "by_market": wl,
                           "note": "원장에 예측이 한 번이라도 있던 종목의 급등만 모아 본 비율 — "
                                   "'우리가 보는 종목에서 놓쳤나'를 보는 값"},
@@ -500,10 +554,63 @@ def m_fillable_net(rows):
     d.update(out)
     d["rule"] = ("진입=집행 가능가, 청산=손절 우선(-2%%p) → 목표(+3%%p) → 만기 종가(shadow_handoff 의 "
                  "target/stop), 비용=원장 cost_bp(없으면 시장 기본 %s)" % MARKET_COST_BP)
+    reasons = {}
+    for r in rows:
+        why = r.get("_replay_skip")
+        if not why:
+            continue
+        if why.startswith("봉 희박"):
+            key = "봉 희박(<%d봉)" % MIN_REPLAY_BARS
+        elif why.startswith("체결 지연"):
+            key = "체결 지연(>%d초)" % MAX_FILL_DELAY_SEC
+        else:
+            key = why
+        reasons[key] = reasons.get(key, 0) + 1
+    paired = []
+    for r in rows:
+        a, b = r.get("_net_up_1m_first_fillable"), r.get("_net_ledger_entry_ref")
+        if a is None or b is None:
+            continue
+        paired.append({"diff": a - b, "fill": a, "ref": b,
+                       "delay": r.get("_fill_delay_sec"),
+                       "px_gap_pct": (((r["_ff"]["px"] / r["_entry_ref"]) - 1) * 100.0
+                                      if r.get("_ff") and r.get("_entry_ref") else None)})
     d["excluded"] = {"note": "1분봉이 희박하거나 체결 지연이 %d초를 넘는 표본은 재생 불가로 제외"
                              "(손실로 계상하지 않음)" % MAX_FILL_DELAY_SEC,
                      "replay_ok": sum(1 for r in rows if r.get("_replay_ok")),
-                     "skipped": sum(1 for r in rows if r.get("_replay_skip"))}
+                     "skipped": sum(1 for r in rows if r.get("_replay_skip")),
+                     "reasons": reasons}
+    if len(paired) >= MIN_N_SMALL:
+        diffs = sorted(p["diff"] for p in paired)
+        by_delay = {}
+        for lo, hi, label in ((0, 5, "0-5초"), (5, 30, "5-30초"), (30, 120, "30-120초"),
+                              (120, 300, "120-300초")):
+            sub = [p["diff"] for p in paired if p["delay"] is not None and lo <= p["delay"] < hi]
+            if len(sub) >= MIN_N_SMALL:
+                by_delay[label] = {"n": len(sub), "mean_diff_pct": _f(sum(sub) / len(sub),
+                                                                      4)}
+        d["paired_fillable_vs_entry_ref"] = {
+            "state": "measured", "n": len(paired),
+            "mean_diff_pct": _f(sum(diffs) / len(diffs), 4),
+            "median_diff_pct": _f(statistics.median(diffs), 4),
+            "p25_diff_pct": _f(diffs[int(0.25 * (len(diffs) - 1))], 4),
+            "p75_diff_pct": _f(diffs[int(0.75 * (len(diffs) - 1))], 4),
+            "fill_better_rate": _f(sum(1 for v in diffs if v > 0) / len(diffs)),
+            "px_gap_median_pct": _f(statistics.median(
+                [p["px_gap_pct"] for p in paired if p["px_gap_pct"] is not None]), 4),
+            "by_delay": by_delay,
+            "note": "같은 표본(재생 가능 836건)에서 기준가(entry_ref) 순손익과 집행가(first_fillable) "
+                    "순손익의 짝차이. diff = 집행가 − 기준가."}
+    skipped_rows = [r for r in rows if r.get("_replay_skip")]
+    if skipped_rows:
+        refs = [r.get("_net_ledger_entry_ref") for r in skipped_rows
+                if r.get("_net_ledger_entry_ref") is not None]
+        if len(refs) >= MIN_N_SMALL:
+            d["excluded"]["ledger_ref_of_skipped"] = {
+                "n": len(refs), "mean_pct": _f(sum(refs) / len(refs), 4),
+                "median_pct": _f(statistics.median(refs), 4),
+                "win_rate": _f(sum(1 for v in refs if v > 0) / len(refs)),
+                "note": "재생 제외 표본의 기준가 순손익 — 집행가 성과가 아니라 참고값(대체 금지)"}
     if d["state"] == "unmeasured":
         d["note"] = "비용 차감 순수익을 낼 수 있는 표본이 없다"
     return d
@@ -563,7 +670,7 @@ def _record_kind(r):
 
 
 def evaluate(ledger_path=FL.LEDGER_PATH, db_path=FL.REC_DB, bars_path=UP_1M, use_bars=True,
-             out_path=None, write=True):
+             out_path=None, write=True, return_rows=False):
     t0 = time.time()
     preds, ver = load_predictions(ledger_path)
     oc = load_outcomes(db_path)
@@ -626,7 +733,10 @@ def evaluate(ledger_path=FL.LEDGER_PATH, db_path=FL.REC_DB, bars_path=UP_1M, use
             else:
                 exit_pct = r.get("_end_pct")
             if exit_pct is not None:
+                r["_policy_exit_pct"] = float(exit_pct)
                 r["_net_ledger_entry_ref"] = float(exit_pct) - r["_cost_pct"]
+                # 정책 청산(손절우선→목표→만기) 기준 승패 — `_win`(만기 종가 기준)과 별도로 남긴다.
+                r["_win_policy"] = 1 if (float(exit_pct) - r["_cost_pct"]) > 0 else 0
         if bars is not None and p.get("market") == "UP" and p.get("decision_ts"):
             replay_up(bars, p, r)
         rows.append(r)
@@ -718,7 +828,7 @@ def evaluate(ledger_path=FL.LEDGER_PATH, db_path=FL.REC_DB, bars_path=UP_1M, use
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(d, f, ensure_ascii=False, indent=1, default=float)
         os.replace(tmp, out_path)
-    return d
+    return (d, rows) if return_rows else d
 
 
 def pretty(d):
@@ -742,8 +852,11 @@ def pretty(d):
         c["brier"], c["brier_baseline"], c["brier_skill"], c["ece"], c["auc"], c["n"])
         if c["state"] == "measured" else "미측정 — " + c["note"]))
     k = m["4_capture"]
-    L.append("  4) 급등 사전포착률: " + ("%.1f%% (사건 %d, 포착 %d, 선행 중앙 %s초)" % (
-        k["capture_rate"] * 100, k["n_events"], k["captured"], k["lead_sec_median"])
+    st = k.get("strict") or {}
+    ip = k.get("in_progress") or {}
+    L.append("  4) 급등 사전포착률: " + ("전체 %.1f%% (사건 %d, 포착 %d) · 사전 %.1f%% · 진행중 %.1f%% · 선행 중앙 %s초" % (
+        k["capture_rate"] * 100, k["n_events"], k["captured"],
+        (st.get("capture_rate") or 0) * 100, (ip.get("capture_rate") or 0) * 100, k["lead_sec_median"])
         if k["state"] == "measured" else "미측정 — " + k["note"]))
     rt = m["5_reach_time"]
     def _mins(blk):
@@ -811,11 +924,15 @@ def to_markdown(d):
         if c["state"] == "measured" else c["note"], c.get("n", 0)))
     k = m["4_capture"]
     wl = k.get("watchlist") or {}
-    L.append("| 4. 급등 사전포착률 | %s | %s | %d | 감시종목 한정 %s |" % (
+    st = k.get("strict") or {}
+    ip = k.get("in_progress") or {}
+    L.append("| 4. 급등 사전포착률 | %s | %s | %d | 사전 %s / 진행중 %s · 감시종목 사전 %s |" % (
         "측정" if k["state"] == "measured" else "미측정",
         ("%.1f%% (포착 %d)" % (k["capture_rate"] * 100, k["captured"]))
         if k["state"] == "measured" else k["note"], k.get("n_events", 0),
-        ("%.1f%% (%d건)" % (wl["capture_rate"] * 100, wl["n_events"])) if wl.get("n_events") else "-"))
+        ("%.1f%% (%d건)" % (st["capture_rate"] * 100, st["captured"])) if st else "-",
+        ("%.1f%% (%d건)" % (ip["capture_rate"] * 100, ip["captured"])) if ip else "-",
+        ("%.1f%%" % (wl["strict_rate"] * 100)) if wl.get("strict_rate") is not None else "-"))
     rt = m["5_reach_time"]
     L.append("| 5. 도달시간 | %s | %s | %d | eta 예측 %d건 |" % (
         "측정" if rt["state"] == "measured" else "미측정",
@@ -848,6 +965,15 @@ def to_markdown(d):
     L.append("- 집행가: 업비트는 **판단 뒤 처음 열린 1분봉 시가**(`first_fillable`), 1분봉이 희박하거나")
     L.append("  체결 지연이 %d초를 넘는 표본은 제외한다(손실로 계상하지 않음). 남은 %d건." % (
         MAX_FILL_DELAY_SEC, u.get("n", 0)))
+    ex = f.get("excluded") or {}
+    if ex.get("reasons"):
+        L.append("- 재생 제외 %d건 사유: %s" % (ex.get("skipped", 0), json.dumps(ex["reasons"],
+                                                                           ensure_ascii=False)))
+    pf = f.get("paired_fillable_vs_entry_ref") or {}
+    if pf.get("state") == "measured":
+        L.append("- 같은 표본 짝비교(집행가−기준가): 평균 %+.3f%%p · 중앙 %+.3f%%p (n=%d)" % (
+            pf["mean_diff_pct"], pf["median_diff_pct"], pf["n"]))
+    L.append("- 사전포착은 **급등 시작 전(lead>0)** 예측만, 진행 중 포착(시작 뒤 0~300초)은 따로 센다.")
     L.append("- `pred_prob`는 본문에서 '상승 예측 확률'로 표기되지만 계산은 **비용차감 승률**이다.")
     L.append("  목표 도달률에 대조한 값은 `metrics.3b_pred_prob_vs_target_hit`(참고)에 분리했다.")
     L.append("- `eta_min`(도달 예상 시간)은 원장에 수치가 없어 **예측 오차를 잴 수 없다**(미측정).")
@@ -899,7 +1025,9 @@ def main(argv=None):
     ap.add_argument("--no-write", action="store_true")
     ap.add_argument("--md", nargs="?", const=os.path.join(WS, "research", "evaluation_summaries",
                                                          "forecast_eval_latest.md"),
-                    default=None, help="사람용 요약 Markdown 경로(기본 evaluation_summaries/forecast_eval_latest.md)")
+                    default=os.path.join(WS, "research", "evaluation_summaries",
+                                         "forecast_eval_latest.md"),
+                    help="사람용 요약 Markdown 경로(기본 evaluation_summaries/forecast_eval_latest.md)")
     a = ap.parse_args(argv)
     if a.selftest:
         return selftest()

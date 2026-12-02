@@ -273,9 +273,12 @@ try:
 except Exception:
     d = {}
 d = d or {}
-print("p108=st=%s tested=%s(new=%s,ref=%s) pass=%s watch=%s w=%s rows=%s ev=%s ing=%s sec=%s" % (
+print("p108=st=%s tested=%s(new=%s,ref=%s) pass=%s watch=%s w=%s rows=%s ev=%s ing=%s hf%%=%s cost%%=%s stag=%s sec=%s" % (
     d.get("status"), d.get("tested"), d.get("new"), d.get("ref"), d.get("pass_"),
-    d.get("watch"), d.get("win"), d.get("rows"), d.get("ev"), d.get("ingest"), d.get("sec")))
+    d.get("watch"), d.get("win"), d.get("rows"), d.get("ev"), d.get("ingest"),
+    ("%.0f" % (100.0 * d["hf"] / d["ingest"])) if d.get("ingest") and d.get("hf") is not None else "-",
+    ("%.0f" % (100.0 * d["meas"] / d["ingest"])) if d.get("ingest") and d.get("meas") is not None else "-",
+    d.get("stag") or "-", d.get("sec")))
 ' 2>/dev/null)
         if [ -z "$P108_LINE" ]; then P108_LINE="p108=parse-error(rc=$P108_RC)"; fi
     fi
@@ -478,6 +481,31 @@ PYP119
 )
 [ -z "$P119_LINE" ] && P119_LINE="p119=-"
 
+# ── ⑤-2 P108 정체 경보 표시(관측만 · 읽기 전용 · AI 0)
+#   엔진이 적재 0행·시험 0건이 6회 연속이면 state/p108_alerts.jsonl 에 경보를 남긴다(#28584 8항).
+#   하트비트에 그 사실을 그대로 싣는다 — 새 슬롯 없이 기존 정지 감시·04시 보고가 같은 줄을 본다.
+STAG_LINE=$(python3 - <<'PYSTAG' 2>/dev/null
+import json, time
+from pathlib import Path
+p = Path("<WORKSPACE>/scheduled-actions/🔬-자가발전-패턴-연구/state/p108_alerts.jsonl")
+try:
+    tail = p.read_text(encoding="utf-8").splitlines()[-1:]
+    d = json.loads(tail[0]) if tail else {}
+except Exception:
+    d = {}
+if not d:
+    print("stag=-")
+else:
+    at = d.get("at", "")
+    try:
+        age = (time.time() - time.mktime(time.strptime(at, "%Y-%m-%d %H:%M:%S"))) / 3600.0
+    except Exception:
+        age = 999.0
+    print("stag=%s(%s,%.1fh ago)" % (d.get("alert"), at[5:16], age) if age <= 12 else "stag=- (last %s)" % d.get("alert"))
+PYSTAG
+)
+[ -z "$STAG_LINE" ] && STAG_LINE="stag=-"
+
 LOG="$STATE/check_heartbeat.log"
 if [ "$(TZ=Asia/Seoul date '+%M' 2>/dev/null)" = "00" ]; then
     tail -n 2000 "$LOG" > "$LOG.tmp" 2>/dev/null && mv "$LOG.tmp" "$LOG" 2>/dev/null || rm -f "$LOG.tmp" 2>/dev/null
@@ -488,9 +516,9 @@ if [ "$(TZ=Asia/Seoul date '+%M' 2>/dev/null)" = "00" ]; then
     tail -n 2000 "$STATE/p123_err.log" > "$STATE/p123_err.log.tmp" 2>/dev/null \
         && mv "$STATE/p123_err.log.tmp" "$STATE/p123_err.log" 2>/dev/null || true
 fi
-printf '%s\t%s\t%ss\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\torigin=%s(%s) cu=%s/%s ingest=%s\t%s\t%s\n' \
+printf '%s\t%s\t%ss\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\torigin=%s(%s) cu=%s/%s ingest=%s\t%s\t%s\t%s\n' \
     "$TS" "$ST" "$ELAPSED" "state" "research=$R_ACCESS" "$LINE" "$P108_LINE" "${BN_LINE:--}" "$PROD_LINE" \
-    "round=$DEC" "$ROT_NOTE" "$ORIGIN" "$OEVID" "$CATCHUP" "$CATCHUP_INFO" "$ROTATE_ROUND" "$P123_LINE" "$P119_LINE" >> "$LOG" 2>/dev/null || true
+    "round=$DEC" "$ROT_NOTE" "$ORIGIN" "$OEVID" "$CATCHUP" "$CATCHUP_INFO" "$ROTATE_ROUND" "$P123_LINE" "$P119_LINE" "$STAG_LINE" >> "$LOG" 2>/dev/null || true
 
 case "$LINE" in
     *"status=busy_skip"*) exit 1 ;;
