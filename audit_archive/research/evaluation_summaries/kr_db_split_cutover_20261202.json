@@ -1,0 +1,62 @@
+{
+ "action": "KR 1m DB 안전 분할(P0)",
+ "executed_at_kst": "2026-12-02T08:55:14+09:00",
+ "live_before": {
+  "mib": 484.473,
+  "bytes": 508006400,
+  "rows": 3226496,
+  "days": 9
+ },
+ "live_after": {
+  "mib": 260.23,
+  "bytes": 272871424,
+  "rows": 1662467
+ },
+ "archive_part": {
+  "path": "scheduled-actions/🇰🇷-한국주식-패턴-분석/state/archive/kr_1m_hist_20261119_20261126_full.db",
+  "rows": 3226496,
+  "mib": 484.47,
+  "identical_to_pre_split_live": true
+ },
+ "backups": [
+  {
+   "path": "scheduled-actions/🇰🇷-한국주식-패턴-분석/state/archive/kr_1m_precutover_20261202T084505.db",
+   "role": "절체 전 라이브 바이트 보존(sha256==원본 확인)"
+  }
+ ],
+ "engine": "research/kr_split_trim4_20261202.py(신규 v4)",
+ "checks_all_pass": true,
+ "union_view_after_split": {
+  "rows": 8842449,
+  "min_ts": 1794268800,
+  "max_ts": 1796178540,
+  "symbols": 3187,
+  "note": "max_ts는 절체 후 신규 수집 반영(1796107380→증가) — 이력 소실 0·연속 수집 확인"
+ },
+ "union_view_before_split": {
+  "rows": 8729473,
+  "min_ts": 1794268800,
+  "max_ts": 1796107380
+ },
+ "manifest": {
+  "version": 2,
+  "parts": [
+   "kr_1m_hist_20261119_20261126_full.db",
+   "kr_1m_hist_20261119_20261124_20261127T154207.db",
+   "kr_1m_hist_20261118_20261119.db",
+   "kr_1m_full_20261110_20261123.db"
+  ]
+ },
+ "collector_after": {
+  "in_session_0946_round": "quiet 47s",
+  "bars_since_open_0900_at_1003": 9525,
+  "bars_by_1127": "정상 증가(09:00 개장 후 10,458봉@10:03 → 16억행 아님, 라이브 행 1,494,837→1,662,467)"
+ },
+ "research_after": {
+  "kr_rotate_0927": "ok(gen=7)",
+  "kr_panel_ckpt": "2026-12-02 10:11:18 갱신(206,349행 유지)",
+  "note": "09:56 회차 rc=2(ingest_partial)·10:56 rc=2(budget_stop)은 기존에도 있던 예산 회차, 10:11·11:11·11:26 ok"
+ },
+ "method_note": "82차 엔진은 Python 행 스트리밍(실측 1.5~3.5k행/s)·journal_mode=OFF 사본이 셸 상한에서 깨짐(08:20~08:45 재현) → v4: 라이브 바이트 백업 + 이력 파트=라이브 바이트 사본(수정 0) + 새 라이브=최근 3거래일 정렬 INSERT…SELECT(175.6s) + 검증 PASS 후 os.replace",
+ "live_after_rows_at_final_check": 1662467
+}
