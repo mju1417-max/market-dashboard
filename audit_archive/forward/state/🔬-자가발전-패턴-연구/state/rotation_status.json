@@ -1,247 +1,192 @@
 {
- "at": "2026-12-02 20:40:40 KST",
+ "at": "2026-12-02 21:31:39 KST",
  "market": "UP",
- "status": "ingest_partial",
+ "status": "budget_stop",
  "checkpoint_status": "partial_checkpoint",
  "run_status": "partial",
- "rotation_id": "ROT_799a6a286aea",
- "stop_reason": "ingest_partial",
+ "rotation_id": "ROT_1983dbcfa8db",
+ "stop_reason": "timeout_guard",
  "eval_pending": false,
- "eval_gate": "ingest_partial",
+ "eval_gate": null,
  "deferred_steps": [
+  5,
   6,
   7,
   8
  ],
- "stages": [
-  {
-   "name": "connect",
-   "status": "ok",
-   "budget_s": 2.0,
-   "elapsed_s": 0.05
-  },
-  {
-   "name": "preserve_baseline",
-   "status": "ok",
-   "budget_s": 1.0,
-   "elapsed_s": 0.02,
-   "rows": 197356,
-   "cached": true
-  },
-  {
-   "name": "ingest_confirm",
-   "status": "partial",
-   "budget_s": 26.0,
-   "elapsed_s": 24.45,
-   "engine_status": "ingest_partial",
-   "new_rows": 2126,
-   "ingest_done": false,
-   "resume_at": 1796176380
-  },
-  {
-   "name": "features_eval",
-   "status": "partial",
-   "budget_s": 26.0,
-   "elapsed_s": 4.18,
-   "tested": 0,
-   "passed": 0,
-   "engine_status": "ingest_partial"
-  },
-  {
-   "name": "preserve",
-   "status": "ok",
-   "budget_s": 3.0,
-   "elapsed_s": 3.75,
-   "rows_before": 197356,
-   "rows_after": 197356,
-   "sample_checked": 300,
-   "sample_missing": 0,
-   "sample_changed": 0
-  },
-  {
-   "name": "shadow_register",
-   "status": "deferred",
-   "budget_s": 0.8,
-   "elapsed_s": 0.0,
-   "reason": "budget"
-  },
-  {
-   "name": "failure_link",
-   "status": "deferred",
-   "budget_s": 0.6,
-   "elapsed_s": 0.0,
-   "reason": "budget"
-  },
-  {
-   "name": "recollection",
-   "status": "deferred",
-   "budget_s": 0.8,
-   "elapsed_s": 0.0,
-   "reason": "budget"
-  }
- ],
- "budget": {
-  "total_s": 34.0,
-  "engine_s": 26.0,
-  "used_s": 33.8,
-  "remaining_s": 0.2
- },
+ "stages": [],
+ "budget": null,
  "engine": {
-  "status": "ingest_partial",
-  "new_rows": 2126,
-  "panel_total": 207895,
-  "tested": 0,
-  "passed": 0,
-  "sec": 28.63,
-  "sec_ingest": 24.45,
-  "sec_eval": 4.18,
-  "ingest_done": false,
+  "status": null,
+  "new_rows": null,
+  "panel_total": null,
+  "tested": null,
+  "passed": null,
+  "sec": null,
+  "sec_ingest": null,
+  "sec_eval": null,
+  "ingest_done": null,
   "run_key": null,
   "eval_needed": null,
-  "eval_gate": "ingest_partial",
+  "eval_gate": null,
   "prior_status_of_run_key": null
  },
- "error": null,
- "note": null,
+ "error": "timeout_guard",
+ "note": "하드 마감(예산+35.2s) 도달 — 셸 timeout 으로 SIGKILL 되기 전에 JSON 을 남겼다. 미수행 단계는 다음 회차가 체크포인트/원장에서 이어한다.",
  "resume": null,
  "production": {
   "market": "US",
-  "stage": "shadow_scan",
+  "stage": "shadow_settle",
   "status": "ok",
-  "sec": 1.05,
+  "sec": 0.05,
   "detail": {
    "status": "ok",
-   "signals_added": 0,
-   "expired": 0,
-   "blocked": 0,
-   "cutoff_gate": {
-    "state": "source_direct",
-    "source": "source_db",
-    "reason": "no_replica_manifest",
-    "manifest_at": null
-   },
-   "shadows": 0,
-   "symbols": 60,
-   "scanned_symbols": 0,
-   "details": [],
-   "scan_gap_skipped": []
+   "settled": 0,
+   "censored": 0,
+   "pending": 0
   }
  },
  "checkpoint": {
   "market": "UP",
-  "rotation_id": "ROT_799a6a286aea",
-  "at": "2026-12-02 20:40:40",
+  "rotation_id": "ROT_1983dbcfa8db",
+  "at": "2026-12-02 21:31:39",
   "checkpoint_status": "partial_checkpoint",
-  "status": "ingest_partial",
+  "status": "budget_stop",
   "run_status": "partial",
   "deferred_steps": [
+   5,
    6,
    7,
    8
   ],
-  "stop_reason": "ingest_partial",
+  "stop_reason": "timeout_guard",
   "eval_pending": false,
-  "eval_gate": "ingest_partial",
-  "run_key": null,
-  "input_snapshot_id": null,
+  "run_key": "7f50330ffe71bc55",
+  "run_key_source": "prev_checkpoint",
+  "input_snapshot_id": "efaaa55567390a04",
   "data_cutoff": 1796207820,
   "resume_decision": {
-   "decision": "no_pending",
-   "reason": "run_key_absent"
+   "decision": "timeout_guard",
+   "note": "체크포인트의 run_key·엔진 요약은 보존된다(덮어쓰지 않음)"
   },
   "run_origin": "scheduled",
   "origin_evidence": "slot_within_180s",
   "engine": {
-   "run_key": null,
-   "data_sig": null,
-   "status": "ingest_partial",
-   "tested": 0,
+   "run_key": "7f50330ffe71bc55",
+   "data_sig": "7f50330ffe71bc55",
+   "status": "no_new_data",
+   "tested": 272,
    "passed": 0,
-   "rejected": 0,
+   "rejected": 272,
    "frozen": [],
-   "baselines": null,
-   "n_dev_rows": null,
-   "n_dev_days": null,
-   "base_rate": null,
+   "baselines": {
+    "ACCEL": {
+     "n_sel": 207,
+     "per_day": 9.86,
+     "tp": 66,
+     "precision": 0.3188,
+     "mean_net": -0.4007,
+     "median_net": -3.2,
+     "win": 0.3623,
+     "n_days_sel": 21,
+     "n_days_pos": 8,
+     "n_sig": 3960
+    },
+    "ZVOL2.5": {
+     "n_sel": 206,
+     "per_day": 9.81,
+     "tp": 62,
+     "precision": 0.301,
+     "mean_net": -0.7512,
+     "median_net": -3.2,
+     "win": 0.2864,
+     "n_days_sel": 21,
+     "n_days_pos": 2,
+     "n_sig": 2413
+    }
+   },
+   "n_dev_rows": 187922,
+   "n_dev_days": 21,
+   "base_rate": 0.10472430050765744,
    "p_threshold": null,
-   "new_rows": 2126,
-   "panel_total": 207895,
-   "sec": 28.63,
-   "sec_ingest": 24.45,
-   "sec_eval": 4.18
+   "new_rows": 4836,
+   "panel_total": 212731,
+   "sec": 33.79,
+   "sec_ingest": 23.25,
+   "sec_eval": 10.54
   },
-  "resumed": null,
-  "sec": 33.77,
+  "sec": 35.2,
   "total_budget_s": 34.0,
-  "remaining_s": 0.23,
   "stages": [
    {
-    "name": "connect",
-    "status": "ok",
-    "budget_s": 2.0,
-    "elapsed_s": 0.05
-   },
-   {
-    "name": "preserve_baseline",
-    "status": "ok",
-    "budget_s": 1.0,
-    "elapsed_s": 0.02,
-    "rows": 197356,
-    "cached": true
-   },
-   {
-    "name": "ingest_confirm",
-    "status": "partial",
-    "budget_s": 26.0,
-    "elapsed_s": 24.45,
-    "engine_status": "ingest_partial",
-    "new_rows": 2126,
-    "ingest_done": false,
-    "resume_at": 1796176380
-   },
-   {
-    "name": "features_eval",
-    "status": "partial",
-    "budget_s": 26.0,
-    "elapsed_s": 4.18,
-    "tested": 0,
-    "passed": 0,
-    "engine_status": "ingest_partial"
-   },
-   {
-    "name": "preserve",
-    "status": "ok",
-    "budget_s": 3.0,
-    "elapsed_s": 3.75,
-    "rows_before": 197356,
-    "rows_after": 197356,
-    "sample_checked": 300,
-    "sample_missing": 0,
-    "sample_changed": 0
-   },
-   {
-    "name": "shadow_register",
+    "name": "timeout_guard",
     "status": "deferred",
-    "budget_s": 0.8,
-    "elapsed_s": 0.0,
-    "reason": "budget"
-   },
-   {
-    "name": "failure_link",
-    "status": "deferred",
-    "budget_s": 0.6,
-    "elapsed_s": 0.0,
-    "reason": "budget"
-   },
-   {
-    "name": "recollection",
-    "status": "deferred",
-    "budget_s": 0.8,
-    "elapsed_s": 0.0,
-    "reason": "budget"
+    "budget_s": 35.2,
+    "elapsed_s": 35.2
    }
   ],
-  "pending": [],
+  "pending": [
+   {
+    "run_key": "7f50330ffe71bc55",
+    "input_snapshot_id": "efaaa55567390a04",
+    "data_cutoff": 1796207820,
+    "deferred_steps": [
+     5,
+     6,
+     7,
+     8
+    ],
+    "engine": {
+     "run_key": "7f50330ffe71bc55",
+     "data_sig": "7f50330ffe71bc55",
+     "status": "no_new_data",
+     "tested": 272,
+     "passed": 0,
+     "rejected": 272,
+     "frozen": [],
+     "baselines": {
+      "ACCEL": {
+       "n_sel": 207,
+       "per_day": 9.86,
+       "tp": 66,
+       "precision": 0.3188,
+       "mean_net": -0.4007,
+       "median_net": -3.2,
+       "win": 0.3623,
+       "n_days_sel": 21,
+       "n_days_pos": 8,
+       "n_sig": 3960
+      },
+      "ZVOL2.5": {
+       "n_sel": 206,
+       "per_day": 9.81,
+       "tp": 62,
+       "precision": 0.301,
+       "mean_net": -0.7512,
+       "median_net": -3.2,
+       "win": 0.2864,
+       "n_days_sel": 21,
+       "n_days_pos": 2,
+       "n_sig": 2413
+      }
+     },
+     "n_dev_rows": 187922,
+     "n_dev_days": 21,
+     "base_rate": 0.10472430050765744,
+     "p_threshold": null,
+     "new_rows": 4836,
+     "panel_total": 212731,
+     "sec": 33.79,
+     "sec_ingest": 23.25,
+     "sec_eval": 10.54
+    },
+    "rotation_id": "ROT_f8e6c4151b2f",
+    "at": "2026-12-02 20:41:40",
+    "at_epoch": 1796211700.2819066,
+    "attempts": 1,
+    "source": "checkpoint"
+   }
+  ],
   "dropped": [],
   "schema": 2
  }
