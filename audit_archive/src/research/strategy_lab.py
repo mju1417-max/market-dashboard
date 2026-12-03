@@ -35,6 +35,8 @@ from pathlib import Path
 import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 
+import safe_ro  # research/ 안전 읽기 도우미 — WAL 1분봉 DB 를 읽기전용 샌드박스에서도 읽는다
+
 ROOT = Path(__file__).resolve().parent.parent
 # 예약 check 샌드박스는 자기 state/ 밖이 읽기전용이다 → 산출물 경로를 env 로 돌릴 수 있게 한다.
 LAB = Path(os.environ.get("LAB_DIR") or (ROOT / "research" / ".lab"))
@@ -149,7 +151,7 @@ def build_grid(mkt, budget_s=None):
     meta_path = LAB / f"{mkt}_meta.json"
     prog_path = LAB / f"{mkt}_grid_progress.json"
     t0 = time.time()
-    conn = sqlite3.connect(f"file:{cfg['db']}?mode=ro", uri=True)
+    conn = safe_ro.open_ro_simple(cfg['db'], timeout=5.0)   # WAL 전환 대비(깨끗한 WAL 에서만 immutable 폴백)
     conn.execute("PRAGMA cache_size=-120000")
     syms = [r[0] for r in conn.execute(f"SELECT {cfg['key']} FROM fetch_log ORDER BY 1")]
     expr = "CAST(strftime('%s', ts_utc) AS INTEGER)" if mkt == "UP" else "ts_utc"

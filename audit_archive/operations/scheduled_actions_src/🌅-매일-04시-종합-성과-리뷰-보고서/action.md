@@ -44,6 +44,22 @@ schedule:
 - **첫 성숙·진입일 정합**: ①의 성숙 수는 상단 ⏫ 표와 같은 저장소(`shadow_early_capture.jsonl`)에서 계산하고, ③의 '진입일(KST)' 수치는 `detail.json` 의 `day_basis_sensitivity.*.'진입일(정본)'` 하나에서 읽어 표와 일치하는지 매번 확인한다("정합" 줄).
 - **no_fill 보존**: ③각주에 누적 no_fill 건수와 창 안 세부기록/보존창 밖 미확인 건수를 적는다. 신규 신호는 `signal_id`·`decision_ts`·`expire_ts`·`no_fill_reason` 을 장부에 남기고, 세부가 없는 기존 63건은 **미확인**으로 둔다.
 
+## 1-3. 호가 원본 압축 보존 (0원 · 매일 1회 · 2026-12-03 통합)
+
+업비트 15초 호가 원본(`scheduled-actions/⚡-업비트-호가-고빈도-수집/state/upbit_ob_hf.db`)은 **7일만 보관**된다. 원본이 지워지기 전에 5분 압축 특징을 장기 저장소(`research/state/upbit_ob_compact.db`)로 옮긴다. 이 작업은 **별도 체크형 예약을 만들지 않고 이 04시 회차에서** 실행한다(체크 상한 미소모, AI 호출 0).
+
+순서:
+
+1. 대상 확인 — `python3 research/p4_ob_compaction.py due` 의 `info.due` 를 읽는다(원본에는 있으나 아직 압축 안 된 KST 날짜).
+2. 있으면 실행 — `python3 research/p4_ob_compaction.py build --days <쉼표로 이은 due 목록>` (날짜당 30~90초, 실측 12-02: 8,406버킷·68이벤트·49.2초).
+3. 결과를 보고서 8절(전날 활동 타임라인)에 한 줄로 적는다: `호가 압축 — 처리 날짜 / 버킷 수 / DB 크기 / 미처리 잔여`. `due` 가 비면 `호가 압축 — 대상 없음(정상)`.
+
+주의:
+
+- `partial: true`(그날 호가가 일찍 끊긴 부분일)는 **2일 이상 지난 것은 반드시 압축**한다 — 미루면 7일 뒤 원본과 함께 사라진다.
+- 압축이 실패해도 **이 보고서 작성은 계속한다**. 실패 원문(rc·stderr 꼬리)을 5절(조용한 결함)에 적고 다음 날 재시도한다.
+- 이 단계는 원본·수집기를 수정하지 않는다(읽기 전용 원본 → 압축 저장소에만 쓰기).
+
 ## 2. 상위 1% 퀀트 일일 종합 보고서 작성 (`research/reports/daily_auto_preview_{YYYYMMDD}.md` & `research/evaluation_summaries/daily_auto_preview_{YYYYMMDD}.json`)
 > 2026-11-27 91차 #19490 5항: 생성기가 실제로 쓰는 파일 이름은 `daily_auto_preview_*` 다. 종전 문서의 `daily_review_*` 표기 때문에 공개 장부 감사가 전날 파일(897)로 폴백했다. 게시 감사는 이제 `meta.cutoff_kst` 로 고르므로 두 이름 모두 동작하지만, 문서는 실제 산출물 이름으로 맞춘다.
 반드시 아래 8개 파트와 **0번 표준 성과표**를 실측 데이터(`mode=ro` 조회, 직전 일일 보고서 JSON과 비교) 기반으로 빠짐없이 작성하세요:

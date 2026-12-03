@@ -290,7 +290,10 @@ def _bars_count(db_path, sym_col, key=None):
     try:
         import safe_ro
         # 원본 우선(prefer_replica=False) — 복제본은 분할·백필 뒤 뒤처질 수 있어 '라이브 보관량'이 아니다.
-        conn, info = safe_ro.open_ro(db_path, timeout=1.0, retries=1, snap_dir=None,
+        # 2026-12-03 DOT01: 스냅숏 경로를 **쓸 수 있는 곳**(DASH_STATE_DIR 우선)으로 준다. 종전 None 은
+        #   원본이 안 열리는 상태(S5 크래시·잠금)에서 마지막 폴백을 아예 없애 'unmeasured' 로 떨어졌다.
+        conn, info = safe_ro.open_ro(db_path, timeout=1.0, retries=1,
+                                     snap_dir=state_root() / "db_snapshots",
                                      health_path=state_root() / "db_read_health.json",
                                      label=db_path.stem, prefer_replica=False)
         mode = info.get("mode")

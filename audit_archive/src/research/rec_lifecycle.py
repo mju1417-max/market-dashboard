@@ -41,6 +41,8 @@ from pathlib import Path
 
 ROOT = Path("/workspace")
 KST = timezone(timedelta(hours=9))
+import safe_ro  # research/ 안전 읽기 도우미 — WAL 1분봉 DB 를 읽기전용 샌드박스에서도 읽는다
+
 WORK = Path(os.environ.get("REC_WORK_DIR") or (ROOT / "research" / ".p85_track_e"))
 
 # ─────────────────────────────────────────────────────── 시장 원장/DB(읽기 전용)
@@ -295,12 +297,15 @@ class Bars:
             self.unavailable[market] = "db_missing:%s" % p
             return None
         try:
-            c = sqlite3.connect("file:%s?mode=ro" % p, uri=True, timeout=10)
+            # 2026-12-03 DOT01: WAL 전환 뒤에는 `mode=ro` 단독 오픈이 읽기전용 샌드박스에서 실패한다
+            #   (`-shm` 생성 불가). `-wal` 이 깨끗할 때만 immutable 로 폴백하고, `-wal` 이 남아 있으면
+            #   아래 except 로 떨어져 시장을 'db_open:<오류>' 로 표시한다(조용한 '봉 없음' 금지).
+            c = safe_ro.open_ro_simple(p, timeout=10)
             c.execute("PRAGMA query_only=ON")
             self._con[market] = c
             return c
         except Exception as exc:
-            self.unavailable[market] = "db_open:%s" % type(exc).__name__
+            self.unavailable[market] = "db_open:%s:%s" % (type(exc).__name__, str(exc)[:80])
             return None
 
     def rows(self, market, symbol, start_ep, end_ep):

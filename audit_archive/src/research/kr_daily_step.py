@@ -21,12 +21,13 @@ import argparse
 import json
 import os
 import shutil
-import sqlite3
 import subprocess
 import sys
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+import safe_ro  # research/ 안전 읽기 도우미 — WAL 1분봉 DB 를 읽기전용 샌드박스에서도 읽는다
 
 KST = timezone(timedelta(hours=9))
 WS = Path("/workspace")
@@ -56,11 +57,17 @@ def save(path, data):
 
 
 def watermark():
-    """한국 1분봉 DB 의 마지막 봉 날짜(KST) — 오늘 장이 실제로 수집됐는지 확인한다."""
+    """한국 1분봉 DB 의 마지막 봉 날짜(KST) — 오늘 장이 실제로 수집됐는지 확인한다.
+
+    2026-12-03 DOT01: `mode=ro` 단독 오픈은 WAL 전환 뒤 읽기전용 샌드박스(state/ 밖)에서
+    `-shm` 을 만들 수 없어 첫 조회가 실패한다(S3: `attempt to write a readonly database`).
+    `safe_ro.open_ro_simple` 은 `-wal` 이 깨끗할 때만 immutable 로 폴백하고, `-wal` 이 남아
+    있으면(크래시·미체크포인트) 예외를 그대로 올려 **구값을 조용히 쓰지 않는다**.
+    """
     if not KR_1M.exists():
         return {"db": str(KR_1M), "last_date": None, "error": "db_missing"}
     try:
-        c = sqlite3.connect("file:%s?mode=ro" % KR_1M, uri=True, timeout=5)
+        c = safe_ro.open_ro_simple(KR_1M, timeout=5)
         try:
             row = c.execute("SELECT MAX(ts_kst) FROM candles_1m").fetchone()
         finally:
@@ -220,6 +227,19 @@ def main():
             out["action"] = "outside_window"
             print(json.dumps(out, ensure_ascii=False))
             return 0
+        if wm.get("error"):
+            # 2026-12-03 DOT01: DB **읽기 실패**는 '아직 오늘 봉이 안 왔다'(watermark_pending)와 다르다.
+            #   종전에는 둘 다 조용히 watermark_pending 이 되어, 그날 lab/report/surge 가 통째로 비는데도
+            #   아무 신호가 없었다. 같은 날 **1회만** 경보(exit 2)하고, 이후 회차는 action=watermark_error
+            #   로 하트비트에만 남긴다(5분마다 AI 를 깨우지 않는다).
+            first = prog.get("watermark_error_alarm_date") != today
+            prog["watermark_error"] = dict(wm, at=out["at"], alarmed=first)
+            if first:
+                prog["watermark_error_alarm_date"] = today
+            save(prog_path, prog)
+            out["action"] = "watermark_error"
+            print(json.dumps(out, ensure_ascii=False))
+            return 2 if first else 0
         if wm.get("last_date") != today:
             save(prog_path, prog)
             out["action"] = "watermark_pending"

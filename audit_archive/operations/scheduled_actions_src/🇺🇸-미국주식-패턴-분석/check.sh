@@ -36,8 +36,7 @@ TEST_MODE = os.environ.get("US_TEST_MODE") == "1"
 
 # 2026-12-02 P1: 순환 몫 보장(ROT_EVERY)으로 오래된 종목의 큰 창을 받기 시작해 회차 총소요가
 #   40→44~51초로 늘었다(실측 18:09·18:17·18:25). 60초 상한 여유를 확보하려고 수집 예산만 2초 줄인다.
-TIME_BUDGET_SEC = 32.0   # 회차 총소요 실측 42초(수집 36+후처리 6) + 셸 단계 17초 = 59초 → 상한 여유가 없어
-#                           수집 예산만 32초로 더 줄인다(총소요 ≤ 약 55초). 순환 몫 보장은 그대로.
+TIME_BUDGET_SEC = 28.0   # 60초 벽시계 여유 확보(06:50 59s·07:00 초과 방지): 수집 28s + 후처리·셸 ≤ 약 50s
 FETCH_CAP_DEFAULT = 250      # symbols per run while Yahoo is healthy
 FETCH_CAP_CEILING = 280
 FETCH_CAP_THROTTLED = 90     # after a 429 episode
@@ -1150,25 +1149,31 @@ fi
 #     백필로 채운 과거 구간에 속지 않는다. 콜드 실측 9초·웜 1.8초 → 60초 예산 안(예산 여유 있을 때만).
 #   · 결과는 state/us_coverage_guard.json(최신) + state/us_coverage_guard.log(1줄)에만 쓴다.
 #   · 종료코드는 절대 바꾸지 않는다(마지막 `|| true`). 테스트 모드에서는 돌리지 않는다.
-if [ "${US_TEST_MODE:-0}" != "1" ] && [ "$CHECK_RC" -ne 2 ] && [ "${CHECK_ELAPSED:-99}" -lt 45 ]; then
-    CG_STAMP="$CHECK_DIR/state/us_coverage_guard.stamp"
-    CG_NOW=$(date '+%s' 2>/dev/null || echo 0)
-    CG_LAST=$(cat "$CG_STAMP" 2>/dev/null || echo 0)
-    case "$CG_LAST" in ''|*[!0-9]*) CG_LAST=0 ;; esac
-    if [ "$(( CG_NOW - CG_LAST ))" -ge 600 ]; then
-        echo "$CG_NOW" > "$CG_STAMP" 2>/dev/null || true
-        timeout 20 python3 "$CHECK_DIR/../../research/us_coverage_guard.py" --light \
-            --out "$CHECK_DIR/state/us_coverage_guard.json" \
-            --log "$CHECK_DIR/state/us_coverage_guard.log" >/dev/null 2>&1 || true
+if [ "${US_TEST_MODE:-0}" != "1" ] && [ "$CHECK_RC" -ne 2 ]; then
+    [ -n "$CHECK_T0" ] && CHECK_ELAPSED=$(( $(date +%s 2>/dev/null || echo 0) - CHECK_T0 ))
+    if [ "${CHECK_ELAPSED:-99}" -lt 44 ]; then
+        CG_STAMP="$CHECK_DIR/state/us_coverage_guard.stamp"
+        CG_NOW=$(date '+%s' 2>/dev/null || echo 0)
+        CG_LAST=$(cat "$CG_STAMP" 2>/dev/null || echo 0)
+        case "$CG_LAST" in ''|*[!0-9]*) CG_LAST=0 ;; esac
+        if [ "$(( CG_NOW - CG_LAST ))" -ge 600 ]; then
+            echo "$CG_NOW" > "$CG_STAMP" 2>/dev/null || true
+            timeout 12 python3 "$CHECK_DIR/../../research/us_coverage_guard.py" --light \
+                --out "$CHECK_DIR/state/us_coverage_guard.json" \
+                --log "$CHECK_DIR/state/us_coverage_guard.log" >/dev/null 2>&1 || true
+        fi
     fi
 fi
 
 # ── 스캔 산출물 시각·원천 해시 고정 (2026-11-24 82차 트랙A) ────────────────────
 #   하루 1회, 그날 처음 여유 있는 회차에서 us_1m.db 의 sha256·행수·최대시각을
 #   state/us_scan_manifest.json 에 고정한다(이미 오늘 것이 있으면 0.1초 no-op).
-#   해시는 page cache 덕에 실측 0.5~2초지만, 예산이 빠듯한 회차는 timeout 20으로 자른다.
-if [ "${US_TEST_MODE:-0}" != "1" ] && [ "$CHECK_RC" -ne 2 ] && [ "${CHECK_ELAPSED:-99}" -lt 40 ]; then
-    timeout 20 python3 "$CHECK_DIR/../../research/us_scan_manifest.py" --limit-sec 15 >/dev/null 2>&1 || true
+#   해시는 page cache 덕에 실측 0.5~2초지만, 예산이 빠듯한 회차는 timeout 12로 자른다.
+if [ "${US_TEST_MODE:-0}" != "1" ] && [ "$CHECK_RC" -ne 2 ]; then
+    [ -n "$CHECK_T0" ] && CHECK_ELAPSED=$(( $(date +%s 2>/dev/null || echo 0) - CHECK_T0 ))
+    if [ "${CHECK_ELAPSED:-99}" -lt 44 ]; then
+        timeout 12 python3 "$CHECK_DIR/../../research/us_scan_manifest.py" --limit-sec 10 >/dev/null 2>&1 || true
+    fi
 fi
 
 # 무과금 하트비트: 조용한 회차까지 시각·상태(fired|quiet|rc=N)·소요초를 1줄 append.

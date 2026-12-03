@@ -727,8 +727,10 @@ def verify_counts(verbose=True, invoked_by=None, prefer_source=True) -> dict:
                "publish_path_note": "5분 갱신 경로(--refresh)는 이 확인을 부르지 않는다",
                "prefer_source": bool(prefer_source)}
         try:
-            conn, info = safe_ro.open_ro(p, snap_dir=WS / "tmp" / "mr_snap",
-                                         health_path=WS / "tmp" / "mr_health.json", label=mkt,
+            # 2026-12-03 DOT01: 스냅숏·health 는 **쓸 수 있는 곳**(예약 샌드박스에서는 자기 state/)에만 만든다.
+            #   종전 `WS/tmp` 는 샌드박스에서 쓰기 불가라 ③ 스냅숏 폴백이 통째로 죽어 있었다.
+            conn, info = safe_ro.open_ro(p, snap_dir=_state_dir() / "db_snapshots",
+                                         health_path=_state_dir() / "db_read_health.json", label=mkt,
                                          prefer_replica=(not prefer_source), retries=6, timeout=10.0)
             try:
                 read_path = Path((info or {}).get("snapshot") or p)
@@ -871,8 +873,8 @@ def db_facts(mkt):
             pass
         return out
     try:
-        conn, _info = safe_ro.open_ro(p, snap_dir=WS / "tmp" / "mr_snap",
-                                     health_path=WS / "tmp" / "mr_health.json", label=mkt)
+        conn, _info = safe_ro.open_ro(p, snap_dir=_state_dir() / "db_snapshots",
+                                     health_path=_state_dir() / "db_read_health.json", label=mkt)
         try:
             n, cmeta = _rowid_count(conn, mkt)          # 93차: COUNT(*) 전면 스캔 제거(위 주석)
             out["candle_count"] = n

@@ -102,7 +102,7 @@ echo "$(date '+%Y-%m-%d %H:%M:%S') KST\t$( [ "$NEW" = "1" ] && echo measured || 
 #    · AI 호출 0: 체인이 끝난 회차에서만 (예전과 같은) 하루 1회 다이제스트 턴이 열린다. 미완료면 exit 1(quiet).
 P49=<WORKSPACE>/research/p49_pk_and_digest_verify.py
 DIGEST=0
-if [ -r "$P49" ] && [ $((T1-T0)) -lt 42 ]; then
+if [ -r "$P49" ] && [ $(( $(date +%s 2>/dev/null || echo "$T1") - T0 )) -lt 44 ]; then
   DIGEST=$("$PY" - "$STATE" <<'PY'
 import json, sys, datetime as dt
 from pathlib import Path
@@ -143,9 +143,13 @@ fi
 
 if [ "$DIGEST" = "1" ]; then
   mkdir -p "$STATE/p49_digest" 2>/dev/null || true
-  BUDGET=$((52 - (T1-T0)))
-  [ "$BUDGET" -gt 40 ] && BUDGET=40
-  [ "$BUDGET" -lt 6 ] && BUDGET=6
+  T2=$(date +%s 2>/dev/null || echo 0)
+  BUDGET=$((48 - (T2 - T0)))
+  [ "$BUDGET" -gt 35 ] && BUDGET=35
+  if [ "$BUDGET" -lt 6 ]; then
+    echo "$(date '+%Y-%m-%d %H:%M:%S') KST\tdigest skipped elapsed=$((T2-T0))s" >> "$STATE/p49_digest/chain.log"
+    exit 1
+  fi
   MIN=$("$PY" - <<'PY'
 import datetime as dt
 print(dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).minute)
@@ -153,8 +157,8 @@ PY
 )
   FINAL=""
   [ "$MIN" -ge 45 ] && FINAL="--final"
-  T2=$(date +%s 2>/dev/null || echo 0)
-  "$PY" "$P49" --stage digest --state-dir "$STATE" --budget-s "$BUDGET" --quiet $FINAL \
+  HARD_TO=$((BUDGET + 3))
+  timeout -k 2 "$HARD_TO" "$PY" "$P49" --stage digest --state-dir "$STATE" --budget-s "$BUDGET" --quiet $FINAL \
       >> "$STATE/p49_digest/last_out.txt" 2>&1
   RC=$?
   T3=$(date +%s 2>/dev/null || echo 0)

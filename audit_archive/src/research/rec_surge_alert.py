@@ -78,6 +78,18 @@
     09:11~09:41 `HTTP 400 can't parse entities: Unsupported start tag ""` 9건(`표본 부족(n=2 < 3)`
     의 `<`) 같은 발송 실패를 다시 내지 않는다.
 
+관측 시각 판정(2.5.3, 2026-12-03 DOT01)
+  문제: `continuing` 은 `decision_ts - obs_ts <= 600` 만 봤다. 그래서 급등 관측(detected_ts)보다
+  **앞선 체결 시각**의 현재가도(STRR -195s·CMCM -281s·IQMXW -60s)가 '신선'으로 통과해 본문에
+  "현재 … 확인"으로 찍혔다 — 지금도 이어진다는 근거가 아닌데도 그렇게 보였다.
+  이제 `obs_time_status` 가 ①역순 ②미래(5초 시계 오차) ③형식오류(None·비숫자·NaN·inf) ④노후를
+  구분하고, 급등 관측 이후 시각이 확인된 관측만 `[급등 진행 중]`·`전조→진행 확인`을 쓴다(아니면
+  `[급등 관측 · 지속 미확인]`). 봉 라벨(`naver_minute`·`1m_bar`)은 시작 시각이라 90초 역순까지 허용한다.
+  미발송 사유는 `_continuation_block` 이 역순/미래/형식오류/노후를 '되돌림'으로 뭉개지 않고 적는다.
+  추격 금지 1줄은 `caution_for_market` — P107 OOS 실측(+3%/+5%/+8% → -2.73/-2.81/-3.71%)은 **업비트
+  전용**이라 UP +3% 이상일 때만 그 수치를 쓰고, KR·US·UP<3% 는 '근거 미제시'로 적는다.
+  판정은 전부 fail-closed 다 — 깨진 값에도 예외를 내지 않고 '지속 확인 불가'로 닫는다.
+
 경계
   · 실거래·자동주문·모의 포지션 변경 0. 수집기 급등 기록·1분봉 DB·원장은 **읽기 전용**.
   · 쓰기는 `state/`(REC_WORK_DIR) 안의 `rec_live.db`(surge_event·surge_alert_cursor)와 발송 원장뿐이다.
@@ -97,6 +109,7 @@ import argparse
 import hashlib
 import html
 import json
+import math
 import os
 import re
 import sqlite3
@@ -116,7 +129,7 @@ try:
 except Exception:                                    # 이름 모듈이 없어도 발송은 계속된다
     SN = None
 
-VERSION = "rec_surge_alert/2.5.2"                     # 2.0.0 = 3단계 규격(#21914) · 2.1.0 = 1분봉 DB 직접 감지(#22346)
+VERSION = "rec_surge_alert/2.6.0"                     # 2.0.0 = 3단계 규격(#21914) · 2.1.0 = 1분봉 DB 직접 감지(#22346)
 #   2.2.0(#22455) = 사건 ID별 **5단 시각**(기준 충족→봉 최초 수신→탐지→현재가 재확인→텔레그램 접수) 명시 기록
 #                   · 미발송 4분류 집계 · 발송(관측) 시점 가격 이후 5·15·30분 가격 경로(`surge_path`) ·
 #                   · 회차별 봉 스캔 연결 상태(`surge_scan_round`) · 락 경합 재시도(safe_ro 경유 읽기)
@@ -144,6 +157,28 @@ VERSION = "rec_surge_alert/2.5.2"                     # 2.0.0 = 3단계 규격(#
 #                   한도 판정을 관측 앞으로 옮겨, 한도·조회예산 때문인 미발송을 `CONTINUATION_UNVERIFIED`
 #                   가 아닌 `RATE_LIMITED`(사유 병기)로 남긴다. 남는 실질 천장은 회당 현재가 조회 예산
 #                   `max_quote_per_round`(기본 4 — 관측 성공이 발송 조건이라 회차당 4건).
+#   2.5.3(2026-12-03 DOT01-B+) = **관측 시각 판정** — `[급등 진행 중]`의 "현재 …확인"이 급등 관측보다
+#                   **앞선 체결 시각**(STRR -195s·CMCM -281s·IQMXW -60s)의 가격을 '지금도 이어진다'로
+#                   오인하던 것을 닫는다: 역순(봉 라벨 90초 허용)·미래(5초)·형식오류·노후를 구분해
+#                   발송 표제를 `[급등 관측 · 지속 미확인]`으로 내리고, 미발송 사유에 그대로 적는다.
+#                   추격 금지 1줄은 시장별(`caution_for_market`) — P107 OOS 수치는 업비트 전용임을 지킨다.
+#   2.6.0(2026-12-03 ALERT-SEMANTICS·UTILITY-V1, 정욱님 승인 #30656 — **운영 반영**)
+#                   (a) 추격 금지 1줄의 **시간창 정합**: P107 실측은 15분(+3/+5%)·30분(+8%) 창이다.
+#                   이 알림은 5분 창이므로, 5분 알림에는 P107 수치를 붙이지 않고
+#                   `사후관측`(창이 일치할 때만)·`미검증`(KR·US)·`판단보류`(5분·창 미상)로 구분한다.
+#                   (b) `surge_context` 24h 맥락: 원천(전회차 스냅숏·수집 응답)과 가용 시각을 라벨링하고,
+#                   결측·비정상은 0으로 대체하지 않고 생략한다(0.00% 는 실제 값일 때만 적는다).
+#                   (c) B+ 추가 방어: `parse_ts`·`int()`·`_obs_epoch` 의 OverflowError, 가격 비정상 사유 분리,
+#                   merge 가 SENT 행의 기준가·급등률을 덮어쓰지 않도록 동결(GAP-I1), 같은 event_key 재삽입이
+#                   SENT 행을 지우지 않도록 상태 보존(GAP-I2).
+#                   (d) 사후관측/미래예측 분리: 본문 마지막 줄과 `detail_json.observation` 에 관측임을 명시하고
+#                   예측 필드를 만들지 않는다(`alert_utility.py` v1.0.0 계약). 반복 급등은 `surge_repeat` 에
+#                   별개 event 로 보존한다(같은 event_key 안에서 n_hits 로 뭉개지 않는다).
+#                   (e) 같은 스냅숏 **차단 모드가 기본**이다 — `ongoing.block_same_snapshot=true` 면
+#                   관측가가 비교 기준가와 같고 관측 시각이 급등 관측 시각 이하(봉 라벨은 +60초)일 때
+#                   새 시세가 아니므로 발송하지 않고 CONTINUATION_UNVERIFIED(same_snapshot)로 원장에만 남긴다.
+#                   false 로 두면 종전처럼 `[급등 관측 · 지속 미확인]` 라벨만 붙여 발송한다(라벨 동작 보존).
+#                   재생: 발송 351건 2.5.3 319 → 2.6.0 312(차단 7=전부 same_snapshot) · P107 인용 0.
 
 WORK = Path(os.environ.get("REC_WORK_DIR") or (ROOT / "research" / ".p85_track_e"))
 CFG_PATH = Path(os.environ.get("REC_SURGE_ALERT_PATH")
@@ -194,6 +229,7 @@ DEFAULTS = {
         "continuation_max_age_sec": 600,      # 관측이 이보다 오래되면 '진행 중'으로 보지 않는다
         "continuation_floor_ratio": 0.99,     # 관측가 대비 이만큼까지만 되돌림 허용
         "continuation_min_gain_ratio": 0.5,   # 급등폭의 절반 이상 유지
+        "block_same_snapshot": True,          # 2.6.0 — 정욱님 승인(#30656): 같은 가격·같은(이전) 스냅숏은 발송하지 않는다(차단 모드). false면 '라벨만'
     },
     # ── 1분봉 DB 직접 스캔(수집기 기록이 멈춰도 감지가 끊기지 않게 하는 보완 입력)
     "bar_scan": {
@@ -289,6 +325,23 @@ CREATE TABLE IF NOT EXISTS surge_path(
   PRIMARY KEY(event_key, horizon_sec)
 );
 CREATE INDEX IF NOT EXISTS ix_surge_path_h ON surge_path(horizon_sec, base_ts);
+-- 반복 급등 별개 보존(2.6.0) — 같은 상승 사건 안에서 다시 탐지된 관측을 **추가만** 한다.
+--   `surge_event` 의 한 행(n_hits)으로 뭉개지 않고, 탐지 시각·급등률·가격을 각각 남긴다.
+CREATE TABLE IF NOT EXISTS surge_repeat(
+  event_key TEXT NOT NULL,
+  repeat_seq INTEGER NOT NULL,      -- 같은 event_key 안의 반복 번호(1부터)
+  detected_ts INTEGER NOT NULL,
+  decision_ts INTEGER,
+  jump_pct REAL,
+  prev_px REAL,
+  cur_px REAL,
+  window_sec INTEGER,
+  source TEXT,
+  note TEXT,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY(event_key, repeat_seq)
+);
+CREATE INDEX IF NOT EXISTS ix_surge_repeat_dt ON surge_repeat(detected_ts);
 -- 송신 시도(추가 전용) — rec_id 로 추천·채점 원장과 잇는다. 정의는 rec_ledger 와 같다.
 CREATE TABLE IF NOT EXISTS delivery_attempt(
   attempt_id  INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -372,26 +425,69 @@ def iso(ep):
     return datetime.fromtimestamp(int(ep), KST).strftime("%Y-%m-%dT%H:%M:%S")
 
 
+EPOCH_MAX = 253402214400          # 9999-12-31 — datetime 이 다룰 수 있는 상한(넘으면 OverflowError)
+
+
 def hhmmss(ep):
-    return datetime.fromtimestamp(int(ep), KST).strftime("%H:%M:%S")
+    """epoch → HH:MM:SS. 깨진 값(없음·비숫자·범위 밖)은 '-' (예외 없음)."""
+    v = _safe_epoch(ep)
+    if v is None:
+        return "-"
+    try:
+        return datetime.fromtimestamp(v, KST).strftime("%H:%M:%S")
+    except (ValueError, OverflowError, OSError):
+        return "-"
+
+
+def _safe_epoch(value):
+    """None·bool·비숫자·NaN·inf·범위 밖 → None. 유한한 epoch 초만 int 로 돌려준다."""
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        v = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    if not math.isfinite(v) or not (0 <= v < EPOCH_MAX):
+        return None
+    return int(v)
+
+
+def _safe_int(value):
+    """None·bool·비숫자·NaN·inf·비현실적 거대값 → None (GAP-E1). `int(inf)` OverflowError 방지."""
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        v = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    if not math.isfinite(v) or abs(v) > 1e15:
+        return None
+    return int(v)
 
 
 def parse_ts(value):
-    """'2026-11-28T16:05:40.333791+09:00' / epoch / 'YYYY-MM-DDTHH:MM:SS' → epoch."""
+    """'2026-11-28T16:05:40.333791+09:00' / epoch / 'YYYY-MM-DDTHH:MM:SS' → epoch.
+
+    2.6.0: Infinity·거대 정수·범위 밖 epoch 는 None (GAP-E1′ — `int(inf)` OverflowError 로 회차가
+    통째로 죽던 경로). 문자열 숫자도 같은 상한을 쓴다.
+    """
     if value is None or value == "":
         return None
-    if isinstance(value, (int, float)):
-        return int(value)
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return _safe_epoch(value)
     s = str(value).strip()
     if s.isdigit():
-        return int(s)
+        return _safe_epoch(s)
     try:
         dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
-    except ValueError:
+    except (ValueError, OverflowError):
         return None
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=KST)
-    return int(dt.timestamp())
+    try:
+        return _safe_epoch(dt.timestamp())
+    except (ValueError, OverflowError, OSError):
+        return None
 
 
 def load_json(path, default=None):
@@ -404,7 +500,9 @@ def load_json(path, default=None):
 def fmt_px(value):
     try:
         v = float(value)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
+        return "-"
+    if not math.isfinite(v):
         return "-"
     if v >= 1000:
         return "{:,.0f}".format(v)
@@ -415,9 +513,12 @@ def fmt_px(value):
 
 def fmt_jump(value):
     try:
-        return "%+.2f%%" % float(value)
-    except (TypeError, ValueError):
+        v = float(value)
+    except (TypeError, ValueError, OverflowError):
         return "-"
+    if not math.isfinite(v):
+        return "-"                      # GAP-M1: 비유한 급등률을 '+inf%' 로 적어 보내지 않는다
+    return "%+.2f%%" % v
 
 
 def ensure_schema(con):
@@ -1355,17 +1456,192 @@ def chase_caution_line(jump_pct):
                     % (label, n))
     return "⚠️ 추격 매수 금지 · 분할익절 참고"              # 위 분기에서 항상 반환된다(방어용)
 
+# ── DOT01 보완: 관측 시각 판정 ────────────────────────────────────────────────
+#  왜 필요한가(2026-12-03 실측): `continuing` 은 `decision_ts - obs_ts <= 600` 만 봤다.
+#  그래서 **급등 관측(detected_ts)보다 앞선 체결 시각**의 현재가도(예: STRR -195s,
+#  CMCM -281s, IQMXW -60s) '신선'으로 통과했고, 본문에는 "현재 … 확인"으로 찍혔다.
+#  판정 기준: ①봉 라벨(봉 시작 시각) 소스는 관측 시점보다 최대 90초 앞설 수 있다
+#  ②티커·차트(체결 시각) 소스는 관측 시점 이후여야 '지금도 이어진다'는 근거가 된다
+#  ③미래 시각은 5초 시계 오차까지만 허용 ④기존 continuation_max_age_sec 는 그대로.
+OBS_REVERSED_ALLOW_SEC = {"naver_minute": 90, "1m_bar": 90}
+OBS_REVERSED_ALLOW_DEFAULT_SEC = 15
+OBS_FUTURE_ALLOW_SEC = 5
+
+
+def _obs_epoch(value):
+    """None·비숫자·NaN·inf·범위 밖 → None (예외 없음). int/float/숫자 문자열만 epoch 로 읽는다.
+
+    2.6.0: `float(10**1000)` 의 OverflowError 와 datetime 범위 밖 값을 닫는다
+    (GAP-E2 — `_obs_price` 와 비대칭이던 지점). `alert_utility.epoch` 와 같은 상한을 쓴다.
+    """
+    return _safe_epoch(value)
+
+
+def obs_time_status(obs_ts, detected_ts, decision_ts=None, basis=None, max_age_sec=600):
+    """관측 시각 판정 — ok / missing / invalid / reversed / future / stale."""
+    obs = _obs_epoch(obs_ts)
+    det = _obs_epoch(detected_ts)
+    if obs is None:
+        return "missing" if obs_ts is None else "invalid"
+    dec = _obs_epoch(decision_ts)
+    age_limit = _obs_epoch(max_age_sec)
+    if det is None or dec is None or dec < det or age_limit is None or age_limit < 0:
+        return "invalid"
+    allow = OBS_REVERSED_ALLOW_SEC.get(str(basis or ""), OBS_REVERSED_ALLOW_DEFAULT_SEC)
+    if obs < det - allow:
+        return "reversed"
+    if obs > dec + OBS_FUTURE_ALLOW_SEC:
+        return "future"
+    if dec - obs > age_limit:
+        return "stale"
+    return "ok"
+
+
+def _continuation_block(obs, obs_state, detected_ts, decision_ts, reason=None, order=None):
+    """미발송 사유 — 역순/미래/형식오류를 '되돌림'으로 뭉개지 않고 그대로 적는다.
+
+    2.6.0: 가격 이상(관측가·비교 기준가·직전 기준가)과 같은 스냅숏 재판정을 **시간 오류와 분리**한다
+    (GAP-L1 — 가격이 이상한데 '관측 시각 형식 오류'로 적히던 문구). `reason` 은 게이트가 정한다.
+    """
+    if reason in ("price_obs", "price_ref", "price_prev"):
+        raw = order if order is not None else (obs[0] if obs else None)
+        return {"price_obs": "관측 가격 비정상(%r) — 지속 확인 불가",
+                "price_ref": "비교 기준가(급등 시점 현재가) 비정상(%r) — 지속 판정 불가",
+                "price_prev": "직전 기준가 비정상(%r) — 상승폭 재계산 불가"}[reason] % (raw,)
+    if reason == "same_snapshot":
+        ep = _obs_epoch(obs[1]) if obs else None
+        return ("같은 스냅숏 재판정 — 관측 %s 는 급등 관측 %s 이전 시세(새 시세 정보 없음)"
+                % (hhmmss(ep), hhmmss(detected_ts)))
+    if reason == "below_floor":
+        return "관측가 되돌림 — %s < 기준 %s × %.2f" % order if order else "관측가 되돌림"
+    if reason == "gain_low":
+        if order:
+            return "상승폭 유지 실패 — 관측 %s < 직전 %s 기준" % order
+        return "상승폭 유지 실패 — 직전 기준가 대비"
+    if not obs:
+        return "진행 관측 실패 — 현재가 확인 안 됨"
+    _px, ts, obasis = obs
+    obs_ep = _obs_epoch(ts)
+    if obs_state == "reversed":
+        return ("관측 시각 역순 — 관측 %s < 급등 관측가 %s (지속 확인 불가, %s)"
+                % (hhmmss(obs_ep) if obs_ep else "?", hhmmss(detected_ts), obasis))
+    if obs_state == "future":
+        return ("관측 시각 미래 — 관측 %s > 판정 %s (지속 확인 불가, %s)"
+                % (hhmmss(obs_ep) if obs_ep else "?", hhmmss(decision_ts), obasis))
+    if obs_state == "invalid":
+        return "관측 시각 형식 오류(%r, %s) — 지속 확인 불가" % (ts, obasis)
+    if obs_state == "stale":
+        dec = _obs_epoch(decision_ts)
+        age = dec - obs_ep if dec is not None and obs_ep is not None else "?"
+        return "관측 노후(%s, %s초) — 지속 확인 불가" % (obasis, age)
+    return "되돌림/관측 노후(%s)" % obasis
+
+
+CAUTION_RETRO = "retrospective"      # 사후관측 — 알림의 시간창과 일치하는 실측이 있을 때만
+CAUTION_UNVERIFIED = "unverified"    # 미검증 — 그 시장의 실측 자체가 없음
+CAUTION_PENDING = "pending"          # 판단보류 — 실측은 있지만 이 시간창에 맞는 값이 없음
+
+# P107 실측의 **원천 시간창**(research/reports/p107_upbit_micro_cross_section_20261129.md §추격 금지).
+#   (창 초, 급등 하한 %, 다음 60분 평균 %, OOS n)
+P107_SOURCE = (
+    (30 * 60, 8.0, -3.71, 39),
+    (15 * 60, 5.0, -2.81, 45),
+    (15 * 60, 3.0, -2.73, 145),
+)
+
+
+def caution_detail(market, jump_pct, window_sec=None):
+    """추격 금지 1줄의 **판정 근거**를 구조로 돌려준다 — 문구와 등급을 함께 계산한다.
+
+    2.6.0: P107 실측은 15분(+3·+5%)·30분(+8%) 창에서 추출됐다. 이 알림의 `rise_window_sec` 가
+    그 창과 같을 때만 `사후관측`으로 수치를 인용하고, 5분 창·창 미상은 `판단보류`, KR·US는
+    `미검증` 이다. 5분 알림에 15/30분 OOS 수치를 붙이던 시간창 불일치를 여기서 끝낸다.
+    """
+    try:
+        jump = float(jump_pct)
+    except (TypeError, ValueError, OverflowError):
+        jump = float("nan")
+    try:
+        window = int(window_sec) if window_sec is not None else None
+    except (TypeError, ValueError, OverflowError):
+        window = None
+    mkt = str(market or "").upper()
+    if mkt != "UP":
+        return dict(cls=CAUTION_UNVERIFIED, market=mkt, window_sec=window, jump_pct=(jump if math.isfinite(jump) else None),
+                    source_window_sec=None, mean_next60_pct=None, n=None,
+                    line="⚠️ 추격 매수 주의 · [미검증] 이 시장(급등 직후 역행) 실측 없음 · 분할익절 참고")
+    if math.isfinite(jump) and window:
+        # 창이 **일치**하는 행만(±60초, 수집 지터) — 30분 창은 +8% 행, 15분 창은 +5%/+3% 행.
+        for src_win, floor, mean, n in P107_SOURCE:
+            if abs(window - src_win) <= 60 and jump >= floor:
+                return dict(cls=CAUTION_RETRO, market=mkt, window_sec=window, jump_pct=jump,
+                            source_window_sec=src_win, mean_next60_pct=mean, n=n,
+                            line=(f"⚠️ 추격 매수 금지 · [사후관측] {src_win // 60}분 창 +{floor:g}% 돌파 후 "
+                                  f"60분 평균 {mean:+.2f}% (P107 OOS n={n} · 제한표본 33.3h·하락장) "
+                                  "· 분할익절 참고"))
+    if window:
+        where = "%d분 창" % max(1, int(round(window / 60.0)))
+        tail = f"이 알림의 {where}에 맞는 역행 실측 없음(15·30분 창 값은 적용 안 함)"
+    else:
+        tail = "시간창을 알 수 없어 역행 실측 적용 보류"
+    return dict(cls=CAUTION_PENDING, market=mkt, window_sec=window,
+                jump_pct=(jump if math.isfinite(jump) else None),
+                source_window_sec=None, mean_next60_pct=None, n=None,
+                line=(f"⚠️ 추격 매수 판단 보류 · [판단보류] {tail} · 분할익절 참고"))
+
+
+def caution_for_market(market, jump_pct, window_sec=None):
+    """시장·시간창별 추격 금지 1줄 — `caution_detail` 의 문구.
+
+    기존 호출부(2인자)는 그대로 동작한다: 창을 모르면 `판단보류`. P107 OOS 수치는 창이 일치할 때만
+    인용하고, KR·US 는 '실측 미검증'으로 적는다(2.5.3 의 시장 분리를 시간창까지 확장).
+    """
+    return caution_detail(market, jump_pct, window_sec)["line"]
+
+
+def _obs_price(value):
+    """유한 양수 가격만 허용; bool은 가격이 아니다."""
+    if isinstance(value, bool):
+        return None
+    try:
+        v = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    if not math.isfinite(v) or v <= 0:
+        return None
+    return v
+
+
+def observation_line(detected_ts, obs_ts, obs_px, obs_basis, fmt_px=str, hhmmss=str, esc=str):
+    """`현재 …확인` 줄 — 관측 시각이 없거나 급등 관측보다 앞서면 '미확인'으로만 적는다.
+
+    형식이 깨진 값(None·비숫자·NaN)에도 예외를 내지 않는다(발송 본문 생성 보호).
+    """
+    det = _obs_epoch(detected_ts)
+    obs = _obs_epoch(obs_ts)
+    if obs is None or det is None or obs < det or _obs_price(obs_px) is None:
+        return "현재가 미확인 · 급등 관측 이후 시세 미확보"
+    try:
+        px_txt = fmt_px(obs_px)
+    except (TypeError, ValueError):
+        px_txt = "-"
+    return "현재 %s 확인 (%s, %s)" % (px_txt, hhmmss(obs), esc(obs_basis))
+
+
 
 def build_ongoing_message(*, market, symbol, name, jump_pct, prev_px, cur_px,
                           detected_ts, rise_window_sec, rise_basis, obs_ts, obs_px, obs_basis,
-                          context=None, transition_from=None):
+                          context=None, transition_from=None, continuity_basis=None):
     """`[급등 진행 중]` — 급등 기준 충족 + 지금도 이어지는 것이 관측됨.
 
     본문 마지막에 **추격 금지·분할익절 참고 1줄**(`chase_caution_line`, P107 실측)을 붙인다 —
     이 알림은 매수 신호가 아니라 보유자의 분할익절·추격 자제 참고용이라는 뜻이다.
     """
-    head = "[급등 진행 중] " + esc(_label(market, symbol, name))
-    if transition_from:
+    obs_ep, det_ep = _obs_epoch(obs_ts), _obs_epoch(detected_ts)
+    verified_current = (obs_ep is not None and det_ep is not None and obs_ep > det_ep
+                        and _obs_price(obs_px) is not None)
+    head = ("[급등 진행 중] " if verified_current else "[급등 관측 · 지속 미확인] ") + esc(_label(market, symbol, name))
+    if transition_from and verified_current:
         head += " · 전조→진행 확인"
     start = int(detected_ts) - int(rise_window_sec or 0)
     basis_txt = {"snapshot_gap": "수집 간격", "scan_interval": "5분 스캔",
@@ -1376,33 +1652,144 @@ def build_ongoing_message(*, market, symbol, name, jump_pct, prev_px, cur_px,
                 max(1, int(round((rise_window_sec or 60) / 60.0))),
                 (", " + basis_txt) if basis_txt else ""),
              "관측가 %s (%s, 직전 %s)" % (fmt_px(cur_px), hhmmss(detected_ts), fmt_px(prev_px)),
-             "현재 %s 확인 (%s, %s)" % (fmt_px(obs_px), hhmmss(obs_ts), esc(obs_basis))]
-    if transition_from:
+             observation_line(detected_ts, obs_ts, obs_px, obs_basis, fmt_px, hhmmss, esc)]
+    if transition_from and verified_current:
         lines.insert(1, "전조 %s 발송 후 실제 급등 시작 (상태 변경 1회)" % hhmmss(transition_from))
     if context:
         lines.append(esc(str(context)[:180]))
-    lines.append(chase_caution_line(jump_pct))
-    lines.append("※ 사실 알림 · 매수 지시 아님")
+    if continuity_basis == "same_snapshot_allowed":
+        lines.append("※ 관측가와 같은 가격의 동일 스냅숏 — 새 시세 아님 · 지속 확인 아님")
+    lines.append(caution_for_market(market, jump_pct, rise_window_sec))
+    lines.append("※ 사후 관측 — 이미 발생한 변동 · 미래 상승폭·확률·도달시간·순수익 미검증 · 판단 보류")
+    lines.append("※ 매수 지시 아님 · 실주문 없음")
     return "\n".join(lines)
 
 
-def surge_context(market, entry):
-    """수집기가 함께 남긴 맥락(가용한 것만)."""
+def _ctx_num(value):
+    """맥락 값 검증 — bool·비숫자·NaN·inf → None(결측). 0 은 **실제 값**이므로 살린다."""
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        v = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return v if math.isfinite(v) else None
+
+
+def _fmt_amount(v):
+    """거래대금(억) — 정수면 그대로, 소수면 한 자리까지만(312.00억 → 312억)."""
+    if v is None:
+        return "-"
+    return "{:,.0f}".format(v) if abs(v - round(v)) < 0.05 else "{:,.1f}".format(v)
+
+
+def _prev_snapshot_ts(market, detected_ts):
+    """수집기 `market_history.prev_time` — 전회차 스냅숏 시각을 알 수 있을 때만.
+
+    정상 운전에서는 이 값이 탐지 회차의 now(≥ detected_ts)라 '값의 원천 시각'이 아니다.
+    수집기가 멈춰 있다가 뒤늦게 처리된 경우(prev_time ≤ detected_ts)에만 그 시각을 쓴다.
+    그 밖에는 None → '시각 미기록'으로 정직하게 적는다.
+    """
+    path = SURGE_FILES.get(market)
+    if not path:
+        return None
+    hist = load_json(path.parent / "market_history.json", None)
+    if not isinstance(hist, dict):
+        return None
+    pt = parse_ts(hist.get("prev_time"))
+    dt = _obs_epoch(detected_ts)
+    if pt is None or dt is None or pt > dt:
+        return None
+    return pt
+
+
+def observation_view(*, event_key, market, symbol, detected_ts, window_sec, start_price,
+                     observed_price, recheck_ts=None, recheck_price=None, decision_ts=None):
+    """`alert_utility.py` v1.0.0 `Observation` 계약과 같은 필드·검증으로 사후관측을 표현한다.
+
+    이 모듈은 관측을 **발송하지 않고 예측도 만들지 않는다**는 계약을 함수 하나로 고정한 것이다.
+    `valid` 규칙은 `alert_utility.evaluate_observation` 과 같다(시장·ID·시간·창·가격).
+    테스트(`test_alert_v2.py`)가 같은 입력에서 두 모듈의 판정이 같은지 대조한다.
+    """
+    det = _obs_epoch(detected_ts)
+    w = _ctx_num(window_sec)
+    jump = None
+    a, b = _obs_price(start_price), _obs_price(observed_price)
+    if a is not None and b is not None:
+        jump = (b / a - 1.0) * 100.0
+        if not math.isfinite(jump):
+            jump = None
+    dec = None if decision_ts is None else _obs_epoch(decision_ts)
+    valid = (isinstance(event_key, str) and bool(event_key.strip()) and market in MARKETS
+             and isinstance(symbol, str) and bool(symbol.strip()) and det is not None
+             and w is not None and 0 < w <= det and jump is not None
+             and (decision_ts is None or (dec is not None and dec >= det)))
+    return dict(event_id=event_key, market=market, symbol=symbol, detected_ts=det,
+                window_sec=w, start_price=a, observed_price=b, recheck_ts=_obs_epoch(recheck_ts),
+                recheck_price=_obs_price(recheck_price), decision_ts=dec,
+                valid=bool(valid), jump_pct=jump,
+                kind="retrospective_observation", prediction=None,
+                route=("research_or_digest" if valid else "quarantine"))
+
+
+def surge_context(market, entry, detected_ts=None, now=None):
+    """수집기가 함께 남긴 맥락(가용한 것만) — 2.6.0 원천·가용시각 라벨링.
+
+    `pre_chg_24h` 는 **전회차 스냅숏** 값이다(수집기 `market_history.prev_snapshot`). 그 스냅숏의
+    시각은 엔트리에 기록되지 않으므로 '시각 미기록'으로 적는다(수집기가 `pre_snapshot_ts` 를 넣으면
+    그 값을 쓴다). `cur_vol_억` 은 수집 시점 업비트 티커의 24h 누적 거래대금이므로 기록 시각을 붙인다.
+    결측·비정상은 0 으로 대체하지 않고 문구에서 생략한다(값이 0 인 경우에만 0 을 적는다).
+    """
+    entry = entry if isinstance(entry, dict) else {}
     bits = []
     if market == "UP":
-        if entry.get("pre_chg_24h") is not None:
-            bits.append("24h %s" % fmt_jump(entry.get("pre_chg_24h")))
-        if entry.get("cur_vol_억") is not None:
-            bits.append("24h 거래대금 %s억" % fmt_px(entry.get("cur_vol_억")))
+        chg = _ctx_num(entry.get("pre_chg_24h"))
+        if chg is not None:
+            src_ts = _safe_epoch(entry.get("pre_snapshot_ts")) or _prev_snapshot_ts(market, detected_ts)
+            bits.append("24h %s (전회차 스냅숏, %s)"
+                        % (fmt_jump(chg), (hhmmss(src_ts) + " 기준") if src_ts else "시각 미기록"))
+        vol = _ctx_num(entry.get("cur_vol_억"))
+        if vol is not None and vol >= 0:
+            at = _safe_epoch(detected_ts)
+            bits.append("24h 거래대금 %s억 (%s)"
+                        % (_fmt_amount(vol), (hhmmss(at) + " 수집") if at else "수집 응답"))
     elif market == "KR":
-        if entry.get("cur_day_chg_pct") is not None:
-            bits.append("당일 %s" % fmt_jump(entry.get("cur_day_chg_pct")))
+        chg = _ctx_num(entry.get("cur_day_chg_pct"))
+        if chg is not None:
+            at = _safe_epoch(detected_ts)
+            bits.append("당일 %s (%s)"
+                        % (fmt_jump(chg), (hhmmss(at) + " 수집") if at else "수집 응답"))
         if entry.get("market"):
-            bits.append(str(entry.get("market")))
+            bits.append(str(entry.get("market"))[:16])
     elif market == "US":
         if entry.get("basis"):
-            bits.append("basis=%s" % entry.get("basis"))
+            bits.append("basis=%s" % str(entry.get("basis"))[:24])
     return " · ".join(bits)
+
+
+def surge_context_detail(market, entry, detected_ts=None):
+    """`surge_context` 의 원천·가용시각·결측 표기 — `detail_json.context_meta` 로 원장에 남긴다."""
+    entry = entry if isinstance(entry, dict) else {}
+    fields, missing = {}, []
+    keys = {"UP": ("pre_chg_24h", "cur_vol_억"), "KR": ("cur_day_chg_pct", "market"),
+            "US": ("basis",)}.get(market, ())
+    for k in keys:
+        raw = entry.get(k)
+        if market in ("UP", "KR") and k != "market":
+            v = _ctx_num(raw)
+            state = "present" if v is not None else ("missing" if raw is None else "invalid")
+        else:
+            v = raw if raw is not None else None
+            state = "present" if raw not in (None, "") else "missing"
+        fields[k] = dict(value=v, raw=raw, state=state)
+        if state != "present":
+            missing.append(k)
+    at = _safe_epoch(detected_ts)
+    src = _safe_epoch(entry.get("pre_snapshot_ts")) or _prev_snapshot_ts(market, detected_ts)
+    return dict(surge_file=str(SURGE_FILES.get(market) or ""), fields=fields, missing=missing,
+                source_ts=at, pre_snapshot_ts=src,
+                source_note=("pre_chg_24h=전회차 스냅숏(원천 시각은 수집기 엔트리에 없음), "
+                             "cur_vol_억=수집 응답의 24h 누적 거래대금" if market == "UP" else None))
 
 
 # ─────────────────────────────────────────────────────────────── DB 쓰기
@@ -1427,10 +1814,65 @@ EVENT_COLS = ("event_key", "market", "symbol", "symbol_name", "stage", "origin",
 
 
 def _insert_event(con, row):
+    """행 삽입 — 같은 event_key 의 **SENT 행은 덮어쓰지 않는다**(2.6.0 GAP-I2).
+
+    `INSERT OR REPLACE` 는 같은 key 재삽입 시 직전 SENT 행(message_id·본문·기준가)을 지운다.
+    같은 단계의 SENT 행이 이미 있으면 새 기록을 버리고 False 를 돌려준다(반복 관측은
+    `surge_repeat` 가 별개 event 로 보존). 단계가 다른 상위 기록(전조→매수 검토)은 그대로 대체한다.
+    """
+    key = row.get("event_key")
+    if key:
+        old = con.execute("SELECT stage, send_state FROM surge_event WHERE event_key=?",
+                          (key,)).fetchone()
+        if old and old[1] == "SENT" and old[0] == row.get("stage"):
+            con.commit()
+            return False
     con.execute("INSERT OR REPLACE INTO surge_event(%s) VALUES(%s)"
                 % (",".join(EVENT_COLS), ",".join("?" * len(EVENT_COLS))),
                 [row.get(c) for c in EVENT_COLS])
     con.commit()
+    return True
+
+
+def _repeat_and_merge(con, event_key, ent, jump, now):
+    """같은 상승 사건의 반복 탐지 — 2.6.0.
+
+    · `surge_repeat` 에 반복 1건을 **별개 event**(event_key, repeat_seq)로 보존한다.
+    · SENT 행은 `observed_px`(발송 기준가)·`jump_pct`(발송 시 급등률)·`detected_ts` 를 **동결**한다
+      (GAP-I1 — 30분 내 재탐지가 원장 기준가를 새 값으로 덮어 본문과 원장이 벌어지던 문제).
+    · 미발송 행은 관측을 갱신하되, 결측을 0 으로 대체하지 않는다(COALESCE).
+    반환값: SENT 행이어서 동결했는가.
+    """
+    row = con.execute("SELECT send_state FROM surge_event WHERE event_key=?",
+                      (event_key,)).fetchone()
+    frozen = bool(row and row[0] == "SENT")
+    seq = con.execute("SELECT COALESCE(MAX(repeat_seq),0)+1 FROM surge_repeat"
+                      " WHERE event_key=?", (event_key,)).fetchone()[0] or 1
+    try:
+        con.execute(
+            "INSERT OR REPLACE INTO surge_repeat(event_key,repeat_seq,detected_ts,decision_ts,"
+            "jump_pct,prev_px,cur_px,window_sec,source,note,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+            (event_key, int(seq), int(ent["detected_ts"]), int(now), jump,
+             _obs_price(ent.get("prev_px")), _obs_price(ent.get("cur_px")),
+             _safe_int((ent.get("entry") or {}).get("gap_sec")),
+             (ent.get("source") or "surge_file"),
+             ("SENT 기준가·급등률 동결" if frozen else "관측만 갱신"), iso(now)))
+        if frozen:
+            con.execute("UPDATE surge_event SET n_hits=n_hits+1, updated_at=? WHERE event_key=?",
+                        (iso(now), event_key))
+        else:
+            con.execute(
+                "UPDATE surge_event SET n_hits=n_hits+1,"
+                " jump_pct=CASE WHEN ? IS NULL THEN jump_pct"
+                "               WHEN jump_pct IS NULL THEN ? ELSE MAX(jump_pct,?) END,"
+                " observed_px=COALESCE(?, observed_px), prev_px=COALESCE(?, prev_px),"
+                " detected_ts=? , updated_at=? WHERE event_key=?",
+                (jump, jump, jump, _obs_price(ent.get("cur_px")),
+                 _obs_price(ent.get("prev_px")), int(ent["detected_ts"]), iso(now), event_key))
+        con.commit()
+    except sqlite3.Error:
+        con.rollback()
+    return frozen
 
 
 def _sent_count(con, market, stage, since_ts):
@@ -1751,8 +2193,10 @@ def _entries(market, since_ep):
         if not sym:
             continue
         out.append(dict(symbol=str(sym), name=r.get("name"), entry=r, detected_ts=ep,
-                        jump_pct=r.get("jump_pct_since_prev"), prev_px=r.get("prev_price"),
-                        cur_px=r.get("cur_price")))
+                        jump_pct=_ctx_num(r.get("jump_pct_since_prev")),
+                        jump_raw=r.get("jump_pct_since_prev"),
+                        prev_px=r.get("prev_price"), cur_px=r.get("cur_price"),
+                        recv_ts=_safe_epoch(r.get("recv_ts"))))
     out.sort(key=lambda x: (x["detected_ts"], x["symbol"]))
     return out, age, None
 
@@ -1828,34 +2272,54 @@ def ongoing_pass(con, *, now=None, cfg=None, budget_sec=8.0, sender=None, verbos
                 break
             processed_max = max(processed_max, int(ent["detected_ts"]))
             symbol = ent["symbol"]
-            try:
-                jump = float(ent.get("jump_pct")) if ent.get("jump_pct") is not None else None
-            except (TypeError, ValueError):
-                jump = None
-            if jump is None or jump < float(mcfg.get("min_jump_pct") or 5.0):
+            jump = _ctx_num(ent.get("jump_pct"))
+            if jump is None:
+                # GAP-T1/ GAP-M1: 급등률이 깨진 엔트리는 원장(merge 기준)을 오염시키지 않도록 사건으로 만들지 않고,
+                #   회차 요약 + `surge_skipped.jsonl` 에 사유를 남긴다(조용히 사라지지 않는다).
+                mres["n_invalid_entry"] = int(mres.get("n_invalid_entry") or 0) + 1
+                rec = dict(at=iso(now), market=market, symbol=symbol,
+                           detected_ts=ent["detected_ts"], reason="jump_invalid",
+                           raw=ent.get("jump_raw"))
+                out.setdefault("skipped", []).append(rec)
+                try:
+                    WORK.mkdir(parents=True, exist_ok=True)
+                    with open(WORK / "surge_skipped.jsonl", "a", encoding="utf-8") as fh:
+                        fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                except OSError:
+                    pass
+                continue
+            if jump < float(mcfg.get("min_jump_pct") or 5.0):
+                continue
+            window_raw = ent["entry"].get("gap_sec")
+            _w = _safe_int(window_raw)
+            if window_raw is not None and _w is None:
+                # 측정 창이 깨진 엔트리 — '5분'으로 단정해 발송하지 않는다(측정 구간 날조 금지).
+                mres["n_invalid_entry"] = int(mres.get("n_invalid_entry") or 0) + 1
+                rec = dict(at=iso(now), market=market, symbol=symbol,
+                           detected_ts=ent["detected_ts"], reason="window_invalid",
+                           raw=window_raw)
+                out.setdefault("skipped", []).append(rec)
+                try:
+                    WORK.mkdir(parents=True, exist_ok=True)
+                    with open(WORK / "surge_skipped.jsonl", "a", encoding="utf-8") as fh:
+                        fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                except OSError:
+                    pass
                 continue
             last = con.execute(
                 "SELECT event_key, detected_ts FROM surge_event WHERE market=? AND symbol=?"
                 " AND stage='ongoing' ORDER BY detected_ts DESC LIMIT 1",
                 (market, symbol)).fetchone()
             if last and (ent["detected_ts"] - int(last[1] or 0)) <= int(ocfg.get("merge_sec") or 1800):
-                # 같은 상승 사건 — 반복 발송하지 않고 관측만 갱신한다(발송된 사건의 구간은 고정).
-                con.execute("UPDATE surge_event SET n_hits=n_hits+1,"
-                            " jump_pct=MAX(COALESCE(jump_pct,0),?), observed_px=?, updated_at=?,"
-                            " detected_ts=CASE WHEN send_state='SENT' THEN detected_ts ELSE ? END"
-                            " WHERE event_key=?",
-                            (jump or 0, ent.get("cur_px"), iso(now), ent["detected_ts"], last[0]))
-                con.commit()
+                # 같은 상승 사건 — 반복 발송하지 않고, 반복은 surge_repeat 에 별개 보존(SENT 기준가는 동결).
+                _repeat_and_merge(con, last[0], ent, jump, now)
                 mres["n_duplicate"] += 1
                 out["duplicate"] += 1
                 continue
             mres["n_new"] += 1
             window = ent["entry"].get("gap_sec")
             basis = ent.get("basis") or "snapshot_gap"
-            try:
-                window = int(window) if window is not None else None
-            except (TypeError, ValueError):
-                window = None
+            window = _safe_int(window)
             if not window or window <= 0:
                 window = int(ocfg["scan_interval_sec"].get(market) or 300)
                 basis = "scan_interval"
@@ -1865,10 +2329,10 @@ def ongoing_pass(con, *, now=None, cfg=None, budget_sec=8.0, sender=None, verbos
             first_ts = ent["detected_ts"] - window
             # 판정은 그 봉을 실제로 찾아낸 뒤에 일어난다 — 회차 시작(now)보다 늦을 수 있으므로
             #   탐지 시각보다 앞서지 않게 맞춘다(5단 시각이 음수 지연이 되지 않도록).
-            decision_ts = max(int(now), int(ent.get("detect_ts") or now))
+            decision_ts = max(int(now), _safe_int(ent.get("detect_ts")) or now)
             actionable = int(ocfg["actionable_sec"].get(market) or 900)
             lag_detect = max(0, decision_ts - ent["detected_ts"])
-            recv_ev = ent.get("recv_ts")
+            recv_ev = _safe_int(ent.get("recv_ts"))
             post = (decision_ts - first_ts) > actionable
             post_reason = None
             if post:
@@ -1876,20 +2340,21 @@ def ongoing_pass(con, *, now=None, cfg=None, budget_sec=8.0, sender=None, verbos
                                % (hhmmss(first_ts), hhmmss(decision_ts),
                                   decision_ts - first_ts, actionable))
             # 1분봉 직접 감지: 봉이 늦게 도착했으면 그 자체가 대응 불가 사유다(bar_receipts 최초 수신).
-            if not post and recv_ev and (decision_ts - int(recv_ev)) > actionable:
+            if not post and recv_ev and (decision_ts - recv_ev) > actionable:
                 post = True
                 post_reason = ("봉 최초 수신 %s → 판정 %s (%d초 > 대응가능 %d초)"
-                               % (hhmmss(int(recv_ev)), hhmmss(decision_ts),
-                                  decision_ts - int(recv_ev), actionable))
+                               % (hhmmss(recv_ev), hhmmss(decision_ts),
+                                  decision_ts - recv_ev, actionable))
             name = _name(market, symbol, ent.get("name"))
-            ctx = surge_context(market, ent["entry"])
-            # ── 5단 시각(2.2.0 / #22455) — 같은 사건 ID(event_key)에 그대로 묶어 남긴다.
+            ctx = surge_context(market, ent["entry"], detected_ts=ent["detected_ts"], now=now)
+            ctx_meta = surge_context_detail(market, ent["entry"], detected_ts=ent["detected_ts"])
+            caution = caution_detail(market, jump, window)            # ── 5단 시각(2.2.0 / #22455) — 같은 사건 ID(event_key)에 그대로 묶어 남긴다.
             #   ①기준 충족(봉 확정 = bar_ts+60 / 수집기 기록 시각) ②봉 최초 수신(bar_receipts)
             #   ③탐지(회차 스캔 완료) ④현재가 재확인 ⑤텔레그램 서버 접수
-            bar_ts = ent.get("bar_ts")
-            trigger_ts = (int(bar_ts) + 60) if bar_ts is not None else int(ent["detected_ts"])
-            receipt_ts = int(recv_ev) if recv_ev else None
-            detect_ts = int(ent.get("detect_ts") or decision_ts)
+            bar_ts = _safe_int(ent.get("bar_ts"))
+            trigger_ts = (bar_ts + 60) if bar_ts is not None else int(ent["detected_ts"])
+            receipt_ts = recv_ev if recv_ev else None
+            detect_ts = _safe_int(ent.get("detect_ts")) or decision_ts
 
             # ── 한도 판정은 관측보다 먼저 — 관측을 건너뛴 이유를 '지속 미확인'으로 숨기지 않는다.
             #    (회차·일일 한도 = 설정값, 0 이하면 `_cap` → None = 무제한 / 현재가 조회 예산은 별도)
@@ -1912,19 +2377,66 @@ def ongoing_pass(con, *, now=None, cfg=None, budget_sec=8.0, sender=None, verbos
                     obs = observe_from_bars(market, symbol,
                                             int(ocfg.get("continuation_max_age_sec") or 600))
             continuing = False
+            obs_state = "missing"
+            block_reason = None            # 가격·같은 스냅숏 사유(시간 사유와 분리)
+            block_order = None
+            px_f = None
+            same_price = False
+            continuity_basis = None
+            obs_ep = _obs_epoch(obs[1]) if obs else None
+            det_ep = _obs_epoch(ent["detected_ts"])
             if obs:
                 px, ts, obasis = obs
+                # DOT01 보완: 관측 시각이 급등 관측보다 앞서면(역순) '지금도 이어진다'는 근거가 아니다.
+                obs_state = obs_time_status(ts, ent["detected_ts"], decision_ts, obasis,
+                                            int(ocfg.get("continuation_max_age_sec") or 600))
                 floor = float(ocfg.get("continuation_floor_ratio") or 0.99)
                 keep = float(ocfg.get("continuation_min_gain_ratio") or 0.5)
                 prev_px = ent.get("prev_px")
-                gain_ok = True
-                if prev_px:
-                    gain_ok = px >= float(prev_px) * (1 + (jump / 100.0) * keep)
-                continuing = (px >= float(ent.get("cur_px") or px) * floor
-                              and gain_ok
-                              and (decision_ts - ts) <= int(ocfg.get("continuation_max_age_sec") or 600))
+                px_f = _obs_price(px)
+                cur_ref = _obs_price(ent.get("cur_px"))
+                prev_ref = _obs_price(prev_px)
+                # 2.6.0 GAP-L1: 가격 이상을 '관측 시각 형식 오류'로 적지 않도록 사유를 나눈다.
+                if px_f is None:
+                    block_reason = "price_obs"
+                    block_order = px
+                elif cur_ref is None:
+                    block_reason = "price_ref"
+                    block_order = ent.get("cur_px")
+                elif prev_px is not None and prev_ref is None:
+                    block_reason = "price_prev"
+                    block_order = prev_px
+                if block_reason:
+                    obs_state = "invalid"
+                else:
+                    # 같은 가격을 다시 본 것이 **새 시세**인지 구분한다(alert_utility 계약: 같은 가격·같은 시각만으로는
+                    # 지속을 주장할 수 없다). 봉 라벨 소스는 라벨+60초를 관측 시각으로 본다.
+                    same_price = abs(px_f - cur_ref) <= max(1e-12, abs(cur_ref) * 1e-9)
+                    bar_like = str(obasis) in ("1m_bar", "naver_minute")
+                    obs_eff = (obs_ep + 60) if (bar_like and obs_ep is not None) else obs_ep
+                    same_snapshot = bool(same_price and obs_eff is not None and det_ep is not None
+                                         and obs_eff <= det_ep)
+                    gain_ok = (prev_px is None or (prev_ref is not None and px_f is not None
+                               and px_f >= prev_ref * (1 + (jump / 100.0) * keep)))
+                    block_same = bool(ocfg.get("block_same_snapshot", True))   # 미설정 시에도 차단(승인 #30656)
+                    same_blocked = bool(same_snapshot and block_same)
+                    continuing = (obs_state == "ok" and not same_blocked
+                                  and px_f >= cur_ref * floor and gain_ok)
+                    if continuing:
+                        continuity_basis = ("same_snapshot_allowed" if same_snapshot else
+                                            ("new_price" if not same_price else "same_price_later"))
+                    elif obs_state == "ok":
+                        if same_blocked:
+                            block_reason = "same_snapshot"
+                        elif px_f < cur_ref * floor:
+                            block_reason = "below_floor"
+                            block_order = (fmt_px(px_f), fmt_px(cur_ref), floor)
+                        elif not gain_ok:
+                            block_reason = "gain_low"
+                            block_order = (fmt_px(px_f), fmt_px(prev_ref))
 
-            trans = find_precursor(con, market, symbol, decision_ts) if (obs and continuing) else None
+            confirmed_current = (obs_ep is not None and det_ep is not None and obs_ep > det_ep)
+            trans = find_precursor(con, market, symbol, decision_ts) if (obs and continuing and confirmed_current) else None
             transition_of = None
             if trans:
                 notified = con.execute(
@@ -1939,7 +2451,8 @@ def ongoing_pass(con, *, now=None, cfg=None, budget_sec=8.0, sender=None, verbos
                     prev_px=ent.get("prev_px"), cur_px=ent.get("cur_px"),
                     detected_ts=ent["detected_ts"], rise_window_sec=window, rise_basis=basis,
                     obs_ts=obs[1], obs_px=obs[0], obs_basis=obs[2], context=ctx,
-                    transition_from=(trans[1] if transition_of else None))
+                    transition_from=(trans[1] if transition_of else None),
+                    continuity_basis=continuity_basis)
             if not cfg.get("enabled") or not mres["enabled"]:
                 state, block = "DISABLED", "설정 꺼짐(enabled=false)"
                 mres["n_disabled"] += 1
@@ -1954,8 +2467,8 @@ def ongoing_pass(con, *, now=None, cfg=None, budget_sec=8.0, sender=None, verbos
                 out["rate_limited"] += 1
             elif not (obs and continuing):
                 state = "CONTINUATION_UNVERIFIED"
-                block = ("진행 관측 실패 — 현재가 확인 안 됨" if not obs
-                         else "되돌림/관측 노후(%s)" % (obs[2] if obs else "-"))
+                block = _continuation_block(obs, obs_state, ent["detected_ts"], decision_ts,
+                                            reason=block_reason, order=block_order)
                 mres["n_continuation_unverified"] += 1
                 out["continuation_unverified"] += 1
             elif sender is None:
@@ -1979,20 +2492,23 @@ def ongoing_pass(con, *, now=None, cfg=None, budget_sec=8.0, sender=None, verbos
                     mres["n_failed"] += 1
                     out["failed"] += 1
             key = "%s|%s|%d" % (market, symbol, ent["detected_ts"] // 60)
-            recheck_ts = int(obs[1]) if obs else None
+            obs_px_out = _obs_price(obs[0]) if obs else None
+            obs_ts_out = _obs_epoch(obs[1]) if obs else None
+            obs_basis_out = (str(obs[2])[:32] if obs else None)
+            recheck_ts = obs_ts_out
             tg_ts = int(server_ts) if (state == "SENT" and server_ts) else None
-            sent_price = float(obs[0]) if obs else None
+            sent_price = obs_px_out
 
             def _lag(a, b):
                 try:
                     return int(b) - int(a) if (a is not None and b is not None) else None
-                except (TypeError, ValueError):
+                except (TypeError, ValueError, OverflowError):
                     return None
 
             ts5 = dict(
                 trigger_ts=trigger_ts, bar_ts=(int(bar_ts) if bar_ts is not None else None),
                 bar_receipt_ts=receipt_ts, detect_ts=detect_ts, recheck_ts=recheck_ts,
-                tg_accepted_ts=tg_ts, sent_price=sent_price,
+                tg_accepted_ts=tg_ts, sent_price=sent_price, recheck_status=obs_state,
                 lags=dict(trigger_to_receipt=_lag(trigger_ts, receipt_ts),
                           receipt_to_detect=_lag(receipt_ts, detect_ts),
                           detect_to_recheck=_lag(detect_ts, recheck_ts),
@@ -2016,8 +2532,8 @@ def ongoing_pass(con, *, now=None, cfg=None, budget_sec=8.0, sender=None, verbos
                 decision_ts=decision_ts, server_ts=server_ts, rise_window_sec=window,
                 rise_window_basis=basis, jump_pct=jump, prev_px=ent.get("prev_px"),
                 observed_px=ent.get("cur_px"),
-                obs_now_px=(obs[0] if obs else None), obs_now_ts=(obs[1] if obs else None),
-                obs_basis=(obs[2] if obs else None), n_hits=1, post_facto=1 if post else 0,
+                obs_now_px=obs_px_out, obs_now_ts=obs_ts_out,
+                obs_basis=obs_basis_out, n_hits=1, post_facto=1 if post else 0,
                 post_facto_reason=post_reason, lag_detect_sec=lag_detect,
                 lag_total_sec=((server_ts or decision_ts) - first_ts),
                 send_state=state, send_block=block, message_id=message_id,
@@ -2025,16 +2541,31 @@ def ongoing_pass(con, *, now=None, cfg=None, budget_sec=8.0, sender=None, verbos
                 created_at=iso(now), updated_at=iso(now),
                 detail_json=json.dumps(dict(window=window, basis=basis, actionable_sec=actionable,
                                             continuing=bool(obs and continuing), context=ctx,
+                                            obs_time_status=obs_state,
+                                            current_after_detection=bool(confirmed_current and continuing),
                                             source=(ent.get("source") or "surge_file"),
-                                            bar_ts=ent.get("bar_ts"),
+                                            bar_ts=bar_ts,
                                             turnover_krw=ent.get("turnover_krw"),
                                             ts5=ts5,
+                                            observation=dict(
+                                                kind="retrospective", prediction=None,
+                                                window_sec=window, price_ts_known=False,
+                                                continuity_basis=continuity_basis,
+                                                same_price=bool(same_price),
+                                                recheck_delay_sec=(recheck_ts - ent["detected_ts"])
+                                                if recheck_ts is not None else None,
+                                                block_reason=block_reason,
+                                                contract="alert_utility/v1.0.0",
+                                                route="observation_alert(비예측)"),
+                                            caution=caution,
+                                            context_meta=ctx_meta,
                                             not_sent_class=(None if state == "SENT" else
                                                             ("POST_FACTO" if state == "POST_FACTO" else
                                                              "CONTINUATION_UNVERIFIED" if state == "CONTINUATION_UNVERIFIED"
                                                              else "DUPLICATE" if state == "DUPLICATE" else "기타")),
-                                            recv_lag_sec=((int(recv_ev) - ent.get("bar_ts"))
-                                                          if (recv_ev and ent.get("bar_ts")) else None),
+                                            recv_lag_sec=((recv_ev - _safe_int(ent.get("bar_ts")))
+                                                          if (recv_ev and _safe_int(ent.get("bar_ts")))
+                                                          else None),
                                             text=text), ensure_ascii=False)))
             ev = dict(event_key=key, symbol=symbol, name=name, jump_pct=jump, state=state,
                       post_facto=bool(post), transition=bool(transition_of),
@@ -2793,11 +3324,25 @@ def selftest(tmpdir=None):
         chk("[급등 진행 중] 3단 시각 기록", grow and grow[2] and grow[3] and grow[4]
             and grow[4] >= grow[3], grow)
         # P107: 급등 직후 매수는 다음 60분 평균 마이너스 — 본문 1줄로 추격 금지·분할익절 참고를 적는다.
-        chk("[급등 진행 중] 추격 금지·분할익절 참고 1줄(급등 크기별 P107 실측)",
-            "추격 매수 금지" in g_msg and "+5% 돌파 후 60분 평균 -2.81%" in g_msg
-            and "P107 업비트 OOS n=45" in g_msg and "분할익절 참고" in g_msg
-            and g_msg.count("⚠️") == 1 and "※ 사실 알림 · 매수 지시 아님" in g_msg,
-            g_msg.splitlines()[-2:])
+        # 2.6.0: P107 실측은 15분/30분 창 — 이 알림은 5분 창이므로 수치를 인용하지 않고 '판단보류'로 적는다.
+        chk("[급등 진행 중] 5분 창 추격 안내 = 판단보류(P107 15/30분 수치 미인용)",
+            "추격 매수 판단 보류" in g_msg and "[판단보류]" in g_msg
+            and "5분 창에 맞는 역행 실측 없음" in g_msg and "P107" not in g_msg
+            and "분할익절 참고" in g_msg and g_msg.count("⚠️") == 1
+            and "※ 사후 관측 — 이미 발생한 변동" in g_msg and "매수 지시 아님" in g_msg,
+            g_msg.splitlines()[-3:])
+        chk("24h 맥락 원천 라벨(전회차 스냅숏·수집 시각) + 정수 거래대금 표기",
+            "24h +12.00% (전회차 스냅숏" in g_msg and "24h 거래대금 88억" in g_msg,
+            [ln for ln in g_msg.splitlines() if "24h" in ln])
+        chk("추격 안내 등급: 창 일치=사후관측(P107 인용)·5분=판단보류·KR/US=미검증",
+            "P107 OOS n=45" in caution_for_market("UP", 5.0, 900)
+            and "15분 창" in caution_for_market("UP", 5.0, 900)
+            and "P107" not in caution_for_market("UP", 5.0, 300)
+            and "[판단보류]" in caution_for_market("UP", 5.0, 300)
+            and "P107" not in caution_for_market("KR", 9.0, 900)
+            and "미검증" in caution_for_market("KR", 9.0, 900),
+            [caution_for_market("UP", 5.0, 900), caution_for_market("UP", 5.0, 300),
+             caution_for_market("KR", 9.0, 900)])
         chk("추격 금지 안내: 급등 크기별 실측값 선택(8%↑ -3.71/n=39 · 5%↑ -2.81/n=45 · 3%↑ -2.73/n=145)",
             all(k in chase_caution_line(9.0) for k in ("-3.71%", "n=39"))
             and all(k in chase_caution_line(5.0) for k in ("-2.81%", "n=45"))
@@ -2818,6 +3363,16 @@ def selftest(tmpdir=None):
         r2 = ongoing_pass(con, now=now + 360, cfg=cfg, sender=mock)
         chk("같은 상승 사건 반복 발송 제거", r2["sent"] == 0 and mock.sent == before
             and r2["duplicate"] >= 1, {"sent": r2["sent"], "dup": r2["duplicate"]})
+        # 2.6.0: 반복은 surge_repeat 에 별개 event 로 남기고, SENT 행의 기준가·급등률은 동결한다.
+        rep = con.execute("SELECT repeat_seq, detected_ts, jump_pct, cur_px, note FROM surge_repeat"
+                          " ORDER BY repeat_seq").fetchall()
+        frozen_row = con.execute("SELECT observed_px, jump_pct, detected_ts FROM surge_event"
+                                 " WHERE symbol='KRW-PRE' AND stage='ongoing'").fetchone()
+        chk("반복 급등 = surge_repeat 별개 보존 + SENT 기준가·급등률 동결(GAP-I1)",
+            len(rep) >= 1 and rep[-1][2] == 8.4 and rep[-1][3] == 108.4
+            and frozen_row and abs(frozen_row[0] - 107.5) < 1e-9
+            and abs(frozen_row[1] - 7.5) < 1e-9 and frozen_row[2] == now + 200,
+            {"repeats": rep, "frozen": frozen_row})
 
         # 7) 진행 관측 실패 → 발송 없이 기록
         ent3 = dict(market="KRW-NOOBS", name="미관측코인",

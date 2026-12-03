@@ -1,6 +1,7 @@
 ---
 title: "🔬 P1·P2 독립 Shadow 전진"
 kind: scheduled-action
+paused: true
 schedule:
   - repeat: interval
     every: "5m"

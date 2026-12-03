@@ -27,6 +27,8 @@ import os
 import sqlite3
 from pathlib import Path
 
+import safe_ro  # research/ 안전 읽기 도우미 — WAL 1분봉 DB 를 읽기전용 샌드박스에서도 읽는다
+
 os.environ.setdefault("SQLITE_TMPDIR", "<WORKSPACE>/.sqltmp")
 Path("<WORKSPACE>/.sqltmp").mkdir(parents=True, exist_ok=True)
 
@@ -81,7 +83,10 @@ def _view_sql(aliases, live_min):
 
 def connect_kr(with_archive=True, live=None, parts=None):
     live = Path(live or os.environ.get("KR_LIVE_DB") or LIVE)
-    con = sqlite3.connect(f"file:{live}?mode=ro", uri=True, timeout=60)
+    # 2026-12-03 DOT01: WAL 전환 뒤 읽기전용 샌드박스에서는 `-shm` 을 못 만들어 `mode=ro` 첫 조회가
+    #   실패한다. `-wal` 이 깨끗(없음/0바이트)할 때만 immutable 로 폴백하고, `-wal` 이 남아 있으면
+    #   구값을 읽지 않도록 그대로 실패한다.
+    con = safe_ro.open_ro_simple(live, timeout=60)
     con.execute("PRAGMA busy_timeout=60000")
     if with_archive:
         if parts is None:

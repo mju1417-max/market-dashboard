@@ -124,12 +124,24 @@ for line in open(out, encoding="utf-8", errors="replace"):
         continue
     if "market" in d:
         recs.append(d)
-markets = {r["market"] for r in recs if not r.get("error")}
+markets = {r["market"] for r in recs}
+# 2026-12-03 DOT01: 실패 사유를 **시장 단위로 분리**한다. 종전에는 한 시장만 실패해도
+#   회차 전체를 exit 3 으로 끊어 다른 시장의 tick·신호 통계를 하트비트에도 남기지 못했다.
+#   · missing  : tick 자체가 없는 시장(러너가 죽었거나 출력이 잘림) → 실제 실패
+#   · hard_err : DB_READ_DEFERRED 가 아닌 오류 → 실제 실패
+#   · deferred : DB 읽기 이월이 연속 임계(3회)에 닿은 경보 — 다른 시장 결과는 보존하고 사유만 남긴다
+ALL_MARKETS = ("UP", "KR", "US")
+missing = [m for m in ALL_MARKETS if m not in markets]
+hard_err = [(r.get("market"), str(r.get("error"))[:160]) for r in recs
+            if r.get("error") and not str(r["error"]).startswith("DB_READ_DEFERRED")]
+deferred_err = sorted({r.get("market") for r in recs
+                       if str(r.get("error") or "").startswith("DB_READ_DEFERRED")})
 if len(markets) < 3:
-    print("missing market tick output:", sorted(markets), file=sys.stderr)
+    print("missing market tick output: present=%s missing=%s" % (sorted(markets), missing),
+          file=sys.stderr)
     sys.exit(3)
-if any(r.get("error") for r in recs):
-    print("market error:", [r for r in recs if r.get("error")], file=sys.stderr)
+if hard_err:
+    print("market error:", hard_err, file=sys.stderr)
     sys.exit(3)
 
 db = os.path.join(state, "p78_shadow.db")
@@ -186,13 +198,18 @@ con.close()
 if stagnation:
     print("stagnation:", stagnation, file=sys.stderr)
     ok = False
+elif deferred_err:
+    # DB 읽기 이월이 연속 임계에 닿은 시장만 경보 — 다른 시장의 tick·신호 값은 그대로 남긴다.
+    print("db_read_deferred alarm:", deferred_err, file=sys.stderr)
+    ok = False
 else:
     ok = True
 
 nr, st, delay, manual = (sched.split() + ["0", "0", "-1", "1"])[:4]
 el = int(elapsed)
 reason = ("resume_after_pause" if resume_after_pause
-          else ("ok" if ok else "stagnation"))
+          else ("db_read_deferred:%s" % ",".join(deferred_err) if deferred_err
+                else ("ok" if ok else "stagnation")))
 rec = dict(at=datetime.datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S"),
            scheduled=(int(nr) if nr.isdigit() else None), started=int(t0), ended=int(t1),
            elapsed_s=el, sched_delay_s=int(delay or -1),
@@ -202,6 +219,7 @@ rec = dict(at=datetime.datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S"),
            deferred_1h=deferred, fallback_1h=fallback, resume_after_pause=resume_after_pause,
            prev_round_age_s=(int(prev_age) if prev_age is not None else None),
            markets=sorted(markets), db_read=dbstate, stagnation=stagnation,
+           deferred_alarm=deferred_err,
            ticks=n, signals=sig, exits=ex, notified=nt, queued=qp, reason=reason)
 try:
     with open(os.path.join(state, "check_heartbeat.log"), "a", encoding="utf-8") as fh:

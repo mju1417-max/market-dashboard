@@ -1,0 +1,139 @@
+{
+ "version": "p123v3-up-shadow-1.0",
+ "at": "2026-12-03T23:02:12+0900",
+ "pass_n": 26,
+ "total": 26,
+ "all_pass": true,
+ "tests": [
+  {
+   "test": "수식 v3-UP-01 = -((|d_rs5|+1.37)+ssq(d_gap/d_hh60))",
+   "ok": true,
+   "detail": "max diff 0.00e+00"
+  },
+  {
+   "test": "수식 v3-UP-04 = -volreg",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "test": "수식 v3-UP-06 = v3-UP-01 과 동일",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "test": "식 문자열이 연구 표기와 일치",
+   "ok": true,
+   "detail": "(-((abs(d_rs5)+1.37)+ssq((d_gap/d_hh60))))"
+  },
+  {
+   "test": "피처 인덱스 = d_rs5(24)·d_gap(21)·d_hh60(23) / volreg(39)",
+   "ok": true,
+   "detail": "{'v3-UP-01': [21, 23, 24], 'v3-UP-04': [39], 'v3-UP-06': [21, 23, 24]}"
+  },
+  {
+   "test": "필터 임계값 hh120<=-0.18476 & squeeze>=1.966749",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "test": "선택률 q = 20/20/5",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "test": "eval_UP.json 동결 규칙과 완전 일치",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "test": "표준화 상수 동결 — state 사본 == 연구 팩(med/iqr)",
+   "ok": true,
+   "detail": "sha16=fedb3e23470f9485"
+  },
+  {
+   "test": "필터 경계 포함/제외(<=·>=)",
+   "ok": true,
+   "detail": "[True, True, False, False]"
+  },
+  {
+   "test": "필터 경계 — 원값 비교(float32)로 판정",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "test": "상위 20% = 2/10, 상위 5% = 1/10 (연구 rank_ts 와 같은 식)",
+   "ok": true,
+   "detail": "[8, 9] / [9]"
+  },
+  {
+   "test": "미래정보 차단 — 이후 24봉을 붙여도 판단봉 특징 불변(사용 10열, 비트 동일)",
+   "ok": true,
+   "detail": "finite 1.000, rows 11/11"
+  },
+  {
+   "test": "미래정보 차단 — 점수도 불변",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "test": "중복 진입 금지 — 같은 규칙 보유 중 재신호 차단, 다른 규칙/종목은 허용",
+   "ok": true,
+   "detail": "open_position"
+  },
+  {
+   "test": "중복 진입 금지 — 같은 규칙 72h 내 차단, 72h 후 허용",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "test": "만기 청산 — 목표 +10% 지정가 체결, 순수익 0.10-0.00506",
+   "ok": true,
+   "detail": "status=VALID net=0.09494"
+  },
+  {
+   "test": "만기 청산 — 72h 이후 첫 봉 시가 체결(DEADLINE)",
+   "ok": true,
+   "detail": "status=VALID net=0.014940000000000018"
+  },
+  {
+   "test": "만기 청산 — 6h 초과 지연 봉은 CENSORED(라벨 미관측)",
+   "ok": true,
+   "detail": "CENSORED"
+  },
+  {
+   "test": "체결 필터 — 갭 +7% → NO_FILL",
+   "ok": true,
+   "detail": "gap"
+  },
+  {
+   "test": "체결 필터 — 가격고정 → NO_FILL",
+   "ok": true,
+   "detail": "lock"
+  },
+  {
+   "test": "체결 필터 — 거래량 5% → NO_FILL",
+   "ok": true,
+   "detail": "vshort"
+  },
+  {
+   "test": "진입봉 미관측 — 대기 유지 후 6h 초과 CENSORED",
+   "ok": true,
+   "detail": "PENDING→CENSORED"
+  },
+  {
+   "test": "원장 원자적 저장·재적재",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "test": "상태 JSON — 04시 보고가 읽을 one_line·forward·data_health 존재",
+   "ok": true,
+   "detail": "UP v3 Shadow — 신호 1(대기 0·보유 0·마감 1·미체결 0·관측불가 0) · 마감 표본 1/20 — 판정 전 · 오늘 신호 1·청산 1"
+  },
+  {
+   "test": "왕복 비용 0.506% · 만기 72h · 목표 10% · tol 6h 고정",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

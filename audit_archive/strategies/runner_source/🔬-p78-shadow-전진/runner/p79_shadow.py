@@ -200,6 +200,8 @@ def now_kst_str():
 # ───────────────────────────────────────── 시장 접속/로드 (P82-READPATH-V1, 2026-11-26)
 # GPT #17871 최우선 지시 반영.
 #  · 원본 라이브 DB 는 **일반 읽기 전용(mode=ro)** 으로만 연다. 수집 중인 DB 에 immutable=1 금지.
+#    2026-12-03 DOT01 예외: `-wal` 이 없거나 0바이트인(체크포인트 완료) 상태에서 `-shm` 을 만들 수 없는
+#    읽기전용 샌드박스일 때만 immutable 폴백을 쓴다. `-wal` 에 프레임이 남아 있으면 폴백 금지(fail-closed).
 #  · 일시 오류(CANTOPEN "unable to open database file"·"database is locked")는 회차 예산 안에서
 #    **최대 1회**만 재시도한다(총 2회 시도).
 #  · 그래도 안 되면 **생성 완료·최신성이 검증된 고정 스냅숏**만 폴백으로 쓴다.
@@ -272,12 +274,52 @@ def _remaining(deadline):
     return None if deadline is None else max(0.0, float(deadline) - time.time())
 
 
+class _RoConn(sqlite3.Connection):
+    """속성을 붙일 수 있는 연결 — `sqlite3.Connection` 은 C 형이라 `__dict__` 가 없어
+    `conn._p82_immutable = True` 가 **AttributeError** 로 터진다(2026-12-03 실측)."""
+
+
 def _open_live(db, timeout=6.0):
-    """원본 라이브 DB — 일반 읽기 전용. connect 은 지연 실행이라 **첫 조회까지** 확인한다."""
-    conn = sqlite3.connect("file:%s?mode=ro" % db, uri=True, timeout=timeout)
-    conn.execute("PRAGMA query_only=ON")
-    conn.execute("SELECT count(*) FROM sqlite_master").fetchone()
-    return conn
+    """원본 라이브 DB — 일반 읽기 전용. connect 은 지연 실행이라 **첫 조회까지** 확인한다.
+
+    2026-12-03 DOT01 (WAL 전환 대비): 1분봉 DB 가 WAL 이면, 예약 check 샌드박스는 자기 state/ 밖이
+    읽기전용이라 `-shm` 을 만들 수 없다. 그래서 **정상 종료 직후**(-wal/-shm 삭제 = 장 마감 후 100%,
+    장중 회차 사이 대부분)에는 `attempt to write a readonly database` 로 첫 조회가 실패한다.
+    **`-wal` 이 깨끗(없음/0바이트)할 때만** immutable=1 로 폴백한다 — 그 상태는 체크포인트가 끝나
+    파일만으로 완전하다. `-wal` 에 프레임이 남아 있으면(크래시·미체크포인트) immutable 은 그 프레임을
+    무시해 **오래된 값**을 읽으므로 폴백하지 않고 예외를 그대로 올린다(fail-closed).
+    """
+    conn = None
+    try:
+        conn = sqlite3.connect("file:%s?mode=ro" % db, uri=True, timeout=timeout, factory=_RoConn)
+        conn.execute("PRAGMA query_only=ON")
+        conn.execute("SELECT count(*) FROM sqlite_master").fetchone()
+        return conn
+    except sqlite3.Error as exc:
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                pass
+        low = str(exc).lower()
+        if not _clean_wal(db) or ("unable to open" not in low and "readonly" not in low):
+            raise
+        conn = sqlite3.connect("file:%s?mode=ro&immutable=1" % db, uri=True, timeout=timeout,
+                               factory=_RoConn)
+        conn.execute("PRAGMA query_only=ON")
+        conn.execute("SELECT count(*) FROM sqlite_master").fetchone()
+        conn._p82_immutable = True          # 고정 파일에만 쓰는 표시(_open_fixed 와 같은 의미)
+        conn._wal_immutable_fallback = True  # -wal 이 없어(체크포인트 완료) immutable 로 연 연결
+        return conn
+
+
+def _clean_wal(db):
+    """`-wal` 이 없거나 0바이트 = 체크포인트 완료(파일만으로 완전) 상태."""
+    try:
+        st = os.stat(str(db) + "-wal")
+    except OSError:
+        return True
+    return int(st.st_size) == 0
 
 
 def _db_watermark(conn):
@@ -325,7 +367,7 @@ def _build_snapshot(db, state_dir, budget_s):
     copied = [0]
     src = tgt = None
     try:
-        src = sqlite3.connect("file:%s?mode=ro" % db, uri=True, timeout=3.0)
+        src = _open_live(db, timeout=3.0)   # 원본이 안 열리면(깨끗한 WAL 한정 immutable 폴백) 같은 연결로 사본을 뜬다
         tgt = sqlite3.connect(tmp)
         tgt.execute("PRAGMA synchronous=FULL")
         ps = int(tgt.execute("PRAGMA page_size").fetchone()[0] or 4096)
@@ -450,7 +492,8 @@ def _open_fixed(path, timeout=6.0):
     try:
         return _open_live(path, timeout=timeout)
     except sqlite3.Error:
-        conn = sqlite3.connect("file:%s?mode=ro&immutable=1" % path, uri=True, timeout=timeout)
+        conn = sqlite3.connect("file:%s?mode=ro&immutable=1" % path, uri=True, timeout=timeout,
+                               factory=_RoConn)
         conn.execute("PRAGMA query_only=ON")
         conn.execute("SELECT count(*) FROM sqlite_master").fetchone()
         conn._p82_immutable = True
@@ -515,7 +558,8 @@ def open_source(db, market=None, state_dir=None, deadline=None, snap_deadline=No
             conn = _open_live(db)
             wm, wm_sym = _db_watermark(conn)
             info = dict(mode="source_ro", path=db, tries=i + 1, fallback=False,
-                        snapshot_at=None, watermark=wm, watermark_sym=wm_sym, attempts=attempts)
+                        snapshot_at=None, watermark=wm, watermark_sym=wm_sym, attempts=attempts,
+                        immutable=bool(getattr(conn, "_wal_immutable_fallback", False)))
             _DB_READ[market or db] = info
             return conn, info
         except sqlite3.Error as exc:

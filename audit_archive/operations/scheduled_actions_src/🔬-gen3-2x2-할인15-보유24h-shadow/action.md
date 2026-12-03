@@ -1,6 +1,7 @@
 ---
 title: "🔬 GEN3 2×2(−15%·24h) Shadow"
 kind: scheduled-action
+paused: true
 schedule:
   - repeat: interval
     every: "5m"

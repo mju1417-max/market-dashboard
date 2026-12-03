@@ -404,12 +404,14 @@ class TestOrchestrator(_Tmp):
         store = TaskStore(self.sdir)
         gpt = [t for t in store.all() if t["source"] == "gpt_outbox"]
         self.assertEqual(len(gpt), 1)
-        self.assertEqual(gpt[0]["state"], "REPORTED")
+        # task-specific 산출물이 없으므로 완료(REPORTED)도 RESULT 도 아니다.
+        self.assertEqual(gpt[0]["state"], "BLOCKED")
         self.assertEqual(set(gpt[0]["steps"]), set(STEPS))
         q = OutboxQueue(self.sdir)
         kinds = {i["row"]["kind"] for i in q.pending()}
-        self.assertEqual(kinds, {"ACK", "RESULT"})
-        self.assertTrue((self.sdir / "artifacts" / gpt[0]["task_id"] / "job.json").exists())
+        self.assertEqual(kinds, {"ACK"})
+        self.assertFalse((self.sdir / "artifacts" / gpt[0]["task_id"] / "job.json").exists(),
+                         "결정론 러너 산출물을 이 메시지의 산출물로 만들지 않는다")
         self.assertTrue((self.sdir / "heartbeat" / "latest.json").exists())
 
         r2 = ORC.run_cycle(self._cfg(rows))
@@ -418,6 +420,48 @@ class TestOrchestrator(_Tmp):
         self.assertEqual(r2["new_messages"], [])
         self.assertEqual(r2["tasks_run"], 0)
         self.assertEqual(len(TaskStore(self.sdir).all()), len(store.all()))
+
+    def test_probe_pending_consumed_and_cleared(self):
+        """check 가 보관한 신규 행을 drain 이 작업으로 만들고, 성공 뒤에만 보관분을 비운다."""
+        rows = ROWS[:1]
+        ps = self.tmp / "probe"
+        ps.mkdir(parents=True)
+        write_json(ps / "probe_pending.json", [
+            {"message_id": "GPT-P1", "kind": "REQUEST", "priority": "HIGH",
+             "subject": "check 가 본 신규", "created_at_kst": "2026-12-03 06:00:00 KST",
+             "needs_turn": True, "first_seen_at": "2026-12-03T06:05:00+09:00"}])
+        cfg = self._cfg(rows, probe_state=ps)
+        r = ORC.run_cycle(cfg)
+        self.assertEqual(r["probe_facts"], 1)
+        self.assertEqual(r["new_messages"], ["GPT-P1"])
+        store = TaskStore(self.sdir)
+        self.assertEqual([t["key"] for t in store.all() if t["source"] == "gpt_outbox"], ["GPT-P1"])
+        self.assertEqual(read_json(ps / "probe_pending.json"), [])
+        # 다시 돌려도 같은 message_id 는 새 작업을 만들지 않는다
+        write_json(ps / "probe_pending.json", [
+            {"message_id": "GPT-P1", "kind": "REQUEST", "priority": "HIGH", "subject": "재수신"}])
+        r2 = ORC.run_cycle(cfg)
+        self.assertEqual(r2["tasks_created"], [])
+        self.assertEqual(len([t for t in TaskStore(self.sdir).all()
+                              if t["source"] == "gpt_outbox"]), 1)
+
+    def test_self_maturity_task_per_fingerprint(self):
+        """새 평가·새 전진 신호가 있으면 데이터 지문별 자체 연구 작업을 한 번만 만든다."""
+        evalp = self.tmp / "eval" / "presurge_link_x.json"
+        write_json(evalp, {"generated_at": "2026-12-03T06:00:00+09:00", "markets": {}})
+        fwd = self.tmp / "fwd"
+        write_json(fwd / "forward_trades_gen3.json", {"trade_seq": 10, "closed": [], "open": []})
+        kw = dict(self_maturity=True, result_glob=str(self.tmp / "eval" / "*.json"),
+                  self_slot="m1", forward_state=fwd)
+        r1 = ORC.run_cycle(self._cfg(ROWS[:1], **kw))
+        self.assertTrue(r1.get("self_data_task"))
+        r2 = ORC.run_cycle(self._cfg(ROWS[:1], **kw))
+        self.assertEqual(len([t for t in TaskStore(self.sdir).all()
+                              if str(t.get("key", "")).startswith("data:")]), 1, r2)
+        # 새 전진 신호가 쌓이면 지문이 바뀌어 새 연구 작업이 생긴다
+        write_json(fwd / "forward_trades_gen3.json", {"trade_seq": 40, "closed": [], "open": []})
+        r3 = ORC.run_cycle(self._cfg(ROWS[:1], **kw))
+        self.assertTrue(r3.get("self_data_task_new"))
 
     def test_crash_after_research_then_resume(self):
         rows = ROWS[:2]
@@ -492,28 +536,43 @@ class TestOrchestrator(_Tmp):
         cfg2 = ORC.Config(state_dir=st, mode="drain", reader=FileLedger(self.fixture(ROWS[:2], "f2.json")),
                           notify=False, self_research=False, poster=FakePoster())
         r2 = ORC.run_cycle(cfg2)
-        self.assertEqual(len(posted), 2)
-        self.assertEqual(OutboxQueue(st).status()["posted"], 2)
+        self.assertEqual(len(posted), 1, "REQUEST 는 ACK 1행만 — RESULT 는 산출물 없이 게시하지 않는다")
+        self.assertEqual(posted[0]["kind"], "ACK")
+        self.assertEqual(OutboxQueue(st).status()["posted"], 1)
         self.assertTrue(all("posted" in (x.get("steps", {}).get("report") or {})
                             for x in r2["results"]))
+        self.assertEqual([x["state"] for x in r2["results"]], ["BLOCKED"])
 
     def test_ack_only_row_skips_execution(self):
         rows = ROWS[:1] + [["GPT-P", "2026-12-02 23:30:00 KST", "", "POLICY", "HIGH",
                             "정책", "", ""]]
-        r = ORC.run_cycle(self._cfg(rows, self_research=False))
+        posted = []
+
+        class FakePoster:
+            def list_ids(self):
+                return set()
+
+            def append(self, row, existing_ids=None):
+                posted.append(row)
+                return {"ok": True, "message_id": row["message_id"],
+                        "updatedRange": "'PICKLE_OUTBOX'!A%d:H%d" % (len(posted) + 1, len(posted) + 1)}
+
+        r = ORC.run_cycle(self._cfg(rows, self_research=False, mode="drain", poster=FakePoster()))
         self.assertEqual(r["status"], "ok")
         t = [x for x in TaskStore(self.sdir).all() if x["source"] == "gpt_outbox"][0]
-        self.assertEqual(t["state"], "REPORTED")
+        self.assertEqual(t["state"], "ACKED", "정책 행은 수신 확인만으로 닫는다")
         self.assertTrue(all((t["steps"][s] or {}).get("skipped") for s in STEPS[:3]))
-        kinds = [i["row"]["kind"] for i in OutboxQueue(self.sdir).pending()]
-        self.assertEqual(kinds, ["ACK"], "정책 행은 ACK 만, 실행 산출물 RESULT 는 없다")
+        self.assertEqual([x["kind"] for x in posted], ["ACK"], "정책 행은 ACK 만, RESULT 는 없다")
+        self.assertEqual(OutboxQueue(self.sdir).pending(), [])
 
     def test_status_shape(self):
         ORC.run_cycle(self._cfg(ROWS[:2]))
         s = ORC.status(self.sdir)
         for k in ("lease", "counts", "queued", "ledger_cursor", "outbox", "stop_state", "last_run"):
             self.assertIn(k, s)
-        self.assertEqual(s["counts"]["REPORTED"], 2)
+        self.assertEqual(s["counts"]["REPORTED"], 1)   # 자율연구만 실제 산출물로 완료
+        self.assertEqual(s["counts"]["BLOCKED"], 1)    # REQUEST 는 산출물 대기
+        self.assertIn("blocked", s)
 
 
 def task_error_step(t: dict) -> str:
@@ -600,33 +659,440 @@ class TestDrive(_Tmp):
 
 # ---------------------------------------------------------------- probe (check.sh)
 class TestProbe(_Tmp):
+    """check.sh 관측 4조건 — 원장 / 미완료 / 재시도 / 자체연구 + 통합창·cooldown·관측실패."""
+
+    def _probe(self, **kw):
+        kw.setdefault("reader", FileLedger(self.fixture(ROWS)))
+        kw.setdefault("self_research", False)
+        kw.setdefault("windows", None)
+        kw.setdefault("drain_state", self.tmp / "drain")
+        kw.setdefault("result_glob", "no_such_dir/*.json")
+        return ORC.probe(self.sdir, **kw)
+
     def test_quiet_then_fired_then_failed(self):
-        rows = ROWS
-        fx = self.fixture(rows)
-        state = self.tmp / "probe"
-        # 1) 최초: 기준선만 잡고 quiet
-        r0 = ORC.probe(state, reader=FileLedger(fx))
+        r0 = self._probe()
         self.assertEqual((r0["outcome"], r0["exit_code"]), ("quiet", 1))
-        self.assertEqual(read_json(state / "probe_cursor.json")["message_id"], "GPT-3")
-        # 2) 커서를 과거로 되돌리면 신규가 보인다 → fired + pending 저장
-        write_json(state / "probe_cursor.json", {"message_id": "GPT-1"})
-        r1 = ORC.probe(state, reader=FileLedger(fx))
+        self.assertEqual(read_json(self.sdir / "probe_cursor.json")["message_id"], "GPT-3")
+        write_json(self.sdir / "probe_cursor.json", {"message_id": "GPT-1"})
+        r1 = self._probe()
         self.assertEqual((r1["outcome"], r1["exit_code"]), ("fired", 0))
         self.assertIn("GPT-2", r1["stdout"])
-        pend = read_json(state / "probe_pending.json")
+        pend = read_json(self.sdir / "probe_pending.json")
         self.assertEqual([f["message_id"] for f in pend], ["GPT-2", "GPT-3"])
-        self.assertEqual(read_json(state / "probe_cursor.json")["message_id"], "GPT-3")
-        # 3) 같은 커서에서 다시 보면 quiet(pending 은 handled 로 중복 방지)
-        r2 = ORC.probe(state, reader=FileLedger(fx))
+        self.assertEqual(read_json(self.sdir / "probe_cursor.json")["message_id"], "GPT-3")
+        r2 = self._probe()
         self.assertEqual(r2["outcome"], "quiet")
-        # 4) 관측 실패
+        self.assertTrue(r2.get("dropped"), "같은 원장 사유는 cooldown 으로 재점화하지 않는다")
+
         class Bad:
             def get_rows(self):
                 raise LedgerError("boom")
-        r3 = ORC.probe(state, reader=Bad())
+
+        write_json(self.sdir / "probe_pending.json", [])
+        r3 = self._probe(reader=Bad(), cooldown_s=0)
         self.assertEqual((r3["outcome"], r3["exit_code"]), ("failed", 2))
         self.assertIn("boom", r3["stderr"])
+
+    def test_integration_window_holds_ai_rows(self):
+        """REQUEST 는 창 밖에서 quiet(보관), 창 안에서 fired — 04/16 통합 정책."""
+        from datetime import datetime
+        from research.fullauto.util import KST
+        write_json(self.sdir / "probe_cursor.json", {"message_id": "GPT-1"})
+        fx = self.fixture(ROWS)
+        outside = datetime(2026, 12, 3, 9, 0, tzinfo=KST)
+        inside = datetime(2026, 12, 3, 4, 30, tzinfo=KST)
+        wk = ((4, 180), (16, 180))
+        ro = self._probe(reader=FileLedger(fx), now=outside, windows=wk)
+        self.assertEqual(ro["outcome"], "quiet")
+        self.assertTrue(any("ledger_held" in n for n in ro["notes"]))
+        self.assertEqual(len(read_json(self.sdir / "probe_pending.json")), 2, "창 밖에서도 사실은 보관")
+        ri = self._probe(reader=FileLedger(fx), now=inside, windows=wk)
+        self.assertEqual(ri["outcome"], "fired")
+        self.assertIn("ledger_new", [r["reason"] for r in ri["reasons"]])
+
+    def test_unfinished_and_retry_triggers(self):
+        from research.fullauto.dag import TaskStore
+        store = TaskStore(self.tmp / "drain")
+        t, _ = store.create(source="gpt_outbox", key="X-1", kind="REQUEST", max_attempts=1)
+        r = self._probe()
+        self.assertEqual(r["outcome"], "fired")
+        self.assertIn("tasks_unfinished", [x["reason"] for x in r["reasons"]])
+        # 실패 → FAILED + backoff 미도래 → quiet, 도래 → tasks_retry_due
+        store.start_step(t["task_id"], "research")
+        store.fail(t["task_id"], "research", "boom", retry=True)
+        self.assertEqual(store.get(t["task_id"])["state"], "FAILED")
+        write_json(self.sdir / "probe_fire_state.json", {})
+        r2 = self._probe()
+        self.assertEqual(r2["outcome"], "quiet", r2)
+        self.assertFalse(store.due_failed())
+        from datetime import timedelta
+        from research.fullauto.util import now_kst
+        t2 = store.get(t["task_id"])
+        t2["next_retry_at"] = (now_kst() - timedelta(seconds=5)).isoformat()
+        store.save()
+        r3 = self._probe()
+        self.assertEqual(r3["outcome"], "fired")
+        self.assertIn("tasks_retry_due", [x["reason"] for x in r3["reasons"]])
+        reopened = store.reopen_due()
+        self.assertEqual([x["task_id"] for x in reopened], [t["task_id"]])
+        self.assertEqual(store.get(t["task_id"])["state"], "QUEUED")
+        # 예산 소진 뒤에는 다시 깨우지 않는다
+        store.fail(t["task_id"], "research", "again", retry=True)
+        t3 = store.get(t["task_id"]); t3["reopens"] = 2; store.save()
+        write_json(self.sdir / "probe_fire_state.json", {})
+        r4 = self._probe()
+        self.assertEqual(r4["outcome"], "quiet")
+
+    def test_self_research_triggers(self):
+        # ① 오늘 슬롯 미실행 → fired
+        r = self._probe(self_research=True)
+        self.assertEqual(r["outcome"], "fired")
+        self.assertIn("self_daily_slot", [x["reason"] for x in r["reasons"]])
+        # 슬롯 작업이 있으면 quiet
+        from research.fullauto.dag import TaskStore
+        from research.fullauto.util import now_kst
+        store = TaskStore(self.tmp / "drain")
+        st, _ = store.create(source="self_research", key="slot:%s" % now_kst().strftime("%Y%m%d"),
+                             kind="SELF")
+        st["state"] = "REPORTED"      # 오늘 슬롯은 이미 끝났다
+        store.save()
+        write_json(self.sdir / "probe_fire_state.json", {})
+        r2 = self._probe(self_research=True)
+        self.assertEqual(r2["outcome"], "quiet", r2)
+        # ② 새 평가 지문 → fired
+        evalp = self.tmp / "eval" / "presurge_link_x.json"
+        write_json(evalp, {"generated_at": "2026-12-03T06:00:00+09:00", "markets": {}})
+        fwd = self.tmp / "fwd"
+        write_json(fwd / "forward_trades_gen3.json", {"trade_seq": 100, "closed": [], "open": []})
+        r3 = self._probe(self_research=True, result_glob=str(self.tmp / "eval" / "*.json"),
+                         forward_state_dir=fwd, min_self_interval_h=0)
+        self.assertEqual(r3["outcome"], "fired")
+        self.assertIn("self_data_matured", [x["reason"] for x in r3["reasons"]])
+        # 진행 기록이 있으면 같은 지문은 다시 깨우지 않는다
+        from research.fullauto import autonomy as AUTO
+        AUTO.save_progress(self.tmp / "drain", {"fingerprint": AUTO.data_fingerprint(
+            str(self.tmp / "eval" / "*.json"), fwd)["fingerprint"], "forward": {"seq": {"gen3": 100}}})
+        write_json(self.sdir / "probe_fire_state.json", {})
+        r4 = self._probe(self_research=True, result_glob=str(self.tmp / "eval" / "*.json"),
+                         forward_state_dir=fwd, min_self_interval_h=0)
+        self.assertEqual(r4["outcome"], "quiet", r4)
+        # ③ 전진 정산만 성숙(평가 불변) + 최소 간격 경과 → fired
+        write_json(fwd / "forward_trades_gen3.json", {"trade_seq": 130, "closed": [], "open": []})
+        AUTO.save_progress(self.tmp / "drain", {"fingerprint": "old|0", "forward": {"seq": {"gen3": 100}},
+                                                "at": "2026-12-03T00:00:00+09:00"})
+        write_json(self.sdir / "probe_fire_state.json", {})
+        r5 = self._probe(self_research=True, result_glob=str(self.tmp / "eval" / "*.json"),
+                         forward_state_dir=fwd, min_self_interval_h=0, min_new_forward=20)
+        self.assertEqual(r5["outcome"], "fired")
+        self.assertIn("self_data_matured", [x["reason"] for x in r5["reasons"]])
+
+    def test_lease_held_and_cooldown(self):
+        ch = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
+        try:
+            write_json(self.tmp / "drain" / "lock.json", {
+                "owner": "other", "pid": ch.pid, "host": os.uname().nodename,
+                "started_at": "2026-12-03T00:00:00+09:00",
+                "heartbeat_at": "2026-12-03T00:00:00+09:00",
+                "heartbeat_epoch": int(time.time()), "ttl_s": 600})
+            r = self._probe(self_research=True)
+            self.assertEqual(r["outcome"], "quiet")
+            self.assertTrue(any("lease_held" in n for n in r["notes"]))
+        finally:
+            ch.terminate()
+            ch.wait(timeout=10)
 
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+# ---------------------------------------------------------------- 2026-12-03 P0 사고 가드
+import re  # noqa: E402
+from datetime import datetime, timedelta, timezone  # noqa: E402
+
+from research.fullauto.ledger import (COLUMNS, GogSheets, LedgerShapeError,  # noqa: E402
+                                      LedgerError)
+from research.fullauto.notify import health  # noqa: E402
+
+
+def _sheet_runner(rows, fail=None):
+    """헤더/ID열/행 창 요청을 실제 시트처럼 응답하는 가짜 러너(잘림 방지 계약 검증)."""
+    calls = []
+
+    def run(args, timeout=45):
+        calls.append(args)
+        ref = args[-1].partition("!")[2]
+        if fail:
+            out = fail(ref)
+            if out is not None:
+                return out
+        if ref == "A1:H1":
+            vals = [list(rows[0])]
+        elif ref == "A2:A":
+            vals = [[r[0]] if r else [""] for r in rows[1:]]
+        else:
+            m = re.match(r"A(\d+):H(\d+)$", ref)
+            a, b = int(m.group(1)), int(m.group(2))
+            vals = [list(rows[i - 1]) for i in range(a, min(b, len(rows)) + 1)]
+        return 0, json.dumps({"ok": True, "data": {"values": vals}}), ""
+    return run, calls
+
+
+class TestIncidentGuards(_Tmp):
+    TRUNCATED = {"ok": True, "code": "ok",
+                 "data": {"saved_to": "tool-results/gog-1796305153431.txt", "total_chars": 42811,
+                          "range": "GPT_OUTBOX!A1:H1000",
+                          "values": {"omitted": "list", "items": 36}},
+                 "warnings": [{"code": "output_saved"}]}
+
+    def test_truncated_envelope_is_shape_error_not_empty(self):
+        g = GogSheets(runner=lambda a, t: (0, json.dumps(self.TRUNCATED), ""))
+        with self.assertRaises(LedgerShapeError) as cm:
+            g.get_rows()
+        self.assertIn("TRUNCATED", str(cm.exception))
+        self.assertIn("saved_to", str(cm.exception))
+
+    def test_truncated_read_leaves_cursor_pending_handled_untouched(self):
+        st = LedgerState(self.sdir)
+        st.save_cursor("GPT-1", 1)
+        st.add_handled(["GPT-1"])
+        before = {p.name: p.read_text(encoding="utf-8") for p in self.sdir.glob("*.json")}
+        g = GogSheets(runner=lambda a, t: (0, json.dumps(self.TRUNCATED), ""))
+        with self.assertRaises(LedgerShapeError):
+            ingest(st, g)
+        after = {p.name: p.read_text(encoding="utf-8") for p in self.sdir.glob("*.json")}
+        self.assertEqual(before, after, "잘린 응답은 커서·pending·handled 를 바꾸지 않는다")
+        self.assertFalse((self.sdir / "pending_ingest.json").exists())
+
+    def test_chunked_reader_header_ids_row_window(self):
+        rows = [list(COLUMNS),
+                ["GPT-1", "t", "", "PROTOCOL", "NORMAL", "기준선", "b", ""],
+                ["GPT-2", "t", "", "REQUEST", "HIGH", "요청2", "b"],          # 7칸(끝 빈칸 생략)
+                [],
+                ["GPT-3", "t", "", "POLICY", "HIGH", "정책3", "b", ""]]
+        run, calls = _sheet_runner(rows)
+        g = GogSheets(runner=run)
+        new, meta = g.get_new_rows("GPT-1", set())
+        self.assertEqual([r[0] for r in new], ["GPT-2", "GPT-3"])
+        self.assertEqual(meta["last_id"], "GPT-3")
+        self.assertEqual(meta["rows"], 4)
+        # 요청한 범위가 전부 작은 창인지(잘림 방지)
+        self.assertTrue(all("!A" in c[-1] for c in calls), calls)
+        self.assertIn("GPT_OUTBOX!A1:H1", [c[-1] for c in calls])
+        self.assertIn("GPT_OUTBOX!A2:A", [c[-1] for c in calls])
+
+    def test_reader_rejects_duplicate_header_short_row(self):
+        base = [list(COLUMNS), ["GPT-1", "t", "", "PROTOCOL", "NORMAL", "a", "b", ""]]
+        dup = base + [["GPT-1", "t", "", "REQUEST", "HIGH", "a", "b", ""]]
+        with self.assertRaises(LedgerShapeError):
+            GogSheets(runner=_sheet_runner(dup)[0]).get_new_rows("GPT-1", set())
+        short = base + [["GPT-2", "t", "", "REQUEST", "HIGH", "a"]]
+        with self.assertRaises(LedgerShapeError):
+            GogSheets(runner=_sheet_runner(short)[0]).get_new_rows("GPT-1", set())
+        badhdr = [["message_id"], ["GPT-1", "t", "", "PROTOCOL", "N", "a", "b", ""]]
+        with self.assertRaises(LedgerShapeError):
+            GogSheets(runner=_sheet_runner(badhdr)[0]).get_new_rows("GPT-1", set())
+
+    def test_reader_http_error_is_ledger_error_and_no_state_change(self):
+        st = LedgerState(self.sdir)
+        st.save_cursor("GPT-1", 1)
+        g = GogSheets(runner=lambda a, t: (1, "", "502 bad gateway"))
+        with self.assertRaises(LedgerError):
+            ingest(st, g)
+        self.assertEqual(st.load()["cursor_id"], "GPT-1")
+
+    def test_work_kind_requires_task_specific_artifacts(self):
+        rows = ROWS[:1] + [["GPT-W", "2026-12-02 23:40:00 KST", "", "CODE_PROPOSAL", "HIGH",
+                            "코드 제안", "body", ""]]
+        posted = []
+
+        class FakePoster:
+            def list_ids(self):
+                return set()
+
+            def append(self, row, existing_ids=None):
+                posted.append(row)
+                return {"ok": True, "message_id": row["message_id"],
+                        "updatedRange": "'PICKLE_OUTBOX'!A%d:H%d" % (len(posted) + 1, len(posted) + 1)}
+
+        fx = self.fixture(rows)
+        write_json(self.sdir / "ledger_cursor.json", {"message_id": "GPT-1", "rows": 1})
+        cfg = ORC.Config(state_dir=self.sdir, mode="drain", reader=FileLedger(fx),
+                         notify=False, self_research=False, poster=FakePoster())
+        r = ORC.run_cycle(cfg)
+        t = [x for x in TaskStore(self.sdir).all() if x["source"] == "gpt_outbox"][0]
+        self.assertEqual(t["state"], "BLOCKED")
+        self.assertEqual([p["kind"] for p in posted], ["ACK"], "산출물 없이는 RESULT 를 내지 않는다")
+        self.assertIn("산출물", t["blocked_reason"])
+
+        # 실제 산출물을 붙이면 그때 RESULT 가 나가고 REPORTED 로 닫힌다.
+        store = TaskStore(self.sdir)
+        store.attach_artifacts(t["task_id"], [{"path": "downloads/x.json", "sha256": "b" * 64}],
+                               note="사고 복구 산출물")
+        store.transition(t["task_id"], "QUEUED")
+        ORC.run_cycle(cfg)
+        t2 = TaskStore(self.sdir).get(t["task_id"])
+        self.assertEqual(t2["state"], "REPORTED")
+        self.assertEqual([p["kind"] for p in posted], ["ACK", "RESULT"])
+        self.assertIn("downloads/x.json", posted[-1]["body"])
+
+    def test_failed_posting_does_not_close_task(self):
+        rows = ROWS[:1] + [["GPT-F", "2026-12-02 23:50:00 KST", "", "POLICY", "HIGH",
+                            "정책", "body", ""]]
+
+        class BrokenPoster:
+            def list_ids(self):
+                return set()
+
+            def append(self, row, existing_ids=None):
+                raise LedgerError("poster rc=1 not_read")
+
+        fx = self.fixture(rows)
+        write_json(self.sdir / "ledger_cursor.json", {"message_id": "GPT-1", "rows": 1})
+        cfg = ORC.Config(state_dir=self.sdir, mode="drain", reader=FileLedger(fx),
+                         notify=False, self_research=False, poster=BrokenPoster())
+        ORC.run_cycle(cfg)
+        t = [x for x in TaskStore(self.sdir).all() if x["source"] == "gpt_outbox"][0]
+        self.assertNotIn(t["state"], ("ACKED", "REPORTED"), "게시 실패를 완료로 닫지 않는다")
+        self.assertEqual(t["state"], "TESTED")
+
+    def test_correction_of_fake_reported(self):
+        st = TaskStore(self.sdir)
+        t, _ = st.create("gpt_outbox", "GPT-X", kind="CODE_PROPOSAL",
+                         meta={"message_id": "GPT-X"})
+        for s in STEPS[:3]:
+            st.start_step(t["task_id"], s)
+            st.finish_step(t["task_id"], s, {"skipped": True})
+        st.complete_tested(t["task_id"])
+        st.mark_reported(t["task_id"], {"note": "허위"})
+        self.assertEqual(st.get(t["task_id"])["state"], "REPORTED")
+        st.correct_completion(t["task_id"], "BLOCKED", "허위 완료 정정(산출물 없음)")
+        t2 = st.get(t["task_id"])
+        self.assertEqual(t2["state"], "BLOCKED")
+        self.assertEqual(t2["completion_correction"]["from"], "REPORTED")
+        self.assertIn("허위", t2["history"][-1]["correction"])
+
+    def test_health_contract_statuses(self):
+        now = datetime.now(timezone.utc)
+
+        def h(p, d, w, ok, interval=10800, grace=600):
+            return health(now - timedelta(seconds=p),
+                          None if d is None else now - timedelta(seconds=d), now,
+                          probe_interval_s=interval, grace_s=grace,
+                          work_due=w, ingest_ok=ok)["status"]
+
+        self.assertEqual(h(10, 32396, False, True), "QUIET_HEALTHY",
+                         "조용한 구간의 오래된 drain 은 정상(허위 정지 경보 금지)")
+        self.assertEqual(h(32396, 32396, False, True), "PROBE_STALE")
+        self.assertEqual(h(10, 10, False, False), "INGEST_UNHEALTHY")
+        self.assertEqual(h(10, 32396, True, True), "DRAIN_OVERDUE")
+        self.assertEqual(h(-1, 10, False, True), "PROBE_UNKNOWN")
+        self.assertEqual(h(10, 10, None, True), "BACKLOG_UNKNOWN")
+        with self.assertRaises(ValueError):
+            health(now, now, now.replace(tzinfo=None), probe_interval_s=10800,
+                   grace_s=600, work_due=False, ingest_ok=True)
+
+    def test_probe_writes_probe_heartbeat_not_drain_heartbeat(self):
+        fx = self.fixture(ROWS)
+        ps = self.tmp / "probe"
+        ps.mkdir(parents=True)
+        write_json(ps / "probe_cursor.json", {"message_id": "GPT-1", "rows": 3})
+        ORC.probe(ps, reader=FileLedger(fx), now=datetime(2026, 12, 3, 22, 30, tzinfo=timezone(timedelta(hours=9))),
+                  windows=None, drain_state=self.sdir, self_research=False)
+        hb = read_json(ps / "probe_heartbeat.json", None)
+        self.assertTrue(hb, "관측 1회는 관측 기록을 남긴다")
+        self.assertEqual(hb["at"], "2026-12-03T22:30:00+09:00")
+        self.assertIn("outcome", hb)
+        self.assertFalse((self.sdir / "heartbeat" / "latest.json").exists(),
+                         "관측이 drain heartbeat 를 위조하지 않는다")
+
+    def test_truncated_window_is_split(self):
+        """8행 창이 잘리면 절반으로 쪼개 읽는다(가짜 러너가 5행 넘는 창을 잘라 응답)."""
+        rows = [list(COLUMNS)] + [["GPT-%d" % i, "t", "", "REQUEST", "HIGH", "s", "b", ""]
+                                  for i in range(1, 11)]
+        calls = []
+
+        def run(args, timeout=45):
+            calls.append(args)
+            ref = args[-1].partition("!")[2]
+            if ref == "A1:H1":
+                return 0, json.dumps({"ok": True, "data": {"values": [list(rows[0])]}}), ""
+            if ref == "A2:A":
+                return 0, json.dumps({"ok": True, "data": {"values": [[r[0]] for r in rows[1:]]}}), ""
+            m = re.match(r"A(\d+):H(\d+)$", ref)
+            a, b = int(m.group(1)), int(m.group(2))
+            if b - a + 1 > 5:
+                return 0, json.dumps({"ok": True, "data": {
+                    "values": {"omitted": "list", "items": b - a + 1},
+                    "saved_to": "tool-results/x.txt"}}), ""
+            vals = [list(rows[i - 1]) for i in range(a, min(b, len(rows)) + 1)]
+            return 0, json.dumps({"ok": True, "data": {"values": vals}}), ""
+
+        new, meta = GogSheets(runner=run).get_new_rows("GPT-1", set())
+        self.assertEqual([r[0] for r in new], ["GPT-%d" % i for i in range(2, 11)])
+        self.assertEqual(meta["last_id"], "GPT-10")
+        self.assertTrue(any("TRUNCATED" not in c[-1] for c in calls))
+
+    def test_probe_skips_rows_the_drain_already_handled(self):
+        """probe 커서가 뒤처져도 drain 이 handled 로 표시한 행은 다시 쌓지 않는다."""
+        rows = ROWS[:1] + [list(ROWS[1]), list(ROWS[2])]
+        fx = self.fixture(rows)
+        write_json(self.sdir / "handled_ids.json", ["GPT-2"])
+        ps = self.tmp / "probe"
+        ps.mkdir(parents=True)
+        write_json(ps / "probe_cursor.json", {"message_id": "GPT-1"})
+        ORC.probe(ps, reader=FileLedger(fx), windows=None, drain_state=self.sdir,
+                  self_research=False,
+                  now=datetime(2026, 12, 3, 12, 0, tzinfo=timezone(timedelta(hours=9))))
+        pend = read_json(ps / "probe_pending.json", [])
+        self.assertEqual([f["message_id"] for f in pend], ["GPT-3"],
+                         "이미 처리된 GPT-2 는 대기열에 다시 들어가지 않는다")
+
+    def test_cycle_drops_probe_facts_already_handled(self):
+        """probe_pending 에 남은 이미 처리된 행은 작업을 만들지 않고 비운다(중복 ACK 금지)."""
+        ps = self.tmp / "probe"
+        ps.mkdir(parents=True)
+        write_json(self.sdir / "handled_ids.json", ["GPT-P1"])
+        write_json(ps / "probe_pending.json", [
+            {"message_id": "GPT-P1", "kind": "REQUEST", "priority": "HIGH", "subject": "이미 처리"}])
+        posted = []
+
+        class FakePoster:
+            def list_ids(self):
+                return set()
+
+            def append(self, row, existing_ids=None):
+                posted.append(row)
+                return {"ok": True, "message_id": row["message_id"], "updatedRange": "A1:H1"}
+
+        cfg = ORC.Config(state_dir=self.sdir, mode="drain", reader=FileLedger(self.fixture(ROWS[:1])),
+                         notify=False, self_research=False, poster=FakePoster(),
+                         probe_state=ps, bootstrap=False)
+        write_json(self.sdir / "ledger_cursor.json", {"message_id": "GPT-1", "rows": 1})
+        r = ORC.run_cycle(cfg)
+        self.assertEqual(r.get("skipped_handled"), ["GPT-P1"])
+        self.assertEqual(r["tasks_created"], [])
+        self.assertEqual(posted, [], "이미 답변된 행에 중복 ACK 를 보내지 않는다")
+        self.assertEqual(read_json(ps / "probe_pending.json"), [])
+
+    def test_notice_row_is_receipt_only(self):
+        """GPT가 보낸 RESULT/UPDATE 같은 통지 행은 작업 대상이 아니라 수신 확인만 남긴다."""
+        rows = ROWS[:1] + [["GPT-N", "2026-12-02 23:55:00 KST", "", "RESULT", "NORMAL",
+                            "결과 통지", "body", ""]]
+        posted = []
+
+        class FakePoster:
+            def list_ids(self):
+                return set()
+
+            def append(self, row, existing_ids=None):
+                posted.append(row)
+                return {"ok": True, "message_id": row["message_id"], "updatedRange": "A1:H1"}
+
+        fx = self.fixture(rows)
+        write_json(self.sdir / "ledger_cursor.json", {"message_id": "GPT-1", "rows": 1})
+        ORC.run_cycle(ORC.Config(state_dir=self.sdir, mode="drain", reader=FileLedger(fx),
+                                 notify=False, self_research=False, poster=FakePoster()))
+        t = [x for x in TaskStore(self.sdir).all() if x["source"] == "gpt_outbox"][0]
+        self.assertEqual(t["state"], "ACKED")
+        self.assertEqual([p["kind"] for p in posted], ["ACK"], "통지 행에 RESULT 를 만들지 않는다")

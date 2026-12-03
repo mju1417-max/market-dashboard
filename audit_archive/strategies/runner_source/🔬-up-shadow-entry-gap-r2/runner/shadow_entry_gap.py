@@ -158,15 +158,17 @@ def receipts_for(keys, min_ts=0):
     if c is None:
         raise last_err if last_err else sqlite3.OperationalError("unable to open database file")
     try:
-        for i in range(0, len(syms), 200):
-            chunk = syms[i:i + 200]
-            q = ("select market, bar_ts, received_at from bar_receipts "
-                 "where market in (%s) and bar_ts >= ?" % ",".join("?" * len(chunk)))
-            for m, ts, ra in c.execute(q, chunk + [int(min_ts)]):
+        key_list = sorted(keys)
+        for i in range(0, len(key_list), 100):
+            chunk = key_list[i:i + 100]
+            cond = " OR ".join("(market=? AND bar_ts=?)" for _ in chunk)
+            params = [x for pair in chunk for x in pair]
+            q = "SELECT market, bar_ts, received_at FROM bar_receipts WHERE " + cond
+            for m, ts, ra in c.execute(q, params):
                 out[(m, int(ts))] = int(ra)
     finally:
         c.close()
-    return {k: v for k, v in out.items() if k in keys}
+    return out
 
 
 def is_usable(r):

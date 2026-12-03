@@ -37,6 +37,8 @@ from pathlib import Path
 
 import numpy as np
 
+import safe_ro  # research/ 안전 읽기 도우미 — WAL 1분봉 DB 를 읽기전용 샌드박스에서도 읽는다
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT_JSON = Path(os.environ.get("SURGE_OUT", str(ROOT / "research" / "evolved_rules.json")))
 TMPDIR = Path(os.environ.get("SURGE_TMP") or (ROOT / "research" / ".tmp_surge"))
@@ -384,7 +386,7 @@ def market_regime(code, cfg, log=print):
     dbp = market_db(code, cfg)
     if not dbp.exists():
         return dict(error=f"DB 없음: {cfg['db']}")
-    conn = sqlite3.connect(f"file:{dbp}?mode=ro", uri=True)
+    conn = safe_ro.open_ro_simple(dbp)            # WAL 전환 대비(깨끗한 WAL 에서만 immutable 폴백)
     conn.execute("PRAGMA cache_size=-30000")
     key, is_upbit = cfg["key"], code == "upbit"
     tsx = "CAST(strftime('%s', ts_utc) AS INTEGER)" if is_upbit else "ts_utc"
@@ -564,7 +566,7 @@ def process_market(code, cfg, cut_day, R, cap=None, log=print,
     dbp = market_db(code, cfg)
     if not dbp.exists():
         return dict(error=f"DB 없음: {cfg['db']}")
-    conn = sqlite3.connect(f"file:{dbp}?mode=ro", uri=True)
+    conn = safe_ro.open_ro_simple(dbp)            # WAL 전환 대비(깨끗한 WAL 에서만 immutable 폴백)
     conn.execute("PRAGMA cache_size=-30000")
     key, is_upbit = cfg["key"], code == "upbit"
     syms = [r[0] for r in conn.execute(f"SELECT DISTINCT {key} FROM candles_1m")]
@@ -1130,7 +1132,7 @@ def main(argv):
         cfg = MARKETS[code]
         print(f"\n=== {cfg['label']}({code})", flush=True)
         dbp = market_db(code, cfg)
-        conn = sqlite3.connect(f"file:{dbp}?mode=ro", uri=True)
+        conn = safe_ro.open_ro_simple(dbp)        # WAL 전환 대비(깨끗한 WAL 에서만 immutable 폴백)
         tsx = "CAST(strftime('%s', ts_utc) AS INTEGER)" if code == "upbit" else "ts_utc"
         dd = [(int(r[0]), int(r[1])) for r in conn.execute(
             f"SELECT ({tsx}+32400)/86400 AS d, count(*) FROM candles_1m GROUP BY d ORDER BY d")]

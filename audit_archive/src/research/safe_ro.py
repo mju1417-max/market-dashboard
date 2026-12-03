@@ -21,6 +21,11 @@
      일관된 사본을 만들고(tmp → fsync → os.replace) 그 사본을 연다. 바이트 복사가 아니므로
      writer 와 겹쳐도 한 시점의 DB 가 나온다. 사본은 -wal 없이 단독으로 읽힌다.
   ④ 결과(성공 경로·재시도 횟수·마지막 오류·스냅숏 경로)를 health 파일에 남긴다.
+
+`open_ro_simple(path)` (2026-12-03 DOT01 추가)
+  · 1분봉 DB 를 `mode=ro` 로만 여는 **가벼운** 경로(복제본·백오프·스냅숏 없음). WAL 전환 대비로
+    `-wal` 이 없거나 0바이트인 깨끗한 상태에서만 immutable 폴백을 쓴다. `-wal` 이 남아 있으면
+    구값을 읽을 수 있으므로 예외를 그대로 올린다(fail-closed).
 """
 from __future__ import annotations
 
@@ -33,11 +38,65 @@ from pathlib import Path
 BACKOFF = (0.2, 0.5, 1.0, 2.0)
 
 
+class _Conn(sqlite3.Connection):
+    """속성을 붙일 수 있는 연결 — `sqlite3.Connection` 은 C 형이라 `__dict__` 가 없어
+    `conn._wal_immutable_fallback = True` 가 **AttributeError** 로 터진다(2026-12-03 실측)."""
+
+
 def _probe(conn):
     """연결이 실제로 읽히는지 최소 확인(스키마 조회)."""
     conn.execute("PRAGMA query_only=1")
     conn.execute("SELECT count(*) FROM sqlite_master").fetchone()
     return True
+
+
+def _clean_wal(path):
+    """`-wal` 이 없거나 0바이트 = 체크포인트가 끝나 파일만으로 완전한 상태.
+
+    SQLite 는 마지막 연결이 정상 종료될 때 `-wal`/`-shm` 을 지운다. 그 상태에서는
+    immutable=1 이 읽지 못하는 프레임이 없으므로 값이 정확하다(2026-12-03 실측).
+    """
+    wal_p = Path(str(path) + "-wal")
+    try:
+        return (not wal_p.exists()) or wal_p.stat().st_size == 0
+    except OSError:
+        return False
+
+
+def open_ro_simple(path, timeout=5.0):
+    """`mode=ro` 단독 오픈 + **깨끗한 WAL 상태에서만** immutable 폴백 (2026-12-03 DOT01).
+
+    왜 필요한가: 예약 check 는 자기 `state/` 밖이 읽기전용이라 `-shm` 을 만들 수 없다. 1분봉
+    DB 가 WAL 이면 ① 수집기가 방금 끝나 `-wal`/`-shm` 이 지워진 상태(장 마감 후 100%, 장중
+    회차 사이 대부분)에서 `attempt to write a readonly database`, ② `-wal` 만 남은 크래시
+    상태에서 `unable to open database file` 로 **첫 조회**가 실패한다. connect() 는 지연 실행이라
+    예외가 connect() 가 아니라 첫 조회에서 나므로 여기서 바로 프로브한다.
+
+    · `-wal` 이 남아 있으면(크래시·미체크포인트) **폴백하지 않고 예외를 그대로 올린다**(fail-closed).
+      immutable=1 은 `-wal` 을 무시해 오래된 값을 읽기 때문이다 — 조용한 구값 사용 금지.
+    · 폴백으로 연 연결에는 `_wal_immutable_fallback = True` 를 붙여 호출자가 기록할 수 있게 한다.
+    """
+    path = Path(path)
+    conn = None
+    try:
+        conn = sqlite3.connect("file:%s?mode=ro" % path, uri=True, timeout=timeout,
+                               factory=_Conn)
+        _probe(conn)
+        return conn
+    except sqlite3.Error as exc:
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                pass
+        _low = str(exc).lower()
+        if ("unable to open" in _low or "readonly" in _low) and _clean_wal(path):
+            conn = sqlite3.connect("file:%s?mode=ro&immutable=1" % path, uri=True,
+                                   timeout=timeout, factory=_Conn)
+            _probe(conn)
+            conn._wal_immutable_fallback = True
+            return conn
+        raise
 
 
 def _snapshot(path, snap_dir):
@@ -129,7 +188,10 @@ def open_ro(path, *, timeout=3.0, retries=len(BACKOFF), snap_dir=None, health_pa
             # 읽기 전용 샌드박스(타 액션 state/)에서는 -shm 생성 불가로 unable to open 발생.
             # -wal 파일이 없거나 0바이트일 때만(체크포인트 완료 상태) immutable=1 로 안전하게 연다.
             wal_p = Path(str(path) + "-wal")
-            if "unable to open" in str(exc).lower() and (not wal_p.exists() or wal_p.stat().st_size == 0):
+            _low = str(exc).lower()
+            # `-shm` 생성 불가 오류가 'unable to open' 뿐 아니라 'attempt to write a readonly
+            # database' 로도 나온다(WAL DB, 정상 종료로 -wal 이 지워진 상태 = S3). 둘 다 본다.
+            if ("unable to open" in _low or "readonly" in _low) and (not wal_p.exists() or wal_p.stat().st_size == 0):
                 try:
                     conn = sqlite3.connect("file:%s?mode=ro&immutable=1" % path, uri=True, timeout=timeout)
                     _probe(conn)

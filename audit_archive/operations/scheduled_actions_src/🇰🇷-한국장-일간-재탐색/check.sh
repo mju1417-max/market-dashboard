@@ -53,7 +53,13 @@ if [ "$MIN" = "00" ]; then
 fi
 
 if [ "$RC" -eq 2 ]; then
-    echo "kr_daily_rerun: 같은 단계가 3회 연속 실패했습니다 — state/progress.json 의 last_error 확인" >&2
+    # 2026-12-03 DOT01: rc=2 는 두 가지다 — ①같은 단계 3회 연속 실패 ②1분봉 DB 워터마크 **읽기 실패**
+    #   (종전에는 DB 읽기 실패도 조용한 watermark_pending 으로 묻혔다). 사유를 구분해 남긴다.
+    ACTION=$(printf '%s' "$OUT" | sed -n 's/.*"action": *"\([^"]*\)".*/\1/p')
+    case "$ACTION" in
+        watermark_error) echo "kr_daily_rerun: 1분봉 DB 워터마크 읽기 실패(하루 1회 경보) — state/progress.json 의 watermark_error 확인" >&2 ;;
+        *) echo "kr_daily_rerun: 같은 단계가 3회 연속 실패했습니다 — state/progress.json 의 last_error 확인" >&2 ;;
+    esac
     exit 2
 fi
 exit 1

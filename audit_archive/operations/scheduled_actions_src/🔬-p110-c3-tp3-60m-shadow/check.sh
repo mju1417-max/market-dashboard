@@ -14,7 +14,7 @@ mkdir -p state
 if [ -f state/runner.err ] && [ "$(wc -c < state/runner.err)" -gt 1000000 ]; then
     tail -n 500 state/runner.err > state/runner.err.tmp 2>/dev/null && mv state/runner.err.tmp state/runner.err
 fi
-timeout 25 python3 runner/p110_c3_shadow.py tick --state state >> state/runner.err 2>&1
+timeout 45 python3 runner/p110_c3_shadow.py tick --state state >> state/runner.err 2>&1
 RC=$?
 if [ "$RC" -eq 0 ]; then
     # 판정 표본 성숙(1회) — 이때만 AI 실행을 연다.
