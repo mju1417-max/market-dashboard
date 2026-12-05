@@ -764,8 +764,11 @@ MICRO_INFO="skip"
 #   (P99/P100 체결강도가 끊긴다 — 18:33 회차 실측 tk0/100). 54 기준이면 35초에서도 19초가 남아
 #   호가+체결(15~16초)을 유지하고, 총 소요는 35 + 17 + 복제/TG ≈ 53초로 60초 상한에 7초 여유다.
 MICRO_ALLOW=$(( 54 - PH_COLLECT ))
+if [ -f "$CHECK_DIR/state/pending_report.json" ]; then
+    MICRO_ALLOW=$(( 48 - PH_COLLECT ))
+fi
 if [ "$MICRO_ALLOW" -gt 18 ]; then MICRO_ALLOW=18; fi
-if [ "$MICRO_ALLOW" -ge 17 ]; then MICRO_MODE="full"; elif [ "$MICRO_ALLOW" -ge 5 ]; then MICRO_MODE="quote"; else MICRO_MODE="none"; fi
+if [ "$MICRO_ALLOW" -ge 15 ]; then MICRO_MODE="full"; elif [ "$MICRO_ALLOW" -ge 5 ]; then MICRO_MODE="quote"; else MICRO_MODE="none"; fi
 # 꼬리가 긴 창(06:00 검수팩·08:30 아침)은 **호가·잔량만** 받는다 — 그 두 창은 꼬리가 21~25초라
 # 체결 13초까지 쓰면 보고가 잘린다(실측: 아침 24.46초). 호가는 1.5초라 어느 창에서도 남는다.
 case "$(TZ=Asia/Seoul date '+%H%M' 2>/dev/null)" in
@@ -773,7 +776,8 @@ case "$(TZ=Asia/Seoul date '+%H%M' 2>/dev/null)" in
         if [ "$MICRO_MODE" = "full" ]; then MICRO_MODE="quote"; fi ;;
 esac
 if [ "$MICRO_MODE" != "none" ]; then
-    MICRO_BUDGET=$(( MICRO_ALLOW - 1 ))
+    MICRO_BUDGET=$(( MICRO_ALLOW - 3 ))
+    if [ "$MICRO_BUDGET" -lt 2 ]; then MICRO_BUDGET=2; fi
     if [ "$MICRO_MODE" = "quote" ]; then
         MICRO_JSON=$(timeout -k 2 "$MICRO_ALLOW" python3 "$CHECK_DIR/micro_collect.py" \
             --state-dir "$CHECK_DIR/state" --budget-s "$MICRO_BUDGET" --skip-ticks --quiet 2>/dev/null) || true

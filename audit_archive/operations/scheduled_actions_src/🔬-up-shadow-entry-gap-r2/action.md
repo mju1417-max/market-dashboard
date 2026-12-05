@@ -4,6 +4,7 @@ kind: scheduled-action
 schedule:
   - repeat: interval
     every: "5m"
+paused: true
 flexible: true
 ---
 

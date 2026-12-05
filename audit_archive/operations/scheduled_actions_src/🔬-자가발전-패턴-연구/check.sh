@@ -8,14 +8,15 @@
 #     ② 하루 한 번 서명이 바뀐 회차는 적재(16초)+격자(21초)가 30~40초 예산을 넘겨 `budget_stop`.
 #   개편: 회차마다 **P108 엔진**(research/p108_engine.py)이 표본을 증분 적재하고, 데이터에서 역추출한
 #     조건 후보를 1~2 배치씩 실제로 평가한다(0원 파이썬). 세대교체(auto_researcher 272 격자)는
-#     회전 유지보수로 낮춰 4회차마다 한 번만 돌린다(고정비용 30초 때문에 매 회차에 넣으면 40초를 넘는다).
+#     회전 유지보수로 낮춰 6회차마다 한 번만 돌린다(고정비용 30초 때문에 매 회차에 넣으면 40초를 넘는다).
 #
 # 회차 구성
 #   · 일반 회차: P108 엔진(--budget 14, shell-budget 20 · timeout 21) → 운영 연결 한 단계(budget 10, timeout 26)
-#   · 적재 회차(P122, 이번 시장의 next_stage=rotate): P108 을 쉬고 rotate 에 budget 32 · timeout 42
+#   · 적재 회차(P122, 이번 시장의 next_stage=rotate): P108 은 **경량 8초**(바이낸스·Shadow 팔·지터 sleep 생략,
+#     budget 8 · shell-budget 11 · timeout 12)로 평가 배치를 돌리고 rotate 에 budget 32 · timeout 42 를 준다(2026-12-05 ⑤).
 #   · 따라잡기 회차(KR/US 패널 4시간↑ 또는 rotate 정체): P108 을 쉬고 rotate 에 budget 36 · timeout 44(연속 2회까지)
-#   · 유지보수 회차(1/4 또는 평가 대기): 세대교체 회전(--budget 26/34, timeout 38). P108 은 쉰다.
-#   셸 상한 60초 안에서 일반 46초·적재 42초·따라잡기 44초·유지보수 38초로 끝난다
+#   · 유지보수 회차(1/6 또는 평가 대기): 세대교체 회전(--budget 26/34, timeout 38). P108 은 쉰다.
+#   셸 상한 60초 안에서 일반 46초·적재 54초(경량 P108 12초 포함)·따라잡기 44초·유지보수 38초로 끝난다
 #   (2026-12-01 실측 일반 24~40초. P108 은 스스로 마감을 지켜 JSON 을 내고, 셸이 SIGKILL 하는 일은 없다).
 #   ※ 2026-12-01 수리: `timeout 18` + 엔진 마감이 import 시간만큼 어긋나 4회 연속 rc=124 였다.
 #     엔진이 `--shell-budget`(프로세스 시작 기준)으로 스스로 끝내고, 단계 우선순위를
@@ -129,7 +130,7 @@ try:
     last_m = float((st / ".p108_last_maint").read_text().strip() or 0)
 except Exception:
     last_m = 0
-maint = (n % 4 == 0) or (ep and (time.time() - last_m) > 1500)
+maint = (n % 6 == 0) or (ep and (time.time() - last_m) > 1500)
 if maint:
     try:
         (st / ".p108_last_maint").write_text(str(int(time.time())))
@@ -148,6 +149,9 @@ CATCHUP=0
 CATCHUP_INFO="-"
 ROT_BUDGET=0; ROT_TOTAL=0; ROT_TIMEOUT=0
 PROD_BUDGET=10; PROD_TIMEOUT=26
+# P108 예산 — 기본(일반 회차)은 종전값, 적재 회차는 경량(P108_LIGHT=1)으로 8초 평가만 한다.
+P108_BUDGET=14; P108_SHELL=20; P108_TIMEOUT=21; P108_BATCHES=2; P108_LIGHT=0
+#   적재 회차(rotate)는 P108_LIGHT=1 → budget 8 · shell-budget 11 · timeout 12 (2026-12-05 ⑤).
 
 # ── 적재 백로그 판정(읽기 전용, AI 0원) — 2026-11-30 P122 수리
 #   `next_stage=rotate` 가 `ingest_partial` 때문에 고정되면 Shadow 스캔·라벨·평가가 멈춘다.
@@ -213,9 +217,15 @@ elif [ "$CATCHUP" = "1" ]; then
     ROT_SKIP=1
     PROD_BUDGET=36; PROD_TIMEOUT=44
 elif [ "$ROTATE_ROUND" = "1" ]; then
-    # 적재 회차(P122) — 이번 시장의 다음 단계가 rotate 다. P108 을 쉬고 적재에 32초를 준다.
+    # 적재 회차(P122) — 이번 시장의 다음 단계가 rotate 다. 적재에 32초를 주되,
+    #   2026-12-05 ⑤ 조정: P108 을 통째로 쉬지 않고 **경량 8초 예산**으로 평가 배치를 돌린다.
+    #   (24시간 94회차 중 P108 실행 39회·평가 1건 이상 4회였고 rotate skip 이 20회였다.)
+    #   실측 12-05: budget 4 → `tested=0`(2.9초, import+적재로 종료) · budget 6~10 → 탑재 상태에 따라
+    #   tested 16~32(6.6~10.8초) 혹은 0(임포트가 길면 `ingest_only`) · 격리 콜드 측정은 budget 8에서 tested 32.
+    #   그래서 8초 + shell-budget 11을 준다. 지터 sleep·바이낸스·Shadow 팔은 이 회차에서 생략한다.
     #   rotate 예산 32 → generation_rotation 총예산 34 · 엔진 예산 ≈ 27초(UP 유지보수와 같은 수준).
-    P108_SKIP=1
+    P108_LIGHT=1
+    P108_BUDGET=8; P108_SHELL=11; P108_TIMEOUT=12; P108_BATCHES=1
     ROT_SKIP=1
     PROD_BUDGET=32; PROD_TIMEOUT=42
 else
@@ -228,26 +238,32 @@ else
 fi
 
 # ── ① P108 자가발전 엔진 (0원 파이썬) — 표본 증분 적재 + 데이터 역추출 후보 1~2배치 평가
+#   2026-12-05 ⑤ 조정: 적재 회차(rotate)도 P108 을 완전히 쉬지 않고 **경량 8초**(P108_LIGHT=1)로 돌린다.
+#     그 회차는 지터 sleep·바이낸스 선행 수집(최대 4초)·Shadow 팔(6초)을 생략하고 셸 예산 11초·timeout 12초로 돈다.
+#     일반 회차는 종전 그대로(--budget 14 · shell-budget 20 · timeout 21)다.
+#     (실측 12-05: budget 4→tested 0 · 6~10→16~32 또는 0 · 격리 콜드 8→32. 임포트 시간이 결과를 가른다.)
 if [ "$P108_SKIP" = "1" ]; then
     if [ "$CATCHUP" = "1" ]; then
         P108_LINE="p108=skipped(catchup)"
-    elif [ "$ROTATE_ROUND" = "1" ]; then
-        P108_LINE="p108=skipped(ingest-round)"
     else
         P108_LINE="p108=skipped(maint)"
     fi
 else
     _sec=$(date +%S 2>/dev/null || echo 0)
     _sec=${_sec#0}
-    sleep "$(( ${_sec:-0} % 3 ))" 2>/dev/null || true
-    # ①-0 외부 선행 재료(바이낸스 1분봉) — 회차마다 20종목씩 순환 수집(실패해도 조용히 계속)
-    #   2026-12-01 수리: 예산 4초·셸 6초에서는 마지막 커밋/집계가 끝나기 전에 잘려 stdout 이 비었고
-    #   (`bn=cut`), 회차마다 6초를 그냥 버렸다. 내부 워치독(SIGALRM)이 예산+1.2초에 JSON 을
-    #   반드시 내고, 셸 timeout 은 4초. 실측 2~3초·JSON 보장(단, 예약 샌드박스에서는 바깥 네트워크가
-    #   막혀 DNS 에서 멈추면 4초에 잘리고 `bn=cut` 으로 남는다 — 엔진은 기존 바이낸스 봉을 그대로 읽는다).
-    BN_OUT=$(timeout 4 python3 "$WS/research/p108_binance_feed.py" --state "$STATE" \
-        --budget 1.2 --symbols 20 --quiet 2>>"$STATE/p108_err.log")
-    BN_LINE=$(printf '%s' "$BN_OUT" | python3 -c '
+    if [ "$P108_LIGHT" = "1" ]; then
+        # 경량 회차는 지터 sleep(0~2초)·바이낸스 1분봉 수집(최대 4초)을 생략한다 — rotate 적재 몫을 지키기 위해서다.
+        BN_LINE="bn=skip(light)"
+    else
+        sleep "$(( ${_sec:-0} % 3 ))" 2>/dev/null || true
+        # ①-0 외부 선행 재료(바이낸스 1분봉) — 회차마다 20종목씩 순환 수집(실패해도 조용히 계속)
+        #   2026-12-01 수리: 예산 4초·셸 6초에서는 마지막 커밋/집계가 끝나기 전에 잘려 stdout 이 비었고
+        #   (`bn=cut`), 회차마다 6초를 그냥 버렸다. 내부 워치독(SIGALRM)이 예산+1.2초에 JSON 을
+        #   반드시 내고, 셸 timeout 은 4초. 실측 2~3초·JSON 보장(단, 예약 샌드박스에서는 바깥 네트워크가
+        #   막혀 DNS 에서 멈추면 4초에 잘리고 `bn=cut` 으로 남는다 — 엔진은 기존 바이낸스 봉을 그대로 읽는다).
+        BN_OUT=$(timeout 4 python3 "$WS/research/p108_binance_feed.py" --state "$STATE" \
+            --budget 1.2 --symbols 20 --quiet 2>>"$STATE/p108_err.log")
+        BN_LINE=$(printf '%s' "$BN_OUT" | python3 -c '
 import sys, json
 raw = sys.stdin.read().strip()
 try:
@@ -255,11 +271,13 @@ try:
 except Exception:
     d = {}
 d = d or {}
-print("bn=%s/%s%s" % (d.get("markets"), d.get("rows_total"), ("!" + str(d.get("error"))[:40] if d.get("error") else ""))
+print("bn=%s/%s%s" % (d.get("markets"), d.get("rows_total"), ("!" + str(d.get("error"))[:40] if d.get("error") else "")))
 ' 2>/dev/null)
-    if [ -z "$BN_LINE" ]; then BN_LINE="bn=cut"; fi
-    P108_OUT=$(timeout -s ABRT -k 3 21 python3 "$WS/research/p108_engine.py" --state "$STATE" \
-        --ledger "$LEDGER" --budget 14 --batch 16 --batches 2 --quiet --shell-budget 20 \
+        if [ -z "$BN_LINE" ]; then BN_LINE="bn=cut"; fi
+    fi
+    P108_OUT=$(timeout -s ABRT -k 3 "$P108_TIMEOUT" python3 "$WS/research/p108_engine.py" --state "$STATE" \
+        --ledger "$LEDGER" --budget "$P108_BUDGET" --batch 16 --batches "$P108_BATCHES" --quiet \
+        --shell-budget "$P108_SHELL" \
         2>>"$STATE/p108_err.log")
     P108_RC=$?
     if [ -z "$P108_OUT" ]; then
@@ -282,12 +300,16 @@ print("p108=st=%s tested=%s(new=%s,ref=%s) pass=%s watch=%s w=%s rows=%s ev=%s i
 ' 2>/dev/null)
         if [ -z "$P108_LINE" ]; then P108_LINE="p108=parse-error(rc=$P108_RC)"; fi
     fi
+    [ "$P108_LIGHT" = "1" ] && P108_LINE="$P108_LINE light8s"
     printf '%s' "$P108_OUT" > "$STATE/.p108_last.json" 2>/dev/null || true
-    # ①-b P108 동결 5공식(A~E) 비거래 Shadow — **새 예약 슬롯 없이** 같은 회차 안에서 관측만 기록한다.
-    #   실주문·추천·예산집행 경로 없음(live_enabled=false). 실패해도 P108 회차를 죽이지 않는다.
-    SA_OUT=$(timeout 6 python3 "$WS/research/p108_shadow_arms.py" --state "$STATE" --budget 4 --quiet \
-        2>>"$STATE/p108_err.log")
-    SA_LINE=$(printf '%s' "$SA_OUT" | python3 -c '
+    if [ "$P108_LIGHT" = "1" ]; then
+        P108_LINE="$P108_LINE sa=skip(light)"
+    else
+        # ①-b P108 동결 5공식(A~E) 비거래 Shadow — **새 예약 슬롯 없이** 같은 회차 안에서 관측만 기록한다.
+        #   실주문·추천·예산집행 경로 없음(live_enabled=false). 실패해도 P108 회차를 죽이지 않는다.
+        SA_OUT=$(timeout 6 python3 "$WS/research/p108_shadow_arms.py" --state "$STATE" --budget 4 --quiet \
+            2>>"$STATE/p108_err.log")
+        SA_LINE=$(printf '%s' "$SA_OUT" | python3 -c '
 import sys, json
 raw = sys.stdin.read().strip()
 try:
@@ -297,34 +319,44 @@ except Exception:
 d = d or {}
 print("sa=%s/f%s" % (d.get("status", "-"), d.get("fwd", "-")))
 ' 2>/dev/null)
-    if [ -n "$SA_LINE" ]; then P108_LINE="$P108_LINE $SA_LINE"; fi
+        if [ -n "$SA_LINE" ]; then P108_LINE="$P108_LINE $SA_LINE"; fi
+    fi
 fi
 
 # ── ② 운영 연결 자기발전: KR·US 세대교체 + 진짜 미래 Shadow 한 단계(UP→KR→US 순환, 1시장)
 #   셸 timeout > 내부 예산+2초 여유가 되게 둔다(작으면 rotate 가 중간에 SIGKILL 되어 JSON 이 사라진다).
 #   P122: 따라잡기 회차는 커서 시장이 아니라 **백로그가 가장 큰 시장**을 직결로 돌린다.
 #   (커서가 US 인 15분 동안 KR 적재는 아무 진전도 없었다 — 그동안 시장은 계속 러를 끼고 있었다.)
+PROD_TRACE_ENV=""
 if [ "$ROT_SKIP" = "1" ]; then
     case "$CATCHUP" in
         1) case "$CU_MKT" in
                KR|US) PROD_ARGS="--stage rotate --market $CU_MKT" ;;
+               # UP 만 추적 해제(2026-12-04 B 배포). KR/US 는 기본값(추적 유지) 그대로 — 시장이
+               # 확정된 경우에만 env 를 붙인다. `--stage next` 는 시장이 check.sh 밖에서 정해지므로 붙이지 않는다.
+               UP) PROD_ARGS="--stage rotate --market UP"; PROD_TRACE_ENV="AR_TRACE_ALLOC=0" ;;
                *) PROD_ARGS="--stage next" ;;
            esac ;;
         *) PROD_ARGS="--stage next" ;;
     esac
-    PROD_OUT=$(timeout "$PROD_TIMEOUT" python3 "$WS/research/production_connected.py" $PROD_ARGS \
+    PROD_OUT=$(env $PROD_TRACE_ENV timeout "$PROD_TIMEOUT" python3 "$WS/research/production_connected.py" $PROD_ARGS \
         --db "$LEDGER" --budget "$PROD_BUDGET" --quiet 2>>"$STATE/auto_researcher_err.log")
     printf '%s' "$PROD_OUT" > "$STATE/.prod_last.json" 2>/dev/null || true
 fi
 
 # ── ③ 유지보수 회차: 세대교체 회전(auto_researcher 272 격자 + 원장 단계)
+#   2026-12-04 B 배포: 이 회차는 **UP 전용**(--market upbit)이므로 여기서만 `AR_TRACE_ALLOC=0` 을 넘긴다.
+#     근거·실측: research/ingest_budget_eval/INGEST_B_DEPLOY_20261204.md
+#     되돌리기 ① 이 줄의 `AR_TRACE_ALLOC=0 ` 접두만 지우면 추적 복귀(코드 기본값 1).
+#     되돌리기 ② 코드 자체 원복: `research/.bak_auto_researcher_pre_b_20261204.py` → `research/auto_researcher.py`.
+#     KR/US 는 이 env 를 받지 않는다(파일 기본값 AR_TRACE_ALLOC=1 = 추적 유지).
 if [ "$ROT_SKIP" = "1" ]; then
     OUT=""
     RC=0
     ROT_NOTE="rot=skipped(p108-round)"
     : > "$STATE/.rot_skipped_ts" 2>/dev/null || true
 else
-    OUT=$(timeout "$ROT_TIMEOUT" python3 "$WS/research/generation_rotation.py" --market upbit \
+    OUT=$(AR_TRACE_ALLOC=0 timeout "$ROT_TIMEOUT" python3 "$WS/research/generation_rotation.py" --market upbit \
             --budget "$ROT_BUDGET" --total-budget "$ROT_TOTAL" --state-dir "$STATE" \
             --run-origin "$ORIGIN" --origin-evidence "$OEVID" \
             --db "$LEDGER" --quiet 2>>"$STATE/auto_researcher_err.log")
@@ -337,7 +369,7 @@ fi
 #   엔진은 3시장을 순환 진화하고, 명예의 전당 후보를 OOS 팩으로 채점해 승격 원장(state/p123/promoted.jsonl)에 남긴다.
 P123_LINE="p123=-"
 P123_DIR="$STATE/p123"
-if [ "$P108_SKIP" = "0" ] && [ "$ROT_SKIP" = "1" ]; then
+if [ "$P108_SKIP" = "0" ] && [ "$ROT_SKIP" = "1" ] && [ "$P108_LIGHT" = "0" ]; then
     _n2=$(date +%s 2>/dev/null || echo 0)
     _el=$((_n2 - T0))
     [ "$_el" -lt 0 ] && _el=0

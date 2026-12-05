@@ -1,0 +1,134 @@
+{
+ "kind": "validation_report",
+ "id": "ROT_OPT_V2_KR_SCAN_MONITOR_20261205",
+ "created_at_kst": "2026-12-05T02:10:00+09:00",
+ "directives": [
+  "GPT-PICKLE-MIDDAY-DECISIONS-20261204-01",
+  "GPT-PICKLE-COVERAGE-PRIORITY-20261204-01",
+  "GPT-PICKLE-REGIME-AND-EXECUTION-20261204-01"
+ ],
+ "scope": {
+  "workdir": "research/rot_opt_v2_isolated/",
+  "operating_code_changed": false,
+  "operating_db_written": false,
+  "schedules_changed": false,
+  "live_trading_or_promotion": false,
+  "measurement_window_kst": "2026-12-05 01:30~02:05",
+  "host_load_note": "운영 회전·수집과 동시 실행 — 같은 쿼리가 0.02~19초로 변동"
+ },
+ "rot_opt_v2": {
+  "problem_v1": "preserve_cache TTL 600초 동안 컷오프 이하 삭제를 못 봄(blind window)",
+  "counterexample_delete_row": {
+   "dataset": "research/rotation_opt_eval/bench/ledger_copy.db 사본(UP 229,290행)",
+   "v1_ttl_cache": {"ok": true, "cached": true, "sec": 0.01},
+   "v2_evidence": {"ok": false, "reason": "row_count_decreased", "rows_after": 229289, "sec": 1.30}
+  },
+  "counterexample_modify_value": {"v2_ok": false, "reason": "content_changed", "sec": 1.71, "digest": "now"},
+  "evidence": ["file epoch(dev/ino)", "size", "mtime_ns/ctime_ns", "sqlite header(change_counter/page_count/freelist/schema_cookie)+wal header(salt/checkpoint_seq)", "content(count/sum(bar_ts)/min/max + sample300 + periodic value sums)"],
+  "invalidation_latency": {
+   "append": "0 회차(추가 허용)",
+   "delete": "0 회차",
+   "truncate": "0 회차",
+   "key_change": "0 회차",
+   "value_change_outside_sample": "<=2 회차(<=1시간, 30분 주기)",
+   "file_replace": "0 회차(내용 동일하면 ok)",
+   "restart": "0 회차(디스크 증거 재판정)"
+  },
+  "tests": {"suite": "test_preserve_v2.py", "passed": 23, "failed": 0},
+  "cost_on_ledger_copy": {
+   "v1_off_total_s": [4.9, 7.8],
+   "v1_ttl_hit_s": [0.007, 0.01],
+   "v2_cold_s": [3.3, 9.4],
+   "v2_after_round_write_s": [0.24, 2.0],
+   "v2_cache_hit_s": [0.005, 0.01],
+   "archive_bounded_s": [0.02, 0.1],
+   "archive_unbounded_s": [3.5, 6.4],
+   "digest_budget_s": 3.0,
+   "digest_every_rounds": 2
+  },
+  "round_total_with_engine_stub_4_46s": {"v1_off": [11.0, 11.7], "v1_ttl": [6.3, 7.1], "v2": [13.0, 15.4]},
+  "round_total_with_engine_stub_21_8s": {"v1_off": [33.7, 36.7], "v1_ttl": [24.4, 30.7], "v2": [38.2, 40.9], "note": "호스트 부하로 세 변형 모두 악화, V2 는 값 감사 1.2~3.0초 추가"},
+  "integration_diff": "research/rot_opt_v2_isolated/preserve_v2.diff (138 lines)",
+  "rollback": "ROT_OPT=preserve_cache=0 (코드 분기 없음)",
+  "residual_risks": ["값 변형 탐지 최대 2회차", "합계 기반 digest 의 이론적 충돌", "부하 시 값 감사 deferred 반복"]
+ },
+ "kr_scan": {
+  "date": "2026-12-04",
+  "session_kst": "09:00-15:31",
+  "completed_symbols": 659,
+  "fetch_log_symbols": 3236,
+  "coverage_vs_fetchlog_pct": 20.36,
+  "target": 3160,
+  "coverage_vs_target_pct": 20.85,
+  "universe": 3165,
+  "listed_raw": 4328,
+  "excluded": {"total": 1163, "non_code": 440, "price_under_1000": 139, "etf_etn_spac_pref": 584},
+  "quarantined": 5,
+  "arithmetic": "4,328 - 1,163 - 5 = 3,160 (target)",
+  "fetch_log_excess_over_target": 76,
+  "name_excluded_in_fetch_log": {"count": 33, "examples": ["000155.KS 두산우", "005387.KS 현대차2우B", "412570.KS TIGER 2차전지TOP10레버리지"]},
+  "quarantine_symbols": ["066410.KQ", "121800.KQ", "214610.KQ", "265690.KS", "377460.KQ"],
+  "stale_symbols_no_bar_since_session": 2484,
+  "effective_denominator": 3122,
+  "coverage_vs_effective_pct": 21.1,
+  "round": {"at": "2026-12-04T15:45:42+09:00", "visited": 8, "rotation_s": 36.0, "per_symbol_s": 4.5,
+            "universe_build_s": 6.21, "naver_realtime_s": 7.39, "commit_wait_s": 1.16,
+            "elapsed_s": 49.7, "budget_s": 42.0, "shell_cap_s": 60},
+  "capacity": {"symbols_per_round": 8, "rounds_needed": 395, "session_rounds_5min": 78,
+               "max_daily_symbols": 624, "max_daily_pct": 19.7, "observed": 659},
+  "ledger_visits_in_session": 529,
+  "visits_per_hour": {"09": 123, "10": 98, "11": 80, "12": 63, "13": 68, "14": 60, "15": 37},
+  "metric_mismatch": {"collector_completed_today": 550, "bars_based": 659, "diff": 109, "diff_pct": 19.8},
+  "subset_warning": {"kr_1h_shadow_universe": 281, "share_of_market_pct": 8.9}
+ },
+ "prereg_kr": {
+  "prod_id": "P_PREREG_KR",
+  "status": "watching",
+  "scan_universe": 60,
+  "universe_cache": "state/universe_cache/universe_KR_150_20261120.json (150 → top 60)",
+  "market_coverage_pct": 1.9,
+  "symbol_cursor": 0,
+  "cursor_wrap": "(0+60) % 60 = 0 매 회차",
+  "scan_runs_total": 35,
+  "runs_by_day": {"2026-12-01": 4, "2026-12-02": 2, "2026-12-03": 4, "2026-12-04": 2},
+  "gaps_hours_recent": [1.4, 2.69, 15.01, 12.0, 6.57, 6.0, 9.5, 6.76, 7.0, 17.75],
+  "max_gap_hours": 96.43,
+  "last_scan_kst": "2026-12-04T23:46:21+09:00",
+  "signals_total": 15,
+  "last_eval": {"n_labelled": 15, "tp": 1, "precision": 0.0667, "net_mean": -0.3092, "status": "watching"},
+  "gpt_premise_correction": "60종목/회·3,218 유니버스·54회 필요는 성립하지 않음 — 스캔 유니버스가 60 고정이고 커서가 그 안에서 순환"
+ },
+ "monitor_cache": {
+  "mechanism": "check.sh ⓪: cache_age>=900s → timeout 18 monitor_research --refresh; 게시 TTL 1200s",
+  "incident_12_04": ["15:38:47 cache=1236s research=124 scanrc=124 round=54s",
+                     "15:43:27 cache=35s (성공)",
+                     "15:58:49 cache=957s research=124 round=41s",
+                     "16:03:53 cache=1261s research=124 round=39s (GPT 관측)",
+                     "23:43:53 cache=964s research=124 round=48s",
+                     "23:49:02 cache=1273s research=124 round=41s",
+                     "23:53:11 cache=17s (회복)"],
+  "timeout_rate": {"12-04": "29/224 (12.9%)", "12-05": "4/23 (17.4%)"},
+  "build_profile_warm_s": {"total": 6.31, "db_facts": 4.33, "candle_window_minmax": 3.397, "us_research": 4.029, "up_research": 1.27, "kr_research": 0.955, "sqlite_execute": 5.531},
+  "query_costs_s": {"us_minmax_uncapped": 19.48, "us_per_key_probe_1400": 5.5, "kr_per_key_probe_3236": 0.64, "kr_held_bars": 0.18},
+  "root_cause": "US MIN/MAX(ts_utc) 단일 쿼리 19.48초 > 18초 상한. 3초 예산 절단 + US probe 5.5초 + 나머지 4~6초가 겹치면 초과",
+  "publishing_behavior": "직전 정상 캐시를 나이·실패 사유와 함께 게시(엔진 정지와 구분). 단 TTL 1200초 초과 회차는 규칙 위반 상태"
+ },
+ "incidents_observed": [
+  {"kind": "heartbeat_gap", "window": "2026-12-04 16:04 ~ 21:0x", "duration_hours": 4.5,
+   "evidence": "heartbeat 224회(시간당 12회) 중 16시 1회·21시 7회", "cause": "미확인"},
+  {"kind": "scan_light_timeout", "count_12_04": 7, "note": "scan_coverage --light timeout 26초 초과(rc=124)"}
+ ],
+ "requests_for_user": [
+  {"id": "Q1", "subject": "ROT_OPT V2 운영 반영", "options": ["V2 그대로", "preserve_cache만 V2", "보류"], "recommend": "V2 그대로"},
+  {"id": "Q2", "subject": "KR 스캔 처리량", "options": ["예산 42→55초", "3분 회차", "백그라운드 상시 스캔", "대상 축소+표기", "현행+상한 명시"], "recommend": "백그라운드 상시 스캔 + 예산 상향"},
+  {"id": "Q3", "subject": "P_PREREG_KR 유니버스", "options": ["150 전체", "300", "시장 전체 순환(회당 60·커서 전진)"], "recommend": "시장 전체 순환 + 관측 유지 여부 결정"},
+  {"id": "Q4", "subject": "monitor 갱신 예산", "options": ["timeout 25초", "candle_window TTL 3600 + 결과 고정", "refresh 별도 회차"], "recommend": "candle_window 캐시 강화 + timeout 25초"},
+  {"id": "Q5", "subject": "12-04 4.5시간 회차 공백 원인", "options": ["사용량 소진", "재시작", "예약 상한", "기타"], "recommend": "원인 확인 후 재발 방지"}
+ ],
+ "artifacts": {
+  "report_md": "research/reports/rot_opt_v2_kr_scan_monitor_20261205.md",
+  "report_json": "research/evaluation_summaries/rot_opt_v2_kr_scan_monitor_20261205.json",
+  "workdir": "research/rot_opt_v2_isolated/",
+  "files": ["preserve_evidence_v2.py", "test_preserve_v2.py", "bench_preserve_v2.py", "bench_round_v2.py", "generation_rotation_v2.py", "preserve_v2.diff", "bench/preserve_ab_final.json", "bench/kr_scan_facts.json", "bench/prereg_kr_facts.json", "bench/monitor_facts.json"]
+ }
+}

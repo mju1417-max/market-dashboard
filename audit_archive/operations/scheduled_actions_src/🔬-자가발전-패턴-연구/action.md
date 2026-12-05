@@ -23,7 +23,7 @@ schedule:
 
 개편 후 이 액션의 주인공은 **P108 엔진**(`research/p108_engine.py`)이다. 회차마다 표본을 증분 적재하고
 데이터 역추출 후보를 **1~2 배치 실제로 평가**한다. 세대교체 회전(`auto_researcher` 272 격자)은 고정비용이
-30초라 매 회차에 넣을 수 없어 **4회차마다 한 번** 유지보수로 돌린다.
+30초라 매 회차에 넣을 수 없어 **6회차마다 한 번** 유지보수로 돌린다(2026-12-05 4→6회 완화).
 
 ## 2026-12-01 P108 회차 예산 수리 — `p108=no-json(rc=124)` 4회 연속
 
@@ -127,12 +127,21 @@ P108 유망공식 A~E 를 **spec hash 로 동결**하고, 일반 회차마다 `r
 
 ## 회차 구성 (`check.sh`, 항상 `exit 1` quiet)
 
+> **2026-12-05 변경(⑤ 회차 배분)**: 유지보수 주기 **4 → 6회**, 적재(rotate) 회차에서도 P108 을
+> **경량 8초**(`--budget 8 / shell-budget 11 / timeout 12`, 지터 sleep·바이낸스·Shadow 팔·P123 생략)로 돌려
+> 평가가 아예 없는 회차를 줄였다. 근거 실측: budget 4는 import+적재로 끝나 `tested=0`(2.9초),
+> budget 8은 `tested=16`(7.9초, 지터 sleep 생략 시 9.6초 wall), 격리 콜드 측정도 budget 8에서 `tested=32`.
+> rotate 예산 32초는 그대로다.
+> 엔진도 같은 날 **p108/1.5.0**(증분 창 캐시 `state/p108_wcache_m1.pkl` + 평가 우선)으로 교체됐다
+> — 창 적재 2.7~4.2초 → 0.83~1.49초, 증분/전량 패리티 불일치 0셀(12-05 21:35 실측).
+> 되돌리기: `research/.bak_check_sh_pre_p108v15_20261205.sh`, `research/.bak_p108_engine_pre_v15_20261205.py`.
+
 | 회차 | 무엇을 하나 | 예산 |
 | --- | --- | --- |
 | 일반(대부분) | `research/p108_engine.py --budget 14 / timeout 20` → **동결 5공식 Shadow**(`p108_shadow_arms.py`, budget 4 / timeout 6) → 운영 연결 한 단계(`production_connected`, budget 10 / timeout 26) → **P123 기호 회귀 증분 진화**(budget ≤12 / timeout 예산+3) | ≤ 45초 |
-| 적재(이번 시장 `next_stage=rotate`) | P108 을 쉬고 rotate 에 **budget 32 / timeout 42** (2026-11-30 P122) | ≤ 42초 |
+| 적재(이번 시장 `next_stage=rotate`) | **경량 P108**(`--budget 8 / shell-budget 11 / timeout 12`, 지터 sleep·바이낸스·Shadow 팔 생략 · 2026-12-05 ⑤) → rotate **budget 32 / timeout 42** (2026-11-30 P122) | ≤ 54초 |
 | 따라잡기(백로그 또는 회전 정체) | **백로그가 가장 큰 시장**을 `--stage rotate --market` 으로 직결, **budget 36 / timeout 44** | ≤ 44초 |
-| 유지보수(1/4 또는 회전 평가 대기) | 세대교체 회전 `generation_rotation.py --budget 26/34` (P108 은 쉼) | ≤ 38초 |
+| 유지보수(1/6 또는 회전 평가 대기) | 세대교체 회전 `generation_rotation.py --budget 26/34` (P108 은 쉼) | ≤ 38초 |
 
 ## 2026-12-01 P123 — 기호 회귀(GP) 자가발전 편입 (12초/회 · 3시장 순환)
 

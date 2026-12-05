@@ -312,7 +312,12 @@ def _candle_window(conn, mkt):
     t0 = time.monotonic()
     try:
         conn.set_progress_handler(_ph, 20000)
-        mn, mx = conn.execute("SELECT MIN(ts_utc), MAX(ts_utc) FROM candles_1m").fetchone()
+        # 2026-12-05: MIN/MAX 를 **한 질의로 묶으면** SQLite 가 단일 집계로 계획해
+        #   `SCAN candles_1m USING COVERING INDEX`(전 구간) 로 떨어진다 — 인덱스가 있어도
+        #   실측 US 12.57초(구 19.48초)·KR 4.53초. 둘을 나누면 각각 인덱스 양 끝 seek 이라
+        #   US 0.003/0.004초·KR 0.008/0.006초(3,000배 이상). 같은 값, 같은 읽기 전용 상한.
+        mn = conn.execute("SELECT MIN(ts_utc) FROM candles_1m").fetchone()[0]
+        mx = conn.execute("SELECT MAX(ts_utc) FROM candles_1m").fetchone()[0]
     except sqlite3.OperationalError as exc:
         mess = str(exc)
         base = {"candle_window_method": ("stale_cache" if rec.get("last") is not None else "unmeasured"),
@@ -1225,9 +1230,13 @@ def ledger_connect():
     try:
         snap = _make_snapshot(UP_LEDGER)
         conn = _open_ro_probe(snap["db"])
+        # 2026-12-05 정정: 사본의 나이는 '사본을 뜬 뒤 흐른 시간'(항상 0)이 아니라
+        #   원장이 마지막으로 쓰인 뒤 흐른 시간이다. 0.0 을 그대로 두면 소비자가 이를
+        #   '살아있는 원장 직접 조회'로 읽는다(15:49 error 14 · snapshot_copy · data_age 0.0 사례).
+        _copy_age = (info.get("ledger_mtime_age_sec") or 0.0) + (time.monotonic() - t0)
         info.update(mode="snapshot_copy", query_status="snapshot",
                     snapshot_at=iso(_dt(snap["at"])), snapshot_gen=snap["gen"],
-                    data_age_sec=round(max(0.0, time.time() - snap["at"]), 1),
+                    data_age_sec=round(max(0.0, _copy_age), 1),
                     snapshot_ms=int((time.monotonic() - t_snap) * 1000),
                     waited_ms=int((time.monotonic() - t0) * 1000))
         _LEDGER_CACHE[key] = (conn, info)
@@ -1255,6 +1264,21 @@ def ledger_close():
         except Exception:
             pass
         _LEDGER_CACHE.pop(key, None)
+
+
+def _metrics_source(led: dict) -> str:
+    """원장 지표의 출처 — 'live' 는 직접(mode=ro) 읽었을 때만이다.
+
+    2026-12-05 정정: 예전에는 data_age_sec==0.0 을 live 로 판정했다. 그런데
+    snapshot_copy 의 나이는 사본을 뜬 시각 기준이라 항상 0.0 으로 반올림돼,
+    error 14 로 사본을 읽은 회차까지 live 로 게시됐다(당일 93/100).
+    """
+    mode = (led or {}).get("mode")
+    if mode == "ro":
+        return "live"
+    if mode in ("snapshot_copy", "snapshot_cache"):
+        return "snapshot"
+    return "unknown"
 
 
 def ledger_query_state(mkt, led, override=None):
@@ -1533,8 +1557,9 @@ def shadow_block(mkt):
             out[_k] = None
     else:
         # 정상 경로 — 이 시장의 last_good 를 시각과 함께 남긴다(다음 실패 때 인용 근거).
-        out["shadow_metrics_source"] = ("live" if led.get("data_age_sec") in (0, 0.0)
-                                        else "snapshot")
+        # 2026-12-05 정정: 'live' 판정은 나이(0.0)가 아니라 읽은 경로(mode)로 한다.
+        #   snapshot_copy 도 data_age 가 0.0 으로 반올림돼 'live'로 표기되던 오표기(93/100).
+        out["shadow_metrics_source"] = _metrics_source(led)
         ledger_note_good(mkt, out)          # 먼저 기록하고, 그 시각을 상태에 함께 싣는다
         out["shadow_query"] = ledger_query_state(mkt, led)
     return out
@@ -2226,7 +2251,8 @@ def _cache_state(doc: dict) -> dict:
                                      for k, m in mm.items()},
         "shadow_query_status_by_market": {k: (m.get("shadow_query_status") if isinstance(m, dict) else None)
                                           for k, m in mm.items()},
-        "note": ("shadow_metrics_source: live=살아있는 원장 직접 · snapshot=방금 만든 일관 사본 · "
+        "note": ("shadow_metrics_source: live=살아있는 원장 직접(mode=ro) · snapshot=일관 사본(나이는 "
+                 "ledger_read.data_age_sec=원장 mtime 기준) · "
                  "unavailable=조회 실패(현재값 null, shadow_last_good 에 직전 정상값·나이). "
                  "이 블록이 '지금 값'과 '직전 정상값'을 구분하는 유일한 신호다."),
     }

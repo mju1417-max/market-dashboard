@@ -55,7 +55,7 @@ def fail(name, msg):
 
 
 # ── 합성 원천 DB ────────────────────────────────────────────────────────────
-def build_bars_db(path, market="KRW-TST", n_bars=420, end_ago_min=200, receipt_delay_s=6):
+def build_bars_db(path, market="KRW-TST", n_bars=420, end_ago_min=10, receipt_delay_s=6):
     """1분봉 n개 + 수신기록. 봉 간격 60초, 결번 없음. 가격은 완만한 상승 + 잡음."""
     if os.path.exists(path):
         os.remove(path)
@@ -136,8 +136,14 @@ def test_full_cursor_deadlock(ledger_path, bars_path):
         E.meta_set(c, "last_full_load", "0")      # 24시간 넘게 지난 상태
         c.commit()
         before = float(E.meta_get(c, "last_full_load", 0) or 0)
-        st = E.build_samples(c, E.Path(bars_path), None, 10, rebuild=False,
-                             budget_end=time.monotonic() + 20.0, hfidx=None)
+        # 2-lane(2026-12-05): full 주기는 backfill lane 의 독립 frontier 가 닫는다. 한 회차에
+        #   종목당 1청크(2일)만 내려가므로 창(10일)을 닫으려면 여러 회차가 필요하다.
+        st = None
+        for _ in range(12):
+            st = E.build_samples(c, E.Path(bars_path), None, 10, rebuild=False,
+                                 budget_end=time.monotonic() + 20.0, hfidx=None)
+            if st.get("full_cycle_done"):
+                break
         after = float(E.meta_get(c, "last_full_load", 0) or 0)
         cur = E.meta_get(c, "full_cursor", "")
         n = c.execute("select count(*) from p108_samples").fetchone()[0]
@@ -163,15 +169,15 @@ def test_budget_stop_partial(bars_path):
         c.commit()
         conn_bars = sqlite3.connect(bars_path)
         t0 = time.monotonic()
-        bars, rec, hit = E._read_bars_chunked(conn_bars, ["KRW-TST"], "2020-01-01T00:00:00",
-                                              int(time.time()) - 64 * 86400,
-                                              budget_end=time.monotonic() - 1.0)
+        bars, rec, hit, _done = E._read_bars_chunked(conn_bars, ["KRW-TST"], "2020-01-01T00:00:00",
+                                                    int(time.time()) - 64 * 86400,
+                                                    budget_end=time.monotonic() - 1.0)
         conn_bars.close()
         sec = round(time.monotonic() - t0, 3)
         # 정상 예산이면 읽는다(인덱스 경로).
         conn_bars = sqlite3.connect(bars_path)
-        bars2, rec2, hit2 = E._read_bars_chunked(conn_bars, ["KRW-TST"], "2020-01-01T00:00:00",
-                                                 int(time.time()) - 64 * 86400)
+        bars2, rec2, hit2, _done2 = E._read_bars_chunked(conn_bars, ["KRW-TST"], "2020-01-01T00:00:00",
+                                                       int(time.time()) - 64 * 86400)
         conn_bars.close()
         if hit and len(bars) == 0 and not hit2 and len(bars2) > 0:
             ok("budget_stop_partial", hit_empty=True, rows_normal=len(bars2), sec=sec)
@@ -190,7 +196,7 @@ def test_hf_attached_at_ingest(bars_path, hf_path, ledger_path):
     print("\n[3] 호가 피처 — 적재와 동시에 붙고, 창 밖은 0 이 아니라 NULL 인가")
     b = build_bars_db(bars_path)
     # HF 창: 봉 구간의 **중간**부터 지금까지. 앞 절반 표본은 창 밖(NULL)이어야 한다.
-    hf_from = b["ts0"] + 180 * 60
+    hf_from = b["ts1"] - 200 * 60     # 최근 3.5시간만 덮는다 → 4시간 창의 앞쪽 표본은 NULL
     n_snap = build_hf_db(hf_path, ts_from=hf_from, ts_to=int(time.time()))
     c = fresh_ledger(ledger_path)
     try:
@@ -261,7 +267,9 @@ def test_hf_attached_at_ingest(bars_path, hf_path, ledger_path):
 def test_interrupt_not_error():
     print("\n[4] 중단 표기 — 계획된 중단이 error 로 보고되지 않는가")
     import inspect
-    src = inspect.getsource(E.build_samples) + inspect.getsource(E._read_bars_chunked)
+    src = (inspect.getsource(E.build_samples) + inspect.getsource(E._run_lane_latest)
+           + inspect.getsource(E._run_lane_backfill) + inspect.getsource(E._ingest_market)
+           + inspect.getsource(E._read_bars_chunked))
     checks = {
         "hard_deadline_only": "hard_end - 2.0" in src,
         "soft_budget_between_chunks": "budget_end is not None and time.monotonic() > budget_end" in src,
@@ -281,6 +289,7 @@ def main():
     hf = os.path.join(TMP, "ob_hf_test.db")
     led = os.path.join(TMP, "p108_engine_test.db")
     build_bars_db(bars)          # 1·2번 시험이 같은 합성 DB 를 쓴다(3번은 다시 만든다)
+
     t0 = time.monotonic()
     test_full_cursor_deadlock(led, bars)
     test_budget_stop_partial(bars)

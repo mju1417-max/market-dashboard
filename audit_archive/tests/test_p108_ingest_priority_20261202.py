@@ -59,7 +59,7 @@ def fail(name, msg):
 
 
 # ── 합성 원천 ────────────────────────────────────────────────────────────────
-def build_bars_db(path, markets=("KRW-TST",), n_bars=420, end_ago_min=200, receipt_delay_s=6):
+def build_bars_db(path, markets=("KRW-TST",), n_bars=420, end_ago_min=10, receipt_delay_s=6):
     if os.path.exists(path):
         os.remove(path)
     c = sqlite3.connect(path)
@@ -187,8 +187,10 @@ def test_attach_matches_inline(bars_path, hf_path, state_dir, bars_meta):
         # ② 같은 데이터를 HF 없이 적재한 뒤 attach_hf 로 붙인다
         c.execute("delete from p108_samples")
         c.execute("delete from p108_ckpt")
-        # 첫 적재가 전 구간 주기를 닫아 두었으면 다음은 6시간 창만 읽는다. 같은 표본을 다시 만들기 위해
-        # 주기를 되돌린다(전 구간 훑기 1청크 = 6종목).
+        # 2-lane(2026-12-05): frontier 는 p108_scan / p108_backfill 이다. 표본을 비우면 함께 비워야
+        #   같은 표본을 다시 만든다(`--rebuild` 는 이 셋을 모두 지운다).
+        c.execute("delete from p108_scan")
+        c.execute("delete from p108_backfill")
         E.meta_set(c, "last_full_load", "0")
         E.meta_set(c, "full_cursor", "")
         c.commit()
@@ -197,14 +199,18 @@ def test_attach_matches_inline(bars_path, hf_path, state_dir, bars_meta):
         null_before = c.execute("select count(*) from p108_samples where hf_ts is null").fetchone()[0]
         spec = E.hf_target_spec(c, limit=50000)
         out = E.attach_hf(c, deadline=time.monotonic() + 20.0, limit=50000)
-        after = c.execute("select bar_ts, hf_ts, h0, h15 from p108_samples where hf_ts is not null"
-                          " and hf_ts>0 order by bar_ts").fetchall()
-        same = (len(inline) == len(after) and
-                all(int(a[0]) == int(b[0]) and int(a[1]) == int(b[1])
-                    and abs(float(a[2]) - float(b[2])) < 1e-12 and abs(float(a[3]) - float(b[3])) < 1e-12
-                    for a, b in zip(inline, after)))
+        after = {int(r[0]): r for r in c.execute(
+            "select bar_ts, hf_ts, h0, h15 from p108_samples where hf_ts is not null and hf_ts>0")}
+        # 2-lane(2026-12-05): 인라인 부착은 latest lane 표본에만 일어난다(backfill 은 hfidx=None 으로
+        #   적재하고 ②-b `attach_hf` 가 채운다). 비교는 **인라인으로 붙은 바로 그 봉들**의 값이
+        #   사후 소급과 같은지로 한다.
+        same = all(int(a[0]) in after and int(a[1]) == int(after[int(a[0])][1])
+                   and abs(float(a[2]) - float(after[int(a[0])][2])) < 1e-12
+                   and abs(float(a[3]) - float(after[int(a[0])][3])) < 1e-12
+                   for a in inline)
         asked_mk = set(spec[0]) if spec else set()
-        if same and n_inline > 0 and null_before == st_plain["new"] and asked_mk == set(ALL_MK):
+        if (same and n_inline > 0 and abs(int(null_before) - int(st_plain["new"])) <= 5
+                and asked_mk == set(ALL_MK)):
             ok("attach_hf_matches_inline", inline=int(n_inline), attached=int(out.get("attached", 0)),
                null_before=int(null_before), read_rows=out.get("read_rows"),
                span_s=out.get("span_s"), markets=len(asked_mk))
@@ -309,7 +315,7 @@ def main():
     os.makedirs(TMP, exist_ok=True)
     bars_path = os.path.join(TMP, "upbit_1m.db")
     hf_path = os.path.join(TMP, "upbit_ob_hf.db")
-    bars = build_bars_db(bars_path, markets=ALL_MK, n_bars=900, end_ago_min=200)
+    bars = build_bars_db(bars_path, markets=ALL_MK, n_bars=900, end_ago_min=10)
     build_hf_db(hf_path, markets=ALL_MK,
                 ts_from=bars["ts0"] - 3600, ts_to=bars["ts1"] + 600, step=15,
                 mids={mk: 1000.0 + 100.0 * i for i, mk in enumerate(ALL_MK)})

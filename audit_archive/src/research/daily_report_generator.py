@@ -42,6 +42,8 @@ from pathlib import Path
 
 KST = timezone(timedelta(hours=9))
 RESEARCH = Path(__file__).resolve().parent
+sys.path.insert(0, str(RESEARCH))
+import tg_marker_guard as MG   # [FIX 2026-12-05] 마커 정규화·원자 기록·멱등 가드
 WS = RESEARCH.parent
 SA = WS / "scheduled-actions"
 
@@ -269,7 +271,12 @@ def market_pnl(tracks):
             "mean_confirmed_basis": "sum_confirmed / n_confirmed (소수 6자리) · GEN3+ZVOL 같은 분모",
             "n_confirmed": conf_n,
             "slot3_return": ret, "slot3_mdd": mdd, "slot3_skipped": skipped,
+            "slot3_selected": len(pnl_all) - skipped,
+            "slot3_basis": "이벤트(청산시각) 기준 — n=%d" % len(pnl_all),
             "slot3_return_confirmed": c_ret, "slot3_mdd_confirmed": c_mdd,
+            "slot3_skipped_confirmed": _c_skip,
+            "slot3_selected_confirmed": len(conf_rows) - _c_skip,
+            "slot3_basis_confirmed": "04:00 확정 인지 기준 — n=%d" % len(conf_rows),
             "wins_confirmed": sum(1 for x in c_pnl if x > 0) if c_pnl else None,
             "n": len(pnl_all), "wins": sum(1 for x in pnl_all if x > 0),
             "basis": "sum/mean_window는 이벤트(청산시각) 기준, sum_confirmed/mean_confirmed는 04:00 확정 인지 기준"}
@@ -324,6 +331,12 @@ def up_headline(markets, delivery, lo_ep, hi_ep):
         "up_confirmed_wins": pnl.get("wins_confirmed") if n_conf else None,
         "up_confirmed_slot3_return": pnl.get("slot3_return_confirmed") if n_conf else None,
         "up_confirmed_slot3_mdd": pnl.get("slot3_mdd_confirmed") if n_conf else None,
+        "up_confirmed_slot3_skipped": pnl.get("slot3_skipped_confirmed") if n_conf else None,
+        "up_confirmed_slot3_selected": pnl.get("slot3_selected_confirmed") if n_conf else None,
+        "up_event_slot3_skipped": pnl.get("slot3_skipped"),
+        "up_event_slot3_selected": pnl.get("slot3_selected"),
+        "slot3_basis": ("up_confirmed_slot3_* = 04:00 확정 인지 n=%s · up_event_slot3_* = 이벤트 n=%s"
+                        % (n_conf, pnl.get("n"))),
         "up_confirmed_by_track": by_track,
         "up_confirmed_gen3_n": gen3.get("confirmed_n"),
         "up_confirmed_gen3_sum_pnl": gen3.get("confirmed_sum_pnl"),
@@ -908,7 +921,15 @@ def track_block(name, path, lo_ep, hi_ep):
     out["confirmed_sum_pnl_window"] = round(sum(cp), 4) if cp else None
     out["confirmed_mean_pnl_window"] = round(mean(cp), 4) if cp else None
     out["confirmed_ci95_window"] = ci95(cp)
-    out["confirmed_ids"] = sorted(str(r["id"]) for r in confirmed if r["id"] is not None)[:60]
+    # A580-01: 표기용 60개와 **완전 ID manifest**를 분리한다.
+    _all_ids = sorted(str(r["id"]) for r in confirmed if r["id"] is not None)
+    out["confirmed_ids_preview"] = _all_ids[:60]
+    out["confirmed_ids_n"] = len(_all_ids)
+    out["confirmed_ids_sha16"] = hashlib.sha256("\n".join(_all_ids).encode("utf-8")).hexdigest()[:16]
+    out["confirmed_ids_complete"] = len(_all_ids) <= 60 and len(_all_ids) == len(confirmed)
+    out["confirmed_ids"] = _all_ids if out["confirmed_ids_complete"] else []
+    out["confirmed_ids_note"] = ("완전 목록" if out["confirmed_ids_complete"] else
+                                 "잘림 — confirmed_ids 는 비었습니다. confirmed_ids_sha16/manifest 로 대조하세요")
     # 86차 P0-1: 트랙별 04:00 확정 승수 — 전체 승수를 트랙 값에서 재합산해 대조할 수 있게 남긴다.
     out["confirmed_wins_window"] = sum(1 for x in cp if x > 0) if cp else None
     out["confirm_lag_median_sec"] = int(sorted(lags)[len(lags) // 2]) if lags else None
@@ -927,6 +948,19 @@ def track_block(name, path, lo_ep, hi_ep):
     out["trades_window"] = [{k: r[k] for k in ("id", "symbol", "pnl", "entry_ep", "exit_ep", "reason")}
                             for r in w]
     return out
+
+
+def confirmed_manifest(block, strict=True):
+    """A580-01: 확정 ID 완전 목록을 얻는다(없으면 fail-closed)."""
+    n = int(block.get("confirmed_by_cutoff") or 0)
+    ids = block.get("confirmed_ids") or []
+    if block.get("confirmed_ids_complete") and len(ids) == n:
+        return ids
+    if strict:
+        raise ValueError("confirmed_ids 불완전(complete=%r, len=%d, n=%d) — sha16=%s"
+                         % (block.get("confirmed_ids_complete"), len(ids), n,
+                            block.get("confirmed_ids_sha16")))
+    return None
 
 
 def portfolio_block(lo_ep, hi_ep):
@@ -5398,27 +5432,37 @@ def main(argv=None):
         marker = absorb_dir / ("auto_report_sent_%s.json" % today)
         prev = jload(marker, {}) or {}
         # 2026-11-24 83차 7-1(중복 알림 통제): 같은 **날짜·같은 기준 시각**의 보고는 본문이
-        #   조금 달라도(집계가 몇 분 더 진행돼 '4시 이후 확정'이 늘어나는 정도) 다시 보내지 않는다.
+        #   조금 달라도 다시 보내지 않는다. 2026-12-05 수리 3가지:
+        #     ① 날짜·회차 표기 정규화("2026-12-05" ↔ "20261205", "cutoff" ↔ "cutoff_kst")
+        #     ② 마커 원자 기록(temp+fsync+replace) — 반쯤 쓴 마커가 가드를 비껴가지 않는다
+        #     ③ 마커가 없거나 형식이 달라도 발송 원장(같은 날 + 같은 본문 해시)으로 막는다
         #   다시 보내야 할 때는 --force-send.
         stable = "\n".join(l for l in head.splitlines()
                            if "생성 시각" not in l and "상태 배지" not in l)
         sha = hashlib.sha256(stable.encode("utf-8")).hexdigest()[:16]
         cutoff_key = cutoff_dt.strftime("%Y-%m-%d %H:%M")
-        if (prev.get("date") == today and prev.get("cutoff") == cutoff_key
-                and not args.force_send):
-            note = "오늘 같은 회차 이미 발송(중복 가드 · message_id=%s)" % prev.get("message_id")
+        tag = "[04시 종합 보고 · %s]" % cutoff_dt.strftime("%Y-%m-%d")
+        full_text = tag + "\n" + md_to_tg_html(head)
+        delivery_sha = hashlib.sha256(full_text.encode("utf-8")).hexdigest()[:16]
+        _m_day = MG.normalize_date(prev.get("date"))
+        _m_cut = MG.normalize_cutoff(prev.get("cutoff") or prev.get("cutoff_kst"))
+        _marker_dup = bool(_m_day) and _m_day == MG.normalize_date(today) and (
+            not _m_cut or _m_cut == MG.normalize_cutoff(cutoff_key))
+        _ledger_dup = MG.ledger_sent(absorb_dir / "auto_report_delivery.jsonl",
+                                     date=today, text_sha16=delivery_sha)
+        if (_marker_dup or _ledger_dup) and not args.force_send:
+            note = ("오늘 같은 회차 이미 발송(중복 가드 · message_id=%s)" %
+                    (prev.get("message_id") or (_ledger_dup or {}).get("message_id")))
         else:
-            tag = "[04시 종합 보고 · %s]" % cutoff_dt.strftime("%Y-%m-%d")
-            ok = tg.send(tag + "\n" + md_to_tg_html(head))
+            ok = tg.send(full_text)
             if ok:
                 ctx["sent"] = True
-                marker.parent.mkdir(parents=True, exist_ok=True)
-                marker.write_text(json.dumps({
-                    "date": today, "cutoff": cutoff_key,
-                    "sent_at": now_dt.isoformat(timespec="seconds"),
-                    "text_sha16": sha, "message_id": (tg.last or {}).get("message_id"),
-                    "mock": bool((tg.last or {}).get("mock")),
-                }, ensure_ascii=False, indent=1), encoding="utf-8")
+                MG.atomic_write_json(marker, MG.marker_payload(
+                    today=today, cutoff=cutoff_key,
+                    sent_at=now_dt.isoformat(timespec="seconds"),
+                    text_sha16=sha, message_id=(tg.last or {}).get("message_id"),
+                    mock=bool((tg.last or {}).get("mock")), mode="daily_report_send",
+                    extra={"cutoff_kst": cutoff_key, "delivery_sha16": delivery_sha}))
                 note = "발송함(message_id=%s)" % (tg.last or {}).get("message_id")
             else:
                 code = 3

@@ -1,17 +1,14 @@
 {
- "at": "2026-12-04 03:16:05 KST",
+ "at": "2026-12-06 02:52:46 KST",
  "market": "UP",
- "status": "ingest_partial",
- "checkpoint_status": "partial_checkpoint",
- "run_status": "partial",
- "rotation_id": "ROT_6b20f427fffc",
- "stop_reason": "ingest_partial",
+ "status": "no_new_data",
+ "checkpoint_status": "ok",
+ "run_status": "no_new_data",
+ "rotation_id": "ROT_303f2acdb2d5",
+ "stop_reason": "no_new_data",
  "eval_pending": false,
- "eval_gate": "ingest_partial",
- "deferred_steps": [
-  6,
-  8
- ],
+ "eval_gate": "same_dev_signature",
+ "deferred_steps": [],
  "stages": [
   {
    "name": "connect",
@@ -23,140 +20,130 @@
    "name": "preserve_baseline",
    "status": "ok",
    "budget_s": 1.0,
-   "elapsed_s": 0.02,
-   "rows": 197356,
-   "cached": true
+   "elapsed_s": 2.93,
+   "rows": 251560,
+   "cached": false
   },
   {
    "name": "ingest_confirm",
-   "status": "partial",
-   "budget_s": 26.0,
-   "elapsed_s": 24.65,
-   "engine_status": "ingest_partial",
-   "new_rows": 1456,
-   "ingest_done": false,
-   "resume_at": 1796299080
+   "status": "ok",
+   "budget_s": 24.06,
+   "elapsed_s": 0.93,
+   "engine_status": "no_new_data",
+   "new_rows": 867,
+   "ingest_done": true,
+   "resume_at": null
   },
   {
    "name": "features_eval",
-   "status": "partial",
-   "budget_s": 26.0,
-   "elapsed_s": 2.45,
+   "status": "ok",
+   "budget_s": 24.06,
+   "elapsed_s": 9.27,
    "tested": 0,
    "passed": 0,
-   "engine_status": "ingest_partial"
+   "engine_status": "no_new_data"
   },
   {
    "name": "preserve",
    "status": "ok",
    "budget_s": 3.0,
-   "elapsed_s": 5.06,
-   "rows_before": 197356,
-   "rows_after": 197356,
+   "elapsed_s": 0.27,
+   "rows_before": 251560,
+   "rows_after": 251560,
    "sample_checked": 300,
    "sample_missing": 0,
    "sample_changed": 0
   },
   {
    "name": "shadow_register",
-   "status": "deferred",
-   "budget_s": 0.8,
-   "elapsed_s": 0.0,
-   "reason": "budget"
+   "status": "ok",
+   "budget_s": 2.0,
+   "elapsed_s": 0.04,
+   "registered": 0
   },
   {
    "name": "failure_link",
    "status": "ok",
    "budget_s": 1.0,
-   "elapsed_s": 0.01
+   "elapsed_s": 0.05
   },
   {
    "name": "recollection",
-   "status": "deferred",
-   "budget_s": 0.8,
-   "elapsed_s": 0.0,
-   "reason": "budget"
+   "status": "ok",
+   "budget_s": 2.0,
+   "elapsed_s": 0.01
   }
  ],
  "budget": {
   "total_s": 34.0,
-  "engine_s": 26.0,
-  "used_s": 33.37,
-  "remaining_s": 0.63
+  "engine_s": 24.06,
+  "used_s": 16.17,
+  "remaining_s": 17.83
  },
  "engine": {
-  "status": "ingest_partial",
-  "new_rows": 1456,
-  "panel_total": 224615,
+  "status": "no_new_data",
+  "new_rows": 867,
+  "panel_total": 252427,
   "tested": 0,
   "passed": 0,
-  "sec": 27.1,
-  "sec_ingest": 24.65,
-  "sec_eval": 2.45,
-  "ingest_done": false,
-  "run_key": null,
-  "eval_needed": null,
-  "eval_gate": "ingest_partial",
-  "prior_status_of_run_key": null
+  "sec": 10.2,
+  "sec_ingest": 0.93,
+  "sec_eval": 9.27,
+  "ingest_done": true,
+  "run_key": "51dc01174ab098a1",
+  "eval_needed": false,
+  "eval_gate": "same_dev_signature",
+  "prior_status_of_run_key": "completed"
  },
  "error": null,
  "note": null,
  "resume": null,
  "production": {
-  "market": "KR",
-  "stage": "rotate",
+  "market": "US",
+  "stage": "shadow_scan",
   "status": "ok",
-  "sec": 24.02,
+  "sec": 0.06,
   "detail": {
-   "status": "no_new_data",
-   "engine_status": "no_new_data",
-   "new_gen": 8,
-   "tested": 0,
-   "passed": 0,
-   "new_rows": 0,
-   "panel_total": 235335,
-   "shadow_registered": 0,
-   "shadow_scan": null,
-   "rotation_id": "ROT_4916a95b4a5e",
-   "sec": 23.9,
-   "backlog_sec": 0,
-   "backlog": {
-    "market": "KR",
-    "last_panel_ts": 1796276640,
-    "source_max_ts": 1796280240,
-    "matured_ts": 1796276640,
-    "backlog_sec": 0,
-    "error": null
-   }
+   "status": "ok",
+   "signals_added": 0,
+   "expired": 0,
+   "blocked": 0,
+   "cutoff_gate": {
+    "state": "source_direct",
+    "source": "source_db",
+    "reason": "no_replica_manifest",
+    "manifest_at": null
+   },
+   "shadows": 0,
+   "symbols": 60,
+   "scanned_symbols": 0,
+   "details": [],
+   "scan_gap_skipped": []
   }
  },
  "checkpoint": {
   "market": "UP",
-  "rotation_id": "ROT_6b20f427fffc",
-  "at": "2026-12-04 03:16:05",
-  "checkpoint_status": "partial_checkpoint",
-  "status": "ingest_partial",
-  "run_status": "partial",
-  "deferred_steps": [
-   6,
-   8
-  ],
-  "stop_reason": "ingest_partial",
+  "rotation_id": "ROT_303f2acdb2d5",
+  "at": "2026-12-06 02:52:46",
+  "checkpoint_status": "ok",
+  "status": "no_new_data",
+  "run_status": "no_new_data",
+  "deferred_steps": [],
+  "stop_reason": "no_new_data",
   "eval_pending": false,
-  "eval_gate": "ingest_partial",
-  "run_key": null,
-  "input_snapshot_id": null,
-  "data_cutoff": 1796317980,
+  "eval_gate": "same_dev_signature",
+  "run_key": "51dc01174ab098a1",
+  "input_snapshot_id": "920752ba19d5fae5",
+  "data_cutoff": 1796489340,
   "resume_decision": {
-   "decision": "no_pending",
-   "reason": "run_key_absent"
+   "decision": "no_pending"
   },
   "run_origin": "scheduled",
   "origin_evidence": "slot_within_180s",
   "engine": {
-   "run_key": null,
-   "data_sig": null,
-   "status": "ingest_partial",
+   "run_key": "51dc01174ab098a1",
+   "data_sig": "51dc01174ab098a1",
+   "status": "no_new_data",
    "tested": 0,
    "passed": 0,
    "rejected": 0,
@@ -166,16 +153,16 @@
    "n_dev_days": null,
    "base_rate": null,
    "p_threshold": null,
-   "new_rows": 1456,
-   "panel_total": 224615,
-   "sec": 27.1,
-   "sec_ingest": 24.65,
-   "sec_eval": 2.45
+   "new_rows": 867,
+   "panel_total": 252427,
+   "sec": 10.2,
+   "sec_ingest": 0.93,
+   "sec_eval": 9.27
   },
   "resumed": null,
-  "sec": 33.33,
+  "sec": 16.12,
   "total_budget_s": 34.0,
-  "remaining_s": 0.67,
+  "remaining_s": 17.87,
   "stages": [
    {
     "name": "connect",
@@ -187,59 +174,58 @@
     "name": "preserve_baseline",
     "status": "ok",
     "budget_s": 1.0,
-    "elapsed_s": 0.02,
-    "rows": 197356,
-    "cached": true
+    "elapsed_s": 2.93,
+    "rows": 251560,
+    "cached": false
    },
    {
     "name": "ingest_confirm",
-    "status": "partial",
-    "budget_s": 26.0,
-    "elapsed_s": 24.65,
-    "engine_status": "ingest_partial",
-    "new_rows": 1456,
-    "ingest_done": false,
-    "resume_at": 1796299080
+    "status": "ok",
+    "budget_s": 24.06,
+    "elapsed_s": 0.93,
+    "engine_status": "no_new_data",
+    "new_rows": 867,
+    "ingest_done": true,
+    "resume_at": null
    },
    {
     "name": "features_eval",
-    "status": "partial",
-    "budget_s": 26.0,
-    "elapsed_s": 2.45,
+    "status": "ok",
+    "budget_s": 24.06,
+    "elapsed_s": 9.27,
     "tested": 0,
     "passed": 0,
-    "engine_status": "ingest_partial"
+    "engine_status": "no_new_data"
    },
    {
     "name": "preserve",
     "status": "ok",
     "budget_s": 3.0,
-    "elapsed_s": 5.06,
-    "rows_before": 197356,
-    "rows_after": 197356,
+    "elapsed_s": 0.27,
+    "rows_before": 251560,
+    "rows_after": 251560,
     "sample_checked": 300,
     "sample_missing": 0,
     "sample_changed": 0
    },
    {
     "name": "shadow_register",
-    "status": "deferred",
-    "budget_s": 0.8,
-    "elapsed_s": 0.0,
-    "reason": "budget"
+    "status": "ok",
+    "budget_s": 2.0,
+    "elapsed_s": 0.04,
+    "registered": 0
    },
    {
     "name": "failure_link",
     "status": "ok",
     "budget_s": 1.0,
-    "elapsed_s": 0.01
+    "elapsed_s": 0.05
    },
    {
     "name": "recollection",
-    "status": "deferred",
-    "budget_s": 0.8,
-    "elapsed_s": 0.0,
-    "reason": "budget"
+    "status": "ok",
+    "budget_s": 2.0,
+    "elapsed_s": 0.01
    }
   ],
   "pending": [],

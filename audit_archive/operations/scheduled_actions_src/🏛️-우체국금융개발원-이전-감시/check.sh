@@ -78,8 +78,6 @@ try:
                     continue
                 if "우체국금융개발원" not in title and "우체국금융개발원" not in q:
                     continue
-                if not any(kw in title for kw in KEYWORDS):
-                    continue
                 is_recent = True
                 if pub:
                     try:
@@ -135,8 +133,6 @@ try:
                 if len(title) < 12 or len(title) > 160:
                     continue
                 if "우체국금융개발원" not in title:
-                    continue
-                if not any(kw in title for kw in KEYWORDS):
                     continue
                 item_id = hashlib.sha1(f"naver|{href}".encode("utf-8")).hexdigest()[:16]
                 if item_id not in seen_set:
@@ -205,7 +201,7 @@ if [ "${CHECK_HB_REST##* }" = "00" ]; then
 fi
 CHECK_HB_DELAY=$(python3 - "$CHECK_DIR" <<'PY' 2>/dev/null || echo -1
 import datetime, json, sys, time
-EVERY_S = 900
+EVERY_S = 300
 try:
     m = json.load(open(sys.argv[1] + "/meta.json", encoding="utf-8"))
 except Exception:

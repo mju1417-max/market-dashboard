@@ -1,13 +1,13 @@
 ---
-title: "🚀 실시간 추천 발송 연결"
+title: 🚀 실시간 추천 발송 연결
 kind: scheduled-action
 schedule:
-  - repeat: interval
-    every: "5m"
+- repeat: interval
+  every: 5m
 flexible: true
 ---
 
-3시장(UP·KR·US)의 전진 원장에서 새 신호를 읽어 **추천 판정 → 발송 준비 → 발송 자격 → 대기열/발송 → 조건 변경·철회 → 이중 시각 평가 → 실패 6분류**를 5분마다 한 회차씩 수행한다. AI를 깨우지 않고 `check.sh`가 Python만으로 처리한다(사용량 0원). 판정·발송 로직은 `research/rec_market_link.py`, 생애주기·조건·6분류는 `research/rec_lifecycle.py`, 04시 보고용 요약은 `research/rec_daily_status.py`에 있다.
+3시장(UP·KR·US)의 전진 원장에서 새 신호를 읽어 **추천 판정 → 발송 준비 → 발송 자격 → 대기열/발송 → 조건 변경·철회 → 이중 시각 평가 → 실패 6분류**를 5분마다 한 회차씩 수행한다. (AI 호출 0원) AI를 깨우지 않고 `check.sh`가 Python만으로 처리한다. 판정·발송 로직은 `research/rec_market_link.py`, 생애주기·조건·6분류는 `research/rec_lifecycle.py`, 04시 보고용 요약은 `research/rec_daily_status.py`에 있다.
 
 **3단계 즉시 알림(지시 #21914, 2026-11-28 확정)** — 회차 맨 앞에서 `research/rec_surge_alert.py`가 처리한다(최대 10초 예산).
 1. **`[급등 전조]`** 검증을 통과한 **사전** 신호. 등급이 `매수 검토 가능`(전진 표본 ≥100 + 비용차감 순수익 95% CI 하한 > 0)이면 **매수 검토 조건 충족 여부와 관계없이** 그 회차에 즉시 발송. 본문: 판단 근거 · 예상 시간 범위(예측 기간) · 유효시간. 같은 종목 1시간 내 재발송 금지.

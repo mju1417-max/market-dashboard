@@ -585,7 +585,8 @@ def _ts_index_ready(conn) -> bool:
 def next_bar_ts(conn, code, after_sec):
     """after_sec 이후 첫 봉 시각(epoch) — 없으면 None. 인덱스 seek 1회(전수 스캔 금지)."""
     q = f"select min({ts_expr(code)}) from candles_1m where {ts_expr(code)} >= ?"
-    row = conn.execute(q, (fmt_ts(code, int(after_sec)),)).fetchone()
+    # ts_expr returns epoch integers even for TEXT storage.
+    row = conn.execute(q, (int(after_sec),)).fetchone()
     return int(row[0]) if row and row[0] is not None else None
 
 
@@ -1116,7 +1117,10 @@ def ingest(c, conn, code, deadline, log):
     #   빈 청크당 1.5~2.6초(조회+커밋)가 들어 68시간 공백 하나가 1,300청크·40분이 된다.
     #   인덱스가 있으면 `min(ts_utc)` 로 다음 봉을 0.001초에 알아 그 앞까지 커서를 건너뛴다
     #   (적재 의미는 같다: 그 구간에 넣을 봉이 없다).
-    skip_ready = _ts_index_ready(conn)
+    # TEXT timestamps: do not infer empty ranges or advance the cursor by
+    # index name alone. Keep normal chunk ingest until native layout parity
+    # and indexed/unindexed whole-panel replay are established.
+    skip_ready = not MARKETS[code]["ts_text"] and _ts_index_ready(conn)
     gaps = []
     while cur0 <= matured:
         if time.monotonic() > deadline:
@@ -2381,7 +2385,9 @@ _DAY_STATS_MEMO = {}      # 40차 P0-1: 회차(프로세스) 안의 day_stats �
 def run_one(code, db, budget, new_cycle=False, log=print):
     t_start = time.monotonic()
     deadline = t_start + min(float(budget), MAX_BUDGET_SEC)
-    tracemalloc.start()
+    _trace_alloc = os.environ.get("AR_TRACE_ALLOC", "1") != "0"
+    if _trace_alloc:
+        tracemalloc.start()
     day_stats_clear(code)                 # 40차: 매 회차(프로세스) 새로 집계
     c = connect(db)
     conn = op_conn(code)
@@ -2620,9 +2626,12 @@ def run_one(code, db, budget, new_cycle=False, log=print):
             pass
     out["sec"] = round(time.monotonic() - t_start, 2)
     out["sec_eval"] = round(max(0.0, out["sec"] - float(out.get("sec_ingest") or 0.0)), 2)
-    _cur, _peak = tracemalloc.get_traced_memory()
-    tracemalloc.stop()
-    out["peak_tracemalloc_mb"] = round(_peak / 1048576, 2)
+    if _trace_alloc:
+        _cur, _peak = tracemalloc.get_traced_memory()
+        tracemalloc.stop()
+        out["peak_tracemalloc_mb"] = round(_peak / 1048576, 2)
+    else:
+        out["peak_tracemalloc_mb"] = None  # RSS metric below remains enabled.
     out["peak_rss_mb"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1)
     out["counts"] = counts(c) if time.monotonic() < deadline - 2.0 else None   # 40차: 여유 있을 때만(진단용)
     c.close()

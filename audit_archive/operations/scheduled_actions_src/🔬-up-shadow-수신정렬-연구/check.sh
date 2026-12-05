@@ -33,14 +33,26 @@ mkdir -p "$STATE" 2>/dev/null || true
 [ -r "$MOD" ] || { echo "러너 없음: $MOD" >&2; exit 2; }
 
 T0=$(date +%s 2>/dev/null || echo 0)
-OUT=$("$PY" "$MOD" --stage live --rounds 1 --state-out "$STATE" --quiet 2>"$STATE/runner.err")
+OUT=$(timeout -k 2 55 "$PY" "$MOD" --stage live --rounds 1 --state-out "$STATE" --quiet 2>"$STATE/runner.err")
 RC=$?
 T1=$(date +%s 2>/dev/null || echo 0)
+if [ $RC -eq 124 ]; then
+  STREAK=$(cat "$STATE/timeout_streak" 2>/dev/null || echo 0)
+  STREAK=$((STREAK + 1))
+  echo "$STREAK" > "$STATE/timeout_streak" 2>/dev/null || true
+  echo "$(date '+%Y-%m-%d %H:%M:%S') KST\ttimeout_55s\tstreak=$STREAK" >> "$STATE/check_heartbeat.log"
+  if [ "$STREAK" -ge 3 ]; then
+    echo "p46_up_shadow 55s 연속 타임아웃 ($STREAK회)" >&2
+    exit 2
+  fi
+  exit 1
+fi
 if [ $RC -ne 0 ]; then
   echo "$(date '+%Y-%m-%d %H:%M:%S') KST\tfailed rc=$RC\trunner.err 참조" >> "$STATE/check_heartbeat.log"
   tail -n 3 "$STATE/runner.err" >&2
   exit 2
 fi
+echo 0 > "$STATE/timeout_streak" 2>/dev/null || true
 
 # 새 회차가 있었는지(runner 는 같은 수신 사이클이면 아무것도 쓰지 않는다)
 NEW=0

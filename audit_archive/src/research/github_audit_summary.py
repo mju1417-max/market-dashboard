@@ -247,8 +247,14 @@ def _section_usage(status, published_at: str):
     }
 
 
-def _rec_db_facts():
-    """rec_live.db 소형 조회(읽기 전용·짧은 busy_timeout). 실패는 사유로만."""
+def _rec_db_facts(deadline_s=1.2):
+    """rec_live.db 소형 조회(읽기 전용·짧은 busy_timeout). 실패는 사유로만.
+
+    2026-12-05: 이 조회가 잠금과 겹치면 6개 질의 × 800ms 로 2.8~3.8초가 걸려
+    audit 2.5초 예산을 통째로 먹고 뒤 절(daily_dev·kr_scan_recovery·precomputed)을
+    미확인으로 밀어냈다(15:49 실측 2563ms). 전체 마감(기본 1.2s)을 둔다.
+    """
+    t0 = time.monotonic()
     out = {"ok": False, "reason": None, "telegram_accepted": None,
            "evaluated_symbols": {}, "accepted_by_market": {}, "last_round": None,
            "db_mtime": _mtime_kst(REC_DB)}
@@ -262,35 +268,40 @@ def _rec_db_facts():
       try:
         con = sqlite3.connect("file:%s?mode=ro" % REC_DB, uri=True, timeout=0.35)
         try:
-            con.execute("PRAGMA busy_timeout=800")
-            out["telegram_accepted"] = int(con.execute(
+            con.execute("PRAGMA busy_timeout=200")
+
+            def _q(sql, args=()):
+                if deadline_s - (time.monotonic() - t0) <= 0:
+                    raise TimeoutError("rec_db_facts budget %.1fs" % deadline_s)
+                return con.execute(sql, args)
+            out["telegram_accepted"] = int(_q(
                 "select count(*) from rec_event where message_id is not null and message_id != 'None'"
             ).fetchone()[0])
-            for mk, n_sym, n_rec in con.execute(
+            for mk, n_sym, n_rec in _q(
                     "select market, count(distinct symbol), count(*) from recommendation group by market"):
                 out["evaluated_symbols"][mk] = {"symbols": int(n_sym), "records": int(n_rec)}
             # 87차 트랙C: 원장 건수를 **실시간/과거재생으로 나눠** 남긴다(한 칸에 섮지 않는다).
             out["records_by_scope"] = {}
             try:
-                for mk, sc, n_sym, n_rec in con.execute(
+                for mk, sc, n_sym, n_rec in _q(
                         "select market, case when data_provenance='prospective_shadow' then 'realtime'"
                         " else 'backfill' end, count(distinct symbol), count(*) from recommendation"
                         " group by 1,2"):
                     out["records_by_scope"].setdefault(mk, {})[sc] = {
                         "symbols": int(n_sym), "records": int(n_rec)}
                 out["tier_review"] = {}
-                for mk, sc, n in con.execute(
+                for mk, sc, n in _q(
                         "select market, case when data_provenance='prospective_shadow' then 'realtime'"
                         " else 'backfill' end, count(*) from recommendation"
                         " where tier='매수 검토 가능' group by 1,2"):
                     out["tier_review"].setdefault(mk, {})[sc] = int(n)
             except Exception as exc:      # 구버전 DB(스코프 없음)도 실패로 만들지 않는다
                 out["records_by_scope_error"] = "%s:%s" % (type(exc).__name__, exc)
-            for mk, n_acc in con.execute(
+            for mk, n_acc in _q(
                     "select r.market, count(*) from rec_event e join recommendation r on r.rec_id=e.rec_id "
                     "where e.message_id is not null and e.message_id != 'None' group by r.market"):
                 out["accepted_by_market"][mk] = int(n_acc)
-            row = con.execute(
+            row = _q(
                 "select at, trigger, n_candidates, n_ready, n_eligible, n_sent "
                 "from scheduled_round order by at desc limit 1").fetchone()
             if row:
@@ -727,7 +738,13 @@ def _section_performance(published_at: str):
     # ── 단일 원본 검증: 파일 날짜 == 컷오프 날짜 ────────────────────────────
     file_date = None
     try:
-        file_date = dpath.stem.replace("daily_review_", "")
+        # 2026-12-05 정정: 실제 산출물은 `daily_auto_preview_YYYYMMDD.json` 이다.
+        #   예전엔 `daily_review_` 만 지워서 auto 파일이면 stem 전체가 남아 same_date=false 가 됐다.
+        _stem = dpath.stem
+        for _pfx in ("daily_review_", "daily_auto_preview_"):
+            if _stem.startswith(_pfx):
+                file_date = _stem[len(_pfx):]
+                break
     except Exception:
         pass
     cutoff_date = (str(cutoff_kst)[:10].replace("-", "") if cutoff_kst != UNKNOWN else None)
@@ -1100,8 +1117,13 @@ def _section_report_delivery(published_at: str):
     out["dup_guard_marker"] = {
         "file": str(marker_path.relative_to(WORKSPACE)),
         "status": "found" if marker else (m_reason or UNKNOWN),
-        "date": marker.get("date"), "cutoff": marker.get("cutoff"),
-        "sent_at": marker.get("sent_at"), "message_id": marker.get("message_id"),
+        "date": marker.get("date"),
+        # 2026-12-05 정정: 실제 마커 키는 cutoff_kst/sent_at_kst 이다.
+        #   예전엔 cutoff/sent_at 을 읽어 둘 다 null 로 게시했다(값이 있는데 '없음'으로 보임).
+        "cutoff": marker.get("cutoff_kst", marker.get("cutoff")),
+        "sent_at": marker.get("sent_at_kst", marker.get("sent_at")),
+        "message_id": marker.get("message_id"),
+        "mode": marker.get("mode"),
         "mock": marker.get("mock"),
     }
 
@@ -1155,8 +1177,13 @@ def _section_report_delivery(published_at: str):
                                   "확인" if bool((out.get("telegram_api") or {}).get("ok")) else "미확인")),
         "resent": False,
     }
-    out["note"] = ("04시 보고 발송은 3단계로 본다: ① 서버 접수(API ok+message_id) ② 단말 수신(미측정) "
-                   "③ 사용자 열람(미측정). 이 회차는 ①만 확인됐고, 재발송은 하지 않았다.")
+    out["note"] = (
+        "04시 보고 발송은 3단계로 본다: ① 서버 접수(API ok+message_id) ② 단말 수신(미측정) "
+        "③ 사용자 열람(미측정). 이 회차의 ①은 "
+        + ("API 원장 행으로 확인됨" if bool((out.get("telegram_api") or {}).get("ok")) else
+           ("부분 확인 — 중복 가드 마커에 message_id=%s 기록은 있으나 API 원장 행은 없음" % mid_marker
+            if mid_marker else "미확인 — API 원장 행도 마커 message_id 도 없다"))
+        + ". 재발송은 하지 않았다.")
 
     # ── 91차 #19490 5항: 날짜 정합·접수 분리 ────────────────────────────────
     out["report_file"] = str(dpath.relative_to(WORKSPACE)) if dpath else UNKNOWN
@@ -1343,14 +1370,17 @@ def build(status: dict | None = None, budget_s: float = 2.5) -> dict:
         "build": {},
     }
     sections = (
+        # 2026-12-05: 무거운 절(rec_live.db 질의·목록 JSON 파싱)을 뒤로 미룬다.
+        #   예산이 모자라면 '가벼운 정적 절'이 아니라 무거운 절이 미확인이 돼야 한다
+        #   (15:49 예산 초과 때 daily_dev·kr_scan_recovery·precomputed 만 빠졌다).
         ("usage_accounting", lambda: _section_usage(status, published_at)),
-        ("recommendation_judgement", lambda: _section_recommendation(published_at)),
-        ("collection", lambda: _section_collection(status, published_at)),
-        ("performance_0400", lambda: _section_performance(published_at)),
-        ("report_delivery", lambda: _section_report_delivery(published_at)),
         ("daily_dev", lambda: _section_daily_dev(published_at)),
         ("kr_scan_recovery", lambda: _section_kr_recovery(published_at)),
         ("precomputed", lambda: _section_precomputed(published_at)),
+        ("performance_0400", lambda: _section_performance(published_at)),
+        ("report_delivery", lambda: _section_report_delivery(published_at)),
+        ("collection", lambda: _section_collection(status, published_at)),
+        ("recommendation_judgement", lambda: _section_recommendation(published_at)),
     )
     report = {}
     remaining = lambda: budget_s - (time.perf_counter() - t0)  # noqa: E731

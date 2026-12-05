@@ -29,10 +29,21 @@ timeout -k 2 55 python3 research/rec_market_link.py --scheduled-round --send-mod
     > "$DIR/state/last_round.json" 2> "$DIR/state/last_error.txt"
 rc=$?
 
+if [ "$rc" -eq 124 ]; then
+    STREAK=$(cat "$DIR/state/timeout_streak" 2>/dev/null || echo 0)
+    STREAK=$((STREAK + 1))
+    echo "$STREAK" > "$DIR/state/timeout_streak" 2>/dev/null || true
+    if [ "$STREAK" -ge 3 ]; then
+        echo "rec round failed rc=124 (${STREAK}회 연속): $(tail -c 400 "$DIR/state/last_error.txt" 2>/dev/null | tr '\n' ' ')" >&2
+        exit 2
+    fi
+    exit 1
+fi
 if [ "$rc" -ne 0 ]; then
     echo "rec round failed rc=$rc: $(tail -c 400 "$DIR/state/last_error.txt" 2>/dev/null | tr '\n' ' ')" >&2
     exit 2
 fi
+echo 0 > "$DIR/state/timeout_streak" 2>/dev/null || true
 
 # 정상 회차는 조용히 끝난다. 발송·조건 변경·철회는 파이프라인이 직접 보낸다.
 exit 1

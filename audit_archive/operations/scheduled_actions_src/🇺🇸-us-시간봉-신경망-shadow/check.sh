@@ -18,12 +18,25 @@ fi
 timeout 55 python3 runner/us_1h_mlp_shadow.py tick --state state > state/last_tick.out 2>> state/runner.err
 RC=$?
 if [ "$RC" -eq 0 ]; then
+    echo 0 > state/timeout_streak 2>/dev/null || true
     cat state/last_tick.out 2>/dev/null
     rm -f state/last_tick.out
     exit 0
 fi
 rm -f state/last_tick.out
 if [ "$RC" -eq 1 ]; then
+    echo 0 > state/timeout_streak 2>/dev/null || true
+    exit 1
+fi
+if [ "$RC" -eq 124 ]; then
+    STREAK=$(cat state/timeout_streak 2>/dev/null || echo 0)
+    STREAK=$((STREAK + 1))
+    echo "$STREAK" > state/timeout_streak 2>/dev/null || true
+    if [ "$STREAK" -ge 3 ]; then
+        echo "us_1h_mlp_shadow rc=124 (${STREAK}회 연속)" >&2
+        tail -n 3 state/runner.err >&2 2>/dev/null
+        exit 2
+    fi
     exit 1
 fi
 echo "us_1h_mlp_shadow rc=$RC" >&2

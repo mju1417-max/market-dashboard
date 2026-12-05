@@ -320,7 +320,7 @@ CREATE TABLE IF NOT EXISTS surge_path(
   max_px REAL,                       -- 지평 안 최고가(고가)
   mfe_pct REAL,                      -- 기준가 대비 최대 상승 여지(%)
   mfe_ts INTEGER,
-  method TEXT,                       -- 1m_high | 1m_close
+  method TEXT,                       -- 1m_high | 1m_close | 1m_high_close | 1m_high_close_rescore
   created_at TEXT NOT NULL,
   PRIMARY KEY(event_key, horizon_sec)
 );
@@ -1112,24 +1112,66 @@ def _bar_rows(con, market, symbol, lo_ep, hi_ep):
     return []
 
 
+BAR_SEC = 60                                    # 1분봉 길이 — 라벨(시작)과 가격 시점(마감) 구분
+PATH_METHOD_CLOSE = "1m_high_close"             # 2.7.0: 만기 시각에 마감한 봉만(at_ts=라벨+60)
+PATH_METHOD_RESCORE = "1m_high_close_rescore"   # 절단 행을 1회 재채점해 고친 표시
+
+
+def peak_since(market, symbol, from_ts, to_ts):
+    """(from_ts, to_ts] 1분봉 **고가** 최고 — (px, 가격시각). 없으면 (None, None).
+
+    `[급등 진행 중]` 본문의 `직전 고점 대비` 한 줄용. 읽기 전용이며, 봉 DB 가 없거나 막혀도
+    발송을 막지 않는다(예외 없이 None).
+    """
+    lo, hi = _obs_epoch(from_ts), _obs_epoch(to_ts)
+    if lo is None or hi is None or hi <= lo:
+        return None, None
+    bcon = None
+    try:
+        bcon, _err = _bars_conn(market)
+        if not bcon:
+            return None, None
+        bars = _bar_rows(bcon, market, symbol, lo, hi) or []
+    except Exception:                                  # noqa: BLE001 — 부가 정보라 실패는 무시
+        return None, None
+    finally:
+        if bcon:
+            try:
+                bcon.close()
+            except Exception:                          # noqa: BLE001
+                pass
+    best = None
+    for b in bars:
+        if b[0] < lo or b[1] is None:
+            continue
+        cand = b[2] if b[2] else b[1]
+        if cand and (best is None or cand > best[0]):
+            best = (float(cand), int(b[0]) + BAR_SEC)
+    return best if best else (None, None)
+
+
 def track_paths(con, *, now=None, cfg=None, limit=None, verbose=False):
     """발송(관측) 시점 가격 이후 **5·15·30분 가격 경로**를 원장에 추가 기록한다.
 
     기준가 = ① 발송·판정 시 쓴 현재가 관측가(`obs_now_px`, SENT 면 그게 곲 `sent_price`) >
              ② 없으면 봉 확정 종가(`observed_px`). 기준 종류를 `base_kind` 로 남겨 섮지 않는다.
-    지평(300/900/1800초)이 지나고 마감된 봉이 있을 때만 기록하며, 같은 사건·지평은 덮어쓰지 않는다.
+    만기 가격은 **만기 시각에 이미 마감한 1분봉**(라벨+60초 <= 기준+지평)만 쓴다 — 2.7.0(P101-CPOOL):
+    종전에는 라벨 <= 만기 인 봉을 써서 만기+60초 가격(look-ahead 239/363)이 섞였고, 늦은 봉으로
+    채점한 행이 영구 고정됐다. 이제 ① 마감 봉만 ② 이 코드가 찍은 행이 절단됐으면 grace 안에서
+    **1회 재채점** ③ `at_ts` 는 봉 라벨이 아니라 가격 시점(라벨+60) 으로 남긴다. 과거 행은 건드리지 않는다.
     """
     now = int(now or now_epoch())
     cfg = cfg or load_config()
     pcfg = cfg.get("path_track") or {}
     horizons = sorted(int(x) for x in (pcfg.get("horizons_sec") or [300, 900, 1800]) if int(x) > 0)
     out = dict(enabled=bool(pcfg.get("enabled", True)), at=iso(now), horizons=horizons,
-               considered=0, events=0, inserted=0, no_bars=0, errors=[])
+               considered=0, events=0, inserted=0, rescored=0, no_bars=0, errors=[])
     if not out["enabled"] or not horizons:
         return out
     limit = int(limit or pcfg.get("max_events_per_round") or 12)
     budget = float(pcfg.get("max_sec") or 1.5)
     grace = int(pcfg.get("bar_close_grace_sec") or 60)
+    rescore_grace = int(pcfg.get("rescore_grace_sec") or 600)
     lookback = int(pcfg.get("lookback_sec") or 3 * 86400)
     t0 = time.monotonic()
     try:
@@ -1139,9 +1181,12 @@ def track_paths(con, *, now=None, cfg=None, limit=None, verbose=False):
             " e.obs_now_ts, e.detected_ts, e.stage, e.decision_ts FROM surge_event e"
             " WHERE (e.stage='ongoing' OR (e.stage='precursor' AND e.send_state='SENT'))"
             " AND e.detected_ts>=?"
-            " AND (SELECT COUNT(*) FROM surge_path p WHERE p.event_key=e.event_key)<?"
+            " AND ((SELECT COUNT(*) FROM surge_path p WHERE p.event_key=e.event_key)<?"
+            "      OR EXISTS(SELECT 1 FROM surge_path p2 WHERE p2.event_key=e.event_key"
+            "                AND p2.method=? AND p2.base_ts + p2.horizon_sec + ? > ?))"
             " ORDER BY e.detected_ts DESC LIMIT ?",
-            (now - lookback, len(horizons), limit)).fetchall()
+            (now - lookback, len(horizons), PATH_METHOD_CLOSE, grace + rescore_grace, now,
+             limit)).fetchall()
     except sqlite3.Error as exc:
         out["error"] = "%s:%s" % (type(exc).__name__, exc)
         return out
@@ -1170,9 +1215,13 @@ def track_paths(con, *, now=None, cfg=None, limit=None, verbose=False):
             due = [h for h in horizons if now >= base_ts + h + grace]
             if not due:
                 continue
-            have = {r[0] for r in con.execute(
-                "SELECT horizon_sec FROM surge_path WHERE event_key=?", (ekey,)).fetchall()}
-            due = [h for h in due if h not in have]
+            have = {int(r[0]): dict(at_ts=r[1], px=r[2], method=r[3]) for r in con.execute(
+                "SELECT horizon_sec, at_ts, px, method FROM surge_path WHERE event_key=?",
+                (ekey,)).fetchall()}
+            # 새 지평 + 이 코드가 남긴 '절단' 행(1m_high_close)의 1회 재채점 후보만.
+            #   과거 `1m_high` 행은 소급 수정하지 않는다(운영 DB 과거 행 보존).
+            due = [h for h in due if (h not in have)
+                   or (str(have[h].get("method") or "") == PATH_METHOD_CLOSE)]
             if not due:
                 continue
             if market not in cons:
@@ -1190,28 +1239,48 @@ def track_paths(con, *, now=None, cfg=None, limit=None, verbose=False):
                 continue
             out["events"] += 1
             for h in due:
-                upto = [b for b in bars if base_ts <= b[0] <= base_ts + h]
+                # 만기 시각에 **이미 마감한** 봉만: 라벨(시작) >= 기준가 시각 AND 라벨+60초 <= 만기.
+                anchor = base_ts + h
+                upto = [b for b in bars if b[0] >= base_ts and b[0] + BAR_SEC <= anchor and b[1]]
                 if not upto:
-                    continue
+                    continue                 # 마감 봉 미도착 — 추정하지 않고 다음 회차에
                 at = upto[-1]
-                if not at[1]:
-                    continue
-                ret = (at[1] / base_px - 1.0) * 100.0
+                at_ts = int(at[0]) + BAR_SEC     # 가격 시점(라벨+60)으로 기록
+                px = float(at[1])
+                row_old = have.get(h)
+                if row_old is not None:
+                    # 절단 행을 늦은 봉이 도착하면 grace 안에서 **1회만** 고친다.
+                    if str(row_old.get("method") or "") != PATH_METHOD_CLOSE:
+                        continue
+                    if at_ts <= int(row_old.get("at_ts") or 0):
+                        continue
+                    if now > anchor + grace + rescore_grace:
+                        continue
+                ret = (px / base_px - 1.0) * 100.0
                 hi_px, hi_ts = None, None
                 for b in upto:
                     cand = b[2] if b[2] else b[1]
                     if cand and (hi_px is None or cand > hi_px):
-                        hi_px, hi_ts = cand, b[0]
+                        hi_px, hi_ts = cand, int(b[0]) + BAR_SEC
                 mfe = (hi_px / base_px - 1.0) * 100.0 if hi_px else None
                 try:
-                    con.execute(
-                        "INSERT OR IGNORE INTO surge_path(event_key,horizon_sec,base_ts,base_px,"
-                        " base_kind,sent_state,at_ts,px,ret_pct,max_px,mfe_pct,mfe_ts,method,created_at)"
-                        " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                        (ekey, h, base_ts, base_px, base_kind, state, at[0], at[1], round(ret, 3),
-                         hi_px, (round(mfe, 3) if mfe is not None else None), hi_ts, "1m_high",
-                         iso(now)))
-                    out["inserted"] += 1
+                    if row_old is not None:
+                        con.execute(
+                            "UPDATE surge_path SET at_ts=?, px=?, ret_pct=?, max_px=?, mfe_pct=?,"
+                            " mfe_ts=?, method=? WHERE event_key=? AND horizon_sec=?",
+                            (at_ts, px, round(ret, 3), hi_px,
+                             (round(mfe, 3) if mfe is not None else None), hi_ts,
+                             PATH_METHOD_RESCORE, ekey, h))
+                        out["rescored"] = out.get("rescored", 0) + 1
+                    else:
+                        con.execute(
+                            "INSERT OR IGNORE INTO surge_path(event_key,horizon_sec,base_ts,base_px,"
+                            " base_kind,sent_state,at_ts,px,ret_pct,max_px,mfe_pct,mfe_ts,method,created_at)"
+                            " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                            (ekey, h, base_ts, base_px, base_kind, state, at_ts, px, round(ret, 3),
+                             hi_px, (round(mfe, 3) if mfe is not None else None), hi_ts,
+                             PATH_METHOD_CLOSE, iso(now)))
+                        out["inserted"] += 1
                 except sqlite3.Error as exc:
                     out["errors"].append("insert:%s" % type(exc).__name__)
             if verbose:
@@ -1549,6 +1618,16 @@ P107_SOURCE = (
     (15 * 60, 3.0, -2.73, 145),
 )
 
+# 2026-12-05 CPOOL 사후·사전 감사(§5): 같은 크기(5~10%) 과거 알림 90사건을 60초 편향 제거 후 재채점.
+#   (창 초, 급등 하한 %, 급등 상한 %, 그 창 수익 평균 %, 95% CI 하한, 상한, n) — 비용 전.
+#   5분 창은 이제 실측이 있다(종전 '역행 실측 없음' 문구 교정).
+AUDIT_WINDOW_SOURCE = (
+    (300, 5.0, 10.0, -0.55, -1.09, -0.01, 89),
+)
+
+# 모든 추격 금지 줄의 마지막 조건 — 수신자가 보유자인지 알 수 없으므로 조건부로 적는다.
+HOLD_TAIL = "보유 중이면 분할익절 참고 · 미보유면 추격 금지"
+
 
 def caution_detail(market, jump_pct, window_sec=None):
     """추격 금지 1줄의 **판정 근거**를 구조로 돌려준다 — 문구와 등급을 함께 계산한다.
@@ -1556,6 +1635,8 @@ def caution_detail(market, jump_pct, window_sec=None):
     2.6.0: P107 실측은 15분(+3·+5%)·30분(+8%) 창에서 추출됐다. 이 알림의 `rise_window_sec` 가
     그 창과 같을 때만 `사후관측`으로 수치를 인용하고, 5분 창·창 미상은 `판단보류`, KR·US는
     `미검증` 이다. 5분 알림에 15/30분 OOS 수치를 붙이던 시간창 불일치를 여기서 끝낸다.
+    2.7.0(2026-12-05 CPOOL 감사 §7-3·4): 5분 창에도 같은 크기 실측(n=89)이 생겼으므로 인용하고,
+    '분할익절 참고'는 **보유자 조건부**로 바꿨다(이 사건 전 전조·매수 알림이 없으면 수신자는 보유자가 아니다).
     """
     try:
         jump = float(jump_pct)
@@ -1569,7 +1650,7 @@ def caution_detail(market, jump_pct, window_sec=None):
     if mkt != "UP":
         return dict(cls=CAUTION_UNVERIFIED, market=mkt, window_sec=window, jump_pct=(jump if math.isfinite(jump) else None),
                     source_window_sec=None, mean_next60_pct=None, n=None,
-                    line="⚠️ 추격 매수 주의 · [미검증] 이 시장(급등 직후 역행) 실측 없음 · 분할익절 참고")
+                    line="⚠️ 추격 매수 주의 · [미검증] 이 시장(급등 직후 역행) 실측 없음 · " + HOLD_TAIL)
     if math.isfinite(jump) and window:
         # 창이 **일치**하는 행만(±60초, 수집 지터) — 30분 창은 +8% 행, 15분 창은 +5%/+3% 행.
         for src_win, floor, mean, n in P107_SOURCE:
@@ -1578,16 +1659,32 @@ def caution_detail(market, jump_pct, window_sec=None):
                             source_window_sec=src_win, mean_next60_pct=mean, n=n,
                             line=(f"⚠️ 추격 매수 금지 · [사후관측] {src_win // 60}분 창 +{floor:g}% 돌파 후 "
                                   f"60분 평균 {mean:+.2f}% (P107 OOS n={n} · 제한표본 33.3h·하락장) "
-                                  "· 분할익절 참고"))
+                                  "· " + HOLD_TAIL))
+        # 5분 창 — 2026-12-05 CPOOL 감사 §5 실측(같은 크기 5~10%, 60초 편향 제거·비용 전).
+        for src_win, lo, hi, mean, ci_lo, ci_hi, n in AUDIT_WINDOW_SOURCE:
+            if abs(window - src_win) <= 60 and lo <= jump < hi:
+                return dict(cls=CAUTION_RETRO, market=mkt, window_sec=window, jump_pct=jump,
+                            source_window_sec=src_win, mean_next60_pct=None, n=n,
+                            mean_window_pct=mean, ci95=(ci_lo, ci_hi),
+                            line=(f"⚠️ 추격 매수 금지 · [사후관측] {src_win // 60}분 창 "
+                                  f"+{lo:g}~{hi:g}% 급등 후 {src_win // 60}분 평균 {mean:+.2f}% "
+                                  f"(CPOOL 감사 OOS n={n} · 95% CI {ci_lo:+.2f}~{ci_hi:+.2f} · 비용 전) "
+                                  "· " + HOLD_TAIL))
     if window:
         where = "%d분 창" % max(1, int(round(window / 60.0)))
         tail = f"이 알림의 {where}에 맞는 역행 실측 없음(15·30분 창 값은 적용 안 함)"
+        if math.isfinite(jump):
+            # 5분 창은 5~10% 구간만 실측이 있다 — 범위 밖이면 '없음'이 아니라 '범위 밖'으로 적는다.
+            for src_win, lo, hi, mean, ci_lo, ci_hi, n in AUDIT_WINDOW_SOURCE:
+                if abs(window - src_win) <= 60:
+                    tail = (f"{where}은 +{lo:g}~{hi:g}% 구간만 실측(n={n} 평균 {mean:+.2f}%) "
+                            f"· 이 알림 {jump:+.2f}% 는 그 범위 밖")
     else:
         tail = "시간창을 알 수 없어 역행 실측 적용 보류"
     return dict(cls=CAUTION_PENDING, market=mkt, window_sec=window,
                 jump_pct=(jump if math.isfinite(jump) else None),
                 source_window_sec=None, mean_next60_pct=None, n=None,
-                line=(f"⚠️ 추격 매수 판단 보류 · [판단보류] {tail} · 분할익절 참고"))
+                line=(f"⚠️ 추격 매수 판단 보류 · [판단보류] {tail} · " + HOLD_TAIL))
 
 
 def caution_for_market(market, jump_pct, window_sec=None):
@@ -1631,11 +1728,16 @@ def observation_line(detected_ts, obs_ts, obs_px, obs_basis, fmt_px=str, hhmmss=
 
 def build_ongoing_message(*, market, symbol, name, jump_pct, prev_px, cur_px,
                           detected_ts, rise_window_sec, rise_basis, obs_ts, obs_px, obs_basis,
-                          context=None, transition_from=None, continuity_basis=None):
+                          context=None, transition_from=None, continuity_basis=None,
+                          decision_ts=None, peak_px=None, peak_ts=None):
     """`[급등 진행 중]` — 급등 기준 충족 + 지금도 이어지는 것이 관측됨.
 
     본문 마지막에 **추격 금지·분할익절 참고 1줄**(`chase_caution_line`, P107 실측)을 붙인다 —
     이 알림은 매수 신호가 아니라 보유자의 분할익절·추격 자제 참고용이라는 뜻이다.
+
+    2.7.0(2026-12-05 CPOOL 감사 §7): ① 본문 첫머리에 `관측 … · 발송 …(+N초)`를 상시 병기해
+    표시된 %가 발송 시점 값이 아님을 밝힌다 ② 1분봉 5분 창은 **봉 라벨**(봉 시작)도 적어
+    가격 시각과 구분한다 ③ 관측가가 직전 고점(봉 고가)보다 낮으면 그 폭을 한 줄로 남긴다.
     """
     obs_ep, det_ep = _obs_epoch(obs_ts), _obs_epoch(detected_ts)
     verified_current = (obs_ep is not None and det_ep is not None and obs_ep > det_ep
@@ -1646,13 +1748,32 @@ def build_ongoing_message(*, market, symbol, name, jump_pct, prev_px, cur_px,
     start = int(detected_ts) - int(rise_window_sec or 0)
     basis_txt = {"snapshot_gap": "수집 간격", "scan_interval": "5분 스캔",
                  "bar_scan_5m": "1분봉 5분 창"}.get(rise_basis, "")
-    lines = [head,
-             "%s · 측정 구간 %s → %s (%d분%s)"
+    label_note = ""
+    if det_ep is not None and str(rise_basis or "") == "bar_scan_5m":
+        # 봉 라벨은 봉 **시작** 시각 — 본문 구간 표기는 가격 시각(라벨+60)이다.
+        label_note = " · 봉 라벨 %s→%s" % (hhmmss(det_ep - BAR_SEC - int(rise_window_sec or 0)),
+                                          hhmmss(det_ep - BAR_SEC))
+    lines = [head]
+    if det_ep is not None:                      # 관측(급등 기준) 시각 vs 발송 시각 — 간격을 숨기지 않는다.
+        dec_ep = _obs_epoch(decision_ts)
+        if dec_ep is not None and dec_ep >= det_ep:
+            lines.append("관측 %s · 발송 %s (+%d초)" % (hhmmss(det_ep), hhmmss(dec_ep),
+                                                     dec_ep - det_ep))
+        else:
+            lines.append("관측 %s · 발송 시각 미기록" % hhmmss(det_ep))
+    lines += [
+             "%s · 측정 구간 %s → %s (%d분%s%s)"
              % (fmt_jump(jump_pct), hhmmss(start), hhmmss(detected_ts),
                 max(1, int(round((rise_window_sec or 60) / 60.0))),
-                (", " + basis_txt) if basis_txt else ""),
+                (", " + basis_txt) if basis_txt else "", label_note),
              "관측가 %s (%s, 직전 %s)" % (fmt_px(cur_px), hhmmss(detected_ts), fmt_px(prev_px)),
              observation_line(detected_ts, obs_ts, obs_px, obs_basis, fmt_px, hhmmss, esc)]
+    pk = _obs_price(peak_px)
+    if verified_current and pk is not None and _obs_price(obs_px) is not None and pk > float(obs_px):
+        pk_ep = _obs_epoch(peak_ts)
+        lines.append("직전 고점 %s (%s) 대비 %s" % (
+            fmt_px(pk), (hhmmss(pk_ep) + " 봉 고가") if pk_ep else "시각 미기록",
+            fmt_jump((float(obs_px) / pk - 1.0) * 100.0)))
     if transition_from and verified_current:
         lines.insert(1, "전조 %s 발송 후 실제 급등 시작 (상태 변경 1회)" % hhmmss(transition_from))
     if context:
@@ -2446,13 +2567,15 @@ def ongoing_pass(con, *, now=None, cfg=None, budget_sec=8.0, sender=None, verbos
 
             state, block, message_id, server_ts, text = None, None, None, None, None
             if obs and continuing:
+                peak_px, peak_ts = peak_since(market, symbol, ent["detected_ts"], obs[1])
                 text = build_ongoing_message(
                     market=market, symbol=symbol, name=name, jump_pct=jump,
                     prev_px=ent.get("prev_px"), cur_px=ent.get("cur_px"),
                     detected_ts=ent["detected_ts"], rise_window_sec=window, rise_basis=basis,
                     obs_ts=obs[1], obs_px=obs[0], obs_basis=obs[2], context=ctx,
                     transition_from=(trans[1] if transition_of else None),
-                    continuity_basis=continuity_basis)
+                    continuity_basis=continuity_basis,
+                    decision_ts=decision_ts, peak_px=peak_px, peak_ts=peak_ts)
             if not cfg.get("enabled") or not mres["enabled"]:
                 state, block = "DISABLED", "설정 꺼짐(enabled=false)"
                 mres["n_disabled"] += 1
@@ -3324,25 +3447,29 @@ def selftest(tmpdir=None):
         chk("[급등 진행 중] 3단 시각 기록", grow and grow[2] and grow[3] and grow[4]
             and grow[4] >= grow[3], grow)
         # P107: 급등 직후 매수는 다음 60분 평균 마이너스 — 본문 1줄로 추격 금지·분할익절 참고를 적는다.
-        # 2.6.0: P107 실측은 15분/30분 창 — 이 알림은 5분 창이므로 수치를 인용하지 않고 '판단보류'로 적는다.
-        chk("[급등 진행 중] 5분 창 추격 안내 = 판단보류(P107 15/30분 수치 미인용)",
-            "추격 매수 판단 보류" in g_msg and "[판단보류]" in g_msg
-            and "5분 창에 맞는 역행 실측 없음" in g_msg and "P107" not in g_msg
-            and "분할익절 참고" in g_msg and g_msg.count("⚠️") == 1
+        # 2.7.0: 5분 창도 같은 크기 실측(n=89, CPOOL 감사 §5)이 있어 수치를 인용한다(종전 '판단보류').
+        chk("[급등 진행 중] 5분 창 추격 안내 = 사후관측(CPOOL 감사 n=89 인용, P107 미인용)",
+            "추격 매수 금지" in g_msg and "[사후관측]" in g_msg
+            and "CPOOL 감사 OOS n=89" in g_msg and "5분 평균 -0.55%" in g_msg
+            and "P107" not in g_msg and "[판단보류]" not in g_msg
+            and "보유 중이면 분할익절 참고 · 미보유면 추격 금지" in g_msg
+            and g_msg.count("⚠️") == 1
             and "※ 사후 관측 — 이미 발생한 변동" in g_msg and "매수 지시 아님" in g_msg,
             g_msg.splitlines()[-3:])
         chk("24h 맥락 원천 라벨(전회차 스냅숏·수집 시각) + 정수 거래대금 표기",
             "24h +12.00% (전회차 스냅숏" in g_msg and "24h 거래대금 88억" in g_msg,
             [ln for ln in g_msg.splitlines() if "24h" in ln])
-        chk("추격 안내 등급: 창 일치=사후관측(P107 인용)·5분=판단보류·KR/US=미검증",
+        chk("추격 안내 등급: 창 일치=사후관측(15분 P107·5분 감사)·큰 급등 5분=판단보류·KR/US=미검증",
             "P107 OOS n=45" in caution_for_market("UP", 5.0, 900)
             and "15분 창" in caution_for_market("UP", 5.0, 900)
             and "P107" not in caution_for_market("UP", 5.0, 300)
-            and "[판단보류]" in caution_for_market("UP", 5.0, 300)
+            and "CPOOL 감사 OOS n=89" in caution_for_market("UP", 5.0, 300)
+            and "[판단보류]" in caution_for_market("UP", 12.0, 300)
             and "P107" not in caution_for_market("KR", 9.0, 900)
-            and "미검증" in caution_for_market("KR", 9.0, 900),
+            and "미검증" in caution_for_market("KR", 9.0, 900)
+            and "보유 중이면 분할익절 참고" in caution_for_market("KR", 9.0, 900),
             [caution_for_market("UP", 5.0, 900), caution_for_market("UP", 5.0, 300),
-             caution_for_market("KR", 9.0, 900)])
+             caution_for_market("UP", 12.0, 300), caution_for_market("KR", 9.0, 900)])
         chk("추격 금지 안내: 급등 크기별 실측값 선택(8%↑ -3.71/n=39 · 5%↑ -2.81/n=45 · 3%↑ -2.73/n=145)",
             all(k in chase_caution_line(9.0) for k in ("-3.71%", "n=39"))
             and all(k in chase_caution_line(5.0) for k in ("-2.81%", "n=45"))
@@ -3730,6 +3857,19 @@ def selftest(tmpdir=None):
             tg_html_unsafe(gtext) is False and "진행&lt;코인" in gtext
             and "live_ticker&lt;&amp;&gt;" in gtext and "24h &lt;+8%&gt;" in gtext,
             gtext.replace("\n", " / ")[:400])
+        # 2.7.0(2026-12-05 CPOOL 감사 §7): 문구 6건 — 관측/발송 병기·봉 라벨·직전 고점·5분 실측·보유자 조건부.
+        cpool_msg = build_ongoing_message(
+            market="UP", symbol="KRW-CPOOL", name="클리어풀", jump_pct=7.01, prev_px=21.4,
+            cur_px=22.9, detected_ts=now, rise_window_sec=300, rise_basis="bar_scan_5m",
+            obs_ts=now + 429, obs_px=22.8, obs_basis="live_ticker",
+            decision_ts=now + 429, peak_px=24.1, peak_ts=now + 180)
+        chk("CPOOL 문구 6건: 관측/발송 병기·봉 라벨·직전 고점·5분 실측·보유자 조건부",
+            ("관측 %s · 발송 %s (+429초)" % (hhmmss(now), hhmmss(now + 429))) in cpool_msg
+            and ("봉 라벨 %s→%s" % (hhmmss(now - 360), hhmmss(now - 60))) in cpool_msg
+            and "직전 고점 24.10" in cpool_msg and "대비 -5.39%" in cpool_msg
+            and "CPOOL 감사 OOS n=89" in cpool_msg
+            and "보유 중이면 분할익절 참고 · 미보유면 추격 금지" in cpool_msg,
+            cpool_msg.replace("\n", " / ")[:420])
         hsaved = (json.loads(hcon.execute("SELECT detail_json FROM surge_event"
                                         " WHERE event_key='rec|recHTML1'").fetchone()[0])
                   .get("alert") or {}).get("text") or ""

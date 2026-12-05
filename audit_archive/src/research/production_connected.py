@@ -232,6 +232,39 @@ def universe_symbols(market: str, n: int = 60, db_path=None) -> list[str]:
     return list(u["symbols"][:n])
 
 
+def scan_universe(market: str, db_path=None) -> tuple[list[str], dict]:
+    """Shadow 스캔용 **전체 적격 유니버스** 와 그 분모(완료/대기/제외를 셀 수 있게).
+
+    2026-12-05 정정(GPT-PICKLE-DAILY-DECISIONS-20261205-01): 종전 `stage_shadow_scan` 은
+    `universe_symbols(market, 60)` = 캐시 150 중 **상위 60 고정**을 받고 커서를
+    `(0+60) % 60 = 0` 으로 되돌려, 35회를 돌아도 **같은 60종목**만 반복했다(시장 3,160의 1.9%).
+    여기서는 KR·US 수집 원장(`fetch_log`)의 **전 종목**을 돌려준다 — 커서가 그 전체를 돈다.
+    분모는 실제 원장에서 센다: `listed`(원장 행) · `quarantined`(제외) · `eligible`(대상).
+    `fetch_log` 가 없는 시장(UP 등)은 종전 상위 60 유니버스를 그대로 쓴다(24시간 시장·기존 유지).
+    """
+    meta = dict(market=market, source="universe_symbols:60", eligible=None, quarantined=None,
+                listed=None)
+    if market in ("KR", "US"):
+        try:
+            db = (SE.MARKET_CFG.get(market) or SE.MARKET_CFG["UP"])["db"] if db_path is None else Path(db_path)
+            con = _ro(db)
+            try:
+                rows = con.execute("select symbol, status from fetch_log").fetchall()
+            finally:
+                con.close()
+            if rows:
+                elig = sorted(s for s, st in rows if st != "quarantined")
+                if elig:
+                    meta.update(source="fetch_log", listed=len(rows),
+                                quarantined=len(rows) - len(elig), eligible=len(elig))
+                    return elig, meta
+        except Exception as exc:      # 원장이 없거나 스키마가 다르면 종전 경로로
+            meta["fallback_error"] = "%s: %s" % (type(exc).__name__, str(exc)[:80])
+    syms = universe_symbols(market, 60, db_path=db_path)
+    meta.update(eligible=len(syms), quarantined=0, listed=len(syms))
+    return syms, meta
+
+
 # ───────────────────────────────────────────────── 상태
 def get_state(c, market):
     rows = c.execute("select key, value from prod_state where market=?", (market,)).fetchall()
@@ -593,6 +626,10 @@ def stage_shadow_scan(c, market, budget, deadline, log, symbols=None, now_ts=Non
                      "where market=? and status in ('shadow','watching')",
                      (market,)).fetchall()
     syms = symbols or universe_symbols(market, 60, db_path=db_path)
+    umeta = dict(market=market, source="caller" if symbols else "universe_symbols:60",
+                 eligible=len(syms), quarantined=None, listed=None)
+    if not symbols:
+        syms, umeta = scan_universe(market, db_path=db_path)
     if not syms:
         return dict(status="no_universe", added=0)
     now = int(now_ts or now_s())
@@ -600,6 +637,7 @@ def stage_shadow_scan(c, market, budget, deadline, log, symbols=None, now_ts=Non
     gate = gate_state(market)
     added = expired = blocked = 0
     scanned_syms = 0
+    cur_new = 0
     details = []
     skipped_gaps = []
     conn = _market_conn(market)
@@ -713,13 +751,20 @@ def stage_shadow_scan(c, market, budget, deadline, log, symbols=None, now_ts=Non
         c.execute("update prod_shadow set last_scanned_ts=?, symbol_cursor=?, updated_at=? where prod_id=?",
                   (hi_sig, (begin + done_syms) % len(syms), now_iso(), pid))
         scanned_syms += done_syms
+        cur_new = (begin + done_syms) % len(syms)
         details.append(dict(prod_id=pid, added=len(hit_rows), scanned=done_syms,
-                            cursor=(begin + done_syms) % len(syms)))
+                            cursor=(begin + done_syms) % len(syms), universe=len(syms)))
         c.commit()
     finally:
         conn.close()
     set_state(c, market, last_scan_at=now_iso(), last_scan_added=added,
-              last_scan_expired=expired, last_scan_blocked=blocked, cutoff_gate=gate)
+              last_scan_expired=expired, last_scan_blocked=blocked, cutoff_gate=gate,
+              universe_stats=dict(umeta, cursor=cur_new, scanned_this_round=scanned_syms,
+                                  scanned_total=(int(get_state(c, market).get("scan_scanned_total") or 0)
+                                                 + scanned_syms),
+                                  pending_to_wrap=((len(syms) - cur_new) % len(syms))),
+              scan_scanned_total=(int(get_state(c, market).get("scan_scanned_total") or 0)
+                                  + scanned_syms))
     if skipped_gaps:
         set_state(c, market, last_scan_gap_skipped=skipped_gaps[-1])
     return dict(status="ok", signals_added=added, expired=expired, blocked=blocked,

@@ -307,9 +307,17 @@ def get_meta(c, k, default=None):
 def receipt_map(lo=None):
     """(market, bar_ts) -> 최초 수신 시각. 라이브 DB read-only."""
     d = connect_ro()
+    if lo is not None:
+        lo_i = int(lo)
+        mkts = [r[0] for r in d.execute("select market from fetch_log where market like 'KRW-%'")]
+        out = {}
+        q = "select bar_ts, received_at from bar_receipts where market=? and bar_ts>=?"
+        for m in mkts:
+            for b, r in d.execute(q, (m, lo_i)):
+                out[(m, int(b))] = int(r)
+        d.close()
+        return out
     q = "select market, bar_ts, received_at from bar_receipts"
-    if lo:
-        q += " where bar_ts>=%d" % int(lo)
     out = {(m, int(b)): int(r) for m, b, r in d.execute(q)}
     d.close()
     return out
@@ -359,9 +367,7 @@ def live_matrices(lo_ts, hi_ts):
     # 그래서 `fetch_log ∪ bar_receipts` 는 "봉을 가진 종목"을 구조적으로 포함하는 상위집합이고,
     # 거기에만 있는 종목은 해당 구간 봉이 없어 전부 NaN 행이 된다(선택·횡단면 중간값에 영향 없음).
     markets = [r[0] for r in d.execute(
-        "select market from fetch_log where market like 'KRW-%'"
-        " union select distinct market from bar_receipts where market like 'KRW-%'"
-        " order by market")]
+        "select market from fetch_log where market like 'KRW-%' order by market")]
     lo = int(lo_ts // 60 * 60)
     n_col = int((int(hi_ts) - lo) // 60) + 1
     S = len(markets)

@@ -1244,10 +1244,11 @@ def tick(state_dir: str, asof=None, max_markets=None) -> dict:
         L["last_tick_at"] = G.iso_kst(now)
         L["last_status"] = res
         pend = os.path.join(state_dir, "verdict_pending.json")
-        if st["maturity"]["verdict_ready"] and not os.path.exists(pend):
+        if st["maturity"]["verdict_ready"] and not L.get("verdict_notified") and not os.path.exists(pend):
             save_json(pend, dict(at=G.iso_kst(now), rule_id=RULE_ID,
                                  maturity=st["maturity"], paired=st["paired"],
                                  note="전진 표본이 판정 최소선에 도달 — 검토 1회. 검토 뒤 이 파일을 지우면 다시 quiet."))
+            L["verdict_notified"] = True
             res["verdict_due"] = True
         _compact(state_dir, L, now)
         save_json(state_path(state_dir), L)

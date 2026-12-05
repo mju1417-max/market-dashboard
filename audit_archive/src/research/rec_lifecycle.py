@@ -355,11 +355,24 @@ class Bars:
         if c is None:
             return None
         key = KEY_COL[market]
+        upto = int(upto_ep or now_epoch())
+        cache = getattr(self, "_last_receipt_cache", None)
+        if cache is None:
+            cache = self._last_receipt_cache = {}
+        ckey = (market, str(symbol), upto // 60)
+        if ckey in cache:
+            return cache[ckey]
         try:
             row = c.execute(
-                "SELECT MAX(received_at) FROM bar_receipts WHERE %s=? AND bar_ts<=?" % key,
-                (str(symbol), int(upto_ep or now_epoch()))).fetchone()
-            return int(row[0]) if row and row[0] else None
+                "SELECT MAX(received_at) FROM bar_receipts WHERE %s=? AND bar_ts>=? AND bar_ts<=?" % key,
+                (str(symbol), upto - 172800, upto)).fetchone()
+            if not row or row[0] is None:
+                row = c.execute(
+                    "SELECT MAX(received_at) FROM bar_receipts WHERE %s=? AND bar_ts<=?" % key,
+                    (str(symbol), upto)).fetchone()
+            val = int(row[0]) if row and row[0] else None
+            cache[ckey] = val
+            return val
         except Exception:
             return None
 

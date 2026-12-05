@@ -992,7 +992,7 @@ try:
             "basis": s.get("basis", "snapshot"),
             "gap_sec": s.get("gap_sec"),
             "price": s.get("cur_price"),
-            "at": (s.get("detected_at") or "")[11:16],
+            "at": (s.get("detected_at") or ""),   # [FIX 2026-12-05] HH:MM 절단 → ISO(초까지)
         }
         for s in new_entries[-12:]
     ]

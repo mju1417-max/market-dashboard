@@ -77,6 +77,30 @@ try:
 except Exception:            # pragma: no cover - 리졸버가 없어도 발송은 계속된다
     SYM = None
 
+# [OVH 2026-12-04] durable v2 저널 어댑터(격리 후보). 없으면 종전 경로로 물러난다.
+try:
+    import tg_events_v2 as EV
+except Exception:  # pragma: no cover
+    EV = None
+
+
+class _NoJournal:
+    VERSION = 0
+
+    @staticmethod
+    def configured():
+        return False
+
+
+if EV is None:              # 저널 모듈이 없을 때도 리포터는 죽지 않는다
+    EV = _NoJournal()
+
+# [FIX 2026-12-05] GPT 알림 v2 계약 어댑터(격리 후보). 없으면 종전 문구 그대로.
+try:
+    import tg_notify_v2 as NV2
+except Exception:  # pragma: no cover
+    NV2 = None
+
 
 def sym_label(track, symbol, name=None):
     """'종목명 (종목코드)'. 이미 이름이 있으면 코드를 붙이고, 모르면 코드만."""
@@ -397,7 +421,7 @@ class Telegram:
             self.reason = self._scrub(f"mock: {type(exc).__name__}")
             return False
 
-    def send(self, text, refs=None, kind="sendMessage"):
+    def send(self, text, refs=None, kind="sendMessage", batch_id=None):
         """성공하면 True. 실패해도 절대 예외를 올리지 않는다(check.sh 보호).
 
         refs: 이 메시지가 나른 신호들 [{rec_id, trade_id, track, symbol}, ...] — 사후 추적용.
@@ -428,12 +452,12 @@ class Telegram:
                 if resp.status == 200 and payload.get("ok"):
                     self._record_delivery("sendMessage", text, ok=True,
                                           http_status=getattr(resp, "status", 200),
-                                          payload=payload, refs=refs)
+                                          payload=payload, refs=refs, batch_id=batch_id)
                     return True
                 self.reason = "API 응답 ok=false"
                 self._record_delivery("sendMessage", text, ok=False,
                                       http_status=getattr(resp, "status", None),
-                                      payload=payload, error=self.reason, refs=refs)
+                                      payload=payload, error=self.reason, refs=refs, batch_id=batch_id)
                 return False
         except urllib.error.HTTPError as exc:
             detail = ""
@@ -443,19 +467,19 @@ class Telegram:
                 pass
             self.reason = self._scrub(f"HTTP {exc.code} {detail[:120]}")
             self._record_delivery("sendMessage", text, ok=False, http_status=exc.code,
-                                  error=self.reason, refs=refs)
+                                  error=self.reason, refs=refs, batch_id=batch_id)
             return False
         except (urllib.error.URLError, socket.timeout, TimeoutError) as exc:
             self.reason = self._scrub(f"{type(exc).__name__}: {exc}")
-            self._record_delivery("sendMessage", text, ok=False, error=self.reason, refs=refs)
+            self._record_delivery("sendMessage", text, ok=False, error=self.reason, refs=refs, batch_id=batch_id)
             return False
         except Exception as exc:  # noqa: BLE001 — 어떤 오류도 check.sh를 죽이지 않는다
             self.reason = self._scrub(f"{type(exc).__name__}: {exc}")
-            self._record_delivery("sendMessage", text, ok=False, error=self.reason, refs=refs)
+            self._record_delivery("sendMessage", text, ok=False, error=self.reason, refs=refs, batch_id=batch_id)
             return False
 
     def _record_delivery(self, api, text, *, ok, http_status=None, payload=None, error=None,
-                         refs=None):
+                         refs=None, batch_id=None):
         """발송 1건을 append-only 원장에 남기고, 실린 추천들을 rec_ledger 에 연결한다.
 
         원장 한 줄 = 배달 추적의 최소 단위.
@@ -475,6 +499,8 @@ class Telegram:
             sha = hashlib.sha256(body.encode("utf-8")).hexdigest()[:16]
             line = {
                 "sent_at": now_kst().isoformat(timespec="seconds"),
+                "date": now_kst().strftime("%Y%m%d"),
+                "batch_id": batch_id,
                 "api": api,
                 "ok": bool(ok),
                 "http_status": http_status,
@@ -494,10 +520,17 @@ class Telegram:
             }
             self.last = line
             if self.ledger_path:
+                # [FIX 2026-12-05] 한 줄을 O_APPEND 파일에 **한 번의 write** 로 쓴다
+                #   (반쯤 쓴 줄이 남으면 대조가 그 줄에서 실패한다).
                 lp = Path(self.ledger_path)
                 lp.parent.mkdir(parents=True, exist_ok=True)
-                with open(lp, "a", encoding="utf-8") as fh:
-                    fh.write(json.dumps(line, ensure_ascii=False) + "\n")
+                _line = (json.dumps(line, ensure_ascii=False) + "\n").encode("utf-8")
+                _fd = os.open(str(lp), os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o644)
+                try:
+                    os.write(_fd, _line)
+                    os.fsync(_fd)
+                finally:
+                    os.close(_fd)
             if refs and self.rec_ledger_db:
                 _link_recs(self.rec_ledger_db, refs, message_id=mid, ok=bool(ok),
                            sent_at=line["sent_at"], text_sha256=sha,
@@ -735,7 +768,7 @@ def load_tracks(state_dir, market_key):
     return tracks
 
 
-def new_events(tracks, snapshot):
+def _new_events_legacy(tracks, snapshot):
     """지난 발송 이후 새 체결(진입)·청산만 뽑는다. 첫 실행은 기준선만 잡는다."""
     prev_all = (snapshot or {}).get("tracks") or {}
     events = []
@@ -773,12 +806,32 @@ def new_events(tracks, snapshot):
     return events
 
 
+def new_events(tracks, snapshot=None):
+    """[OVH] durable v2 저널 기준 — 아직 전달 확인 안 된 이벤트만 돌려준다.
+
+    · 같은 사건은 키 `(market, track, epoch, trade_id, kind)` 로 한 번만 나간다.
+    · 축출·재검출 없음: 장부 창(`closed`)이 600건에서 밀려나도 키가 남아 있다.
+    · 저널을 못 쓰는 환경(dry-run·단위시험)에서는 종전 스냅샷 비교로 물러난다.
+    """
+    if EV.configured():
+        events, _diag = EV.sync(tracks)
+        return events
+    return _new_events_legacy(tracks, snapshot or {})
+
+
+
 def snapshot_of(tracks):
-    return {
+    """[OVH] 표시용 스냅샷 + 600행 창 상한 경고(경고는 하루 1회만 발송)."""
+    snap = {
         "updated_at": now_kst().isoformat(timespec="seconds"),
         "tracks": {
             tr["track"]: {
                 "closed_n": len(tr["settled"]),
+                "closed_len": len(tr["settled"]),
+                "closed_cap": 600,
+                "cap_warn": len(tr["settled"]) >= 550,
+                "n_closed_total": tr.get("n_closed"),
+                "window_short": max(0, int(tr.get("n_closed") or 0) - len(tr["settled"])),
                 "open_ids": [p.get("id") for p in tr["open"] if p.get("id")],
                 "pending_ids": [p.get("id") for p in tr["pending"] if p.get("id")],
                 "last_run_at": tr["last_run_at"],
@@ -786,6 +839,13 @@ def snapshot_of(tracks):
             for tr in tracks
         },
     }
+    if EV.configured():
+        try:
+            snap["durable"] = {"version": EV.VERSION, "counts": EV.counts(),
+                               "pending_by_track": EV.pending_counts()}
+        except Exception as exc:
+            snap["durable"] = {"error": "%s: %s" % (type(exc).__name__, exc)}
+    return snap
 
 
 def event_lines(events, limit=8):
@@ -806,10 +866,206 @@ def event_lines(events, limit=8):
     return lines
 
 
+
+
+def _render_event_line(ev):
+    """이벤트 1건 → 한 줄(운영 event_lines 와 같은 문구 규칙)."""
+    label = sym_label(ev.get("track"), ev.get("symbol"), ev.get("name"))
+    if ev.get("kind") == "close":
+        return (f'🔻 {esc(ev.get("track"))} 청산 <b>{esc(label)}</b> '
+                f'{fsign(ev.get("pnl_pct"))}% ({esc(ev.get("exit_reason") or "-")})')
+    return (f'🔺 {esc(ev.get("track"))} 진입 <b>{esc(label)}</b> @{price_str(ev.get("price"))}')
+
+
+def _take(events, n):
+    """메시지에 실제로 그릴 앞 n건과 나머지(나머지는 저널 pending 으로 남는다)."""
+    events = list(events or [])
+    return events[:n], events[n:]
+
+
+def _minutes_since(stamp, when):
+    dt = parse_ts(stamp)
+    if dt is None:
+        return None
+    try:
+        return max(0, int((when - dt).total_seconds() // 60))
+    except TypeError:
+        return None
+
+
+def us_surge_lines(detail, when, expected=None):
+    """[FIX-20261205] 미국 급등 상세 — 최신 4건 + 외 N건. 분류는 producer 와 같은 하나의 기준.
+
+    고친 것 3가지(2026-12-05 실측 05:30 UP +7.63% 누락, 02:04 신규 5 vs 줄 4)
+      1) **분류 불일치**: producer(check.sh)는 `basis=='candles_5m'` 또는 `gap_sec<=1200` 을
+         급등으로 센다. 종전 렌더러는 `gap_sec>=1800` 만 세션갭으로 봐서 1200~1800초 표본이
+         머리말엔 세션갭, 본문엔 급등 줄로 갈렸다. → 같은 `_fast` 기준 하나로 통일.
+      2) **중복 키**: `(종목, HH:MM)` 이라 같은 분의 스냅숏(세션갭)과 5분봉(실측 급등)이
+         접혀 실측이 사라졌다. → 시각은 초까지(ISO), 접기는 같은 분류 안에서만, 접을 때는
+         5분봉 실측을 남긴다. 그리고 `표시 + 외 N = 머리말 신규` 를 `expected` 로 보장한다.
+      3) **경과(분 전)**: `at` 이 HH:MM 뿐이라 `parse_ts` 가 실패해 한 번도 안 붙었다.
+         → ISO 면 그대로, HH:MM 이면 보고 시각 날짜를 붙여 계산한다.
+    """
+    show = 4
+
+    def _at_dt(v):
+        d = parse_ts(v)
+        if d is not None:
+            return d
+        raw = str(v or "").strip()
+        for fmt in ("%H:%M:%S", "%H:%M"):
+            try:
+                t = datetime.strptime(raw, fmt)
+            except ValueError:
+                continue
+            return when.replace(hour=t.hour, minute=t.minute, second=t.second, microsecond=0)
+        return None
+
+    def _fast(it):
+        """producer 와 같은 단일 기준. True=실측 급등, False=세션갭 표본."""
+        if str(it.get("basis") or "").lower() == "candles_5m":
+            return True
+        try:
+            g = it.get("gap_sec")
+            return g is not None and float(g) <= 1200
+        except (TypeError, ValueError):
+            return False
+
+    def _dedupe(items):
+        best, order = {}, []
+        for it in items:
+            d = _at_dt(it.get("at") or it.get("detected_at"))
+            k = (str(it.get("symbol")), d.isoformat() if d else str(it.get("at") or ""))
+            if k not in best:
+                best[k] = it
+                order.append(k)
+            elif _fast(it) and not _fast(best[k]):
+                best[k] = it
+        return [best[k] for k in order]
+
+    items = [it for it in (detail or []) if isinstance(it, dict) and it.get("symbol")]
+    surges = _dedupe([it for it in items if _fast(it)])
+    gaps = _dedupe([it for it in items if not _fast(it)])
+    surges.sort(key=lambda it: (_at_dt(it.get("at") or it.get("detected_at"))
+                                or datetime.min.replace(tzinfo=KST)))
+    latest = surges[-show:]
+    out = []
+    for it in latest:
+        d = _at_dt(it.get("at") or it.get("detected_at"))
+        tail = ""
+        if d:
+            age = max(0, int((when - d).total_seconds() // 60))
+            tail = " · %s · %d분 전" % (d.strftime("%H:%M"), age)
+        label = esc(sym_label("us", it.get("symbol"), it.get("name") or it.get("company")))
+        out.append("  · %s %s%%%s" % (label, fsign(it.get("jump_pct")), esc(tail)))
+    shown = len(latest)
+    hidden = (max(0, int(expected) - shown) if expected is not None else len(surges) - shown)
+    if hidden > 0:
+        out.append("  … 외 %d건" % hidden)
+    if gaps:
+        out.append("  <i>세션갭 표본 %d건은 급등 아님(별도)</i>" % len(gaps))
+    return out
+
+
+def _render_event_block_v2(ev, when, market):
+    """이벤트 1건 → 계약 v2 블록(HTML). 계약이 정직하게 그릴 수 없는 종류는 None.
+
+    · 청산 → `shadow_close` (%만, 통화 손익은 만들지 않는다)
+    · 진입 → None (원장에 유효창·무효화 조건이 없어 `shadow_signal` 로 지어내지 않는다)
+    """
+    if NV2 is None or ev.get("kind") != "close":
+        return None
+    trade = {"symbol": ev.get("symbol"), "name": ev.get("name"),
+             "pnl_pct": ev.get("pnl_pct"), "exit_reason": ev.get("exit_reason"),
+             "exit_ts": ev.get("exit_ts"), "strict_evidence_id": ev.get("strict_evidence_id")}
+    tid = str(ev.get("trade_id") or ev.get("id") or ev.get("symbol") or "event")
+    e = NV2.from_close(trade, market=market, version="%s/1" % (ev.get("track") or "track"),
+                       event_id="%s:close" % tid, evidence_id="tg:%s" % tid, issued_at=when)
+    return NV2.render(e)
+
+
+def _chunk_v2(events, head, when, market, max_text=MAX_TEXT, per_message=3):
+    """계약 블록은 여러 줄이라 길이로 조각을 나눈다. 조각마다 그린 이벤트 키를 돌려준다."""
+    blocks = []
+    for ev in events:
+        blocks.append((_render_event_block_v2(ev, when, market) or _render_event_line(ev), ev))
+    parts, cur, keys = [], [], []
+    for block, ev in blocks:
+        cand = "\n\n".join(cur + [block])
+        if cur and (len(cur) >= per_message or len(head) + len(cand) + 2 > max_text):
+            parts.append({"text": head + "\n\n" + "\n\n".join(cur), "keys": list(keys)})
+            cur, keys = [], []
+        cur.append(block)
+        if ev.get("key"):
+            keys.append(ev["key"])
+    if cur:
+        parts.append({"text": head + "\n\n" + "\n\n".join(cur), "keys": list(keys)})
+    return parts
+
+def _is_session_gap(item):
+    basis = str(item.get("basis") or "").lower()
+    if basis in ("gaps", "gap", "session_gap"):
+        return True
+    try:
+        return float(item.get("gap_sec") or 0) >= 1800
+    except (TypeError, ValueError):
+        return False
+
+
+def cap_warning_once(tracks, state_dir, tg, args):
+    """[OVH] 장부 `closed` 창 600 상한 경고 — 트랙당 **하루 1회**만.
+
+    600에 닿으면 청산 목록이 더 이상 자라지 않는다. 종전 코드는 `len(settled)` 증가로
+    새 청산을 찾으므로 **그 시점부터 청산 알림이 조용히 멈춘다**(GEN3 600/600 실측,
+    ZVOL 160/600). 저널(durable v2)은 키 차이로 계속 잡지만, 장부 창 자체가 밀려나면
+    오래된 행을 더 볼 수 없으므로 미리 알린다. 한 회차에 여러 줄을 쏘지 않는다.
+
+    푸시는 **승인 전 기본 OFF**다(2026-12-05). 기본은 내부 원장(`tg_cap_warnings.jsonl`)·
+    `track_line` 의 `⚠️창550+` 표시만 남기고 텔레그램으로 보내지 않는다.
+    보내려면 `--cap-warning-push` 를 준다.
+    """
+    state_dir = Path(state_dir)
+    path = state_dir / "tg_cap_warnings.json"
+    hist = load_json(path, {}) or {}
+    today = now_kst().strftime("%Y-%m-%d")
+    pushed, rows = [], []
+    for tr in tracks or []:
+        n = len(tr.get("settled") or [])
+        if n < 550:
+            continue
+        rec = hist.get(tr["track"]) or {}
+        rows.append({"track": tr["track"], "closed_len": n,
+                     "n_closed": tr.get("n_closed"), "at": now_kst().isoformat(timespec="seconds")})
+        if rec.get("last_warn_date") == today:
+            continue
+        hist[tr["track"]] = {"last_warn_date": today,
+                             "at": now_kst().isoformat(timespec="seconds"), "closed_len": n}
+        pushed.append(tr)
+    if rows:
+        save_json(path, hist)                            # 같은 날 재발송 금지의 근거
+        try:
+            with open(state_dir / "tg_cap_warnings.jsonl", "a", encoding="utf-8") as fh:
+                for r in rows:
+                    fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+        except OSError:
+            pass
+    if pushed and getattr(args, "cap_warning_push", False) and not getattr(args, "dry_run", False):
+        lines = [msg_tag("경고 · 운영", None) + " <b>장부 창 600 상한</b>"]
+        for tr in pushed:
+            lines.append(f'· {esc(tr["track"])} 창 {len(tr["settled"])}/600 '
+                         f'(누적 청산 {tr.get("n_closed")}) — 이 창이 차면 청산 알림 근거가 밀려납니다')
+        lines.append("<i>하루 1회 요약 · 내부 원장 tg_cap_warnings.jsonl</i>")
+        tg.send("\n".join(lines))
+    return [{"track": r["track"], "closed_len": r["closed_len"]} for r in rows]
+
+
 def track_line(tr):
-    """트랙 한 줄: 단타는 승/패·누적%, 일봉은 후보·보유·청산."""
+    """트랙 한 줄: 단타는 승/패·누적 %p, 일봉은 후보·보유·청산."""
     warn = stale_note(tr.get("last_run_at"),
                       DAILY_STALE_MIN if tr["period"] == "daily" else 30)
+    cap = ""
+    if len(tr.get("settled") or []) >= 550:
+        cap = " ⚠️창550+"
     if tr["period"] == "daily":
         base = (f'{esc(tr["track"])} 후보 {tr["signals"]} · 보유 {len(tr["open"])}'
                 f' · 청산 {tr["n_closed"]}')
@@ -817,10 +1073,12 @@ def track_line(tr):
             base += f' · 평균 {fsign(tr["sum_pnl_pct"] / tr["n_closed"])}%'
         if tr["pending"]:
             base += f' · 대기 {len(tr["pending"])}'
-        return "· " + base + warn
+        return "· " + base + warn + cap
     base = (f'{esc(tr["track"])} {tr["wins"]}승{tr["losses"]}패 '
-            f'{fsign(tr["sum_pnl_pct"])}%')
+            f'{fsign(tr["sum_pnl_pct"])}%p')          # [OVH] 합계는 %p(퍼센트포인트)
     extra = []
+    if tr["n_closed"]:
+        extra.append(f'건당 {fsign(tr["sum_pnl_pct"] / tr["n_closed"])}%')
     if tr["open"]:
         extra.append(f'보유 {len(tr["open"])}')
     if tr["pending"]:
@@ -829,11 +1087,12 @@ def track_line(tr):
         extra.append(f'미체결 {tr["no_fill"]}')
     if extra:
         base += " · " + " · ".join(extra)
-    return "· " + base + warn
+    return "· " + base + warn + cap
 
 
 # ---------------------------------------------------------------- 시장 보고
-def build_market_report(market, report, tracks, events, when, head_kind=None):
+def build_market_report(market, report, tracks, events, when, head_kind=None,
+                        notif_v2=False):
     cfg = MARKETS[market]
     ts = report.get("timestamp") or when.strftime("%Y-%m-%d %H:%M KST")
     burst = cfg.get("surge_burst") or 6
@@ -900,12 +1159,8 @@ def build_market_report(market, report, tracks, events, when, head_kind=None):
         if report.get("universe_stale"):
             bits.append("⚠️유니버스 재구성 실패")
         lines.append(" · ".join(bits))
-        for item in (report.get("new_surges_detail") or [])[:4]:
-            lines.append(
-                f'  · {esc(sym_label("us", item.get("symbol"), item.get("name") or item.get("company")))} '
-                f'{fsign(item.get("jump_pct"))}% '
-                f'({esc(item.get("at") or "")})'
-            )
+        lines.extend(us_surge_lines(report.get("new_surges_detail"), when,
+                                    expected=report.get("new_surges_since_last_report")))
 
     db = report.get("db_1m_summary") or {}
     db_bits = []
@@ -932,7 +1187,19 @@ def build_market_report(market, report, tracks, events, when, head_kind=None):
     if events:
         lines.append("")
         lines.append("<b>새 체결·청산</b>")
-        lines.extend(event_lines(events))
+        if notif_v2 and NV2 is not None:
+            room, shown = 2600 - len("\n".join(lines)), 0
+            for _ev in events:
+                _b = _render_event_block_v2(_ev, when, market) or _render_event_line(_ev)
+                if shown and len(_b) + 1 > room:
+                    break
+                lines.append(_b)
+                room -= len(_b) + 1
+                shown += 1
+            if shown < len(events):
+                lines.append("… 외 %d건" % (len(events) - shown))
+        else:
+            lines.extend(event_lines(events))
 
     if tracks:
         lines.append("")
@@ -1620,7 +1887,7 @@ def build_audit_blocks(now):
         stat.append(f'청산 {tr["n_closed"]}')
         if tr["n_closed"]:
             stat.append(f'승률 {tr["wins"] / tr["n_closed"] * 100:.1f}%')
-            stat.append(f'누적 {fsign(tr["sum_pnl_pct"])}%')
+            stat.append(f'누적 {fsign(tr["sum_pnl_pct"])}%p')
             stat.append(f'평균 {fsign(tr["sum_pnl_pct"] / tr["n_closed"])}%/건')
         if met["pf"] is not None:
             stat.append("PF(전진) " + ("∞" if met["pf"] == float("inf") else f'{met["pf"]:.2f}'))
@@ -1714,7 +1981,7 @@ def build_my_view(all_tracks, markets=None):
     # ── 전진 누적 플러스 트랙(장부 실값)
     profitable = [tr for tr in all_tracks if tr["n_closed"] >= 1 and tr["sum_pnl_pct"] > 0]
     if profitable:
-        bits = ["%s %s%%(청산 %d건)" % (tr["track"], fsign(tr["sum_pnl_pct"]), tr["n_closed"])
+        bits = ["%s %s%%p(청산 %d건)" % (tr["track"], fsign(tr["sum_pnl_pct"]), tr["n_closed"])
                 for tr in sorted(profitable, key=lambda t: -t["sum_pnl_pct"])]
         view_line = "**전진 누적 플러스 트랙은 " + " · ".join(bits) + "뿐**이라고 본다."
     else:
@@ -2053,6 +2320,10 @@ def run_market(market, args, tg):
                                        args=args, when=now)
                 if absorbed is None:
                     return 1, "일일결산 보관 실패(04시 통합 불가) — pending 유지"
+                if events and EV.configured():
+                    _shown, _rest = _take(events, 8)
+                    EV.account([e["key"] for e in _shown], "absorbed",
+                               "daily_digest:%s" % absorbed)
                 send_note = "일일결산 통합(04시 보고, 텔레그램 미발송)"
             snapshot["daily_direct_date"] = today_str
             snapshot["daily_direct_at"] = now.isoformat(timespec="seconds")
@@ -2086,12 +2357,26 @@ def run_market(market, args, tg):
 
     tracks = [] if market == "posid" else load_tracks(state_dir, market)
     events = new_events(tracks, snapshot) if tracks else []
+    # [OVH] 정기·일일 본문 경로에도 알림 제외(SHADOW_NO_ALERT)를 적용한다.
+    #   종전에는 이벤트 전용 경로에만 있어, off-slot 본문으로 GEN3 진입이 새어나갔다.
+    if market != "posid":
+        _shadow = [e for e in events if e.get("track") in SHADOW_NO_ALERT]
+        events = [e for e in events if e.get("track") not in SHADOW_NO_ALERT]
+        if _shadow and not args.dry_run and EV.configured():
+            EV.account([e["key"] for e in _shadow], "filtered", "SHADOW_NO_ALERT")
 
     # ── 2026-11-24 사용자 지시(#15737): **30분 정기 텔레그램 보고를 중단**한다.
     #   유지: 중요 신호(급등 속보 = surge_burst 이상) · 체결·청산 이벤트 · 일일결산(daily_direct) ·
     #         04시 종합 보고 · 장애/정지 알림. 즉 "보낼 것이 없는데 보내는 정기 보고"만 멈춘다.
     #   --periodic 을 주면(수동 시험) 종전처럼 정기 보고를 만든다.
     if market != "posid" and not getattr(args, "periodic", False):
+        # [OVH-POLICY, 기본 OFF] 슬롯 밖 새 이벤트가 시장 전체 본문을 발송하던 경로
+        #   (24h 실측 6건·4,101자). 승인 후 --offslot-events-only 로 켠다.
+        if (getattr(args, "offslot_events_only", False) and events
+                and not bool(report.get("periodic_due"))
+                and int(report.get("new_surges_since_last_report") or 0)
+                < int(cfg.get("surge_burst") or 6)):
+            return run_events_only(market, args, tg)
         # "정기 보고"를 멈추고 **속보·체결만** 남긴다. 문턱은 머리말이 '속보'로 바뀌는
         #   값(surge_burst, 기본 6)과 같게 둔다 — 5건짜리는 정기 보고로 보지 않고 보내지 않는다.
         surge_alert_min = int(cfg.get("surge_burst") or 6)
@@ -2110,7 +2395,8 @@ def run_market(market, args, tg):
             absorbed_path, absorbed_err = None, None
             if not args.dry_run:
                 try:
-                    text = build_market_report(market, report, tracks, events, now)
+                    text = build_market_report(market, report, tracks, events, now,
+                                                      notif_v2=getattr(args, "notif_v2", False))
                     absorbed_path = absorb_text(
                         "periodic_digest", text,
                         {"market": market, "report_ts": report.get("timestamp"),
@@ -2120,6 +2406,10 @@ def run_market(market, args, tg):
                         args=args, when=now)
                     if absorbed_path is None:
                         absorbed_err = "absorb_failed"
+                    elif events and EV.configured():
+                        _shown, _rest = _take(events, 8)
+                        EV.account([e["key"] for e in _shown], "absorbed",
+                                   "periodic_digest:%s" % absorbed_path)
                 except Exception as exc:
                     # 본문 생성 실패해도 보고 내용 자체를 잃지 않는다(원문 JSON 보관).
                     absorbed_err = "%s:%s" % (type(exc).__name__, exc)
@@ -2157,14 +2447,22 @@ def run_market(market, args, tg):
     if market == "posid":
         text = build_posid_report(report, now)
     else:
-        text = build_market_report(market, report, tracks, events, now)
+        text = build_market_report(market, report, tracks, events, now,
+                                  notif_v2=getattr(args, "notif_v2", False))
 
     if args.dry_run:
         print(text)
         return 0, "dry-run"
 
-    if not tg.send(text):
-        return 3, f"전송 실패({tg.reason})"
+    # [OVH] 본문이 실제로 그린 이벤트(최대 8건)만 전달 완료로 남긴다.
+    #   나머지는 저널 pending 으로 남아 다음 회차에 이어서 나간다(유실 없음).
+    _shown, _rest = _take(events, 8) if market != "posid" else ([], [])
+    if _shown:
+        ok, _reason = EV.deliver(_shown, text, tg, refs=event_refs(_shown, market))
+    else:
+        ok, _reason = bool(tg.send(text)), getattr(tg, "reason", None)
+    if not ok:
+        return 3, f"전송 실패({_reason})"
 
     if market == "posid":
         snapshot["last_alert_sig"] = alert_sig
@@ -2186,7 +2484,14 @@ def run_market(market, args, tg):
     return 0, "전송함"
 
 
+
 def run_events_only(market, args, tg):
+    """[OVH] 체결·청산 이벤트 전용 경로.
+
+    · 알림 제외 트랙(SHADOW_NO_ALERT)은 **여기서도** 뺀다(뺀 사건은 filtered 계정).
+    · 10건이 넘으면 조각으로 나누고, 조각마다 그린 키 집합을 claim/resolve 한다.
+      앞 조각이 접수된 뒤 실패하면 다음 회차는 **남은 조각만** 보낸다(중복 0, 유실 0).
+    """
     state_dir = Path(args.state_dir)
     snap_path = state_dir / SNAPSHOT_NAME
     snapshot = load_json(snap_path, {}) or {}
@@ -2194,62 +2499,51 @@ def run_events_only(market, args, tg):
     if not tracks:
         return 1, "트랙 장부 없음"
 
-    if not snapshot.get("tracks"):
-        # 첫 관측: 지금 상태를 기준선으로만 저장(과거 이력 몰아 보내지 않는다)
+    if not snapshot.get("tracks") and not EV.configured():
         if args.dry_run:
             return 1, "기준선 없음(dry-run)"
         save_json(snap_path, snapshot_of(tracks))
         return 1, "기준선 저장"
 
     events = new_events(tracks, snapshot)
-    # 2026-11-19 3순위: 알림 Off Shadow 트랙은 텔레그램에서 뺀다(장부·대시보드는 그대로).
-    #   스냅샷은 아래에서 항상 갱신하므로 나중에 알림을 켜도 과거 이벤트가 몰려오지 않는다.
+    shadow = [e for e in events if e.get("track") in SHADOW_NO_ALERT]
     events = [e for e in events if e.get("track") not in SHADOW_NO_ALERT]
+    if shadow and not args.dry_run and EV.configured():
+        EV.account([e["key"] for e in shadow], "filtered", "SHADOW_NO_ALERT")
     if not events:
-        if not args.dry_run:
+        if not args.dry_run and not EV.configured():
             snapshot.update(snapshot_of(tracks))
             save_json(snap_path, snapshot)
         return 1, "새 이벤트 없음(알림 제외 트랙 포함)"
 
     when = now_kst()
-    cfg = MARKETS[market]
-    # 사건 단위 중복 제거(88차 통합 4항): 같은 체결·청산 이벤트는 다시 보내지 않는다.
-    dedup_keys = []
-    if ALD is not None:
-        led = state_dir / "alert_dedupe.jsonl"
-        kept = []
-        for ev in events:
-            key = "%s:%s:%s:%s" % (market, ev.get("track"), ev.get("symbol"),
-                                    ev.get("exit_ts") or ev.get("entry_ts"))
-            send, _act, _why = ALD.decide(ev.get("kind") or "trade_event", key, ledger=led,
-                                          window_hours=48, write=False)
-            if send:
-                kept.append((ev, key))
-        events = [e for e, _k in kept]
-        dedup_keys = [k for _e, k in kept]
-        if not events:
-            if not args.dry_run:
-                snapshot.update(snapshot_of(tracks))
-                save_json(snap_path, snapshot)
-            return 1, "새 이벤트 없음(사건별 중복 제거 후)"
     head = f'{msg_tag("속보", market)} <b>{when.strftime("%H:%M")} 체결·청산</b>'
-    text = "\n".join([head] + event_lines(events, limit=10))
+    if getattr(args, "notif_v2", False) and NV2 is not None and EV.configured():
+        parts = _chunk_v2(events, head, when, market)
+    elif EV.configured():
+        parts = EV.chunk(events, head, _render_event_line, max_text=MAX_TEXT, per_message=10)
+    else:
+        parts = [{"text": "\n".join([head] + event_lines(events, limit=10)),
+                  "keys": [e.get("key") for e in events]}]
 
     if args.dry_run:
-        print(text)
+        print(parts[0]["text"] if parts else head)
         return 0, "dry-run"
 
-    if not tg.send(text, refs=event_refs(events, market)):
-        return 3, f"전송 실패({tg.reason})"
-    if ALD is not None and dedup_keys:
-        led = state_dir / "alert_dedupe.jsonl"
-        for k in dedup_keys:
-            ALD.decide("trade_event", k, ledger=led, window_hours=48)
+    by_key = {e.get("key"): e for e in events}
+    sent = 0
+    for part in parts:
+        part_events = [by_key[k] for k in part["keys"] if k in by_key] or events
+        refs = event_refs(part_events, market) if EV.configured() else event_refs(events, market)
+        ok, reason = EV.deliver(part_events, part["text"], tg, refs=refs)
+        if not ok:
+            return 3, f"전송 실패({reason}) — {sent}/{len(parts)}조각 접수"
+        sent += 1
 
     snapshot.update(snapshot_of(tracks))
     snapshot["last_event_at"] = when.isoformat(timespec="seconds")
     save_json(snap_path, snapshot)
-    return 0, f"이벤트 {len(events)}건 전송"
+    return 0, f"이벤트 {len(events)}건 전송({sent}조각)"
 
 
 def run_morning(args, tg):
@@ -2313,6 +2607,12 @@ def main():
                     help="일일결산(daily_due/postclose_due/us_daily)을 AI 없이 처리(83차 7-1: 기본은 텔레그램 미발송·04시 보고 통합)")
     ap.add_argument("--daily-digest-direct-send", action="store_true",
                     help="시험용: 일일결산을 종전처럼 텔레그램으로 직송한다(기본은 04시 통합)")
+    ap.add_argument("--cap-warning-push", action="store_true",
+                    help="[승인 후] 장부 창 600 상한 경고를 텔레그램으로 푸시(기본: 내부 원장 기록만)")
+    ap.add_argument("--notif-v2", action="store_true",
+                    help="[시험] 체결·청산 문구를 GPT 알림 v2 계약으로 렌더(기본 OFF, 발송 자격 불변)")
+    ap.add_argument("--offslot-events-only", action="store_true",
+                    help="[승인 후] 슬롯 밖 새 이벤트를 시장 전체 본문 대신 이벤트 전용으로 보낸다")
     ap.add_argument("--absorb-dir", default=None,
                     help="아침·일일결산·검수팩 보관 디렉터리(기본 research/.daily) — 시험용")
     args = ap.parse_args()
@@ -2334,6 +2634,23 @@ def main():
         print(f"telegram_reporter: 설정 문제 — {tg.reason}", file=sys.stderr)
         return 3
 
+    # [OVH] durable v2 저널: 같은 state_dir 에 두 송신자가 동시에 들어오면 나중 쪽은 쉽게 끝난다.
+    _journal_market = args.market or ("posid" if not args.audit_pack else "upbit")
+    _journal_on = not args.dry_run
+    if _journal_on:
+        try:
+            EV.configure(state_dir, _journal_market)
+        except EV.SenderBusy:
+            print("telegram_reporter: 다른 송신자가 실행 중(락)", file=sys.stderr)
+            return 5
+
+    if _journal_on and args.market and args.market != "posid":
+        try:
+            cap_warning_once(load_tracks(Path(args.state_dir), args.market),
+                             Path(args.state_dir), tg, args)
+        except Exception:
+            pass
+
     if args.probe:
         code, note = run_probe(args, tg)
     elif args.audit_pack:
@@ -2344,6 +2661,14 @@ def main():
         code, note = run_events_only(args.market, args, tg)
     else:
         code, note = run_market(args.market, args, tg)
+
+    if _journal_on:
+        try:
+            EV.write_diag(Path(args.state_dir))
+        except Exception:
+            pass
+        finally:
+            EV.close()
 
     if note not in ("dry-run", "전송함", "테스트 전송함"):
         print(f"telegram_reporter[{args.market or ('audit-pack' if args.audit_pack else 'morning')}]: {note}", file=sys.stderr)

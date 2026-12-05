@@ -39,6 +39,15 @@
      창의 실제 시간 폭 ≤ 65분, 진입봉은 판단 후 3분 이내, 전방 120분 관측 비율 ≥ 75%,
      120분 종가봉이 지평 10분 이내. 값은 채워 넣지 않는다(관측된 봉만 쓴다).
 
+  7) **2-lane 분리(p108/1.4.0, 2026-12-05).** 종전 `full`(24시간 주기 전 구간 훑기)이 회차 읽기 창을
+     20종목 × 10일로 고정해 **최신 lane 을 막았다**(12-04 04:48 이후 38시간 신규 표본 0행, 17:45 회차
+     read_done=4·new=0). 이제 매 회차 ① latest(최근 mature 판단, 종목별 원자 frontier)를 먼저 돌리고
+     ② bounded backfill(독립 frontier, 회차당 1~2종목·남은 예산만큼)을 뒤에 둔다. `full` 은 전역
+     모드가 아니며, `last_full_load` 는 모든 종목이 실제 창 깊이까지 덮였을 때만 갱신한다. 24시간 지난
+     pending 은 삭제하지 않고 `p108_unresolved` 에 격리한다. read/compute/commit 은 예산을 나누고
+     (symbol,bar_ts) 유니크 인덱스로 중복을 막는다. f13 은 정의를 바꾸지 않고 `p108_dayopen` 캐시
+     (그 KST 날 첫 관측봉 종가)로 계산해, 자정까지 거슬러 읽던 18시간 읽기를 없앴다.
+
 읽기 전용: 운영 DB(`upbit_1m.db`, `upbit_micro.db`)는 mode=ro 만. 쓰기는 이 액션의 state/ 안
 (`p108_engine.db`, `p108_status.json`)뿐이다(예약 샌드박스에서 research/ 는 읽기 전용).
 
@@ -55,6 +64,8 @@ import signal
 import json
 import math
 import os
+import stat
+import pickle
 import sqlite3
 import sys
 import time
@@ -69,10 +80,11 @@ import p108_hf_orderbook_feed as HFF          # 15초 호가 변화량 피드(P1
 
 WS = Path("/workspace")
 UP_STATE = WS / "scheduled-actions" / "📈-업비트-모의투자-분석" / "state"
-BARS_DB = UP_STATE / "upbit_1m.db"
-MICRO_DB = UP_STATE / "upbit_micro.db"
+# 시험(동결 스냅숏·임시 state)에서만 환경변수로 바꾼다. 운영 기본값은 수집 액션 state 그대로.
+BARS_DB = Path(os.environ.get("P108_BARS_DB") or (UP_STATE / "upbit_1m.db"))
+MICRO_DB = Path(os.environ.get("P108_MICRO_DB") or (UP_STATE / "upbit_micro.db"))
 
-ENGINE_VERSION = "p108/1.3.0"
+ENGINE_VERSION = "p108/1.5.1"
 FEATURE_VERSION = "feat/1m18+micro12+hf16"
 EXIT_VERSION = "exit/tp456-nostop-120m-slots3-ep"
 
@@ -91,6 +103,17 @@ GAP_MAX_MIN = 3                # 3분 이하 공백은 같은 세션(관측 1~2�
 LOOK_SPAN_MAX_MIN = 65         # 60봉 직전 창의 실제 시간 폭 상한(결번 누적 방지)
 FWD_COV_MIN = 0.75             # 전방 120분 중 관측봉 비율 하한
 FWD_TAIL_MAX_MIN = 10          # 120분 종가봉이 지평에서 이내여야 한다
+# ── 2026-12-05 P108-EVAL-BOTTLENECK 개선(격리 사본 전용 상수) ────────────
+MATURE_GATE_MIN = HOLD + FWD_TAIL_MAX_MIN + 2      # 132분 = 엔진 만기 게이트(now − 132분)
+WINDOW_CACHE_VERSION = 3       # 증분 창 캐시 스키마(복합 워터마크 created_at+mut_seq)
+WCACHE_MIN_FREE_BYTES = 300 * 1024 * 1024   # 캐시(~75MB) 쓰기 전 최소 여유(4배)
+WCACHE_MAX_BYTES = 180 * 1024 * 1024        # 읽기 허용 최대 크기(손상/거대 파일 거부)
+WCACHE_MAX_LOAD_S = 1.5        # 캐시 unpickle 시간 상한(넘으면 전량 SQL 폴백)
+CENSUS_MIN_ROWS = 600          # 센서스 재계산 최소 신규 표본(그 아래는 캐시 재사용)
+CENSUS_MAX_AGE_S = 1800        # 센서스 캐시 최대 수명(30분)
+EVAL_FLOOR_S = 2.0             # 평가 시작 전 반드시 남겨 둘 시간(하드 마감 기준)
+REINFORCE_CAP_S = 1.0          # 소급·보강(HF/바이낸스) 단계 1회 상한
+TAIL_CAP_S = 0.8               # 꼬리 단계(지표·계보·원장) 1회 상한
 ENTRY_MAX_LAG_SEC = 180        # 진입봉은 판단 시각 +3분 이내
 MIN_EP = 6                     # 에피소드 단위 CI 를 신뢰하는 최소 에피소드 수
 MAKER_RT_PCT = 0.10            # 참고용 지정가 왕복 수수료(%). 승격 게이트에는 쓰지 않는다
@@ -104,6 +127,9 @@ FEAT_MAX_AGE_S = 900           # 마이크로·바이낸스 스냅숏이 판단 
 MAX_DAYS = 10                  # 분석 창 최대 일수
 FULL_LOAD_EVERY = 24 * 3600    # 전 구간 훑기 주기(예산 때문에 종목 20개씩 나누어 진행)
 FULL_CHUNK = 20                # 전 구간 훑기 1회차 종목 수
+# 읽기 프리롤(2026-12-05): 판단봉 t 의 60봉 창은 `span60 <= 65분` 이라, 워터마크 앞 67분만 읽어도
+#   받아들여지는 판단봉의 60봉 룩백이 전부 창 안에 들어온다(그보다 긴 창은 어차피 span_skip).
+PREROLL_SEC = (LOOK_SPAN_MAX_MIN + 2) * 60
 OOS_FRAC = 0.30                # 창의 마지막 30%를 OOS(최소 3일)
 MIN_OOS_DAYS = 3
 MIN_OOS_SEL = 20
@@ -113,6 +139,13 @@ MIN_EDGE_PREC = 0.05
 ALPHA = 0.05
 BOOT_B = 1000
 REFRESH_MIN_NEW = 900          # 재평가를 허용하는 최소 신규 표본 수(≈20분)
+# 2026-12-05 증분 창 캐시: 이번 회차 적재가 **재작성(delete→insert)** 한 종목·구간.
+#   캐시는 delta 만 이어 붙이므로, 삭제된 행(재계산에서 빠진 봉)을 캐시에서 먼저 지워야
+#   전량 읽기와 같은 프레임이 된다(패리티 시험 R2 에서 잡힌 실제 불일치).
+_WINDOW_MUT = {}
+# 이번 회차 15초 호가 소급이 **값을 바꾼 종목**. 표본 행의 created_at 은 그대로라 delta 로는
+#   잡히지 않는다 — 다음 회차 캐시 적재 때 이 종목들의 h* 열만 DB 에서 다시 읽어 덮는다.
+_HF_DIRTY = set()
 STABLE = {"KRW-USDT", "KRW-USDC", "KRW-USDS", "KRW-USDE", "KRW-USDG", "KRW-PYUSD",
           "KRW-EURC", "KRW-JPYC", "KRW-BUSD", "KRW-DAI"}
 
@@ -190,6 +223,26 @@ def log(msg: str, quiet=False):
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS p108_meta(key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE IF NOT EXISTS p108_ckpt(market TEXT PRIMARY KEY, last_bar_ts INTEGER, updated_at TEXT);
+-- 2026-12-05 읽기 워터마크 수리: 읽기 워터마크. ckpt 는 '표본이 생긴 마지막 봉'이라 표본 0인 종목은
+--   전진하지 않아 매 전 구간 회차가 10일치를 다시 읽었다. scan 은 **읽고 판정을 끝낸 봉**을 따로
+--   기록해 다음 읽기의 하한으로 쓴다(라벨 확정 여유 120분은 남긴다).
+CREATE TABLE IF NOT EXISTS p108_scan(market TEXT PRIMARY KEY, last_scan_ts INTEGER, updated_at TEXT);
+-- 2026-12-05 2-lane: backfill lane 의 **독립 frontier**. covered_from = 이 종목에서 가장 오래된
+--   '덮은' 봉. now-days 까지 내려가면 그 종목은 cycle 완료다(latest lane 과 커서를 공유하지 않는다).
+CREATE TABLE IF NOT EXISTS p108_backfill(market TEXT PRIMARY KEY, covered_from INTEGER, updated_at TEXT);
+-- 2026-12-05 pending 영구 큐: 24시간 지난 미성숙 판단봉을 **삭제하지 않고** 격리한다(소급 판단 금지).
+CREATE TABLE IF NOT EXISTS p108_unresolved(market TEXT NOT NULL, bar_ts INTEGER NOT NULL, reason TEXT,
+  first_seen TEXT, last_seen TEXT, attempts INTEGER DEFAULT 1, PRIMARY KEY(market, bar_ts));
+CREATE INDEX IF NOT EXISTS ix_p108_unresolved_reason ON p108_unresolved(reason, bar_ts);
+-- f13(그 날 시가 대비) 캐시: KST 날짜별 첫 관측봉 종가. 자정까지 거슬러 읽지 않기 위한 것.
+CREATE TABLE IF NOT EXISTS p108_dayopen(market TEXT NOT NULL, day_i INTEGER NOT NULL, ts INTEGER,
+  price REAL, PRIMARY KEY(market, day_i));
+-- latest lane 이 **읽기 시작한 가장 이른 자리**(floor). backfill 은 이 자리부터 아래로 덮는다 —
+--   두 lane 사이에 표본이 비는 띠(첫 창의 앞 60봉)가 생기지 않게 하는 경계다(12-05 T3 실측).
+CREATE TABLE IF NOT EXISTS p108_latest(market TEXT PRIMARY KEY, floor_ts INTEGER, updated_at TEXT);
+-- 2026-12-05 pending: 읽고 판정했지만 **성숙 창보다 오래된 미성숙** 판단봉. scan 워터마크는 이 봉을
+--   이미 지나갔을 수 있으므로, 이 표가 그 봉의 feature context(전일 포함)를 다시 읽게 한다.
+CREATE TABLE IF NOT EXISTS p108_pending(market TEXT PRIMARY KEY, oldest_ts INTEGER, updated_at TEXT);
 CREATE TABLE IF NOT EXISTS p108_samples(
   market TEXT NOT NULL, symbol TEXT NOT NULL, bar_ts INTEGER NOT NULL,
   day TEXT, day_i INTEGER, tod INTEGER, price REAL, entry_ts INTEGER, delay_s REAL,
@@ -204,7 +257,7 @@ CREATE TABLE IF NOT EXISTS p108_samples(
   hold_pct REAL, lead_min REAL, created_at TEXT,
   x4_gross REAL, x5_gross REAL, x6_gross REAL, lead4 REAL, lead5 REAL, lead6 REAL,
   lab5_120 INTEGER, fmax120 REAL, mae120 REAL, c120_pct REAL, cov120 REAL, span60 REAL,
-  bn_ts INTEGER);
+  bn_ts INTEGER, mut_seq INTEGER);
 CREATE INDEX IF NOT EXISTS ix_p108_samples_day ON p108_samples(day_i, market);
 CREATE INDEX IF NOT EXISTS ix_p108_samples_sym ON p108_samples(symbol, bar_ts);
 CREATE INDEX IF NOT EXISTS ix_p108_samples_mkt ON p108_samples(market);
@@ -294,6 +347,10 @@ def db_open(path: Path) -> sqlite3.Connection:
             c.execute("alter table p108_samples add column lab5_120 INTEGER")
         if "bn_ts" not in have:
             c.execute("alter table p108_samples add column bn_ts INTEGER")
+        # p108/1.5.1 — 같은 created_at(초) tie 와 delete→insert 재적재를 delta 에서 놓치지 않기
+        #   위한 단조 변이 순서. 기존 행은 NULL 이며 복합 워터마크에서 0 으로 읽는다.
+        if "mut_seq" not in have:
+            c.execute("alter table p108_samples add column mut_seq INTEGER")
         # P113 — 시험 원장: 청산 규격별 지표·에피소드 CI 열
         have_t = {r[1] for r in c.execute("pragma table_info(p108_trials)")}
         for col, typ in (("specs_json", "TEXT"), ("spec", "TEXT"), ("spec_pass", "TEXT"),
@@ -301,6 +358,13 @@ def db_open(path: Path) -> sqlite3.Connection:
                          ("n_ep", "INTEGER"), ("exit_hold", "INTEGER"), ("slots", "INTEGER")):
             if col not in have_t:
                 c.execute(f"alter table p108_trials add column {col} {typ}")
+        # 2026-12-05 2-lane: (symbol, bar_ts) 중복 금지 — 두 lane 이 같은 봉을 덮어도 ID 는 하나다.
+        #   기존 원장에 중복이 있으면(과거 버그) 만들지 않고 delete→insert 경로로 계속한다.
+        try:
+            c.execute("create unique index if not exists ux_p108_samples_sym_ts"
+                      " on p108_samples(symbol, bar_ts)")
+        except sqlite3.Error:
+            pass
         c.commit()
     except Exception:
         pass
@@ -357,7 +421,7 @@ def _kst_day(ts: np.ndarray):
     return d.astype(np.int64), tod
 
 
-def load_micro_frame(deadline=None, since_ts=None):
+def load_micro_frame(deadline=None, since_ts=None, until_ts=None, markets=None):
     """micro_5m + 버킷별 실제 가용 시각(run_ts+elapsed) + 마이크로 피처.
 
     `since_ts` 를 주면 그 이후 버킷만 읽는다(2026-12-02). 종전에는 28MB 전체(34만행)를 늘 읽었는데,
@@ -373,12 +437,28 @@ def load_micro_frame(deadline=None, since_ts=None):
         mq = ("select market, ts, bar_top5_bp, spread_bp10, bid_depth5_krw, bid_conc5_bp,"
               " ask_depth5_krw, ask_conc5_bp, bid_size5, ask_size5, bid_size1, ask_size1,"
               " buy_ratio_bp, net_buy_krw, n_trades from micro_5m")
+        wh, par = [], []
         if since_ts is not None:
-            m = pd.read_sql_query(mq + " where ts >= ?", c, params=(int(since_ts),))
-        else:
-            m = pd.read_sql_query(mq, c)
+            wh.append("ts >= ?")
+            par.append(int(since_ts))
+        if until_ts is not None:
+            wh.append("ts < ?")
+            par.append(int(until_ts))
+        if markets:
+            wh.append("market in (%s)" % ",".join("?" * len(markets)))
+            par.extend(list(markets))
+        m = pd.read_sql_query(mq + (" where " + " and ".join(wh) if wh else ""), c, params=tuple(par))
+        aw, ap = [], []
+        if since_ts is not None:
+            aw.append("bucket_ts >= ?")
+            ap.append(int(since_ts) - 1800)
+        if until_ts is not None:
+            aw.append("bucket_ts < ?")
+            ap.append(int(until_ts))
         av = pd.read_sql_query("select bucket_ts, max(run_ts) as run_ts,"
-                               " max(coalesce(elapsed_ms,0)) as el from micro_runs group by bucket_ts", c)
+                               " max(coalesce(elapsed_ms,0)) as el from micro_runs"
+                               + (" where " + " and ".join(aw) if aw else "")
+                               + " group by bucket_ts", c, params=tuple(ap))
         c.close()
     except Exception:
         return None
@@ -594,6 +674,8 @@ def backfill_hf(c, hfdb: Path = None, limit=8000, deadline=None, raw_frame=None,
             if is_new:
                 n_new_att += 1
         c.executemany(f"update p108_samples set {hcols}, hf_lag_s=?, hf_ts=? where rowid=?", upd)
+        if upd:
+            _HF_DIRTY.add(mk)
         total += len(upd)
         if total >= limit:
             break
@@ -739,22 +821,54 @@ def _exit_labels(seg_ts, high, low, close, jj, ci, entry):
 BAR_SUB_MARKETS = 10      # 한 질의로 읽는 종목 수 — candles_1m 유일 인덱스 (market, ts_utc) 를 탄다
 
 
-def _read_bars_chunked(b, markets, start_iso, start_ts, budget_end=None, sub=BAR_SUB_MARKETS):
-    """1분봉·수신기록을 **종목 묶음 단위**로 읽는다 → (bars, rec, budget_hit).
+def _read_bars_chunked(b, markets, start_iso, start_ts, budget_end=None, sub=BAR_SUB_MARKETS, floors=None,
+                       reserve=0.0):
+    """1분봉·수신기록을 **종목 묶음 단위**로 읽는다 → (bars, rec, budget_hit, done).
 
     왜: `candles_1m` 의 유일 인덱스는 (market, ts_utc) 라서 전 종목 스캔(`where ts_utc >= ?`)은
     1.45M행 전수(0.6~1.2초+), 종목 묶음 조회는 인덱스 구간(0.01~0.05초)이다. 종전 한 질의로
     전 종목(6시간)이나 20종목×10일을 읽다가 예산 콜백이 질의를 끊으면 **읽은 것 전부를 잃고**
     `OperationalError: interrupted` 만 남았다(15:55·16:11·16:40 실측). 지금은 묶음마다 읽어
     예산을 넘기면 그때까지 읽은 묶음을 그대로 돌려준다 — 진척 0 이 되지 않는다.
+
+    2026-12-05 읽기 워터마크 수리: `floors`(종목별 읽기 하한 epoch)를 주면 **하한을 묶어서** 읽는다. 콜드
+    전 구간 회차가 20종목×10일 한 질의(콜드 29.5초)로 예산에 잘려 0행이 되던 것을, 하한이 같은
+    종목끼리 묶어(워터마크 없음 = 2종목씩) 읽어 끝난 만큼 남긴다. `done` 은 **완전히 읽은 종목**
+    목록이다(커서·워터마크 전진용).
     """
     bars_parts, rec_parts = [], []
     hit = False
-    for i in range(0, len(markets), sub):
-        if budget_end is not None and time.monotonic() > budget_end:
+    done = []
+    if floors is None:
+        groups = [(list(markets[i:i + sub]), start_iso, start_ts - 3600)
+                  for i in range(0, len(markets), sub)]
+    else:
+        # 30분 버킷으로 하한을 묶는다(버킷 안 최소 하한 사용 → 최대 30분 더 읽을 뿐, 결과는 같다).
+        #   워터마크가 없는 종목(처음 보는 종목·rebuild)은 10일치라 2종목씩만 읽는다.
+        buckets = {}
+        for mk in markets:
+            lo = int(floors.get(mk, start_ts))
+            key = -1 if lo <= start_ts else lo // 1800
+            buckets.setdefault(key, []).append(mk)
+        groups = []
+        # **최근 워터마크부터** 읽는다(워터마크 없는 종목은 맨 뒤). 2026-12-05 실측: 워터마크 없는
+        #   10일치 묶음이 앞에 오면 콜드에서 예산을 다 먹어 읽기만 하고 표본을 하나도 못 만든다.
+        for key in sorted(buckets, key=lambda k: (k != -1, -k)):
+            ms = buckets[key]
+            # 2026-12-05 2-lane: latest 창이 4시간으로 고정돼 워터마크 없는 묶음도 sub(10종목)로
+            #   읽어도 2.4k행 수준이다(종전 10일치 × 1종목).
+            step = sub
+            for i in range(0, len(ms), step):
+                part = ms[i:i + step]
+                lo = min(int(floors.get(m, start_ts)) for m in part)
+                lo = max(start_ts, lo)
+                groups.append((part, datetime.fromtimestamp(lo, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S"),
+                               lo - 3600))
+    stop_at = None if budget_end is None else budget_end - max(0.0, reserve)
+    for part, lo_iso, rec_lo in groups:
+        if stop_at is not None and time.monotonic() > stop_at:
             hit = True
             break
-        part = list(markets[i:i + sub])
         if not part:
             continue
         q = ",".join("?" * len(part))
@@ -762,373 +876,910 @@ def _read_bars_chunked(b, markets, start_iso, start_ts, budget_end=None, sub=BAR
             bars_parts.append(pd.read_sql_query(
                 "select market, ts_utc, open, high, low, close, volume, trade_price"
                 f" from candles_1m where market in ({q}) and ts_utc >= ?", b,
-                params=tuple(part) + (start_iso,)))
+                params=tuple(part) + (lo_iso,)))
             rec_parts.append(pd.read_sql_query(
                 f"select market, bar_ts, received_at from bar_receipts where market in ({q})"
-                " and bar_ts >= ?", b, params=tuple(part) + (start_ts - 3600,)))
+                " and bar_ts >= ?", b, params=tuple(part) + (rec_lo,)))
         except sqlite3.OperationalError as exc:
             # 하드 마감(회차가 곧 죽는 시점)에서만 여기로 온다 — 계획된 중단이므로 오류로 세지 않는다.
             hit = True
             if "interrupt" not in str(exc).lower():
                 raise
             break
+        done.extend(part)
     bars = pd.concat(bars_parts, ignore_index=True) if bars_parts else pd.DataFrame(
         columns=["market", "ts_utc", "open", "high", "low", "close", "volume", "trade_price"])
     rec = pd.concat(rec_parts, ignore_index=True) if rec_parts else pd.DataFrame(
         columns=["market", "bar_ts", "received_at"])
-    return bars, rec, hit
+    return bars, rec, hit, done
+
+
+# ─────────────────────────────────────────────────────────── 1-b. 2-lane (p108/1.4.0)
+# 2026-12-05 GPT-PICKLE-DECISION-EXECUTION-20261205-01 결정 1번.
+#   증상(실측): `full` 모드가 회차 전체를 20종목 × 10일 창으로 고정해 **최신 lane 을 막았다**. 12-04 04:48
+#   이후 38시간 신규 표본 0행이었고, 17:45 회차는 `read_done=4, new=0, budget_hit=true` 로 끝났다
+#   (`full_cursor=KRW-ORBS` 고정 — 콜드 10일치 읽기가 예산을 다 먹어 처리 전에 끊긴다).
+#   수리: ① `latest` lane(최근 mature 판단 최우선, 종목별 원자 frontier) 과 ② `bounded backfill`
+#   lane(독립 frontier·최소 진척) 으로 분리한다. `full` 은 더 이상 전역 모드가 아니다.
+#   `last_full_load` 는 **모든 종목이 실제로 창 깊이까지 덮였을 때만** 갱신한다(현재로 속여 쓰지 않는다).
+LATEST_MAX_WINDOW_S = 4 * 3600        # latest lane 이 되돌아보는 최대 폭(그보다 오래된 것은 backfill 몫)
+LATEST_BUDGET_SHARE = 0.55            # ingest 예산 중 latest lane 몫(최소 LATEST_MIN_S 보장)
+LATEST_MIN_S = 1.1
+LATEST_MAX_MARKETS = 110              # 한 회차에 읽는 종목 상한(콜드 I/O 에서 110종목 ≈ 1.5초)
+LATEST_MAX_SAMPLES = 3500             # 한 회차에 쓰는 표본 상한(콜드 백로그가 회차를 먹지 않게)
+BACKFILL_CHUNK_S = 2 * 86400          # backfill 1청크 = 종목당 2일
+BACKFILL_MIN_S = 0.7                  # backfill 최소 진척 보장(남은 예산이 이보다 적으면 건너뛴다)
+BACKFILL_MAX_MARKETS = 2
+BACKFILL_MAX_SAMPLES = 3200
+PENDING_MAX_AGE_S = 24 * 3600         # pending → 영속 unresolved 로 격리하는 나이
+MAX_WORK_S = 12.5                     # 본작업 상한(셸 21초 − 꼬리 여유). 꼬리가 길어 JSON 이 잘리는 것 방지
+DAYOPEN_MAX_NEW_Q = 420               # 회차당 새 (종목,날짜) 시가 조회 상한(110종목×2일 여유)
+
+
+COLS_SAMPLES = ("market,symbol,bar_ts,day,day_i,tod,price,entry_ts,delay_s,"
+                + ",".join(f"f{i}" for i in range(18)) + ","
+                + ",".join(f"m{i}" for i in range(14)) + ","
+                + ",".join(f"h{i}" for i in range(len(FHF))) + ","
+                + "micro_ts,spread_bp,cost_pct,cost_src,fwd_max,lab3,lab5,gross_pct,net_pct,"
+                + "hold_pct,lead_min,hf_ts,hf_lag_s,created_at,"
+                + "x4_gross,x5_gross,x6_gross,lead4,lead5,lead6,lab5_120,fmax120,mae120,"
+                + "c120_pct,cov120,span60,bn_ts,mut_seq")
+PH_SAMPLES = ",".join("?" * (9 + 18 + 14 + len(FHF) + 14 + 13 + 1))
+
+
+def _read_market_range(b, mk, ts_from, ts_to):
+    """한 종목의 **구간 한정** 봉·수신기록 읽기(backfill 전용)."""
+    lo_iso = datetime.fromtimestamp(int(ts_from), timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+    hi_iso = datetime.fromtimestamp(int(ts_to) + 60, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+    try:
+        bars = pd.read_sql_query(
+            "select market, ts_utc, open, high, low, close, volume, trade_price from candles_1m"
+            " where market=? and ts_utc>=? and ts_utc<? order by ts_utc", b,
+            params=(mk, lo_iso, hi_iso))
+        rec = pd.read_sql_query(
+            "select market, bar_ts, received_at from bar_receipts"
+            " where market=? and bar_ts>=? and bar_ts<?", b,
+            params=(mk, int(ts_from) - 3600, int(ts_to) + 7200))
+    except sqlite3.OperationalError:
+        return None, None
+    if bars.empty:
+        return bars, rec
+    bars["ts"] = ((pd.to_datetime(bars.ts_utc) - pd.Timestamp("1970-01-01")) // pd.Timedelta("1s")).astype("int64")
+    return bars, rec
+
+
+def _expire_pending(c, stats, end_ts) -> None:
+    """24시간 지난 pending 을 **삭제하지 않고** 영속 `p108_unresolved` 큐로 옮긴다.
+
+    종전에는 `delete from p108_pending where oldest_ts < now-24h` 로 조용히 버렸다. 그 봉은 다시
+    판단되지 않고 사라져 "몇 건을 왜 놓쳤는지"를 셀 수 없었다. 이제 격리만 하고, 소급 판단은 하지
+    않는다(학습·센서스에 다시 넣지 않는다). 나중에 사람이 사유별로 셀 수 있게 attempts 를 남긴다.
+    """
+    moved = 0
+    try:
+        rows = c.execute("select market, oldest_ts, updated_at from p108_pending where oldest_ts < ?",
+                         (int(end_ts - PENDING_MAX_AGE_S),)).fetchall()
+        if rows:
+            now = now_kst()
+            for mk, ts0, upd in rows:
+                try:
+                    c.execute("insert into p108_unresolved(market,bar_ts,reason,first_seen,last_seen,attempts)"
+                              " values(?,?,?,?,?,1) on conflict(market,bar_ts) do update set"
+                              " last_seen=excluded.last_seen, attempts=p108_unresolved.attempts+1",
+                              (mk, int(ts0), "pending_expired_24h", upd or now, now))
+                except sqlite3.Error:
+                    continue
+                c.execute("delete from p108_pending where market=?", (mk,))
+                moved += 1
+            c.commit()
+    except sqlite3.Error:
+        pass
+    stats["pending_moved"] = moved
+    try:
+        stats["unresolved_total"] = int(c.execute("select count(*) from p108_unresolved").fetchone()[0])
+    except sqlite3.Error:
+        pass
+
+
+def _day_opens(c, b, markets, day_lo, day_hi, limit=DAYOPEN_MAX_NEW_Q) -> dict:
+    """f13(ret_from_open)의 **그 KST 날 첫 봉 종가** — `p108_dayopen` 캐시 우선.
+
+    종전에는 읽기 하한을 KST 자정으로 내려 그 날 첫 봉을 창 안에 넣었다. 그러면 18시 회차가 자정부터
+    (18시간)를 다시 읽어 latest lane 이 예산을 다 쓴다(실측 300종목 × 자정~현재 = 33만행). 날짜별
+    첫 봉 하나만 따로 캐시하면 같은 값(그 날 첫 관측봉 종가)을 유지하면서 읽기가 상수로 줄어든다.
+    값이 없는 날(상장 전·휴장)은 `ts=0, price=NULL` 로 남겨 매 회차 재조회하지 않는다.
+    """
+    out = {}
+    if not markets:
+        return out
+    q = ",".join("?" * len(markets))
+    try:
+        for mk, d, p, ts0 in c.execute(
+                "select market, day_i, price, ts from p108_dayopen where day_i between ? and ?"
+                f" and market in ({q})", (int(day_lo), int(day_hi), *markets)):
+            out[(mk, int(d))] = (None if p is None else float(p))
+    except sqlite3.Error:
+        pass
+    need = [(mk, d) for mk in markets for d in range(int(day_lo), int(day_hi) + 1)
+            if (mk, d) not in out]
+    n_new = 0
+    for mk, d in need:
+        if n_new >= limit:
+            break
+        ds = datetime.fromtimestamp(d * 86400 - 9 * 3600, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+        try:
+            r = b.execute("select close from candles_1m where market=? and ts_utc>=?"
+                          " order by ts_utc limit 1", (mk, ds)).fetchone()
+        except sqlite3.Error:
+            break
+        n_new += 1
+        price = None if r is None else float(r[0])
+        out[(mk, d)] = price
+        try:
+            c.execute("insert into p108_dayopen(market,day_i,ts,price) values(?,?,?,?)"
+                      " on conflict(market,day_i) do update set ts=excluded.ts, price=excluded.price",
+                      (mk, int(d), 0, price))
+        except sqlite3.Error:
+            pass
+    if n_new:
+        try:
+            c.commit()
+        except sqlite3.Error:
+            pass
+    return out
+
+
+def _ingest_market(c, mk, g, rmap, *, micro, hfidx, bnf, stats, now,
+                   prev_last=0, mature_cut=None, allow_pending=True,
+                   budget_end=None, lane="latest", day_open_map=None,
+                   require_receipt=True, receipt_required_after=0, max_bar_ts=None) -> dict:
+    """한 종목의 세그먼트를 훑어 새 (수신·라벨 확정) 표본을 쓴다. **원자 단위 = 종목**.
+
+    `build_samples` 의 종전 루프 본문을 그대로 옮겼다(계산·행 구성 동일). 두 lane 이 같은 함수를
+    쓰되 다음만 다르다.
+      · latest   : `mature_cut = now-132분`(그보다 젊은 봉은 다음 회차가 본다), 미성숙은 pending.
+      · backfill : `prev_last = 청크 시작`, `mature_cut = 청크 끝`(이미 성숙한 역사 구간만), 미성숙은
+                   "아직 못 덮음"으로 표시해 frontier 를 밀지 않는다.
+    반환: new/low_ts/new_last/max_seen/pending_min/complete/immature/cap_hit.
+    """
+    out = dict(new=0, low_ts=None, new_last=0, max_seen=0, pending_min=None,
+               complete=True, immature=0, cap_hit=False)
+    if g is None or len(g) == 0:
+        return out
+    g = g.sort_values("ts")
+    ts = g.ts.values.astype(np.int64)
+    out["max_seen"] = int(ts.max())
+    o = g.open.values.astype(np.float64)
+    h = g.high.values.astype(np.float64)
+    lo = g.low.values.astype(np.float64)
+    cl = g.close.values.astype(np.float64)
+    v = g.volume.values.astype(np.float64)
+    tv = g.trade_price.values.astype(np.float64)
+    recv = np.array([rmap.get((mk, int(t)), 0) for t in ts], dtype=np.int64)
+    fb = recv == 0
+    recv[fb] = ts[fb] + 150                      # 수신 기록 없는 봉은 보수적 fallback
+    # 세션 = GAP_MAX_MIN 분을 넘는 공백으로 분리(그 이하 결번은 같은 세션으로 본다)
+    brk = np.where(np.diff(ts) > GAP_MAX_MIN * 60)[0]
+    bounds = np.concatenate([[-1], brk, [len(ts) - 1]])
+    stats["gap_merged"] += len(brk)
+    mkt_rows = []
+    for k in range(len(bounds) - 1):
+        if budget_end is not None and time.monotonic() > budget_end:
+            stats["budget_hit"] = True
+            out["complete"] = False
+            break
+        s0, e0 = int(bounds[k] + 1), int(bounds[k + 1] + 1)
+        if e0 - s0 < 62:
+            continue
+        seg_ts = ts[s0:e0]
+        cand = np.arange(60, len(seg_ts), dtype=np.int64)   # 60봉 직전 창
+        if prev_last:
+            cand = cand[seg_ts[cand] > prev_last]
+        if mature_cut is not None:
+            cand = cand[seg_ts[cand] <= int(mature_cut)]
+        if len(cand) == 0:
+            continue
+        # 직전 60봉 창이 실제로 65분 안에 끝나는가(결번 누적 방지)
+        span_ok = (seg_ts[cand] - seg_ts[cand - 60]) <= LOOK_SPAN_MAX_MIN * 60
+        stats["span_skip"] += int((~span_ok).sum())
+        cand = cand[span_ok]
+        if len(cand) == 0:
+            continue
+        fbc = fb[s0:e0][cand]                            # 후보별 '수신기록 없음'
+        J = recv[s0:e0][cand]
+        j = np.searchsorted(seg_ts, J, side="left")     # 진입봉 = 수신 이후 첫 봉
+        delay = J - (seg_ts[cand] + 60)
+        # 2026-12-05 GPT 지적 반영: 수신 시각이 봉 마감보다 **이른**(delay<0) 판단봉은 그 봉의
+        #   종가·고저가 확정 전이므로 쓰지 않는다(현 데이터 min delay=60초 → 영향 0).
+        _neg = delay < 0
+        if _neg.any():
+            stats["neg_delay_skip"] = stats.get("neg_delay_skip", 0) + int(_neg.sum())
+        okj = (j < len(seg_ts)) & (delay <= STALE_MAX_SEC) & (~_neg)
+        jj0 = np.clip(j, 0, len(seg_ts) - 1)
+        lag_ok = (seg_ts[jj0] - J) <= ENTRY_MAX_LAG_SEC      # 체결 현실성: 3분 이내 봉
+        okj &= lag_ok
+        stats["entry_lag_skip"] += int((~lag_ok).sum())
+        okj &= (seg_ts[jj0] > seg_ts[cand])                  # 진입봉은 판단봉 다음 분
+        stats["stale"] += int((~okj).sum())
+        # 2026-12-05 late receipt: 수신기록이 **아직 없는** 봉은 판단하지 않고 기다린다.
+        #   종전에는 `ts+150` fallback 으로 진입봉을 정해, 나중에 도착한 수신(예: +400초)과 다른
+        #   체결을 라벨로 굳혔다. 기다리면 frontier 가 그 봉 앞에서 멈추고(pending), 24시간이 지나면
+        #   `p108_unresolved` 로 격리된다. historical(backfill)은 기록 자체가 없는 구간이라 예외.
+        if require_receipt:
+            _unsettled = okj & fbc
+            _young = _unsettled & (seg_ts[cand] >= int(receipt_required_after))
+            if _young.any():
+                _tu = int(seg_ts[cand][_young].min())
+                out["pending_min"] = _tu if out["pending_min"] is None else min(out["pending_min"], _tu)
+                stats["unsettled_receipt"] = stats.get("unsettled_receipt", 0) + int(_young.sum())
+                if not allow_pending:
+                    # backfill: 24시간 안쪽의 미도착 수신은 기다린다(frontier 를 밀지 않는다).
+                    out["complete"] = False
+                    out.setdefault("unresolved_bars", [])
+                    out["unresolved_bars"].extend([int(x) for x in seg_ts[cand][_young][:20]])
+            _old = _unsettled & ~(seg_ts[cand] >= int(receipt_required_after))
+            if _old.any() and not allow_pending:
+                # 24시간이 지나도 수신기록이 없는 역사 구간 — 격리하고 넘어간다.
+                out.setdefault("unresolved_bars", [])
+                out["unresolved_bars"].extend([int(x) for x in seg_ts[cand][_old][:20]])
+            okj = okj & (~fbc)
+        if not okj.any():
+            continue
+        # 전방 120분 관측: 마지막 관측봉이 지평 10분 이내 + 관측 비율 75% 이상
+        e_ts = seg_ts[jj0]
+        hor = e_ts + HOLD * 60
+        ci0 = np.searchsorted(seg_ts, hor, side="right") - 1
+        cov = (ci0 - jj0) / float(HOLD)
+        mature = (ci0 > jj0) & (seg_ts[ci0] >= hor - FWD_TAIL_MAX_MIN * 60) & (cov >= FWD_COV_MIN)
+        stats["immature"] += int((okj & ~mature).sum())
+        stats["cov_skip"] += int((okj & ~mature).sum())
+        _imm = okj & ~mature
+        if _imm.any():
+            out["immature"] += int(_imm.sum())
+            _t = int(seg_ts[cand][_imm].min())
+            if allow_pending:
+                out["pending_min"] = _t if out["pending_min"] is None else min(out["pending_min"], _t)
+            else:
+                # backfill: 역사 구간의 전방 공백(자료 없음)은 frontier 를 막지 않는다 —
+                #   영속 unresolved 에 남겨 '왜 이 봉은 표본이 없는지'를 셀 수 있게 한다.
+                out.setdefault("unresolved_bars", [])
+                if len(out["unresolved_bars"]) < 40:
+                    out["unresolved_bars"].extend(
+                        [int(x) for x in seg_ts[cand][_imm][:40 - len(out["unresolved_bars"])]])
+        sel = np.flatnonzero(okj & mature)
+        if len(sel):
+            # 2026-12-05 GPT 지적 반영: 60봉 특징창에는 판단봉 **이전 59봉**이 들어간다. 그 봉들의
+            #   실수신 시각이 J 보다 늦으면(= 나중에 도착한 봉으로 과거를 판단) 특징에 미래 정보가
+            #   섞인다. 이전 59봉 수신 최댓값 > J 인 후보를 버린다(실측 누출 0건).
+            _rv = recv[s0:e0]
+            _ii = cand[sel]
+            _prevmax = _rv[_ii[:, None] - np.arange(59, 0, -1)[None, :]].max(1)
+            _leak = _prevmax > J[sel]
+            if _leak.any():
+                stats["receipt_leak_skip"] = stats.get("receipt_leak_skip", 0) + int(_leak.sum())
+                sel = sel[~_leak]
+        if len(sel) == 0:
+            continue
+        ii, jj, ci = cand[sel], jj0[sel], ci0[sel]
+        day_i, tod = _kst_day(seg_ts[ii])
+        if day_open_map:
+            _vals = [day_open_map.get((mk, int(d))) for d in day_i]
+            _do = np.array([(np.nan if v is None else float(v)) for v in _vals], dtype=np.float64)
+        else:
+            _do = None
+        try:
+            feats, _ = _feats_1m(seg_ts, o[s0:e0], h[s0:e0], lo[s0:e0], cl[s0:e0], v[s0:e0],
+                                 tv[s0:e0], ii, day_open=_do)
+        except Exception:
+            continue
+        entry = o[s0:e0][jj]
+        good = np.isfinite(entry) & (entry > 0)
+        if not good.any():
+            continue
+        ii, jj, ci, feats, entry = ii[good], jj[good], ci[good], feats[good], entry[good]
+        J = J[sel][good]
+        delay = delay[sel][good]
+        day_i, tod = day_i[good], tod[good]
+        lab = _exit_labels(seg_ts, h[s0:e0], lo[s0:e0], cl[s0:e0], jj, ci, entry)
+        # 구 청산 틀(TP5/SL3/60분) — 비교 기록용. 60봉이 없으면 NULL.
+        n = len(ii)
+        g_leg = np.full(n, np.nan)
+        h_leg = np.full(n, np.nan)
+        l5 = np.full(n, -1, dtype=np.int64)
+        l3 = np.full(n, -1, dtype=np.int64)
+        lm = np.full(n, np.nan)
+        fw = np.full(n, np.nan)
+        ok60 = (jj + HOLD_LEGACY - 1) < len(seg_ts)
+        if ok60.any():
+            j60 = jj[ok60]
+            hw = np.lib.stride_tricks.sliding_window_view(h[s0:e0], HOLD_LEGACY)[j60]
+            lw = np.lib.stride_tricks.sliding_window_view(lo[s0:e0], HOLD_LEGACY)[j60]
+            cw = cl[s0:e0][j60 + HOLD_LEGACY - 1]
+            en = entry[ok60]
+            fmax6 = hw.max(1) / en - 1.0
+            kt = np.where((hw >= (en * (1 + TP))[:, None]).any(1),
+                          (hw >= (en * (1 + TP))[:, None]).argmax(1), 10 ** 6)
+            ks = np.where((lw <= (en * (1 - SL))[:, None]).any(1),
+                          (lw <= (en * (1 - SL))[:, None]).argmax(1), 10 ** 6)
+            g60 = np.where(kt < ks, TP * 100.0,
+                           np.where(ks < kt, -SL * 100.0, (cw / en - 1.0) * 100.0))
+            g_leg[ok60] = g60
+            h_leg[ok60] = (cw / en - 1.0) * 100.0
+            l5[ok60] = (fmax6 >= TP).astype(np.int64)
+            l3[ok60] = (fmax6 >= TP3).astype(np.int64)
+            fw[ok60] = fmax6 * 100.0
+            for q in np.flatnonzero(ok60):
+                if kt[q] < 10 ** 6:
+                    lm[q] = (seg_ts[j60[q] + int(kt[q])] - seg_ts[j60[q]]) / 60.0
+        # 마이크로: 판단 시각에 수신 가능한 버킷만
+        mx, mts = (None, None)
+        if micro is not None:
+            mm = micro[micro.market == mk]
+            mx, mts = _asof_micro(mk, J, mm)
+        # 15초 호가 변화량: 판단 시각 J 에 이미 관측된 마지막 스냅숏만(look-ahead 0)
+        hx, hsnap, hlag = (np.full((len(J), len(FHF)), np.nan), np.zeros(len(J), dtype=np.int64),
+                           np.full(len(J), np.nan))
+        if hfidx is not None:
+            hx, hsnap, hlag = hfidx.asof(mk, J)
+        if np.isfinite(hx[:, 0]).any() or np.isfinite(hx[:, -1]).any():
+            stats["hf_rows"] += int((hsnap > 0).sum())
+        # hf_ts 의 세 가지 뜻: >0 사용한 스냅숏 시각 · 0 **확인된 결석** · NULL 아직 확인 못함.
+        if hfidx is not None and hfidx.min_ts is not None:
+            hf_covered = J >= hfidx.min_ts
+        else:
+            hf_covered = np.zeros(len(J), dtype=bool)
+        hfts = np.where(hsnap > 0, hsnap, np.where(hf_covered, 0, -1)).astype(np.int64)
+        bnv, bts = _asof_bn(mk, J, bnf)
+        nb = len(J)
+        m_all = np.concatenate([(mx if mx is not None else np.full((nb, len(FMX) - 2), np.nan)), bnv], 1)
+        sp = np.full(len(ii), np.nan)
+        if mx is not None:
+            sp = np.where(np.isfinite(mx[:, 0]), mx[:, 0], np.nan)
+        span60 = (seg_ts[ii] - seg_ts[ii - 60]) / 60.0
+        cov_sel = cov[sel][good]
+        for q in range(len(ii)):
+            spread = float(sp[q]) if np.isfinite(sp[q]) else None
+            if spread is None:
+                src = "fallback"
+                cost = 0.50 + FEE_ROUND_TRIP * 100          # 마이크로 없으면 보수적 0.50%
+            else:
+                src = "measured"
+                cost = spread / 100.0 + FEE_ROUND_TRIP * 100
+            _round_quality(stats, src, int(hsnap[q]), bool(fb[s0 + ii[q]]), 1)
+            mrow = m_all[q].tolist()
+            hrow = hx[q].tolist()
+            lead_leg = lm[q] if np.isfinite(lm[q]) else None
+            mkt_rows.append((
+                "UP", mk, int(seg_ts[ii[q]]),
+                datetime(1970, 1, 1, tzinfo=timezone.utc).__add__(timedelta(days=int(day_i[q]))).strftime("%Y-%m-%d"),
+                int(day_i[q]), int(tod[q]), float(cl[s0:e0][ii[q]]),
+                int(seg_ts[jj[q]]), round(float(delay[q]), 1),
+                *[float(x) for x in feats[q]],
+                *[(float(x) if x is not None and np.isfinite(x) else None) for x in mrow],
+                *[(float(x) if x is not None and np.isfinite(x) else None) for x in hrow],
+                (int(mts[q]) if mts is not None and int(mts[q]) > 0 else None),
+                (round(spread, 3) if spread is not None else None),
+                round(cost, 4), src,
+                (round(float(fw[q]), 4) if np.isfinite(fw[q]) else None),
+                (int(l3[q]) if l3[q] >= 0 else None),
+                (int(l5[q]) if l5[q] >= 0 else None),
+                (round(float(g_leg[q]), 4) if np.isfinite(g_leg[q]) else None),
+                (round(float(g_leg[q]) - cost, 4) if np.isfinite(g_leg[q]) else None),
+                (round(float(h_leg[q]) - cost, 4) if np.isfinite(h_leg[q]) else None),
+                (round(float(lead_leg), 1) if lead_leg is not None else None),
+                (int(hfts[q]) if hfts[q] >= 0 else None),
+                (round(float(hlag[q]), 1) if np.isfinite(hlag[q]) else None), now,
+                round(float(lab["x4"]["gross"][q]), 4),
+                round(float(lab["x5"]["gross"][q]), 4),
+                round(float(lab["x6"]["gross"][q]), 4),
+                (round(float(lab["x4"]["lead"][q]), 1) if np.isfinite(lab["x4"]["lead"][q]) else None),
+                (round(float(lab["x5"]["lead"][q]), 1) if np.isfinite(lab["x5"]["lead"][q]) else None),
+                (round(float(lab["x6"]["lead"][q]), 1) if np.isfinite(lab["x6"]["lead"][q]) else None),
+                int(lab["lab5_120"][q]),
+                round(float(lab["fmax120"][q]), 4),
+                round(float(lab["mae120"][q]), 4),
+                round(float(lab["c120_pct"][q]), 4),
+                round(float(cov_sel[q]), 4),
+                round(float(span60[q]), 2),
+                (int(bts[q]) if bts is not None else 0)))
+        out["new_last"] = max(out["new_last"], int(seg_ts[ii].max()))
+        _mn = int(seg_ts[ii].min())
+        out["low_ts"] = _mn if out["low_ts"] is None else min(out["low_ts"], _mn)
+    if mkt_rows:
+        # 한 종목 = 한 트랜잭션. delete→insert 가 원자적이라 중복 ID 가 생기지 않는다.
+        #   삭제 범위는 **이 lane 이 판단한 구간**으로 한정한다. 종전에는 무한 상한(`bar_ts>=low`) 이라
+        #   backfill 이 자기 청크를 쓰면서 latest 가 방금 쓴 더 새로운 표본까지 지웠다(12-05 실측).
+        # p108/1.5.1: 이 트랜잭션에 단조 증가하는 mut_seq 를 붙인다. 같은 초의 created_at tie 와
+        #   같은 봉 delete→insert 도 다음 회차 캐시 delta 에서 정확히 잡힌다.
+        _seq0 = int(meta_get(c, "mut_seq_last", 0) or 0)
+        mkt_rows = [tuple(r) + (_seq0 + 1 + _i,) for _i, r in enumerate(mkt_rows)]
+        meta_set(c, "mut_seq_last", str(_seq0 + len(mkt_rows)))
+        _hi = int(max_bar_ts) if max_bar_ts is not None else 10 ** 12
+        c.execute("delete from p108_samples where symbol=? and bar_ts>=? and bar_ts<=?",
+                  (mk, int(out["low_ts"]), _hi))
+        _pv = _WINDOW_MUT.get(mk)
+        _WINDOW_MUT[mk] = (min(int(out["low_ts"]), _pv[0]) if _pv else int(out["low_ts"]),
+                           max(int(_hi), _pv[1]) if _pv else int(_hi))
+        before = c.total_changes
+        c.executemany(f"insert into p108_samples({COLS_SAMPLES}) values({PH_SAMPLES})", mkt_rows)
+        out["new"] = c.total_changes - before
+        c.commit()
+    return out
+
+
+def _market_dirty(b, markets):
+    """수집기 원장(`market_visit`)으로 '새 봉이 있는 종목'을 가른다. 없으면 전부 dirty 로 본다."""
+    try:
+        d = dict(b.execute("select market, last_bar_ts from market_visit").fetchall())
+        return {m: int(d.get(m) or 0) for m in markets}
+    except sqlite3.Error:
+        return {m: 1 for m in markets}
+
+
+def _run_lane_latest(c, b, mk_all, *, micro, hfidx, bnf, ck, scan_ck, pend, stats,
+                     end_ts, start_ts, lane_end, quiet=True, now=None) -> dict:
+    """latest mature incremental lane — 이번 회차의 **최우선**. 종목별 원자 frontier(`p108_scan`).
+
+    순서: ① 새 봉이 있는 종목(dirty) ② scan 워터마크가 가장 오래된 종목. 상한(종목·표본·예산)에
+    닿으면 그 종목까지만 처리하고 멈춘다 — 처리 못 한 종목은 다음 회차가 같은 자리에서 잇는다.
+    """
+    lane = dict(markets_listed=0, markets_read=0, markets_processed=0, new=0,
+                max_bar_ts=0, min_bar_ts=0, budget_hit=False, sample_cap=False,
+                read_sec=0.0, sec=0.0, pending_set=0, pending_cleared=0, never_scanned=0)
+    t0 = time.monotonic()
+    mature_cut = int(end_ts - (HOLD + FWD_TAIL_MAX_MIN + 2) * 60)
+    dirty = _market_dirty(b, mk_all)
+    # 새 봉이 있는 종목(수집기 원장 기준)과 아직 한 번도 안 본 종목만 읽는다. 새 봉이 없는 종목은
+    #   판단할 것이 없으므로 질의를 쓰지 않는다(콜드 I/O 예산 절약). 순서는 scan 워터마크 오래된 순.
+    order = sorted([m for m in mk_all
+                    if int(scan_ck.get(m, 0) or 0) == 0
+                    or dirty.get(m, 0) > int(scan_ck.get(m, 0) or 0)],
+                   key=lambda m: (0 if dirty.get(m, 0) > int(scan_ck.get(m, 0) or 0) else 1,
+                                  int(scan_ck.get(m, 0) or 0), m))
+    markets = order[:LATEST_MAX_MARKETS]
+    lane["markets_listed"] = len(markets)
+    lane["markets_dirty_total"] = len(order)
+    floors = {}
+    for mk in markets:
+        wm = max(int(ck.get(mk, 0) or 0), int(scan_ck.get(mk, 0) or 0))
+        p = int(pend.get(mk, 0) or 0)
+        if p and (wm <= 0 or p < wm):
+            wm = p                      # 미해결 판단봉이 워터마크보다 먼저다 — 그 봉의 문맥을 다시 읽는다
+        if wm <= 0:
+            floors[mk] = int(start_ts)
+            lane["never_scanned"] += 1
+        else:
+            floors[mk] = max(int(wm - PREROLL_SEC), int(start_ts))
+    try:
+        c.executemany("insert into p108_latest(market,floor_ts,updated_at) values(?,?,?)"
+                      " on conflict(market) do update set floor_ts=min(floor_ts,excluded.floor_ts),"
+                      " updated_at=excluded.updated_at",
+                      [(mk, int(floors[mk]), now_kst()) for mk in markets])
+        c.commit()
+    except sqlite3.Error:
+        pass
+    # 읽기에 예산을 다 쓰지 않는다 — 방금 읽은 종목을 처리할 몫을 떼어 둔다.
+    _left = max(0.0, lane_end - time.monotonic())
+    _reserve = min(1.4, max(0.4, 0.28 * _left))
+    t_r = time.monotonic()
+    # 질의 하나가 lane 예산을 크게 넘기지 않게 한다(+0.8초). 넘기면 그 묶음은 다음 회차가 다시 읽는다.
+    install_deadline(b, min(lane_end + 0.8, (lane_end + 0.8)))
+    bars, rec, budget_hit, read_done = _read_bars_chunked(
+        b, markets, datetime.fromtimestamp(start_ts, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S"),
+        start_ts, lane_end, floors=floors, reserve=_reserve)
+    lane["read_sec"] = round(time.monotonic() - t_r, 2)
+    lane["markets_read"] = len(read_done)
+    lane["budget_hit"] = bool(budget_hit)
+    if bars.empty:
+        lane["sec"] = round(time.monotonic() - t0, 2)
+        return lane
+    bars = bars[~bars.market.isin(STABLE)]
+    if bars.empty:
+        lane["sec"] = round(time.monotonic() - t0, 2)
+        return lane
+    bars["ts"] = ((pd.to_datetime(bars.ts_utc) - pd.Timestamp("1970-01-01")) // pd.Timedelta("1s")).astype("int64")
+    rmap = {}
+    for mk, bt, rt in rec.itertuples(index=False):
+        rmap[(mk, int(bt))] = int(rt)
+    now = now or now_kst()
+    by_mkt = {k: v for k, v in bars.groupby("market", sort=False)}
+    # f13 캐시: 이번에 읽은 종목·그 창의 KST 날짜만 채운다(종목당 날짜 1회).
+    day_lo, day_hi = _kst_day(np.array([int(bars.ts.min()), int(bars.ts.max())]))[0]
+    day_map = _day_opens(c, b, list(by_mkt.keys()), min(day_lo, day_hi), max(day_lo, day_hi))
+    done = []
+    for mk, g in by_mkt.items():
+        if lane["new"] >= LATEST_MAX_SAMPLES:
+            lane["sample_cap"] = True
+            break
+        prev_last = max(int(ck.get(mk, 0) or 0), int(scan_ck.get(mk, 0) or 0))
+        p_old = int(pend.get(mk, 0) or 0)
+        if p_old > 0:
+            prev_last = min(prev_last, p_old - 1) if prev_last else p_old - 1
+        if time.monotonic() > lane_end:
+            lane["budget_hit"] = True
+            break
+        res = _ingest_market(c, mk, g, rmap, micro=micro, hfidx=hfidx, bnf=bnf, stats=stats,
+                             now=now, prev_last=prev_last, mature_cut=mature_cut,
+                             allow_pending=True, budget_end=lane_end, lane="latest",
+                             day_open_map=day_map, max_bar_ts=mature_cut)
+        lane["new"] += res["new"]
+        lane["markets_processed"] += 1
+        done.append(mk)
+        if res["new"]:
+            lane["max_bar_ts"] = max(lane["max_bar_ts"], int(res["new_last"]))
+            lane["min_bar_ts"] = (int(res["low_ts"]) if not lane["min_bar_ts"]
+                                  else min(lane["min_bar_ts"], int(res["low_ts"])))
+            c.execute("insert into p108_ckpt(market,last_bar_ts,updated_at) values(?,?,?)"
+                      " on conflict(market) do update set last_bar_ts=max(last_bar_ts,excluded.last_bar_ts),"
+                      " updated_at=excluded.updated_at", (mk, int(res["new_last"]), now))
+        # frontier: 판단을 끝낸 마지막 봉. 예산에 잘렸으면 쓴 표본까지만 전진한다.
+        judged = mature_cut if res["complete"] else int(res["new_last"] or prev_last)
+        judged = min(int(judged), int(res["max_seen"] or judged))
+        c.execute("insert into p108_scan(market,last_scan_ts,updated_at) values(?,?,?)"
+                  " on conflict(market) do update set last_scan_ts=max(last_scan_ts,excluded.last_scan_ts),"
+                  " updated_at=excluded.updated_at", (mk, int(judged), now))
+        # pending: 미성숙(성숙 창 이전) 판단봉
+        if res["pending_min"] is not None:
+            _pnew = min(p_old, int(res["pending_min"])) if p_old > 0 else int(res["pending_min"])
+            c.execute("insert into p108_pending(market,oldest_ts,updated_at) values(?,?,?)"
+                      " on conflict(market) do update set oldest_ts=min(oldest_ts,excluded.oldest_ts),"
+                      " updated_at=excluded.updated_at", (mk, int(_pnew), now))
+            lane["pending_set"] += 1
+        elif p_old > 0 and res["complete"]:
+            # 예산에 잘린 회차는 pending 을 지우지 않는다(아직 못 본 구간이 남아 있다).
+            c.execute("delete from p108_pending where market=?", (mk,))
+            lane["pending_cleared"] += 1
+        if res["cap_hit"] or not res["complete"]:
+            lane["budget_hit"] = True
+            break
+    try:
+        c.commit()
+    except sqlite3.Error:
+        pass
+    lane["sec"] = round(time.monotonic() - t0, 2)
+    lane["markets_done_n"] = len(done)
+    return lane
+
+
+def _run_lane_backfill(c, b, mk_all, *, stats, end_ts, days, lane_end, now=None, scan_ck=None,
+                       ck=None) -> dict:
+    """bounded historical backfill lane — 독립 frontier(`p108_backfill.covered_from`).
+
+    각 종목은 `covered_from`(가장 오래된 '덮은' 봉)에서 뒤로 `BACKFILL_CHUNK_S`(2일)씩 내려간다.
+    창의 바닥(`now-days`)에 닿으면 그 종목은 이번 cycle 완료다. 한 회차에 1~2종목만, 예산이
+    남을 때만 진행한다 — latest lane 을 절대 막지 않는다. 청크는 **이미 성숙한 구간**만 쓴다
+    (`mature_cut = covered_from`), 그래서 이 lane 은 pending 을 만들지 않는다.
+    """
+    lane = dict(markets_pending=0, markets_processed=0, new=0, covered_to=0,
+                budget_hit=False, cycle_done=False, sec=0.0, immature=0)
+    t0 = time.monotonic()
+    cutoff = int(end_ts - days * 86400)
+    mature_cut = int(end_ts - (HOLD + FWD_TAIL_MAX_MIN + 2) * 60)
+    try:
+        bf = dict(c.execute("select market, covered_from from p108_backfill").fetchall())
+    except sqlite3.Error:
+        bf = {}
+    try:
+        mins = dict(c.execute("select symbol, min(bar_ts) from p108_samples group by symbol").fetchall())
+    except sqlite3.Error:
+        mins = {}
+    try:
+        latf = dict(c.execute("select market, floor_ts from p108_latest").fetchall())
+    except sqlite3.Error:
+        latf = {}
+    work = []
+    for mk in mk_all:
+        cf = int(bf.get(mk) or 0)
+        if cf <= 0:
+            # 첫 접촉: 이미 가진 표본의 가장 오래된 봉에서 이어서 내려간다(있으면).
+            m0 = int(mins.get(mk) or 0)
+            # 덮어야 할 위쪽 경계 = latest lane 이 **읽기 시작하는 자리**. 워터마크가 없으면 latest
+            #   창의 시작(now-4h)이다. 이 경계를 min 으로 잡지 않으면 latest 첫 창의 앞 60봉
+            #   (룩백이라 표본이 안 되는 구간)이 두 lane 사이에서 비어 버린다(12-05 T3 실측 19봉).
+            s0mk = min(int((scan_ck or {}).get(mk) or 0), int((ck or {}).get(mk) or 0))
+            _edges = [x for x in ((s0mk - PREROLL_SEC) if s0mk > 0 else 0,
+                                  int(latf.get(mk) or 0)) if x > 0]
+            _edge = min(_edges) if _edges else (int(end_ts) - LATEST_MAX_WINDOW_S)
+            cf = min([x for x in (m0, mature_cut, _edge) if x] or [mature_cut])
+            cf = min(int(cf), int(mature_cut))
+            try:
+                c.execute("insert into p108_backfill(market,covered_from,updated_at) values(?,?,?)"
+                          " on conflict(market) do update set covered_from=excluded.covered_from,"
+                          " updated_at=excluded.updated_at", (mk, int(cf), now_kst()))
+            except sqlite3.Error:
+                pass
+        if cf > cutoff:
+            work.append((cf, mk))
+    lane["markets_pending"] = len(work)
+    work.sort()
+    now = now or now_kst()
+    processed = 0
+    for cf, mk in work:
+        if time.monotonic() > lane_end or lane["new"] >= BACKFILL_MAX_SAMPLES:
+            lane["budget_hit"] = True
+            break
+        if processed >= BACKFILL_MAX_MARKETS:
+            lane["budget_hit"] = True
+            break
+        # 청크 크기를 **남은 예산**에 맞춘다(한 종목 처리 ~0.7ms/행 실측). 2일치(2,880행)를 그대로
+        #   돌리면 회차 예산을 1~2초 넘겨 평가 몫을 먹는다(12-05 실측 ingest 5.4s).
+        _left = max(0.0, lane_end - time.monotonic())
+        want_bars = max(240, int(_left * 1100))
+        chunk_from = max(cutoff, cf - BACKFILL_CHUNK_S)
+        read_end = min(int(end_ts), cf + (HOLD * 60 + FWD_TAIL_MAX_MIN * 60))
+        if chunk_from >= cf:
+            break
+        bars, rec = _read_market_range(b, mk, chunk_from - PREROLL_SEC, read_end)
+        if bars is not None and len(bars):
+            _in = bars[(bars.ts > chunk_from) & (bars.ts <= cf)]
+            if len(_in) > want_bars:
+                chunk_from = int(_in.ts.values[-want_bars])
+        if bars is None or bars.empty:
+            # 이 구간에 봉이 없다(상장 전·휴장) — 커서만 내린다.
+            try:
+                c.execute("update p108_backfill set covered_from=?, updated_at=? where market=?",
+                          (int(chunk_from), now, mk))
+                c.commit()
+            except sqlite3.Error:
+                pass
+            processed += 1
+            continue
+        # 이 청크 구간의 마이크로만 읽는다(전체 28MB 를 다시 읽지 않는다).
+        micro = None
+        try:
+            micro = load_micro_frame(deadline=min(time.monotonic() + 0.6, lane_end),
+                                     since_ts=chunk_from - 1800, until_ts=read_end, markets=[mk])
+        except Exception:
+            micro = None
+        rmap = {}
+        for m2, bt, rt in rec.itertuples(index=False):
+            rmap[(m2, int(bt))] = int(rt)
+        day_lo, day_hi = _kst_day(np.array([int(bars.ts.min()), int(bars.ts.max())]))[0]
+        day_map = _day_opens(c, b, [mk], min(day_lo, day_hi), max(day_lo, day_hi))
+        res = _ingest_market(c, mk, bars, rmap, micro=micro, hfidx=None, bnf=None, stats=stats,
+                             now=now, prev_last=int(chunk_from), mature_cut=int(cf),
+                             allow_pending=False, budget_end=lane_end, lane="backfill",
+                             day_open_map=day_map, require_receipt=True,
+                             receipt_required_after=end_ts - PENDING_MAX_AGE_S,
+                             max_bar_ts=int(cf))
+        lane["new"] += res["new"]
+        lane["immature"] += int(res.get("immature") or 0)
+        lane["markets_processed"] += 1
+        processed += 1
+        for _ts in (res.get("unresolved_bars") or []):
+            try:
+                c.execute("insert into p108_unresolved(market,bar_ts,reason,first_seen,last_seen,attempts)"
+                          " values(?,?,?,?,?,1) on conflict(market,bar_ts) do update set"
+                          " last_seen=excluded.last_seen, attempts=p108_unresolved.attempts+1",
+                          (mk, int(_ts), "forward_gap_backfill", now, now))
+            except sqlite3.Error:
+                pass
+        if not res["complete"]:
+            lane["budget_hit"] = True
+            break
+        try:
+            c.execute("update p108_backfill set covered_from=?, updated_at=? where market=?",
+                      (int(chunk_from), now, mk))
+            if res["new"]:
+                c.execute("insert into p108_ckpt(market,last_bar_ts,updated_at) values(?,?,?)"
+                          " on conflict(market) do update set last_bar_ts=max(last_bar_ts,excluded.last_bar_ts),"
+                          " updated_at=excluded.updated_at", (mk, int(res["new_last"]), now))
+            c.commit()
+        except sqlite3.Error:
+            pass
+        lane["covered_to"] = int(chunk_from)
+    # cycle 완료: 모든 종목이 창 바닥까지 덮였는가(없는 종목 포함).
+    try:
+        n_have = int(c.execute("select count(*) from p108_backfill where covered_from <= ?",
+                               (cutoff,)).fetchone()[0])
+        lane["cycle_done"] = bool(n_have >= len(mk_all))
+    except sqlite3.Error:
+        pass
+    lane["sec"] = round(time.monotonic() - t0, 2)
+    return lane
 
 
 def build_samples(c, prod_bars: Path, micro: pd.DataFrame, days: int, rebuild: bool, budget_end: float,
                   quiet=False, bnf=None, hfidx=None, hard_end=None):
-    """새 (수신·라벨 확정) 봉만 표본으로 쌓는다. look-ahead 없음.
+    """새 (수신·라벨 확정) 봉만 표본으로 쌓는다. look-ahead 없음. **2-lane (p108/1.4.0)**.
 
     판단 시각 J = 그 봉의 **실수신 시각**(bar_receipts). 진입 = J 이후 첫 봉(3분 이내)의 시가.
-    특징 = 판단봉까지 60봉(실제 시간 폭 ≤ 65분, 모두 J 이전 수신).
-    청산 라벨 = 진입봉부터 **120분**(TP4/5/6 · 손절 없음 · 시간청산) + 구 틀(TP5/SL3/60분) 비교 기록.
+    특징 = 판단봉까지 60봉(실제 시간 폭 ≤ 65분, 모두 J 이전 수신). f13(그 날 시가 대비)은
+    `p108_dayopen` 캐시의 **그 KST 날 첫 관측봉 종가**로 계산한다(읽기 하한을 자정으로 내리지 않는다).
+    청산 라벨 = 진입봉부터 **120분**(TP4/5/6 · 손절 없음 · 시간청산).
 
-    공백 처리(P113): 수집기가 종목을 순환 조회해 1~3분 결번이 흔하다. 3분 이하 공백은 같은
-    세션으로 병합하되 **값을 채우지 않는다**(관측봉만 사용). 전방 120분 관측 비율·종가봉 지평
-    근접·진입 지연을 모두 만족하는 판단만 표본이 된다.
+    lane 분리(2026-12-05 결정 1번):
+      ① latest   — 최근 mature 판단·라벨. 매 회차 최우선, 종목별 원자 frontier(`p108_scan`).
+      ② backfill — 역사 창을 독립 frontier(`p108_backfill.covered_from`)로 2일씩. 최소 진척 보장.
+    `full` 플래그는 더 이상 전역 모드가 아니다 — full 이 latest 를 막지 않는다.
     """
     stats = dict(new=0, stale=0, immature=0, markets=0, sec=0.0, to_ts=None, hf_rows=0,
-                 cov_skip=0, span_skip=0, entry_lag_skip=0, gap_merged=0, budget_stop=0)
+                 cov_skip=0, span_skip=0, entry_lag_skip=0, gap_merged=0, budget_stop=0,
+                 lanes={})
     t_start = time.monotonic()
     if not prod_bars.exists():
         stats["error"] = "bars_db_missing"
         return stats
     if rebuild:
-        # 전 구간 재적재는 파생 표본을 비우고 다시 만든다(원천 봉은 보존). 체크포인트도 함께 비운다.
-        # 청크(종목 20개)로 나뉘어 여러 번 호출되므로 **첫 호출에서만** 비운다(`rebuild_active`).
+        # 전 구간 재적재는 파생 표본을 비우고 다시 만든다(원천 봉은 보존). 첫 호출에서만 비운다.
         rb_active = bool(int(meta_get(c, "rebuild_active", 0) or 0))
         if not rb_active:
             c.execute("delete from p108_samples")
             c.execute("delete from p108_ckpt")
+            c.execute("delete from p108_scan")
+            c.execute("delete from p108_backfill")
             meta_set(c, "rebuild_active", "1")
             meta_set(c, "full_cursor", "")
             c.commit()
             stats["truncated"] = True
     ck = dict(c.execute("select market, last_bar_ts from p108_ckpt").fetchall())
-    end_ts = int(datetime.now(timezone.utc).timestamp())
-    # 보통 회차는 최근 6시간만 읽는다(빠름). 하루 한 번 전 구간을 훑되, 1.1M봉을 한 회차에 읽으면
-    # 14초 예산을 넘기므로 **종목 20개씩 나누어** 여러 회차에 걸쳐 끝낸다(커서 meta `full_cursor`).
-    last_full = float(meta_get(c, "last_full_load", 0) or 0)
-    full = rebuild or (time.time() - last_full >= FULL_LOAD_EVERY)
-    start_ts = end_ts - (days * 86400 if full else 6 * 3600)
+    try:
+        scan_ck = dict(c.execute("select market, last_scan_ts from p108_scan").fetchall())
+    except Exception:
+        scan_ck = {}
+    # 2026-12-05: 격리 시험에서만 시계를 고정한다(`P108_NOW_TS`). 운영은 설정하지 않는다.
+    end_ts = int(float(os.environ.get("P108_NOW_TS") or 0) or datetime.now(timezone.utc).timestamp())
+    _expire_pending(c, stats, end_ts)
+    try:
+        pend = dict(c.execute("select market, oldest_ts from p108_pending").fetchall())
+    except Exception:
+        pend = {}
+    start_ts = end_ts - LATEST_MAX_WINDOW_S
     start_iso = datetime.fromtimestamp(start_ts, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
     b = ro(prod_bars)
-    # 운영 1분봉 DB(230MB) 읽기가 캐시가 식은 회차에 수 초씩 걸린다 — 적재 예산을 넘기면
-    # 질의 자체를 중단해 회차가 셸 timeout 에 잘리는 일을 막는다(2026-12-01).
-    # 소프트 마감(budget_end)은 **질의 사이**에서만 본다. 질의 자체를 끊는 진행 콜백은
-    # hard_end(회차가 실제로 죽는 시점)에만 걸어, 예산 때문에 시작한 질의가 잘려
-    # `OperationalError: interrupted` 로 **묶음 전체를 잃는** 일을 없앤다(2026-12-01 P0).
+    # latest 처리는 '최근 mature' 만 보므로 창은 LATEST_MAX_WINDOW_S 로 고정한다. 질의 폭주는
+    #   progress handler 로 하드 마감에서 끊는다(계획된 중단은 오류로 세지 않는다).
+    _qdl = hard_end - 2.0 if hard_end is not None else None
+    if budget_end is not None:
+        _qdl = budget_end + 1.5 if _qdl is None else min(_qdl, budget_end + 1.5)
     try:
-        install_deadline(b, None if hard_end is None else hard_end - 2.0)
+        install_deadline(b, _qdl)
     except Exception:
         pass
-    mk_sel = None
-    last_chunk = True
-    cur_mkt = (meta_get(c, "full_cursor") or "") if full else ""
-    mk_all = None
     try:
-        mk_all = json.loads(meta_get(c, "market_list") or "null")
-    except Exception:
+        # 종목 목록 — 캐시(6시간) 유지. 실패해도 적재를 막지 않는다(있으면 계속).
         mk_all = None
-    if not mk_all or (time.time() - float(meta_get(c, "market_list_at", 0) or 0) > 86400):
-        # `select distinct market` 는 230MB DB 에서 2~3초 — 하루에 한 번만 고친다.
         try:
-            mk_all = [r[0] for r in b.execute("select distinct market from candles_1m order by market")
-                      if r[0] not in STABLE]
-            meta_set(c, "market_list", json.dumps(mk_all))
-            meta_set(c, "market_list_at", time.time())
-            c.commit()
-        except sqlite3.OperationalError as exc:
-            # 하드 마감에 걸린 경우 — 목록은 다음 회차가 다시 만든다(표본 적재는 건너뛴다).
+            mk_all = json.loads(meta_get(c, "market_list") or "null")
+        except Exception:
+            mk_all = None
+        age_s = time.time() - float(meta_get(c, "market_list_at", 0) or 0)
+        if not mk_all or age_s > 6 * 3600:
+            spare = None if hard_end is None else (hard_end - time.monotonic() - 6.0)
+            if mk_all and (spare is None or spare <= 0):
+                stats["market_list_age_s"] = round(age_s, 1)
+                stats["market_list_refresh"] = "skipped_low_budget"
+            else:
+                recent_iso = datetime.fromtimestamp(end_ts - 14 * 86400, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+                mk_new = None
+                try:
+                    install_deadline(b, time.monotonic() + 4.0)
+                    try:
+                        mk_new = [r[0] for r in b.execute(
+                            "select market from market_visit where last_bar_ts >= ? order by market",
+                            (int(end_ts - 14 * 86400),)) if r[0] not in STABLE]
+                    except sqlite3.OperationalError:
+                        mk_new = []
+                    if not mk_new:
+                        mk_new = [r[0] for r in b.execute(
+                            "select market from (select market, max(ts_utc) m from candles_1m group by market)"
+                            " where m >= ? order by market", (recent_iso,))
+                            if r[0] not in STABLE]
+                except sqlite3.OperationalError as exc:
+                    mk_new = None
+                    stats["market_list_stale"] = True
+                    stats["note"] = "market_list_fallback:%s" % exc
+                finally:
+                    try:
+                        install_deadline(b, _qdl)
+                    except Exception:
+                        pass
+                if mk_new:
+                    mk_all = mk_new
+                    meta_set(c, "market_list", json.dumps(mk_all))
+                    meta_set(c, "market_list_at", time.time())
+                    c.commit()
+                elif not mk_all:
+                    stats["budget_stop"] = True
+                    return stats
+        mk_all = [m for m in (mk_all or []) if m not in STABLE]
+        if not mk_all:
             stats["budget_stop"] = True
-            stats["note"] = "market_list:%s" % exc
-            b.close()
-            stats["sec"] = round(time.monotonic() - t_start, 2)
+            stats["note"] = "empty_market_list"
             return stats
-    if full:
-        rest = [m for m in mk_all if m > cur_mkt]
-        mk_sel = rest[:FULL_CHUNK]
-        last_chunk = len(rest) <= FULL_CHUNK
-        stats["full_last_chunk"] = bool(last_chunk)
-    try:
-        if mk_sel is not None:
-            if not mk_sel:
-                # 2026-12-01 P0 수리 — **전 구간 훑기 커서 교착**: 커서가 마지막 종목(market_list 의 끝)에
-                #   도달하면 rest 가 비어 여기로 오는데, 종전에는 last_full_load 를 갱신하지 않고 돌아갔다.
-                #   그러면 full 상태가 영구히 유지되고 매 회차 0.04초 만에 "0행"으로 끝난다
-                #   (실측: 11-30 04:16Z 이후 32시간 표본 적재 0행, 50+회차). 여기서 주기를 닫는다.
-                meta_set(c, "last_full_load", time.time())
-                meta_set(c, "full_cursor", "")
-                c.commit()
-                stats["full_load"] = True
-                stats["full_cycle_done"] = True
-                b.close()
-                stats["sec"] = round(time.monotonic() - t_start, 2)
-                return stats
-            markets_in = mk_sel
+        now_str = now_kst()
+        stats["now"] = now_str
+        s0 = time.monotonic()
+        span = max(0.0, budget_end - s0) if budget_end is not None else LATEST_MIN_S + BACKFILL_MIN_S
+        latest_end = s0 + min(span, max(LATEST_MIN_S, span * LATEST_BUDGET_SHARE))
+        latest_end = min(latest_end, budget_end) if budget_end is not None else latest_end
+        # ① latest — 최우선. 종목·표본 상한에 먼저 닿으면 그만큼 backfill 이 더 쓴다.
+        lane_a = _run_lane_latest(c, b, mk_all, micro=micro, hfidx=hfidx, bnf=bnf,
+                                  ck=ck, scan_ck=scan_ck, pend=pend, stats=stats,
+                                  end_ts=end_ts, start_ts=start_ts, lane_end=latest_end,
+                                  quiet=quiet, now=now_str)
+        stats["lanes"]["latest"] = lane_a
+        stats["new"] += int(lane_a.get("new") or 0)
+        stats["markets"] += int(lane_a.get("markets_processed") or 0)
+        # ② backfill — 남은 예산이 최소 진척분 이상일 때만.
+        left = (budget_end - time.monotonic()) if budget_end is not None else 0.0
+        bf_end = budget_end
+        if left >= BACKFILL_MIN_S:
+            lane_b = _run_lane_backfill(c, b, mk_all, stats=stats, end_ts=end_ts, days=days,
+                                        lane_end=bf_end, now=now_str, scan_ck=scan_ck, ck=ck)
         else:
-            markets_in = mk_all
-        bars, rec, budget_hit = _read_bars_chunked(b, markets_in, start_iso, start_ts, budget_end)
-        if budget_hit:
+            lane_b = dict(skipped="budget", markets_pending=None, markets_processed=0, new=0,
+                          cycle_done=False, budget_hit=True)
+        stats["lanes"]["backfill"] = lane_b
+        # 종전 계약 유지: 예산에 잘린 회차는 `budget_hit` 로 표시한다(`_streak_update` 가 정체로
+        #   세지 않게 하는 신호이기도 하다).
+        if lane_a.get("budget_hit") or lane_b.get("budget_hit") or span < LATEST_MIN_S:
             stats["budget_hit"] = True
+        stats["new"] += int(lane_b.get("new") or 0)
+        stats["markets"] += int(lane_b.get("markets_processed") or 0)
+        if lane_b.get("cycle_done") and not rebuild:
+            # **모든 종목이 실제로 창 깊이까지 덮였을 때만** 갱신한다(현재로 속여 쓰지 않는다).
+            meta_set(c, "last_full_load", time.time())
+            meta_set(c, "full_cursor", "")
+            stats["full_cycle_done"] = True
+        if rebuild:
+            rb_done = bool(lane_b.get("cycle_done"))
+            if rb_done:
+                meta_set(c, "rebuild_active", "0")
+                meta_set(c, "last_full_load", time.time())
+            meta_set(c, "full_cursor", "")
+            stats["rebuild_done"] = rb_done
+        c.commit()
     finally:
         try:
             install_deadline(b, None)
         except Exception:
             pass
         b.close()
-    if bars.empty:
-        stats["full_load"] = bool(full)
-        return stats
-    bars["ts"] = ((pd.to_datetime(bars.ts_utc) - pd.Timestamp("1970-01-01")) // pd.Timedelta("1s")).astype("int64")
-    bars = bars[~bars.market.isin(STABLE)]
-    rmap = {}
-    for mk, bt, rt in rec.itertuples(index=False):
-        rmap[(mk, int(bt))] = int(rt)
-
-    now = now_kst()
-    stats["now"] = now
-    cols = ("market,symbol,bar_ts,day,day_i,tod,price,entry_ts,delay_s,"
-            + ",".join(f"f{i}" for i in range(18)) + ","
-            + ",".join(f"m{i}" for i in range(14)) + ","
-            + ",".join(f"h{i}" for i in range(len(FHF))) + ","
-            + "micro_ts,spread_bp,cost_pct,cost_src,fwd_max,lab3,lab5,gross_pct,net_pct,"
-            + "hold_pct,lead_min,hf_ts,hf_lag_s,created_at,"
-            + "x4_gross,x5_gross,x6_gross,lead4,lead5,lead6,lab5_120,fmax120,mae120,"
-            + "c120_pct,cov120,span60,bn_ts")
-    ph = ",".join("?" * (9 + 18 + 14 + len(FHF) + 14 + 13))
-    by_mkt = {k: v for k, v in bars.groupby("market", sort=False)}
-    n_since_commit = 0
-    last_done = ""
-    for mk, g in by_mkt.items():
-        if time.monotonic() > budget_end:
-            stats["budget_hit"] = True
-            break
-        last_done = mk
-        g = g.sort_values("ts")
-        ts = g.ts.values.astype(np.int64)
-        o = g.open.values.astype(np.float64)
-        h = g.high.values.astype(np.float64)
-        lo = g.low.values.astype(np.float64)
-        cl = g.close.values.astype(np.float64)
-        v = g.volume.values.astype(np.float64)
-        tv = g.trade_price.values.astype(np.float64)
-        recv = np.array([rmap.get((mk, int(t)), 0) for t in ts], dtype=np.int64)
-        fb = recv == 0
-        recv[fb] = ts[fb] + 150                      # 수신 기록 없는 봉은 보수적 fallback
-        # 세션 = GAP_MAX_MIN 분을 넘는 공백으로 분리(그 이하 결번은 같은 세션으로 본다)
-        brk = np.where(np.diff(ts) > GAP_MAX_MIN * 60)[0]
-        bounds = np.concatenate([[-1], brk, [len(ts) - 1]])
-        stats["gap_merged"] += len(brk)
-        prev_last = int(ck.get(mk) or 0)
-        mkt_rows = []
-        n_new_mkt = 0
-        new_last = 0
-        low_ts = None
-        for k in range(len(bounds) - 1):
-            s0, e0 = int(bounds[k] + 1), int(bounds[k + 1] + 1)
-            if e0 - s0 < 62:
-                continue
-            seg_ts = ts[s0:e0]
-            cand = np.arange(60, len(seg_ts), dtype=np.int64)   # 60봉 직전 창
-            if prev_last:
-                cand = cand[seg_ts[cand] > prev_last]
-            if len(cand) == 0:
-                continue
-            # 직전 60봉 창이 실제로 65분 안에 끝나는가(결번 누적 방지)
-            span_ok = (seg_ts[cand] - seg_ts[cand - 60]) <= LOOK_SPAN_MAX_MIN * 60
-            stats["span_skip"] += int((~span_ok).sum())
-            cand = cand[span_ok]
-            if len(cand) == 0:
-                continue
-            J = recv[s0:e0][cand]
-            j = np.searchsorted(seg_ts, J, side="left")     # 진입봉 = 수신 이후 첫 봉
-            delay = J - (seg_ts[cand] + 60)
-            okj = (j < len(seg_ts)) & (delay <= STALE_MAX_SEC)
-            jj0 = np.clip(j, 0, len(seg_ts) - 1)
-            lag_ok = (seg_ts[jj0] - J) <= ENTRY_MAX_LAG_SEC      # 체결 현실성: 3분 이내 봉
-            okj &= lag_ok
-            stats["entry_lag_skip"] += int((~lag_ok).sum())
-            okj &= (seg_ts[jj0] > seg_ts[cand])                  # 진입봉은 판단봉 다음 분
-            stats["stale"] += int((~okj).sum())
-            if not okj.any():
-                continue
-            # 전방 120분 관측: 마지막 관측봉이 지평 10분 이내 + 관측 비율 75% 이상
-            e_ts = seg_ts[jj0]
-            hor = e_ts + HOLD * 60
-            ci0 = np.searchsorted(seg_ts, hor, side="right") - 1
-            cov = (ci0 - jj0) / float(HOLD)
-            mature = (ci0 > jj0) & (seg_ts[ci0] >= hor - FWD_TAIL_MAX_MIN * 60) & (cov >= FWD_COV_MIN)
-            stats["immature"] += int((okj & ~mature).sum())
-            stats["cov_skip"] += int((okj & ~mature).sum())
-            sel = np.flatnonzero(okj & mature)
-            if len(sel) == 0:
-                continue
-            ii, jj, ci = cand[sel], jj0[sel], ci0[sel]
-            try:
-                feats, _ = _feats_1m(seg_ts, o[s0:e0], h[s0:e0], lo[s0:e0], cl[s0:e0], v[s0:e0], tv[s0:e0], ii)
-            except Exception:
-                continue
-            entry = o[s0:e0][jj]
-            good = np.isfinite(entry) & (entry > 0)
-            if not good.any():
-                continue
-            ii, jj, ci, feats, entry = ii[good], jj[good], ci[good], feats[good], entry[good]
-            J = J[sel][good]
-            delay = delay[sel][good]
-            lab = _exit_labels(seg_ts, h[s0:e0], lo[s0:e0], cl[s0:e0], jj, ci, entry)
-            # 구 청산 틀(TP5/SL3/60분) — 비교 기록용. 60봉이 없으면 NULL.
-            n = len(ii)
-            g_leg = np.full(n, np.nan)
-            h_leg = np.full(n, np.nan)
-            l5 = np.full(n, -1, dtype=np.int64)
-            l3 = np.full(n, -1, dtype=np.int64)
-            lm = np.full(n, np.nan)
-            fw = np.full(n, np.nan)
-            ok60 = (jj + HOLD_LEGACY - 1) < len(seg_ts)
-            if ok60.any():
-                j60 = jj[ok60]
-                hw = np.lib.stride_tricks.sliding_window_view(h[s0:e0], HOLD_LEGACY)[j60]
-                lw = np.lib.stride_tricks.sliding_window_view(lo[s0:e0], HOLD_LEGACY)[j60]
-                cw = cl[s0:e0][j60 + HOLD_LEGACY - 1]
-                en = entry[ok60]
-                fmax6 = hw.max(1) / en - 1.0
-                kt = np.where((hw >= (en * (1 + TP))[:, None]).any(1),
-                              (hw >= (en * (1 + TP))[:, None]).argmax(1), 10 ** 6)
-                ks = np.where((lw <= (en * (1 - SL))[:, None]).any(1),
-                              (lw <= (en * (1 - SL))[:, None]).argmax(1), 10 ** 6)
-                g60 = np.where(kt < ks, TP * 100.0,
-                               np.where(ks < kt, -SL * 100.0, (cw / en - 1.0) * 100.0))
-                g_leg[ok60] = g60
-                h_leg[ok60] = (cw / en - 1.0) * 100.0
-                l5[ok60] = (fmax6 >= TP).astype(np.int64)
-                l3[ok60] = (fmax6 >= TP3).astype(np.int64)
-                fw[ok60] = fmax6 * 100.0
-                for q in np.flatnonzero(ok60):
-                    if kt[q] < 10 ** 6:
-                        lm[q] = (seg_ts[j60[q] + int(kt[q])] - seg_ts[j60[q]]) / 60.0
-            # 마이크로: 판단 시각에 수신 가능한 버킷만
-            mx, mts = (None, None)
-            if micro is not None:
-                mm = micro[micro.market == mk]
-                mx, mts = _asof_micro(mk, J, mm)
-            # 15초 호가 변화량: 판단 시각 J 에 이미 관측된 마지막 스냅숏만(look-ahead 0)
-            hx, hsnap, hlag = (np.full((len(J), len(FHF)), np.nan), np.zeros(len(J), dtype=np.int64),
-                               np.full(len(J), np.nan))
-            if hfidx is not None:
-                hx, hsnap, hlag = hfidx.asof(mk, J)
-            if np.isfinite(hx[:, 0]).any() or np.isfinite(hx[:, -1]).any():
-                stats["hf_rows"] += int((hsnap > 0).sum())
-            # hf_ts 의 세 가지 뜻: >0 사용한 스냅숏 시각 · 0 **확인된 결석**(그 시각을 덮는 HF 창이
-            #   있는데 360초 안 스냅숏이 없음) · NULL 아직 확인 못함(HF 창 밖 — 다음 회차 소급 대상).
-            #   종전에는 창 밖도 0 으로 썼서, 6시간 창만 읽는 회차가 32시간前 표본을 "결석 확인"으로
-            #   오표기해 영원히 소급되지 않았다(2026-12-01 P0).
-            if hfidx is not None and hfidx.min_ts is not None:
-                hf_covered = J >= hfidx.min_ts
-            else:
-                hf_covered = np.zeros(len(J), dtype=bool)
-            hfts = np.where(hsnap > 0, hsnap, np.where(hf_covered, 0, -1)).astype(np.int64)
-            bnv, bts = _asof_bn(mk, J, bnf)
-            nb = len(J)
-            m_all = np.concatenate([(mx if mx is not None else np.full((nb, len(FMX) - 2), np.nan)), bnv], 1)
-            day_i, tod = _kst_day(ts[s0:e0][ii])
-            sp = np.full(len(ii), np.nan)
-            if mx is not None:
-                sp = np.where(np.isfinite(mx[:, 0]), mx[:, 0], np.nan)
-            span60 = (seg_ts[ii] - seg_ts[ii - 60]) / 60.0
-            cov_sel = cov[sel][good]
-            for q in range(len(ii)):
-                spread = float(sp[q]) if np.isfinite(sp[q]) else None
-                if spread is None:
-                    src = "fallback"
-                    cost = 0.50 + FEE_ROUND_TRIP * 100          # 마이크로 없으면 보수적 0.50%
-                else:
-                    src = "measured"
-                    cost = spread / 100.0 + FEE_ROUND_TRIP * 100
-                _round_quality(stats, src, int(hsnap[q]), bool(fb[q]), 1)
-                mrow = m_all[q].tolist()
-                hrow = hx[q].tolist()
-                lead_leg = lm[q] if np.isfinite(lm[q]) else None
-                mkt_rows.append((
-                    "UP", mk, int(seg_ts[ii[q]]),
-                    datetime(1970, 1, 1, tzinfo=timezone.utc).__add__(timedelta(days=int(day_i[q]))).strftime("%Y-%m-%d"),
-                    int(day_i[q]), int(tod[q]), float(cl[s0:e0][ii[q]]),
-                    int(seg_ts[jj[q]]), round(float(delay[q]), 1),
-                    *[float(x) for x in feats[q]],
-                    *[(float(x) if x is not None and np.isfinite(x) else None) for x in mrow],
-                    *[(float(x) if x is not None and np.isfinite(x) else None) for x in hrow],
-                    (int(mts[q]) if mts is not None and int(mts[q]) > 0 else None),
-                    (round(spread, 3) if spread is not None else None),
-                    round(cost, 4), src,
-                    (round(float(fw[q]), 4) if np.isfinite(fw[q]) else None),
-                    (int(l3[q]) if l3[q] >= 0 else None),
-                    (int(l5[q]) if l5[q] >= 0 else None),
-                    (round(float(g_leg[q]), 4) if np.isfinite(g_leg[q]) else None),
-                    (round(float(g_leg[q]) - cost, 4) if np.isfinite(g_leg[q]) else None),
-                    (round(float(h_leg[q]) - cost, 4) if np.isfinite(h_leg[q]) else None),
-                    (round(float(lead_leg), 1) if lead_leg is not None else None),
-                    (int(hfts[q]) if hfts[q] >= 0 else None),
-                    (round(float(hlag[q]), 1) if np.isfinite(hlag[q]) else None), now,
-                    round(float(lab["x4"]["gross"][q]), 4),
-                    round(float(lab["x5"]["gross"][q]), 4),
-                    round(float(lab["x6"]["gross"][q]), 4),
-                    (round(float(lab["x4"]["lead"][q]), 1) if np.isfinite(lab["x4"]["lead"][q]) else None),
-                    (round(float(lab["x5"]["lead"][q]), 1) if np.isfinite(lab["x5"]["lead"][q]) else None),
-                    (round(float(lab["x6"]["lead"][q]), 1) if np.isfinite(lab["x6"]["lead"][q]) else None),
-                    int(lab["lab5_120"][q]),
-                    round(float(lab["fmax120"][q]), 4),
-                    round(float(lab["mae120"][q]), 4),
-                    round(float(lab["c120_pct"][q]), 4),
-                    round(float(cov_sel[q]), 4),
-                    round(float(span60[q]), 2),
-                    (int(bts[q]) if bts is not None else 0)))
-            n_new_mkt += len(ii)
-            new_last = max(new_last, int(seg_ts[ii].max()))
-            _mn = int(seg_ts[ii].min())
-            low_ts = _mn if low_ts is None else min(low_ts, _mn)
-        if mkt_rows:
-            c.execute("delete from p108_samples where symbol=? and bar_ts>=?", (mk, int(low_ts)))
-            before = c.total_changes
-            c.executemany(f"insert into p108_samples({cols}) values({ph})", mkt_rows)
-            stats["new"] += c.total_changes - before
-            n_since_commit += 1
-            if n_since_commit >= 1:          # 커밋은 종목 단위로 작게 — 느린 fsync 에 큰 트랜잭션을 맡기지 않는다
-                c.commit()
-                n_since_commit = 0
-        if n_new_mkt and new_last:
-            # 체크포인트는 **라벨이 확정된 마지막 판단봉**까지만 전진한다(미성숙 봉을 건너뛰지 않게).
-            c.execute("insert into p108_ckpt(market,last_bar_ts,updated_at) values(?,?,?)"
-                      " on conflict(market) do update set last_bar_ts=max(last_bar_ts,excluded.last_bar_ts), updated_at=excluded.updated_at",
-                      (mk, int(new_last), now))
-            stats["markets"] += 1
-    if full and not rebuild:
-        if not stats.get("budget_hit") and last_chunk and stats.get("full_last_chunk"):
-            meta_set(c, "last_full_load", time.time())
-            meta_set(c, "full_cursor", "")
-        else:
-            meta_set(c, "full_cursor", last_done or (mk_sel[-1] if mk_sel else ""))
-        c.commit()
-    elif full and rebuild:
-        done = (not stats.get("budget_hit")) and last_chunk and stats.get("full_last_chunk")
-        meta_set(c, "full_cursor", last_done or (mk_sel[-1] if mk_sel else ""))
-        if done:
-            meta_set(c, "rebuild_active", "0")
-            meta_set(c, "last_full_load", time.time())
-            meta_set(c, "full_cursor", "")
-        c.commit()
-        stats["rebuild_done"] = bool(done)
-    stats["full_load"] = bool(full)
-    stats["full_cursor"] = last_done
-    stats["to_ts"] = int(bars.ts.max())
+    # ── 만기 검증(2026-12-05): 새 표본이 만기 불변식을 지켰는지 **회차마다** 센다.
+    #   `bar_ts <= now−132분`, `entry_ts >= bar_ts+60`, `cov120 >= 0.75` 가 위반이면 0 이어야 한다.
+    try:
+        _nowstr = stats.get("now") or now_kst()
+        viol = c.execute("select count(*) from p108_samples where created_at=? and "
+                         "(bar_ts > ? or entry_ts < bar_ts+60 or coalesce(cov120,0) < ?)",
+                         (_nowstr, int(end_ts - MATURE_GATE_MIN * 60),
+                          float(FWD_COV_MIN) - 1e-9)).fetchone()[0]
+        stats["maturity_violations"] = int(viol or 0)
+        # 132분 bar gate 외 실제 성숙 3조건 — entry>=receipt, entry+120분<=채점시각, 진입 지연<=180s.
+        #   (outcome receipt<=채점시각은 표본 단위 bars 조회가 필요해 04시 감사 스크립트가 전수로 센다.)
+        viol2 = c.execute("select count(*) from p108_samples where created_at=? and "
+                          "(entry_ts < bar_ts+60+cast(round(coalesce(delay_s,0)) as integer) "
+                          " or entry_ts + ? > ? "
+                          " or entry_ts > bar_ts+60+cast(round(coalesce(delay_s,0)) as integer)+?)",
+                          (_nowstr, int(HOLD * 60), int(end_ts), int(ENTRY_MAX_LAG_SEC))).fetchone()[0]
+        stats["maturity_violations_strict"] = int(viol2 or 0)
+    except Exception:
+        pass
+    try:
+        stats["maturity"] = maturity_snapshot(b, c, end_ts, state_dir=None)
+    except Exception as exc:
+        stats["maturity"] = dict(error=f"{type(exc).__name__}: {exc}")
+    # ── 회차 요약(측정용): 신규 mature 표본·최신 bar·지연·오늘/과거 분할
+    try:
+        stats["new_latest_ts"] = int(max(int((stats["lanes"].get("latest") or {}).get("max_bar_ts") or 0),
+                                         int((stats["lanes"].get("backfill") or {}).get("max_bar_ts") or 0)))
+        stats["new_min_ts"] = int(min([x for x in (int((stats["lanes"].get("latest") or {}).get("min_bar_ts") or 0),
+                                                   int((stats["lanes"].get("backfill") or {}).get("min_bar_ts") or 0)) if x] or [0]))
+        stats["new_latency_s"] = (end_ts - stats["new_latest_ts"]) if stats["new_latest_ts"] else None
+        _mid = ((int(time.time()) + 9 * 3600) // 86400) * 86400 - 9 * 3600
+        row = c.execute("select count(*), coalesce(sum(bar_ts>=?),0) from p108_samples where created_at=?",
+                        (int(_mid), stats.get("now") or now_kst())).fetchone()
+        stats["new_today"] = int(row[1] or 0)
+        stats["new_rows_check"] = int(row[0] or 0)
+        stats["new_old"] = int((row[0] or 0) - (row[1] or 0))
+    except Exception:
+        pass
+    stats["to_ts"] = int(stats.get("new_latest_ts") or 0) or None
     stats["sec"] = round(time.monotonic() - t_start, 2)
     return stats
 
 
-def _feats_1m(ts, o, h, l, c_, v, tv, ii):
+def _feats_1m(ts, o, h, l, c_, v, tv, ii, day_open=None):
     """online_evaluator.compute_feats 와 동일한 18개 트레일링 특징(t 까지의 값만)."""
     i = np.asarray(ii, dtype=np.int64)
     r1 = np.diff(np.log(np.maximum(c_, 1e-12)))
@@ -1162,10 +1813,16 @@ def _feats_1m(ts, o, h, l, c_, v, tv, ii):
     range_pos = (c_[i] - Wl) / np.maximum(Wh - Wl, 1e-9)
     dist_high60 = c_[i] / np.maximum(Wh, 1e-12) - 1.0
     log_tv60 = np.log1p(pv[i + 1] - pv[i - 59])
-    dint_seg = (ts + 9 * 3600) // 86400
-    starts = np.where(np.concatenate([[True], dint_seg[1:] != dint_seg[:-1]]))[0]
-    dsys = starts[np.searchsorted(starts, i, "right") - 1]     # 그 날의 첫 봉(세그먼트 기준)
-    ret_from_open = c_[i] / np.maximum(c_[dsys], 1e-12) - 1.0
+    if day_open is None:
+        dint_seg = (ts + 9 * 3600) // 86400
+        starts = np.where(np.concatenate([[True], dint_seg[1:] != dint_seg[:-1]]))[0]
+        dsys = starts[np.searchsorted(starts, i, "right") - 1]     # 그 날의 첫 봉(세그먼트 기준)
+        _open = c_[dsys]
+    else:
+        # 2026-12-05 2-lane: 읽기 창을 자정으로 늘리지 않기 위해 그 날 첫 봉 종가를 캐시에서 받는다.
+        #   정의는 종전과 같다(그 KST 날의 첫 관측봉). 값이 없으면 NaN(그 날 판단봉도 없다).
+        _open = np.asarray(day_open, dtype=np.float64)
+    ret_from_open = c_[i] / np.maximum(_open, 1e-12) - 1.0
     cs_up = np.concatenate([[0.0], np.cumsum((r1 > 0).astype(float))])
     lo_ = np.maximum(i - 10, 0)
     up_frac = (cs_up[i] - cs_up[lo_]) / np.maximum(i - lo_, 1)
@@ -1203,6 +1860,265 @@ def load_window(c, day_lo, day_hi, family: str):
     if family == "mx":
         df = df[df.micro_ts.notna()].copy()
     return df
+
+
+def _wc_path(state_dir, family: str) -> Path:
+    return Path(state_dir) / f"p108_wcache_{family}.pkl"
+
+
+def _fsync_dir(d) -> None:
+    """디렉터리 엔트리(os.replace)까지 디스크에 내린다. 지원 안 하는 FS 는 조용히 넘어간다."""
+    try:
+        fd = os.open(str(d), os.O_RDONLY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+    except Exception:
+        pass
+
+
+def _wc_write(path: Path, df: pd.DataFrame, day_lo: int, day_hi: int, wm: str, wm_seq: int = 0) -> None:
+    """창 캐시 **원자** 쓰기. 40만행 초과·여유 부족·실패 시에는 쓰지 않고 기존 캐시를 보존한다.
+
+    순서: 임시파일(같은 디렉터리) → flush → fsync(file) → os.replace → fsync(dir).
+    중간에 죽어도 최종 경로에는 항상 이전 버전의 완전한 파일이 남는다.
+    """
+    tmp = str(path) + ".%d.tmp" % os.getpid()
+    try:
+        if df is None or len(df) > 400000:
+            return
+        # 75MB 캐시를 쓰기 전에 여유를 확인한다. 여유가 없으면 다음 회차로 미룬다
+        #   (디스크가 가득 차면 os.replace 후 파일이 0바이트가 되는 사고를 막는다).
+        try:
+            st = os.statvfs(str(path.parent))
+            free = int(st.f_bavail) * int(st.f_frsize)
+            if free < WCACHE_MIN_FREE_BYTES:
+                return
+        except Exception:
+            pass
+        with open(tmp, "wb") as f:
+            pickle.dump(dict(v=WINDOW_CACHE_VERSION, day_lo=int(day_lo), day_hi=int(day_hi),
+                             created_at=str(wm or ""), mut_seq=int(wm_seq or 0),
+                             n=int(len(df)), df=df), f,
+                        protocol=pickle.HIGHEST_PROTOCOL)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, str(path))
+        _fsync_dir(path.parent)
+    except Exception:
+        try:
+            if os.path.exists(tmp):
+                os.unlink(tmp)
+        except Exception:
+            pass
+
+
+def _wc_load(path: Path):
+    """**신뢰 로컬 파일만** 읽는다.
+
+    · state/ 밖 경로·심볼릭 링크·다른 소유자 파일은 역직렬화하지 않는다(외부 pickle 금지).
+    · 크기 상한(WCACHE_MAX_BYTES)과 unpickle 시간 상한(WCACHE_MAX_LOAD_S)을 넘으면 버린다.
+    · 잘린/손상 pickle 은 예외로 잡아 호출자가 전량 SQL 로 폴백한다.
+    """
+    try:
+        stp = os.lstat(str(path))
+        if not stat.S_ISREG(stp.st_mode):
+            return None
+        if hasattr(os, "getuid") and stp.st_uid != os.getuid():
+            return None
+        if stp.st_size <= 0 or stp.st_size > WCACHE_MAX_BYTES:
+            return None
+        t0 = time.monotonic()
+        with open(path, "rb") as f:
+            cand = pickle.load(f)
+        if time.monotonic() - t0 > WCACHE_MAX_LOAD_S:
+            return None
+        if not isinstance(cand, dict) or cand.get("v") != WINDOW_CACHE_VERSION:
+            return None
+        if not isinstance(cand.get("df"), pd.DataFrame):
+            return None
+        return cand
+    except Exception:
+        return None
+
+
+_IDX_READY = [False]
+
+
+def _ensure_created_index(c) -> None:
+    """`created_at` 워터마크 질의용 인덱스(엔진 자기 원장에만 만든다. 117k행 1회 ≈0.2초).
+
+    없으면 delta 질의가 day 범위 117k행을 훑어 0.68초, 있으면 0.01초대다.
+    """
+    if _IDX_READY[0]:
+        return
+    try:
+        c.execute("create index if not exists ix_p108_samples_created on p108_samples(created_at)")
+        c.commit()
+        _IDX_READY[0] = True
+    except Exception:
+        pass
+
+
+def load_window_incr(c, day_lo, day_hi, family: str, state_dir=None, quiet=True):
+    """워터마크 증분 창 — `load_window` 와 **같은 DataFrame** 을 돌려준다.
+
+    종전 `load_window` 는 매 회차 116~123k행 × 80열을 SQL 로 다시 읽어 2.7~4.2초를 썼다.
+    창(일자)이 같으면 직전 프레임을 pickle(≈0.05초)로 열고, `created_at` 워터마크 이후
+    새로 쓰인 행(신규·재적재 모두)만 delta 로 읽어 (symbol,bar_ts) 기준으로 이어 붙인다.
+    표본은 엔진만 쓰므로 `created_at` 은 단조 증가하고, 재적재(같은 봉의 delete→insert)도
+    새 `created_at` 을 받으므로 delta 에 잡힌다. 실패하면 종전 경로로 되돌아간다.
+    """
+    if state_dir is None:
+        return load_window(c, day_lo, day_hi, family)
+    path = _wc_path(state_dir, family)
+    t0 = time.monotonic()
+    base = _wc_load(path)
+    if base is None or int(base.get("day_lo") or -1) != int(day_lo) \
+            or int(base.get("day_hi") or -1) != int(day_hi):
+        wm0 = now_kst()
+        df = load_window(c, day_lo, day_hi, family)
+        _wc_write(path, df, day_lo, day_hi, wm0, int(meta_get(c, "mut_seq_last", 0) or 0))
+        return df
+    wm0 = now_kst()
+    bdf = base.get("df")
+    _ensure_created_index(c)
+    # (a) 직전 회차 호가 소급이 바꾼 종목의 h* 열을 DB 값으로 덮는다(원자 갱신).
+    try:
+        _raw = meta_get(c, "cache_hf_dirty")
+        _dirty = set(json.loads(_raw)) if _raw else set()
+    except Exception:
+        _dirty = set()
+    if _dirty and bdf is not None and len(bdf):
+        try:
+            _hk = ["symbol", "bar_ts", "hf_ts", "hf_lag_s"] + [f"h{i}" for i in range(len(FHF))]
+            _q = ("select " + ",".join(_hk) + " from p108_samples where day_i>=? and day_i<=?"
+                  " and symbol in (" + ",".join("?" * len(_dirty)) + ") and hf_ts is not null")
+            _hf = pd.read_sql_query(_q, c, params=(int(day_lo), int(day_hi), *sorted(_dirty)))
+            if len(_hf):
+                _a = bdf.set_index(["symbol", "bar_ts"])
+                _b = _hf.set_index(["symbol", "bar_ts"])
+                _a.update(_b)
+                bdf = _a.reset_index()
+        except Exception:
+            pass
+        base["n"] = -10 ** 9        # 강제 재기록(패치 반영)
+        base["_hf_patch"] = 1
+    wm = str(base.get("created_at") or "")
+    wm_seq = int(base.get("mut_seq") or 0)
+    nd = None
+    try:
+        # `indexed by` 로 created_at 인덱스를 강제한다 — 두면 플래너가 day_i 인덱스를 골라
+        #   117k행을 훑는다(실측 0.85초 → 0.001초).
+        # **복합 워터마크**: 같은 초(created_at tie)에 쓰인 행과 같은 봉의 delete→insert 는
+        #   created_at 이 같을 수 있으므로 mut_seq 로 가른다. NULL(구 버전 행)은 0 으로 본다.
+        _cols = ",".join(SAMPLE_COLS)
+        q1 = ("select " + _cols + " from p108_samples indexed by ix_p108_samples_created"
+              " where created_at>? and day_i>=? and day_i<=?")
+        q2 = ("select " + _cols + " from p108_samples indexed by ix_p108_samples_created"
+              " where created_at=? and coalesce(mut_seq,0)>? and day_i>=? and day_i<=?")
+        nd1 = pd.read_sql_query(q1, c, params=(wm, int(day_lo), int(day_hi)))
+        nd2 = pd.read_sql_query(q2, c, params=(wm, int(wm_seq), int(day_lo), int(day_hi)))
+        nd = pd.concat([nd1, nd2], ignore_index=True) if len(nd2) else nd1
+    except Exception:
+        nd = None
+    if nd is None:
+        # delta 읽기 실패 → 캐시를 버리고 정확한 전량 읽기로 되돌아간다.
+        df = load_window(c, day_lo, day_hi, family)
+        _wc_write(path, df, day_lo, day_hi, wm0, int(meta_get(c, "mut_seq_last", 0) or 0))
+        return df
+    if len(nd):
+        if "x5_gross" in nd.columns:
+            nd = nd[nd.x5_gross.notna()]
+        for key, _tp in EXITS:
+            if f"{key}_gross" in nd.columns:
+                nd[f"{key}_net"] = nd[f"{key}_gross"].astype(float) - nd["cost_pct"].astype(float)
+        if len(nd):
+            df = pd.concat([bdf, nd], ignore_index=True)
+            df = df.drop_duplicates(subset=["symbol", "bar_ts"], keep="last")
+        else:
+            df = bdf
+    else:
+        df = bdf
+    # 이번 회차 적재가 재작성한 (종목, 구간) 은 캐시에서 먼저 지운다 — DB 에서 삭제된 행이
+    # 캐시에 유령으로 남으면 전량 읽기와 값이 갈린다(패리티 R2 실측). delta 에 다시 들어온
+    # 행은 방금 DB 에서 읽은 것이므로 남긴다.
+    if _WINDOW_MUT and len(df):
+        _sym = df.symbol.values
+        _bts = df.bar_ts.values
+        _mut = np.zeros(len(df), dtype=bool)
+        for _mk, (_lo, _hi) in _WINDOW_MUT.items():
+            _mut |= (_sym == _mk) & (_bts >= _lo) & (_bts <= _hi)
+        if _mut.any():
+            _fresh = np.zeros(len(df), dtype=bool)
+            if len(nd):
+                _keys = set(zip(nd.symbol.values, nd.bar_ts.values))
+                _fresh = np.fromiter(((s, b) in _keys for s, b in zip(_sym, _bts)),
+                                     dtype=bool, count=len(df))
+            _keep = ~_mut | _fresh
+            if not _keep.all():
+                df = df[_keep].copy()
+    if family == "mx":
+        df = df[df.micro_ts.notna()].copy()
+    # 600행 이상 늘었거나 창이 바뀌었거나 HF 패치가 있을 때만 다시 쓴다.
+    #   매 회차 75MB 쓰기는 0.76초 — 3~4회에 한 번으로 줄인다(그 사이 delta 는 인덱스로 0.01초).
+    if len(df) - int(base.get("n") or 0) >= 1500 or base.get("_hf_patch"):
+        _wc_write(path, df, day_lo, day_hi, wm0, int(meta_get(c, "mut_seq_last", 0) or 0))
+    if _dirty:
+        try:
+            meta_set(c, "cache_hf_dirty", "[]")
+            c.commit()
+        except Exception:
+            pass
+    return df
+
+
+def maturity_snapshot(b, c, end_ts, state_dir=None) -> dict:
+    """만기 검증용 스냅숏 — **서로 다른 네 시각을 분리해서** 남긴다.
+
+    · source_max_ts   : 입력(수집기 1분봉) 최신 bar
+    · sample_max_bar_ts / sample_max_entry_ts : 표본(=판단) 최신 bar·진입봉
+    · mature_cut      : 엔진 만기 게이트(now − 132분)
+    · next_mature_eta : 입력 최신 bar 가 게이트를 통과하는 시각(= bar + 132분)
+    """
+    out = dict(now_ts=int(end_ts), now_kst=now_kst(),
+               mature_cut=int(end_ts - MATURE_GATE_MIN * 60),
+               gate_min=MATURE_GATE_MIN, hold_min=HOLD, tail_max_min=FWD_TAIL_MAX_MIN)
+    src = None
+    try:
+        bb = ro(BARS_DB)
+        try:
+            install_deadline(bb, time.monotonic() + 0.8)
+            src = bb.execute("select max(last_bar_ts) from market_visit").fetchone()[0]
+        finally:
+            try:
+                install_deadline(bb, None)
+            except Exception:
+                pass
+            bb.close()
+    except Exception:
+        src = None
+    out["source_max_ts"] = int(src) if src else None
+    try:
+        r = c.execute("select max(bar_ts), max(entry_ts), max(cov120), count(*) from p108_samples").fetchone()
+        out["sample_max_bar_ts"] = int(r[0]) if r[0] else None
+        out["sample_max_entry_ts"] = int(r[1]) if r[1] else None
+        out["samples_total"] = int(r[3] or 0)
+    except Exception:
+        pass
+    smp = out.get("source_max_ts")
+    if smp:
+        out["source_lag_s"] = int(end_ts - smp)
+        out["source_is_mature"] = bool(smp <= out["mature_cut"])
+        out["next_mature_eta_ts"] = int(smp + MATURE_GATE_MIN * 60)
+        out["next_mature_eta_kst"] = datetime.fromtimestamp(
+            out["next_mature_eta_ts"], timezone(timedelta(hours=9))).strftime("%Y-%m-%d %H:%M:%S")
+        out["next_mature_in_s"] = int(max(0, out["next_mature_eta_ts"] - end_ts))
+    mb = out.get("sample_max_bar_ts")
+    if mb:
+        out["sample_lag_s"] = int(end_ts - mb)
+    return out
 
 
 def choose_window(c, family: str):
@@ -1923,28 +2839,63 @@ def _family_pass(c, family, df, st, deadline, batch, batches, refresh_batch=True
     dv = f"{wid}:{len(df)//50}"
     s1 = time.monotonic()
     cen_key = f"census3:{wid}:{len(df)//2000}"
+    wm_key = f"census4:last:{family}"
     cen = None
+    cen_note = None
+    last = None
     try:
-        if meta_get(c, cen_key):
-            cen = json.loads(meta_get(c, cen_key))
+        _raw = meta_get(c, wm_key)
+        last = json.loads(_raw) if _raw else None
     except Exception:
-        cen = None
+        last = None
+    # (1) 워터마크 증분 캐시 — 같은 창에서 표본이 CENSUS_MIN_ROWS 미만으로 늘었고 30분이 안 지났으면
+    #     직전 센서스를 그대로 쓴다. 표본이 매 회차 100~300행 늘어도 센서스 값을 바꾸는 변화는
+    #     작다(문턱 3개·상위 18개만 쓰인다). 새 표본이 600행 이상 늘면 다시 센다.
+    try:
+        if last and last.get("window") == wid and last.get("cen"):
+            _age = time.time() - float(last.get("at") or 0)
+            _drift = int(len(df)) - int(last.get("rows") or 0)
+            if _drift < CENSUS_MIN_ROWS and _age < CENSUS_MAX_AGE_S:
+                cen = last["cen"]
+                cen_note = "reuse_wm(drift=%d,age=%ds)" % (_drift, int(_age))
+    except Exception:
+        pass
+    # (2) 같은 표본 수 버킷의 종전 캐시(정확히 같은 크기 구간).
     if not cen:
-        cen = census(df, family, wid)
-        meta_set(c, cen_key, json.dumps(cen, ensure_ascii=False))
         try:
-            c.execute("delete from p108_census where window_id=? and family=?", (wid, family))
-            c.executemany(
-                "insert or replace into p108_census(window_id,family,feature,n_event,n_control,"
-                "mean_event,mean_control,auc,thr,direction,lift,event_hit,all_hit,score,created_at)"
-                " values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                [(wid, family, x["feature"], x.get("n_event"), x.get("n_control"),
-                  x.get("mean_event"), x.get("mean_control"), x.get("auc"), x.get("thr"),
-                  x.get("direction"), x.get("lift"), x.get("event_hit"), x.get("all_hit"),
-                  x.get("score"), now_kst()) for x in cen])
+            if meta_get(c, cen_key):
+                cen = json.loads(meta_get(c, cen_key))
+                cen_note = "reuse_bucket"
         except Exception:
-            pass
-        c.commit()
+            cen = None
+    if not cen:
+        _tleft = (deadline - time.monotonic()) if deadline is not None else 99.0
+        if last and last.get("cen") and _tleft < 1.2:
+            # 예산이 바닥이면 센서스를 새로 세지 않고 직전 값을 쓴다(있는 후보를 평가하는 게 우선).
+            cen = last["cen"]
+            cen_note = "stale_low_budget(left=%.2fs)" % _tleft
+        else:
+            cen = census(df, family, wid)
+            cen_note = "refresh"
+            try:
+                meta_set(c, wm_key, json.dumps(dict(window=wid, rows=int(len(df)),
+                                                    at=time.time(), cen=cen), ensure_ascii=False))
+            except Exception:
+                pass
+            meta_set(c, cen_key, json.dumps(cen, ensure_ascii=False))
+            try:
+                c.execute("delete from p108_census where window_id=? and family=?", (wid, family))
+                c.executemany(
+                    "insert or replace into p108_census(window_id,family,feature,n_event,n_control,"
+                    "mean_event,mean_control,auc,thr,direction,lift,event_hit,all_hit,score,created_at)"
+                    " values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    [(wid, family, x["feature"], x.get("n_event"), x.get("n_control"),
+                      x.get("mean_event"), x.get("mean_control"), x.get("auc"), x.get("thr"),
+                      x.get("direction"), x.get("lift"), x.get("event_hit"), x.get("all_hit"),
+                      x.get("score"), now_kst()) for x in cen])
+            except Exception:
+                pass
+            c.commit()
     cen_gen = cen
     if hf_first:
         head = [x for x in cen if x.get("feature") in FHF][:hf_first]
@@ -1952,6 +2903,7 @@ def _family_pass(c, family, df, st, deadline, batch, batches, refresh_batch=True
             cen_gen = head + [x for x in cen if x not in head]
     out = dict(status="ok", window=wid, rows=int(len(df)), days=len(days), data_version=dv,
                features=len(cen), census_sec=round(time.monotonic() - s1, 2),
+               census_note=cen_note,
                events5=int(df.lab5.fillna(0).sum()) if "lab5" in df else 0,
                events3=int(df.lab3.fillna(0).sum()) if "lab3" in df else 0,
                events5_120=int(df.lab5_120.fillna(0).sum()) if "lab5_120" in df else 0,
@@ -2157,6 +3109,50 @@ def _streak_update(c, st) -> None:
         pass
 
 
+def _append_jsonl(path: Path, obj, fsync: bool = True) -> None:
+    """꼬리 jsonl 추가 — 중간에 잘린 마지막 줄이 다음 줄과 **붙지 않게** 한다.
+
+    이전 실행이 쓰다 죽어 파일이 `\n` 없이 끝났다면 먼저 줄바꿈을 쓰고, 새 레코드를 쓴 뒤
+    flush+fsync 한다. 실패해도 회차를 죽이지 않는다.
+    """
+    try:
+        need_nl = False
+        try:
+            if path.exists() and path.stat().st_size:
+                with open(path, "rb") as f:
+                    f.seek(-1, os.SEEK_END)
+                    need_nl = f.read(1) != b"\n"
+        except Exception:
+            need_nl = False
+        with open(path, "a", encoding="utf-8") as f:
+            if need_nl:
+                f.write("\n")
+            f.write(json.dumps(obj, ensure_ascii=False, default=str) + "\n")
+            f.flush()
+            if fsync:
+                os.fsync(f.fileno())
+    except Exception:
+        pass
+
+
+def _atomic_write_json(path: Path, obj, indent=1) -> None:
+    """tmp → flush+fsync → os.replace → dir fsync. 실패하면 기존 파일을 보존한다."""
+    tmp = str(path) + ".%d.tmp" % os.getpid()
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(obj, f, ensure_ascii=False, indent=indent, default=str)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, str(path))
+        _fsync_dir(path.parent)
+    except Exception:
+        try:
+            if os.path.exists(tmp):
+                os.unlink(tmp)
+        except Exception:
+            pass
+
+
 def _round_metrics_write(state: Path, c, st) -> None:
     """매 회차 지표를 `p108_round_metrics.json`(공개 상태) + `.jsonl`(원장)에 남긴다.
 
@@ -2181,8 +3177,7 @@ def _round_metrics_write(state: Path, c, st) -> None:
                note=st.get("note"), error=st.get("error"))
     path_j = state / "p108_round_metrics.jsonl"
     try:
-        with open(path_j, "a", encoding="utf-8") as f:
-            f.write(json.dumps(ent, ensure_ascii=False) + "\n")
+        _append_jsonl(path_j, ent)
     except Exception:
         return
     # 최근 24시간 집계 — 파일 꼬리만 읽는다(전체를 다시 쓰지 않는다).
@@ -2240,13 +3235,7 @@ def _round_metrics_write(state: Path, c, st) -> None:
                                hf_join_rate_new="이번 회차 새 표본 중 15초 호가 스냅숏이 붙은 비율",
                                cost_measured_rate_new="이번 회차 새 표본 중 실측 스프레드 비용을 쓴 비율",
                                hf_join_rate_attach="이번 회차 HF 부착 대상(NULL) 중 실제로 붙인 비율"))
-    try:
-        tmp = str(state / "p108_round_metrics.json.tmp")
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(doc, f, ensure_ascii=False, indent=1, default=str)
-        os.replace(tmp, str(state / "p108_round_metrics.json"))
-    except Exception:
-        pass
+    _atomic_write_json(state / "p108_round_metrics.json", doc)
     # 경보는 별도 파일(공개 아카이브에 그대로 게시된다). 같은 사유가 6시간 안에 겹치지 않게 한다.
     stg = st.get("stagnation") or {}
     if stg.get("alert"):
@@ -2267,10 +3256,8 @@ def _round_metrics_write(state: Path, c, st) -> None:
                 except Exception:
                     dup = False
             if not dup:
-                with open(path_a, "a", encoding="utf-8") as f:
-                    f.write(json.dumps(dict(at=now.strftime("%Y-%m-%d %H:%M:%S"), **stg,
-                                            new=new, tested=ent["tested"], window=ent["window"]),
-                                       ensure_ascii=False) + "\n")
+                _append_jsonl(path_a, dict(at=now.strftime("%Y-%m-%d %H:%M:%S"), **stg,
+                                           new=new, tested=ent["tested"], window=ent["window"]))
         except Exception:
             pass
 
@@ -2324,17 +3311,11 @@ def _lineage_write(state: Path, c, st) -> None:
             out["sources"].append("state/p108_round_metrics.json")
     except Exception:
         pass
-    try:
-        tmp = str(state / "p108_lineage.json.tmp")
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(out, f, ensure_ascii=False, indent=1, default=str)
-        os.replace(tmp, str(state / "p108_lineage.json"))
-    except Exception:
-        pass
+    _atomic_write_json(state / "p108_lineage.json", out)
 
 
 def run_round(c, budget, batch, batches, rebuild_days, quiet=False, rebuild=False, feed_json=None,
-              hard_end=None):
+              hard_end=None, ingest_only=False):
     """한 회차. `hard_end`(monotonic)까지 **반드시** 끝내고 JSON 을 낸다(셸 timeout 보다 먼저).
 
     단계 우선순위(2026-12-01 수리 · 2026-12-02 P108 적재 정지 재수리)
@@ -2353,13 +3334,19 @@ def run_round(c, budget, batch, batches, rebuild_days, quiet=False, rebuild=Fals
     t_start = time.monotonic()
     if hard_end is None:
         hard_end = T0 + budget + 1.0
-    EVAL_RESERVE = 4.5          # 창 적재 + 최소 1배치를 남기는 하한
+    # 2026-12-05: 4.5 → 6.5. 콜드 첫 사이클(워터마크 없는 종목의 10일치 읽기)이 적재를 길게 쓰면
+    #   창 적재(123k행, 콜드 4~5초)와 평가가 밀려 watchdog 으로 끝났다(실측 16:46·17:0x).
+    EVAL_RESERVE = 6.5          # 창 적재 + 최소 1배치를 남기는 하한
     deadline = hard_end - 0.6   # family pass 용 마감
 
     def _left():
         return hard_end - time.monotonic()
 
-    st = dict(ok=False, engine=ENGINE_VERSION, exit=dict(version=EXIT_VERSION, hold=HOLD, slots=SLOTS,
+    st = dict(ok=False, engine=ENGINE_VERSION,
+              budget_plan=dict(eval_floor_s=EVAL_FLOOR_S, eval_reserve_s=EVAL_RESERVE,
+                               reinforce_cap_s=REINFORCE_CAP_S, tail_cap_s=TAIL_CAP_S,
+                               census_min_rows=CENSUS_MIN_ROWS, window_cache=WINDOW_CACHE_VERSION),
+              exit=dict(version=EXIT_VERSION, hold=HOLD, slots=SLOTS,
                                                         specs=[k for k, _ in EXITS], primary=PRIMARY_EXIT,
                                                         stop=None, gap_max_min=GAP_MAX_MIN,
                                                         look_span_max_min=LOOK_SPAN_MAX_MIN,
@@ -2377,10 +3364,12 @@ def run_round(c, budget, batch, batches, rebuild_days, quiet=False, rebuild=Fals
     _tp = time.monotonic()
     try:
         if _left() > 2.6:
-            _full_ld = rebuild or (time.time() - float(meta_get(c, "last_full_load", 0) or 0)
-                                   >= FULL_LOAD_EVERY)
-            _since = time.time() - ((rebuild_days * 86400) if _full_ld else (6 * 3600)) - 3600
-            micro = load_micro_frame(deadline=min(time.monotonic() + 2.2, hard_end - 1.0),
+            # 2-lane: micro 는 latest 창(6시간)만 미리 읽는다. backfill 은 자기 청크 구간만 따로 읽는다
+            #   (전체 28MB·579k행을 매 회차 읽으면 예산을 다 쓴다).
+            _full_ld = False
+            _since = time.time() - 4 * 3600 - 3600
+            micro = load_micro_frame(deadline=min(time.monotonic() + 1.2,
+                                                 hard_end - EVAL_FLOOR_S - 0.5),
                                      since_ts=_since)
             st["micro"] = dict(rows=(0 if micro is None else int(len(micro))),
                                markets=(0 if micro is None else int(micro.market.nunique())),
@@ -2405,7 +3394,9 @@ def run_round(c, budget, batch, batches, rebuild_days, quiet=False, rebuild=Fals
     #   조금만 늦어도 이미 과거여서, 읽기 루프가 첫 종목도 못 읽고 0행으로 끝났다(12-02 실측).
     #   상한은 하드 마감(평가 몫 EVAL_RESERVE 를 남김)과 `budget*0.45` 중 짧은 쪽.
     s0 = time.monotonic()
-    ing_end = min(hard_end - EVAL_RESERVE, s0 + max(2.5, budget * 0.45))
+    # 2026-12-05: 0.45 → 0.30. 콜드 첫 사이클에서 적재가 6.3초를 다 쓰면 창 적재(4.5초)+평가가
+    #   들어갈 자리가 없어 회차마다 watchdog/무평가로 끝났다. 적재를 4.2초로 줄여 평가를 보장한다.
+    ing_end = min(hard_end - EVAL_RESERVE, s0 + max(2.2, budget * 0.30))
     try:
         ing = build_samples(c, BARS_DB, micro, rebuild_days, rebuild=rebuild,
                             budget_end=ing_end, quiet=quiet, bnf=None, hfidx=None, hard_end=hard_end)
@@ -2419,35 +3410,36 @@ def run_round(c, budget, batch, batches, rebuild_days, quiet=False, rebuild=Fals
     except Exception as exc:
         st["streaks"] = dict(error=f"{type(exc).__name__}: {exc}")
     st["steps"].append(dict(name="samples", sec=round(time.monotonic() - s0, 2),
-                            **{k: ing.get(k) for k in ("new", "markets", "stale", "immature")}))
+                            **{k: ing.get(k) for k in ("new", "markets", "stale", "immature",
+                                                       "new_today", "new_old", "new_latest_ts",
+                                                       "new_latency_s", "pending_moved",
+                                                       "unresolved_total")}))
+    # 2-lane 실측치(공개 상태 파일에 그대로 남긴다).
+    st["lanes"] = ing.get("lanes")
     ph["ingest"] = round(time.monotonic() - _tp, 2)
     _PROGRESS.update(ingest=ing, steps=st["steps"], phases=ph)
-    # ②-b 새 표본에 15초 호가 변화량을 붙인다 — **필요한 종목·시각만** 읽는다(PK 구간 검색).
-    #   전 테이블 스캔이 아니라 종목별 최근 구간만 읽으므로 0.05~0.3초이고, 기한에 못 끝내면
-    #   그냥 NULL 로 남겨 다음 회차가 잇는다(값을 0으로 메우지 않는다).
-    _tp = time.monotonic()
-    try:
-        if _left() > EVAL_RESERVE + 0.6:
-            st["hf_attach"] = attach_hf(c, deadline=min(time.monotonic() + 2.5,
-                                                       hard_end - EVAL_RESERVE), limit=4000,
-                                        mark=(st.get("ingest") or {}).get("now"))
-            if st["hf_attach"].get("new_attached") is not None:
-                st["ingest"]["new_hf"] = int(st["hf_attach"]["new_attached"])
-                st["ingest"]["new_hf_null"] = int(st["hf_attach"].get("new_rows") or 0)
-            if st["hf_attach"].get("attached") or st["hf_attach"].get("null_rows"):
-                # 04시 보고·감사 스크립트가 읽는 키(`rows`·`markets`)를 그대로 둔다.
-                st["hf"] = dict(phase="attach", rows=st["hf_attach"].get("read_rows"),
-                                markets=st["hf_attach"].get("markets"),
-                                read_sec=st["hf_attach"].get("read_sec"),
-                                error=st["hf_attach"].get("error"))
-        else:
-            st["hf_attach"] = dict(skipped="budget")
-    except Exception as exc:
-        st["hf_attach"] = dict(error=f"{type(exc).__name__}: {exc}")
-    ph["hf_attach"] = round(time.monotonic() - _tp, 2)
-    _PROGRESS.update(hf_attach=st.get("hf_attach"), phases=ph)
+    # ②-b(2026-12-05 개선) 15초 호가 부착은 **평가 뒤로 미룬다**.
+    #   종전 순서(적재→HF 부착 2.5초→창 적재 3~4초→평가)에서는 HF 부착이 0건을 붙이면서
+    #   평가 몫(EVAL_RESERVE)을 2.5초까지 먹어 `tested=0` 이 됐다(12-05 19:49·20:46 실측:
+    #   hf_attach 2.62초 attached=0 read_error=interrupted, m1_pass 진입 시 남은 시간 0.94초).
+    #   이제 평가가 먼저 끝난 뒤 남는 시간에만 부착한다(회당 1.0초 상한, EVAL_FLOOR 보존).
+    st["hf_attach"] = dict(deferred="eval_first")
+    ph["hf_attach"] = 0.0
+    if ingest_only:
+        st["note"] = "ingest_only"
+        st["ok"] = True
+        st["sec"] = round(time.monotonic() - t_start, 2)
+        return st
     _tp = time.monotonic()
     # ③ 분석 창
+    #   콜드 적재가 예산을 거의 다 쓴 회차는 창 적재·평가를 시작하면 watchdog 으로 죽는다.
+    #   그때는 **여기서 정상 종료**하고(note=ingest_only) 적재 진척·워터마크를 남긴다 — 다음 회차가
+    #   이미 데워진 페이지로 읽어 평가까지 간다. 예외로 끝내면 회차 기록이 error 로 남는다.
+    if _left() < 5.0:
+        st["note"] = "ingest_only"
+        st["sec"] = round(time.monotonic() - t_start, 2)
+        st["ok"] = True
+        return st
     win = choose_window(c, "m1")
     if not win:
         st["note"] = "no_samples"
@@ -2455,7 +3447,47 @@ def run_round(c, budget, batch, batches, rebuild_days, quiet=False, rebuild=Fals
         return st
     install_deadline(c, max(time.monotonic() + 0.5, hard_end - 1.2))
     try:
-        df = load_window(c, win["day_lo"], win["day_hi"], "m1")
+        _wst = Path(os.environ.get("P108_STATE") or ".")
+        _t_ld = time.monotonic()
+        df = load_window_incr(c, win["day_lo"], win["day_hi"], "m1", state_dir=_wst)
+        st["window_cached_sec"] = round(time.monotonic() - _t_ld, 3)
+        _wst_path = _wc_path(_wst, "m1")
+        st["window_cache"] = dict(path=str(_wst_path), exists=bool(_wst_path.exists()),
+                                 size_mb=round((_wst_path.stat().st_size / 1e6), 1) if _wst_path.exists() else 0)
+        df_fresh = None
+        if os.environ.get("P108_WINDOW_PARITY") == "1":
+            # 패리티 검증용: 증분 창과 전량 읽기의 결과가 같은지 해시로 남긴다(운영 기본값 아님).
+            df_fresh = load_window(c, win["day_lo"], win["day_hi"], "m1")
+            def _cmp(a, b):
+                """(symbol,bar_ts) 정렬 후 값 단위 비교 — dtype 차이는 무시하고 실값만 본다."""
+                keys = ["symbol", "bar_ts"]
+                a = a.sort_values(keys).reset_index(drop=True)
+                b = b.sort_values(keys).reset_index(drop=True)
+                out = dict(cached=int(len(a)), fresh=int(len(b)))
+                if len(a) != len(b) or not (a[keys].values == b[keys].values).all():
+                    ka = set(zip(a.symbol, a.bar_ts)); kb = set(zip(b.symbol, b.bar_ts))
+                    out["only_cached"] = len(ka - kb); out["only_db"] = len(kb - ka)
+                    out["equal"] = False
+                    return out
+                bad = {}
+                for col in a.columns:
+                    if col in keys:
+                        continue
+                    try:
+                        x = a[col].astype(float).values; y = b[col].astype(float).values
+                    except Exception:
+                        continue
+                    d = np.nanmax(np.abs(np.nan_to_num(x, nan=-9e9) - np.nan_to_num(y, nan=-9e9))) \
+                        if len(x) else 0.0
+                    nm = int(np.sum((np.isnan(x) != np.isnan(y)) |
+                                    (np.nan_to_num(x) != np.nan_to_num(y))))
+                    if nm:
+                        bad[col] = dict(cells=nm, max_abs=float(d))
+                out["diff_cols"] = dict(sorted(bad.items(), key=lambda kv: -kv[1]["cells"])[:6])
+                out["diff_total_cells"] = int(sum(v["cells"] for v in bad.values()))
+                out["equal"] = bool(out["diff_total_cells"] == 0)
+                return out
+            st["window_parity"] = _cmp(df, df_fresh)
     except Exception as exc:
         df = pd.DataFrame()
         st["window_error"] = f"{type(exc).__name__}: {exc}"
@@ -2463,6 +3495,12 @@ def run_round(c, budget, batch, batches, rebuild_days, quiet=False, rebuild=Fals
         install_deadline(c, None)
     if df.empty:
         st["note"] = "no_window_rows"
+        st["sec"] = round(time.monotonic() - t_start, 2)
+        return st
+    if _left() < 1.5:
+        # 창을 읽고도 평가 배치를 시작할 시간이 없으면 watchdog 대신 정상 종료한다.
+        st["note"] = "window_loaded_no_time"
+        st["ok"] = True
         st["sec"] = round(time.monotonic() - t_start, 2)
         return st
     ph["window_load"] = round(time.monotonic() - _tp, 2)
@@ -2480,16 +3518,37 @@ def run_round(c, budget, batch, batches, rebuild_days, quiet=False, rebuild=Fals
         st["census_top"] = r1["top"]
         st["hf_census_top"] = r1.get("hf_top")
     ph["m1_pass"] = round(time.monotonic() - _tp, 2)
+    # ④-b (연기했던) 15초 호가 부착 — 평가가 끝난 뒤, 남는 시간에서만 1.0초 상한으로.
+    _tp = time.monotonic()
+    try:
+        if _left() > EVAL_FLOOR_S + 0.8:
+            st["hf_attach"] = attach_hf(c, deadline=min(time.monotonic() + REINFORCE_CAP_S,
+                                                       hard_end - EVAL_FLOOR_S), limit=4000,
+                                        mark=(st.get("ingest") or {}).get("now"))
+            if st["hf_attach"].get("new_attached") is not None:
+                st["ingest"]["new_hf"] = int(st["hf_attach"]["new_attached"])
+                st["ingest"]["new_hf_null"] = int(st["hf_attach"].get("new_rows") or 0)
+            if st["hf_attach"].get("attached") or st["hf_attach"].get("null_rows"):
+                st["hf"] = dict(phase="attach", rows=st["hf_attach"].get("read_rows"),
+                                markets=st["hf_attach"].get("markets"),
+                                read_sec=st["hf_attach"].get("read_sec"),
+                                error=st["hf_attach"].get("error"))
+        else:
+            st["hf_attach"] = dict(skipped="budget_after_eval")
+    except Exception as exc:
+        st["hf_attach"] = dict(error=f"{type(exc).__name__}: {exc}")
+    ph["hf_attach"] = round(time.monotonic() - _tp, 2)
     _PROGRESS.update(tested=st["tested"], tested_new=st["tested_new"], promoted=st["promoted"],
                      watch=st["watch"], rejected=st["rejected"], window=st.get("window"),
                      data_version=st.get("data_version"), phases=ph)
     # ⑤ 보강 재료(바이낸스·15초 호가) — 평가를 확보한 뒤 남는 시간에만 읽고 소급한다.
     #    여기서 중단된 소급은 다음 회차가 이어서 한다(부분 인덱스 ix_p108_samples_*_null).
     _tp = time.monotonic()
-    if _left() > 1.6:
+    if _left() > REINFORCE_CAP_S + 0.6:
         try:
             bnf = load_binance_frame(Path(os.environ.get("P108_STATE") or "."),
-                                     deadline=min(time.monotonic() + 1.6, hard_end - 1.0))
+                                     deadline=min(time.monotonic() + REINFORCE_CAP_S,
+                                                  hard_end - TAIL_CAP_S - 0.2))
             if bnf is not None:
                 st["binance"] = dict(rows=int(len(bnf)), markets=int(bnf.market.nunique()),
                                      last_ts=int(bnf.ts.max()))
@@ -2497,28 +3556,38 @@ def run_round(c, budget, batch, batches, rebuild_days, quiet=False, rebuild=Fals
             st["binance"] = dict(error=f"{type(exc).__name__}: {exc}")
         ph["binance"] = round(time.monotonic() - _tp, 2)
         _tp = time.monotonic()
-        if bnf is not None and _left() > 1.0:
+        if bnf is not None and _left() > REINFORCE_CAP_S + 0.4:
             try:
                 st["binance_backfill"] = backfill_binance(
-                    c, bnf, deadline=min(time.monotonic() + 1.4, hard_end - 0.8))
+                    c, bnf, deadline=min(time.monotonic() + REINFORCE_CAP_S,
+                                         hard_end - TAIL_CAP_S - 0.2))
             except Exception as exc:
                 st["binance_backfill"] = f"{type(exc).__name__}: {exc}"
     else:
         st["binance"] = dict(skipped="budget")
     ph["backfill"] = round(time.monotonic() - _tp, 2)
     _tp = time.monotonic()
-    if _left() > 1.2:
+    if _left() > REINFORCE_CAP_S + 0.4:
         # ⑤-b 오래된 미확인 표본(hf_ts IS NULL) 소급 — ②-b 와 같은 **종목·구간 한정** 읽기다.
         #   전 테이블 스캔(6~12시간 창)을 다시 하던 종전 경로는 늘 기한에 끊겨
         #   `OperationalError: interrupted` 만 남기고 예산을 버렸다(12-01 85% 결측의 원인).
         try:
-            st["hf_backfill"] = attach_hf(c, deadline=min(time.monotonic() + 1.8, hard_end - 0.7),
+            st["hf_backfill"] = attach_hf(c, deadline=min(time.monotonic() + REINFORCE_CAP_S,
+                                                          hard_end - TAIL_CAP_S - 0.2),
                                           limit=8000)
         except Exception as exc:
             st["hf_backfill"] = dict(error=f"{type(exc).__name__}: {exc}")
     elif not st.get("hf"):
         st["hf"] = dict(skipped="budget")
     ph["hf_backfill"] = round(time.monotonic() - _tp, 2)
+    # 다음 회차 창 캐시가 h* 열을 다시 읽도록 이번 회차 HF 변경 종목을 남긴다.
+    try:
+        if _HF_DIRTY:
+            meta_set(c, "cache_hf_dirty", json.dumps(sorted(_HF_DIRTY)))
+            c.commit()
+            st["hf_dirty_markets"] = len(_HF_DIRTY)
+    except Exception:
+        pass
     _tp = time.monotonic()
     # ④ 마이크로 계열(호가·체결강도) — 표본이 쌓였을 때만. 지금은 OOS 일수가 모자라 승격은 못 한다.
     try:
@@ -2640,6 +3709,8 @@ def main(argv=None):
     ap.add_argument("--rebuild", action="store_true", help="처음/강제 전 구간 재적재")
     ap.add_argument("--quiet", action="store_true")
     ap.add_argument("--json-out", default=None)
+    ap.add_argument("--ingest-only", action="store_true",
+                    help="표본 적재(latest+backfill)까지만 하고 끝낸다(격리 실측용)")
     ap.add_argument("--shell-budget", type=float,
                     default=float(os.environ.get("P108_SHELL_BUDGET_S", "17") or 17),
                     help="셸 timeout 보다 1초 작은 값(프로세스 시작 기준). 이 안에 JSON 을 낸다")
@@ -2660,7 +3731,9 @@ def main(argv=None):
         os.environ["P108_LEDGER"] = a.ledger
     try:
         st = run_round(c, a.budget, a.batch, a.batches, a.rebuild_days, a.quiet, rebuild=a.rebuild,
-                       feed_json=(state / "p108_feed.json"), hard_end=hard_end)
+                       feed_json=(state / "p108_feed.json"),
+                       hard_end=min(hard_end, time.monotonic() + MAX_WORK_S),
+                       ingest_only=bool(a.ingest_only))
     except BaseException as exc:
         import traceback
         st = dict(ok=False, error=f"{type(exc).__name__}: {exc}", engine=ENGINE_VERSION,
@@ -2683,7 +3756,7 @@ def main(argv=None):
     _LIVE["st"] = st
     try:
         signal.signal(signal.SIGALRM, _final_alarm)
-        signal.alarm(max(1, int(max(0.3, (hard_end + 0.5) - time.monotonic())) + 1))
+        signal.alarm(max(1, int(max(0.3, (hard_end + 0.2) - time.monotonic()))))
     except Exception:
         pass
     _emit_line(st)
@@ -2707,6 +3780,7 @@ def main(argv=None):
     # ── 회차 지표·계보를 공개 상태 파일로 남긴다(#28584 3항 · #28582 9항).
     #    실패해도 회차를 죽이지 않는다(모두 try/except).
     try:
+        install_deadline(c, time.monotonic() + TAIL_CAP_S)  # 꼬리 폭주 방지(회차 JSON 보존이 우선)
         _round_metrics_write(state, c, st)
         try:
             rm = json.loads((state / "p108_round_metrics.json").read_text(encoding="utf-8"))
@@ -2717,22 +3791,21 @@ def main(argv=None):
     except Exception as exc:
         st["round_metrics_error"] = f"{type(exc).__name__}: {exc}"
     try:
-        # 계보는 매 회차는 무겁고(질의 3회) 변하지 않으므로 4회차마다 쓴다.
+        # 계보는 매 회차는 무겁고(질의 3회) 변하지 않으므로 4회차마다 쓴다. 회차가 watchdog 으로
+        #   끝난 경우엔 쓰지 않는다(기한에 쫓기는 꼬리에서 3질의는 사치다).
         n_lin = int(meta_get(c, "lineage_round_no", 0) or 0) + 1
         meta_set(c, "lineage_round_no", str(n_lin))
-        if n_lin % 4 == 1 or st.get("promoted"):
-            _lineage_write(state, c, st)
+        if (n_lin % 4 == 1 or st.get("promoted")) and st.get("ok"):
+            install_deadline(c, time.monotonic() + TAIL_CAP_S - 0.2)  # 꼬리 질의 3회 — 기한을 건다
+            try:
+                _lineage_write(state, c, st)
+            finally:
+                install_deadline(c, None)
         st["lineage"] = str(state / "p108_lineage.json")
     except Exception as exc:
         st["lineage_error"] = f"{type(exc).__name__}: {exc}"
     out = state / "p108_status.json"
-    try:
-        tmp = str(out) + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(st, f, ensure_ascii=False, default=str, indent=1)
-        os.replace(tmp, str(out))
-    except Exception:
-        pass
+    _atomic_write_json(out, st)
     if a.json_out:
         try:
             with open(a.json_out, "w", encoding="utf-8") as f:
@@ -2741,7 +3814,7 @@ def main(argv=None):
             pass
     # 원장에 회차 기록 — 기한을 꼭 지킨다(늦으면 다음 회차가 이어받는다).
     try:
-        install_deadline(c, time.monotonic() + 1.2)
+        install_deadline(c, time.monotonic() + TAIL_CAP_S - 0.2)
         c.execute("insert or replace into p108_rounds(round_id,at,window_id,budget_s,sec,tested,promoted,"
                   "watch,rej,tested_new,tested_refresh,feed,note,json) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                   (hashlib.sha1(f"{st.get('at')}|{st.get('data_version')}".encode()).hexdigest()[:16],
