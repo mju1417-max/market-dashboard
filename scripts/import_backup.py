@@ -18,6 +18,7 @@ import argparse
 import csv
 import gzip
 import io
+import re
 import sqlite3
 import sys
 import tarfile
@@ -32,7 +33,7 @@ def iter_csv_bytes(src):
     """디렉터리·tar.gz 어느 쪽이든 bars.csv.gz 바이트를 하나씩 낸다."""
     src = Path(src)
     if src.is_dir():
-        for f in sorted(src.rglob("bars.csv.gz")):
+        for f in sorted(src.rglob("bars*.csv.gz")):
             with f.open("rb") as fh:
                 yield str(f), fh.read()
         return
@@ -41,7 +42,7 @@ def iter_csv_bytes(src):
         return
     with tarfile.open(src, "r:*") as tar:
         for member in tar.getmembers():
-            if member.isfile() and member.name.endswith("bars.csv.gz"):
+            if member.isfile() and re.search(r"bars[^/]*\.csv\.gz$", member.name):
                 yield member.name, tar.extractfile(member).read()
 
 

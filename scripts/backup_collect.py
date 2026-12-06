@@ -144,7 +144,7 @@ def yahoo_symbol(symbol):
 def upbit_bars(market, start_ts, end_ts, limiter):
     rows = []
     cursor = datetime.fromtimestamp(end_ts, UTC).strftime("%Y-%m-%dT%H:%M:%S")
-    for _ in range(40):
+    for _ in range(120):
         url = (f"{UPBIT_CANDLE_URL}?market={urllib.parse.quote(market)}"
                f"&count=200&to={urllib.parse.quote(cursor)}")
         data = http_json(url, {"User-Agent": UA_UPBIT}, limiter)
@@ -237,8 +237,10 @@ def day_window(market, date_str):
 def main():
     ap = argparse.ArgumentParser(description="3시장 1분봉 백업 수집기")
     ap.add_argument("--markets", default="upbit,kr,us")
-    ap.add_argument("--mode", choices=("window", "day"), default="window")
+    ap.add_argument("--mode", choices=("window", "day", "recent"), default="window")
     ap.add_argument("--window-min", type=int, default=75)
+    ap.add_argument("--days", type=int, default=5, help="recent 모드에서 최근 N일")
+    ap.add_argument("--shard", default="1/1", help="유니버스 분할(i/n) — 매트릭스·시간 초과 대비")
     ap.add_argument("--date", default="", help="day 모드 날짜(YYYY-MM-DD). 비우면 시장별 '어제'")
     ap.add_argument("--days-back", type=int, default=1, help="day 모드에서 오늘로부터 며칠 전(기본 1)")
     ap.add_argument("--limit", type=int, default=0, help="시장별 종목 수 제한(검증용, 0=전체)")
@@ -266,6 +268,7 @@ def main():
         up_markets, up_src = upbit_markets(up_limiter)
 
     plan = {}
+    shard_i, shard_n = (int(x) for x in (args.shard.split("/") + ["1"])[:2])
     for market in markets:
         if market == "upbit":
             symbols = up_markets
@@ -277,6 +280,8 @@ def main():
             if args.limit:
                 symbols = symbols[:args.limit]
             plan[market] = symbols
+        if shard_n > 1:
+            plan[market] = plan[market][shard_i - 1::shard_n]
     if args.print_plan:
         print(json.dumps({m: {"symbols": len(plan[m]), "in_session": session_open(m, now),
                               "source": up_src if m == "upbit" else "config"}
@@ -296,6 +301,10 @@ def main():
             start_ts = now_ts - args.window_min * 60 - 120
             end_ts = now_ts + 60
             window_label = f"window {args.window_min}m"
+        elif args.mode == "recent":
+            start_ts = now_ts - args.days * 86400 - 3600
+            end_ts = now_ts + 60
+            window_label = f"recent {args.days}d"
         else:
             if args.date:
                 date_str = args.date
@@ -344,7 +353,8 @@ def main():
         files = []
         for date_str, drows in sorted(grouped.items()):
             drows.sort(key=lambda r: (r[0], r[1]))
-            path = out_root / market / date_str / "bars.csv.gz"
+            name = f"bars-s{shard_i}of{shard_n}.csv.gz" if shard_n > 1 else "bars.csv.gz"
+            path = out_root / market / date_str / name
             path.parent.mkdir(parents=True, exist_ok=True)
             buf = io.StringIO()
             w = csv.writer(buf, lineterminator="\n")
