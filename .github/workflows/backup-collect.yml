@@ -1,0 +1,87 @@
+name: backup-collect
+
+# 3시장 1분봉 백업 수집 — 앱(로컬 파이프라인)이 사용량 한도로 멈춰도 수집이 끊기지 않게
+# GitHub 러너에서 같은 공개 API(업비트·야후)를 직접 받는다.
+#
+# · 30분 주기(정각 혼잡 회피를 위해 :09/:39), 창은 75분 → 회차가 한두 번 밀려도 분 공백 없음
+# · 회차 산출물은 아티팩트(3일 보관). 하루치 완본은 backup-daily 가 릴리스로 남긴다.
+# · 저장소가 공개(public)라 표준 러너 분은 무제한이다. 그래도 회차당 3분 이내로 끝나게 설계했다.
+
+on:
+  schedule:
+    - cron: '9,39 * * * *'
+  workflow_dispatch:
+    inputs:
+      markets:
+        description: '수집 대상 (upbit,kr,us)'
+        default: 'upbit,kr,us'
+      mode:
+        description: 'window | day | recent'
+        default: 'window'
+      window_min:
+        description: 'window 모드 최근 N분'
+        default: '75'
+      date:
+        description: 'day 모드 날짜 YYYY-MM-DD (비우면 시장별 어제)'
+        default: ''
+      limit:
+        description: '시장별 종목 수 제한 (검증용, 0=전체)'
+        default: '0'
+      auto_sessions:
+        description: '거래 중이 아닌 시장 건너뛰기 (1/0)'
+        default: '1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      MARKETS: ${{ github.event.inputs.markets || 'upbit,kr,us' }}
+      MODE: ${{ github.event.inputs.mode || 'window' }}
+      WINDOW_MIN: ${{ github.event.inputs.window_min || '75' }}
+      BACKUP_DATE: ${{ github.event.inputs.date }}
+      LIMIT: ${{ github.event.inputs.limit || '0' }}
+      AUTO_SESSIONS: ${{ github.event.inputs.auto_sessions || '1' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show plan
+        run: |
+          python3 scripts/backup_collect.py --markets "$MARKETS" --limit "$LIMIT" --print-plan
+
+      - name: Collect 1m bars
+        run: |
+          AUTO=""
+          if [ "$AUTO_SESSIONS" = "1" ]; then AUTO="--auto-sessions"; fi
+          python3 scripts/backup_collect.py \
+            --markets "$MARKETS" --mode "$MODE" --window-min "$WINDOW_MIN" \
+            --date "$BACKUP_DATE" --limit "$LIMIT" $AUTO \
+            --budget-sec 900 --out out --summary summary.json
+
+      - name: Job summary
+        if: always()
+        run: |
+          {
+            echo "### backup-collect"
+            echo ""
+            echo '```json'
+            cat summary.json 2>/dev/null || echo '{"note":"no summary"}'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload artifacts (3일 보관)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: intraday-${{ github.run_id }}
+          path: out
+          retention-days: 3
+          if-no-files-found: ignore
+          compression-level: 0
