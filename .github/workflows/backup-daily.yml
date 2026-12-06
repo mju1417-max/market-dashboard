@@ -1,0 +1,99 @@
+name: backup-daily
+
+# 하루치 완본 백업 — 하루 1회, 지난 거래일 전체(1분봉)를 받아 GitHub Release 로 남긴다.
+#
+# 시각: 01:20 UTC = 10:20 KST
+#   · 한국장(15:30 KST)과 미국 정규장+시간외(20:00 ET = 01:00 UTC)가 모두 끝난 뒤
+#   · 이 시각의 KST 날짜−1 과 ET 날짜−1 이 같은 날이 되도록(ET = KST−14h) 잡았다
+# · 업비트: 어제(KST) 하루 전체를 2샤드로. 한국·미국: 최근 5일(Yahoo 1m 한도 7일)을 한 번에 받아
+#   주말·휴장으로 하루가 비어도 직전 거래일이 함께 채워진다. 이미 올린 날짜는 건너뛴다.
+# · 릴리스 자산: upbit.tar.gz / kr.tar.gz / us.tar.gz (내부 <market>/<date>/bars*.csv.gz)
+# · 오래된 릴리스는 60일 뒤 삭제. 실패·누락일은 workflow_dispatch 의 date 로 재수집.
+
+on:
+  schedule:
+    - cron: '20 1 * * *'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'YYYY-MM-DD (비우면 자동: 업비트 어제 + 한국·미국 최근 5일)'
+        default: ''
+      days:
+        description: '한국·미국 최근 N일 (1~6)'
+        default: '5'
+      markets:
+        description: '수집 대상 (upbit,kr,us)'
+        default: 'upbit,kr,us'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: backup-daily
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      MARKETS: ${{ github.event.inputs.markets || 'upbit,kr,us' }}
+      BACKUP_DATE: ${{ github.event.inputs.date }}
+      DAYS: ${{ github.event.inputs.days || '5' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 'Collect (수동: 지정 날짜)'
+        if: ${{ github.event.inputs.date != '' }}
+        run: |
+          set -euo pipefail
+          python3 scripts/backup_collect.py --markets "$MARKETS" --mode day \
+            --date "$BACKUP_DATE" --budget-sec 3600 --out out --summary summary.json
+
+      - name: 'Collect (자동: 업비트 어제 하루, 2분할)'
+        if: ${{ github.event.inputs.date == '' || github.event.inputs.date == null }}
+        run: |
+          set -euo pipefail
+          D="$(TZ=Asia/Seoul date -d yesterday +%F)"
+          for s in 1 2; do
+            python3 scripts/backup_collect.py --markets upbit --mode day --date "$D" \
+              --shard "$s/2" --budget-sec 1800 --out out --summary "summary-upbit-$s.json"
+          done
+
+      - name: 'Collect (자동: 한국·미국 최근 N일)'
+        if: ${{ github.event.inputs.date == '' || github.event.inputs.date == null }}
+        run: |
+          set -euo pipefail
+          python3 scripts/backup_collect.py --markets kr,us --mode recent --days "${DAYS:-5}" \
+            --budget-sec 3000 --out out --summary summary-recent.json
+
+      - name: Publish releases
+        run: |
+          set -euo pipefail
+          python3 scripts/backup_publish.py --out out --repo "$GITHUB_REPOSITORY" --keep-days 60
+
+      - name: Job summary
+        if: always()
+        run: |
+          {
+            echo "### backup-daily"
+            echo ""
+            for f in summary*.json; do
+              [ -f "$f" ] || continue
+              echo "**$f**"
+              echo '```json'
+              cat "$f"
+              echo '```'
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 'Upload run artifacts (7일 보관)'
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-${{ github.run_id }}
+          path: out
+          retention-days: 7
+          if-no-files-found: ignore
+          compression-level: 0
