@@ -1,6 +1,7 @@
 ---
 title: "🔬 GEN3 트레일3% 청산 A/B Shadow"
 kind: scheduled-action
+paused: true
 schedule:
   - repeat: interval
     every: "5m"

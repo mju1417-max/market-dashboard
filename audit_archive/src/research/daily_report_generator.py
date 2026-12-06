@@ -5052,6 +5052,19 @@ def build_report(ctx):
         A("- `rec_surge_alert` 오류: %s:%s" % (type(exc).__name__, exc))
         ctx["surge_alerts"] = {"error": "%s:%s" % (type(exc).__name__, exc)}
     A("")
+    # ── ENGINE_V2 상시 러너 운영 집계(7-2c). 실패해도 보고 작성을 깨지 않는다. ─────────
+    try:
+        import engine_v2_ops as EVO
+        _ev = EVO.block(ctx)
+        for _ln in _ev["lines"]:
+            A(_ln)
+        ctx["engine_v2_ops"] = _ev.get("data")
+    except Exception as _exc:                              # 이 블록이 보고 작성을 깨지 않는다
+        A("## 7-2c. ENGINE_V2 상시 러너 운영 집계 — 생성 실패")
+        A("")
+        A("- `engine_v2_ops` 오류: `%s:%s`" % (type(_exc).__name__, _exc))
+        ctx["engine_v2_ops"] = {"error": "%s:%s" % (type(_exc).__name__, _exc)}
+    A("")
     # ── 제88차 마무리 5항: 실제 운영 적용 / 사본 검증 / 미확정 3구분 ────────────────
     try:
         import apply_status_88 as A88

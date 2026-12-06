@@ -163,9 +163,20 @@ def state_paths(state_dir):
 def atomic_json(path, obj):
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
+    data = json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
     tmp = p.with_suffix(p.suffix + ".tmp")
-    tmp.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    os.replace(tmp, p)
+    tmp.write_text(data, encoding="utf-8")
+    try:
+        os.replace(tmp, p)
+    except OSError as e:
+        if e.errno in (16, 26):  # EBUSY / ETXTBSY on NFS silly-rename or open handle
+            p.write_text(data, encoding="utf-8")
+            try:
+                tmp.unlink(missing_ok=True)
+            except OSError:
+                pass
+        else:
+            raise
 
 
 def jload(path, default=None):

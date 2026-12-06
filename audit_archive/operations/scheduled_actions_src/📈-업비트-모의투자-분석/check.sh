@@ -3,7 +3,27 @@ set -e
 CHECK_DIR=$(cd "$(dirname "$0")" && pwd)
 CHECK_T0=$(date +%s 2>/dev/null)
 set +e
-python3 - <<'PY'
+# A139 ④ 보완(2026-12-06 장애 지적 반영): 수집 블록의 stderr 를 파일로 남긴다.
+#   2026-12-06 18:25~18:35 공백은 check.sh 오류가 아니라 action.md 저장에 따른 **스케줄 재계산**
+#   (18:29 회차가 시작되지 않음 — check_fail_count 0) 이었지만, “예외가 quiet 로 삼켜지는” 경로는
+#   실제로 막아 둔다: 이 블록은 정상 0 / 실패 2 만 내고, exit 1 은 아래에서 2 로 승격한다.
+ERRF="$CHECK_DIR/state/collect_error.log"
+: > "$ERRF" 2>/dev/null || true
+# ── A166 P0 사전 로드(warm) anchor 러너 — 수집 **중**에 immutable 모델·라이브러리만 메모리에 올린다 ──
+#  · A154 캐시·모델로드 최적화 범위(재승인 불필요). 새 상주 데몬·예약·API/호출량·권한 증가 0.
+#  · 시장 입력 read/cut 은 batch marker(실제 수집 완료 E) **이후에만** 일어난다 — 코드가 계약 위반을 예외로 막는다.
+#  · 사전 로드 준비시간은 원장 레코드의 prewarm_seconds 로 별도 기록된다. nice 로 수집 우선순위를 지킨다.
+ANCHOR_PID=""
+ANCHOR_WARM=0
+if [ -f "$CHECK_DIR/anchor_collect.py" ] && [ ! -f "$CHECK_DIR/state/anchor.off" ]; then
+    mkdir -p "$CHECK_DIR/state/anchor" 2>/dev/null || true
+    nice -n 12 timeout -k 2 75 python3 "$CHECK_DIR/anchor_collect.py" warm \
+        --state-dir "$CHECK_DIR/state" --wait-batch 45 \
+        >> "$CHECK_DIR/state/anchor/anchor.log" 2>&1 &
+    ANCHOR_PID=$!
+    ANCHOR_WARM=1
+fi
+python3 - 2>>"$ERRF" <<'PY'
 import json
 import math
 import os
@@ -722,7 +742,7 @@ try:
 
     sys.exit(1)
 
-except (OSError, ValueError, TypeError, KeyError, sqlite3.Error) as error:
+except Exception as error:
     print(f"Upbit check failed: {error}", file=sys.stderr)
     sys.exit(2)
 PY
@@ -740,6 +760,61 @@ if [ -n "$CHECK_T0" ]; then
     CHECK_ELAPSED=$(( $(_now) - CHECK_T0 ))
 fi
 PH_COLLECT=$CHECK_ELAPSED
+# ── 수집 블록 종료코드 계약(2026-12-06 보완) ──────────────────────────────────────
+#   정상 수집(pending 생성=0, pending 없음 quiet=1), 예외=2.
+#   stderr($ERRF)에 실제 오류가 남았는데 종료코드가 1이면 인터프리터/파싱 오류로 보고 2로 승격한다.
+if [ -s "$ERRF" ]; then
+    cat "$ERRF" >&2 2>/dev/null || true
+    if [ "$CHECK_RC" -eq 1 ]; then
+        echo "collector block exited 1 with stderr — state/collect_error.log 확인" >&2
+        CHECK_RC=2
+    fi
+fi
+
+# ── A158(1) 수집 완료 콜백 → 비차단 연구용 anchor 러너 (2026-12-06 승인) ──────────────
+#  수집기가 방금 남긴 불변 batch marker(state/batches/<batch_id>.json)를 읽어, 수집 완료+30초
+#  기한 안에서 연구용 동결 1건을 만든다. fixed-D 5분 러너(🔁-engine_v2)와 원장·계보가 분리된다.
+#  · **백그라운드** — 이 회차의 임계 경로(60초 상한)에 영향 0. 결과는 state/anchor/ 에만 남는다.
+#  · 알림·추천·실거래·승격 0, 새 API 0, DB mode=ro. 예외가 이 스크립트로 전파되지 않는다.
+if [ -f "$CHECK_DIR/anchor_collect.py" ] && [ ! -f "$CHECK_DIR/state/anchor.off" ]; then
+    mkdir -p "$CHECK_DIR/state/anchor" 2>/dev/null || true
+    if [ "${ANCHOR_WARM:-0}" = "1" ] && [ -n "${ANCHOR_PID:-}" ] && kill -0 "$ANCHOR_PID" 2>/dev/null; then
+        # A166: 사전 로드 러너가 이번 회차를 처리 중 → 콜드 러너 중복 기동 금지
+        #   (중복 동결은 원장 lease + batch done 재확인으로 이중 차단)
+        :
+    else
+        timeout -k 2 34 python3 "$CHECK_DIR/anchor_collect.py" run --state-dir "$CHECK_DIR/state" \
+            >> "$CHECK_DIR/state/anchor/anchor.log" 2>&1 &
+        ANCHOR_PID=$!
+        ANCHOR_WARM=0
+    fi
+else
+    ANCHOR_PID=""
+fi
+
+# ── A139 ④ 수집 완료 즉시 판정(callback) — 2026-12-06 정욱님 직접 승인 ─────────────────
+#  왜 여기인가: 예약 회차(🚀 실시간 추천 발송 연결)는 5분에 한 번만 DB 를 읽어서, 봉이 수집된 뒤
+#   다음 회차까지 평균 4분을 기다렸다(BSV 260초). 1분봉 수집을 마친 **직후** 같은 판정을 한 번
+#   더 돌려 그 대기를 없앤다(판정·문구·중복·한도·발송 잠금 규칙은 정규 회차와 동일한 코드).
+#  · 이 샌드박스는 자기 state/ 밖이 읽기 전용이다 → 콜백 원장은 state/surge_callback.db,
+#    상태·로그는 state/surge_callback_state.json · surge_callback.log 에만 쓴다.
+#  · 정규 회차와의 동시 발송은 state/surge_callback.lock(flock) 하나로 직렬화한다 — 정규 회차는
+#    이 파일을 읽기 전용으로 열어 같은 잠금을 잡는다. 잠금이 잡혀 있으면 어느 쪽이든 이번 차례를
+#    건너뛰고, 다음 차례(정규 회차 5분)가 그대로 처리한다(중복 발송 0).
+#  · 이 회차의 임계 경로를 늘리지 않도록 **백그라운드**로 띄우고, 꼬리에서 짧게만 기다린다.
+#  · 어떤 결과도 이 check.sh 의 종료코드를 바꾸지 않는다.
+SURGE_CB_PID=""
+if [ -f <WORKSPACE>/research/rec_surge_alert.py ] && [ ! -f "$CHECK_DIR/state/surge_callback.off" ]; then
+    REC_WORK_DIR="$CHECK_DIR/state" \
+    REC_LIVE_DB="$CHECK_DIR/state/surge_callback.db" \
+    REC_SURGE_CALLBACK_DB="$CHECK_DIR/state/surge_callback.db" \
+    REC_SURGE_CALLBACK_LOCK="$CHECK_DIR/state/surge_callback.lock" \
+    REC_SURGE_MAIN_DB="<WORKSPACE>/scheduled-actions/🚀-실시간-추천-발송-연결/state/rec_live.db" \
+    REC_SURGE_ALERT_PATH="<WORKSPACE>/research/.p84_track_b/rec_surge_alert.json" \
+    timeout -k 2 14 python3 <WORKSPACE>/research/rec_surge_alert.py --callback \
+        >> "$CHECK_DIR/state/surge_callback.stderr.log" 2>&1 &
+    SURGE_CB_PID=$!
+fi
 
 # ── 업비트 마이크로구조(양방향 호가·잔량 + 체결강도) 5분 스냅숏 ─────────────────────
 #  2026-11-27 P99 파일럿 승인안(research/reports/p99_up_micro_pilot_20261127.md §5)의 운영 연결.
@@ -902,6 +977,24 @@ PH_ALERT=$(_elapsed)
 #  꼬리가 길어지면 micro 가 timeout 으로 잘려 그 5분 버킷이 비었다. 여기서는 돌지 않는다.
 
 # 대시보드 갱신은 📊-업비트-전진검증-채점 액션이 맡는다(2026-11-19 분리, 5분 주기 유지).
+# A139 ④ callback 종료 대기 — 백그라운드 프로세스가 남은 예산 안에서만 짧게 끝나기를 기다린다.
+#   실측 기대 2~5초(예산 6초+조회 1회). 아직 돌고 있으면 그대로 두고 하트비트에 상태만 적는다.
+if [ -n "${SURGE_CB_PID:-}" ]; then
+    CB_I=0
+    while kill -0 "$SURGE_CB_PID" 2>/dev/null && [ "$CB_I" -lt 15 ]; do
+        sleep 0.2 2>/dev/null || true
+        CB_I=$((CB_I + 1))
+    done
+fi
+SURGE_CB_INFO=$(python3 -c 'import json,sys
+try:
+    j = json.load(open(sys.argv[1] + "/state/surge_callback_state.json", encoding="utf-8"))
+    lock = str(j.get("lock") or "")
+    print("%s/sent%s/%sms%s" % (j.get("result"), j.get("sent"), j.get("elapsed_ms"),
+                                "!busy" if lock.startswith("busy") else ""))
+except Exception:
+    print("none")' "$CHECK_DIR" 2>/dev/null) || SURGE_CB_INFO="none"
+if [ -z "$SURGE_CB_INFO" ]; then SURGE_CB_INFO="none"; fi
 # 무과금 하트비트: 조용한 회차까지 시각·상태(fired|quiet|rc=N)·소요초·micro=를 1줄 append.
 # AI 호출 0. 이 블록은 어떤 경우에도 종료코드를 바꾸지 않는다(마지막 `|| true`).
 CHECK_HB_STATE=quiet
@@ -947,8 +1040,28 @@ def ep(s):
 nr, st = ep(m.get("next_run_at")), ep(m.get("last_started_run_at"))
 now = time.time()
 print(int(now - nr) if (nr and st and abs(now - st) <= 150) else -1)' "$CHECK_DIR" 2>/dev/null) || SCHED_DELAY=-1
-printf '%s\t%s\t%ss\tsched_delay=%ss\tcollect=%s@end%ss\tleft=%s\tmicro=%s\tph=c%s/m%s/r%s/g%s/a%s\n' \
+printf '%s\t%s\t%ss\tsched_delay=%ss\tcollect=%s@end%ss\tleft=%s\tmicro=%s\tph=c%s/m%s/r%s/g%s/a%s\tcb=%s\n' \
     "$CHECK_HB_TS" "$CHECK_HB_STATE" "$CHECK_HB_ELAPSED" "$SCHED_DELAY" \
     "$COLLECT_PHASE" "$COLLECT_END" "$COLLECT_LEFT" "$MICRO_INFO" \
-    "${PH_COLLECT:-0}" "${PH_MICRO:-0}" "${PH_REPLICA:-0}" "${PH_TG:-0}" "${PH_ALERT:-0}" >> "$CHECK_HB_LOG" 2>/dev/null || true
+    "${PH_COLLECT:-0}" "${PH_MICRO:-0}" "${PH_REPLICA:-0}" "${PH_TG:-0}" "${PH_ALERT:-0}" \
+    "$SURGE_CB_INFO" >> "$CHECK_HB_LOG" 2>/dev/null || true
+# A158(1): 백그라운드 anchor 가 스크립트 종료와 함께 끊기지 않도록 **남은 시간 안에서** 기다린다.
+#   상한 58초 − 현재 경과, 최대 6초(2초 간격 3회). 마이크로 수집과 병행하므로 보통 이미 끝나 있다.
+if [ -n "${ANCHOR_PID:-}" ] && kill -0 "$ANCHOR_PID" 2>/dev/null; then
+    _rem=$(( 58 - ${CHECK_HB_ELAPSED:-0} ))
+    if [ "$_rem" -gt 6 ]; then _rem=6; fi
+    if [ "$_rem" -lt 0 ]; then _rem=0; fi
+    _aw=0
+    while [ "$_aw" -lt "$_rem" ] && kill -0 "$ANCHOR_PID" 2>/dev/null; do
+        sleep 2
+        _aw=$((_aw+2))
+    done
+    # A166: warm 러너가 남은 시간 안에 동결을 끝내지 못하면 콜드 경로로 안전 폴백(손실 방지).
+    #   지각하면 SEAL_LATE 로 정직하게 남는다(가짜 정시 없음).
+    if [ "${ANCHOR_WARM:-0}" = "1" ] && kill -0 "$ANCHOR_PID" 2>/dev/null; then
+        timeout -k 2 34 python3 "$CHECK_DIR/anchor_collect.py" run --state-dir "$CHECK_DIR/state" \
+            >> "$CHECK_DIR/state/anchor/anchor.log" 2>&1 &
+    fi
+fi
+
 exit "$CHECK_RC"

@@ -129,7 +129,7 @@ try:
 except Exception:                                    # 이름 모듈이 없어도 발송은 계속된다
     SN = None
 
-VERSION = "rec_surge_alert/2.6.0"                     # 2.0.0 = 3단계 규격(#21914) · 2.1.0 = 1분봉 DB 직접 감지(#22346)
+VERSION = "rec_surge_alert/2.7.0"                     # 2.0.0 = 3단계 규격(#21914) · 2.1.0 = 1분봉 DB 직접 감지(#22346)
 #   2.2.0(#22455) = 사건 ID별 **5단 시각**(기준 충족→봉 최초 수신→탐지→현재가 재확인→텔레그램 접수) 명시 기록
 #                   · 미발송 4분류 집계 · 발송(관측) 시점 가격 이후 5·15·30분 가격 경로(`surge_path`) ·
 #                   · 회차별 봉 스캔 연결 상태(`surge_scan_round`) · 락 경합 재시도(safe_ro 경유 읽기)
@@ -162,6 +162,13 @@ VERSION = "rec_surge_alert/2.6.0"                     # 2.0.0 = 3단계 규격(#
 #                   오인하던 것을 닫는다: 역순(봉 라벨 90초 허용)·미래(5초)·형식오류·노후를 구분해
 #                   발송 표제를 `[급등 관측 · 지속 미확인]`으로 내리고, 미발송 사유에 그대로 적는다.
 #                   추격 금지 1줄은 시장별(`caution_for_market`) — P107 OOS 수치는 업비트 전용임을 지킨다.
+#   2.7.0(2026-12-06 A139 — 정욱님 **직접 승인** 운영 반영)
+#                   (a) 텔레그램 **4줄 압축**(설정 `format: compact_v1`) — 관측·전조 모두 4줄. 기준가·관측가·현재가를
+#                   라벨로 구분하고 미래 예측 미검증 / 연구 관측·전조 알림 구분을 유지한다. P107 추격 금지 문구는
+#                   본문에서 빼고 `detail_json.text_full`(관측)·`detail_json.alert.text_full`(전조)에 전체 본문을 보존한다.
+#                   (b) **수집 완료 즉시 판정(callback)** — 수집기 check.sh 가 1분봉 수집 직후 자기 state/ DB 로 한 회차
+#                   돌리고(`--callback`), 정규 회차는 그 SENT 행을 읽기 전용으로 멱등 이관해 다시 보내지 않는다.
+#                   두 경로는 수집기 state/ 의 flock 하나로 판정·발송 구간을 직렬화한다(중복 0).
 #   2.6.0(2026-12-03 ALERT-SEMANTICS·UTILITY-V1, 정욱님 승인 #30656 — **운영 반영**)
 #                   (a) 추격 금지 1줄의 **시간창 정합**: P107 실측은 15분(+3/+5%)·30분(+8%) 창이다.
 #                   이 알림은 5분 창이므로, 5분 알림에는 P107 수치를 붙이지 않고
@@ -259,6 +266,16 @@ DEFAULTS = {
     },
     "max_quote_per_round": 4,                 # 현재가 조회(네트워크) 회당 상한
     "lookback_sec": 3600,                     # 커서가 없을 때(첫 회차) 되돌아보는 창
+    "format": "full",                        # A139 4줄 본문은 운영 설정에서 compact_v1 로 켠다(미설정=종전 본문)
+    "callback": {                            # A139 ④ 수집 완료 즉시 판정 — 기본 꺼짐(운영 설정에서 켠다)
+        "enabled": False,
+        "markets": ["UP"],
+        "budget_sec": 6.0,
+        "max_quote_per_round": 3,
+        "lock_timeout_sec": 2.0,
+        "seed_lookback_sec": 600,
+        "note": "수집기 check.sh 가 1분봉 수집을 마친 직후 자기 state/ DB 로 한 회차 돌린다.",
+    },
     "note": "기존 급등 기준(+5%)을 새로 만들지 않는다. 수집기 기록을 읽어 3단계 알림만 담당한다.",
 }
 
@@ -1786,6 +1803,190 @@ def build_ongoing_message(*, market, symbol, name, jump_pct, prev_px, cur_px,
     return "\n".join(lines)
 
 
+# ─────────────────────────────────────── A139 압축 본문(4줄) — 2026-12-06 정욱님 직접 승인
+#  계약 `compact-alert/v1.0.0 · a139-ops`
+#   · 관측·전조 **모두 4줄**: ①표제(상승률·창) ②가격(기준가·관측가·현재가 라벨) ③시각·고점·검증성적
+#     ④면책(미래 예측 미검증 / 연구 관측·전조 알림 구분 유지).
+#   · P107 '추격 금지' 문구는 본문에서 뺀다 — 전체 본문은 `detail_json.text_full` 에 그대로 보존한다.
+#   · 값은 `build_ongoing_message`·`build_precursor_message` 와 **같은 입력·같은 포맷터**로 계산한다
+#     (본문 4줄과 원장 스냅숏 숫자가 갈라지지 않게). 압축 중 예외가 나면 호출부가 전체 본문으로 폴백한다.
+COMPACT_V1 = "compact_v1"
+_MKT_SHORT = {"UP": "UP", "KR": "KR", "US": "US"}
+COMPACT_DISCLAIMER = {
+    "ongoing": "미래 예측 미검증 · 연구 관측 알림(추천 아님)",
+    "precursor": "미래 예측 미검증 · 연구 전조 알림(매수 지시 아님)",
+}
+
+
+def compact_enabled(cfg):
+    """운영 설정 `format` 이 `compact_v1` 이면 4줄 본문을 쓴다(미설정·`full` = 종전 전체 본문)."""
+    return str((cfg or {}).get("format") or "").strip().lower() in (COMPACT_V1, "compact")
+
+
+def _cticker(symbol):
+    s = str(symbol or "")
+    if s.startswith("KRW-"):
+        return s[4:]
+    if s.endswith(".KQ") or s.endswith(".KS"):
+        return s[:-3]
+    return s
+
+
+def _cname(name, symbol, limit=12):
+    """4줄 표제용 짧은 이름 — 없거나 티커와 같거나 긴 라틴 이름이면 티커만."""
+    n = str(name or "").strip()
+    t = _cticker(symbol)
+    if not n or n == str(symbol or "") or n == t:
+        return t
+    if all(ord(c) < 128 for c in n) and len(n) > 10:
+        return t
+    return n if len(n) <= limit else n[:limit - 1] + "…"
+
+
+def _pxu(value, market):
+    """가격 + 통화 — UP·KR=원, US=$. 값이 없으면 '-'."""
+    f = _obs_price(value)
+    if f is None:
+        return "-"
+    return ("$" + fmt_px(f)) if market == "US" else (fmt_px(f) + "원")
+
+
+def _cdur(a, b):
+    """+N분NN초 — 두 epoch 의 차이(관측→발송)."""
+    if a is None or b is None:
+        return None
+    s = int(round(float(b) - float(a)))
+    sign = "-" if s < 0 else "+"
+    s = abs(s)
+    if s < 60:
+        return "%s%d초" % (sign, s)
+    m, sec = divmod(s, 60)
+    if m < 60:
+        return "%s%d분%02d초" % (sign, m, sec)
+    h, m = divmod(m, 60)
+    return "%s%d시간%02d분" % (sign, h, m)
+
+
+def compact_ongoing_text(*, market, symbol, name, jump_pct, prev_px, cur_px,
+                         detected_ts, rise_window_sec, rise_basis, obs_ts, obs_px, obs_basis,
+                         transition_from=None, decision_ts=None, peak_px=None, peak_ts=None,
+                         continuity_basis=None):
+    """`[급등 관측]` 4줄 본문 — 기준가·관측가·현재가를 라벨로 구분한다.
+
+    1줄  ⚡ 급등 관측[ · 전조→진행] | 종목명(티커) UP +16.17%/5분
+    2줄  기준가 16,820원 → 관측가 19,540원 → 현재가 20,400원
+    3줄  고점 20,820원 대비 -2.02% · 17:12:00 관측 → 17:19:07 발송 (+7분07초)
+    4줄  미래 예측 미검증 · 연구 관측 알림(추천 아님)
+    """
+    det_ep, obs_ep = _obs_epoch(detected_ts), _obs_epoch(obs_ts)
+    verified = bool(obs_ep is not None and det_ep is not None and obs_ep > det_ep
+                    and _obs_price(obs_px) is not None)
+    head = "⚡ 급등 관측" if verified else "⚡ 급등 관측(지속 미확인)"
+    if transition_from and verified:
+        head += " · 전조→진행"
+    win = max(1, int(round((_safe_int(rise_window_sec) or 300) / 60.0)))
+    l1 = "%s | %s(%s) %s %s/%d분" % (
+        head, esc(_cname(name, symbol)), esc(_cticker(symbol)),
+        _MKT_SHORT.get(market, market), fmt_jump(jump_pct), win)
+    # 2줄 — 세 가격을 **이름으로** 구분한다: 기준가(상승 창 시작) · 관측가(창 끝) · 현재가(재확인)
+    base_px = _obs_price(prev_px)
+    obs_px_f = _obs_price(cur_px)
+    px_bits = []
+    if base_px is not None:
+        px_bits.append("기준가 %s" % _pxu(base_px, market))
+    if obs_px_f is not None:
+        px_bits.append("관측가 %s" % _pxu(obs_px_f, market))
+    now_px = _obs_price(obs_px) if verified else None
+    if now_px is not None:
+        px_bits.append("현재가 %s" % _pxu(now_px, market))
+    l2 = " → ".join(px_bits) if px_bits else "가격 미상"
+    if not verified:
+        l2 += " · 현재가 미확인"
+    # 3줄 — 고점 대비(있으면) + 관측·발송 시각과 경과
+    parts = []
+    pk = _obs_price(peak_px)
+    cur_ref = now_px if now_px is not None else obs_px_f
+    if pk is not None and cur_ref is not None and pk > 0:
+        if float(cur_ref) > pk:
+            parts.append("고점 %s 갱신" % _pxu(pk, market))
+        else:
+            parts.append("고점 %s 대비 %s" % (_pxu(pk, market),
+                                             fmt_jump((float(cur_ref) / pk - 1.0) * 100.0)))
+    dec_ep = _obs_epoch(decision_ts)
+    if det_ep is not None:
+        if dec_ep is not None and dec_ep >= det_ep:
+            parts.append("%s 관측 → %s 발송 (%s)" % (hhmmss(det_ep), hhmmss(dec_ep),
+                                                    _cdur(det_ep, dec_ep)))
+        else:
+            parts.append("%s 관측 → 발송 시각 미기록" % hhmmss(det_ep))
+    else:
+        parts.append("관측 시각 미기록")
+    if continuity_basis == "same_snapshot_allowed":
+        parts.append("같은 시세 재관측")
+    l3 = " · ".join(parts) if parts else "시각 미기록"
+    return "\n".join([l1, l2, l3, COMPACT_DISCLAIMER["ongoing"]])
+
+
+def compact_precursor_text(*, market, symbol, name, version, tier, decided_at, observed_px,
+                           unverified=False, exp_rise_pct=None, exp_rise_n=None,
+                           hit_rate=None, hit_n=None, hit_ci_low=None, mean_pct=None,
+                           eta_range=None, n_forward=None, model_prob=None, cond=None):
+    """`[급등 전조]` 4줄 본문 — 예상 상승폭·확률·도달·전진 n·비용차감·등급만 남긴다.
+
+    1줄  ⚡ 급등 전조[(미검증)] | 에이브(AAVE) UP · UP_GEN3/V3.1
+    2줄  기준가 121,300 · 예상 +2.02% · 확률 53.1%
+    3줄  도달 약 49분 · 전진 n=49 · 비용차감 -0.16%p · 등급 전진검증 중
+    4줄  미래 예측 미검증 · 연구 전조 알림(매수 지시 아님)
+    """
+    cond = cond if isinstance(cond, dict) else None
+    cb = (cond or {}).get("bucket") or {}
+    use_bucket = bool(cond and not cond.get("fallback") and cb.get("mfe_p50") is not None)
+    use_prob = bool(cond and not cond.get("fallback") and cb.get("hit") is not None
+                    and cb.get("hit_n"))
+    rise = cb.get("mfe_p50") if use_bucket else exp_rise_pct
+    head = "⚡ 급등 전조" + ("(미검증)" if unverified else "")
+    l1 = "%s | %s(%s) %s · %s" % (head, esc(_cname(name, symbol)), esc(_cticker(symbol)),
+                                  _MKT_SHORT.get(market, market), esc(str(version or "-")))
+    bits = []
+    if _obs_price(observed_px) is not None:
+        bits.append("기준가 %s" % _pxu(observed_px, market))
+    if isinstance(rise, (int, float)):
+        bits.append("예상 %s" % fmt_jump(rise))
+    else:
+        bits.append("예상 상승폭 미측정")
+    if isinstance(model_prob, (int, float)):
+        p = float(model_prob) * (100.0 if float(model_prob) <= 1.0 else 1.0)
+        bits.append("확률 %.1f%%" % p)
+    elif use_prob:
+        bits.append("확률 %.1f%%" % (float(cb["hit"]) * 100.0))
+    elif isinstance(hit_rate, (int, float)) and hit_n:
+        bits.append("확률 %.1f%%" % (float(hit_rate) * 100.0))
+    else:
+        bits.append("확률 미측정")
+    l2 = " · ".join(bits)
+    b3 = []
+    eta = None
+    if use_bucket and cb.get("eta_min") is not None:
+        eta = _safe_int(round(float(cb["eta_min"])))
+    elif cond is not None and cond.get("fallback") and cb.get("eta_min") is not None:
+        eta = _safe_int(round(float(cb["eta_min"])))
+    if eta is not None:
+        b3.append("도달 약 %d분" % int(eta))
+    elif isinstance(eta_range, str) and eta_range.strip():
+        b3.append("도달 %s" % esc(eta_range.strip()[:16]))
+    else:
+        b3.append("도달 시간 미측정")
+    n_fw = n_forward if n_forward is not None else hit_n
+    if n_fw is not None:
+        b3.append("전진 n=%d" % int(n_fw))
+    if isinstance(mean_pct, (int, float)):
+        b3.append("비용차감 %+.2f%%p" % float(mean_pct))
+    if tier:
+        b3.append("등급 %s" % esc(str(tier)))
+    l3 = " · ".join(b3)
+    return "\n".join([l1, l2, l3, COMPACT_DISCLAIMER["precursor"]])
+
+
 def _ctx_num(value):
     """맥락 값 검증 — bool·비숫자·NaN·inf → None(결측). 0 은 **실제 값**이므로 살린다."""
     if value is None or isinstance(value, bool):
@@ -2190,7 +2391,9 @@ def alert_candidate(con, *, market, symbol, symbol_name, rec_id, tier, recv_ts, 
                 if sender_now is None:
                     state, block = "SEND_FAILED", "발송자 없음:%s" % (snd_note or "-")
                 else:
-                    text = build_precursor_message(
+                    # A139: 전체 본문은 그대로 만들고(추격 금지·근거·유효시간·검증 성적 모두 포함),
+                    #   compact_v1 이면 4줄을 보낸다. 전체 본문은 detail_json.alert.text_full 에 보존.
+                    kw_pre = dict(
                         market=market, symbol=symbol, name=symbol_name,
                         version=(items.get("model_version") or "-"), tier=tier,
                         rationale=rationale, horizon_label=items.get("horizon_label"),
@@ -2208,12 +2411,33 @@ def alert_candidate(con, *, market, symbol, symbol_name, rec_id, tier, recv_ts, 
                         model_prob=(items.get("model_prob")
                                     if items.get("model_prob_state") == "measured" else None),
                         cond=cond)
+                    text_full = build_precursor_message(**kw_pre)
+                    text = text_full
+                    if compact_enabled(cfg):
+                        try:
+                            text = compact_precursor_text(
+                                market=market, symbol=symbol, name=symbol_name,
+                                version=(items.get("model_version") or "-"), tier=tier,
+                                decided_at=decision_ts, observed_px=observed_px,
+                                unverified=unverified, exp_rise_pct=items.get("exp_rise_pct"),
+                                exp_rise_n=items.get("exp_rise_basis_n"),
+                                hit_rate=(stats or {}).get("hit"), hit_n=(stats or {}).get("n"),
+                                hit_ci_low=(stats or {}).get("hit_ci_low"),
+                                mean_pct=(stats or {}).get("mean"),
+                                eta_range=items.get("eta_range"),
+                                n_forward=(stats or {}).get("n"),
+                                model_prob=(items.get("model_prob")
+                                            if items.get("model_prob_state") == "measured" else None),
+                                cond=cond)
+                        except Exception:                  # 압축 실패 → 전체 본문으로 폴백
+                            text = text_full
                     ok, msg_id, srv_ts, err = _send(sender_now, text, [{"rec_id": rec_id,
                                                                       "symbol": symbol,
                                                                       "track": market}])
                     if ok:
                         state, sent = "SENT", True
-                        alert_snap.update(text=text[:1500], sent_at=iso(srv_ts or now))
+                        alert_snap.update(text=text[:1500], text_full=text_full[:4000],
+                                          sent_at=iso(srv_ts or now))
                         # 발송 시도·메시지↔추천 연결을 원장에 남긴다(이후 추적의 입구).
                         _record_send_links(con, rec_id=rec_id, market=market, symbol=symbol,
                                            at_ep=(srv_ts or now), ok=True, message_id=msg_id,
@@ -2274,16 +2498,57 @@ def _forecast_ledger_hook(*, alert, rec_id, market, symbol, symbol_name, strateg
 
 
 def find_precursor(con, market, symbol, before_ts, max_age_sec=6 * 3600):
-    """[급등 전조] 가 최근에 나갔는지 — 상태 변경 1회 알림의 근거."""
-    row = con.execute(
-        "SELECT event_key, decision_ts FROM surge_event WHERE market=? AND symbol=?"
-        " AND stage='precursor' AND send_state='SENT' AND decision_ts BETWEEN ? AND ?"
-        " ORDER BY decision_ts DESC LIMIT 1",
-        (market, str(symbol), int(before_ts - max_age_sec), int(before_ts))).fetchone()
-    return row
+    """[급등 전조] 가 최근에 나갔는지 — 상태 변경 1회 알림의 근거.
+
+    콜백 회차는 자기 DB 에 추천 원장이 없으므로, `REC_SURGE_MAIN_DB`(정규 회차 원장)를
+    **읽기 전용**으로 한 번 더 본다(A139 — 전조→진행 상태 변경 알림을 잃지 않는다).
+    """
+    sql = ("SELECT event_key, decision_ts FROM surge_event WHERE market=? AND symbol=?"
+           " AND stage='precursor' AND send_state='SENT' AND decision_ts BETWEEN ? AND ?"
+           " ORDER BY decision_ts DESC LIMIT 1")
+    args = (market, str(symbol), int(before_ts - max_age_sec), int(before_ts))
+    row = con.execute(sql, args).fetchone()
+    if row is not None:
+        return row
+    main = os.environ.get("REC_SURGE_MAIN_DB")
+    if not main or not Path(main).exists():
+        return None
+    try:
+        mc = sqlite3.connect("file:%s?mode=ro" % main, uri=True, timeout=3)
+    except sqlite3.Error:
+        return None
+    try:
+        mc.execute("PRAGMA query_only=ON")
+        return mc.execute(sql, args).fetchone()
+    except sqlite3.Error:
+        return None
+    finally:
+        mc.close()
 
 
-# ───────────────────────────────────────────────── stage 2: 급등 진행 중
+def _main_db_sent_recent(market, symbol, detected_ts, merge_sec):
+    """정규 회차 원장에 같은 사건의 SENT 가 있는가 — 콜백 원장이 상실돼도 중복을 막는 최후 방벽."""
+    main = os.environ.get("REC_SURGE_MAIN_DB")
+    if not main or not Path(main).exists():
+        return None
+    try:
+        mc = sqlite3.connect("file:%s?mode=ro" % main, uri=True, timeout=3)
+    except sqlite3.Error:
+        return None
+    try:
+        mc.execute("PRAGMA query_only=ON")
+        return mc.execute(
+            "SELECT event_key, detected_ts FROM surge_event WHERE market=? AND symbol=?"
+            " AND stage='ongoing' AND send_state='SENT' AND detected_ts BETWEEN ? AND ?"
+            " ORDER BY detected_ts DESC LIMIT 1",
+            (market, str(symbol), int(detected_ts) - int(merge_sec), int(detected_ts) + 60)
+        ).fetchone()
+    except sqlite3.Error:
+        return None
+    finally:
+        mc.close()
+
+
 def _entries(market, since_ep):
     """수집기 급등 기록 → 표준 항목. (항목, 파일 나이 초, 오류)"""
     path = SURGE_FILES[market]
@@ -2322,31 +2587,194 @@ def _entries(market, since_ep):
     return out, age, None
 
 
-def ongoing_pass(con, *, now=None, cfg=None, budget_sec=8.0, sender=None, verbose=False):
+# ───────────────────────────────────────────────── stage 2: 급등 진행 중
+# ── A139 ④ 수집 완료 즉시 판정(callback) 연결 ─────────────────────────────────────
+#  왜 별도 원장인가: 예약 check 샌드박스는 **자기 state/ 밖이 읽기 전용**이다(2026-12-06 실측).
+#  수집기 액션은 자기 state/ 에만 쓸 수 있으므로, 콜백은 자기 DB(`surge_callback.db`)에 보내고
+#  정규 회차(🚀 액션)가 그 SENT 행을 **읽기 전용으로 가져와**(멱등) 같은 사건을 다시 보내지 않는다.
+#  두 경로의 판정·발송 구간은 수집기 state/ 의 잠금 파일 하나로 직렬화한다(동시 발송 0).
+CALLBACK_DEFAULT_LOCK = (ROOT / "scheduled-actions" / "📈-업비트-모의투자-분석" / "state"
+                         / "surge_callback.lock")
+CALLBACK_DEFAULT_DB = (ROOT / "scheduled-actions" / "📈-업비트-모의투자-분석" / "state"
+                       / "surge_callback.db")
+
+
+def _callback_conf(cfg):
+    return (cfg or {}).get("callback") or {}
+
+
+def _callback_markets(cfg):
+    raw = _callback_conf(cfg).get("markets") or ("UP",)
+    return tuple(m for m in raw if m in MARKETS) or ("UP",)
+
+
+def _callback_db_path():
+    """콜백 원장 경로 — 정규 회차에서는 환경변수로 받는다(읽기 전용으로만 연다)."""
+    for p in (os.environ.get("REC_SURGE_CALLBACK_DB"), CALLBACK_DEFAULT_DB):
+        if p and Path(p).exists():
+            return Path(p)
+    return None
+
+
+def _callback_lock_path():
+    for p in (os.environ.get("REC_SURGE_CALLBACK_LOCK"), CALLBACK_DEFAULT_LOCK):
+        if p:
+            return Path(p)
+    return None
+
+
+def acquire_send_lock(path=None, timeout=0.0, create=True):
+    """판정·발송 구간 직렬화 — 수집기 state/ 의 잠금 파일(flock).
+
+    파일이 없으면 콜백(쓰기 가능한 쪽)이 만든다. 정규 회차는 읽기 전용으로 열어도 flock 은 된다.
+    반환: 잠긴 파일 객체(성공) / None(잠금 없음·시간 초과·권한 없음 — 호출부가 안전하게 포기한다).
+    """
+    import fcntl
+    path = Path(path or _callback_lock_path() or CALLBACK_DEFAULT_LOCK)
+    deadline = time.monotonic() + max(0.0, float(timeout or 0))
+    mode = "a+" if create else "r"
+    while True:
+        try:
+            fh = open(path, mode)
+        except OSError:
+            return None
+        try:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return fh
+        except OSError:
+            fh.close()
+        if time.monotonic() >= deadline:
+            return None
+        time.sleep(0.05)
+
+
+def release_send_lock(fh):
+    if not fh:
+        return
+    try:
+        import fcntl
+        fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+    except Exception:
+        pass
+    try:
+        fh.close()
+    except Exception:
+        pass
+
+
+def _import_callback_events(con, market, now, max_age_sec=3600):
+    """콜백이 이미 보낸 SENT 사건을 정규 원장으로 **멱등** 이관한다(A139).
+
+    · 콜백 DB 는 `mode=ro` 로만 연다 — 두 프로세스가 같은 파일을 쓰지 않는다.
+    · event_key 가 원장에 이미 있으면 건너뛰고 SENT 행은 그대로 둔다(_insert_event 가 보호).
+    · 실패해도 회차를 깨지 않는다 — 사유를 돌려주고 호출부가 회차 요약에 적는다.
+    반환: (이관 건수, 오류 문자열 또는 None)
+    """
+    path = _callback_db_path()
+    if not path:
+        return 0, None
+    try:
+        cb = sqlite3.connect("file:%s?mode=ro" % path, uri=True, timeout=5)
+    except sqlite3.Error as exc:
+        return 0, "callback_db_open:%s" % type(exc).__name__
+    try:
+        cb.execute("PRAGMA query_only=ON")
+        rows = cb.execute(
+            "SELECT %s FROM surge_event WHERE market=? AND stage='ongoing'"
+            " AND send_state='SENT' AND detected_ts>=?" % ",".join(EVENT_COLS),
+            (market, int(now) - int(max_age_sec))).fetchall()
+    except sqlite3.Error as exc:
+        return 0, "callback_db_read:%s" % type(exc).__name__
+    finally:
+        cb.close()
+    n = 0
+    for row in rows:
+        d = dict(zip(EVENT_COLS, row))
+        if con.execute("SELECT 1 FROM surge_event WHERE event_key=?", (d["event_key"],)).fetchone():
+            continue
+        try:
+            dj = json.loads(d.get("detail_json") or "{}")
+            if not isinstance(dj, dict):
+                dj = {}
+        except ValueError:
+            dj = {}
+        dj["imported_from"] = "callback"
+        dj["imported_at"] = iso(now)
+        d["detail_json"] = json.dumps(dj, ensure_ascii=False)
+        try:
+            if _insert_event(con, d):
+                n += 1
+        except sqlite3.Error:
+            continue
+    return n, None
+
+
+def _row_imported_from_callback(con, event_key):
+    """그 원장 행이 콜백이 보낸 것인가 — 정규 회차가 '중복'으로 잘못 세지 않게 구분한다."""
+    try:
+        raw = con.execute("SELECT detail_json FROM surge_event WHERE event_key=?",
+                          (event_key,)).fetchone()
+        if not raw or not raw[0]:
+            return False
+        dj = json.loads(raw[0])
+        return isinstance(dj, dict) and dj.get("imported_from") == "callback"
+    except (sqlite3.Error, ValueError):
+        return False
+
+
+def ongoing_pass(con, *, now=None, cfg=None, budget_sec=8.0, sender=None, verbose=False,
+                 callback=False):
     """1회 스캔 — 기존 급등 기준 충족 + 진행 관측 → `[급등 진행 중]` 즉시 발송.
 
-    실패해도 예외를 올리지 않는다(회차 보호). 반환값은 회차 요약 dict.
+    `callback=True` 는 수집 완료 직후 호출되는 경로다(A139 ④): 시장은 `callback.markets`(기본 UP)만
+    보고, 가격 경로 추적은 이번 회차에서 생략하며(다음 정규 회차가 한다), 발송 원장에
+    `delivered_by='callback'` 을 남긴다. 실패해도 예외를 올리지 않는다(회차 보호).
     """
     t0 = time.monotonic()
     now = int(now or now_epoch())
     cfg = cfg or load_config()
     ocfg = cfg.get("ongoing") or {}
+    delivered_by = "callback" if callback else "round"
+    markets = tuple((cfg.get("callback") or {}).get("markets") or ("UP",)) if callback else MARKETS
+    markets = tuple(m for m in markets if m in MARKETS) or ("UP",)
     ensure_schema(con)
     out = dict(version=VERSION, at=iso(now), enabled=bool(cfg.get("enabled")), markets={},
                sent=0, post_facto=0, duplicate=0, rate_limited=0, failed=0, disabled=0,
-               continuation_unverified=0, transitions=0, mode_note=None, events=[])
+               continuation_unverified=0, transitions=0, mode_note=None, events=[],
+               callback=bool(callback), delivered_by=delivered_by)
     if sender is None:
         sender, out["mode_note"] = get_sender(cfg)
     else:
         out["mode_note"] = "given"
-    quotes_left = int(cfg.get("max_quote_per_round") or 4)
-    for market in MARKETS:
+    quotes_left = int(((cfg.get("callback") or {}).get("max_quote_per_round")
+                       if callback else cfg.get("max_quote_per_round")) or 4)
+    # ── 동시 발송 방지(A139 ④): 콜백과 정규 회차는 같은 잠금 파일로 판정·발송 구간을 직렬화한다.
+    #   정규 회차는 읽기 전용으로 연다(샌드박스가 수집기 state/ 에 쓸 수 없다). 잠금 파일이
+    #   아직 없으면(콜백 미가동) 종전과 동일하게 진행한다.
+    lock_path = _callback_lock_path()
+    lock_fh = acquire_send_lock(lock_path, timeout=(2.0 if callback else 3.0),
+                                create=bool(callback))
+    if lock_fh is None and lock_path is not None and Path(lock_path).exists():
+        out["lock"] = "busy(다른 판정 발송 중)"
+        out["elapsed_ms"] = int((time.monotonic() - t0) * 1000)
+        return out
+    if lock_fh is not None:
+        out["lock"] = "held"
+    for market in markets:
         mcfg = (cfg.get("markets") or {}).get(market) or {}
         mres = dict(enabled=bool(mcfg.get("enabled")), n_raw=0, n_new=0, n_sent=0,
                     n_post_facto=0, n_duplicate=0, n_rate_limited=0, n_failed=0, n_disabled=0,
                     n_continuation_unverified=0, n_transition=0, file_age_sec=None, error=None,
                     events=[])
         out["markets"][market] = mres
+        # A139 ④: 콜백이 이미 보낸 사건을 이 원장으로 멱등 이관한다(정규 회차는 UP 만).
+        if not callback and market in _callback_markets(cfg):
+            n_imp, imp_err = _import_callback_events(con, market, now)
+            if n_imp:
+                mres["n_callback_imported"] = n_imp
+                out["callback_imported"] = int(out.get("callback_imported") or 0) + n_imp
+            if imp_err:
+                mres["callback_import_error"] = imp_err
         cur = _cursor_get(con, market)
         if cur is None:
             # 첫 회차 = 기준선. 과거 기록을 지금 알림처럼 터뜨리지 않는다.
@@ -2433,10 +2861,23 @@ def ongoing_pass(con, *, now=None, cfg=None, budget_sec=8.0, sender=None, verbos
                 (market, symbol)).fetchone()
             if last and (ent["detected_ts"] - int(last[1] or 0)) <= int(ocfg.get("merge_sec") or 1800):
                 # 같은 상승 사건 — 반복 발송하지 않고, 반복은 surge_repeat 에 별개 보존(SENT 기준가는 동결).
+                if _row_imported_from_callback(con, last[0]):
+                    # 콜백이 이미 보낸 사건 — 정규 회차는 기록만 하고 '중복'으로 세지 않는다.
+                    mres["n_callback_dedup"] = int(mres.get("n_callback_dedup") or 0) + 1
+                    continue
                 _repeat_and_merge(con, last[0], ent, jump, now)
                 mres["n_duplicate"] += 1
                 out["duplicate"] += 1
                 continue
+            if callback and last is None:
+                # 최후 방벽: 정규 회차 원장이 같은 사건을 이미 보냈으면 다시 보내지 않는다
+                #   (콜백 DB 를 잃거나 이관이 늦은 경우에도 중복 0).
+                hit = _main_db_sent_recent(market, symbol, ent["detected_ts"],
+                                           int(ocfg.get("merge_sec") or 1800))
+                if hit:
+                    mres["n_main_dedup"] = int(mres.get("n_main_dedup") or 0) + 1
+                    out["duplicate"] += 1
+                    continue
             mres["n_new"] += 1
             window = ent["entry"].get("gap_sec")
             basis = ent.get("basis") or "snapshot_gap"
@@ -2565,10 +3006,10 @@ def ongoing_pass(con, *, now=None, cfg=None, budget_sec=8.0, sender=None, verbos
                     (trans[0],)).fetchone()
                 transition_of = None if notified else trans[0]
 
-            state, block, message_id, server_ts, text = None, None, None, None, None
+            state, block, message_id, server_ts, text, text_full = None, None, None, None, None, None
             if obs and continuing:
                 peak_px, peak_ts = peak_since(market, symbol, ent["detected_ts"], obs[1])
-                text = build_ongoing_message(
+                kwargs_ongoing = dict(
                     market=market, symbol=symbol, name=name, jump_pct=jump,
                     prev_px=ent.get("prev_px"), cur_px=ent.get("cur_px"),
                     detected_ts=ent["detected_ts"], rise_window_sec=window, rise_basis=basis,
@@ -2576,6 +3017,17 @@ def ongoing_pass(con, *, now=None, cfg=None, budget_sec=8.0, sender=None, verbos
                     transition_from=(trans[1] if transition_of else None),
                     continuity_basis=continuity_basis,
                     decision_ts=decision_ts, peak_px=peak_px, peak_ts=peak_ts)
+                # A139: 전체 본문(추격 금지 1줄 포함)은 그대로 만들고, compact_v1 일 때만 4줄을 보낸다.
+                #  전체 본문은 detail_json.text_full 에 보존한다(추격 금지 문구는 내부 기록에만 남는다).
+                text_full = build_ongoing_message(**kwargs_ongoing)
+                text = text_full
+                if compact_enabled(cfg):
+                    try:
+                        ckw = dict(kwargs_ongoing)
+                        ckw.pop("context", None)
+                        text = compact_ongoing_text(**ckw)
+                    except Exception:                      # 압축 실패 → 전체 본문으로 폴백(발송은 계속)
+                        text = text_full
             if not cfg.get("enabled") or not mres["enabled"]:
                 state, block = "DISABLED", "설정 꺼짐(enabled=false)"
                 mres["n_disabled"] += 1
@@ -2689,7 +3141,8 @@ def ongoing_pass(con, *, now=None, cfg=None, budget_sec=8.0, sender=None, verbos
                                             recv_lag_sec=((recv_ev - _safe_int(ent.get("bar_ts")))
                                                           if (recv_ev and _safe_int(ent.get("bar_ts")))
                                                           else None),
-                                            text=text), ensure_ascii=False)))
+                                            text=text, text_full=text_full,
+                                            delivered_by=delivered_by), ensure_ascii=False)))
             ev = dict(event_key=key, symbol=symbol, name=name, jump_pct=jump, state=state,
                       post_facto=bool(post), transition=bool(transition_of),
                       source=(ent.get("source") or "surge_file"),
@@ -2720,7 +3173,8 @@ def ongoing_pass(con, *, now=None, cfg=None, budget_sec=8.0, sender=None, verbos
                 _bar_cursor_set(con, market, max(0, now - grace),
                                 note="1분봉 스캔 0건(창 %ds 유지)" % grace)
     out["elapsed_ms"] = int((time.monotonic() - t0) * 1000)
-    for market in MARKETS:
+    release_send_lock(lock_fh)
+    for market in markets:
         m = out["markets"][market]
         m["not_sent"] = dict(post_facto=int(m.get("n_post_facto") or 0),
                              continuation_unverified=int(m.get("n_continuation_unverified") or 0),
@@ -2730,6 +3184,11 @@ def ongoing_pass(con, *, now=None, cfg=None, budget_sec=8.0, sender=None, verbos
                                     + int(m.get("n_disabled") or 0)))
         _round_stat_put(con, market, now, m)      # 0건 회차도 남긴다(회차 수·4분류 집계의 분모)
     # 발송(관측) 시점 가격 이후 5·15·30분 경로 — 실패해도 회차를 깨지 않는다.
+    #   (callback 회차는 생략한다: 정규 회차가 같은 일을 하고, 수집 직후 예산을 아껴야 한다)
+    if callback:
+        out["paths"] = dict(skipped="callback_round")
+        release_send_lock(lock_fh)
+        return out
     try:
         out["paths"] = track_paths(con, now=now, cfg=cfg, verbose=verbose)
     except Exception as exc:                       # noqa: BLE001
@@ -3352,6 +3811,11 @@ def selftest(tmpdir=None):
                         ("FORECAST_LEDGER_PATH", "FORECAST_LEDGER_ERROR_PATH")}
     os.environ["FORECAST_LEDGER_PATH"] = str(tmp / "forecast_ledger_test.jsonl")
     os.environ["FORECAST_LEDGER_ERROR_PATH"] = str(tmp / "forecast_ledger_errors_test.jsonl")
+    # A139 callback 원장·잠금도 시험 경로로 격리한다(운영 콜백 DB 를 읽거나 잠그지 않는다).
+    saved_ledger_env.update({k: os.environ.get(k) for k in
+                             ("REC_SURGE_CALLBACK_DB", "REC_SURGE_CALLBACK_LOCK")})
+    os.environ["REC_SURGE_CALLBACK_DB"] = str(tmp / "cb_none.db")
+    os.environ["REC_SURGE_CALLBACK_LOCK"] = str(tmp / "cb.lock")
 
     def fake_observe(market, symbols, timeout=4.0):
         return {s: global_obs[s] for s in symbols if s in global_obs}
@@ -4071,6 +4535,94 @@ def selftest(tmpdir=None):
             (s.get("scan") or {}).get("UP", {}).get("rounds", 0) >= 1, s.get("scan"))
         chk("집계: 시장별 1줄", len(t["lines"]) == 3 and "[급등 전조]" in t["lines"][0],
             t["lines"][0][:120])
+
+        # ── 14) A139 4줄 압축(2026-12-06 정욱님 직접 승인) — 관측·전조 모두 4줄,
+        #      P107 추격 금지 문구는 본문에서 빼고 detail_json.text_full 에만 보존한다.
+        cdb = sqlite3.connect(tmp / "compact.db")
+        cdb.executescript(SCHEMA)
+        cmock = _MockSender(tmp / "mock_compact")
+        cfg_c = json.loads(json.dumps(cfg))
+        cfg_c["format"] = COMPACT_V1
+        cfg_c["ongoing"].update(max_per_round=0, max_per_day={"UP": 0, "KR": 0, "US": 0})
+        cfg_c["precursor"].update(allow_unverified=True, unverified_enabled_at=now - 86400,
+                                  cooldown_sec=0, max_per_round=0,
+                                  max_per_day={"UP": 0, "KR": 0, "US": 0})
+        cfg_c["max_quote_per_round"] = 6
+        saved_up_file = SURGE_FILES["UP"]
+        cfile = tmp / "compact_surge.json"
+        SURGE_FILES = dict(SURGE_FILES, UP=cfile)
+        try:
+            t_c = now + 9000
+            cfile.write_text(json.dumps({"surges": []}), encoding="utf-8")
+            cmock.now_override = t_c - 60
+            ongoing_pass(cdb, now=t_c - 60, cfg=cfg_c, sender=cmock)          # 기준선 시드
+            cent = dict(market="KRW-CMP", name="진행코인",
+                        detected_at=datetime.fromtimestamp(t_c - 40, KST).isoformat(),
+                        jump_pct_since_prev=7.5, prev_price=100.0, cur_price=107.5)
+            cfile.write_text(json.dumps({"surges": [cent]}, ensure_ascii=False),
+                             encoding="utf-8")
+            global_obs["KRW-CMP"] = (107.9, t_c - 5, "live_ticker")
+            cmock.now_override = t_c
+            rc = ongoing_pass(cdb, now=t_c, cfg=cfg_c, sender=cmock)
+            ctext = cmock.texts[-1] if cmock.texts else ""
+            clines = ctext.split("\n")
+            cjs = json.loads(cdb.execute("SELECT detail_json FROM surge_event"
+                                         " WHERE symbol='KRW-CMP' AND stage='ongoing'").fetchone()[0])
+            chk("4줄 압축(관측): 발송 본문이 정확히 4줄",
+                rc["sent"] >= 1 and len(clines) == 4, clines)
+            chk("4줄 압축(관측): 1줄 표제 + 기준가·관측가·현재가 라벨 구분",
+                clines[0].startswith("⚡ 급등 관측 | 진행코인(CMP) UP +7.50%/5분")
+                and "기준가 100.00원" in clines[1] and "관측가 107.50원" in clines[1]
+                and "현재가 107.90원" in clines[1], clines[:2])
+            chk("4줄 압축(관측): 3줄에 관측·발송 시각과 경과가 있다",
+                ("%s 관측 → %s 발송" % (hhmmss(t_c - 40), hhmmss(t_c))) in clines[2], clines[2])
+            chk("4줄 압축(관측): 마지막 줄이 '미래 예측 미검증 · 연구 관측 알림'",
+                clines[3] == "미래 예측 미검증 · 연구 관측 알림(추천 아님)", clines[3])
+            chk("4줄 압축: P107 추격 금지 문구는 본문에서 빠지고 내부 기록(text_full)에만 남는다",
+                "추격" not in ctext and "P107" not in ctext and "⚠️" not in ctext
+                and "추격 매수 금지" in (cjs.get("text_full") or "")
+                and "※ 사후 관측" in (cjs.get("text_full") or "")
+                and "측정 구간" in (cjs.get("text_full") or ""),
+                {"body": ctext.replace("\n", " / ")[:200],
+                 "text_full_head": (cjs.get("text_full") or "")[:80]})
+            chk("4줄 압축: 원장 text=4줄 본문, text_full=전체 본문으로 같이 남는다",
+                (cjs.get("text") or "").count("\n") == 3 and cjs.get("text") == ctext
+                and (cjs.get("text_full") or "").count("\n") >= 6, cjs.get("text_full", "")[:60])
+            # 전조 — 예상 상승폭·확률·전진 n·비용차감만 남기고 4줄
+            cmock.now_override = t_c + 100
+            cpre = alert_candidate(cdb, market="UP", symbol="KRW-CU", symbol_name="압축코인",
+                                   rec_id="recCMP1", tier="전진검증 중", recv_ts=t_c + 60,
+                                   decision_ts=t_c + 100, observed_px=101.0,
+                                   valid_until=t_c + 1900, rationale="60분 +1.2",
+                                   items=items_u, stats=stats_u, cfg=cfg_c, sender=cmock,
+                                   now=t_c + 100)
+            ptext = cmock.texts[-1] if cmock.texts else ""
+            plines = ptext.split("\n")
+            pjs = json.loads(cdb.execute("SELECT detail_json FROM surge_event"
+                                        " WHERE event_key='rec|recCMP1'").fetchone()[0])
+            chk("4줄 압축(전조): 발송 본문이 정확히 4줄 + 라벨·전략",
+                cpre["sent"] and len(plines) == 4
+                and plines[0].startswith("⚡ 급등 전조(미검증) | 압축코인(CU) UP · UP_GEN3/V3.1"), plines)
+            chk("4줄 압축(전조): 기준가·예상 상승폭·확률·전진 n·비용차감·등급",
+                "기준가 101.00원" in plines[1] and "예상 +1.12%" in plines[1]
+                and "확률 43.4%" in plines[1] and "전진 n=134" in plines[2]
+                and "비용차감 -0.27%p" in plines[2] and "등급 전진검증 중" in plines[2], plines[1:])
+            chk("4줄 압축(전조): 마지막 줄이 '미래 예측 미검증 · 연구 전조 알림'",
+                plines[3] == "미래 예측 미검증 · 연구 전조 알림(매수 지시 아님)", plines[3])
+            chk("4줄 압축(전조): 전체 본문(근거·유효시간·검증 성적)은 text_full 에 보존",
+                "근거:" not in ptext and "유효" not in ptext
+                and "근거:" in (pjs.get("alert", {}).get("text_full") or "")
+                and "유효" in (pjs.get("alert", {}).get("text_full") or "")
+                and "현재 검증 성적" in (pjs.get("alert", {}).get("text_full") or ""),
+                (pjs.get("alert", {}).get("text_full") or "")[:120])
+            chk("4줄 압축: 숫자는 전체 본문과 압축 본문이 같다(단일 계산)",
+                all(x in (pjs.get("alert", {}).get("text_full") or "")
+                    for x in ("+1.12%", "43.4%", "n=134"))
+                and "+7.50%" in (cjs.get("text_full") or ""),
+                [k for k in ("+1.12%", "43.4%", "n=134")])
+        finally:
+            SURGE_FILES = dict(SURGE_FILES, UP=saved_up_file)
+            cdb.close()
     finally:
         globals()["observe_now"] = real_observe
         for _k, _v in saved_ledger_env.items():
@@ -4102,6 +4654,10 @@ def main():
                     help="발송(관측) 시점 이후 5·15·30분 가격 경로 기록(원장에 추가만)")
     ap.add_argument("--monitor", action="store_true",
                     help="발송한 전조(검증·미검증 참고)의 이후 채점 연결 상태(읽기 전용)")
+    ap.add_argument("--callback", action="store_true",
+                    help="A139 ④ 수집 완료 즉시 판정 — 자기 state/ DB·잠금·짧은 예산으로 한 회차")
+    ap.add_argument("--seed-baseline", action="store_true",
+                    help="콜백 기준선 시드(과거 봉을 지금 알림처럼 보내지 않는다)")
     ap.add_argument("--db", default=None)
     ap.add_argument("--from", dest="from_iso", default=None)
     ap.add_argument("--to", dest="to_iso", default=None)
@@ -4133,6 +4689,70 @@ def main():
         print(json.dumps(out, ensure_ascii=False, indent=1))
         return 0
     db = Path(a.db) if a.db else resolve_db()
+    if a.callback or a.seed_baseline:
+        # A139 ④ — 수집기 check.sh 가 1분봉 수집 직후 부른다. 이 프로세스는 **자기 state/** 에만 쓴다.
+        #   쓰기 가능한 경로는 REC_WORK_DIR(수집기 state)·REC_LIVE_DB(콜백 DB) 두 개뿐이다.
+        cfg = load_config()
+        cc = cfg.get("callback") or {}
+        work = WORK
+        cdb = Path(a.db) if a.db else Path(os.environ.get("REC_LIVE_DB") or CALLBACK_DEFAULT_DB)
+        now = now_epoch()
+        res = dict(at=iso(now), version=VERSION, db=str(cdb), callback=True,
+                   enabled=bool(cfg.get("enabled") and cc.get("enabled")),
+                   markets=list(_callback_markets(cfg)))
+        if not res["enabled"]:
+            res["result"] = "disabled"
+        else:
+            try:
+                cdb.parent.mkdir(parents=True, exist_ok=True)
+            except OSError:
+                pass
+            con = sqlite3.connect(str(cdb), timeout=10)
+            con.execute("PRAGMA busy_timeout=8000")
+            try:
+                ensure_schema(con)
+                if a.seed_baseline:
+                    look = int(cc.get("seed_lookback_sec") or 600)
+                    for m in _callback_markets(cfg):
+                        _cursor_set(con, m, now, note="callback_baseline_seed(과거 기록 미발송)")
+                        _bar_cursor_set(con, m, max(0, now - look),
+                                        note="callback_baseline_seed(%ds 창)" % look)
+                    res["result"] = "baseline_seeded"
+                else:
+                    r = ongoing_pass(con, now=now, cfg=cfg,
+                                     budget_sec=float(cc.get("budget_sec") or 6.0),
+                                     callback=True, verbose=a.verbose)
+                    res.update(result="ran", sent=r.get("sent"), lock=r.get("lock"),
+                               mode=r.get("mode_note"), elapsed_ms=r.get("elapsed_ms"),
+                               duplicate=r.get("duplicate"),
+                               post_facto=r.get("post_facto"),
+                               continuation_unverified=r.get("continuation_unverified"),
+                               rate_limited=r.get("rate_limited"), failed=r.get("failed"),
+                               markets_res=dict((m, dict(n_new=v.get("n_new"),
+                                                          n_sent=v.get("n_sent"),
+                                                          n_bar_added=v.get("n_bar_added"),
+                                                          scan=(v.get("bar_scan") or {}).get("n_raw"),
+                                                          err=v.get("error")))
+                                                 for m, v in (r.get("markets") or {}).items()),
+                               events=[e for e in (r.get("events") or [])][:8])
+            except Exception as exc:                     # 수집 회차를 깨지 않는다 — 사유만 남긴다
+                res.update(result="error", error="%s:%s" % (type(exc).__name__, exc))
+            finally:
+                con.close()
+        try:
+            work.mkdir(parents=True, exist_ok=True)
+            (work / "surge_callback_state.json").write_text(
+                json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+            with open(work / "surge_callback.log", "a", encoding="utf-8") as fh:
+                fh.write(json.dumps(dict(t=res["at"], result=res.get("result"),
+                                         sent=res.get("sent"), lock=res.get("lock"),
+                                         dur_ms=res.get("elapsed_ms"),
+                                         scan=res.get("markets_res"),
+                                         err=res.get("error")), ensure_ascii=False) + "\n")
+        except OSError:
+            pass
+        print(json.dumps(res, ensure_ascii=False))
+        return 0
     if a.track_paths:
         con = sqlite3.connect(str(db))
         con.execute("PRAGMA busy_timeout=15000")

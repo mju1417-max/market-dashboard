@@ -19,6 +19,11 @@ export REC_APPROVED_PATH="<WORKSPACE>/research/.p84_track_b/rec_approved_version
 #   검증해 정본에 합칩니다(origin=live_hook 보존 · 멱등).
 export FORECAST_LEDGER_PATH="$DIR/state/forecast_immutable_ledger.jsonl"
 export FORECAST_LEDGER_ERROR_PATH="$DIR/state/forecast_ledger_errors.jsonl"
+# A139 ④: 수집 완료 즉시 판정(callback)이 쓴 원장을 **읽기 전용**으로 이관하고, 같은 잠금 파일로
+#   판정·발송 구간을 직렬화한다. 잠금 파일은 수집기 state/ 에만 생기며(이 샌드박스는 그 밖에 쓸 수 없다)
+#   flock 은 읽기 전용 핸들로도 가능하다. 없으면 종전과 동일하게 돈다.
+export REC_SURGE_CALLBACK_DB="<WORKSPACE>/scheduled-actions/📈-업비트-모의투자-분석/state/surge_callback.db"
+export REC_SURGE_CALLBACK_LOCK="<WORKSPACE>/scheduled-actions/📈-업비트-모의투자-분석/state/surge_callback.lock"
 
 cd /workspace || { echo "workspace root 없음" >&2; exit 2; }
 

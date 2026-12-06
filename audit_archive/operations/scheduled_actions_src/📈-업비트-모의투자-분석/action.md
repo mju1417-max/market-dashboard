@@ -22,6 +22,14 @@ schedule:
 
 `check.sh`는 세 장부의 `pending`/`open` 종목 + 24h 거래대금 상위 종목을 1분봉 **우선 수집** 대상에 넣어 진입·정산 봉이 제때 들어오게 합니다(`no_fill` 방지). 우선 감시 목록·건수는 `state/collector_cursor.json`의 `last_priority_ft`(장부에서 온 종목) · `last_priority_targets`(회차 목표, 기본 72) · `last_priority_fetched`(실제 수집)로 확인합니다.
 
+**A139 ④ 수집 완료 즉시 판정(callback) — 2026-12-06 정욱님 직접 승인**: 1분봉 병렬 수집을 **마친 직후** `state/surge_callback.*` 로 급등 판정을 한 번 더 돌립니다(`research/rec_surge_alert.py --callback`, check.sh 안에서 **백그라운드** 실행). 종전에는 알림이 5분 회차(`🚀-실시간-추천-발송-연결`)에만 돌아 봉이 수집된 뒤 다음 회차까지 평균 4분을 기다렸습니다(BSV 260초).
+- **쓰기 범위**: 이 샌드박스는 자기 `state/` 밖이 읽기 전용이라 콜백 원장은 `state/surge_callback.db`, 상태·로그는 `state/surge_callback_state.json`·`surge_callback.log` 에만 씁니다. 수집기 원본 DB·다른 액션 state 는 **읽기만** 합니다.
+- **동시 발송 0**: 정규 회차와 콜백은 `state/surge_callback.lock`(flock) 하나로 판정·발송 구간을 직렬화합니다. 잠금이 잡혀 있으면 그 차례는 건너뛰고 다음 차례가 처리합니다. 정규 회차는 콜백의 `SENT` 행을 **읽기 전용으로 멱등 이관**해 같은 사건을 다시 보내지 않습니다(`event_key` 기준).
+- **중복 0 보장 3중**: ① flock 직렬화 ② 정규 회차의 콜백 원장 이관 후 중복 판정 ③ 콜백 DB 가 상실돼도 정규 원장(`🚀/state/rec_live.db`)의 SENT 를 읽어 재발송을 막는 최후 방벽.
+- **API·충돌**: 판정 1회당 현재가 조회 1회(업비트 ticker 배치, `callback.max_quote_per_round=3`), 새 수집 호출 0. `A144 ENGINE_V2`(mode=ro)·수집 본류와 같은 파일을 쓰지 않습니다(콜백 DB 는 별도 파일).
+- **끄기·되돌리기**: `state/surge_callback.off` 파일을 만들면 다음 회차부터 콜백을 띄우지 않습니다. 설정 `research/.p84_track_b/rec_surge_alert.json` 의 `callback.enabled=false` 로도 꺼집니다. 4줄 본문은 같은 설정의 `format` 을 `full` 로 바꾸면 즉시 종전 본문으로 돌아갑니다.
+- **관측**: 하트비트 마지막 필드 `cb=ran/sentN/NNNNms`(또는 `!busy`·`none`), `state/surge_callback.log` 1줄/회차.
+
 **1분봉 증분 수집(2026-11-18 적용 / 2026-11-20 22차 P0-4 중복 제거)**: 회차마다 종목당 `count=200`을 통째로 다시 받지 않고, `state/upbit_1m.db`의 그 마켓 마지막 `ts_utc`를 읽어 경과 분에 맞춰 `count = min(200, max(5, 경과분+3))`만 요청합니다(`to=` 파라미터는 쓰지 않는다 — 지정 시각 **이전** 봉을 주므로 최신 봉이 빠진다). 신규 마켓이거나 180분 이상 밀린 마켓만 `count=200` 전량 재수집입니다. API 연결은 keep-alive로 재사용해 요청당 실측 0.63초 → 0.13초가 됐고, **45초 수집 예산(`CANDLE_TIME_BUDGET_SEC`)** 안에서 회차당 **고유 294마켓**을 돕니다. 22차에서 우선 감시에서 이미 받은 종목을 순환 배치가 **건너뛰도록** 고쳐(회차 조회 완료 집합 `fetched_now`), 같은 분 봉을 두 번 받던 중복 조회가 **회차당 47~58건 → 0건**이 됐고 그 시간만큼 고유 마켓이 241 → 294로 늘었습니다(실측 `last_unique_fetched`·`last_dedup_skipped`). 진행 상황은 `state/collector_cursor.json`의 `last_batch_processed`(순환에서 실제 받은 마켓), `last_unique_fetched`(회차 고유 마켓), `last_dedup_skipped`(건너뛴 중복), `last_api_candle_requests`(봉 요청 수), `last_count_avg`(평균 요청 봉 수), `last_full_refetch`, `last_priority_fetched`로 확인하고 보고에 적습니다.
 
 **마이크로구조(양방향 호가·잔량 + 체결강도) 5분 수집 — 2026-11-27 P99 파일럿 승인 연결 / 2026-11-28 P100 수리**: `check.sh`가 **1분봉 수집을 마친 직후**(꼬리 아님) `micro_collect.py`를 **Python 단독 실행**(AI 호출 0)으로 부릅니다. ① `/v1/orderbook` **전종목 1회**(실측 1.1초·0.82MB)로 **매수 5단·매도 5단 양방향** 잔량(코인)·원화깊이·최우선 1단 잔량·5단 집중도·불균형·스프레드를 ② `/v1/trades/ticks?count=200` **당일 거래대금 상위 100종목**(8rps·6동시)으로 300초 창 체결강도(매수체결 비율·순매수 금액·체결건수·틱이 덮은 구간)를 계산해 **`state/upbit_micro.db`(upbit_1m.db와 별도 파일, 5분 1행·30일 보관)** 에 적재합니다.

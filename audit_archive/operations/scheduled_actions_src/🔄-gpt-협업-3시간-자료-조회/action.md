@@ -53,6 +53,19 @@ flexible: true
 6. `state/probe_pending.json` 은 drain 이 소비해 비운다. 비어 있으면 그대로 둔다.
 7. GPT 정기 통합 회신은 04시·16시 회차에 모아서 한다(그 외 회차는 ACK 만).
 
+## [피클 연구] 감시·보고 (2026-12-06 A141)
+
+`check.sh` 는 probe 를 마친 뒤 `research/mars_monitor.py tick --quiet` 을 0원 Python 으로 1회 돈다.
+
+- **3시간 상태 보고**: `[피클 연구]` 제목으로 엔진 동결/만기/지연거부/실행실패, 마지막 기록과 정체 원인,
+  최근 만기 성적, FULLAUTO 작업 수, `PICKLE_OUTBOX` 행 수를 짧게 보낸다. 중복키 `mars:status:<날짜>-<3시간블록>`.
+- **중요 이벤트**: 신규 엔진 가동, 비용후 양수/적중 10% 이상 만기 성과, 동결 지연·실행 실패·채점 거부,
+  2회 연속 신규 실행 없음(정체), 정체 복구 시에만 이벤트 키 `mars:evt:*` 로 1회 보낸다.
+- **원장**: `research/.mars_monitor/state/sends.jsonl` 에 HTTP 상태·`message_id`·발송 시각을 남긴다.
+  단말 수신·열람은 `unmeasured`(API로 확인 불가)로 표기한다.
+- 감시 실패는 이 action 의 exit code 를 바꾸지 않는다. 텔레그램 설정이 없으면 발송 실패만 기록하고 계속 돈다.
+- 새 예약·AI 회차·API 수집량을 늘리지 않는다. 상세 사용법은 `research/mars_monitor.py` docstring.
+
 ## 정지 판정(2026-12-03 P0 수정)
 
 - check 는 `state/probe_heartbeat.json` 에 **관측 기록**(관측 시각·ledger_ok·대기 수)을 남긴다. drain heartbeat 와 별개다.
