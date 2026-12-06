@@ -10,10 +10,11 @@
 | 워크플로 | 주기 | 하는 일 | 산출물 |
 |---|---|---|---|
 | `backup-collect.yml` | 30분 (`:09`, `:39`) | 업비트 전 KRW 마켓 + 한국·미국 장중 1분봉을 최근 75분 창으로 수집 | 아티팩트 `intraday-<run_id>` (3일 보관) |
-| `backup-daily.yml` | 01:20 UTC (10:20 KST) | 지난 거래일 **하루 전체** 수집(한국 09:00~15:30, 미국 프리·정규·시간외) | 릴리스 `backup-YYYY-MM-DD` 의 `upbit.tar.gz`·`kr.tar.gz`·`us.tar.gz` (60일 보관) + `data-backup` 브랜치 상태 |
+| `backup-daily.yml` | 01:20 UTC (10:20 KST) | 업비트=어제 하루(2샤드), 한국·미국=최근 5일 | 릴리스 `backup-YYYY-MM-DD` 의 `upbit.tar.gz`·`kr.tar.gz`·`us.tar.gz` (60일 보관) + `data-backup` 브랜치 상태 |
 
 - 30분 주기 + 75분 창이라 회차가 한두 번 밀려도 **분 단위 공백이 남지 않는다**(창이 겹친다).
-- 한국장(09:00~15:40 KST)과 미국장(09:15~20:10 ET) 밖의 회차는 `--auto-sessions` 로 그 시장만 건너뛴다.
+- 한국장(09:00~15:40 KST)·미국장(09:15~20:10 ET) 밖의 회차는 `--auto-sessions` 로 그 시장만 건너뛴다.
+- 한국·미국은 5일 창을 한 번에 받으므로(Yahoo 1m 한도 7일) **주말·휴장 다음 날에도 직전 거래일이 함께 채워진다.** 이미 올린 날짜는 다시 올리지 않는다.
 - 두 워크플로 모두 `workflow_dispatch` 로 수동 실행할 수 있고, 시장·날짜·종목 수를 인자로 줄 수 있다.
 
 ## 유니버스
@@ -31,27 +32,28 @@
 ## 출력 형식
 
 ```
-out/<market>/<session-date>/bars.csv.gz
+out/<market>/<session-date>/bars[-s1of2].csv.gz
 symbol,ts_epoch,ts_utc_iso,ts_kst,open,high,low,close,volume
 KRW-BTC,1796555700,2026-12-06T11:15:00,2026-12-06T20:15:00,62000000,62020000,62000000,62010000,12.34
 ```
 
 - `session-date`: 업비트·한국 = KST 날짜, 미국 = `America/New_York` 날짜
 - 부분봉(초≠0)은 분 시작으로 내리고, 아직 확정되지 않은 현재 봉은 버린다(로컬 수집기와 동일 규칙)
+- `--shard i/n` 으로 나눠 받으면 파일명이 `bars-s1of2.csv.gz` 처럼 붙는다(덮어쓰지 않음)
 
 ## 로컬로 가져오기
 
 ```bash
 # 1) 하루치 릴리스 자산 내려받기
-gh release download backup-2026-12-05 -R mju1417-max/market-dashboard -D backup-2026-12-05
+gh release download backup-2026-12-04 -R mju1417-max/market-dashboard -D backup-2026-12-05
 
 # 2) 기존 SQLite에 병합 (같은 봉은 덮어쓰지 않는다 — 로컬 원본 우선)
-python3 scripts/import_backup.py --market upbit --db state/upbit_1m.db --src backup-2026-12-05/upbit.tar.gz
-python3 scripts/import_backup.py --market kr    --db state/kr_1m.db    --src backup-2026-12-05/kr.tar.gz
-python3 scripts/import_backup.py --market us    --db state/us_1m.db    --src backup-2026-12-05/us.tar.gz
+python3 scripts/import_backup.py --market upbit --db state/upbit_1m.db --src backup-2026-12-04/upbit.tar.gz
+python3 scripts/import_backup.py --market kr    --db state/kr_1m.db    --src backup-2026-12-04/kr.tar.gz
+python3 scripts/import_backup.py --market us    --db state/us_1m.db    --src backup-2026-12-04/us.tar.gz
 
 # 쓰기 없이 몇 행이 들어갈지만 확인
-python3 scripts/import_backup.py --market kr --db state/kr_1m.db --src backup-2026-12-05/kr.tar.gz --dry-run
+python3 scripts/import_backup.py --market kr --db state/kr_1m.db --src backup-2026-12-04/kr.tar.gz --dry-run
 ```
 
 `import_backup.py` 는 `candles_1m` 만 건드리고 `fetch_log`·`bar_receipts` 는 남긴다(로컬 수집기의
@@ -62,7 +64,8 @@ DB(`ts_utc` INTEGER) 스키마 차이를 자동으로 맞춘다.
 
 - 저장소가 **public** 이므로 표준 러너의 분·아티팩트 저장은 무료다. (private 이었다면 이 구성은
   월 2,000분을 넘는다 — 그 경우 `backup-collect` 주기를 2시간으로 늘리고 유니버스를 200/200 으로 줄일 것.)
-- 회차당 실측: 업비트 304요청(~40초) / 한국 600요청(~2분) / 미국 600요청(~2분). 30분 주기 1회 합계 3분 이내.
+- 실측: 업비트 304마켓 하루치 2샤드 = 66초+59초, 한국 600종목 5일 = 130초, 미국 600종목 5일 = 152초. 30분 주기 회차(창 75분)는 3분 이내.
+- 릴리스는 60일만 남기고 지운다(`--keep-days`). 하루 6~10MB → 60일 약 500MB.
 - 릴리스는 60일만 남기고 지운다(`backup_publish.py --keep-days`).
 
 ## 장애·누락 처리
