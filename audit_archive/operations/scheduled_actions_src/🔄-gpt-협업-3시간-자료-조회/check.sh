@@ -18,7 +18,7 @@ DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
 STATE="$DIR/state"
 [ -d "$STATE" ] || mkdir -p "$STATE" 2>/dev/null
 DRAIN_STATE=<WORKSPACE>/research/.fullauto/state
-python3 <WORKSPACE>/research/fullauto/cli.py probe \
+timeout 40 python3 <WORKSPACE>/research/fullauto/cli.py probe \
   --state "$STATE" \
   --drain-state "$DRAIN_STATE" \
   --baseline-from "$DRAIN_STATE/ledger_cursor.json" \
@@ -27,6 +27,10 @@ python3 <WORKSPACE>/research/fullauto/cli.py probe \
   --self-interval-h 6 \
   --min-new-forward 20
 RC=$?
+if [ "$RC" -eq 124 ]; then
+  echo "probe timeout (40s) deferred to next cycle" >&2
+  RC=1
+fi
 # A141: 감시·보고(0원). 어떤 실패도 위 판정을 덮어쓰지 않는다.
 timeout 10 python3 <WORKSPACE>/research/mars_monitor.py tick --quiet >/dev/null 2>&1 || true
 exit "$RC"

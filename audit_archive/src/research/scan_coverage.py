@@ -249,14 +249,14 @@ def kr_block(cut_hhmm: str, date_str: str, detail: bool = False) -> dict:
         if cut_hhmm < "09:05":
             completed, basis = 0, "preopen(세션 전)"
         else:
-            # ①봉 보유: 종목별 MAX(ts_utc) >= 세션 시작 — PK(symbol, ts_utc) 인덱스만 타서 정확·저렴(3.5초)
+            # ①봉 보유: ix_candles_1m_ts 인덱스를 탄 범위 COUNT(DISTINCT symbol) (~1초)
             con = ro(db)
             try:
-                keys = [x for (x,) in con.execute("SELECT symbol FROM fetch_log")]
                 _hi = kst_epoch(date_str, cut_hhmm) + 60
-                completed = with_deadline(con, 25.0, lambda: count_keys_with_bar_in_window(
-                    con, "symbol", keys, sess_open, _hi))
-                basis = "bars_in_session(window_probe)"
+                completed = with_deadline(con, 10.0, lambda: con.execute(
+                    "SELECT COUNT(DISTINCT symbol) FROM candles_1m WHERE ts_utc>=? AND ts_utc<?",
+                    (sess_open, _hi)).fetchone()[0])
+                basis = "bars_in_session(candles_1m_idx)"
             except sqlite3.Error as exc:
                 completed = visited_session
                 basis = "visited_session(fetch_log fallback:%s)" % type(exc).__name__

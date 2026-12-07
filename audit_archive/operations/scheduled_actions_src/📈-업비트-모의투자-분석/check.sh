@@ -838,7 +838,7 @@ MICRO_INFO="skip"
 #   수집 직후 경과가 34~36초인데, 50 기준이면 허용이 14~16초로 떨어져 **매 회차 호가만** 받게 된다
 #   (P99/P100 체결강도가 끊긴다 — 18:33 회차 실측 tk0/100). 54 기준이면 35초에서도 19초가 남아
 #   호가+체결(15~16초)을 유지하고, 총 소요는 35 + 17 + 복제/TG ≈ 53초로 60초 상한에 7초 여유다.
-MICRO_ALLOW=$(( 54 - PH_COLLECT ))
+MICRO_ALLOW=$(( 51 - PH_COLLECT ))
 if [ -f "$CHECK_DIR/state/pending_report.json" ]; then
     MICRO_ALLOW=$(( 48 - PH_COLLECT ))
 fi
@@ -1048,7 +1048,7 @@ printf '%s\t%s\t%ss\tsched_delay=%ss\tcollect=%s@end%ss\tleft=%s\tmicro=%s\tph=c
 # A158(1): 백그라운드 anchor 가 스크립트 종료와 함께 끊기지 않도록 **남은 시간 안에서** 기다린다.
 #   상한 58초 − 현재 경과, 최대 6초(2초 간격 3회). 마이크로 수집과 병행하므로 보통 이미 끝나 있다.
 if [ -n "${ANCHOR_PID:-}" ] && kill -0 "$ANCHOR_PID" 2>/dev/null; then
-    _rem=$(( 58 - ${CHECK_HB_ELAPSED:-0} ))
+    _rem=$(( 54 - ${CHECK_HB_ELAPSED:-0} ))
     if [ "$_rem" -gt 6 ]; then _rem=6; fi
     if [ "$_rem" -lt 0 ]; then _rem=0; fi
     _aw=0

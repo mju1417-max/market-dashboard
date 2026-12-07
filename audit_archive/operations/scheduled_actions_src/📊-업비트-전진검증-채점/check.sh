@@ -97,8 +97,8 @@ SCAN_MTIME=$(stat -c %Y "$SCAN_OUT" 2>/dev/null || echo 0)
 SCAN_AGE=$(( $(date +%s 2>/dev/null || echo 0) - SCAN_MTIME ))
 if [ ! -f "$SCAN_OUT" ] || [ "$SCAN_AGE" -ge "$SCAN_TTL" ]; then
     ELAPSED_SCAN=$(( $(date +%s 2>/dev/null || echo 0) - T0 ))
-    if [ "$ELAPSED_SCAN" -lt 30 ]; then
-        timeout 20 python3 "$CHECK_DIR/../../research/scan_coverage.py" --light \
+    if [ "$ELAPSED_SCAN" -lt 26 ]; then
+        timeout 18 python3 "$CHECK_DIR/../../research/scan_coverage.py" --light \
             --out "$SCAN_OUT" --quiet >> "$SCAN_LOG" 2>&1
         SCAN_RC=$?
         if [ "$SCAN_RC" -eq 0 ]; then SCAN_REFRESHED=1; fi
@@ -149,8 +149,8 @@ if [ -f "$DASH_STREAK_FILE" ]; then DASH_STREAK=$(cat "$DASH_STREAK_FILE" 2>/dev
 case "$DASH_STREAK" in ''|*[!0-9]*) DASH_STREAK=0 ;; esac
 DASH_RC=0
 DASH_SKIP=0
-if [ "$ELAPSED_BEFORE_DASH" -lt 45 ]; then
-    DASH_BUDGET=$((57 - ELAPSED_BEFORE_DASH))
+if [ "$ELAPSED_BEFORE_DASH" -lt 38 ]; then
+    DASH_BUDGET=$((51 - ELAPSED_BEFORE_DASH))
     if [ "$DASH_BUDGET" -gt 25 ]; then DASH_BUDGET=25; fi
     DASH_STATE_DIR="$FT_STATE" DASH_EXPORT_LOG="$FT_STATE/dashboard_export.log" \
         timeout "$DASH_BUDGET" python3 "$CHECK_DIR/../../research/push_dashboard_api.py" >/dev/null 2>&1
@@ -169,7 +169,7 @@ fi
 #   15분에 1회만(방금 갱신한 회차만) 호출한다 — 내용이 같으면 커밋하지 않는다(`scan_cov_unchanged`).
 #   실패는 `|| true` 로 삼킨다(다음 TTL 회차에 다시 시도). 예산: API GET+PUT 1회, timeout 8.
 ELAPSED_BEFORE_SCAN_PUSH=$(( $(date +%s 2>/dev/null || echo 0) - T0 ))
-if [ "$SCAN_REFRESHED" -eq 1 ] && [ "$ELAPSED_BEFORE_SCAN_PUSH" -lt 50 ]; then
+if [ "$SCAN_REFRESHED" -eq 1 ] && [ "$ELAPSED_BEFORE_SCAN_PUSH" -lt 44 ]; then
     timeout 8 python3 "$CHECK_DIR/../../research/push_scan_coverage_api.py" \
         --state-dir "$FT_STATE" >> "$SCAN_LOG" 2>&1 || true
 fi

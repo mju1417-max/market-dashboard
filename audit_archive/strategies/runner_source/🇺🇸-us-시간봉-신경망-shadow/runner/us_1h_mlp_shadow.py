@@ -82,11 +82,11 @@ LOOKBACK_DAYS = 240
 MATURITY_CLOSED = 25
 MATURITY_DAYS = 21
 LATE_HOURS = 3.0            # 진입봉이 이보다 오래전이면 소급 진입하지 않는다
-FETCH_BATCH = 100
+FETCH_BATCH = 50
 FETCH_MAX_BATCHES = 2
-FETCH_BUDGET_S = 20.0
+FETCH_BUDGET_S = 15.0
 PASS_GAP_S = 420            # 같은 봉 키 2~3패스 간격(초)
-DEEP_PERIOD = "6mo"         # 하루 1회 깊은 수집 — overlay 가 520봉 창을 통째로 덮게 한다
+DEEP_PERIOD = "5d"          # overlay.db에 6개월 이력이 이미 누적돼 있으므로 5d 증분으로 타임아웃 방지
 
 
 # ------------------------------------------------------------------ 시간

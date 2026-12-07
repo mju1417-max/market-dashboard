@@ -911,6 +911,23 @@ def rotate(db, market="UP", budget=30.0, source_db=None, force_cycle=False, quie
     def _remaining():
         return hard_deadline - time.monotonic()
 
+    # A183(2026-12-07): 단계 진행을 **회차 원장에 즉시** 남긴다.
+    #   증상: 12-07 06:38 감시자(timeout_guard)가 끊은 회차는 rotation_runs.stages_json='[]',
+    #   run_key/tested=NULL 로 남아 **무엇이 시간을 썼는지 사후에 알 수 없었다**("invisible round").
+    #   이제 단계가 끝날 때마다 stages_json 을 커밋하므로 강제중단에도 증거가 남는다.
+    persist = {"c": None, "rid": None}
+
+    def _flush_progress():
+        cc, rr = persist.get("c"), persist.get("rid")
+        if cc is None or not rr:
+            return
+        try:
+            cc.execute("update rotation_runs set stages_json=? where rotation_id=?",
+                       (json.dumps(_sane(stage_log), ensure_ascii=False), rr))
+            cc.commit()
+        except Exception:
+            pass
+
     def _stage(name, status, t_start, budget_s, **kw):
         el = kw.pop("_elapsed", None)
         rec = dict(name=name, status=status, budget_s=round(float(budget_s), 2),
@@ -918,6 +935,7 @@ def rotate(db, market="UP", budget=30.0, source_db=None, force_cycle=False, quie
         for k, v in kw.items():
             rec[k] = round(v, 3) if isinstance(v, float) else v
         stage_log.append(rec)
+        _flush_progress()
         return rec
     # P0-3: 같은 원장에 두 회차가 겹치면 서로의 쓰기 락을 15~30초 기다린다(그 자체가 실패 원인).
     # 비차단 파일 락으로 직렬화하고, 이미 돌고 있으면 이번 회차는 조용히 넘긴다(다음 30분 회차가 한다).
@@ -1016,6 +1034,7 @@ def rotate(db, market="UP", budget=30.0, source_db=None, force_cycle=False, quie
         raise
     out = dict(rotation_id=rid, market=code, prev_gen=prev_gen, status="running",
                run_origin=run_origin, origin_evidence=origin_evidence)
+    persist["c"], persist["rid"] = c, rid
     # ── 이전 회차 체크포인트 — 미완료 단계(deferred)가 있으면 이번 회차가 **이어서** 한다.
     #  41차: 마지막 회차만 보지 않고 pending 목록(회차를 건너 보존)과 원장 스캔을 함께 본다.
     prev_ck = load_checkpoint(state_dir, code) if state_dir else None
@@ -1061,8 +1080,19 @@ def rotate(db, market="UP", budget=30.0, source_db=None, force_cycle=False, quie
                      ("status", "new_rows", "panel_total", "tested", "passed", "rejected",
                       "frozen", "run_key", "data_sig", "panel_gen", "split", "cycle_due",
                       "sec", "sec_ingest", "sec_eval", "ingest_done", "note",
-                      "budget_skipped_eval", "eval_needed", "eval_gate", "prior_status_of_run_key")}
+                      "budget_skipped_eval", "eval_needed", "eval_gate", "prior_status_of_run_key",
+                      "resumed_eval", "eval_phase_saved", "eval_attempts")}
     out["engine_status"] = eng.get("status")
+    # A183: 엔진 결과를 회차 원장에 **즉시** 커밋한다(감시자가 끊어도 run_key·tested·단계가 남는다).
+    try:
+        c.execute("update rotation_runs set run_key=?, data_sig=?, tested=?, passed=?, rejected=?,"
+                  " stages_json=?, sec=? where rotation_id=?",
+                  (eng.get("run_key"), eng.get("data_sig"), eng.get("tested"), eng.get("passed"),
+                   eng.get("rejected"), json.dumps(_sane(stage_log), ensure_ascii=False),
+                   round(time.monotonic() - t0, 2), rid))
+        c.commit()
+    except sqlite3.Error:
+        pass
 
     status = str(eng.get("status") or "error")
     # 94차 #20171 2항: `budget_stop` 은 **재평가가 필요한데 예산이 모자란** 회차만 가리킨다.
@@ -1670,18 +1700,28 @@ def _emergency_finish(ctx):
 
     94차 #20171 2항 보완: 예전에는 이 경로가 체크포인트의 `run_key`·`input_snapshot_id`·`engine` 을
     **None/빈 값으로 덮어써** 다음 회차가 무엇을 이어할지 몰랐다(12:08 실측: def=[5,6,7,8], run_key=null).
-    이제는 ① 원장의 진행 중 행에서 run_key 를, ② 파일 체크포인트에서 엔진 요약·pending 을 읽어
-    보존하고, `stop_reason=timeout_guard` 로 사유를 분리한다(no_new_data 와 섮이지 않게).
+
+    A183(2026-12-07) 보완 — 12-07 06:38 실측 결함 세 가지:
+      ① 회차 원장의 `run_key`·`tested`·`stages_json` 이 마지막 UPDATE 에서만 쓰여 감시자 시점에는 NULL/`[]`
+         ⇒ 무엇이 시간을 썼는지·무엇을 이어할지 **사후에도 알 수 없었다**(invisible round).
+         → 이제 rotate 가 단계·엔진 결과를 즉시 커밋하므로 감시자는 그 값을 그대로 읽는다.
+      ② `deferred_steps` 를 **[5,6,7,8] 로 고정**해, 엔진이 `no_new_data`(정상 대기)로 끝난 회차도
+         "할 일이 남았다"고 잘못 적었다(다음 회차가 쓸데없는 재개를 시도).
+         → 이제 실제 `rotation_steps` 를 읽어 **끝나지 않은 단계만** 적는다(없으면 `[]`).
+      ③ 재평가 대기가 원장(`research_meta.ar_eval_phase`)에 있는지는 보지 않고 추정만 했다.
+         → 이제 원자 체크포인트를 직접 읽어 `eval_pending`·`stop_reason` 을 분리한다.
     """
     out = dict(market=ctx.get("market"), status="budget_stop", run_status="partial",
                engine_status="budget_stop", checkpoint_status="partial_checkpoint",
-               deferred_steps=[5, 6, 7, 8], rotation_id=None, stop_reason="timeout_guard",
+               deferred_steps=[], rotation_id=None, stop_reason="timeout_guard",
                run_origin=ctx.get("run_origin"), origin_evidence=ctx.get("origin_evidence"),
                error="timeout_guard", guarded=True,
                note=("하드 마감(예산+%.1fs) 도달 — 셸 timeout 으로 SIGKILL 되기 전에 JSON 을 남겼다. "
                      "미수행 단계는 다음 회차가 체크포인트/원장에서 이어한다."
                      % float(ctx.get("guard_s") or 0.0)))
     carry = {}
+    steps = {}
+    phase = None
     try:
         c = sqlite3.connect(str(ctx.get("db")), timeout=0.5)
         try:
@@ -1699,19 +1739,56 @@ def _emergency_finish(ctx):
                     stg = []
                 # 이번 회차에 실제로 무엇을 했는지(단계 요약)를 남긴다 — run_key 가 비어 있어도 흔적은 보존.
                 carry["stages"] = stg if isinstance(stg, list) else []
-                c.execute("update rotation_runs set status='budget_stop', finished_at=?, run_status='partial',"
-                          " checkpoint_status='partial_checkpoint', deferred_steps=?, note=?, guarded=1"
-                          " where rotation_id=?",
-                          (now_s(), json.dumps([5, 6, 7, 8]), out["note"], row[0]))
-                c.commit()
+                try:
+                    steps = dict(c.execute("select step_no,status from rotation_steps"
+                                           " where rotation_id=?", (row[0],)).fetchall())
+                except sqlite3.Error:
+                    steps = {}
+            # A183: 재평가 대기 상태는 원장의 원자 체크포인트가 진실이다.
+            try:
+                v = c.execute("select value from research_meta where market=? and key=?",
+                              (ctx.get("market"), "ar_eval_phase")).fetchone()
+                phase = json.loads(v[0]) if (v and v[0]) else None
+            except Exception:
+                phase = None
+            if not row and phase:
+                carry = dict(run_key=phase.get("data_sig"), data_sig=phase.get("data_sig"),
+                             tested=phase.get("tested"), passed=phase.get("passed"),
+                             input_snapshot_id=phase.get("input_snapshot_id"), stages=[])
         finally:
             c.close()
     except Exception as exc:
         out["ledger_error"] = "%s: %s" % (type(exc).__name__, str(exc)[:120])
+    done_states = ("ok", "skipped", "skipped_no_new_data")
+    eval_pending = bool(phase and phase.get("data_sig") and
+                        phase.get("data_sig") in (carry.get("run_key"), None))
+    deferred = [n for n in (4, 5, 6, 7, 8) if steps.get(n) not in done_states]
+    if eval_pending and 4 not in deferred:
+        deferred.insert(0, 4)
+    if not steps and not phase and not carry.get("tested"):
+        # 단계 기록조차 없고 평가 대기도 없다 → 연결·보존 단계에서 끊겼다. 다음 회차의 정상 경로가 처리한다.
+        deferred = []
+    out["deferred_steps"] = deferred
+    out["eval_pending"] = eval_pending
+    out["stop_reason"] = ("timeout_guard_eval_pending" if eval_pending else "timeout_guard")
     if carry.get("run_key"):
         out["run_key"] = carry["run_key"]
         out["data_sig"] = carry.get("data_sig")
         out["input_snapshot_id"] = carry.get("input_snapshot_id")
+    try:
+        c2 = sqlite3.connect(str(ctx.get("db")), timeout=0.5)
+        try:
+            c2.execute("pragma busy_timeout=500")
+            if out.get("rotation_id"):
+                c2.execute("update rotation_runs set status='budget_stop', finished_at=?, run_status='partial',"
+                           " checkpoint_status='partial_checkpoint', deferred_steps=?, note=?, guarded=1"
+                           " where rotation_id=?",
+                           (now_s(), json.dumps(deferred), out["note"], out["rotation_id"]))
+                c2.commit()
+        finally:
+            c2.close()
+    except Exception:
+        pass
     try:
         if ctx.get("state_dir"):
             prev = load_checkpoint(ctx["state_dir"], ctx.get("market")) or {}
@@ -1720,7 +1797,7 @@ def _emergency_finish(ctx):
             for k_ in ("run_key", "data_sig", "tested", "passed"):
                 if carry.get(k_) not in (None, [], {}):
                     eng_keep[k_] = carry[k_]
-            # 진행 중 행에서 못 얻었으면(감시자가 서명 계산 전에 끊은 경우) 직전 체크포인트의
+            # 진행 중 행에서 못 얻었으면(감시자가 서명 계산 전에 끊긴 경우) 직전 체크포인트의
             #   run_key 를 그대로 둔다 — 예전에는 None 으로 덮어 재개 실마리가 사라졌다.
             rk = carry.get("run_key") or prev.get("run_key") or prev_engine.get("run_key")
             rk_src = ("running_row" if carry.get("run_key") else
@@ -1729,24 +1806,22 @@ def _emergency_finish(ctx):
                 out["run_key"] = rk
                 out["run_key_source"] = rk_src
             snap = carry.get("input_snapshot_id") or prev.get("input_snapshot_id")
-            # 평가가 아직 안 끝난 채 끊겼으면 **4단계(평가)도 미완료**다 — 체크포인트에 그대로 남긴다.
-            eval_pending = bool((carry.get("run_key") and not carry.get("tested")) or prev.get("eval_pending"))
-            deferred = ([4, 5, 6, 7, 8] if eval_pending else [5, 6, 7, 8])
-            out["deferred_steps"] = deferred
-            out["eval_pending"] = eval_pending
+            stage_out = list(carry.get("stages") or [])
+            stage_out.append(dict(name="timeout_guard", status="deferred",
+                                  budget_s=ctx.get("guard_s"), elapsed_s=ctx.get("guard_s"),
+                                  deferred_steps=deferred, eval_pending=eval_pending))
             save_checkpoint(ctx["state_dir"], dict(
                 market=ctx.get("market"), rotation_id=out.get("rotation_id"), at=now_s(),
                 checkpoint_status="partial_checkpoint", status="budget_stop", run_status="partial",
                 deferred_steps=deferred,
-                stop_reason="timeout_guard", eval_pending=eval_pending,
+                stop_reason=out["stop_reason"], eval_pending=eval_pending,
                 run_key=rk, run_key_source=rk_src, input_snapshot_id=snap,
                 data_cutoff=prev.get("data_cutoff"),
                 resume_decision=dict(decision="timeout_guard",
                                      note="체크포인트의 run_key·엔진 요약은 보존된다(덮어쓰지 않음)"),
                 run_origin=ctx.get("run_origin"), origin_evidence=ctx.get("origin_evidence"),
                 engine=eng_keep, sec=ctx.get("guard_s"), total_budget_s=ctx.get("budget_s"),
-                stages=[dict(name="timeout_guard", status="deferred",
-                             budget_s=ctx.get("guard_s"), elapsed_s=ctx.get("guard_s"))]))
+                stages=stage_out))
     except Exception:
         pass
     try:

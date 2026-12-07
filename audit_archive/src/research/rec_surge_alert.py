@@ -879,6 +879,45 @@ def _bar_cursor_set(con, market, ts, note=""):
         pass
 
 
+def _market_freshness(con):
+    """시장 전체 최신 봉 시각(epoch)과 그 증거 출처 — fetch_log ∪ bar_receipts.
+
+    fetch_log 는 수집기 *장부*라 마지막 flush 가 유실되면 낡는다(A195 10:30:30 동결 실측).
+    bar_receipts.received_at/bar_ts 는 봉을 실제로 받은 기록이므로, 경로가 다른 두 테이블 중
+    더 새로운 쪽을 채택하고 어느 쪽을 썼는지 info 에 남긴다. 미래 시각으로 보정하지 않는다.
+    """
+    newest, src, ev = None, None, {}
+    lk = None
+    for q in ("SELECT MAX(latest_kst) FROM fetch_log", "SELECT MAX(last_fetched_at) FROM fetch_log"):
+        try:
+            lk = con.execute(q).fetchone()[0]
+            if lk:
+                break
+        except sqlite3.Error:
+            lk = None
+    if lk:
+        try:
+            ev["fetch_log"] = int(datetime.fromisoformat(str(lk)[:19]).replace(tzinfo=KST).timestamp())
+        except ValueError:
+            ev["fetch_log"] = None
+        if ev["fetch_log"]:
+            newest, src = ev["fetch_log"], "fetch_log"
+    try:
+        # bar_receipts 에는 bar_ts 단독 인덱스가 없다(MAX(bar_ts) 전수 스캔은 이 DB 에서 >3초).
+        #   received_at 인덱스로 최근 수신 64건만 읽어 그중 최신 봉 시각을 쓴다(실측 ms 단위).
+        rows = con.execute("SELECT bar_ts FROM bar_receipts ORDER BY received_at DESC LIMIT 64").fetchall()
+        rb = max((int(r[0]) for r in rows if r[0] is not None), default=None)
+    except (sqlite3.Error, ValueError):
+        rb = None
+    if rb:
+        ev["bar_receipts"] = int(rb)
+        if newest is None or int(rb) > newest:
+            newest, src = int(rb), "bar_receipts"
+    ev["selected"] = newest
+    ev["source"] = src
+    return newest, src, ev
+
+
 def scan_bars_direct(market, *, since_ep, now, cfg=None, until_ep=None, max_age_sec=None,
                      verbose=False, _retry_left=None):
     """1분봉 DB(읽기 전용)에서 **최근 마감 봉 기준 5분 +5%** 사건을 직접 찾는다.
@@ -922,23 +961,17 @@ def scan_bars_direct(market, *, since_ep, now, cfg=None, until_ep=None, max_age_
         except Exception:                           # noqa: BLE001 — 미지원 버전은 시간 검사만
             pass
         # 시장 전체의 최신 봉이 내 창보다 오래됐으면(휴장·주말) 질의를 열지 않는다.
-        lk = None
-        for q in ("SELECT MAX(latest_kst) FROM fetch_log", "SELECT MAX(last_fetched_at) FROM fetch_log"):
-            try:
-                lk = con.execute(q).fetchone()[0]
-                if lk:
-                    break
-            except sqlite3.Error:
-                lk = None
-        if lk:
-            try:
-                newest = int(datetime.fromisoformat(str(lk)[:19]).replace(tzinfo=KST).timestamp())
-            except ValueError:
-                newest = None
-            if newest and newest < int(since_ep):
-                info["skipped"] = "market_data_stale"
-                info["elapsed_ms"] = int((time.monotonic() - t0) * 1000)
-                return [], info
+        #  A195(2026-12-07): 신선도 증거를 fetch_log(수집기 장부) 한 곳에만 두지 않는다.
+        #   수집기가 flush 를 잃으면 장부만 낡고 실제 봉·수신기록은 최신인 상태가 된다(실측 10:30 동결).
+        #   → fetch_log 의 *봉 시각*과 bar_receipts 의 *실제 수신 봉 시각*(bar_ts) 중 더 새로운 쪽을 쓴다.
+        #     둘 다 DB 에 이미 기록된 사실이며, 현재 시각으로 덮어쓰지 않는다(위조 금지).
+        newest, fresh_src, fresh_ev = _market_freshness(con)
+        info["freshness_evidence"] = fresh_ev
+        info["freshness_source"] = fresh_src
+        if newest and newest < int(since_ep):
+            info["skipped"] = "market_data_stale"
+            info["elapsed_ms"] = int((time.monotonic() - t0) * 1000)
+            return [], info
         cols = {r[1] for r in con.execute("PRAGMA table_info(candles_1m)")}
         has_turnover = "trade_price" in cols
         low = int(since_ep) - window - tol - 60

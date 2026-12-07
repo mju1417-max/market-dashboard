@@ -27,8 +27,8 @@ DB_PATH = STATE_DIR / "kr_1m.db"
 # 94차(2026-11-27): Yahoo 404 격리 목록 — 상장폐지·티커변경 종목을 매 회차 재시도하지 않는다.
 QUARANTINE_PATH = STATE_DIR / "yahoo_404_quarantine.json"
 
-TIME_BUDGET_SEC = 42.0          # Yahoo 1분봉 순환 수집(네이버 실시간 보강분은 별도) — check 전체 60초 안에서
-HARD_STOP_SEC = 50.0            # 방어선: 예산을 나중에 올리더라도 이 시각 뒤에는 새 종목을 시작하지 않는다
+TIME_BUDGET_SEC = 34.0          # Yahoo 1분봉 순환 수집(네이버 실시간 보강분은 별도) — 후처리·텔레그램 포함 check 전체 60초 여유 확보
+HARD_STOP_SEC = 40.0            # 방어선: 예산을 나중에 올리더라도 이 시각 뒤에는 새 종목을 시작하지 않는다
 CURSOR_FLUSH_SEC = 3.0          # 회차가 상한(60초)에 잘려도 처리 위치를 잃지 않게 부분 저장하는 주기
 NAVER_TURNOVER_N = 110           # 네이버 실시간 분봉 보강: 거래대금 상위(나머지 자리를 채운다)
 NAVER_MOVER_N = 35               # 네이버 실시간 분봉 보강: 상승률 상위(자리를 미리 떼어 둔다)
@@ -459,8 +459,8 @@ try:
     # 2026-11-24 82차 트랙A: 장중 연구·검증 스크립트가 같은 DB를 길게 읽으면(SQLite rollback journal은
     # 읽는 트랜잭션이 쓰기를 막는다) 이 수집기가 5초 기본 대기 후 `database is locked`로 죽었다
     # (09:59·10:02·10:11 3연속 실패). 쓰기 대기를 30초로 늘려 한 회차 안에서 흡수한다.
-    conn = sqlite3.connect(DB_PATH, timeout=30)
-    conn.execute("PRAGMA busy_timeout=30000")
+    conn = sqlite3.connect(DB_PATH, timeout=5)
+    conn.execute("PRAGMA busy_timeout=5000")
     init_db(conn)
 
     # Track 1.5: 실시간 핫종목 1분봉 보강(네이버) — 지연 없는 봉을 넣어야 신호가 산다.
@@ -754,13 +754,13 @@ try:
                     p1 = max(int(last_bar) - 120, now_utc_ts - YAHOO_GAP_FULL_SEC)
                     ydata = fetch_json(
                         "https://query1.finance.yahoo.com/v8/finance/chart/%s"
-                        "?interval=1m&period1=%d&period2=%d" % (ysym, p1, now_utc_ts))
+                        "?interval=1m&period1=%d&period2=%d" % (ysym, p1, now_utc_ts), timeout=5)
                     yahoo_requests += 1
                     yahoo_window += 1
                 else:
                     ydata = fetch_json(
                         "https://query1.finance.yahoo.com/v8/finance/chart/%s"
-                        "?range=%s&interval=1m" % (ysym, YAHOO_FALLBACK_RANGE))
+                        "?range=%s&interval=1m" % (ysym, YAHOO_FALLBACK_RANGE), timeout=5)
                     yahoo_requests += 1
                     yahoo_full += 1
                 rows = parse_yahoo_rows(ysym, ydata)
@@ -768,7 +768,7 @@ try:
                 if not rows and windowed and behind > 600:
                     ydata = fetch_json(
                         "https://query1.finance.yahoo.com/v8/finance/chart/%s"
-                        "?range=%s&interval=1m" % (ysym, YAHOO_FALLBACK_RANGE))
+                        "?range=%s&interval=1m" % (ysym, YAHOO_FALLBACK_RANGE), timeout=5)
                     yahoo_requests += 1
                     rows = parse_yahoo_rows(ysym, ydata)
                 if yahoo_pause > 0.12:
@@ -1128,11 +1128,11 @@ fi
 # (대시보드 push는 업비트 check.sh가 5분마다 전 시장을 한 번에 올린다 — 중복 커밋 방지)
 TG_RC=9
 if [ -f "$CHECK_DIR/state/pending_report.json" ]; then
-    python3 "$CHECK_DIR/../../research/telegram_reporter.py" --market kr \
+    timeout 8 python3 "$CHECK_DIR/../../research/telegram_reporter.py" --market kr \
         --state-dir "$CHECK_DIR/state" --daily-direct --delete-on-success >/dev/null 2>&1
     TG_RC=$?
 elif [ "$CHECK_RC" -eq 1 ]; then
-    python3 "$CHECK_DIR/../../research/telegram_reporter.py" --market kr \
+    timeout 8 python3 "$CHECK_DIR/../../research/telegram_reporter.py" --market kr \
         --events-only --state-dir "$CHECK_DIR/state" >/dev/null 2>&1
     TG_RC=$?
 fi

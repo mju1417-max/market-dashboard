@@ -99,6 +99,104 @@ MIN_EVAL_SEC = float(os.environ.get("AR_MIN_EVAL_SEC") or 27.0)
 #   회차 가드(예산+1.2초)에 SIGKILL 됐다(08:09 실측 55초 timeout_guard). 모자라면 시작하지 않고
 #   budget_stop으로 남겨 다음 평가 우선 회차(46초)가 이어한다. 원복: AR_MIN_EVAL_SEC=6
 
+# ── A183(2026-12-07): 데이터 적재와 평가 단계의 **분리·재개** ────────────────────────────
+#   증상(실측): 12-07 05:12 UP 국면이 굴러 dev_end 2026-12-05 로 바뀌자 재평가가 필요해졌는데,
+#     유지보수 회차의 엔진 예산이 26초로 MIN_EVAL_SEC(27초)보다 작아 **272 격자를 시작조차 못 했다**.
+#     그래서 06:38 회차도 budget_stop 이었고, 실제 새 평가는 12-06 01:22 이후 0건이었다.
+#     격자 평가는 후보 1건마다 candidate_trials 에 커밋되므로 회차를 넘겨 이어할 수 있는데,
+#     "어느 회차도 시작하지 않음" 때문에 진행이 0이었다(재개 실마리는 체크포인트에 남았지만
+#     감시자가 run_key 를 비워 덮어써 다음 회차가 무엇을 이어할지도 몰랐다).
+#   수리: ① 재평가 대기 상태를 원장(research_meta.ar_eval_phase)에 **원자적으로** 남긴다.
+#         ② 다음 회차는 적재를 건너뛰고 **평가만** 먼저 한다(eval-first resume) — 회차 예산 전부를 평가에 쓴다.
+#         ③ 예산 게이트는 고정 27초가 아니라 **실측 평가 소요**(research_meta.ar_eval_sec_est)를 쓴다.
+EVAL_PHASE_KEY = "ar_eval_phase"
+EVAL_SEC_EST_KEY = "ar_eval_sec_est"
+EVAL_RESUME_MIN_SEC = float(os.environ.get("AR_EVAL_RESUME_MIN_SEC") or 15.0)
+EVAL_SEC_EST_DEFAULT = 20.0
+
+
+def read_eval_phase(c, code):
+    """이 시장에 남아 있는 '평가 대기' 원자 체크포인트(없으면 None)."""
+    try:
+        raw = meta_get(c, code, EVAL_PHASE_KEY)
+        d = json.loads(raw) if raw else None
+        return d if isinstance(d, dict) and d.get("data_sig") else None
+    except Exception:
+        return None
+
+
+def write_eval_phase(c, code, rec):
+    """평가 대기 상태를 원장에 남긴다. 한 행 update+commit 이라 **원자적**이고, 회차가 SIGKILL 돼도 남는다."""
+    try:
+        rec = dict(rec)
+        rec.setdefault("at", now_s())
+        rec["market"] = code
+        meta_set(c, code, EVAL_PHASE_KEY, json.dumps(_json_sane(rec), ensure_ascii=False))
+        c.commit()
+        return True
+    except Exception:
+        return False
+
+
+def clear_eval_phase(c, code, reason=None):
+    """평가가 끝났거나(또는 무효화됐으면) 대기 표시를 지운다. 지운 사유는 meta 에 남긴다."""
+    try:
+        c.execute("delete from research_meta where market=? and key=?", (code, EVAL_PHASE_KEY))
+        if reason:
+            meta_set(c, code, EVAL_PHASE_KEY + "_last_clear", json.dumps(
+                dict(reason=reason, at=now_s()), ensure_ascii=False))
+        c.commit()
+        return True
+    except Exception:
+        return False
+
+
+def eval_need_sec(c, code):
+    """이 시장의 272 격자 평가에 필요한 시간 추정 — 최근 완료 평가 실측의 1.15배 + 2초(하한/상한 클램프).
+
+    고정 27초 게이트는 26초 예산 회차에서 평가를 영원히 시작하지 못하게 했다. 실측치를 쓰면
+    예산 26초 회차에서도 시작할 수 있고, 모자라면 search() 가 후보 단위로 끊어 다음 회차가 잇는다.
+    """
+    try:
+        est = float(meta_get(c, code, EVAL_SEC_EST_KEY) or EVAL_SEC_EST_DEFAULT)
+    except Exception:
+        est = EVAL_SEC_EST_DEFAULT
+    return round(max(EVAL_RESUME_MIN_SEC, min(MIN_EVAL_SEC, est * 1.15 + 2.0)), 2)
+
+
+def eval_start_threshold(c, code, budget):
+    """이 회차에서 평가를 **시작해도 되는** 최소 잔여 시간.
+
+    고정 MIN_EVAL_SEC(27초)는 26초 예산 회차에서 영원히 시작하지 못하게 했다(06:38 실측).
+    실측 추정치(need)를 쓰되 회차 예산의 65% 를 넘지 않게 캡을 둔다 — 그래야 26초 회차에서도
+    평가가 시작되고, 중간에 끊겨도 candidate_trials 커서로 다음 회차가 잇는다.
+    """
+    need = eval_need_sec(c, code)
+    return round(max(EVAL_RESUME_MIN_SEC, min(need, max(EVAL_RESUME_MIN_SEC, float(budget) * 0.65))), 2)
+
+
+def _json_sane(d):
+    """JSON 직렬화 불가 값을 문자열로 낮춘다(원장 기록용)."""
+    out = {}
+    for k, v in (d or {}).items():
+        if isinstance(v, (str, int, float, bool)) or v is None:
+            out[k] = v
+        elif isinstance(v, (list, tuple)):
+            out[k] = [x if isinstance(x, (str, int, float, bool)) or x is None else str(x) for x in v]
+        elif isinstance(v, dict):
+            out[k] = _json_sane(v)
+        else:
+            out[k] = str(v)
+    return out
+
+
+class _PhaseResumeDone(Exception):
+    """eval-first 재개 회차가 끝났다 — 적재 단계를 건너뛰고 run_one 마무리로 간다."""
+
+
+class _BudgetStopOut(Exception):
+    """A183: 예산으로 이번 회차를 정직하게 멈춘다(부분 진행은 이미 원장에 커밋됨)."""
+
 # 검색 게이트(개발기간이 짧으면 표본 상한도 작다 → 일수에 비례해 낮춘다)
 GATE = dict(min_sel=MIN_SEL, min_sel_abs=MIN_SEL_ABS, min_per_day=MIN_PER_DAY,
             prec_edge=MIN_PREC_EDGE, net_edge=MIN_NET_EDGE, alpha=ALPHA,
@@ -1459,55 +1557,129 @@ def binom_p(k, n, p0):
     return min(1.0, max(0.0, math.exp(mx) * acc))
 
 
-def dev_content_hash(c, code, d0, d1):
-    """DEV 패널 **내용** 해시 — 행 수가 같아도 값이 달라지면 달라진다(입력 식별자).
+# ── A183: DEV 내용 해시의 **일 단위 증분** ────────────────────────────────────────────
+#   증상(실측): 12-07 05:12 국면이 굴러 DEV 구간이 바뀌자 `dev_content_hash` 가 새 캐시 키로
+#   DEV 251,384행을 **전부 파이썬으로 가져와** numpy 배열 + sha1 을 만들었다. 격리 사본에서 이 한
+#   단계가 44.1초(찬 캐시)였고, 유지보수 회차 엔진 예산 26초를 혼자 넘겨 감시자가 회차를 끊었다.
+#   캐시는 해시가 **끝난 뒤에만** 저장되므로, 끊긴 회차는 다음 회차에도 같은 44초를 다시 썼다
+#   (06:38 이 그 상태 — run_key·stages 조차 남지 않은 'invisible round'의 정체).
+#   수리: 해시를 (시장, 날) 단위 digest 로 나눠 계산하고 **날마다 커밋**한다. 다음 회차는 끝난 날을
+#   건너뛰고 남은 날만 계산한다(증분 cursor). 값 변화 감지는 날별 지문(fp)으로 유지한다.
+DEVHASH_SCHEMA = """
+CREATE TABLE IF NOT EXISTS dev_day_hash(
+  market        TEXT NOT NULL,
+  day_i         INTEGER NOT NULL,
+  panel_version TEXT NOT NULL,
+  day           TEXT,
+  n_rows        INTEGER,
+  fp            TEXT,             -- 그 날의 SQL 지문(행수·합계) — 값 변화 감지
+  content       TEXT,             -- 그 날 행 내용 sha1(정렬 고정)
+  symbols_json  TEXT,             -- 그 날 종목 목록(합집합으로 전체 symbols 계산)
+  n_symbols     INTEGER,
+  computed_at   TEXT,
+  PRIMARY KEY(market, day_i, panel_version)
+)
+"""
 
-    대상: DEV 구간의 라벨 확정 행(lab>=0) 전체 — 종목·시각·특징18·라벨·비용후순익.
-    정렬을 고정(order by bar_ts, symbol)해 같은 내용이면 항상 같은 해시가 나온다.
 
-    40차 P0-1: 이 해시가 110k행에서 8초 걸려 회차 예산을 먹었다. 이제 **SQL 지문**
-    (행수·최대/합계 시각·라벨·특징 합계)을 먼저 계산해 같은 지문이면 이전 해시를 재사용한다.
-    지문이 달라지만(새 행·값 변화) 전체 해시를 다시 계산한다 — 입력 식별자는 그대로 유지된다.
-    """
-    cols = ",".join(f"f{i}" for i in range(FEAT_COLS))
-    sums = ", ".join(f"coalesce(round(sum(f{i}),3),0)" for i in range(FEAT_COLS))
-    fp = c.execute(
-        f"select count(*), coalesce(max(bar_ts),0), coalesce(sum(bar_ts),0), coalesce(sum(lab),0),"
-        f" coalesce(round(sum(net_d0),3),0), {sums} from research_panel"
-        f" where market=? and day_i>=? and day_i<=? and lab>=0", (code, d0, d1)).fetchone()
-    fp_s = "|".join(str(x) for x in fp)
-    cache_key = "dev_hash:%s:%s:%s:%s" % (code, d0, d1, PANEL_VERSION)
-    cached = meta_get(c, code, cache_key)
-    if cached:
-        try:
-            blob = json.loads(cached)
-            if blob.get("fingerprint") == fp_s and blob.get("content"):
-                return dict(n_rows=int(fp[0] or 0), n_symbols=int(blob.get("n_symbols") or 0),
-                            content=blob["content"], symbols=blob.get("symbols"),
-                            cached=True)
-        except Exception:
-            pass
-    rows = c.execute(f"select bar_ts,{cols},lab,net_d0,symbol from research_panel"
-                     f" where market=? and day_i>=? and day_i<=? and lab>=0"
-                     f" order by bar_ts, symbol", (code, d0, d1)).fetchall()
+class DevHashPartial(Exception):
+    """A183: 예산 안에 DEV 전 날짜 해시를 끝내지 못했다 — 끝난 날은 저장됐고 다음 회차가 이어한다."""
+
+    def __init__(self, done, total, sec):
+        super().__init__("dev_hash_partial %d/%d (%.1fs)" % (done, total, sec))
+        self.done = int(done)
+        self.total = int(total)
+        self.sec = float(sec)
+
+
+def _devhash_tables(c):
+    try:
+        c.execute(DEVHASH_SCHEMA)
+        c.commit()
+    except sqlite3.Error:
+        pass
+
+
+def _day_fp(c, code, day_i):
+    sums = ", ".join("coalesce(round(sum(f%d),3),0)" % i for i in range(FEAT_COLS))
+    row = c.execute(
+        "select count(*), coalesce(max(bar_ts),0), coalesce(sum(bar_ts),0), coalesce(sum(lab),0),"
+        " coalesce(round(sum(net_d0),3),0), " + sums + " from research_panel"
+        " where market=? and day_i=? and lab>=0", (code, day_i)).fetchone()
+    return "|".join(str(x) for x in row), int(row[0] or 0)
+
+
+def _day_content(c, code, day_i):
+    cols = ",".join("f%d" % i for i in range(FEAT_COLS))
+    rows = c.execute("select bar_ts," + cols + ",lab,net_d0,symbol from research_panel"
+                     " where market=? and day_i=? and lab>=0 order by bar_ts, symbol",
+                     (code, day_i)).fetchall()
     h = hashlib.sha1()
     syms = set()
     if rows:
-        num = np.array([r[:21] for r in rows], dtype=np.float64)   # bar_ts,f0..f17,lab,net_d0
+        num = np.array([r[:21] for r in rows], dtype=np.float64)
         h.update(num.tobytes())
         syms = {str(r[21]) for r in rows}
         h.update("|".join(str(r[21]) for r in rows).encode())
-    out = dict(n_rows=len(rows), n_symbols=len(syms),
-               content=hashlib.sha1(h.digest()).hexdigest()[:16],
-               symbols=hashlib.sha1(",".join(sorted(syms)).encode()).hexdigest()[:8], cached=False)
-    try:
-        meta_set(c, code, cache_key, json.dumps(dict(fingerprint=fp_s, content=out["content"],
-                                                    n_symbols=out["n_symbols"],
-                                                    symbols=out["symbols"]), ensure_ascii=False))
-        c.commit()      # 캐시가 다음 회차에 실제로 보이도록 즉시 확정(작은 쓰기)
-    except sqlite3.Error:
-        pass
-    return out
+    return (hashlib.sha1(h.digest()).hexdigest()[:16], sorted(syms), len(rows))
+
+
+def dev_content_hash(c, code, d0, d1, deadline=None):
+    """DEV 패널 **내용** 해시 — 행 수가 같아도 값이 달라지면 달라진다(입력 식별자).
+
+    A183: (시장, 날) 단위 digest 표(`dev_day_hash`)를 쓴다. 날마다 커밋하므로 회차가 예산에
+    끊겨도 끝난 날은 남고, 다음 회차는 남은 날만 계산한다. `deadline` 을 주면 그 시각을 넘기기
+    전에 멈추고 `DevHashPartial` 로 알린다(부분 해시를 run_key 로 쓰지 않는다).
+    """
+    _devhash_tables(c)
+    t0 = time.monotonic()
+    days = c.execute("select day_i, day, count(*) from research_panel"
+                     " where market=? and day_i>=? and day_i<=? and lab>=0"
+                     " group by day_i order by day_i", (code, d0, d1)).fetchall()
+    parts, syms, n_total, done = [], set(), 0, 0
+    max_day = 0.0
+    for day_i, day, n_rows in days:
+        # A183: 날 하나가 오래 걸릴 수 있으므로 **다음 날을 시작해도 마감 전에 끝날지**를 먼저 본다.
+        #   (12-07 06:38 실측: 이 검사가 없어 회차 전체 예산을 넘긴 채 끝났다.)
+        if deadline is not None and time.monotonic() + max_day * 1.15 > deadline:
+            raise DevHashPartial(done, len(days), time.monotonic() - t0)
+        _t_day = time.monotonic()
+        fp, n = _day_fp(c, code, day_i)
+        row = c.execute("select n_rows, fp, content, symbols_json, n_symbols from dev_day_hash"
+                        " where market=? and day_i=? and panel_version=?",
+                        (code, day_i, PANEL_VERSION)).fetchone()
+        if row and int(row[0] or 0) == n and row[1] == fp and row[2]:
+            content = row[2]
+            try:
+                syms.update(json.loads(row[3]) if row[3] else [])
+            except Exception:
+                pass
+        else:
+            if deadline is not None and time.monotonic() > deadline:
+                raise DevHashPartial(done, len(days), time.monotonic() - t0)
+            content, dsyms, _n = _day_content(c, code, day_i)
+            syms.update(dsyms)
+            try:
+                c.execute("insert into dev_day_hash(market,day_i,panel_version,day,n_rows,fp,content,"
+                          "symbols_json,n_symbols,computed_at) values(?,?,?,?,?,?,?,?,?,?)"
+                          " on conflict(market,day_i,panel_version) do update set day=excluded.day,"
+                          " n_rows=excluded.n_rows, fp=excluded.fp, content=excluded.content,"
+                          " symbols_json=excluded.symbols_json, n_symbols=excluded.n_symbols,"
+                          " computed_at=excluded.computed_at",
+                          (code, day_i, PANEL_VERSION, day, n, fp, content,
+                           json.dumps(dsyms, ensure_ascii=False), len(dsyms), now_s()))
+                c.commit()          # 날마다 확정 — 강제중단에도 이 날은 다시 계산하지 않는다
+            except sqlite3.Error:
+                pass
+        n_total += n
+        done += 1
+        max_day = max(max_day, time.monotonic() - _t_day)
+        parts.append("%s:%s:%s" % (day_i, n, content))
+    content_all = hashlib.sha1("|".join(parts).encode()).hexdigest()[:16]
+    return dict(n_rows=n_total, n_symbols=len(syms), content=content_all,
+                symbols=hashlib.sha1(",".join(sorted(syms)).encode()).hexdigest()[:8],
+                cached=False, days=len(days), day_parts=len(parts),
+                sec=round(time.monotonic() - t0, 2))
 
 
 # ── 41차 P1-B: 입력 지문 **2계층** ─────────────────────────────────────────────
@@ -1612,7 +1784,7 @@ def invalidate_dev_hash_cache(c, code, d0, d1):
         return False
 
 
-def dev_sig_of(c, code, split, use_cache=True):
+def dev_sig_of(c, code, split, use_cache=True, deadline=None):
     """이번 DEV 의 입력 식별자(run_key)를 **싸게** 계산한다 — dev_content_hash SQL 지문.
 
     94차 #20171 2항: 예전에는 이 계산이 `MIN_EVAL_SEC` 예산 게이트 **뒤**에 있어서,
@@ -1646,7 +1818,7 @@ def dev_sig_of(c, code, split, use_cache=True):
                             input_snapshot_id=prev["snap"], cached_precheck=True,
                             eval_pending=_sig_eval_pending(c, prev["data_sig"]),
                             prev_status=_sig_prev_status(c, prev["data_sig"]))
-    dh = dev_content_hash(c, code, d0, d1)
+    dh = dev_content_hash(c, code, d0, d1, deadline=deadline)
     label_def = f"lab=+{TP_PCT:.0f}%/-{abs(SL_PCT):.0f}%|hold={HOLD}min|net_d0"
     sig = hashlib.sha1("|".join([
         PANEL_VERSION, GRID_VERSION, ENGINE_VERSION, label_def,
@@ -2157,6 +2329,57 @@ def load_panel(c, code, d0, d1):
 # 숫자 열: 0 bar_ts, 1 day_i, 2 tod, 3..20 f0..f17, 21 lab, 22 net
 
 
+def _panel_cache_path(c, code, run_key):
+    """A183: 평가 패널 캐시 경로 — run_key(=DEV 내용 해시)가 바뀌면 자동으로 새 파일이다."""
+    try:
+        dbp = c.execute("pragma database_list").fetchone()[2]
+        base = Path(str(dbp)).parent
+    except Exception:
+        base = Path(".")
+    return base / ("ar_panel_%s_%s.npz" % (code, str(run_key)[:16]))
+
+
+def load_panel_cached(c, code, d0, d1, run_key):
+    """load_panel + **원자적 npz 캐시**.
+
+    실측: DEV 251,384행 load_panel 이 따뜻한 캐시 13초, 찬 캐시 20초였다. 유지보수 회차 엔진 예산
+    26초에서 이 로드가 평가를 통째로 먹어(회차 35.8초) 감시자에게 잘렸다. npz 캐시는 같은 행을
+    0.5~2초에 올린다. run_key 가 DEV 내용 해시라서 내용이 바뀌면 캐시도 자동으로 달라진다(오염 없음).
+    """
+    path = _panel_cache_path(c, code, run_key) if run_key else None
+    if path is not None and path.exists():
+        try:
+            z = np.load(str(path), allow_pickle=False)
+            num = z["num"]
+            syms = z["syms"].item().split("\x1f") if z["syms"].shape == () else list(z["syms"])
+            if len(syms) == int(num.shape[0]) and num.shape[0] > 0:
+                return dict(num=num, syms=syms, ts=num[:, 0].astype(np.int64),
+                            day=num[:, 1].astype(np.int32), tod=num[:, 2].astype(np.int32),
+                            F=num[:, 3:21].astype(np.float32), lab=num[:, 21], net=num[:, 22],
+                            cached=True)
+        except Exception:
+            pass
+    P = load_panel(c, code, d0, d1)
+    if P is None:
+        return None
+    if path is not None:
+        try:
+            tmp = Path(str(path) + ".tmp.npz")
+            np.savez(tmp, num=P["num"], syms=np.array("\x1f".join(str(x) for x in P["syms"])))
+            os.replace(str(tmp), str(path))
+            # 같은 시장의 옛 캐시는 2개까지만 남긴다(용량 40MB/개).
+            olds = sorted(path.parent.glob("ar_panel_%s_*.npz" % code),
+                          key=lambda q: q.stat().st_mtime)
+            for q in olds[:-2]:
+                try:
+                    q.unlink()
+                except OSError:
+                    pass
+        except Exception:
+            pass
+    return P
+
+
 def rule_masks(F):
     """기준선 ACCEL·ZVOL2.5 — online_evaluator.rule_accel / rule_zvol25 와 동일 식."""
     r5 = F[:, 0]
@@ -2208,9 +2431,13 @@ def holdout_eval(c, code, rule_id, conds, split, log):
 def search(c, code, split, run_key, deadline, log):
     d0 = int(meta_get(c, code, "dev_day_i_start", 0))
     d1 = int(meta_get(c, code, "dev_day_i_end", 0))
-    P = load_panel(c, code, d0, d1)
+    P = load_panel_cached(c, code, d0, d1, run_key)
     if P is None:
         return dict(status="no_dev_rows", tested=0, passed=0, rejected=0, baselines={}, frozen=[])
+    if time.monotonic() > deadline:
+        # A183: 패널 로드만으로 평가 시한을 넘겼다 — 후보를 시작하지 않고 정직하게 예산 중단으로 돌린다.
+        return dict(status="budget_stop", tested=0, passed=0, rejected=0, baselines={}, frozen=[],
+                    load_over_deadline=True)
     P["sym"] = np.unique(P["syms"], return_inverse=True)[1]
     n_days = int(len(np.unique(P["day"])))
     order = np.lexsort((P["ts"], P["day"]))
@@ -2382,6 +2609,131 @@ T0 = time.time()
 _DAY_STATS_MEMO = {}      # 40차 P0-1: 회차(프로세스) 안의 day_stats 재계산 방지
 
 
+def _eval_only_round(c, code, split, ph, budget, deadline, log, out):
+    """A183: 적재를 건너뛰고 **이전 회차가 남긴 272 격자 평가만** 이어하는 회차(eval-first resume).
+
+    반환: run_one 이 그대로 쓸 out 갱신 dict. 평가가 예산 안에 끝나면 대기 표시를 지우고
+    research_runs 를 completed 로 마감해, 다음 회차는 `no_new_data` 로 정상 대기한다.
+    """
+    rk = ph["data_sig"]
+    d0 = int(split.get("dev_day_i_start") or 0)
+    d1 = int(split.get("dev_day_i_end") or 0)
+    t_eval = time.monotonic()
+    remain = deadline - t_eval
+    need = eval_start_threshold(c, code, budget)
+    attempts = int(ph.get("attempts") or 0) + 1
+    base = dict(ingest_done=True, new_rows=0, resumed_eval=True, sec_ingest=0.0,
+                run_key=rk, data_sig=rk, input_snapshot_id=ph.get("input_snapshot_id"),
+                panel_total=c.execute("select count(*) from research_panel where market=?",
+                                      (code,)).fetchone()[0],
+                dev_rows_at_start=ph.get("n_dev_rows"), eval_attempts=attempts)
+    if remain < need:
+        # 시작하면 감시자에게 잘릴 수 있다 — 이번 회차는 정직하게 '예산 대기'로 끝내고 다음이 잇는다.
+        out.update(base)
+        out.update(status="budget_stop", tested=int(ph.get("tested") or 0),
+                   passed=int(ph.get("passed") or 0), rejected=int(ph.get("rejected") or 0),
+                   frozen=[], eval_needed=True, eval_gate="eval_resume_budget",
+                   note=("재개할 평가가 있으나 남은 예산 %.1fs < 필요 추정 %.1fs — 다음 회차가 이어한다"
+                         % (remain, need)))
+        write_eval_phase(c, code, dict(ph, attempts=attempts, last_stop="eval_resume_budget",
+                                       last_remain_s=round(remain, 2), need_s=need,
+                                       tested=out["tested"], passed=out["passed"]))
+        return out
+    _t_s = time.monotonic()
+    r = search(c, code, split, rk, deadline - 0.8, log)
+    _search_el = round(time.monotonic() - _t_s, 2)
+    status = ("completed" if r["status"] == "completed" else
+              ("budget_stop" if r["status"] == "budget_stop" else r["status"]))
+    el = round(time.monotonic() - t_eval, 2)
+    out.update(base)
+    out.update(status=status, tested=r["tested"], passed=r["passed"], rejected=r["rejected"],
+               frozen=r["frozen"], baselines=r.get("baselines"), base_rate=r.get("base_rate"),
+               n_dev_rows=r.get("n_dev_rows"), n_dev_days=r.get("n_dev_days"),
+               p_threshold=r.get("p_threshold"), eval_gate=("eval_resume_done" if status == "completed"
+                                                             else "eval_resume_partial"),
+               eval_needed=(status != "completed"), sec_eval=el, sec_search=_search_el)
+    # research_runs 마감/갱신 — 없으면 만들고(감시자가 insert 전에 끊긴 경우), 있으면 덮어쓴다.
+    try:
+        c.execute("""insert into research_runs
+          (run_key,market,engine_version,grid_hash,split_version,started_at,from_bar_ts,to_bar_ts,
+           watermark_ts,n_new_rows,n_panel_total,status,note,data_sig,panel_gen,panel_version)
+          values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) on conflict(run_key) do nothing""",
+                  (rk, code, ENGINE_VERSION, GRID_HASH, split["split_version"], now_s(),
+                   split["dev_start"], ph.get("data_cutoff"), ph.get("data_cutoff"),
+                   0, out["panel_total"], "running", ph.get("note"), rk,
+                   int(meta_get(c, code, "panel_generation", 1) or 1), PANEL_VERSION))
+        c.execute("""update research_runs set finished_at=?, status=?, n_tested=?, n_passed=?,
+                     n_rejected=?, n_dev_rows=?, n_dev_days=?, base_rate=?, baselines_json=?
+                     where run_key=?""",
+                  (now_s(), status, r["tested"], r["passed"], r["rejected"], r.get("n_dev_rows"),
+                   r.get("n_dev_days"), r.get("base_rate"),
+                   json.dumps(r.get("baselines") or {}, ensure_ascii=False), rk))
+        commit_retry(c, phase="ingest", market=code)
+    except sqlite3.Error as exc:
+        out["run_row_error"] = str(exc)[:160]
+    if status == "completed":
+        clear_eval_phase(c, code, reason="completed")
+        try:
+            meta_set(c, code, EVAL_SEC_EST_KEY, str(_search_el))
+            c.commit()
+        except sqlite3.Error:
+            pass
+        try:
+            out["gen"] = register_generation(c, code, split, dict(
+                n_rows=r.get("n_dev_rows") or ph.get("n_dev_rows"),
+                n_symbols=ph.get("n_dev_symbols") or 0,
+                symbols=ph.get("dev_symbols") or "",
+                content=ph.get("dev_content") or ""), rk,
+                int(meta_get(c, code, "panel_generation", 1) or 1), out)
+        except sqlite3.Error as ge:
+            out["gen_error"] = str(ge)[:200]
+        out["note"] = ("적재를 건너뛰고 이전 회차의 평가를 이어 완료했다(eval-first resume, run_key %s, "
+                       "추정 %.1fs / 실측 %.1fs, 시도 %d회)" % (rk, need, el, attempts))
+    else:
+        write_eval_phase(c, code, dict(ph, attempts=attempts, last_stop="eval_partial",
+                                       tested=r["tested"], passed=r["passed"],
+                                       rejected=r["rejected"], sec_eval=el))
+        out["note"] = ("적재를 건너뛰고 평가를 이어했으나 예산으로 중단(tested %d, 이번 %.1fs) — "
+                       "후보 단위 커서(candidate_trials)로 다음 회차가 이어한다" % (r["tested"], el))
+    return out
+
+
+def _try_eval_resume(c, code, budget, deadline, log, out):
+    """이번 회차를 eval-first 로 돌릴지 판단하고, 돌릴 수 있으면 실행한다.
+
+    조건(모두 만족): ① 원장에 평가 대기 체크포인트가 있다 ② DEV 구간이 그때와 같다
+    ③ 그 이후 DEV 구간에 새 행이 없다(= run_key 가 그대로다) ④ 남은 예산이 필요 추정치 이상이다.
+    조건이 깨지면 None 을 돌려주어 정상 경로(적재 → 서명 → 평가)로 간다.
+    """
+    ph = read_eval_phase(c, code)
+    if not ph:
+        return None
+    try:
+        split = init_split(c, code, log)
+    except Exception:
+        return None
+    if split is None:
+        return None
+    d0 = int(split.get("dev_day_i_start") or 0)
+    d1 = int(split.get("dev_day_i_end") or 0)
+    try:
+        if (int(ph.get("dev_day_i_start")) != d0) or (int(ph.get("dev_day_i_end")) != d1):
+            clear_eval_phase(c, code, reason="dev_range_changed")
+            return None
+        newer = int(c.execute(
+            "select count(*) from research_panel where market=? and day_i>=? and day_i<=? and bar_ts>?",
+            (code, d0, d1, int(ph.get("dev_max_ts") or 0))).fetchone()[0])
+    except Exception:
+        return None
+    if newer:
+        # DEV 에 새 행이 들어왔다 → run_key 가 달라진다. 옛 대기 항목은 의미가 없으니 지우고 정상 경로로.
+        clear_eval_phase(c, code, reason="dev_rows_arrived:%d" % newer)
+        return None
+    out["eval_resume"] = dict(data_sig=ph["data_sig"], attempts=int(ph.get("attempts") or 0),
+                              tested_at_save=ph.get("tested"), last_stop=ph.get("last_stop"))
+    return _eval_only_round(c, code, split, ph, budget, deadline, log, out)
+
+
 def run_one(code, db, budget, new_cycle=False, log=print):
     t_start = time.monotonic()
     deadline = t_start + min(float(budget), MAX_BUDGET_SEC)
@@ -2396,6 +2748,12 @@ def run_one(code, db, budget, new_cycle=False, log=print):
                gate=dict(GATE), sec=0.0,
                eval_needed=None, eval_gate=None, prior_status_of_run_key=None)
     try:
+        # ── A183: 적재와 평가의 분리·재개 — 이전 회차가 남긴 평가가 있으면 적재를 건너뛰고 그것부터 한다.
+        if not new_cycle:
+            _resumed = _try_eval_resume(c, code, budget, deadline, log, out)
+            if _resumed is not None:
+                out.update(_resumed)
+                raise _PhaseResumeDone()
         t_ing = time.monotonic()
         ing = ingest(c, conn, code, deadline - 1.5, log)     # 커밋 여유 1.5초
         day_stats_clear(code)             # 적재 뒤 집계는 새로
@@ -2447,7 +2805,18 @@ def run_one(code, db, budget, new_cycle=False, log=print):
             #   예산이 없어도 ① DEV 입력이 같으면 `no_new_data`(정상 대기)로 정직하게 끝낼 수 있고,
             #   ② 재평가가 필요할 때만 `budget_stop` + run_key 를 남겨 다음 회차가 체크포인트에서 잇는다.
             try:
-                _sg = dev_sig_of(c, code, split)
+                _sg = dev_sig_of(c, code, split, deadline=deadline - 2.5)
+            except DevHashPartial as _hp:
+                # A183: DEV 해시가 예산을 넘었다 — 끝난 날짜는 커밋됐고 다음 회차가 남은 날만 계산한다.
+                _sg = None
+                out["status"] = "budget_stop"
+                out["eval_needed"] = True
+                out["eval_gate"] = "dev_hash_partial"
+                out["dev_hash_partial"] = dict(done=_hp.done, total=_hp.total, sec=round(_hp.sec, 2))
+                out["note"] = ("DEV 내용 해시가 예산에 걸렸다(%d/%d일, %.1fs) — 끝난 날은 원장(dev_day_hash)에"
+                               " 커밋됐고 다음 회차가 남은 날만 계산해 이어한다(평가는 그 다음)."
+                               % (_hp.done, _hp.total, _hp.sec))
+                raise _BudgetStopOut() from None
             except Exception as _exc:                       # 서명 실패는 예산 중단으로 오해하지 않는다
                 _sg = None
                 out["sig_error"] = "%s: %s" % (type(_exc).__name__, str(_exc)[:120])
@@ -2456,7 +2825,8 @@ def run_one(code, db, budget, new_cycle=False, log=print):
                 publish_rotation_progress(c, code, run_key=_sg["data_sig"], data_sig=_sg["data_sig"],
                                           snapshot=_sg["input_snapshot_id"],
                                           eval_needed=bool(_sg["eval_pending"]))
-            if _sg is not None and _sg["eval_pending"] and deadline - time.monotonic() < MIN_EVAL_SEC:
+            _need = eval_start_threshold(c, code, budget) if _sg is not None else MIN_EVAL_SEC
+            if _sg is not None and _sg["eval_pending"] and deadline - time.monotonic() < _need:
                 # 남은 예산이 입력 확인·272 격자 평가에 부족 + 실제로 재평가가 필요하다 → 중단·인계
                 out["status"] = "budget_stop"
                 out["budget_skipped_eval"] = True
@@ -2469,10 +2839,37 @@ def run_one(code, db, budget, new_cycle=False, log=print):
                 out["dev_symbols_at_start"] = _sg["dh"]["n_symbols"]
                 out["dev_content"] = _sg["dh"]["content"]
                 out["prior_status_of_run_key"] = _sg["prev_status"]
-                out["note"] = ("예산 부족(%.1fs 남음 < %.1fs) — 재평가가 필요한 입력(run_key %s)인데 격자를 "
-                               "시작하지 않았다. run_key 를 남겼으니 다음 회차가 이 입력으로 재개한다 "
-                               "(이전 회차에서 이미 시험한 후보는 candidate_trials 로 건너뛴다)"
-                               % (deadline - time.monotonic(), MIN_EVAL_SEC, _sg["data_sig"]))
+                # A183: 다음 회차가 **적재 없이 평가만** 이어할 수 있도록 대기 상태를 원장에 원자적으로 남긴다.
+                try:
+                    _devmax = int(c.execute(
+                        "select coalesce(max(bar_ts),0) from research_panel"
+                        " where market=? and day_i>=? and day_i<=?",
+                        (code, int(split.get("dev_day_i_start") or 0),
+                         int(split.get("dev_day_i_end") or 0))).fetchone()[0])
+                except sqlite3.Error:
+                    _devmax = None
+                _ph_prev = read_eval_phase(c, code) or {}
+                write_eval_phase(c, code, dict(
+                    data_sig=_sg["data_sig"], input_snapshot_id=_sg["input_snapshot_id"],
+                    dev_day_i_start=int(split.get("dev_day_i_start") or 0),
+                    dev_day_i_end=int(split.get("dev_day_i_end") or 0),
+                    dev_start=split.get("dev_start"), dev_end=split.get("dev_end"),
+                    dev_max_ts=_devmax, n_dev_rows=_sg["dh"]["n_rows"],
+                    n_dev_symbols=_sg["dh"]["n_symbols"], dev_content=_sg["dh"]["content"],
+                    dev_symbols=_sg["dh"].get("symbols"),
+                    data_cutoff=ing.get("matured"),
+                    attempts=int((_ph_prev or {}).get("attempts") or 0),
+                    tested=0, passed=0, last_stop="budget_before_eval",
+                    need_s=_need, remain_s=round(deadline - time.monotonic(), 2),
+                    phase="eval_pending"))
+                out["eval_phase_saved"] = True
+                out["note"] = ("예산 부족(%.1fs 남음 < 필요 %.1fs) — 재평가가 필요한 입력(run_key %s)인데 격자를 "
+                               "시작하지 않았다. 대기 상태를 원장에 남겼으니 다음 회차가 적재 없이 평가만 "
+                               "이어한다(eval-first)."
+                               % (deadline - time.monotonic(), _need, _sg["data_sig"]))
+                # A183: 게이트는 **말만 하고 평가를 시작하던** 결함이 있었다(라벨만 budget_stop, 실제로는
+                #   272 격자를 시작해 회차 가드에 잘림). 이제는 정말로 멈춘다 — 대기 상태는 위에서 저장됐다.
+                raise _BudgetStopOut()
             else:
                 if _sg is not None:
                     out["eval_needed"] = bool(_sg["eval_pending"])
@@ -2483,7 +2880,17 @@ def run_one(code, db, budget, new_cycle=False, log=print):
             #   (2026-11-20 19차: panel_total 만 보던 방식 → 내용 기반으로 교체).
             d0 = int(split.get("dev_day_i_start") or meta_get(c, code, "dev_day_i_start", 0))
             d1 = int(split.get("dev_day_i_end") or meta_get(c, code, "dev_day_i_end", 0))
-            dh = dev_content_hash(c, code, d0, d1)
+            try:
+                dh = dev_content_hash(c, code, d0, d1, deadline=deadline - 1.5)
+            except DevHashPartial as _hp:
+                out["status"] = "budget_stop"
+                out["eval_needed"] = True
+                out["eval_gate"] = "dev_hash_partial"
+                out["dev_hash_partial"] = dict(done=_hp.done, total=_hp.total, sec=round(_hp.sec, 2))
+                out["note"] = ("DEV 내용 해시가 예산에 걸렸다(%d/%d일, %.1fs) — 끝난 날은 원장(dev_day_hash)에"
+                               " 커밋됐고 다음 회차가 남은 날만 계산해 이어한다(평가는 그 다음)."
+                               % (_hp.done, _hp.total, _hp.sec))
+                raise _BudgetStopOut() from None
             label_def = f"lab=+{TP_PCT:.0f}%/-{abs(SL_PCT):.0f}%|hold={HOLD}min|net_d0"
 
             def _data_sig(dh_):
@@ -2581,7 +2988,9 @@ def run_one(code, db, budget, new_cycle=False, log=print):
                            out["new_rows"], out["panel_total"], "running", None,
                            data_sig, panel_gen, PANEL_VERSION))
                 commit_retry(c, phase="ingest", market=code)
+                _t_search = time.monotonic()
                 r = search(c, code, split, run_key, deadline - 0.5, log)
+                out["sec_search"] = round(time.monotonic() - _t_search, 2)
                 out.update(tested=r["tested"], passed=r["passed"], rejected=r["rejected"],
                            frozen=r["frozen"], baselines=r.get("baselines"),
                            base_rate=r.get("base_rate"), n_dev_rows=r.get("n_dev_rows"),
@@ -2589,6 +2998,35 @@ def run_one(code, db, budget, new_cycle=False, log=print):
                 status = "completed" if r["status"] == "completed" else (
                     "budget_stop" if r["status"] == "budget_stop" else r["status"])
                 out["status"] = status
+                # A183: 평가가 끝났으면 대기 표시를 지우고 실측 소요를 저장, 못 끝냈으면 이어할 상태를 남긴다.
+                if status == "completed":
+                    clear_eval_phase(c, code, reason="completed")
+                    try:
+                        # 추정치는 **search() 자체** 소요만 쓴다(적재·해시·보존은 별도 단계라 섞으면 과대추정).
+                        meta_set(c, code, EVAL_SEC_EST_KEY, str(out.get("sec_search") or
+                                                               round(time.monotonic() - t_ing, 2)))
+                        c.commit()
+                    except sqlite3.Error:
+                        pass
+                elif status == "budget_stop":
+                    try:
+                        _devmax2 = int(c.execute(
+                            "select coalesce(max(bar_ts),0) from research_panel"
+                            " where market=? and day_i>=? and day_i<=?", (code, d0, d1)).fetchone()[0])
+                    except sqlite3.Error:
+                        _devmax2 = None
+                    write_eval_phase(c, code, dict(
+                        data_sig=run_key, input_snapshot_id=snap,
+                        dev_day_i_start=d0, dev_day_i_end=d1,
+                        dev_start=split.get("dev_start"), dev_end=split.get("dev_end"),
+                        dev_max_ts=_devmax2, n_dev_rows=dh["n_rows"],
+                        n_dev_symbols=dh["n_symbols"], dev_content=dh["content"],
+                        dev_symbols=dh.get("symbols"),
+                        data_cutoff=ing.get("matured"), attempts=1,
+                        tested=r["tested"], passed=r["passed"], rejected=r["rejected"],
+                        last_stop="eval_partial", need_s=eval_need_sec(c, code),
+                        phase="eval_pending"))
+                    out["eval_phase_saved"] = True
                 # 41차 P1-B: 새 입력을 평가한 뒤 여유가 있으면 전 행 지문을 저장한다(다음 회차가 변형 검증에 쓴다).
                 if dg is None and (deadline - time.monotonic()) >= 1.2:
                     try:
@@ -2619,6 +3057,8 @@ def run_one(code, db, budget, new_cycle=False, log=print):
             newer = [d for d in day_stats(c, code) if d[0] > h_end and d[2] >= MIN_DAY_ROWS]
             out["days_since_holdout"] = len(newer)
             out["cycle_due"] = len(newer) >= CYCLE_DUE_NEW_DAYS
+    except (_PhaseResumeDone, _BudgetStopOut):
+        pass
     finally:
         try:
             conn.close()
