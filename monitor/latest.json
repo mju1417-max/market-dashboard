@@ -1,6 +1,6 @@
 {
  "schema": 3,
- "generated_at": "2026-12-09T23:16:12+09:00",
+ "generated_at": "2026-12-09T23:16:44+09:00",
  "note": "Public, de-identified collaboration snapshot. No credentials, personal data, or raw DB. schema 3: forward_signals_observed(전진검증)와 research_shadow_signals_prospective(연구 Shadow)를 분리했고, shadow_signals_measured·candidate_count 는 null(deprecated)이다.",
  "totals": {
   "symbols": 3974,
@@ -75,11 +75,11 @@
   "forward_closed_consistent": false,
   "consistency_note": "tracks=실시간 장부(요청 시점) · research=monitor_research 캐시(최대 15분 TTL). 차이가 나면 대개 캐시 스냅숏 지연이며, signals 차이는 즉시 이상으로 본다. 이 두 상태를 하나의 bool 로 합치지 않는다.",
   "research_snapshot_generated_at": "2026-12-09T23:11:32+09:00",
-  "research_cache_age_sec": 280,
+  "research_cache_age_sec": 312,
   "research_cache_ttl_sec": 1200,
   "research_cache_stale": false,
   "research_cache_ttl_note": "TTL 은 1200초(게시 기준 상한). check.sh ⓪ 는 TTL 에서 한 회차(300초)를 뺀 900초에 갱신을 트리거하므로 게시되는 나이는 이 값을 넘지 않아야 한다. research_cache_stale=true 면 장부가 아니라 캐시가 낡은 것이다(갱신 실패).",
-  "document_generated_at": "2026-12-09T23:16:12+09:00",
+  "document_generated_at": "2026-12-09T23:16:44+09:00",
   "forward_split_by_market": {
    "upbit": 6399,
    "kr": 2367,
@@ -826,7 +826,7 @@
    "losses": 138,
    "win_rate": 34.0,
    "sum_pnl_pct": -88.559,
-   "last_run_at": "2026-12-09T23:15:57",
+   "last_run_at": "2026-12-09T23:16:33",
    "buckets": null,
    "ledger_version": null
   },
@@ -840,7 +840,7 @@
    "losses": 3882,
    "win_rate": 34.5,
    "sum_pnl_pct": -3881.983,
-   "last_run_at": "2026-12-09T23:16:02",
+   "last_run_at": "2026-12-09T23:16:37",
    "buckets": null,
    "ledger_version": null
   },
@@ -854,7 +854,7 @@
    "losses": 5,
    "win_rate": 37.5,
    "sum_pnl_pct": -14.064,
-   "last_run_at": "2026-12-09T23:16:00",
+   "last_run_at": "2026-12-09T23:16:35",
    "buckets": null,
    "ledger_version": null
   }
@@ -870,13 +870,13 @@
    "bars_actual": {
     "method": "source_max_rowid",
     "file": "upbit_1m.db",
-    "seconds": 1.1,
-    "symbols_source": "cached_budget",
+    "seconds": 0.05,
+    "symbols_source": "cached_rowid_unchanged",
     "window_first_source": "cached_exact",
     "first_exact": true,
     "window_last_source": "measured_max_ts",
     "last_exact": "2026-12-09T23:13:00",
-    "last_exact_at": 1796825766.4337518,
+    "last_exact_at": 1796825799.8328552,
     "latest_received": "2026-12-09T23:13:00",
     "latest_received_source": "bar_receipts.max(bar_ts) received_at>=now-3600s",
     "sym_bars": 307,
@@ -886,10 +886,10 @@
     "rowid": 792687,
     "rowid_min": 1,
     "mode": "ro",
-    "measured_at": "2026-12-09T23:16:06",
+    "measured_at": "2026-12-09T23:16:39",
     "read_source": "source"
    },
-   "generated_at": "2026-12-09T23:16:05+09:00"
+   "generated_at": "2026-12-09T23:16:39+09:00"
   },
   "kr": {
    "db_file": null,
@@ -911,13 +911,13 @@
    "bars_actual": {
     "method": "source_max_rowid",
     "file": "us_1m.db",
-    "seconds": 1.19,
-    "symbols_source": "cached_budget",
+    "seconds": 0.1,
+    "symbols_source": "cached_rowid_unchanged",
     "window_first_source": "cached_exact",
     "first_exact": true,
     "window_last_source": "measured_max_ts",
     "last_exact": "2026-12-09T23:11:00",
-    "last_exact_at": 1796825768.257757,
+    "last_exact_at": 1796825800.348667,
     "latest_received": "2026-12-09T23:11:00",
     "latest_received_source": "bar_receipts.max(bar_ts) received_at>=now-3600s",
     "sym_bars": 1576,
@@ -927,10 +927,10 @@
     "rowid": 1503197,
     "rowid_min": 1,
     "mode": "ro",
-    "measured_at": "2026-12-09T23:16:08",
+    "measured_at": "2026-12-09T23:16:40",
     "read_source": "source"
    },
-   "generated_at": "2026-12-09T23:16:07+09:00"
+   "generated_at": "2026-12-09T23:16:40+09:00"
   }
  },
  "research": {
@@ -2154,10 +2154,10 @@
  },
  "audit": {
   "schema_version": "audit/1.1-p86",
-  "published_at": "2026-12-09T23:16:12+09:00",
+  "published_at": "2026-12-09T23:16:44+09:00",
   "note": "공개 집계·상태·사유만 싣는다. 미발송 후보 종목명·가격, 전략 설정, 토큰·채팅 ID, 원장 원본은 내부 보존.",
   "build": {
-   "elapsed_ms": 1317,
+   "elapsed_ms": 1608,
    "budget_ms": 2500,
    "sections": {
     "usage_accounting": {
@@ -2188,8 +2188,8 @@
    "over_budget": false
   },
   "usage_accounting": {
-   "source_ts": "2026-12-09T23:16:12+09:00",
-   "published_at": "2026-12-09T23:16:12+09:00",
+   "source_ts": "2026-12-09T23:16:44+09:00",
+   "published_at": "2026-12-09T23:16:44+09:00",
    "ai_calls_per_normal_run": 0,
    "handoffs_per_normal_run": 0,
    "python_runs": 11,
@@ -2199,7 +2199,7 @@
    "note": "이 감사 블록은 추가 AI 호출·핸드오프·예약을 만들지 않는다(기존 5분 회차에 얹힘)."
   },
   "daily_dev": {
-   "published_at": "2026-12-09T23:16:12+09:00",
+   "published_at": "2026-12-09T23:16:44+09:00",
    "source_ts": "2026-11-27T08:57:49+09:00",
    "file": "research/evaluation_summaries/daily_dev_latest.json",
    "task_id": "DDEV-20261127-03",
@@ -2290,7 +2290,7 @@
    "db_scan": null
   },
   "kr_scan_recovery": {
-   "published_at": "2026-12-09T23:16:12+09:00",
+   "published_at": "2026-12-09T23:16:44+09:00",
    "source_ts": "미확인",
    "status": "있음",
    "file": "research/evaluation_summaries/kr_scan_recovery_latest.json",
@@ -2303,7 +2303,7 @@
    "evidence_paths": null
   },
   "precomputed": {
-   "published_at": "2026-12-09T23:16:12+09:00",
+   "published_at": "2026-12-09T23:16:44+09:00",
    "source_ts": {
     "track_c": "2026-11-25T07:22:06.742543+09:00",
     "track_d": "2026-11-25T07:50:58.330133+09:00",
@@ -2502,7 +2502,7 @@
   },
   "performance_0400": {
    "source_ts": "2026-12-09 04:00",
-   "published_at": "2026-12-09T23:16:12+09:00",
+   "published_at": "2026-12-09T23:16:44+09:00",
    "file": "daily_auto_preview_20261209.json",
    "cutoff_kst": "2026-12-09 04:00",
    "window": {
@@ -2725,7 +2725,7 @@
    "note": "04시 성과는 과거 재생/연구 Shadow/운영 모의매매/실전 추천 발송을 분모·기간별로 분리한다. 확정 성과의 건수·합계·평균은 한 파일·한 컷오프의 같은 분모로만 계산한다."
   },
   "report_delivery": {
-   "published_at": "2026-12-09T23:16:12+09:00",
+   "published_at": "2026-12-09T23:16:44+09:00",
    "source_ts": "2026-12-09 04:00",
    "scheduled_action": "🌅-매일-04시-종합-성과-리뷰-보고서",
    "json_label": "발송 완료",
@@ -2837,16 +2837,16 @@
   },
   "collection": {
    "source_ts": {
-    "status_build": "2026-12-09T23:16:05+09:00",
+    "status_build": "2026-12-09T23:16:39+09:00",
     "gap_probe": "2026-11-25T07:40:53+09:00",
     "daily_review": "2026-12-09 04:00",
     "daily_review_file": "daily_auto_preview_20261209.json"
    },
-   "published_at": "2026-12-09T23:16:12+09:00",
+   "published_at": "2026-12-09T23:16:44+09:00",
    "note": "게시 회차가 돌았다고 3시장이 모두 분석된 것은 아니다. last_confirmed_bar_at 은 대시보드의 30분 봉수 캐시 값이라 **최대 30분 늦을 수 있다**(예: 10:15 게시 09:47 vs 실 DB 10:22 — 수집 자체는 5분마다 정상). last_collection_run_at·last_confirmed_bar_at 은 **게시 시점** 값이고, gap_evidence 는 07:40:53 공백 조사, coverage_0400 은 04:00 창 기준이다. 백필 봉은 실제 수신시각이 남아 있고 소급 포착 실적으로 계상하지 않는다.",
    "markets": {
     "UP": {
-     "published_at": "2026-12-09T23:16:12+09:00",
+     "published_at": "2026-12-09T23:16:44+09:00",
      "last_collection_run_at": "2026-12-09T23:14:00",
      "last_confirmed_bar_at": "2026-12-09T23:13:00",
      "candles_1m": 792687,
@@ -2938,21 +2938,21 @@
       "fetch_errors": 0
      },
      "ledger_analysis": {
-      "last_scored_at": "2026-12-09T23:16:02",
-      "scored_age_sec": 10,
+      "last_scored_at": "2026-12-09T23:16:37",
+      "scored_age_sec": 7,
       "tracks": {
        "UPBIT_GEN3": {
-        "last_run_at": "2026-12-09T23:16:02",
+        "last_run_at": "2026-12-09T23:16:37",
         "signals": 6184,
         "closed": 5924
        },
        "UP_ZVOL_GATE": {
-        "last_run_at": "2026-12-09T23:15:57",
+        "last_run_at": "2026-12-09T23:16:33",
         "signals": 210,
         "closed": 209
        },
        "UPBIT_GEN2": {
-        "last_run_at": "2026-12-09T23:16:00",
+        "last_run_at": "2026-12-09T23:16:35",
         "signals": 8,
         "closed": 8
        }
@@ -2963,10 +2963,10 @@
       "state": "quiet",
       "elapsed": "50s"
      },
-     "analysis_scope": "24시간 시장 — 게시 시점 수집·채점 진행(장부 채점 2026-12-09T23:16:02, 10초 전)"
+     "analysis_scope": "24시간 시장 — 게시 시점 수집·채점 진행(장부 채점 2026-12-09T23:16:37, 7초 전)"
     },
     "KR": {
-     "published_at": "2026-12-09T23:16:12+09:00",
+     "published_at": "2026-12-09T23:16:44+09:00",
      "last_collection_run_at": "2026-12-09T15:44:48",
      "last_confirmed_bar_at": "2026-12-09T15:03:00",
      "candles_1m": 2765815,
@@ -3001,7 +3001,7 @@
      },
      "ledger_analysis": {
       "last_scored_at": "2026-12-09T23:15:32+09:00",
-      "scored_age_sec": 40,
+      "scored_age_sec": 72,
       "tracks": {
        "KR_S16": {
         "last_run_at": "2026-12-09T23:15:32+09:00",
@@ -3024,7 +3024,7 @@
        "source": "한국주식 패턴 분석 check.sh 의 정적 조건(장중에는 일봉 채점 없음)"
       },
       "last_scored_at": "2026-12-09T23:15:32+09:00",
-      "scored_age_sec": 40,
+      "scored_age_sec": 72,
       "state": "fresh",
       "expected_today_kst": "2026-12-09 15:45",
       "note": "수집(1분봉)은 장중에도 매 회차 돌지만, KR_S16·KR_VCP 채점은 일봉 확정 후(15:45·15:46~)에만 돈다."
@@ -3034,10 +3034,10 @@
       "state": "quiet",
       "elapsed": "3s"
      },
-     "analysis_scope": "개장 중 — 게시 시점 수집·채점 진행(장부 채점 2026-12-09T23:15:32+09:00, 40초 전)"
+     "analysis_scope": "개장 중 — 게시 시점 수집·채점 진행(장부 채점 2026-12-09T23:15:32+09:00, 72초 전)"
     },
     "US": {
-     "published_at": "2026-12-09T23:16:12+09:00",
+     "published_at": "2026-12-09T23:16:44+09:00",
      "last_collection_run_at": "2026-12-09T23:12:30",
      "last_confirmed_bar_at": "2026-12-09T23:11:00",
      "candles_1m": 1503197,
@@ -3075,7 +3075,7 @@
      },
      "ledger_analysis": {
       "last_scored_at": "2026-12-09T23:13:05",
-      "scored_age_sec": 187,
+      "scored_age_sec": 219,
       "tracks": {
        "US_GEN16": {
         "last_run_at": "2026-12-09T23:13:05",
@@ -3094,13 +3094,13 @@
       "state": "quiet",
       "elapsed": "40s"
      },
-     "analysis_scope": "장외(pre) — 수집·채점 진행(장부 채점 2026-12-09T23:13:05, 187초 전)"
+     "analysis_scope": "장외(pre) — 수집·채점 진행(장부 채점 2026-12-09T23:13:05, 219초 전)"
     }
    }
   },
   "recommendation_judgement": {
    "source_ts": "2026-12-09T23:13:37",
-   "published_at": "2026-12-09T23:16:12+09:00",
+   "published_at": "2026-12-09T23:16:44+09:00",
    "live_enabled": false,
    "approved_versions": 0,
    "send_gate_markets": {
@@ -3325,7 +3325,7 @@
    "last_round": "미확인",
    "markets": {
     "UP": {
-     "published_at": "2026-12-09T23:16:12+09:00",
+     "published_at": "2026-12-09T23:16:44+09:00",
      "source_ts": "2026-12-09T23:13:37",
      "evaluated_signals": 638,
      "evaluated_symbols": "미확인",
@@ -3434,7 +3434,7 @@
      }
     },
     "KR": {
-     "published_at": "2026-12-09T23:16:12+09:00",
+     "published_at": "2026-12-09T23:16:44+09:00",
      "source_ts": "2026-12-09T23:13:37",
      "evaluated_signals": 253,
      "evaluated_symbols": "미확인",
@@ -3547,7 +3547,7 @@
      }
     },
     "US": {
-     "published_at": "2026-12-09T23:16:12+09:00",
+     "published_at": "2026-12-09T23:16:44+09:00",
      "source_ts": "2026-12-09T23:13:37",
      "evaluated_signals": 50,
      "evaluated_symbols": "미확인",
@@ -3666,7 +3666,7 @@
    "note": "evaluated_signals=원장 신호 평가 수 · candidates=회차 후보 · qualified=발송자격 · send_attempts=발송 시도 · telegram_accepted=rec_live.db rec_event.message_id 기록. 전략별 임계값·미발송 종목명·가격은 공개하지 않는다."
   },
   "pending_followup": {
-   "published_at": "2026-12-09T23:16:13+09:00",
+   "published_at": "2026-12-09T23:16:46+09:00",
    "items": [
     "급등 미포착 원인 5분류의 KR·US 분해(현재 UP 단일 표본) — 새 계산 필요",
     "예측 상승폭·도달시간·목표별 확률의 판단시점 저장값 축적 — 원장 필드 없음(미측정)",
@@ -3681,7 +3681,7 @@
   }
  },
  "research_cache_health": {
-  "cache_age_sec": 271.8107581138611,
+  "cache_age_sec": 304.07622146606445,
   "cache_stale": false,
   "ttl_sec": 1200.0,
   "last_ok_at": "2026-12-09T23:11:41+09:00",
@@ -3692,7 +3692,7 @@
   "attempt_unfinished": false,
   "attempt_started_at": "2026-12-09T23:11:32+09:00",
   "consecutive_failures": 0,
-  "last_ok_age_sec": 271.8,
+  "last_ok_age_sec": 304.1,
   "note": "stale_age_sec = 직전 정상 캐시의 나이(초). last_error/last_failed_at = 마지막 갱신 실패 사유·시각. attempt_unfinished=true 면 시도가 끝기록 없이 멈춤(timeout/강제종료)이다 — 이때도 게시물은 직전 정상 캐시를 쓰지만, 나이와 사유를 함께 싣는다. cache_stale=true 는 값이 아니라 **캐시가 낡았다**는 뜻이다"
  },
  "p91_shadow": {
@@ -3700,7 +3700,7 @@
   "source_kind": "state_cache",
   "source_name": "p91_shadow_latest.json",
   "generated_at": "2026-12-09T23:06:37+09:00",
-  "age_sec": 576,
+  "age_sec": 609,
   "stale": false,
   "rule_id": "P91_UP_DIPRESUME_R1",
   "separation": "이 문서는 P91 단일 규칙이다. 기존 +5% 집계·다른 Shadow 와 분모가 달라 합산 금지.",
@@ -3801,7 +3801,7 @@
  "research_completed": {
   "schema": "research-completed/1",
   "available": true,
-  "as_of": "2026-12-09T23:16:13+09:00",
+  "as_of": "2026-12-09T23:16:46+09:00",
   "note": "최근 완료 연구 4건(2026-11-29)과 그 계보의 전진 Shadow 표본. 구체적 수식 임계값·파라미터는 비공개(내부 보고서)이며 여기에는 결과 수치·건수·CI·한계만 싣는다. 표본은 각 Shadow 상태 파일의 이 시점 값이다(성숙 전 표본은 0으로 채우지 않고 0 그대로 표기).",
   "items": [
    {
@@ -4109,7 +4109,7 @@
  },
  "stagnation_reason": {
   "schema": "stagnation-reason/1",
-  "as_of": "2026-12-09T23:16:13+09:00",
+  "as_of": "2026-12-09T23:16:46+09:00",
   "metric": "공개 연구 Shadow 지표(research.shadow_*·research_shadow_signals_prospective)는 내부 지식 DB 의 사전등록 Shadow·신호 테이블 중 '전진 조기 포착'으로 기록된 행만 센다 — 아래 사전등록 레저가 그 분모의 전부다.",
   "why_zero": "그래서 이 지표의 0건은 '연구가 멈췄다'가 아니라 ① 사전등록 2건이 기각(rejected)되어 기록 대상이 없고 ② KR 은 스캔 주기가 정지했던 구간이 있어 신호가 기록되지 않았기 때문이다.",
   "new_shadows_separate_track": "P110 C3 · P113 · P118 일봉 · P119 KR 1h · P120 A·E 는 위 사전등록과 **별도 트랙**으로 5~15분 주기 가동 중이다. 다만 공개 집계 파이프라인(export_dashboard_json PIPELINES)이 옛 전진 장부 7종만 읽어 이 표본이 totals 에 들어가지 않는다 — 표본은 research_completed.forward_shadows 에 직접 싣는다.",
