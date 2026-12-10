@@ -1,6 +1,6 @@
 {
  "schema": 3,
- "generated_at": "2026-12-10T19:13:41+09:00",
+ "generated_at": "2026-12-10T19:14:55+09:00",
  "note": "Public, de-identified collaboration snapshot. No credentials, personal data, or raw DB. schema 3: forward_signals_observed(전진검증)와 research_shadow_signals_prospective(연구 Shadow)를 분리했고, shadow_signals_measured·candidate_count 는 null(deprecated)이다.",
  "totals": {
   "symbols": 4008,
@@ -13,9 +13,9 @@
   "candles_1m_markets_measured": "3/3",
   "candles_1m_complete": true,
   "surges_ge5": 800,
-  "forward_closed": 6558,
+  "forward_closed": 6563,
   "forward_wins": 2276,
-  "forward_signals": 9495,
+  "forward_signals": 9503,
   "totals_source": "monitor/latest.json:forward_tracks",
   "candles_1m_scope": "live_retention",
   "candles_1m_note": "candles_saved 는 누적 수집량이 아니라 그 시장을 마지막으로 갱신한 시점의 행 수다 — 절체·미갱신 시장은 절체 전(아카이브 포함) 값이 남는다. 유실 판단은 markets.*.candle_count_delta 가 아니라 라이브∪아카이브 보존으로만 한다",
@@ -32,15 +32,15 @@
   "candles_1m_definition": "시장별 원천 DB 행 수 측정 2/3 시장 — markets.*.bars_source 참조",
   "analyzed_symbols": {
    "target": 4953,
-   "completed": 3659,
-   "unprocessed": 1294,
-   "coverage_pct": 73.9,
+   "completed": 3665,
+   "unprocessed": 1288,
+   "coverage_pct": 74.0,
    "unjudged_markets": [],
    "note": null,
    "judged_target": 4953,
-   "judged_completed": 3659,
-   "judged_coverage_pct": 73.9,
-   "as_of": "2026-12-10T18:58:48+09:00",
+   "judged_completed": 3665,
+   "judged_coverage_pct": 74.0,
+   "as_of": "2026-12-10T19:14:43+09:00",
    "stale": false,
    "source_kind": "state_cache",
    "available": true,
@@ -49,11 +49,11 @@
   "us_unified_candles_1m": 11702736,
   "us_unified_computed_at": "2026-12-10T18:48:42",
   "forward_tracks_closed_sum": 6563,
-  "forward_totals_exact_match": false,
-  "consistency_mode": "signal_mismatch",
+  "forward_totals_exact_match": true,
+  "consistency_mode": "exact",
   "forward_tracks_signals_sum": 9503,
   "forward_tracks_wins_sum": 2276,
-  "forward_signals_observed": 9495,
+  "forward_signals_observed": 9503,
   "forward_wins_research": 2276,
   "forward_wins_from_tracks": 2276,
   "forward_wins_denominator": "forward_wins = research 3시장 합계(forward_closed 와 같은 스냅숏) · forward_wins_from_tracks = 실시간 트랙 합계(다른 시점) — 두 수를 섞지 않는다",
@@ -65,27 +65,27 @@
   "research_shadow_fp": 3,
   "research_shadow_censored": 0,
   "forward_research_delta": {
-   "signals": 8,
-   "closed": 5,
+   "signals": 0,
+   "closed": 0,
    "wins": 0
   },
-  "forward_signal_delta": 8,
-  "forward_closed_delta": 5,
-  "forward_research_consistent": false,
-  "forward_closed_consistent": false,
+  "forward_signal_delta": 0,
+  "forward_closed_delta": 0,
+  "forward_research_consistent": true,
+  "forward_closed_consistent": true,
   "consistency_note": "tracks=실시간 장부(요청 시점) · research=monitor_research 캐시(최대 15분 TTL). 차이가 나면 대개 캐시 스냅숏 지연이며, signals 차이는 즉시 이상으로 본다. 이 두 상태를 하나의 bool 로 합치지 않는다.",
-  "research_snapshot_generated_at": "2026-12-10T18:58:36+09:00",
-  "research_cache_age_sec": 905,
+  "research_snapshot_generated_at": "2026-12-10T19:14:29+09:00",
+  "research_cache_age_sec": 26,
   "research_cache_ttl_sec": 1200,
   "research_cache_stale": false,
   "research_cache_ttl_note": "TTL 은 1200초(게시 기준 상한). check.sh ⓪ 는 TTL 에서 한 회차(300초)를 뺀 900초에 갱신을 트리거하므로 게시되는 나이는 이 값을 넘지 않아야 한다. research_cache_stale=true 면 장부가 아니라 캐시가 낡은 것이다(갱신 실패).",
-  "document_generated_at": "2026-12-10T19:13:41+09:00",
+  "document_generated_at": "2026-12-10T19:14:55+09:00",
   "forward_split_by_market": {
-   "upbit": 6809,
+   "upbit": 6817,
    "kr": 2636,
    "us": 50
   },
-  "research_snapshot_at": "2026-12-10T18:58:36+09:00",
+  "research_snapshot_at": "2026-12-10T19:14:29+09:00",
   "research_schema": 3,
   "protocol_version": "budget-proto-v3-20261120",
   "forward_definition": "전진검증 장부(실시간 가상 체결) — 연구 Shadow 와 합산하지 않는다",
@@ -96,7 +96,7 @@
   "candles_1m_unique_reason": "이번 회차 원천 DB 행 수 미측정 시장: kr — 원본 열기 실패·rowid 조회 예산 초과·캐시 없음. P120 부터 SUM(fetch_log.candles_saved) 로 채우지 않고 null(미측정)로 둔다",
   "candles_1m_source_facts": {
    "upbit": {
-    "rows": 2788602,
+    "rows": 2790167,
     "method": "collector_stats_sum_saved",
     "query": "SUM(fetch_log.candles_saved) — 수집기 stats",
     "verified_at": "2026-12-10T04:00:43+09:00",
@@ -115,7 +115,7 @@
     "method": "rowid_max",
     "query": "SELECT MAX(rowid) FROM candles_1m",
     "verified_at": "2026-12-10T04:01:15+09:00",
-    "verified_age_sec": 53847.9,
+    "verified_age_sec": 54801.7,
     "verified_target": "source",
     "verified_for_source": true,
     "verified_read_file": "kr_1m.db",
@@ -126,11 +126,11 @@
     "differs_from_this_round": true
    },
    "us": {
-    "rows": 1917441,
+    "rows": 1925452,
     "method": "rowid_max",
     "query": "SELECT MAX(rowid) FROM candles_1m",
     "verified_at": "2026-12-10T04:02:58+09:00",
-    "verified_age_sec": 53745.5,
+    "verified_age_sec": 54699.5,
     "verified_target": "source",
     "verified_for_source": true,
     "verified_read_file": "us_1m.db",
@@ -138,7 +138,7 @@
     "equals_count_star": true,
     "invalidated": true,
     "this_round_rows": 1925452,
-    "differs_from_this_round": true
+    "differs_from_this_round": false
    }
   },
   "candles_1m_exact_rows": "미확인",
@@ -172,7 +172,7 @@
    "candle_count_delta_reason": "절체(2026-12-07T21:29:02+09:00) 이전에 마지막 갱신된 시장 3/310개 — 그 candles_saved 합 14,897봉이 절체 전(아카이브 포함) 행 수로 남아 차이 -1878348봉을 만든다. 유실 아님",
    "scan_coverage": {
     "market": "UP",
-    "as_of": "2026-12-10T18:58:48+09:00",
+    "as_of": "2026-12-10T19:14:43+09:00",
     "date": "2026-12-10",
     "cut": "15:45",
     "session_state": "24h",
@@ -192,18 +192,18 @@
    "schema_version": 3,
    "protocol_version": "budget-proto-v3-20261120",
    "protocol_hash": "d05c99d2376792b7",
-   "forward_signals_observed": 6809,
-   "forward_entries": 6561,
-   "forward_open": 50,
-   "forward_closed": 6511,
+   "forward_signals_observed": 6817,
+   "forward_entries": 6567,
+   "forward_open": 51,
+   "forward_closed": 6516,
    "forward_wins": 2254,
    "forward_win_rate": 34.6,
-   "forward_sum_pnl_pct": -4145.784,
+   "forward_sum_pnl_pct": -4161.404,
    "forward_denominator": {
     "definition": "실제로 돌린 전진검증 장부의 신호·체결·청산 (가상 체결, 실주문 아님)",
     "time_range": [
      "2026-11-19T07:42:00",
-     "2026-12-10T18:42:00"
+     "2026-12-10T19:02:00"
     ],
     "source_ledger": "forward_trades_*.json (track 별 전진검증 장부)",
     "tracks": [
@@ -261,7 +261,7 @@
     "candidate_count": "제31차 P0-2: 원시 후보 행 수였다 → raw_lab_candidate_rows / hypotheses_tested / frozen_candidate_count 등으로 분리",
     "frozen_count": "→ frozen_candidate_count"
    },
-   "candle_count": 2788602,
+   "candle_count": 2790167,
    "candle_count_provenance": {
     "candle_count_method": "collector_stats_sum_saved",
     "candle_count_query": "SUM(fetch_log.candles_saved) — 수집기 stats",
@@ -274,11 +274,11 @@
     "candle_count_verified_read_file": "upbit_1m.db",
     "candle_count_verified_rows": 818844,
     "candle_window_method": "collector_stats",
-    "candle_window_measured_at": "2026-12-10T18:56:19.813658+09:00"
+    "candle_window_measured_at": "2026-12-10T19:10:43.505049+09:00"
    },
    "research_generation_id": "UP-G003",
-   "research_status": "rotation:no_new_data",
-   "research_updated_at": "2026-12-10T18:58:36+09:00",
+   "research_status": "rotation:budget_stop",
+   "research_updated_at": "2026-12-10T19:14:29+09:00",
    "connection": {
     "e2e_connected": true,
     "production_connected": true,
@@ -307,7 +307,7 @@
      "definition": "사건(+5%) 시각 − 판단/진입 시각. 음수=늦은 관측(전체 신호 기준)"
     },
     "execution_net": null,
-    "measured_at": "2026-12-10T18:58:46+09:00",
+    "measured_at": "2026-12-10T19:14:40+09:00",
     "note": "e2e_connected=29차 격리 e2e 계약 실증(별개) · production_connected=운영 30분 액션에서 rotation_runs 행과 prod_runs(Shadow 단계) 호출이 모두 있음",
     "signals_recorded": 75,
     "late_observation": 67,
@@ -362,7 +362,7 @@
    "candle_count_delta_reason": "이번 회차 원천 DB 행 수 미측정(원본 열기 실패 또는 rowid 조회 예산 초과) — delta 계산 불가. `candles_saved` 합 0봉에는 절체 전 잔존 (집계 불가)개 시장이 포함될 수 있다",
    "scan_coverage": {
     "market": "KR",
-    "as_of": "2026-12-10T18:58:48+09:00",
+    "as_of": "2026-12-10T19:14:43+09:00",
     "date": "2026-12-10",
     "cut": "15:45",
     "session_state": "postclose",
@@ -455,7 +455,7 @@
     "candle_count_method": "rowid_max",
     "candle_count_query": "SELECT MAX(rowid) FROM candles_1m",
     "candle_count_verified_at": "2026-12-10T04:01:15+09:00",
-    "candle_count_verified_age_sec": 53847.9,
+    "candle_count_verified_age_sec": 54801.7,
     "candle_count_equals_count_star": true,
     "candle_count_note": "MAX(rowid) — 행 삭제·압축(VACUUM)·DB 교체가 없으면 COUNT(*)와 같다. `--verify-counts` 일치 확인 시각·당시 rowid 를 함께 싣는다",
     "candle_count_label": "빠른 참고값(MAX(rowid)) — COUNT(*) 와 다를 수 있다",
@@ -474,14 +474,14 @@
      "device": 35
     },
     "candle_window_method": "measured",
-    "candle_window_measured_at": "2026-12-10T18:58:43+09:00",
+    "candle_window_measured_at": "2026-12-10T19:14:37+09:00",
     "candle_window_age_sec": 0.0,
     "candle_window_seconds": 0.0,
     "rowid_max": 1779408
    },
    "research_generation_id": "lab_KR_20261210_8c574572",
    "research_status": "daily_track_active",
-   "research_updated_at": "2026-12-10T18:58:36+09:00",
+   "research_updated_at": "2026-12-10T19:14:29+09:00",
    "connection": {
     "e2e_connected": true,
     "production_connected": true,
@@ -514,7 +514,7 @@
      "definition": "사건(+5%) 시각 − 판단/진입 시각. 음수=늦은 관측(전체 신호 기준)"
     },
     "execution_net": 1.495,
-    "measured_at": "2026-12-10T18:58:46+09:00",
+    "measured_at": "2026-12-10T19:14:40+09:00",
     "note": "e2e_connected=29차 격리 e2e 계약 실증(별개) · production_connected=운영 30분 액션에서 rotation_runs 행과 prod_runs(Shadow 단계) 호출이 모두 있음",
     "signals_recorded": 15,
     "late_observation": 11,
@@ -573,17 +573,17 @@
    "candle_count_delta_reason": "절체(2026-12-08T06:58:28+09:00) 이전에 마지막 갱신된 시장 1717/2585개 — 그 candles_saved 합 1,621,812봉이 절체 전(아카이브 포함) 행 수로 남아 차이 -1141449봉을 만든다. 유실 아님",
    "scan_coverage": {
     "market": "US",
-    "as_of": "2026-12-10T18:58:48+09:00",
+    "as_of": "2026-12-10T19:14:43+09:00",
     "date": "2026-12-10",
     "cut": "15:45",
     "session_state": "pre",
     "judged": true,
     "target": 1400,
-    "completed": 242,
+    "completed": 248,
     "excluded": null,
     "quarantined": null,
-    "unprocessed": 1158,
-    "coverage_pct": 17.3,
+    "unprocessed": 1152,
+    "coverage_pct": 17.7,
     "completed_basis": "bars_on_last_session_day(window_probe)",
     "note": null
    },
@@ -661,12 +661,12 @@
     "candidate_count": "제31차 P0-2: 원시 후보 행 수였다 → raw_lab_candidate_rows / hypotheses_tested / frozen_candidate_count 등으로 분리",
     "frozen_count": "→ frozen_candidate_count"
    },
-   "candle_count": 1917441,
+   "candle_count": 1925452,
    "candle_count_provenance": {
     "candle_count_method": "rowid_max",
     "candle_count_query": "SELECT MAX(rowid) FROM candles_1m",
     "candle_count_verified_at": "2026-12-10T04:02:58+09:00",
-    "candle_count_verified_age_sec": 53745.5,
+    "candle_count_verified_age_sec": 54699.5,
     "candle_count_equals_count_star": true,
     "candle_count_note": "MAX(rowid) — 행 삭제·압축(VACUUM)·DB 교체가 없으면 COUNT(*)와 같다. `--verify-counts` 일치 확인 시각·당시 rowid 를 함께 싣는다",
     "candle_count_label": "빠른 참고값(MAX(rowid)) — COUNT(*) 와 다를 수 있다",
@@ -678,34 +678,34 @@
     "candle_count_verified_read_file": "us_1m.db",
     "candle_count_verified_identity_matches_source": true,
     "db_identity_now": {
-     "size": 272302080,
-     "size_mb": 259.7,
-     "mtime": 1796896527,
+     "size": 273571840,
+     "size_mb": 260.9,
+     "mtime": 1796897434,
      "inode": 3309314751568870326,
      "device": 35
     },
     "candle_window_method": "measured",
-    "candle_window_measured_at": "2026-12-10T18:58:46+09:00",
+    "candle_window_measured_at": "2026-12-10T19:14:40+09:00",
     "candle_window_age_sec": 0.0,
-    "candle_window_seconds": 0.01,
-    "rowid_max": 1917441
+    "candle_window_seconds": 0.02,
+    "rowid_max": 1925452
    },
    "research_generation_id": "lab_US_20261119_11d1253a",
    "research_status": "lab_complete",
-   "research_updated_at": "2026-12-10T18:58:36+09:00",
+   "research_updated_at": "2026-12-10T19:14:29+09:00",
    "connection": {
     "e2e_connected": true,
     "production_connected": true,
     "rotation": {
-     "status": "interrupted",
-     "started_at": "2026-12-10 18:37:30",
-     "finished_at": "2026-12-10 18:52:13",
-     "generation": null,
-     "tested": null,
-     "passed": null
+     "status": "budget_stop",
+     "started_at": "2026-12-10 19:07:23",
+     "finished_at": "2026-12-10 19:08:02",
+     "generation": 10,
+     "tested": 0,
+     "passed": 0
     },
     "prod_stages": {
-     "rotate": 133,
+     "rotate": 134,
      "shadow_evaluate": 48,
      "shadow_scan": 57,
      "shadow_settle": 54,
@@ -721,7 +721,7 @@
      "definition": "사건(+5%) 시각 − 판단/진입 시각. 음수=늦은 관측(전체 신호 기준)"
     },
     "execution_net": null,
-    "measured_at": "2026-12-10T18:58:46+09:00",
+    "measured_at": "2026-12-10T19:14:40+09:00",
     "note": "e2e_connected=29차 격리 e2e 계약 실증(별개) · production_connected=운영 30분 액션에서 rotation_runs 행과 prod_runs(Shadow 단계) 호출이 모두 있음",
     "signals_recorded": 35,
     "late_observation": 35,
@@ -826,7 +826,7 @@
    "losses": 145,
    "win_rate": 33.8,
    "sum_pnl_pct": -93.822,
-   "last_run_at": "2026-12-10T19:13:29",
+   "last_run_at": "2026-12-10T19:14:43",
    "buckets": null,
    "ledger_version": null
   },
@@ -840,7 +840,7 @@
    "losses": 4112,
    "win_rate": 34.6,
    "sum_pnl_pct": -4054.247,
-   "last_run_at": "2026-12-10T19:13:33",
+   "last_run_at": "2026-12-10T19:14:47",
    "buckets": null,
    "ledger_version": null
   },
@@ -854,7 +854,7 @@
    "losses": 5,
    "win_rate": 44.4,
    "sum_pnl_pct": -13.335,
-   "last_run_at": "2026-12-10T19:13:31",
+   "last_run_at": "2026-12-10T19:14:45",
    "buckets": null,
    "ledger_version": null
   }
@@ -870,13 +870,13 @@
    "bars_actual": {
     "method": "source_max_rowid_verified",
     "file": "upbit_1m.db",
-    "seconds": 0.09,
+    "seconds": 0.1,
     "symbols_source": "cached_rowid_unchanged",
     "window_first_source": "cached_exact",
     "first_exact": true,
     "window_last_source": "measured_max_ts",
     "last_exact": "2026-12-10T19:09:00",
-    "last_exact_at": 1796897616.6117618,
+    "last_exact_at": 1796897691.100214,
     "latest_received": "2026-12-10T19:09:00",
     "latest_received_source": "bar_receipts.max(bar_ts) received_at>=now-3600s",
     "sym_bars": 307,
@@ -886,10 +886,10 @@
     "rowid": 911819,
     "rowid_min": 1,
     "mode": "ro",
-    "measured_at": "2026-12-10T19:13:36",
+    "measured_at": "2026-12-10T19:14:51",
     "read_source": "source"
    },
-   "generated_at": "2026-12-10T19:13:36+09:00"
+   "generated_at": "2026-12-10T19:14:51+09:00"
   },
   "kr": {
    "db_file": null,
@@ -911,13 +911,13 @@
    "bars_actual": {
     "method": "source_max_rowid",
     "file": "us_1m.db",
-    "seconds": 0.16,
+    "seconds": 0.15,
     "symbols_source": "cached_rowid_unchanged",
     "window_first_source": "cached_exact",
     "first_exact": true,
     "window_last_source": "measured_max_ts",
     "last_exact": "2026-12-10T18:59:00",
-    "last_exact_at": 1796897617.17135,
+    "last_exact_at": 1796897691.7067351,
     "latest_received": "2026-12-10T18:59:38",
     "latest_received_source": "bar_receipts.max(bar_ts) received_at>=now-3600s",
     "sym_bars": 1610,
@@ -927,23 +927,23 @@
     "rowid": 1925452,
     "rowid_min": 1,
     "mode": "ro",
-    "measured_at": "2026-12-10T19:13:37",
+    "measured_at": "2026-12-10T19:14:51",
     "read_source": "source"
    },
-   "generated_at": "2026-12-10T19:13:37+09:00"
+   "generated_at": "2026-12-10T19:14:51+09:00"
   }
  },
  "research": {
-  "generated_at": "2026-12-10T18:58:36+09:00",
+  "generated_at": "2026-12-10T19:14:29+09:00",
   "schema": 3,
   "protocol_version": "budget-proto-v3-20261120",
   "protocol_hash": "d05c99d2376792b7",
   "note": "시장별 연구 상태(Ⅴ.2) — 전진검증과 연구 Shadow 를 분리한 schema 3. null 은 미측정·미구현이며 status_fields 에 사유가 있다. 0 은 실제 0. 절대경로·비밀·개인정보 없음.",
   "markets": {
    "upbit": {
-    "data_cutoff": "2026-12-10T18:55",
+    "data_cutoff": "2026-12-10T19:09",
     "last_complete_session": "2026-12-10",
-    "candle_count": 2788602,
+    "candle_count": 2790167,
     "candle_count_provenance": {
      "candle_count_method": "collector_stats_sum_saved",
      "candle_count_query": "SUM(fetch_log.candles_saved) — 수집기 stats",
@@ -956,18 +956,18 @@
      "candle_count_verified_read_file": "upbit_1m.db",
      "candle_count_verified_rows": 818844,
      "candle_window_method": "collector_stats",
-     "candle_window_measured_at": "2026-12-10T18:56:19.813658+09:00"
+     "candle_window_measured_at": "2026-12-10T19:10:43.505049+09:00"
     },
     "universe": 310,
     "source_id": "upbit_1m.db",
     "collector_errors": 0,
     "generation_id": "UP-G003",
-    "research_status": "rotation:no_new_data",
+    "research_status": "rotation:budget_stop",
     "last_success": "2026-12-10 01:38:02",
     "last_error_type": "OperationalError",
     "last_error_at": "2026-12-10 12:52:11",
     "code_sha": "dacd1aab22ac",
-    "last_collect_success": "2026-12-10T18:55:51.884648+09:00",
+    "last_collect_success": "2026-12-10T19:10:15.195232+09:00",
     "last_ingest_success": "2026-12-10 18:52:40",
     "last_eval_success": "2026-12-10 01:38:05",
     "last_generation_rotation": "2026-12-10 01:38:02",
@@ -997,22 +997,22 @@
     "schema_version": 3,
     "protocol_version": "budget-proto-v3-20261120",
     "protocol_hash": "d05c99d2376792b7",
-    "forward_signals_observed": 6809,
-    "forward_entries": 6561,
-    "forward_open": 50,
-    "forward_closed": 6511,
+    "forward_signals_observed": 6817,
+    "forward_entries": 6567,
+    "forward_open": 51,
+    "forward_closed": 6516,
     "forward_wins": 2254,
     "forward_win_rate": 34.6,
-    "forward_sum_pnl_pct": -4145.784,
+    "forward_sum_pnl_pct": -4161.404,
     "forward_tracks": [
      {
       "track": "UPBIT_GEN3",
-      "closed": 6283,
+      "closed": 6288,
       "wins": 2176,
       "win_rate": null,
       "open": null,
-      "signals": 6580,
-      "last_run_at": "2026-12-10T18:53:53",
+      "signals": 6588,
+      "last_run_at": "2026-12-10T19:13:33",
       "ledger_version": null,
       "ledger_source": "state",
       "note": null,
@@ -1025,7 +1025,7 @@
       "win_rate": null,
       "open": null,
       "signals": 220,
-      "last_run_at": "2026-12-10T18:53:47",
+      "last_run_at": "2026-12-10T19:13:29",
       "ledger_version": null,
       "ledger_source": "state",
       "note": null,
@@ -1038,7 +1038,7 @@
       "win_rate": null,
       "open": null,
       "signals": 9,
-      "last_run_at": "2026-12-10T18:53:50",
+      "last_run_at": "2026-12-10T19:13:31",
       "ledger_version": null,
       "ledger_source": "state",
       "note": null,
@@ -1049,7 +1049,7 @@
      "definition": "실제로 돌린 전진검증 장부의 신호·체결·청산 (가상 체결, 실주문 아님)",
      "time_range": [
       "2026-11-19T07:42:00",
-      "2026-12-10T18:42:00"
+      "2026-12-10T19:02:00"
      ],
      "source_ledger": "forward_trades_*.json (track 별 전진검증 장부)",
      "tracks": [
@@ -1059,7 +1059,7 @@
      ],
      "note": "signals = 장부의 signals_detected, closed = n_closed. Shadow 와 합산하지 않는다."
     },
-    "forward_last_run_at": "2026-12-10T18:53:53",
+    "forward_last_run_at": "2026-12-10T19:13:33",
     "forward_errors": null,
     "research_shadow_registered": 2,
     "research_shadow_signals_prospective": 0,
@@ -1095,29 +1095,29 @@
     "shadow_median_price_gain_err_pct": null,
     "shadow_status": "registered_late_only",
     "shadow_query": {
-     "query_attempt_at": "2026-12-10T18:58:42+09:00",
+     "query_attempt_at": "2026-12-10T19:14:35+09:00",
      "query_status": "snapshot",
-     "last_good_at": "2026-12-10T18:58:42+09:00",
+     "last_good_at": "2026-12-10T19:14:35+09:00",
      "last_good_age_sec": 0.0,
      "error_code": 14,
      "error_name": "SQLITE_CANTOPEN",
      "error_text": "OperationalError: unable to open database file",
-     "data_age_sec": 361.2,
+     "data_age_sec": 392.9,
      "attempts": 4,
-     "waited_ms": 5256,
+     "waited_ms": 5720,
      "retry_wait_ms": 3068,
-     "snapshot_ms": 2184,
+     "snapshot_ms": 2641,
      "read_mode": "snapshot_copy",
-     "snapshot_at": "2026-12-10T18:58:42+09:00",
-     "snapshot_gen": "gen_1796896719932",
-     "ledger_mtime_age_sec": 355.9,
+     "snapshot_at": "2026-12-10T19:14:35+09:00",
+     "snapshot_gen": "gen_1796897673111",
+     "ledger_mtime_age_sec": 387.2,
      "definition": "query_attempt_at=이번 조회 시각 · last_good_at=이 시장의 마지막 **정상** 조회 시각 · data_age_sec=읽은 사본이 얼마나 느린 값인지(0=살아있는 원장 직접) · query_error 일 때 현재 지표는 null(미측정)이고 0이 아니다."
     },
     "shadow_last_good": null,
     "shadow_metrics_source": "snapshot",
     "shadow_query_status": "snapshot",
-    "shadow_last_good_at": "2026-12-10T18:58:42+09:00",
-    "shadow_data_age_sec": 361.2,
+    "shadow_last_good_at": "2026-12-10T19:14:35+09:00",
+    "shadow_data_age_sec": 392.9,
     "shadow_error_code": 14,
     "shadow_error_name": "SQLITE_CANTOPEN",
     "shadow_time_range": null,
@@ -1211,7 +1211,7 @@
       "definition": "사건(+5%) 시각 − 판단/진입 시각. 음수=늦은 관측(전체 신호 기준)"
      },
      "execution_net": null,
-     "measured_at": "2026-12-10T18:58:46+09:00",
+     "measured_at": "2026-12-10T19:14:40+09:00",
      "note": "e2e_connected=29차 격리 e2e 계약 실증(별개) · production_connected=운영 30분 액션에서 rotation_runs 행과 prod_runs(Shadow 단계) 호출이 모두 있음",
      "signals_recorded": 75,
      "late_observation": 67,
@@ -1242,9 +1242,9 @@
      "all_signals_note": "전체 신호(늦은 관측 포함) 단순 평균 — 성과 지표로 쓰지 않는다",
      "read_mode": "snapshot_copy"
     },
-    "updated_at": "2026-12-10T18:58:36+09:00",
+    "updated_at": "2026-12-10T19:14:29+09:00",
     "generation": "UP-G003",
-    "status": "rotation:no_new_data",
+    "status": "rotation:budget_stop",
     "shadow_signals_historical": 0
    },
    "kr": {
@@ -1255,7 +1255,7 @@
      "candle_count_method": "rowid_max",
      "candle_count_query": "SELECT MAX(rowid) FROM candles_1m",
      "candle_count_verified_at": "2026-12-10T04:01:15+09:00",
-     "candle_count_verified_age_sec": 53847.9,
+     "candle_count_verified_age_sec": 54801.7,
      "candle_count_equals_count_star": true,
      "candle_count_note": "MAX(rowid) — 행 삭제·압축(VACUUM)·DB 교체가 없으면 COUNT(*)와 같다. `--verify-counts` 일치 확인 시각·당시 rowid 를 함께 싣는다",
      "candle_count_label": "빠른 참고값(MAX(rowid)) — COUNT(*) 와 다를 수 있다",
@@ -1274,7 +1274,7 @@
       "device": 35
      },
      "candle_window_method": "measured",
-     "candle_window_measured_at": "2026-12-10T18:58:43+09:00",
+     "candle_window_measured_at": "2026-12-10T19:14:37+09:00",
      "candle_window_age_sec": 0.0,
      "candle_window_seconds": 0.0,
      "rowid_max": 1779408
@@ -1284,7 +1284,7 @@
     "collector_errors": 0,
     "generation_id": "lab_KR_20261210_8c574572",
     "research_status": "daily_track_active",
-    "last_success": "2026-12-10T18:58:01+09:00",
+    "last_success": "2026-12-10T19:12:31+09:00",
     "last_error_type": null,
     "last_error_at": null,
     "code_sha": "6f0e35d93d63",
@@ -1361,7 +1361,7 @@
     "last_round": "2026-12-10 05:37:57",
     "source": "rotation_runs·rotation_errors·research_generations (mode=ro)",
     "read_mode": "snapshot_copy",
-    "legacy_last_success": "2026-12-10T18:58:01+09:00",
+    "legacy_last_success": "2026-12-10T19:12:31+09:00",
     "schema_version": 3,
     "protocol_version": "budget-proto-v3-20261120",
     "protocol_hash": "d05c99d2376792b7",
@@ -1380,7 +1380,7 @@
       "win_rate": null,
       "open": 10,
       "signals": 2629,
-      "last_run_at": "2026-12-10T18:58:01+09:00",
+      "last_run_at": "2026-12-10T19:12:31+09:00",
       "ledger_version": 2,
       "ledger_source": "state",
       "note": null,
@@ -1433,7 +1433,7 @@
      ],
      "note": "signals = 장부의 signals_detected, closed = n_closed. Shadow 와 합산하지 않는다."
     },
-    "forward_last_run_at": "2026-12-10T18:58:01+09:00",
+    "forward_last_run_at": "2026-12-10T19:12:31+09:00",
     "forward_errors": null,
     "research_shadow_registered": 1,
     "research_shadow_signals_prospective": 4,
@@ -1469,29 +1469,29 @@
     "shadow_median_price_gain_err_pct": 5.0,
     "shadow_status": "measured",
     "shadow_query": {
-     "query_attempt_at": "2026-12-10T18:58:44+09:00",
+     "query_attempt_at": "2026-12-10T19:14:38+09:00",
      "query_status": "snapshot",
-     "last_good_at": "2026-12-10T18:58:44+09:00",
+     "last_good_at": "2026-12-10T19:14:38+09:00",
      "last_good_age_sec": 0.0,
      "error_code": 14,
      "error_name": "SQLITE_CANTOPEN",
      "error_text": "OperationalError: unable to open database file",
-     "data_age_sec": 361.2,
+     "data_age_sec": 392.9,
      "attempts": 4,
-     "waited_ms": 5256,
+     "waited_ms": 5720,
      "retry_wait_ms": 3068,
-     "snapshot_ms": 2184,
+     "snapshot_ms": 2641,
      "read_mode": "snapshot_copy",
-     "snapshot_at": "2026-12-10T18:58:42+09:00",
-     "snapshot_gen": "gen_1796896719932",
-     "ledger_mtime_age_sec": 355.9,
+     "snapshot_at": "2026-12-10T19:14:35+09:00",
+     "snapshot_gen": "gen_1796897673111",
+     "ledger_mtime_age_sec": 387.2,
      "definition": "query_attempt_at=이번 조회 시각 · last_good_at=이 시장의 마지막 **정상** 조회 시각 · data_age_sec=읽은 사본이 얼마나 느린 값인지(0=살아있는 원장 직접) · query_error 일 때 현재 지표는 null(미측정)이고 0이 아니다."
     },
     "shadow_last_good": null,
     "shadow_metrics_source": "snapshot",
     "shadow_query_status": "snapshot",
-    "shadow_last_good_at": "2026-12-10T18:58:44+09:00",
-    "shadow_data_age_sec": 361.2,
+    "shadow_last_good_at": "2026-12-10T19:14:38+09:00",
+    "shadow_data_age_sec": 392.9,
     "shadow_error_code": 14,
     "shadow_error_name": "SQLITE_CANTOPEN",
     "shadow_time_range": [
@@ -1589,7 +1589,7 @@
       "definition": "사건(+5%) 시각 − 판단/진입 시각. 음수=늦은 관측(전체 신호 기준)"
      },
      "execution_net": 1.495,
-     "measured_at": "2026-12-10T18:58:46+09:00",
+     "measured_at": "2026-12-10T19:14:40+09:00",
      "note": "e2e_connected=29차 격리 e2e 계약 실증(별개) · production_connected=운영 30분 액션에서 rotation_runs 행과 prod_runs(Shadow 단계) 호출이 모두 있음",
      "signals_recorded": 15,
      "late_observation": 11,
@@ -1620,20 +1620,20 @@
      "all_signals_note": null,
      "read_mode": "snapshot_copy"
     },
-    "updated_at": "2026-12-10T18:58:36+09:00",
+    "updated_at": "2026-12-10T19:14:29+09:00",
     "generation": "lab_KR_20261210_8c574572",
     "status": "daily_track_active",
     "shadow_signals_historical": 0
    },
    "us": {
-    "data_cutoff": "2026-12-10T18:46+09:00",
+    "data_cutoff": "2026-12-10T18:59+09:00",
     "last_complete_session": "2026-11-19",
-    "candle_count": 1917441,
+    "candle_count": 1925452,
     "candle_count_provenance": {
      "candle_count_method": "rowid_max",
      "candle_count_query": "SELECT MAX(rowid) FROM candles_1m",
      "candle_count_verified_at": "2026-12-10T04:02:58+09:00",
-     "candle_count_verified_age_sec": 53745.5,
+     "candle_count_verified_age_sec": 54699.5,
      "candle_count_equals_count_star": true,
      "candle_count_note": "MAX(rowid) — 행 삭제·압축(VACUUM)·DB 교체가 없으면 COUNT(*)와 같다. `--verify-counts` 일치 확인 시각·당시 rowid 를 함께 싣는다",
      "candle_count_label": "빠른 참고값(MAX(rowid)) — COUNT(*) 와 다를 수 있다",
@@ -1645,17 +1645,17 @@
      "candle_count_verified_read_file": "us_1m.db",
      "candle_count_verified_identity_matches_source": true,
      "db_identity_now": {
-      "size": 272302080,
-      "size_mb": 259.7,
-      "mtime": 1796896527,
+      "size": 273571840,
+      "size_mb": 260.9,
+      "mtime": 1796897434,
       "inode": 3309314751568870326,
       "device": 35
      },
      "candle_window_method": "measured",
-     "candle_window_measured_at": "2026-12-10T18:58:46+09:00",
+     "candle_window_measured_at": "2026-12-10T19:14:40+09:00",
      "candle_window_age_sec": 0.0,
-     "candle_window_seconds": 0.01,
-     "rowid_max": 1917441
+     "candle_window_seconds": 0.02,
+     "rowid_max": 1925452
     },
     "universe": 2585,
     "source_id": "us_1m.db",
@@ -1724,11 +1724,11 @@
      "completeness": "7/7",
      "cooldown_scope": "session"
     },
-    "last_collect_success": "2026-12-10T18:54:56.953680+09:00",
+    "last_collect_success": "2026-12-10T19:10:04.166785+09:00",
     "last_ingest_success": "2026-12-10 10:52:38",
     "last_eval_success": "2026-12-08 21:08:16",
     "last_generation_rotation": "2026-12-08 21:08:07",
-    "last_partial_checkpoint": "2026-12-10 17:37:22",
+    "last_partial_checkpoint": "2026-12-10 19:07:23",
     "last_error": null,
     "last_error_recovery": null,
     "last_new_hypothesis_validation": null,
@@ -1746,7 +1746,7 @@
     },
     "last_success_meaning": "미국 기준: lab 데이터 컷오프 날짜(실행 시각이 아니라 데이터 끝).",
     "last_collect_success_meaning": "collector_cursor.last_run_at (collector_cursor.json)",
-    "last_round": "2026-12-10 18:37:30",
+    "last_round": "2026-12-10 19:07:23",
     "source": "rotation_runs·rotation_errors·research_generations (mode=ro)",
     "read_mode": "snapshot_copy",
     "legacy_last_success": "2026-11-19",
@@ -1768,7 +1768,7 @@
       "win_rate": null,
       "open": null,
       "signals": 45,
-      "last_run_at": "2026-12-10T18:55:28",
+      "last_run_at": "2026-12-10T19:10:35",
       "ledger_version": null,
       "ledger_source": "state",
       "note": null,
@@ -1781,7 +1781,7 @@
       "win_rate": null,
       "open": null,
       "signals": 5,
-      "last_run_at": "2026-12-10T18:55:27",
+      "last_run_at": "2026-12-10T19:10:35",
       "ledger_version": null,
       "ledger_source": "state",
       "note": null,
@@ -1801,7 +1801,7 @@
      ],
      "note": "signals = 장부의 signals_detected, closed = n_closed. Shadow 와 합산하지 않는다."
     },
-    "forward_last_run_at": "2026-12-10T18:55:28",
+    "forward_last_run_at": "2026-12-10T19:10:35",
     "forward_errors": null,
     "research_shadow_registered": 1,
     "research_shadow_signals_prospective": 0,
@@ -1836,29 +1836,29 @@
     "shadow_median_price_gain_err_pct": null,
     "shadow_status": "registered_late_only",
     "shadow_query": {
-     "query_attempt_at": "2026-12-10T18:58:46+09:00",
+     "query_attempt_at": "2026-12-10T19:14:40+09:00",
      "query_status": "snapshot",
-     "last_good_at": "2026-12-10T18:58:46+09:00",
+     "last_good_at": "2026-12-10T19:14:40+09:00",
      "last_good_age_sec": 0.0,
      "error_code": 14,
      "error_name": "SQLITE_CANTOPEN",
      "error_text": "OperationalError: unable to open database file",
-     "data_age_sec": 361.2,
+     "data_age_sec": 392.9,
      "attempts": 4,
-     "waited_ms": 5256,
+     "waited_ms": 5720,
      "retry_wait_ms": 3068,
-     "snapshot_ms": 2184,
+     "snapshot_ms": 2641,
      "read_mode": "snapshot_copy",
-     "snapshot_at": "2026-12-10T18:58:42+09:00",
-     "snapshot_gen": "gen_1796896719932",
-     "ledger_mtime_age_sec": 355.9,
+     "snapshot_at": "2026-12-10T19:14:35+09:00",
+     "snapshot_gen": "gen_1796897673111",
+     "ledger_mtime_age_sec": 387.2,
      "definition": "query_attempt_at=이번 조회 시각 · last_good_at=이 시장의 마지막 **정상** 조회 시각 · data_age_sec=읽은 사본이 얼마나 느린 값인지(0=살아있는 원장 직접) · query_error 일 때 현재 지표는 null(미측정)이고 0이 아니다."
     },
     "shadow_last_good": null,
     "shadow_metrics_source": "snapshot",
     "shadow_query_status": "snapshot",
-    "shadow_last_good_at": "2026-12-10T18:58:46+09:00",
-    "shadow_data_age_sec": 361.2,
+    "shadow_last_good_at": "2026-12-10T19:14:40+09:00",
+    "shadow_data_age_sec": 392.9,
     "shadow_error_code": 14,
     "shadow_error_name": "SQLITE_CANTOPEN",
     "shadow_time_range": null,
@@ -1920,15 +1920,15 @@
      "e2e_connected": true,
      "production_connected": true,
      "rotation": {
-      "status": "interrupted",
-      "started_at": "2026-12-10 18:37:30",
-      "finished_at": "2026-12-10 18:52:13",
-      "generation": null,
-      "tested": null,
-      "passed": null
+      "status": "budget_stop",
+      "started_at": "2026-12-10 19:07:23",
+      "finished_at": "2026-12-10 19:08:02",
+      "generation": 10,
+      "tested": 0,
+      "passed": 0
      },
      "prod_stages": {
-      "rotate": 133,
+      "rotate": 134,
       "shadow_evaluate": 48,
       "shadow_scan": 57,
       "shadow_settle": 54,
@@ -1944,7 +1944,7 @@
       "definition": "사건(+5%) 시각 − 판단/진입 시각. 음수=늦은 관측(전체 신호 기준)"
      },
      "execution_net": null,
-     "measured_at": "2026-12-10T18:58:46+09:00",
+     "measured_at": "2026-12-10T19:14:40+09:00",
      "note": "e2e_connected=29차 격리 e2e 계약 실증(별개) · production_connected=운영 30분 액션에서 rotation_runs 행과 prod_runs(Shadow 단계) 호출이 모두 있음",
      "signals_recorded": 35,
      "late_observation": 35,
@@ -1975,7 +1975,7 @@
      "all_signals_note": "전체 신호(늦은 관측 포함) 단순 평균 — 성과 지표로 쓰지 않는다",
      "read_mode": "snapshot_copy"
     },
-    "updated_at": "2026-12-10T18:58:36+09:00",
+    "updated_at": "2026-12-10T19:14:29+09:00",
     "generation": "lab_US_20261119_11d1253a",
     "status": "lab_complete",
     "shadow_signals_historical": 0
@@ -1997,32 +1997,32 @@
   "ledger_read": {
    "mode": "snapshot_copy",
    "attempts": 4,
-   "waited_ms": 5256,
+   "waited_ms": 5720,
    "retry_wait_ms": 3068,
-   "snapshot_ms": 2184,
+   "snapshot_ms": 2641,
    "query_status": "snapshot",
    "error_code": 14,
    "error_name": "SQLITE_CANTOPEN",
    "error_text": "OperationalError: unable to open database file",
-   "data_age_sec": 361.2,
-   "snapshot_at": "2026-12-10T18:58:42+09:00",
-   "snapshot_gen": "gen_1796896719932",
-   "ledger_mtime_age_sec": 355.9,
-   "query_attempt_at": "2026-12-10T18:58:46+09:00",
-   "last_good_at": "2026-12-10T18:58:46+09:00",
+   "data_age_sec": 392.9,
+   "snapshot_at": "2026-12-10T19:14:35+09:00",
+   "snapshot_gen": "gen_1796897673111",
+   "ledger_mtime_age_sec": 387.2,
+   "query_attempt_at": "2026-12-10T19:14:40+09:00",
+   "last_good_at": "2026-12-10T19:14:40+09:00",
    "target": "knowledge.db",
    "ok": true,
    "isolation": "이 블록은 원장 한 파일의 읽기 상태다. 시장별 상태는 markets.*.shadow_query 에 따로 있다(세 시장이 같은 파일을 읽으므로 실패도 함께 난다)."
   },
   "consistency": {
-   "forward_signals_sum": 9495,
-   "forward_closed_sum": 6558,
+   "forward_signals_sum": 9503,
+   "forward_closed_sum": 6563,
    "tracks_closed_by_market": {
-    "upbit": 6511,
+    "upbit": 6516,
     "kr": 1,
     "us": 46
    },
-   "tracks_closed_sum": 6558,
+   "tracks_closed_sum": 6563,
    "forward_closed_equals_tracks": true,
    "research_shadow_prospective_sum": 4,
    "shadow_query_error_markets": [],
@@ -2035,12 +2035,12 @@
    "ledger_read_ok": true,
    "ledger_read_status": "snapshot",
    "forward_by_market": {
-    "upbit": 6809,
+    "upbit": 6817,
     "kr": 2636,
     "us": 50
    },
    "forward_closed_by_market": {
-    "upbit": 6511,
+    "upbit": 6516,
     "kr": 1,
     "us": 46
    },
@@ -2050,7 +2050,7 @@
     "us": 0
    },
    "tracks_signals_by_market": {
-    "upbit": 6809,
+    "upbit": 6817,
     "kr": 2636,
     "us": 50
    },
@@ -2061,10 +2061,10 @@
    "protocol_version": "budget-proto-v3-20261120"
   },
   "cache_state": {
-   "written_at": "2026-12-10T18:58:36+09:00",
+   "written_at": "2026-12-10T19:14:29+09:00",
    "ledger_read_ok": true,
    "ledger_read_status": "snapshot",
-   "ledger_data_age_sec": 361.2,
+   "ledger_data_age_sec": 392.9,
    "shadow_metrics_by_market": {
     "upbit": "snapshot",
     "kr": "snapshot",
@@ -2078,30 +2078,30 @@
    "note": "shadow_metrics_source: live=살아있는 원장 직접(mode=ro) · snapshot=일관 사본(나이는 ledger_read.data_age_sec=원장 mtime 기준) · unavailable=조회 실패(현재값 null, shadow_last_good 에 직전 정상값·나이). 이 블록이 '지금 값'과 '직전 정상값'을 구분하는 유일한 신호다."
   },
   "cache_health": {
-   "cache_age_sec": 0.0010173320770263672,
+   "cache_age_sec": 0.0,
    "cache_stale": false,
    "ttl_sec": 1200.0,
-   "last_ok_at": "2026-12-10T18:58:46+09:00",
-   "last_ok_generated_at": "2026-12-10T18:38:53+09:00",
+   "last_ok_at": "2026-12-10T19:14:40+09:00",
+   "last_ok_generated_at": "2026-12-10T18:58:36+09:00",
    "stale_age_sec": 0,
    "last_error": null,
    "last_failed_at": null,
    "attempt_unfinished": false,
-   "attempt_started_at": "2026-12-10T18:58:36+09:00",
+   "attempt_started_at": "2026-12-10T19:14:29+09:00",
    "consecutive_failures": 0,
-   "last_ok_age_sec": 0.0,
+   "last_ok_age_sec": -0.0,
    "note": "stale_age_sec = 직전 정상 캐시의 나이(초). last_error/last_failed_at = 마지막 갱신 실패 사유·시각. attempt_unfinished=true 면 시도가 끝기록 없이 멈춤(timeout/강제종료)이다 — 이때도 게시물은 직전 정상 캐시를 쓰지만, 나이와 사유를 함께 싣는다. cache_stale=true 는 값이 아니라 **캐시가 낡았다**는 뜻이다"
   }
  },
  "research_consistency": {
-  "forward_signals_sum": 9495,
-  "forward_closed_sum": 6558,
+  "forward_signals_sum": 9503,
+  "forward_closed_sum": 6563,
   "tracks_closed_by_market": {
-   "upbit": 6511,
+   "upbit": 6516,
    "kr": 1,
    "us": 46
   },
-  "tracks_closed_sum": 6558,
+  "tracks_closed_sum": 6563,
   "forward_closed_equals_tracks": true,
   "research_shadow_prospective_sum": 4,
   "shadow_query_error_markets": [],
@@ -2114,12 +2114,12 @@
   "ledger_read_ok": true,
   "ledger_read_status": "snapshot",
   "forward_by_market": {
-   "upbit": 6809,
+   "upbit": 6817,
    "kr": 2636,
    "us": 50
   },
   "forward_closed_by_market": {
-   "upbit": 6511,
+   "upbit": 6516,
    "kr": 1,
    "us": 46
   },
@@ -2129,7 +2129,7 @@
    "us": 0
   },
   "tracks_signals_by_market": {
-   "upbit": 6809,
+   "upbit": 6817,
    "kr": 2636,
    "us": 50
   },
@@ -2154,10 +2154,10 @@
  },
  "audit": {
   "schema_version": "audit/1.1-p86",
-  "published_at": "2026-12-10T19:13:41+09:00",
+  "published_at": "2026-12-10T19:14:55+09:00",
   "note": "공개 집계·상태·사유만 싣는다. 미발송 후보 종목명·가격, 전략 설정, 토큰·채팅 ID, 원장 원본은 내부 보존.",
   "build": {
-   "elapsed_ms": 1731,
+   "elapsed_ms": 1760,
    "budget_ms": 2500,
    "sections": {
     "usage_accounting": {
@@ -2188,8 +2188,8 @@
    "over_budget": false
   },
   "usage_accounting": {
-   "source_ts": "2026-12-10T19:13:41+09:00",
-   "published_at": "2026-12-10T19:13:41+09:00",
+   "source_ts": "2026-12-10T19:14:55+09:00",
+   "published_at": "2026-12-10T19:14:55+09:00",
    "ai_calls_per_normal_run": 0,
    "handoffs_per_normal_run": 0,
    "python_runs": 12,
@@ -2199,7 +2199,7 @@
    "note": "이 감사 블록은 추가 AI 호출·핸드오프·예약을 만들지 않는다(기존 5분 회차에 얹힘)."
   },
   "daily_dev": {
-   "published_at": "2026-12-10T19:13:41+09:00",
+   "published_at": "2026-12-10T19:14:55+09:00",
    "source_ts": "2026-11-27T08:57:49+09:00",
    "file": "research/evaluation_summaries/daily_dev_latest.json",
    "task_id": "DDEV-20261127-03",
@@ -2290,7 +2290,7 @@
    "db_scan": null
   },
   "kr_scan_recovery": {
-   "published_at": "2026-12-10T19:13:41+09:00",
+   "published_at": "2026-12-10T19:14:55+09:00",
    "source_ts": "미확인",
    "status": "있음",
    "file": "research/evaluation_summaries/kr_scan_recovery_latest.json",
@@ -2303,7 +2303,7 @@
    "evidence_paths": null
   },
   "precomputed": {
-   "published_at": "2026-12-10T19:13:41+09:00",
+   "published_at": "2026-12-10T19:14:55+09:00",
    "source_ts": {
     "track_c": "2026-11-25T07:22:06.742543+09:00",
     "track_d": "2026-11-25T07:50:58.330133+09:00",
@@ -2502,7 +2502,7 @@
   },
   "performance_0400": {
    "source_ts": "2026-12-10 04:00",
-   "published_at": "2026-12-10T19:13:41+09:00",
+   "published_at": "2026-12-10T19:14:55+09:00",
    "file": "daily_auto_preview_20261210.json",
    "cutoff_kst": "2026-12-10 04:00",
    "window": {
@@ -2724,7 +2724,7 @@
    "note": "04시 성과는 과거 재생/연구 Shadow/운영 모의매매/실전 추천 발송을 분모·기간별로 분리한다. 확정 성과의 건수·합계·평균은 한 파일·한 컷오프의 같은 분모로만 계산한다."
   },
   "report_delivery": {
-   "published_at": "2026-12-10T19:13:41+09:00",
+   "published_at": "2026-12-10T19:14:55+09:00",
    "source_ts": "2026-12-10 04:00",
    "scheduled_action": "🌅-매일-04시-종합-성과-리뷰-보고서",
    "json_label": "발송 완료",
@@ -2827,7 +2827,7 @@
       }
      },
      "reason": "발송 잠금 · 전 시장 n_sent 0",
-     "at": "2026-12-10T19:09:03"
+     "at": "2026-12-10T19:14:03"
     },
     "rule": "정기 보고 접수와 실전 추천 접수를 하나의 수로 합치지 않는다",
     "terminal_received": "미확인",
@@ -2836,16 +2836,16 @@
   },
   "collection": {
    "source_ts": {
-    "status_build": "2026-12-10T19:13:36+09:00",
+    "status_build": "2026-12-10T19:14:50+09:00",
     "gap_probe": "2026-11-25T07:40:53+09:00",
     "daily_review": "2026-12-10 04:00",
     "daily_review_file": "daily_auto_preview_20261210.json"
    },
-   "published_at": "2026-12-10T19:13:41+09:00",
+   "published_at": "2026-12-10T19:14:55+09:00",
    "note": "게시 회차가 돌았다고 3시장이 모두 분석된 것은 아니다. last_confirmed_bar_at 은 대시보드의 30분 봉수 캐시 값이라 **최대 30분 늦을 수 있다**(예: 10:15 게시 09:47 vs 실 DB 10:22 — 수집 자체는 5분마다 정상). last_collection_run_at·last_confirmed_bar_at 은 **게시 시점** 값이고, gap_evidence 는 07:40:53 공백 조사, coverage_0400 은 04:00 창 기준이다. 백필 봉은 실제 수신시각이 남아 있고 소급 포착 실적으로 계상하지 않는다.",
    "markets": {
     "UP": {
-     "published_at": "2026-12-10T19:13:41+09:00",
+     "published_at": "2026-12-10T19:14:55+09:00",
      "last_collection_run_at": "2026-12-10T19:10:15",
      "last_confirmed_bar_at": "2026-12-10T19:09:00",
      "candles_1m": 911819,
@@ -2937,21 +2937,21 @@
       "fetch_errors": 0
      },
      "ledger_analysis": {
-      "last_scored_at": "2026-12-10T19:13:33",
+      "last_scored_at": "2026-12-10T19:14:47",
       "scored_age_sec": 8,
       "tracks": {
        "UPBIT_GEN3": {
-        "last_run_at": "2026-12-10T19:13:33",
+        "last_run_at": "2026-12-10T19:14:47",
         "signals": 6588,
         "closed": 6288
        },
        "UP_ZVOL_GATE": {
-        "last_run_at": "2026-12-10T19:13:29",
+        "last_run_at": "2026-12-10T19:14:43",
         "signals": 220,
         "closed": 219
        },
        "UPBIT_GEN2": {
-        "last_run_at": "2026-12-10T19:13:31",
+        "last_run_at": "2026-12-10T19:14:45",
         "signals": 9,
         "closed": 9
        }
@@ -2962,10 +2962,10 @@
       "state": "quiet",
       "elapsed": "53s"
      },
-     "analysis_scope": "24시간 시장 — 게시 시점 수집·채점 진행(장부 채점 2026-12-10T19:13:33, 8초 전)"
+     "analysis_scope": "24시간 시장 — 게시 시점 수집·채점 진행(장부 채점 2026-12-10T19:14:47, 8초 전)"
     },
     "KR": {
-     "published_at": "2026-12-10T19:13:41+09:00",
+     "published_at": "2026-12-10T19:14:55+09:00",
      "last_collection_run_at": "2026-12-10T15:42:32",
      "last_confirmed_bar_at": "2026-12-10T15:32:00",
      "candles_1m": 1764642,
@@ -3000,7 +3000,7 @@
      },
      "ledger_analysis": {
       "last_scored_at": "2026-12-10T19:12:31+09:00",
-      "scored_age_sec": 70,
+      "scored_age_sec": 144,
       "tracks": {
        "KR_S16": {
         "last_run_at": "2026-12-10T19:12:31+09:00",
@@ -3023,7 +3023,7 @@
        "source": "한국주식 패턴 분석 check.sh 의 정적 조건(장중에는 일봉 채점 없음)"
       },
       "last_scored_at": "2026-12-10T19:12:31+09:00",
-      "scored_age_sec": 70,
+      "scored_age_sec": 144,
       "state": "fresh",
       "expected_today_kst": "2026-12-10 15:45",
       "note": "수집(1분봉)은 장중에도 매 회차 돌지만, KR_S16·KR_VCP 채점은 일봉 확정 후(15:45·15:46~)에만 돈다."
@@ -3033,10 +3033,10 @@
       "state": "quiet",
       "elapsed": "2s"
      },
-     "analysis_scope": "개장 중 — 게시 시점 수집·채점 진행(장부 채점 2026-12-10T19:12:31+09:00, 70초 전)"
+     "analysis_scope": "개장 중 — 게시 시점 수집·채점 진행(장부 채점 2026-12-10T19:12:31+09:00, 144초 전)"
     },
     "US": {
-     "published_at": "2026-12-10T19:13:41+09:00",
+     "published_at": "2026-12-10T19:14:55+09:00",
      "last_collection_run_at": "2026-12-10T19:10:04",
      "last_confirmed_bar_at": "2026-12-10T18:59:00",
      "candles_1m": 1925452,
@@ -3046,7 +3046,7 @@
       "in_session": true,
       "reason_text": "프리마켓",
       "date_et": "2026-12-10",
-      "source_ts": "2026-12-10T19:10:04.166785+09:00",
+      "source_ts": "2026-12-10T19:14:53.732391+09:00",
       "calendar_source": "calendar"
      },
      "gap_evidence": {
@@ -3074,7 +3074,7 @@
      },
      "ledger_analysis": {
       "last_scored_at": "2026-12-10T19:10:35",
-      "scored_age_sec": 186,
+      "scored_age_sec": 260,
       "tracks": {
        "US_GEN16": {
         "last_run_at": "2026-12-10T19:10:35",
@@ -3093,13 +3093,13 @@
       "state": "quiet",
       "elapsed": "45s"
      },
-     "analysis_scope": "장외(pre) — 수집·채점 진행(장부 채점 2026-12-10T19:10:35, 186초 전)"
+     "analysis_scope": "장외(pre) — 수집·채점 진행(장부 채점 2026-12-10T19:10:35, 260초 전)"
     }
    }
   },
   "recommendation_judgement": {
-   "source_ts": "2026-12-10T19:09:03",
-   "published_at": "2026-12-10T19:13:41+09:00",
+   "source_ts": "2026-12-10T19:14:03",
+   "published_at": "2026-12-10T19:14:55+09:00",
    "live_enabled": false,
    "approved_versions": 0,
    "send_gate_markets": {
@@ -3135,16 +3135,16 @@
         "실험 후보": 49,
         "전진검증 중": 1242,
         "매수 검토 가능": 123,
-        "매수 부적합": 3911
+        "매수 부적합": 3912
        },
-       "n": 5325,
+       "n": 5326,
        "review": 123,
        "note": "전략 등급이다. '매수 검토 가능'이어도 발송 자격과 같지 않다"
       },
       "dispatch_eligibility": {
        "label": "발송 자격",
        "n": 0,
-       "reason": "자격 0 — 후보 3·준비 3·게이트 차단(version_approved,market_enabled,cost_adjusted_ci_low,baseline_improvement)",
+       "reason": "자격 0 — 후보 1·준비 1·게이트 차단(version_approved,market_enabled,cost_adjusted_ci_low,baseline_improvement)",
        "failing": [
         "version_approved",
         "market_enabled",
@@ -3286,20 +3286,20 @@
     },
     "totals": {
      "backfill_n": 350,
-     "realtime_research_n": 5767,
+     "realtime_research_n": 5768,
      "dispatch_eligible": 0,
      "dispatch_locked": true,
      "telegram_accepted": 0
     },
     "lines": [
-     "업비트 — [과거 재생 등급] n=281 실험 후보 0 · 전진검증 중 146 · 매수 검토 가능 41 · 매수 부적합 94 (실시간 자격 아님) | [실시간 연구 등급] n=5325 실험 후보 49 · 전진검증 중 1242 · 매수 검토 가능 123 · 매수 부적합 3911 | [발송 자격] 0건 (자격 0 — 후보 3·준비 3·게이트 차단(version_approved,market_enabled,cost_adjusted_ci_low,baseline_improvement)) | [발송 잠금] 잠김(live_enabled=false·승인 0건·시장 닫힘) | [텔레그램 수락] 0건",
+     "업비트 — [과거 재생 등급] n=281 실험 후보 0 · 전진검증 중 146 · 매수 검토 가능 41 · 매수 부적합 94 (실시간 자격 아님) | [실시간 연구 등급] n=5326 실험 후보 49 · 전진검증 중 1242 · 매수 검토 가능 123 · 매수 부적합 3912 | [발송 자격] 0건 (자격 0 — 후보 1·준비 1·게이트 차단(version_approved,market_enabled,cost_adjusted_ci_low,baseline_improvement)) | [발송 잠금] 잠김(live_enabled=false·승인 0건·시장 닫힘) | [텔레그램 수락] 0건",
      "한국주식 — [과거 재생 등급] n=69 실험 후보 69 · 전진검증 중 0 · 매수 검토 가능 0 · 매수 부적합 0 (실시간 자격 아님) | [실시간 연구 등급] n=428 실험 후보 428 · 전진검증 중 0 · 매수 검토 가능 0 · 매수 부적합 0 | [발송 자격] 0건 (자격 0 — 후보 0·준비 0·게이트 차단(기록 없음)) | [발송 잠금] 잠김(live_enabled=false·승인 0건·시장 닫힘) | [텔레그램 수락] 0건",
      "미국주식 — [과거 재생 등급] n=0 실험 후보 0 · 전진검증 중 0 · 매수 검토 가능 0 · 매수 부적합 0 (실시간 자격 아님) | [실시간 연구 등급] n=14 실험 후보 3 · 전진검증 중 11 · 매수 검토 가능 0 · 매수 부적합 0 | [발송 자격] 0건 (자격 0 — 후보 0·준비 0·게이트 차단(기록 없음)) | [발송 잠금] 잠김(live_enabled=false·승인 0건·시장 닫힘) | [텔레그램 수락] 0건"
     ],
     "note": "다섯 축은 서로 다른 것이다. 과거 재생 등급·실시간 연구 등급은 **전략 등급**이고, 발송 자격은 **후보 단위 11조건**, 발송 잠금은 **전역 3중 잠금**, 텔레그램 수락은 **서버 접수 기록**이다. 하나를 다른 것으로 읽지 않는다."
    },
    "five_lines": [
-    "업비트 — [과거 재생 등급] n=281 실험 후보 0 · 전진검증 중 146 · 매수 검토 가능 41 · 매수 부적합 94 (실시간 자격 아님) | [실시간 연구 등급] n=5325 실험 후보 49 · 전진검증 중 1242 · 매수 검토 가능 123 · 매수 부적합 3911 | [발송 자격] 0건 (자격 0 — 후보 3·준비 3·게이트 차단(version_approved,market_enabled,cost_adjusted_ci_low,baseline_improvement)) | [발송 잠금] 잠김(live_enabled=false·승인 0건·시장 닫힘) | [텔레그램 수락] 0건",
+    "업비트 — [과거 재생 등급] n=281 실험 후보 0 · 전진검증 중 146 · 매수 검토 가능 41 · 매수 부적합 94 (실시간 자격 아님) | [실시간 연구 등급] n=5326 실험 후보 49 · 전진검증 중 1242 · 매수 검토 가능 123 · 매수 부적합 3912 | [발송 자격] 0건 (자격 0 — 후보 1·준비 1·게이트 차단(version_approved,market_enabled,cost_adjusted_ci_low,baseline_improvement)) | [발송 잠금] 잠김(live_enabled=false·승인 0건·시장 닫힘) | [텔레그램 수락] 0건",
     "한국주식 — [과거 재생 등급] n=69 실험 후보 69 · 전진검증 중 0 · 매수 검토 가능 0 · 매수 부적합 0 (실시간 자격 아님) | [실시간 연구 등급] n=428 실험 후보 428 · 전진검증 중 0 · 매수 검토 가능 0 · 매수 부적합 0 | [발송 자격] 0건 (자격 0 — 후보 0·준비 0·게이트 차단(기록 없음)) | [발송 잠금] 잠김(live_enabled=false·승인 0건·시장 닫힘) | [텔레그램 수락] 0건",
     "미국주식 — [과거 재생 등급] n=0 실험 후보 0 · 전진검증 중 0 · 매수 검토 가능 0 · 매수 부적합 0 (실시간 자격 아님) | [실시간 연구 등급] n=14 실험 후보 3 · 전진검증 중 11 · 매수 검토 가능 0 · 매수 부적합 0 | [발송 자격] 0건 (자격 0 — 후보 0·준비 0·게이트 차단(기록 없음)) | [발송 잠금] 잠김(live_enabled=false·승인 0건·시장 닫힘) | [텔레그램 수락] 0건"
    ],
@@ -3318,20 +3318,20 @@
    "db_query": {
     "ok": false,
     "reason": "DB 읽기 잠금/오류(OperationalError) — 추천 액션 회차와 겹침. 요약 JSON 값으로 대체",
-    "db_mtime": "2026-12-10T19:09:25+09:00",
+    "db_mtime": "2026-12-10T19:14:28+09:00",
     "last_error": "unable to open database file"
    },
    "last_round": "미확인",
    "markets": {
     "UP": {
-     "published_at": "2026-12-10T19:13:41+09:00",
-     "source_ts": "2026-12-10T19:09:03",
+     "published_at": "2026-12-10T19:14:55+09:00",
+     "source_ts": "2026-12-10T19:14:03",
      "evaluated_signals": 654,
      "evaluated_symbols": "미확인",
-     "candidates": 3,
+     "candidates": 1,
      "backfill_candidates": 0,
      "candidates_scope": "realtime(provenance=prospective_shadow)",
-     "ready": 3,
+     "ready": 1,
      "qualified": 0,
      "send_attempts": 0,
      "telegram_accepted": "미확인",
@@ -3343,12 +3343,12 @@
      "send_locked": true,
      "category": "발송 비활성·실패",
      "blocked_reasons": {
-      "version_approved": 3,
-      "market_enabled": 3,
-      "cost_adjusted_ci_low": 3,
-      "baseline_improvement": 3,
-      "cost_stress": 3,
-      "latency_stress": 3
+      "version_approved": 1,
+      "market_enabled": 1,
+      "cost_adjusted_ci_low": 1,
+      "baseline_improvement": 1,
+      "cost_stress": 1,
+      "latency_stress": 1
      },
      "ledger_age_sec": "미확인",
      "ledger_age_by_strategy": "미확인",
@@ -3356,8 +3356,8 @@
      "evaluation_fresh": "미확인",
      "send_locked_reason": "게이트 닫힘",
      "state": "qualified_zero",
-     "state_reason": "후보 3·준비 3건이나 전략 자격 0건(차단: version_approved, market_enabled, cost_adjusted_ci_low, baseline_improvement) — 이는 후보 없음도 발송 잠금도 아니다",
-     "note": "실시간 후보 3·준비 3·자격 0 — 게이트 차단(version_approved,market_enabled,cost_adjusted_ci_low)",
+     "state_reason": "후보 1·준비 1건이나 전략 자격 0건(차단: version_approved, market_enabled, cost_adjusted_ci_low, baseline_improvement) — 이는 후보 없음도 발송 잠금도 아니다",
+     "note": "실시간 후보 1·준비 1·자격 0 — 게이트 차단(version_approved,market_enabled,cost_adjusted_ci_low)",
      "grades": {
       "backfill": {
        "label": "과거 재생 등급(연구 재생)",
@@ -3377,16 +3377,16 @@
         "실험 후보": 49,
         "전진검증 중": 1242,
         "매수 검토 가능": 123,
-        "매수 부적합": 3911
+        "매수 부적합": 3912
        },
-       "n": 5325,
+       "n": 5326,
        "review": 123,
        "note": "전략 등급이다. '매수 검토 가능'이어도 발송 자격과 같지 않다"
       },
       "dispatch_eligibility": {
        "label": "발송 자격",
        "n": 0,
-       "reason": "자격 0 — 후보 3·준비 3·게이트 차단(version_approved,market_enabled,cost_adjusted_ci_low,baseline_improvement)",
+       "reason": "자격 0 — 후보 1·준비 1·게이트 차단(version_approved,market_enabled,cost_adjusted_ci_low,baseline_improvement)",
        "failing": [
         "version_approved",
         "market_enabled",
@@ -3427,14 +3427,14 @@
       "judged_fillable": 4314,
       "sent_fillable": 0,
       "note": "개별 모의매매는 내부 원장(outcome·dual_time_eval)에만 기록한다. 30분 정기 보고는 중단 상태이며 이 요약은 04시 보고가 읽는다.",
-      "dual_time_n": 5464,
+      "dual_time_n": 5465,
       "dual_time_realtime": 0,
-      "dual_time_backfill": 5464
+      "dual_time_backfill": 5465
      }
     },
     "KR": {
-     "published_at": "2026-12-10T19:13:41+09:00",
-     "source_ts": "2026-12-10T19:09:03",
+     "published_at": "2026-12-10T19:14:55+09:00",
+     "source_ts": "2026-12-10T19:14:03",
      "evaluated_signals": 283,
      "evaluated_symbols": "미확인",
      "candidates": 0,
@@ -3452,14 +3452,14 @@
      "send_locked": true,
      "category": "보낼 종목 없음",
      "blocked_reasons": {},
-     "ledger_age_sec": 79,
+     "ledger_age_sec": 99,
      "ledger_age_by_strategy": {
-      "KR_VCP": 11487,
-      "KR_S16": 79
+      "KR_VCP": 11787,
+      "KR_S16": 99
      },
      "evaluation_fresh": true,
      "evaluation": {
-      "last_scored_age_sec": 79,
+      "last_scored_age_sec": 99,
       "fresh_threshold_sec": 1800,
       "fresh": true,
       "basis": "rec_daily_status 전략 detail 의 '원장 신선(Ns)'"
@@ -3546,8 +3546,8 @@
      }
     },
     "US": {
-     "published_at": "2026-12-10T19:13:41+09:00",
-     "source_ts": "2026-12-10T19:09:03",
+     "published_at": "2026-12-10T19:14:55+09:00",
+     "source_ts": "2026-12-10T19:14:03",
      "evaluated_signals": 50,
      "evaluated_symbols": "미확인",
      "candidates": 0,
@@ -3567,7 +3567,7 @@
      "blocked_reasons": {},
      "ledger_age_sec": 215,
      "ledger_age_by_strategy": {
-      "US_WAVE": 216,
+      "US_WAVE": 215,
       "US_GEN16": 215
      },
      "evaluation_fresh": true,
@@ -3665,7 +3665,7 @@
    "note": "evaluated_signals=원장 신호 평가 수 · candidates=회차 후보 · qualified=발송자격 · send_attempts=발송 시도 · telegram_accepted=rec_live.db rec_event.message_id 기록. 전략별 임계값·미발송 종목명·가격은 공개하지 않는다."
   },
   "pending_followup": {
-   "published_at": "2026-12-10T19:13:42+09:00",
+   "published_at": "2026-12-10T19:14:57+09:00",
    "items": [
     "급등 미포착 원인 5분류의 KR·US 분해(현재 UP 단일 표본) — 새 계산 필요",
     "예측 상승폭·도달시간·목표별 확률의 판단시점 저장값 축적 — 원장 필드 없음(미측정)",
@@ -3680,26 +3680,26 @@
   }
  },
  "research_cache_health": {
-  "cache_age_sec": 896.538910150528,
+  "cache_age_sec": 16.999157667160034,
   "cache_stale": false,
   "ttl_sec": 1200.0,
-  "last_ok_at": "2026-12-10T18:58:46+09:00",
-  "last_ok_generated_at": "2026-12-10T18:58:36+09:00",
+  "last_ok_at": "2026-12-10T19:14:40+09:00",
+  "last_ok_generated_at": "2026-12-10T19:14:29+09:00",
   "stale_age_sec": 0,
   "last_error": null,
   "last_failed_at": null,
   "attempt_unfinished": false,
-  "attempt_started_at": "2026-12-10T18:58:36+09:00",
+  "attempt_started_at": "2026-12-10T19:14:29+09:00",
   "consecutive_failures": 0,
-  "last_ok_age_sec": 896.5,
+  "last_ok_age_sec": 17.0,
   "note": "stale_age_sec = 직전 정상 캐시의 나이(초). last_error/last_failed_at = 마지막 갱신 실패 사유·시각. attempt_unfinished=true 면 시도가 끝기록 없이 멈춤(timeout/강제종료)이다 — 이때도 게시물은 직전 정상 캐시를 쓰지만, 나이와 사유를 함께 싣는다. cache_stale=true 는 값이 아니라 **캐시가 낡았다**는 뜻이다"
  },
  "p91_shadow": {
   "available": true,
   "source_kind": "state_cache",
   "source_name": "p91_shadow_latest.json",
-  "generated_at": "2026-12-10T19:03:31+09:00",
-  "age_sec": 611,
+  "generated_at": "2026-12-10T19:14:40+09:00",
+  "age_sec": 17,
   "stale": false,
   "rule_id": "P91_UP_DIPRESUME_R1",
   "separation": "이 문서는 P91 단일 규칙이다. 기존 +5% 집계·다른 Shadow 와 분모가 달라 합산 금지.",
@@ -3800,7 +3800,7 @@
  "research_completed": {
   "schema": "research-completed/1",
   "available": true,
-  "as_of": "2026-12-10T19:13:43+09:00",
+  "as_of": "2026-12-10T19:14:57+09:00",
   "note": "최근 완료 연구 4건(2026-11-29)과 그 계보의 전진 Shadow 표본. 구체적 수식 임계값·파라미터는 비공개(내부 보고서)이며 여기에는 결과 수치·건수·CI·한계만 싣는다. 표본은 각 Shadow 상태 파일의 이 시점 값이다(성숙 전 표본은 0으로 채우지 않고 0 그대로 표기).",
   "items": [
    {
@@ -4108,7 +4108,7 @@
  },
  "stagnation_reason": {
   "schema": "stagnation-reason/1",
-  "as_of": "2026-12-10T19:13:43+09:00",
+  "as_of": "2026-12-10T19:14:57+09:00",
   "metric": "공개 연구 Shadow 지표(research.shadow_*·research_shadow_signals_prospective)는 내부 지식 DB 의 사전등록 Shadow·신호 테이블 중 '전진 조기 포착'으로 기록된 행만 센다 — 아래 사전등록 레저가 그 분모의 전부다.",
   "why_zero": "그래서 이 지표의 0건은 '연구가 멈췄다'가 아니라 ① 사전등록 2건이 기각(rejected)되어 기록 대상이 없고 ② KR 은 스캔 주기가 정지했던 구간이 있어 신호가 기록되지 않았기 때문이다.",
   "new_shadows_separate_track": "P110 C3 · P113 · P118 일봉 · P119 KR 1h · P120 A·E 는 위 사전등록과 **별도 트랙**으로 5~15분 주기 가동 중이다. 다만 공개 집계 파이프라인(export_dashboard_json PIPELINES)이 옛 전진 장부 7종만 읽어 이 표본이 totals 에 들어가지 않는다 — 표본은 research_completed.forward_shadows 에 직접 싣는다.",
