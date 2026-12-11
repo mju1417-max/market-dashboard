@@ -100,7 +100,14 @@ def connect_kr(with_archive=True, live=None, parts=None):
             con.execute(f"ATTACH DATABASE ? AS {alias}", (f"file:{p}?mode=ro",))
             aliases.append(alias)
         if aliases:
-            con.execute(_view_sql(aliases, _live_min(con)))
+            # 2026-12-08: safe_ro._probe 가 남기는 `PRAGMA query_only=1` 때문에 TEMP VIEW 생성이
+            #   `attempt to write a readonly database` 로 실패했다(이력 파트가 있을 때만 재현).
+            #   TEMP VIEW 는 임시 DB 만 건드리므로 생성 동안만 플래그를 내리고 곧바로 되돌린다.
+            con.execute("PRAGMA query_only=OFF")
+            try:
+                con.execute(_view_sql(aliases, _live_min(con)))
+            finally:
+                con.execute("PRAGMA query_only=ON")
             for alias in aliases:
                 try:
                     con.execute(f"PRAGMA {alias}.query_only=ON")

@@ -51,6 +51,30 @@
     같은 rec_id 의 `judgment_record`·`shadow_handoff`(목표 도달·1분봉 고저 경로)·`outcome`(비용차감
     손익)·`surge_path`(5·15·30분) 를 그대로 쓰며, `--monitor`·04시 집계가 연결 상태를 보여준다.
 
+A232 표시 등급 — `연구 후보 · 실매수 잠금` + 실패 게이트 1줄(2.8.0, 2026-12-08 정욱님 승인 #39788 Q1)
+  문제: 원장 등급 `매수 검토 가능` 은 게이트 11조건 중 **2조건**(전진 n≥100·비용차감 95% CI 하한>0)만
+  통과한 **연구 후보**인데 본문에 그대로 찍혀 실매수 신호로 읽혔다. 12-08 하루 그 등급 발송 21건 전부가
+  게이트 4~7조건 실패(`version_approved`·`market_enabled`·`baseline_improvement`·`drawdown_ok` 등) 상태였다.
+  수정: 판정(`rec_ledger.classify_tier`)·게이트(`rec_market_link.send_gate`)·3중 잠금(`live_enabled=false`)·
+  원장 스키마는 그대로 두고, **본문에 찍는 이름**과 **실패 게이트 1줄**만 바꾼다.
+    3줄  … · 연구 후보 · 실매수 잠금
+    4줄  미통과 조건 4개(11조건 중): 버전승인·시장개방·기준선개선·낙폭
+  원장 `alert.tier` 는 원래 등급 그대로(하위 호환), 본문에 찍은 이름은 `alert.tier_display` 에 함께 고정한다.
+  `gate` 가 없는 경로(미리보기)에서는 실패 게이트 줄을 만들지 않는다(모름 ≠ 실패 0).
+
+A245 표시 의미 분리 — 일반 상승/급등 (2.9.0, 2026-12-08 정욱님 승인 "진행시켜")
+  문제: 본문의 `예상 상승폭` 은 **과거 청산 MFE 중앙값**, `상승 예측 확률` 은 **과거 조건부 승률**,
+  `도달 약 N분` 은 **과거 고점 도달 시간 중앙값**인데, 문구가 셋 다 **미래 예측·도달확률**로 읽혔다.
+  실제 producer/field(`research/rec_cond_forecast.py` `_bucket_stats`·`conditional_forecast`)를 확인했다 —
+  셋 다 판단 시점 이전에 **청산이 끝난** 전진 원장 표본의 통계이고, 사전 고정 목표·지평의 확률이 아니다.
+  수정(표시만): ① 표제는 `상승 연구 후보` — 사전 고정 목표/지평의 **보정된 미래 도달확률**이
+  `targetCalibrated===true && prospectiveVerified===true` + 보정 artifact 정체성 + 승인된 연구 증거 +
+  확률 선택 적격 + 표기 지평까지 확인될 때만 목표별(폭등/강한 급등/급등/강한 상승) 이름을 쓴다.
+  없으면 `목표 도달확률·시간 미검증`. 과거 MFE 중앙값이 5% 이상이어도 급등 전조·미래 확률을 주지 않는다.
+  ② `과거 최대상승폭 중앙값`·`과거 조건부 승률`·`전략 비용후 평균손익` 을 **각자의 n과 함께** 분리 표기.
+  ③ 진행 중 알림은 `관측(예측 아님) · 추가 상승·반등·급락위험 확률 미검증` 으로 관측임을 명시한다.
+  바꾸지 않은 것: 판정·게이트 11조건·발송량·쿨다운·한도·원장 스키마·3중 실매수 잠금.
+
 종목별·조건별 예측치(2.5.0, 2026-11-29)
   문제: 2.4.0 까지는 예상 상승폭·상승 예측 확률이 **전략 전체 평균**이라 서로 다른 종목
   (`KRW-O` 60분거래대금 29.9억 vs `KRW-WIF` 0.37억)도 숫자가 같았다(+0.97% / 43.0%).
@@ -129,7 +153,10 @@ try:
 except Exception:                                    # 이름 모듈이 없어도 발송은 계속된다
     SN = None
 
-VERSION = "rec_surge_alert/2.7.0"                     # 2.0.0 = 3단계 규격(#21914) · 2.1.0 = 1분봉 DB 직접 감지(#22346)
+VERSION = "rec_surge_alert/2.11.0"                    # 2.0.0 = 3단계 규격(#21914) · 2.1.0 = 1분봉 DB 직접 감지(#22346)
+#                                                      # 2.8.0 = A232 전조 표시 등급 '연구 후보 · 실매수 잠금' + 실패 게이트 1줄(2026-12-08)
+#                                                      # 2.9.0 = A245 일반 상승/급등 표시 분리(과거 통계 ↔ 미래 도달확률) (2026-12-08)
+#                                                      # 2.10.0 = 관측 알림 발송 뮤트 `ongoing.mute_send` (2026-12-10, #44378)
 #   2.2.0(#22455) = 사건 ID별 **5단 시각**(기준 충족→봉 최초 수신→탐지→현재가 재확인→텔레그램 접수) 명시 기록
 #                   · 미발송 4분류 집계 · 발송(관측) 시점 가격 이후 5·15·30분 가격 경로(`surge_path`) ·
 #                   · 회차별 봉 스캔 연결 상태(`surge_scan_round`) · 락 경합 재시도(safe_ro 경유 읽기)
@@ -227,6 +254,7 @@ DEFAULTS = {
     # ── [급등 진행 중] 기존 급등 기준 + 현재 진행 관측
     "ongoing": {
         "enabled": True,
+        "mute_send": False,                 # true = 텔레그램 발송만 끔다(수집·원장·가격경로·전진채점은 그대로, MUTED 기록)
         "merge_sec": 1800,                    # 같은 종목 30분 이내 = 같은 상승 사건
         "scan_interval_sec": {"UP": 300, "KR": 300, "US": 300},
         "actionable_sec": {"UP": 900, "KR": 900, "US": 900},
@@ -248,6 +276,7 @@ DEFAULTS = {
         "bars_per_market": 16,                # 호환용(범위 질의로 대체됨) — 더 이상 종목별 조회에 쓰지 않는다
         "max_age_sec": 21600,                 # 이보다 오래된 봉은 스캔하지 않는다(늦게 온 봉은 POST_FACTO 로 기록)
         "max_sec": 3.0,                       # 스캔 자체 시간 상한(회차 10초 예산 보호)
+        "range_query": True,                  # R67(2026-12-10): UP 도 종목별 PK 질의 대신 시간 범위 질의 1회(ix_candles_1m_ts). false 면 종전 동작.
         "min_price": 0.0,                     # 0 = 가격 하한 없음(수집기의 10원 하한을 되풀이하지 않는다)
         "min_turnover_krw": 0,                # 0 = 거래대금 하한 없음(본문에 표시만)
         "first_lookback_sec": 21600,          # 봉 커서가 없을 때(첫 회차) 되돌아보는 창 — 사후 감지로만 기록
@@ -759,6 +788,9 @@ def observe_from_bars(market, symbol, max_age_sec=600):
         con = sqlite3.connect("file:%s?mode=ro" % path, uri=True, timeout=5)
     except sqlite3.Error:
         return None
+    # A248(2026-12-08): kr_1m.db 를 WAL 로 바꾸면서, 사이드카(-shm)를 못 만드는 읽기전용 샌드박스에서는
+    #   `mode=ro` 첫 질의가 'attempt to write a readonly database' 로 실패할 수 있다. 그때는
+    #   safe_ro 를 거쳐(사본/immutable) 같은 값을 읽는다. 실패했을 때만 드는 경로다.
     try:
         key = "market" if market == "UP" else "symbol"
         cands = [str(symbol)]
@@ -770,7 +802,7 @@ def observe_from_bars(market, symbol, max_age_sec=600):
             try:
                 row = con.execute(sql, (sym,)).fetchone()
             except sqlite3.Error:
-                return None
+                break
             if not row:
                 continue
             raw = row[0]
@@ -780,6 +812,33 @@ def observe_from_bars(market, symbol, max_age_sec=600):
             return (float(row[1]), ts, "1m_bar")
     finally:
         con.close()
+    # mode=ro 가 WAL 사이드카 때문에 막힌 경우의 폴백(값이 같다).
+    try:
+        import safe_ro
+        con2, _info = safe_ro.open_ro(path, timeout=5)
+    except Exception:
+        return None
+    try:
+        con2.execute("PRAGMA query_only=ON")
+        key = "market" if market == "UP" else "symbol"
+        cands = [str(symbol)]
+        if market == "KR" and "." not in str(symbol):
+            cands += [str(symbol) + ".KS", str(symbol) + ".KQ", str(symbol) + ".K"]
+        sql = ("SELECT ts_utc, close FROM candles_1m WHERE %s=?"
+               " ORDER BY ts_utc DESC LIMIT 1" % key)
+        for sym in cands:
+            row = con2.execute(sql, (sym,)).fetchone()
+            if not row:
+                continue
+            raw = row[0]
+            ts = parse_ts(raw) if isinstance(raw, str) else int(raw)
+            if not ts or now_epoch() - ts > max_age_sec:
+                return None
+            return (float(row[1]), ts, "1m_bar_safe_ro")
+    except sqlite3.Error:
+        return None
+    finally:
+        con2.close()
     return None
 
 
@@ -977,9 +1036,16 @@ def scan_bars_direct(market, *, since_ep, now, cfg=None, until_ep=None, max_age_
         low = int(since_ep) - window - tol - 60
         sel = "ts_utc, close" + (", trade_price" if has_turnover else "")
         by = {}
-        # ① 활성 종목 표(market_visit.last_bar_ts)가 있으면 **종목별 PK 질의** — 1백만행 전수 스캔을 피한다(UP).
+        # ① [R67 2026-12-10] 종전에는 UP 만 `market_visit` 활성 종목별 **PK 질의**를 돌렸다(종목당 5~8ms
+        #   → 265~305종목이면 1.7~3.8초). 수집 직후 콜백은 수집기·micro·anchor 와 같은 순간에 겹쳐
+        #   그 비용이 더 커졌고, `bar_scan.max_sec`(3.0초)를 넘겨 **콜백 회차의 33%가 truncated** 됐다
+        #   (DOTS_M3 지연 분해: 봉 수신→판단 p50 106초·p90 283초, 잘린 회차는 다음 5분 회차까지 대기).
+        #   실측: 같은 데이터를 ix_candles_1m_ts 범위 질의 1회로 받으면 50~150ms(≈30배). 2026-12-05
+        #   A195 가 만든 ix_candles_1m_ts 덕분에 '전수 스캔' 우려는 더 이상 사실이 아니다.
+        #   기본은 범위 질의, 설정 `bar_scan.range_query=false` 로 종전 종목별 경로를 그대로 되돌린다.
+        use_range = bool(bcfg.get("range_query", True))
         syms = []
-        if key == "market":
+        if key == "market" and not use_range:
             try:
                 syms = [r[0] for r in con.execute(
                     "SELECT market FROM market_visit WHERE last_bar_ts>=?", (int(since_ep),))]
@@ -1000,7 +1066,8 @@ def scan_bars_direct(market, *, since_ep, now, cfg=None, until_ep=None, max_age_
                     by.setdefault(str(sym), []).append(
                         (ep, float(r[1]), (float(r[2]) if has_turnover and r[2] is not None else None)))
         else:
-            # ② 그 밖(KR/US): 시간 범위 질의 한 번으로 받아 파이썬에서 종목별로 묶는다.
+            # ② 시간 범위 질의 한 번으로 받아 파이썬에서 종목별로 묶는다(UP 포함 — R67).
+            #   upper bound 는 hi 로 두고, 아래 후보 판정에서 `ep > hi` 를 한 번 더 거른다(종전과 동일).
             rows = con.execute("SELECT %s, %s FROM candles_1m WHERE ts_utc>=? AND ts_utc<=?"
                                % (key, sel), (_ts_param(market, low),
                                               _ts_param(market, hi))).fetchall()
@@ -1102,7 +1169,7 @@ def _round_stat_put(con, market, now, mres):
     """회차 판정 건수 기록 — 미발송 4분류(사후·지속 미확인·중복·기타)의 회차 단위 근거."""
     try:
         n_other = (int(mres.get("n_rate_limited") or 0) + int(mres.get("n_failed") or 0)
-                   + int(mres.get("n_disabled") or 0))
+                   + int(mres.get("n_disabled") or 0) + int(mres.get("n_muted") or 0))
         con.execute(
             "INSERT OR REPLACE INTO surge_round_stat(round_ts,market,n_raw,n_new,n_sent,"
             " n_post_facto,n_continuation_unverified,n_duplicate,n_other,created_at)"
@@ -1434,7 +1501,7 @@ def build_precursor_message(*, market, symbol, name, version, tier, rationale,
                             exp_rise_pct=None, exp_rise_n=None, target_pct=None,
                             hit_rate=None, hit_n=None, hit_ci_low=None, mean_pct=None,
                             ci_low=None, ci_high=None, downside_pct=None, model_prob=None,
-                            cond=None):
+                            cond=None, gate=None, target=None):
     """`[급등 전조]`(검증 통과) / `[급등 전조 · 미검증 참고]`(미검증) — 사전 신호.
 
     본문 원칙: **원장·전략 메타에 실제로 있는 값만** 쓴다.
@@ -1447,17 +1514,20 @@ def build_precursor_message(*, market, symbol, name, version, tier, rationale,
     값이 없으면 지어내지 않고 '미측정'이라고 적는다.
     """
     cond = cond if isinstance(cond, dict) else None
+    disp = precursor_display(cond=cond, exp_rise_pct=exp_rise_pct, exp_rise_n=exp_rise_n,
+                             hit_rate=hit_rate, hit_n=hit_n, hit_ci_low=hit_ci_low,
+                             mean_pct=mean_pct, n_forward=n_forward, eta_range=eta_range,
+                             model_prob=model_prob, target=target)
     cb = (cond or {}).get("bucket") or {}
-    use_bucket = bool(cond and not cond.get("fallback") and cb.get("mfe_p50") is not None)
-    use_prob = bool(cond and not cond.get("fallback") and cb.get("hit") is not None
-                    and cb.get("hit_n"))
-    rise_val = cb.get("mfe_p50") if use_bucket else exp_rise_pct
-    rise_n = cb.get("n") if use_bucket else exp_rise_n
-    head = ("[급등 전조 · 미검증 참고] " if unverified else "[급등 전조] ")
+    head = "[%s] " % disp["title"]
+    gt = grade_text(tier) or "-"
     lines = [head + "%s · %s" % (esc(_label(market, symbol, name)),
                                 MARKET_LABEL.get(market, market)),
-             "전략 %s · 등급 %s%s" % (esc(version or "-"), esc(tier),
-                                     ("" if n_forward is None else " · 전진 %d건" % int(n_forward)))]
+             "전략 %s · %s%s" % (esc(version or "-"), gt,
+                                ("" if n_forward is None else " · 전진 %d건" % int(n_forward)))]
+    gl = gate_failing_line(gate)                 # A232 — 실패 게이트 투명 표시(gate 없으면 생략)
+    if gl:
+        lines.append(gl)
     px_bits = []
     if observed_px:
         px_bits.append("기준가 %s (판단 %s)" % (fmt_px(observed_px), hhmmss(decided_at)))
@@ -1465,38 +1535,39 @@ def build_precursor_message(*, market, symbol, name, version, tier, rationale,
         px_bits.append("검토 범위 %s~%s" % (fmt_px(zone[0]), fmt_px(zone[1])))
     if px_bits:
         lines.append(" · ".join(px_bits))
-    # ── 예상 상승폭(근거 표기) · 전략 목표
-    if isinstance(rise_val, (int, float)):
-        if use_bucket:
-            basis = "조건 버킷 %s · 청산 MFE 중앙값 · 비용 전" % _cond_basis(cond)
+    # ── A245: 과거 통계 3종 분리 — 최대상승폭 중앙값 / 조건부 승률 / 전략 비용후 평균손익
+    #   셋 다 **과거 청산 표본**의 값이다. 미래 도달확률·도달시간으로 읽히지 않게 라벨을 붙인다.
+    if disp["rise"] is not None:
+        if disp["rise_scope"] == "cond_bucket":
+            basis = "조건 버킷 %s n=%s · 비용 전" % (
+                _cond_basis(cond), disp["rise_n"] if disp["rise_n"] is not None else "-")
         elif cond is not None and cond.get("fallback"):
-            basis = "과거 청산 MFE 중앙값 · 전략 전체 n=%s · 비용 전 — 조건 버킷 표본 부족" % (
-                int(rise_n) if rise_n else "-")
+            basis = "전략 전체 n=%s · 비용 전 — 조건 버킷 표본 부족" % (
+                disp["rise_n"] if disp["rise_n"] is not None else "-")
         else:
-            basis = "과거 청산 MFE 중앙값%s · 비용 전" % (
-                (" n=%d" % int(rise_n)) if rise_n else "")
-        rise = "예상 상승폭 %s (%s)" % (fmt_jump(rise_val), basis)
+            basis = "비용 전" + ((" n=%d" % disp["rise_n"]) if disp["rise_n"] is not None else "")
+        rise = "%s %s (%s)" % (L_RISE, fmt_jump(disp["rise"]), basis)
     else:
-        rise = "예상 상승폭 미측정 (청산 MFE 표본 부족)"
+        rise = "%s 미측정 (과거 청산 표본 없음)" % L_RISE
     if isinstance(target_pct, (int, float)):
-        rise += " · 목표(TP) %s" % fmt_jump(target_pct)
+        rise += " · 전략 목표(TP) %s" % fmt_jump(target_pct)
     lines.append(rise)
-    # ── 상승 예측 확률(모형 확률 → 조건 버킷 승률 → 전진 승률 순, 모두 없으면 미측정)
-    if isinstance(model_prob, (int, float)):
-        _p = float(model_prob) * (100.0 if float(model_prob) <= 1.0 else 1.0)
-        lines.append("상승 예측 확률 %.1f%% (모형 예측 확률)" % _p)
-    elif use_prob:
-        lines.append("상승 예측 확률 %.1f%% (조건 버킷 승률 n=%d%s)"
-                     % (float(cb["hit"]) * 100.0, int(cb.get("hit_n") or cb.get("n") or 0),
-                        "" if cb.get("hit_ci_low") is None
-                        else " · 95%% 하한 %.1f%%" % (float(cb["hit_ci_low"]) * 100.0)))
-    elif isinstance(hit_rate, (int, float)) and hit_n:
-        lines.append("상승 예측 확률 %.1f%% (전진 승률 n=%d%s%s)"
-                     % (float(hit_rate) * 100.0, int(hit_n),
-                        "" if hit_ci_low is None else " · 95%% 하한 %.1f%%" % (float(hit_ci_low) * 100.0),
-                        " · 조건 버킷 표본 부족" if (cond or {}).get("fallback") else ""))
-    else:
-        lines.append("상승 예측 확률 미측정 (전진 청산 표본 없음)")
+    # ── 과거 조건부 승률(모형 확률이 별도로 있으면 그것도 '모형 추정'으로 따로 적는다)
+    if disp["model_prob"] is not None:
+        if disp["target_verified"]:
+            lines.append("%s %.1f%% (사전 고정 목표 +%.1f%% / %d분)"
+                         % (MODEL_PROB_LABEL, disp["model_prob"],
+                            disp["target"]["target_pct"], disp["target"]["horizon_min"]))
+        else:
+            lines.append("모형 추정 확률 %.1f%% (보정·전진검증 미확인 — 미래 도달확률 아님)"
+                         % disp["model_prob"])
+    if disp["prob"] is not None:
+        lines.append("%s %.1f%% (조건 버킷 n=%d%s)"
+                     % (L_PROB, disp["prob"], disp["prob_n"] or 0,
+                        "" if disp["prob_ci_low"] is None
+                        else " · 95%% 하한 %.1f%%" % disp["prob_ci_low"]))
+    elif disp["model_prob"] is None:
+        lines.append("%s 미측정 (과거 청산 표본 없음)" % L_PROB)
     # ── 종목 자체 이력(같은 종목의 과거 청산 표본) — 조건 버킷과 별도로 병기한다
     if cond is not None:
         hist = cond.get("symbol_hist") or {}
@@ -1510,41 +1581,43 @@ def build_precursor_message(*, market, symbol, name, version, tier, rationale,
                          % (n_own, int(cond.get("min_symbol_n") or 3)))
         else:
             lines.append("종목 자체 이력: 없음(이 종목 첫 전진 신호)")
-    # ── 현재 검증 성적(비용차감)
-    if isinstance(mean_pct, (int, float)):
+    # ── 전략 비용후 평균손익(전략 전체 표본) — 조건 버킷 승률과 분리해 적는다
+    if disp["perf"] is not None:
         ci = ("" if ci_low is None or ci_high is None
               else " · 95%% CI [%+.2f, %+.2f]%%p" % (float(ci_low), float(ci_high)))
         dd = ("" if not isinstance(downside_pct, (int, float))
               else " · 과거 최악 낙폭 %+.1f%%p" % float(downside_pct))
-        scope = (("전략 전체 n=%d · " % int(hit_n)) if hit_n else "") if cond is not None \
-            else ("전진 %d건 " % int(hit_n or 0))
-        lines.append("현재 검증 성적: %s · %s비용차감 평균 %+.2f%%p%s%s · 매수 지시 아님"
-                     % (("미검증 참고용" if unverified else "검증 등급"), scope,
-                        float(mean_pct), ci, dd))
+        lines.append("%s %+.2f%%p (전략 전체 n=%s%s%s) · 매수 지시 아님"
+                     % (L_PERF, disp["perf"],
+                        disp["perf_n"] if disp["perf_n"] is not None else "-", ci, dd))
     else:
-        lines.append("현재 검증 성적: %s · 전진 청산 표본 0건(성적 미측정) · 매수 지시 아님"
-                     % ("미검증 참고용" if unverified else "검증 등급"))
+        lines.append("%s 미측정 (전략 전진 청산 표본 0건) · 매수 지시 아님" % L_PERF)
     if rationale:
         lines.append("근거: %s" % esc(str(rationale)[:200]))
-    horizon = {"PT60M": "판단 후 60분", "PT1440M": "판단 후 24시간"}.get(str(horizon_label),
-                                                                   "예측 기간 미측정")
-    eta_cond = None
-    if use_bucket and cb.get("eta_min") is not None:
-        eta_cond = "조건 버킷 고점 중앙 도달 ~%d분(n=%d)" % (int(round(float(cb["eta_min"]))),
-                                                      int(cb.get("eta_n") or 0))
-    elif cond is not None and cond.get("fallback") and cb.get("eta_min") is not None:
-        eta_cond = "전략 전체 고점 중앙 도달 ~%d분(n=%d)" % (int(round(float(cb["eta_min"]))),
-                                                     int(cb.get("eta_n") or 0))
-    lines.append("예상 시간 범위: %s%s" % (horizon,
-                                       (" · " + esc(eta_cond or eta_range))
-                                       if (eta_cond or eta_range) else " · 도달 시간 미측정"))
+    # ── 목표 도달확률·시간 — 보정·전진검증된 경우에만 목표/지평을 적고, 아니면 미검증이라고 명시
+    if disp["target_verified"]:
+        lines.append("목표 +%.1f%% / %d분 이내 · %s %.1f%%"
+                     % (disp["target"]["target_pct"], disp["target"]["horizon_min"],
+                        MODEL_PROB_LABEL, disp["target"]["target_prob"] * 100.0))
+    else:
+        tline = TARGET_UNVERIFIED
+        if disp["eta_min"] is not None:
+            tline += " · %s 약 %d분(n=%s, 과거)" % (L_ETA, int(round(disp["eta_min"])),
+                                                disp["eta_n"] if disp["eta_n"] is not None else "-")
+        elif disp["eta_range"]:
+            tline += " · 과거 %s" % esc(disp["eta_range"])
+        lines.append(tline)
     tail = []
     if valid_until:
         tail.append("유효 %s까지" % hhmmss(valid_until))
     if tail:
         lines.append(" · ".join(tail))
-    lines.append("※ 미검증 참고 — 매수 지시 아님 · 실주문 없음" if unverified
-                 else "※ 사전 신호 — 매수 검토 전 단계 · 실주문 없음")
+    if disp["target_verified"]:
+        lines.append("※ %s — %s · 보장 아님 · 매수 지시 아님 · 실주문 없음"
+                     % (disp["title"], MODEL_PROB_LABEL))
+    else:
+        lines.append("※ %s — %s · 급등 선행 아님 · 매수 지시 아님 · 실주문 없음"
+                     % (disp["title"], TARGET_UNVERIFIED))
     return "\n".join(lines)
 
 
@@ -1825,34 +1898,234 @@ def build_ongoing_message(*, market, symbol, name, jump_pct, prev_px, cur_px,
             fmt_px(pk), (hhmmss(pk_ep) + " 봉 고가") if pk_ep else "시각 미기록",
             fmt_jump((float(obs_px) / pk - 1.0) * 100.0)))
     if transition_from and verified_current:
-        lines.insert(1, "전조 %s 발송 후 실제 급등 시작 (상태 변경 1회)" % hhmmss(transition_from))
+        lines.insert(1, "사전 알림 %s 발송 후 실제 급등 시작 (상태 변경 1회)" % hhmmss(transition_from))
     if context:
         lines.append(esc(str(context)[:180]))
     if continuity_basis == "same_snapshot_allowed":
         lines.append("※ 관측가와 같은 가격의 동일 스냅숏 — 새 시세 아님 · 지속 확인 아님")
     lines.append(caution_for_market(market, jump_pct, rise_window_sec))
-    lines.append("※ 사후 관측 — 이미 발생한 변동 · 미래 상승폭·확률·도달시간·순수익 미검증 · 판단 보류")
+    lines.append("※ 사후 관측 — 이미 발생한 변동 · 추가 상승·반등·급락위험 확률 미검증"
+                 " · 미래 상승폭·도달시간·순수익 미검증 · 판단 보류")
     lines.append("※ 매수 지시 아님 · 실주문 없음")
     return "\n".join(lines)
 
 
 # ─────────────────────────────────────── A139 압축 본문(4줄) — 2026-12-06 정욱님 직접 승인
 #  계약 `compact-alert/v1.0.0 · a139-ops`
-#   · 관측·전조 **모두 4줄**: ①표제(상승률·창) ②가격(기준가·관측가·현재가 라벨) ③시각·고점·검증성적
-#     ④면책(미래 예측 미검증 / 연구 관측·전조 알림 구분 유지).
+#   · 관측 4줄 / 전조 4줄(+A232 실패 게이트 줄이 있으면 5줄): ①표제(상승률·창) ②가격(기준가·관측가·현재가 라벨)
+#     ③시각·고점·검증성적 ④면책(미래 예측 미검증 / 연구 관측·전조 알림 구분 유지).
 #   · P107 '추격 금지' 문구는 본문에서 뺀다 — 전체 본문은 `detail_json.text_full` 에 그대로 보존한다.
 #   · 값은 `build_ongoing_message`·`build_precursor_message` 와 **같은 입력·같은 포맷터**로 계산한다
 #     (본문 4줄과 원장 스냅숏 숫자가 갈라지지 않게). 압축 중 예외가 나면 호출부가 전체 본문으로 폴백한다.
 COMPACT_V1 = "compact_v1"
 _MKT_SHORT = {"UP": "UP", "KR": "KR", "US": "US"}
 COMPACT_DISCLAIMER = {
-    "ongoing": "미래 예측 미검증 · 연구 관측 알림(추천 아님)",
-    "precursor": "미래 예측 미검증 · 연구 전조 알림(매수 지시 아님)",
+    # A245 — 관측(이미 발생한 변동)과 예측을 구분한다. 추가 상승·반등·급락위험은 확률 미검증이다.
+    "ongoing": "관측(예측 아님) · 추가 상승·반등·급락위험 확률 미검증 · 매수 지시 아님",
+    "precursor": "목표 도달확률·시간 미검증 · 급등 선행 아님 · 매수 지시 아님",
+    "precursor_verified": "모형 추정 도달확률(전진검증) · 보장 아님 · 매수 지시 아님",
+}
+
+# ───────────────────── A232 전조 '표시 등급' — 연구 후보 · 실매수 잠금 (2026-12-08 정욱님 승인 #39788 Q1)
+#  문제: `rec_ledger.classify_tier` 의 `매수 검토 가능` 은 게이트 11조건 중 **2조건**
+#        (전진 n≥100 · 비용차감 95% CI 하한>0)만 통과한 **연구 후보**인데 본문에 그대로 찍혀
+#        실매수 신호로 읽혔다. 12-08 실측: 그 등급으로 나간 21건 전부 게이트 4~7조건 실패
+#        (version_approved·market_enabled·baseline_improvement·drawdown_ok 등).
+#  수정: 판정(`rec_ledger.classify_tier`)·게이트(`rec_market_link.send_gate`)·3중 잠금
+#        (`live_enabled=false`)·원장 스키마는 **그대로** 두고, **본문에 찍는 이름**과
+#        **실패 게이트 1줄**만 바꾼다. 원장 `alert.tier` 는 원래 등급을 보존한다(하위 호환).
+VERIFIED_TIER = "매수 검토 가능"            # 원장 등급 — 이제 본문에 그대로 쓰지 않는다
+GRADE_LABEL_RESEARCH_LOCKED = "연구 후보 · 실매수 잠금"
+GATE_TOTAL_DEFAULT = 11
+GATE_LABEL_KO = {
+    "version_approved": "버전승인",
+    "market_enabled": "시장개방",
+    "independent_forward_n": "전진표본",
+    "cost_adjusted_ci_low": "비용차감CI",
+    "baseline_improvement": "기준선개선",
+    "cost_stress": "비용스트레스",
+    "latency_stress": "지연스트레스",
+    "drawdown_ok": "낙폭",
+    "price_valid": "가격",
+    "freshness_ok": "신선도",
+    "valid_window": "유효시간",
+    "provenance_backfill": "과거재생",
 }
 
 
+def grade_label(tier):
+    """등급 **이름**만 돌려준다(원장 스냅숏·집계용). 검증 등급은 `연구 후보 · 실매수 잠금`."""
+    t = str(tier or "").strip()
+    return GRADE_LABEL_RESEARCH_LOCKED if t == VERIFIED_TIER else t
+
+
+def grade_text(tier):
+    """본문 표시 등급 — 검증 등급은 `연구 후보 · 실매수 잠금`, 그 밖은 `등급 <원장 등급>`."""
+    t = str(tier or "").strip()
+    if not t:
+        return ""
+    return GRADE_LABEL_RESEARCH_LOCKED if t == VERIFIED_TIER else "등급 %s" % esc(t)
+
+
+def gate_failing_line(gate):
+    """실패 게이트 1줄 — `미통과 조건 4개(11조건 중): 버전승인·시장개방·기준선개선·낙폭`.
+
+    `gate` 는 `rec_market_link.send_gate` 가 만든 dict(eligible·failing·checks)를 그대로 받는다.
+    `gate` 가 없으면 **모름**이므로 줄을 만들지 않는다(‘실패 0’ 과 구분한다).
+    """
+    if not isinstance(gate, dict):
+        return None
+    failing = gate.get("failing")
+    if failing is None:
+        return None
+    names = [str(k) for k in failing]
+    total = len(gate.get("checks") or {}) or GATE_TOTAL_DEFAULT
+    if not names:
+        return "게이트 %d조건 통과 표시 · 실매수는 별도 승인 전(잠금)" % total
+    ko = "·".join(GATE_LABEL_KO.get(k, k) for k in names)
+    return "미통과 조건 %d개(%d조건 중): %s" % (len(names), total, esc(ko))
+
+
+# ─────────────── A245 표시 의미 분리 — 일반 상승/급등 (2026-12-08 정욱님 승인 "진행시켜")
+#  producer/field 실측 — `research/rec_cond_forecast.py`:
+#    `conditional_forecast()` 의 `bucket` = **판단 시점 이전에 청산된** 전진 원장 표본(no_fill 제외) 통계
+#      · mfe_p50  청산 표본 최대 상승 여지(MFE) **중앙값**(비용 전)  ← 지금까지 본문 `예상 상승폭`
+#      · hit      청산 표본 중 비용차감 손익>0 비율 = **과거 조건부 승률**  ← 지금까지 `상승 예측 확률`
+#      · mean_pct 그 버킷 표본의 비용차감 평균(%p)
+#    `alert_candidate(stats=…)` = 전략 전진 원장 전체의 비용차감 평균/CI/n  ← `전략 비용후 평균손익`
+#    `eta_min`  과거 목표/고점 도달 소요 시간 **중앙값**(n>=5)  ← 지금까지 `도달 약 N분`
+#  ⇒ 셋 다 **과거** 통계다. 사전 고정 목표·지평의 미래 도달확률·도달시간이 아니다.
+#  A245 규칙(fail-closed): 보정된 미래 도달확률(`targetCalibrated===true && prospectiveVerified===true`
+#    + 보정 artifact 정체성 + 승인된 연구 증거 + 확률 선택 적격 + 표기 지평)이 없으면
+#    표제 `상승 연구 후보` · `목표 도달확률·시간 미검증` 이다. 과거 MFE가 5% 이상이어도
+#    그것만으로 급등 전조나 미래 확률을 부여하지 않는다.
+A245_CONTRACT = "a245-alert-split/v1.0.0"
+RESEARCH_TITLE = "상승 연구 후보"
+TARGET_UNVERIFIED = "목표 도달확률·시간 미검증"
+L_RISE = "과거 최대상승폭 중앙값"
+L_PROB = "과거 조건부 승률"
+L_PERF = "전략 비용후 평균손익"
+L_ETA = "과거 고점 도달 중앙값"
+MODEL_PROB_LABEL = "모형 추정 도달확률(전진검증)"
+
+
+def target_probability_eligible(*, target=None):
+    """사전 고정 목표·지평의 **보정된 미래 도달확률**이 실제로 있는가 — fail-closed.
+
+    `target` 은 신호가 실어 오는 dict(없으면 미검증):
+      target_pct · horizon_min · target_prob · target_calibrated · prospective_verified ·
+      artifact_id(보정 artifact 정체성) · research_evidence(승인된 연구 증거) ·
+      selection_eligible(확률 선택 적격) · label_horizon(표기 지평)
+    하나라도 없거나 형식이 틀리면 False — '모름'을 '검증됨'으로 읽지 않는다.
+    """
+    if not isinstance(target, dict):
+        return False
+    vals = {}
+    for k in ("target_pct", "horizon_min", "target_prob"):
+        try:
+            v = float(target.get(k))
+        except (TypeError, ValueError, OverflowError):
+            return False
+        if not math.isfinite(v):
+            return False
+        vals[k] = v
+    if not (vals["target_pct"] > 0 and vals["horizon_min"] > 0
+            and 0.0 <= vals["target_prob"] <= 1.0):
+        return False
+    if target.get("target_calibrated") is not True or \
+            target.get("prospective_verified") is not True:
+        return False
+    for k in ("artifact_id", "research_evidence", "label_horizon"):
+        if not str(target.get(k) or "").strip():
+            return False
+    return target.get("selection_eligible") is True
+
+
+def research_title(*, target_pct=None, horizon_min=None, eligible=False):
+    """A245 prototype `route(x)` 와 같은 제목 규칙 — 자격(보정·전진검증)이 없으면 `상승 연구 후보`."""
+    if not eligible:
+        return RESEARCH_TITLE
+    try:
+        r, t = float(target_pct), float(horizon_min)
+    except (TypeError, ValueError, OverflowError):
+        return RESEARCH_TITLE
+    if not (math.isfinite(r) and math.isfinite(t) and r > 0 and t > 0):
+        return RESEARCH_TITLE
+    if r >= 20 and t <= 60:
+        return "폭등 연구 후보"
+    if r >= 10 and t <= 30:
+        return "강한 급등 연구 후보"
+    if (r >= 5 and t <= 60) or (r >= 3 and t <= 5):
+        return "급등 연구 후보"
+    if (r >= 3 and t <= 30) or (r >= 2 and t <= 5):
+        return "강한 상승 연구 후보"
+    return RESEARCH_TITLE
+
+
+def precursor_display(*, cond=None, exp_rise_pct=None, exp_rise_n=None, hit_rate=None,
+                      hit_n=None, hit_ci_low=None, mean_pct=None, n_forward=None,
+                      eta_range=None, model_prob=None, target=None):
+    """전조 본문의 표시 값 — 숫자와 라벨을 **한 번만** 계산해 전체/압축 본문이 갈라지지 않게 한다.
+
+    반환: title · target_verified · rise(과거 MFE 중앙값·n·scope) · prob(과거 조건부 승률·n·CI) ·
+          perf(전략 비용후 평균·n) · eta(과거 고점 도달 중앙값·n) · model_prob.
+    """
+    cond = cond if isinstance(cond, dict) else None
+    cb = (cond or {}).get("bucket") or {}
+    use_bucket = bool(cond and not cond.get("fallback") and cb.get("mfe_p50") is not None)
+    use_prob = bool(cond and not cond.get("fallback") and cb.get("hit") is not None
+                    and cb.get("hit_n"))
+    rise_val = cb.get("mfe_p50") if use_bucket else exp_rise_pct
+    rise_n = None
+    if use_bucket and cb.get("n") is not None:
+        rise_n = _safe_int(cb.get("n"))
+    elif exp_rise_n:
+        rise_n = _safe_int(exp_rise_n)
+    prob_val = prob_n = prob_ci = None
+    if use_prob:
+        prob_val = float(cb["hit"]) * 100.0
+        prob_n = _safe_int(cb.get("hit_n") or cb.get("n"))
+        prob_ci = (float(cb["hit_ci_low"]) * 100.0 if cb.get("hit_ci_low") is not None else None)
+    elif isinstance(hit_rate, (int, float)) and hit_n:
+        prob_val = float(hit_rate) * 100.0
+        prob_n = _safe_int(hit_n)
+        prob_ci = float(hit_ci_low) * 100.0 if isinstance(hit_ci_low, (int, float)) else None
+    eta_min = float(cb["eta_min"]) if cb.get("eta_min") is not None else None
+    eta_n = _safe_int(cb.get("eta_n")) if cb.get("eta_n") else None
+    eligible = target_probability_eligible(target=target)
+    tg = target if eligible else None
+    mp = None
+    if isinstance(model_prob, (int, float)) and not isinstance(model_prob, bool):
+        try:
+            mp = float(model_prob) * (100.0 if float(model_prob) <= 1.0 else 1.0)
+        except (TypeError, ValueError, OverflowError):
+            mp = None
+    if mp is None and tg is not None:
+        # 자격을 갖춘 신호는 target_prob 자체가 그 목표/지평의 보정된 모형 확률이다.
+        mp = float(tg["target_prob"]) * 100.0
+    return dict(
+        contract=A245_CONTRACT,
+        title=research_title(target_pct=(tg or {}).get("target_pct"),
+                             horizon_min=(tg or {}).get("horizon_min"), eligible=eligible),
+        target_verified=eligible,
+        rise=(float(rise_val) if isinstance(rise_val, (int, float))
+              and not isinstance(rise_val, bool) else None),
+        rise_n=rise_n,
+        rise_scope=("cond_bucket" if use_bucket
+                    else ("strategy_fallback" if cond is not None else "signal")),
+        prob=prob_val, prob_n=prob_n, prob_ci_low=prob_ci, model_prob=mp,
+        perf=(float(mean_pct) if isinstance(mean_pct, (int, float))
+              and not isinstance(mean_pct, bool) else None),
+        perf_n=_safe_int(n_forward) if n_forward else None,
+        eta_min=eta_min, eta_n=eta_n,
+        eta_range=(str(eta_range).strip()[:16]
+                   if isinstance(eta_range, str) and eta_range.strip() else None),
+        target=(dict(target_pct=float(tg["target_pct"]), horizon_min=float(tg["horizon_min"]),
+                     target_prob=float(tg["target_prob"])) if tg else None))
+
+
 def compact_enabled(cfg):
-    """운영 설정 `format` 이 `compact_v1` 이면 4줄 본문을 쓴다(미설정·`full` = 종전 전체 본문)."""
+    """운영 설정 `format` 이 `compact_v1` 이면 압축 본문을 쓴다(미설정·`full` = 종전 전체 본문)."""
     return str((cfg or {}).get("format") or "").strip().lower() in (COMPACT_V1, "compact")
 
 
@@ -1916,7 +2189,7 @@ def compact_ongoing_text(*, market, symbol, name, jump_pct, prev_px, cur_px,
                     and _obs_price(obs_px) is not None)
     head = "⚡ 급등 관측" if verified else "⚡ 급등 관측(지속 미확인)"
     if transition_from and verified:
-        head += " · 전조→진행"
+        head += " · 사전→진행"
     win = max(1, int(round((_safe_int(rise_window_sec) or 300) / 60.0)))
     l1 = "%s | %s(%s) %s %s/%d분" % (
         head, esc(_cname(name, symbol)), esc(_cticker(symbol)),
@@ -1963,61 +2236,64 @@ def compact_ongoing_text(*, market, symbol, name, jump_pct, prev_px, cur_px,
 def compact_precursor_text(*, market, symbol, name, version, tier, decided_at, observed_px,
                            unverified=False, exp_rise_pct=None, exp_rise_n=None,
                            hit_rate=None, hit_n=None, hit_ci_low=None, mean_pct=None,
-                           eta_range=None, n_forward=None, model_prob=None, cond=None):
-    """`[급등 전조]` 4줄 본문 — 예상 상승폭·확률·도달·전진 n·비용차감·등급만 남긴다.
+                           eta_range=None, n_forward=None, model_prob=None, cond=None,
+                           gate=None, target=None):
+    """`상승 연구 후보` 압축 본문 (A245) — 과거 통계와 미래 확률을 분리한다.
 
-    1줄  ⚡ 급등 전조[(미검증)] | 에이브(AAVE) UP · UP_GEN3/V3.1
-    2줄  기준가 121,300 · 예상 +2.02% · 확률 53.1%
-    3줄  도달 약 49분 · 전진 n=49 · 비용차감 -0.16%p · 등급 전진검증 중
-    4줄  미래 예측 미검증 · 연구 전조 알림(매수 지시 아님)
+    1줄  ⚡ 상승 연구 후보 | 리추얼(RITUAL) UP · UP_GEN3/V3.1
+    2줄  기준가 71.80원 · 과거 최대상승폭 중앙값 +2.92% · 과거 조건부 승률 52.1% (n=71)
+    3줄  전략 비용후 평균손익 +0.25%p (n=571) · 과거 고점 도달 중앙값 약 49분 · 연구 후보 · 실매수 잠금
+    4줄  미통과 조건 4개(11조건 중): …   ← A232, gate 가 있을 때만
+    5줄  목표 도달확률·시간 미검증 · 급등 선행 아님 · 매수 지시 아님
+
+    보정·전진검증된 목표 도달확률이 있을 때만 제목/3줄이 목표별로 바뀐다.
     """
     cond = cond if isinstance(cond, dict) else None
-    cb = (cond or {}).get("bucket") or {}
-    use_bucket = bool(cond and not cond.get("fallback") and cb.get("mfe_p50") is not None)
-    use_prob = bool(cond and not cond.get("fallback") and cb.get("hit") is not None
-                    and cb.get("hit_n"))
-    rise = cb.get("mfe_p50") if use_bucket else exp_rise_pct
-    head = "⚡ 급등 전조" + ("(미검증)" if unverified else "")
+    disp = precursor_display(cond=cond, exp_rise_pct=exp_rise_pct, exp_rise_n=exp_rise_n,
+                             hit_rate=hit_rate, hit_n=hit_n, hit_ci_low=hit_ci_low,
+                             mean_pct=mean_pct, n_forward=n_forward, eta_range=eta_range,
+                             model_prob=model_prob, target=target)
+    head = "⚡ %s" % disp["title"]
     l1 = "%s | %s(%s) %s · %s" % (head, esc(_cname(name, symbol)), esc(_cticker(symbol)),
                                   _MKT_SHORT.get(market, market), esc(str(version or "-")))
     bits = []
     if _obs_price(observed_px) is not None:
         bits.append("기준가 %s" % _pxu(observed_px, market))
-    if isinstance(rise, (int, float)):
-        bits.append("예상 %s" % fmt_jump(rise))
+    if disp["rise"] is not None:
+        bits.append("%s %s" % (L_RISE, fmt_jump(disp["rise"])))
     else:
-        bits.append("예상 상승폭 미측정")
-    if isinstance(model_prob, (int, float)):
-        p = float(model_prob) * (100.0 if float(model_prob) <= 1.0 else 1.0)
-        bits.append("확률 %.1f%%" % p)
-    elif use_prob:
-        bits.append("확률 %.1f%%" % (float(cb["hit"]) * 100.0))
-    elif isinstance(hit_rate, (int, float)) and hit_n:
-        bits.append("확률 %.1f%%" % (float(hit_rate) * 100.0))
-    else:
-        bits.append("확률 미측정")
+        bits.append("%s 미측정" % L_RISE)
+    if disp["prob"] is not None:
+        bits.append("%s %.1f%%%s" % (L_PROB, disp["prob"],
+                                   (" (n=%d)" % disp["prob_n"]) if disp["prob_n"] else ""))
+    elif disp["model_prob"] is None:
+        bits.append("%s 미측정" % L_PROB)
+    if disp["model_prob"] is not None:
+        bits.append("%s %.1f%%" % (MODEL_PROB_LABEL if disp["target_verified"]
+                                   else "모형 추정 확률(보정 미확인)", disp["model_prob"]))
     l2 = " · ".join(bits)
     b3 = []
-    eta = None
-    if use_bucket and cb.get("eta_min") is not None:
-        eta = _safe_int(round(float(cb["eta_min"])))
-    elif cond is not None and cond.get("fallback") and cb.get("eta_min") is not None:
-        eta = _safe_int(round(float(cb["eta_min"])))
-    if eta is not None:
-        b3.append("도달 약 %d분" % int(eta))
-    elif isinstance(eta_range, str) and eta_range.strip():
-        b3.append("도달 %s" % esc(eta_range.strip()[:16]))
+    if disp["perf"] is not None:
+        b3.append("%s %+.2f%%p%s" % (L_PERF, disp["perf"],
+                                    (" (n=%d)" % disp["perf_n"]) if disp["perf_n"] else ""))
     else:
-        b3.append("도달 시간 미측정")
-    n_fw = n_forward if n_forward is not None else hit_n
-    if n_fw is not None:
-        b3.append("전진 n=%d" % int(n_fw))
-    if isinstance(mean_pct, (int, float)):
-        b3.append("비용차감 %+.2f%%p" % float(mean_pct))
-    if tier:
-        b3.append("등급 %s" % esc(str(tier)))
+        b3.append("%s 미측정" % L_PERF)
+    if disp["target_verified"]:
+        b3.append("목표 +%.1f%% / %d분" % (disp["target"]["target_pct"],
+                                       disp["target"]["horizon_min"]))
+    elif disp["eta_min"] is not None:
+        b3.append("%s 약 %d분" % (L_ETA, int(round(disp["eta_min"]))))
+    gt = grade_text(tier)
+    if gt:
+        b3.append(gt)
     l3 = " · ".join(b3)
-    return "\n".join([l1, l2, l3, COMPACT_DISCLAIMER["precursor"]])
+    lines = [l1, l2, l3]
+    gl = gate_failing_line(gate)                 # A232 — 실패 게이트 투명 표시(gate 없으면 생략)
+    if gl:
+        lines.append(gl)
+    lines.append(COMPACT_DISCLAIMER["precursor_verified" if disp["target_verified"]
+                                    else "precursor"])
+    return "\n".join(lines)
 
 
 def _ctx_num(value):
@@ -2362,6 +2638,7 @@ def alert_candidate(con, *, market, symbol, symbol_name, rec_id, tier, recv_ts, 
         unverified=bool(unverified), verified=bool(verified), base_px=observed_px,
         base_ts=int(decision_ts), strategy=items.get("strategy"),
         version=items.get("model_version"), tier=tier,
+        tier_display=(grade_label(tier) or None),      # A232 — 본문에 찍은 이름(원장 tier 는 원본 보존)
         target_pct=items.get("sell_target_pct"), stop_pct=items.get("downside_risk_pct"),
         cost_bp=items.get("cost_bp"), horizon_sec=items.get("horizon_sec"),
         window_sec=_score_window_sec(items),
@@ -2443,7 +2720,7 @@ def alert_candidate(con, *, market, symbol, symbol_name, rec_id, tier, recv_ts, 
                         downside_pct=items.get("downside_risk_pct"),
                         model_prob=(items.get("model_prob")
                                     if items.get("model_prob_state") == "measured" else None),
-                        cond=cond)
+                        cond=cond, gate=gate, target=items.get("target"))
                     text_full = build_precursor_message(**kw_pre)
                     text = text_full
                     if compact_enabled(cfg):
@@ -2461,7 +2738,7 @@ def alert_candidate(con, *, market, symbol, symbol_name, rec_id, tier, recv_ts, 
                                 n_forward=(stats or {}).get("n"),
                                 model_prob=(items.get("model_prob")
                                             if items.get("model_prob_state") == "measured" else None),
-                                cond=cond)
+                                cond=cond, gate=gate, target=items.get("target"))
                         except Exception:                  # 압축 실패 → 전체 본문으로 폴백
                             text = text_full
                     ok, msg_id, srv_ts, err = _send(sender_now, text, [{"rec_id": rec_id,
@@ -2767,12 +3044,15 @@ def ongoing_pass(con, *, now=None, cfg=None, budget_sec=8.0, sender=None, verbos
     now = int(now or now_epoch())
     cfg = cfg or load_config()
     ocfg = cfg.get("ongoing") or {}
+    # 2.10.0: 발송만 끄는 스위치(정욱님 #44378). 0/None/미설정 = 종전과 동일하게 발송한다.
+    mute_ongoing = bool(ocfg.get("mute_send"))
     delivered_by = "callback" if callback else "round"
     markets = tuple((cfg.get("callback") or {}).get("markets") or ("UP",)) if callback else MARKETS
     markets = tuple(m for m in markets if m in MARKETS) or ("UP",)
     ensure_schema(con)
     out = dict(version=VERSION, at=iso(now), enabled=bool(cfg.get("enabled")), markets={},
                sent=0, post_facto=0, duplicate=0, rate_limited=0, failed=0, disabled=0,
+               muted=0, muted_send=bool((cfg.get("ongoing") or {}).get("mute_send")),
                continuation_unverified=0, transitions=0, mode_note=None, events=[],
                callback=bool(callback), delivered_by=delivered_by)
     if sender is None:
@@ -2797,7 +3077,7 @@ def ongoing_pass(con, *, now=None, cfg=None, budget_sec=8.0, sender=None, verbos
         mcfg = (cfg.get("markets") or {}).get(market) or {}
         mres = dict(enabled=bool(mcfg.get("enabled")), n_raw=0, n_new=0, n_sent=0,
                     n_post_facto=0, n_duplicate=0, n_rate_limited=0, n_failed=0, n_disabled=0,
-                    n_continuation_unverified=0, n_transition=0, file_age_sec=None, error=None,
+                    n_muted=0, n_continuation_unverified=0, n_transition=0, file_age_sec=None, error=None,
                     events=[])
         out["markets"][market] = mres
         # A139 ④: 콜백이 이미 보낸 사건을 이 원장으로 멱등 이관한다(정규 회차는 UP 만).
@@ -3079,6 +3359,14 @@ def ongoing_pass(con, *, now=None, cfg=None, budget_sec=8.0, sender=None, verbos
                                             reason=block_reason, order=block_order)
                 mres["n_continuation_unverified"] += 1
                 out["continuation_unverified"] += 1
+            elif mute_ongoing:
+                # 2.10.0(정욱님 #44378) — 사후 관측 알림은 **발송만** 하지 않는다. 분류(사후·지속 미확인·중복·
+                #   한도)는 위에서 종전과 똑같이 마쳤으므로 여기까지 온 것은 '보냈을 건'이다. 원장에는 MUTED 로
+                #   남겨 04시가 '뮤트 몇 건'을 숨기지 않고 셀 수 있게 한다(발송·서버 접수 없음).
+                state = "MUTED"
+                block = "텔레그램 발송 꺼짐(관측 알림 뮤트 — 원장에는 기록)"
+                mres["n_muted"] += 1
+                out["muted"] += 1
             elif sender is None:
                 state, block = "SEND_FAILED", "발송자 없음:%s" % (out["mode_note"] or "-")
                 mres["n_failed"] += 1
@@ -3212,9 +3500,11 @@ def ongoing_pass(con, *, now=None, cfg=None, budget_sec=8.0, sender=None, verbos
         m["not_sent"] = dict(post_facto=int(m.get("n_post_facto") or 0),
                              continuation_unverified=int(m.get("n_continuation_unverified") or 0),
                              duplicate=int(m.get("n_duplicate") or 0),
+                             muted=int(m.get("n_muted") or 0),
                              other=(int(m.get("n_rate_limited") or 0)
                                     + int(m.get("n_failed") or 0)
-                                    + int(m.get("n_disabled") or 0)))
+                                    + int(m.get("n_disabled") or 0)
+                                    + int(m.get("n_muted") or 0)))
         _round_stat_put(con, market, now, m)      # 0건 회차도 남긴다(회차 수·4분류 집계의 분모)
     # 발송(관측) 시점 가격 이후 5·15·30분 경로 — 실패해도 회차를 깨지 않는다.
     #   (callback 회차는 생략한다: 정규 회차가 같은 일을 하고, 수집 직후 예산을 아껴야 한다)
@@ -3574,7 +3864,7 @@ def summarize(con, *, lo_ep, hi_ep):
             label=MARKET_LABEL[m],
             precursor=dict(sent=0, shadow=0, duplicate=0, rate_limited=0, failed=0, total=0),
             ongoing=dict(sent=0, post_facto=0, continuation_unverified=0, duplicate=0,
-                         rate_limited=0, failed=0, transitions=0, raw=0, unique=0),
+                         rate_limited=0, failed=0, transitions=0, raw=0, unique=0, muted=0),
             buy_review=dict(sent=0, gate_blocked=0, shadow=0),
             message_ids=0, reasons={}, lag_detect_p50_sec=None, lag_total_p50_sec=None,
             lag_total_max_sec=None, line=None)
@@ -3614,6 +3904,8 @@ def summarize(con, *, lo_ep, hi_ep):
                 g["duplicate"] += n
             elif state == "RATE_LIMITED":
                 g["rate_limited"] += n
+            elif state == "MUTED":
+                g["muted"] += n
             elif state in ("SEND_FAILED", "DISABLED"):
                 g["failed"] += n
         elif stage == "buy_review":
@@ -3670,7 +3962,8 @@ def summarize(con, *, lo_ep, hi_ep):
         d["not_sent"] = dict(post_facto=g["post_facto"],
                              continuation_unverified=g["continuation_unverified"],
                              duplicate=g["duplicate"],
-                             other=(g["rate_limited"] + g["failed"]))
+                             muted=g["muted"],
+                             other=(g["rate_limited"] + g["failed"] + g["muted"]))
         d["path"] = (paths or {}).get(m)
         d["rounds"] = (round_counts or {}).get(m)
         d["precursor"]["monitor"] = (mon or {}).get(m)
@@ -3678,7 +3971,8 @@ def summarize(con, *, lo_ep, hi_ep):
             d["precursor"]["sent_verified"] = pre[m]["sent_verified"]
             d["precursor"]["sent_unverified"] = pre[m]["sent_unverified"]
     out["non_send"] = {k: sum(out["markets"][m]["not_sent"][k] for m in MARKETS)
-                       for k in ("post_facto", "continuation_unverified", "duplicate", "other")}
+                       for k in ("post_facto", "continuation_unverified", "duplicate",
+                                 "muted", "other")}
     out["paths_summary"] = dict(
         horizons=[300, 900, 1800],
         n_rows=sum((out["markets"][m]["path"] or {}).get("n_rows", 0) for m in MARKETS),
@@ -3694,14 +3988,15 @@ def summarize(con, *, lo_ep, hi_ep):
                     % (mon_m.get("scored", 0), mon_m.get("sent", 0),
                        mon_m.get("target_hit", 0), mon_m.get("stop_hit", 0)))
         d["line"] = ("%s — [급등 전조] 발송 %d건(검증 %d·미검증 참고 %d·원장만 %d·중복 %d·한도 %d·실패 %d)"
-                     " · [급등 진행 중] 발송 %d건(고유 사건 %d/원천 %d·사후 수신 %d·지속 미확인 %d·중복 %d·기타 %d)"
+                     " · [급등 진행 중] 발송 %d건(고유 사건 %d/원천 %d·사후 수신 %d·지속 미확인 %d·중복 %d·기타 %d%s)"
                      " · [매수 검토] 발송 %d건(게이트 차단 %d)"
                      " · 상태변경 알림 %d건 · 감지→판정 p50 %s초%s"
                      % (MARKET_LABEL[m], p["sent"], p.get("sent_verified", p["sent"]),
                         p.get("sent_unverified", 0), p["shadow"], p["duplicate"],
                         p["rate_limited"], p["failed"], g["sent"], g["unique"], g["raw"],
                         ns["post_facto"], ns["continuation_unverified"], ns["duplicate"],
-                        ns["other"], b["sent"], b["gate_blocked"], g["transitions"],
+                        ns["other"], ("· 뮤트 %d건(발송 안 함)" % g["muted"]) if g.get("muted") else "",
+                        b["sent"], b["gate_blocked"], g["transitions"],
                         "-" if d["lag_detect_p50_sec"] is None else d["lag_detect_p50_sec"],
                         mon_tail))
     t = out["totals"]
@@ -3724,7 +4019,8 @@ def summarize(con, *, lo_ep, hi_ep):
                         t["ongoing"]["post_facto"], t["ongoing"]["continuation_unverified"],
                         t["ongoing"]["duplicate"] + t["precursor"]["duplicate"], _dup_round,
                         t["shadow"]))
-    out["note"] = ("단계 정의 — 전조=검증 통과(등급 '매수 검토 가능') 사전 신호, 진행 중=기존 +5% 기준 충족 +"
+    out["note"] = ("단계 정의 — 전조=전략 기준(전진 n≥100·비용차감 CI하한>0) 충족 **연구 후보** 사전 신호"
+                   "(본문 표시 `연구 후보 · 실매수 잠금` · 미통과 게이트 1줄 — A232), 진행 중=기존 +5% 기준 충족 +"
                    " 현재가 관측으로 지속 확인, 매수 검토=게이트 11조건(가격·체결가능·비용·하락위험·유효시간) 통과."
                    " 미발송은 **사후 수신(대응 시간 경과)·상승 지속 미확인·중복·기타(한도·실패·설정 꺼짐)** 로 구분하고,"
                    " 그 밖의 미검증 Shadow 는 전조 단계에서 따로 센다."
@@ -3876,21 +4172,62 @@ def selftest(tmpdir=None):
         chk("첫 회차는 기준선(과거 기록 미발송)", r0["sent"] == 0 and mock.sent == 0, r0["sent"])
 
         # 1) [급등 전조] — 검증 통과(매수 검토 가능) 사전 신호는 즉시 발송
+        #    A232(2026-12-08 승인 #39788 Q1) — 실제 운영처럼 게이트 판정(failing)을 같이 넘긴다.
+        _gkeys = ["version_approved", "market_enabled", "independent_forward_n",
+                  "cost_adjusted_ci_low", "baseline_improvement", "cost_stress",
+                  "latency_stress", "drawdown_ok", "price_valid", "freshness_ok",
+                  "valid_window"]
+        _fail = ["version_approved", "market_enabled", "baseline_improvement", "drawdown_ok"]
+        gate = dict(eligible=False, failing=list(_fail),
+                    checks={k: dict(ok=k not in _fail) for k in _gkeys})
         common = dict(market="UP", symbol="KRW-PRE", symbol_name="전조코인", tier="매수 검토 가능",
                       recv_ts=now - 40, decision_ts=now, observed_px=100.0,
                       valid_until=now + 900, rationale="60분 +1.4% · 당일위치 0.82",
                       items=dict(horizon_label="PT60M", downside_risk_pct=-2.0,
                                  model_version="UP_GEN3/V3.1"),
-                      stats=dict(n=589), zone=(99.8, 100.2), cfg=cfg)
+                      stats=dict(n=589), zone=(99.8, 100.2), cfg=cfg, gate=gate)
         mock.now_override = now
         a1 = alert_candidate(con, rec_id="recPRE1", sender=mock, **common)
         pre_msg = mock.texts[-1] if mock.texts else ""
-        chk("[급등 전조] 검증 통과 신호 즉시 발송", a1["sent"] and a1["stage"] == "precursor", a1)
-        chk("[급등 전조] 라벨·종목명(코드)", pre_msg.startswith("[급등 전조] 전조코인 (KRW-PRE)"),
-            pre_msg.splitlines()[0])
-        chk("[급등 전조] 근거·예상 시간 범위·유효시간 표시",
-            "근거:" in pre_msg and "예상 시간 범위" in pre_msg and "유효" in pre_msg,
+        chk("[상승 연구 후보] 검증 통과 신호 즉시 발송", a1["sent"] and a1["stage"] == "precursor", a1)
+        chk("[상승 연구 후보] 라벨·종목명(코드)",
+            pre_msg.startswith("[상승 연구 후보] 전조코인 (KRW-PRE)"), pre_msg.splitlines()[0])
+        chk("상승 연구 후보: 근거·목표 도달확률·시간 미검증·유효시간 표시(A245)",
+            "근거:" in pre_msg and "목표 도달확률·시간 미검증" in pre_msg and "유효" in pre_msg,
             pre_msg.replace("\n", " / ")[:200])
+        chk("A245: 이전 표제·미래확률 문구가 본문에 남아 있지 않다",
+            "[급등 전조]" not in pre_msg and "예상 상승폭" not in pre_msg
+            and "상승 예측 확률" not in pre_msg and "예상 시간 범위" not in pre_msg,
+            pre_msg.replace("\n", " / ")[:300])
+        # 1-b) A232: 검증 등급 표시를 '연구 후보 · 실매수 잠금' 으로 — 판정·원장 스키마는 그대로.
+        chk("[전조] 표시 등급 = '연구 후보 · 실매수 잠금' ('매수 검토 가능' 본문 노출 0)",
+            "연구 후보 · 실매수 잠금" in pre_msg and "매수 검토 가능" not in pre_msg, pre_msg)
+        _pj = json.loads(con.execute("SELECT detail_json FROM surge_event WHERE ref_id='recPRE1'")
+                         .fetchone()[0] or "{}")
+        chk("[전조] 원장 등급·표시 이름 분리 보존(alert.tier 원본 + alert.tier_display)",
+            (_pj.get("alert") or {}).get("tier") == "매수 검토 가능"
+            and (_pj.get("alert") or {}).get("tier_display") == "연구 후보 · 실매수 잠금",
+            {"tier": (_pj.get("alert") or {}).get("tier"),
+             "tier_display": (_pj.get("alert") or {}).get("tier_display")})
+        chk("[전조] 게이트 실패 목록 1줄(미통과 4개/11 · 한국어 명칭) 및 원장 기록",
+            "미통과 조건 4개(11조건 중): 버전승인·시장개방·기준선개선·낙폭" in pre_msg
+            and _pj.get("gate_failing") == _fail, pre_msg.replace("\n", " / ")[:300])
+        chk("[전조] 게이트 실패여도 전조는 발송된다(발송 기준·3중 잠금 불변)",
+            a1["sent"] and a1["stage"] == "precursor", a1)
+        # 1-c) A232 단위: gate 가 없으면(미리보기) 미통과 줄을 만들지 않는다 — 모름 ≠ 실패 0.
+        _nog = compact_precursor_text(market="UP", symbol="KRW-NOG", name="무게이트",
+                                      version="UP_GEN3/V3.1", tier="매수 검토 가능",
+                                      decided_at=now, observed_px=100.0)
+        chk("[전조] gate 없으면 미통과 줄 생략(4줄 유지·표시 등급은 동일)",
+            "미통과 조건" not in _nog and "연구 후보 · 실매수 잠금" in _nog
+            and len(_nog.splitlines()) == 4, _nog)
+        _cg = compact_precursor_text(market="UP", symbol="KRW-CG", name="게이트압축",
+                                     version="UP_GEN3/V3.1", tier="매수 검토 가능",
+                                     decided_at=now, observed_px=100.0, n_forward=571,
+                                     mean_pct=0.34, gate=gate)
+        chk("[전조] 4줄 압축 + 미통과 1줄 = 5줄(면책 줄은 마지막 유지)",
+            len(_cg.splitlines()) == 5 and _cg.splitlines()[3].startswith("미통과 조건 4개")
+            and _cg.splitlines()[4] == COMPACT_DISCLAIMER["precursor"], _cg)
 
         # 2) 미검증(전진검증 중) 신호는 발송 없이 원장만
         before = mock.sent
@@ -3973,9 +4310,9 @@ def selftest(tmpdir=None):
             and all(k in chase_caution_line(4.99) for k in ("-2.73%", "n=145"))
             and chase_caution_line(4.99).count("\n") == 0,
             [chase_caution_line(v) for v in (9.0, 5.0, 4.99)])
-        chk("추격 금지 안내: [급등 전조] 본문에는 붙지 않는다(진행 중 전용)",
+        chk("추격 금지 안내: 상승 연구 후보 본문에는 붙지 않는다(진행 중 전용)",
             "추격 매수 금지" not in pre_msg and "⚠️" not in pre_msg
-            and pre_msg.startswith("[급등 전조]") and "※ 사전 신호 — 매수 검토 전 단계" in pre_msg,
+            and pre_msg.startswith("[상승 연구 후보]") and "급등 선행 아님" in pre_msg,
             (pre_msg.splitlines() or [""])[-1])
 
         # 6) 같은 사건 반복 → 다음 회차 발송 없음(단계별 중복 금지)
@@ -4050,6 +4387,36 @@ def selftest(tmpdir=None):
         chk("설정 꺼짐 = 발송 0·DISABLED 기록", r6["sent"] == 0 and mock.sent == before
             and orow and orow[0] == "DISABLED", orow)
 
+        # 10b) 2.10.0 — 관측 알림 뮤트(정욱님 #44378): **발송만** 끄고 원장·관측가는 그대로 남긴다.
+        cfg_mute = json.loads(json.dumps(cfg))
+        cfg_mute["ongoing"]["mute_send"] = True
+        ent6b = dict(market="KRW-MUTE", name="뮤트코인",
+                     detected_at=datetime.fromtimestamp(now + 2820, KST).isoformat(),
+                     jump_pct_since_prev=7.0, prev_price=10.0, cur_price=10.7)
+        files["UP"].write_text(json.dumps({"surges": [ent6b]}, ensure_ascii=False), encoding="utf-8")
+        global_obs["KRW-MUTE"] = (10.75, now + 2840, "live_ticker")
+        before = mock.sent
+        r6b = ongoing_pass(con, now=now + 2860, cfg=cfg_mute, sender=mock)
+        mrow2 = con.execute("SELECT send_state, send_block, obs_now_px, message_id, detail_json"
+                            " FROM surge_event WHERE symbol='KRW-MUTE'").fetchone()
+        _mdetail = json.loads(mrow2[4]) if (mrow2 and mrow2[4]) else {}
+        chk("[뮤트] 관측 알림 끄면 발송 0·MUTED 로 원장 기록(관측가·경로 입력 보존)",
+            r6b["sent"] == 0 and mock.sent == before and r6b.get("muted") == 1
+            and mrow2 and mrow2[0] == "MUTED" and mrow2[2] == 10.75 and mrow2[3] is None
+            and ("뮤트" in (mrow2[1] or "")) and _mdetail.get("continuing") is True,
+            {"res": dict(sent=r6b["sent"], muted=r6b.get("muted")),
+             "row": (mrow2[:4] if mrow2 else None)})
+        # 뮤트를 풀면 같은 종류의 다음 사건은 종전대로 발송된다(끼기만 하는 스위치).
+        ent6c = dict(market="KRW-UNMUTE", name="복구코인",
+                     detected_at=datetime.fromtimestamp(now + 2880, KST).isoformat(),
+                     jump_pct_since_prev=7.0, prev_price=10.0, cur_price=10.7)
+        files["UP"].write_text(json.dumps({"surges": [ent6c]}, ensure_ascii=False), encoding="utf-8")
+        global_obs["KRW-UNMUTE"] = (10.75, now + 2900, "live_ticker")
+        mock.now_override = now + 2920
+        r6c = ongoing_pass(con, now=now + 2920, cfg=cfg, sender=mock)
+        chk("[뮤트] 설정을 되돌리면 같은 종류 사건은 다시 발송된다",
+            r6c["sent"] == 1 and r6c.get("muted") == 0, {"res": dict(sent=r6c["sent"])})
+
         # 11) 깨진 기록 파일 → 예외 없이 사유만
         files["KR"].write_text("{not json", encoding="utf-8")
         mock.now_override = now + 2900
@@ -4073,13 +4440,13 @@ def selftest(tmpdir=None):
                              rationale="60분 +1.2", items=items_u, stats=stats_u,
                              zone=(100.8, 101.2), cfg=cfg_unv, sender=mock, now=now + 3400)
         utext = mock.texts[-1] if mock.texts else ""
-        chk("미검증 참고: 전진검증 중 신호를 [급등 전조 · 미검증 참고] 로 발송",
+        chk("미검증 참고: 전진검증 중 신호도 [상승 연구 후보] 로 발송(A245)",
             u1["sent"] and u1["state"] == "SENT"
-            and utext.startswith("[급등 전조 · 미검증 참고] 미검증코인 (KRW-UNV)"),
+            and utext.startswith("[상승 연구 후보] 미검증코인 (KRW-UNV)"),
             {"res": u1, "head": utext.splitlines()[:1]})
-        chk("미검증 참고: 본문에 종목명(코드)·전략·기준가·예상 상승폭·상승 예측 확률·현재 검증 성적",
-            all(k in utext for k in ("전략 UP_GEN3/V3.1", "기준가 101", "예상 상승폭 +1.12%",
-                                     "상승 예측 확률 43.4%", "현재 검증 성적", "매수 지시 아님")),
+        chk("미검증 참고: 본문에 종목명(코드)·전략·기준가·과거 통계 3종 라벨(A245)",
+            all(k in utext for k in ("전략 UP_GEN3/V3.1", "기준가 101", "과거 최대상승폭 중앙값 +1.12%",
+                                     "과거 조건부 승률 43.4%", "전략 비용후 평균손익", "매수 지시 아님")),
             utext.replace("\n", " / ")[:400])
         snap = (json.loads(con.execute("SELECT detail_json FROM surge_event"
                                        " WHERE event_key='rec|recUNV1'").fetchone()[0])
@@ -4150,24 +4517,29 @@ def selftest(tmpdir=None):
                              cfg=cfg_cond, sender=cmock, now=now + 3511)
         t2 = cmock.texts[-1] if cmock.texts else ""
         chk("조건 예측: 두 종목이 모두 발송된다", c1["sent"] and c2["sent"], (c1, c2))
-        chk("조건 예측: 예상 상승폭이 조건 버킷 값(+1.84%)으로 바뀐다",
-            "예상 상승폭 +1.84%" in t1 and "조건 버킷 유동성 고·눌림 얕음·당일 중간 n=31" in t1,
+        chk("조건 예측: 과거 최대상승폭 중앙값이 조건 버킷 값(+1.84%)으로 바뀐다",
+            "과거 최대상승폭 중앙값 +1.84%" in t1
+            and "조건 버킷 유동성 고·눌림 얕음·당일 중간 n=31" in t1,
             t1.replace("\n", " / ")[:400])
-        chk("조건 예측: 확률이 조건 버킷 승률(51.6%·하한 35.1%)로 표기된다",
-            "상승 예측 확률 51.6%" in t1 and "95% 하한 35.1%" in t1, t1.replace("\n", " / ")[:400])
-        chk("조건 예측: 두 종목의 예상 상승폭·확률·조건구간이 서로 다르다",
+        chk("조건 예측: 과거 조건부 승률이 조건 버킷 승률(51.6%·하한 35.1%)로 표기된다",
+            "과거 조건부 승률 51.6%" in t1 and "95% 하한 35.1%" in t1,
+            t1.replace("\n", " / ")[:400])
+        chk("조건 예측: 두 종목의 과거 통계·조건구간이 서로 다르다",
             ("+1.84%" in t1 and "+0.37%" in t2) and ("51.6%" in t1 and "34.1%" in t2)
             and ("유동성 고·눌림 얕음·당일 중간" in t1 and "유동성 저·눌림 깊음·당일 바닥" in t2),
             [t1.splitlines()[3:5], t2.splitlines()[3:5]])
         chk("조건 예측: 종목 자체 이력 병기(n>=3 / 부족)",
             "종목 자체 이력: n=4건 · 승률 50.0% · 평균 -0.92%" in t1
             and "종목 자체 이력: 표본 부족(n=2건, 최소 3건)" in t2, [t1.splitlines()[5], t2.splitlines()[5]])
-        chk("조건 예측: 전략 전체 성적은 별도로 구분 유지",
-            "현재 검증 성적: 미검증 참고용 · 전략 전체 n=134" in t1, t1.replace("\n", " / ")[:500])
-        chk("조건 예측: 원장에 도달 시간이 있으면 실측 표기",
-            "조건 버킷 고점 중앙 도달 ~68분(n=12)" in t2 and "도달 시간 미측정" not in t2,
+        chk("조건 예측: 전략 비용후 평균손익은 전략 전체 표본으로 분리 유지(A245)",
+            "전략 비용후 평균손익" in t1 and "전략 전체 n=134" in t1,
+            t1.replace("\n", " / ")[:500])
+        chk("조건 예측: 원장에 도달 시간이 있으면 '과거 고점 도달 중앙값'으로 표기(A245)",
+            "과거 고점 도달 중앙값 약 68분" in t2 and "목표 도달확률·시간 미검증" in t2,
             t2.splitlines()[-4:])
-        chk("조건 예측: 도달 시간이 없으면 기존대로 미측정", "도달 시간 미측정" in t1, t1.splitlines()[-4:])
+        chk("조건 예측: 도달 시간이 없으면 시간 미검증만 적는다(A245)",
+            "목표 도달확률·시간 미검증" in t1 and "과거 고점 도달 중앙값" not in t1,
+            t1.splitlines()[-4:])
         snap_c = (json.loads(ccon.execute("SELECT detail_json FROM surge_event"
                                         " WHERE event_key='rec|recCON1'").fetchone()[0])
                   .get("alert") or {})
@@ -4188,7 +4560,7 @@ def selftest(tmpdir=None):
                              cfg=cfg_cond, sender=cmock, now=now + 3520)
         t3 = cmock.texts[-1] if cmock.texts else ""
         chk("조건 예측: 표본 부족 → 전략 전체 값 + '조건 버킷 표본 부족' 표기",
-            c3["sent"] and "예상 상승폭 +1.12%" in t3
+            c3["sent"] and "과거 최대상승폭 중앙값 +1.12%" in t3
             and "조건 버킷 표본 부족" in t3 and "전략 전체 n=590" in t3,
             t3.replace("\n", " / ")[:400])
         ccon.close()
@@ -4549,6 +4921,12 @@ def selftest(tmpdir=None):
         chk("집계: 미발송 4분류(사후·지속 미확인·중복·기타)",
             s2["non_send"]["post_facto"] >= 1 and rc.get("duplicate", 0) >= 1
             and rc.get("other", 0) >= 1, {"non_send": s2["non_send"], "rounds": rc})
+        chk("집계: 관측 알림 뮤트 건을 숨기지 않고 따로 센다(2.10.0)",
+            s2["non_send"].get("muted", 0) >= 1
+            and s2["markets"]["UP"]["ongoing"].get("muted", 0) >= 1
+            and "뮤트" in s2["totals"]["lines"][0],
+            {"non_send_muted": s2["non_send"].get("muted"),
+             "line": s2["totals"]["lines"][0][:200]})
         chk("집계: 5단 시각 지연(기준충족→봉수신 p50)",
             (s2["markets"]["UP"]["stages"] or {}).get("p50", {}).get("trigger_to_receipt") == 90,
             s2["markets"]["UP"].get("stages"))
@@ -4609,8 +4987,9 @@ def selftest(tmpdir=None):
                 and "현재가 107.90원" in clines[1], clines[:2])
             chk("4줄 압축(관측): 3줄에 관측·발송 시각과 경과가 있다",
                 ("%s 관측 → %s 발송" % (hhmmss(t_c - 40), hhmmss(t_c))) in clines[2], clines[2])
-            chk("4줄 압축(관측): 마지막 줄이 '미래 예측 미검증 · 연구 관측 알림'",
-                clines[3] == "미래 예측 미검증 · 연구 관측 알림(추천 아님)", clines[3])
+            chk("4줄 압축(관측): 마지막 줄이 '관측(예측 아님)·추가 상승·반등·급락위험 미검증'(A245)",
+                clines[3] == COMPACT_DISCLAIMER["ongoing"]
+                and "관측(예측 아님)" in clines[3] and "급락위험" in clines[3], clines[3])
             chk("4줄 압축: P107 추격 금지 문구는 본문에서 빠지고 내부 기록(text_full)에만 남는다",
                 "추격" not in ctext and "P107" not in ctext and "⚠️" not in ctext
                 and "추격 매수 금지" in (cjs.get("text_full") or "")
@@ -4621,7 +5000,7 @@ def selftest(tmpdir=None):
             chk("4줄 압축: 원장 text=4줄 본문, text_full=전체 본문으로 같이 남는다",
                 (cjs.get("text") or "").count("\n") == 3 and cjs.get("text") == ctext
                 and (cjs.get("text_full") or "").count("\n") >= 6, cjs.get("text_full", "")[:60])
-            # 전조 — 예상 상승폭·확률·전진 n·비용차감만 남기고 4줄
+            # 전조 — 과거 통계 3종(최대상승폭 중앙값·조건부 승률·전략 평균손익)을 n 과 함께 4줄에
             cmock.now_override = t_c + 100
             cpre = alert_candidate(cdb, market="UP", symbol="KRW-CU", symbol_name="압축코인",
                                    rec_id="recCMP1", tier="전진검증 중", recv_ts=t_c + 60,
@@ -4633,20 +5012,22 @@ def selftest(tmpdir=None):
             plines = ptext.split("\n")
             pjs = json.loads(cdb.execute("SELECT detail_json FROM surge_event"
                                         " WHERE event_key='rec|recCMP1'").fetchone()[0])
-            chk("4줄 압축(전조): 발송 본문이 정확히 4줄 + 라벨·전략",
+            chk("4줄 압축: 발송 본문이 정확히 4줄 + A245 표제·라벨",
                 cpre["sent"] and len(plines) == 4
-                and plines[0].startswith("⚡ 급등 전조(미검증) | 압축코인(CU) UP · UP_GEN3/V3.1"), plines)
-            chk("4줄 압축(전조): 기준가·예상 상승폭·확률·전진 n·비용차감·등급",
-                "기준가 101.00원" in plines[1] and "예상 +1.12%" in plines[1]
-                and "확률 43.4%" in plines[1] and "전진 n=134" in plines[2]
-                and "비용차감 -0.27%p" in plines[2] and "등급 전진검증 중" in plines[2], plines[1:])
-            chk("4줄 압축(전조): 마지막 줄이 '미래 예측 미검증 · 연구 전조 알림'",
-                plines[3] == "미래 예측 미검증 · 연구 전조 알림(매수 지시 아님)", plines[3])
-            chk("4줄 압축(전조): 전체 본문(근거·유효시간·검증 성적)은 text_full 에 보존",
+                and plines[0].startswith("⚡ 상승 연구 후보 | 압축코인(CU) UP · UP_GEN3/V3.1"), plines)
+            chk("4줄 압축: 기준가·과거 최대상승폭 중앙값·과거 조건부 승률(n)",
+                "기준가 101.00원" in plines[1] and "과거 최대상승폭 중앙값 +1.12%" in plines[1]
+                and "과거 조건부 승률 43.4%" in plines[1] and "(n=134)" in plines[1], plines[1])
+            chk("4줄 압축: 전략 비용후 평균손익(n)·등급",
+                "전략 비용후 평균손익 -0.27%p" in plines[2] and "(n=134)" in plines[2]
+                and "등급 전진검증 중" in plines[2], plines[2])
+            chk("4줄 압축: 마지막 줄이 A245 미검증·급등 선행 아님",
+                plines[3] == COMPACT_DISCLAIMER["precursor"], plines[3])
+            chk("4줄 압축: 전체 본문(근거·유효시간·전략손익)은 text_full 에 보존",
                 "근거:" not in ptext and "유효" not in ptext
                 and "근거:" in (pjs.get("alert", {}).get("text_full") or "")
                 and "유효" in (pjs.get("alert", {}).get("text_full") or "")
-                and "현재 검증 성적" in (pjs.get("alert", {}).get("text_full") or ""),
+                and "전략 비용후 평균손익" in (pjs.get("alert", {}).get("text_full") or ""),
                 (pjs.get("alert", {}).get("text_full") or "")[:120])
             chk("4줄 압축: 숫자는 전체 본문과 압축 본문이 같다(단일 계산)",
                 all(x in (pjs.get("alert", {}).get("text_full") or "")
@@ -4669,6 +5050,48 @@ def selftest(tmpdir=None):
         DELIVERY_LEDGER = saved_ledger
         BARS_DB = saved_bars_all
         con.close()
+    # ── A245 표시 의미 분리 — 과거 통계 ↔ 미래 도달확률 (fail-closed)
+    chk("A245: 보정 정보 없는 신호는 제목 '상승 연구 후보'",
+        research_title(target_pct=5.0, horizon_min=30, eligible=False) == "상승 연구 후보")
+    _tgt = dict(target_pct=5.0, horizon_min=30, target_prob=0.58, target_calibrated=True,
+                prospective_verified=True, artifact_id="calib-UP-20261208",
+                research_evidence="EVD-A245-01", selection_eligible=True, label_horizon="30m")
+    chk("A245: 보정·전진검증+artifact 정체성·연구 증거·확률 적격·지평이 모두 있으면 자격",
+        target_probability_eligible(target=_tgt))
+    _missing = []
+    for _k in ("target_calibrated", "prospective_verified", "artifact_id", "research_evidence",
+               "selection_eligible", "label_horizon", "target_prob", "horizon_min"):
+        _t = dict(_tgt)
+        _t.pop(_k)
+        if target_probability_eligible(target=_t):
+            _missing.append(_k)
+    chk("A245: 자격 요소 하나라도 빠지면 미자격(fail-closed)", not _missing, _missing)
+    chk("A245: targetCalibrated/prospectiveVerified 가 문자열 'true' 면 미자격(엄격 비교)",
+        not target_probability_eligible(target=dict(_tgt, target_calibrated="true"))
+        and not target_probability_eligible(target=dict(_tgt, prospective_verified="true")))
+    chk("A245: 자격이 있을 때만 목표/지평별 제목(폭등·강한 급등·급등·강한 상승)",
+        research_title(target_pct=20, horizon_min=60, eligible=True) == "폭등 연구 후보"
+        and research_title(target_pct=10, horizon_min=30, eligible=True) == "강한 급등 연구 후보"
+        and research_title(target_pct=5, horizon_min=60, eligible=True) == "급등 연구 후보"
+        and research_title(target_pct=3, horizon_min=5, eligible=True) == "급등 연구 후보"
+        and research_title(target_pct=3, horizon_min=30, eligible=True) == "강한 상승 연구 후보"
+        and research_title(target_pct=2, horizon_min=30, eligible=True) == "상승 연구 후보")
+    _big = compact_precursor_text(market="UP", symbol="KRW-BIG", name="과거통계", version="UP_GEN3/V3.1",
+                                  tier="전진검증 중", decided_at=now_epoch(), observed_px=100.0,
+                                  exp_rise_pct=8.2, exp_rise_n=120, hit_rate=0.71, hit_n=120,
+                                  mean_pct=0.31, n_forward=571)
+    chk("A245: 과거 MFE 중앙값이 5% 이상이어도 그것만으로 급등 제목·미래 확률을 주지 않는다",
+        "급등" not in _big.splitlines()[0] and "상승 연구 후보" in _big.splitlines()[0]
+        and "목표 도달확률·시간 미검증" in _big, _big)
+    _elig = compact_precursor_text(market="UP", symbol="KRW-ELG", name="자격코인", version="UP_GEN3/V3.1",
+                                   tier="전진검증 중", decided_at=now_epoch(), observed_px=100.0,
+                                   exp_rise_pct=1.2, exp_rise_n=120, hit_rate=0.44, hit_n=120,
+                                   mean_pct=0.25, n_forward=571, target=_tgt)
+    chk("A245: 자격 신호는 '모형 추정 도달확률(전진검증)'·목표/지평을 적는다",
+        _elig.splitlines()[0].startswith("⚡ 급등 연구 후보 | 자격코인(ELG)")
+        and "모형 추정 도달확률(전진검증) 58.0%" in _elig
+        and "목표 +5.0% / 30분" in _elig
+        and COMPACT_DISCLAIMER["precursor_verified"] in _elig, _elig)
     ok = sum(1 for c in checks if c["ok"])
     return {"kind": "rec_surge_alert_selftest", "at": iso(now_epoch()), "passed": ok,
             "total": len(checks), "all_pass": ok == len(checks), "checks": checks,

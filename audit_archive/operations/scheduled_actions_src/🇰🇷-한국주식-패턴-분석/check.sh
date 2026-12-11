@@ -27,14 +27,22 @@ DB_PATH = STATE_DIR / "kr_1m.db"
 # 94차(2026-11-27): Yahoo 404 격리 목록 — 상장폐지·티커변경 종목을 매 회차 재시도하지 않는다.
 QUARANTINE_PATH = STATE_DIR / "yahoo_404_quarantine.json"
 
-TIME_BUDGET_SEC = 34.0          # Yahoo 1분봉 순환 수집(네이버 실시간 보강분은 별도) — 후처리·텔레그램 포함 check 전체 60초 여유 확보
-HARD_STOP_SEC = 40.0            # 방어선: 예산을 나중에 올리더라도 이 시각 뒤에는 새 종목을 시작하지 않는다
+# A248(2026-12-08) P3·P4 — 예산을 '회전 전용'으로 정렬했다.
+#   종전에는 유니버스 스크레이프(6.3초)+네이버 보강(7.1초)이 같은 34초 예산을 먼저 깎아 회전이 26.1초만
+#   쓰고 시작했고, `action.md`·복구 판정(`kr_scan_recovery_latest.json`)에 적힌 42.0초와도 달랐다.
+#   이제 회전 예산은 **네이버 보강이 끝난 시각**부터 세고, 전체 셸 상한(60초)은 HARD_STOP_SEC 이 막는다.
+TIME_BUDGET_SEC = 42.0          # Yahoo 1분봉 순환 수집 예산(회전 시작 기준) — action.md·복구 판정의 42.0초와 정렬
+HARD_STOP_SEC = 54.0            # 방어선: 회차 시작 기준 이 시각 뒤에는 새 종목을 시작하지 않는다(셸 60초 − 여유 6초)
 CURSOR_FLUSH_SEC = 3.0          # 회차가 상한(60초)에 잘려도 처리 위치를 잃지 않게 부분 저장하는 주기
 NAVER_TURNOVER_N = 110           # 네이버 실시간 분봉 보강: 거래대금 상위(나머지 자리를 채운다)
 NAVER_MOVER_N = 35               # 네이버 실시간 분봉 보강: 상승률 상위(자리를 미리 떼어 둔다)
 NAVER_SURGE_N = 15               # 네이버 실시간 분봉 보강: 방금/오늘 급등 각각
 NAVER_MAX = 170                  # 네이버 보강 총 상한(기존 47 → 170)
 NAVER_BUDGET_SEC = 8.0           # 보강 단계 자체의 시간 상한(초)
+# A248 P3: `as_completed(timeout=)` 은 '다음 결과' 하나를 기다리는 시간이라, 결과가 8초보다 촘촘히
+#   늦게 들어오면 회차 전체가 길어진다(12-08 19:14 장외 실측: 155종목·62,613행에 36초 → 회전 0종목).
+#   회전 예산은 네이버 뒤에서 세므로, 보강 단계에 **회차 벽시계 상한**을 따로 걸어 셸 60초를 지킨다.
+NAVER_WALL_CAP_SEC = 18.0        # 회차 시작 기준 — 유니버스(6.3초) + 보강(정상 7.1초) + 여유 4.6초
 NAVER_WORKERS = 20               # 실측: 160종목 16워커 8.8초 / 24워커 6.0초(에러 0)
 NAVER_TIMEOUT_SEC = 4            # 보강 요청 1건 타임아웃(막힘 1건이 회차를 못 잡아먹게)
 PRIORITY_MAX = 24                # 급등 우선 수집 상한(순환 수집이 굶지 않게)
@@ -259,7 +267,147 @@ def init_db(conn):
         )
     """)
     conn.execute("CREATE INDEX IF NOT EXISTS ix_bar_receipts_at ON bar_receipts(received_at)")
+    # A248 P1: 커버리지를 봉 전체 스캔 대신 이 표로 센다 — (KST 일자, 종목)마다 그날 넣은 봉의 최초·최종 시각.
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS session_symbols (
+            day TEXT NOT NULL,
+            symbol TEXT NOT NULL,
+            first_ts INTEGER NOT NULL,
+            last_ts INTEGER NOT NULL,
+            updated_at INTEGER,
+            PRIMARY KEY(day, symbol)
+        )
+    """)
+    # A248 P1: ts 단독 인덱스를 지운 뒤에도 MIN/MAX(ts_utc) 를 O(1) 로 읽기 위한 1행 메타.
+    conn.execute("CREATE TABLE IF NOT EXISTS db_meta (key TEXT PRIMARY KEY, value TEXT)")
     conn.commit()
+
+
+def record_session_symbols(conn, rows):
+    """(KST 일자, 종목) 요약 upsert — scan_coverage 의 '봉 보유' 판정을 표 조회(수 ms)로 만든다.
+
+    A248 P1: 종전 커버리지는 `COUNT(DISTINCT symbol) … WHERE ts_utc>=?` 였고 이 인덱스가 있어야 0.2초,
+    없으면 콜드에서 5.7~13.8초였다. 그래서 인덱스를 지우는 대신 이 표를 함께 유지한다.
+    값은 '그날 그 종목 봉의 최초·최종 시각'이라 세션 창 판정에 그대로 쓸 수 있다.
+    """
+    if not rows:
+        return 0
+    now_ep = int(time.time())
+    agg = {}
+    for r in rows:
+        try:
+            t = int(r[1])
+            sym = r[0]
+        except Exception:
+            continue
+        day = datetime.fromtimestamp(t, tz=KST).strftime("%Y-%m-%d")
+        cur = agg.get((day, sym))
+        if cur is None:
+            agg[(day, sym)] = [t, t]
+        else:
+            if t < cur[0]:
+                cur[0] = t
+            if t > cur[1]:
+                cur[1] = t
+    if not agg:
+        return 0
+    try:
+        conn.executemany(
+            """INSERT INTO session_symbols (day, symbol, first_ts, last_ts, updated_at)
+               VALUES (?, ?, ?, ?, ?)
+               ON CONFLICT(day, symbol) DO UPDATE SET
+                 first_ts=MIN(session_symbols.first_ts, excluded.first_ts),
+                 last_ts=MAX(session_symbols.last_ts, excluded.last_ts),
+                 updated_at=excluded.updated_at""",
+            [(d, s, a[0], a[1], now_ep) for (d, s), a in agg.items()],
+        )
+    except Exception:
+        # 이 표는 커버리지 계산용 보조 정보다 — 실패해도 종목 수집을 실패로 만들지 않는다.
+        # (다음 회차가 같은 종목을 다시 방문해 upsert 하므로 스스로 회복된다)
+        return 0
+    return len(agg)
+
+
+def bump_meta_max_ts(conn, rows):
+    """db_meta['max_ts_utc'] 를 지금까지 본 최대 봉 시각으로 올린다(내려가지 않는다).
+
+    A248 P1: ts 인덱스를 지우면 `SELECT MAX(ts_utc)` 가 전 구간 스캔(콜드 실측 10.3초)이 된다.
+    대시보드(`export_dashboard_json`, 예산 1.0초)·감시(`monitor_research`)가 이 값을 먼저 읽는다.
+    """
+    if not rows:
+        return
+    try:
+        mx = max(int(r[1]) for r in rows)
+    except Exception:
+        return
+    try:
+        conn.execute(
+            """INSERT INTO db_meta (key, value) VALUES ('max_ts_utc', ?)
+               ON CONFLICT(key) DO UPDATE SET value=excluded.value
+               WHERE CAST(excluded.value AS INTEGER) > CAST(db_meta.value AS INTEGER)""",
+            (str(mx),),
+        )
+    except Exception:
+        pass
+
+
+def ensure_ts_support(conn):
+    """A248 P1·P2: WAL 전환 · session_symbols 1회 백필 · ts 단독 인덱스 정리.
+
+    근거(12-08 A248 실측, 운영 DB 사본):
+      · 1,801행 전량 재수집 = delete·1회 커밋 11.90초 → WAL·200행 3.79초 → WAL·200행·ts 인덱스 없음 0.18초.
+      · delete 저널이면 커버리지·대시보드의 전 구간 스캔(콜드 5~14초)이 **쓰기를 막는다** → WAL 이 필요하다.
+      · ts 인덱스가 쓰기 비용의 대부분이라 지우고, 대체물(session_symbols·db_meta)을 함께 유지한다.
+    반환값은 회차 상태(`scan_coverage_round.json`)에 그대로 싣는다.
+    """
+    out = {"journal_mode": None, "ts_index_present": None, "ts_index_dropped": False,
+           "session_symbols_rows": None, "session_symbols_days": None, "backfilled": False,
+           "errors": []}
+    try:
+        jm = str(conn.execute("PRAGMA journal_mode").fetchone()[0]).lower()
+        if jm != "wal":
+            jm = str(conn.execute("PRAGMA journal_mode=WAL").fetchone()[0]).lower()
+        conn.execute("PRAGMA synchronous=NORMAL")
+        out["journal_mode"] = jm
+    except Exception as exc:
+        out["errors"].append("wal %s: %s" % (type(exc).__name__, exc))
+    try:
+        done = conn.execute("SELECT value FROM db_meta WHERE key='session_symbols_bootstrapped'").fetchone()
+    except Exception:
+        done = None
+    if not done:
+        try:
+            t0 = time.monotonic()
+            conn.execute(
+                """INSERT OR REPLACE INTO session_symbols (day, symbol, first_ts, last_ts, updated_at)
+                   SELECT strftime('%Y-%m-%d', ts_utc, 'unixepoch', '+9 hours'), symbol,
+                          MIN(ts_utc), MAX(ts_utc), ?
+                   FROM candles_1m GROUP BY 1, 2""",
+                (int(time.time()),),
+            )
+            n, d = conn.execute("SELECT COUNT(*), COUNT(DISTINCT day) FROM session_symbols").fetchone()
+            mn = conn.execute("SELECT MIN(ts_utc), MAX(ts_utc) FROM candles_1m").fetchone()
+            for k, v in (("session_symbols_bootstrapped", datetime.now(KST).isoformat(timespec="seconds")),
+                         ("min_ts_utc", str(mn[0]) if mn and mn[0] is not None else ""),
+                         ("max_ts_utc", str(mn[1]) if mn and mn[1] is not None else "")):
+                conn.execute("""INSERT INTO db_meta (key, value) VALUES (?, ?)
+                                ON CONFLICT(key) DO UPDATE SET value=excluded.value""", (k, v))
+            conn.commit()
+            out.update(session_symbols_rows=n, session_symbols_days=d, backfilled=True,
+                       backfill_seconds=round(time.monotonic() - t0, 2))
+        except Exception as exc:
+            out["errors"].append("backfill %s: %s" % (type(exc).__name__, exc))
+    try:
+        idx = [str(r[1]) for r in conn.execute("PRAGMA index_list(candles_1m)")]
+        out["ts_index_present"] = "ix_candles_1m_ts" in idx
+        if out["ts_index_present"]:
+            conn.execute("DROP INDEX IF EXISTS ix_candles_1m_ts")
+            conn.commit()
+            out["ts_index_dropped"] = True
+            out["ts_index_present"] = False
+    except Exception as exc:
+        out["errors"].append("drop_index %s: %s" % (type(exc).__name__, exc))
+    return out
 
 
 try:
@@ -459,9 +607,11 @@ try:
     # 2026-11-24 82차 트랙A: 장중 연구·검증 스크립트가 같은 DB를 길게 읽으면(SQLite rollback journal은
     # 읽는 트랜잭션이 쓰기를 막는다) 이 수집기가 5초 기본 대기 후 `database is locked`로 죽었다
     # (09:59·10:02·10:11 3연속 실패). 쓰기 대기를 30초로 늘려 한 회차 안에서 흡수한다.
-    conn = sqlite3.connect(DB_PATH, timeout=5)
-    conn.execute("PRAGMA busy_timeout=5000")
+    # A248(12-08): 저널을 WAL 로 바꿔 읽기/쓰기 직렬화 자체를 없앴다(ensure_ts_support).
+    conn = sqlite3.connect(DB_PATH, timeout=30)
+    conn.execute("PRAGMA busy_timeout=30000")
     init_db(conn)
+    ts_support = ensure_ts_support(conn)
 
     # Track 1.5: 실시간 핫종목 1분봉 보강(네이버) — 지연 없는 봉을 넣어야 신호가 산다.
     def fetch_naver_minutes(info):
@@ -501,6 +651,8 @@ try:
         futs = {ex.submit(fetch_naver_minutes, info): info for info in hot_infos}
         try:
             for fu in as_completed(futs, timeout=NAVER_BUDGET_SEC):
+                if (time.monotonic() - START_MONO) > NAVER_WALL_CAP_SEC:
+                    break     # A248 P3: 보강이 회차를 잡아먹지 않게 벽시계로 끊는다(남은 건 다음 회차)
                 try:
                     rows = fu.result()
                 except Exception:
@@ -514,6 +666,8 @@ try:
                     rows,
                 )
                 record_receipts(conn, rows, 0, 1)
+                record_session_symbols(conn, rows)
+                bump_meta_max_ts(conn, rows)
                 naver_syms += 1
                 naver_rows += len(rows)
         except Exception:
@@ -523,6 +677,7 @@ try:
         conn.commit()
     naver_sec = round(time.monotonic() - t_naver, 2)
     t_after_naver_s = round(time.monotonic() - START_MONO, 2)   # 91차: 순환 시작 시각(=예산 잔여 설명)
+    ROT_T0 = time.monotonic()   # A248 P3: 회전 예산은 **여기서부터** 센다(네이버·유니버스 시간 제외)
     why_counts = {}
     for i in hot_infos:
         why_counts[i["why"]] = why_counts.get(i["why"], 0) + 1
@@ -702,11 +857,15 @@ try:
     # 2026-12-02 P0: 회차당 방문이 9~13종목으로 떨어진 원인은 **쓰기 잠금 대기**였다. 연구·채점 엔진이
     #   kr_1m.db 를 길게 읽는 동안 rollback journal 은 쓰기를 막고, 종목마다 commit 하면 commit 마다
     #   ~3초씩 기다린다. 실측(동일 조건 재현, 3초 읽기 트랜잭션 지속): 종목당 commit = 9종목·대기 27.0초 /
-    #   3종목 = 24 / 6종목 = 48 / 10종목 = 90종목. 손실 위험은 "최대 COMMIT_EVERY 종목의 미저장"이고,
+    #   3종목 = 24 / 6종목 = 48 / 10종목 = 90종목. 손실 위험은 "최대 COMMIT 에 묶인 미저장"이고,
     #   그 종목은 last_visit 에 기록되지 않아 다음 회차가 맨 앞에서 다시 받는다(복구 가능).
     #   → 8종목 단위로 commit 하고, 대기 시간을 회차 통계(state/scan_coverage_round.json)에 남긴다.
-    COMMIT_EVERY = 8
-    pending_writes = 0
+    #
+    # A248(12-08) P2: 기준을 종목 수 → **행 수**로 바꿨다. 1,801행 전량 재수집에서 종목 1개 commit 은
+    #   WAL 에서도 1,801행을 한 트랜잭션에 몰아 WAL·페이지 캐시를 크게 만든다(실측 200행 커밋 3.79초,
+    #   종목 1회 커밋 11.90초의 잔여분도 이 몰림이다). 200행마다 커밋하고, 커밋된 종목만 방문 원장에 적는다.
+    COMMIT_ROWS = 200
+    pending_rows = 0
     pending_visits = []
     commit_wait_s = 0.0
 
@@ -730,7 +889,7 @@ try:
         return rows
 
     while (pq_idx < len(priority_queue) or processed < len(rotation_order)) \
-            and (time.monotonic() - START_MONO) < TIME_BUDGET_SEC \
+            and (time.monotonic() - ROT_T0) < TIME_BUDGET_SEC \
             and (time.monotonic() - START_MONO) < HARD_STOP_SEC:
         if pq_idx < len(priority_queue):
             code = priority_queue[pq_idx]
@@ -787,6 +946,9 @@ try:
                     rows,
                 )
                 record_receipts(conn, rows, 0, 1)
+                record_session_symbols(conn, rows)
+                bump_meta_max_ts(conn, rows)
+                pending_rows += len(rows)
             cnt = conn.execute("SELECT COUNT(*) FROM candles_1m WHERE symbol=?", (ysym,)).fetchone()[0]
             conn.execute(
                 """INSERT INTO fetch_log (symbol, name, market, last_fetched_at, status, error_msg, candles_saved)
@@ -797,9 +959,8 @@ try:
                 (ysym, info["name"], info["market"], now.isoformat(), cnt),
             )
             visit_ok = True
-            pending_writes += 1
             pending_visits.append((ysym, code))
-            if pending_writes >= COMMIT_EVERY:
+            if pending_rows >= COMMIT_ROWS:
                 t_commit = time.monotonic()
                 try:
                     conn.commit()
@@ -807,7 +968,7 @@ try:
                     pass      # 잠금이 30초를 넘긴 회차 — 종목 오류로 세지 않고 다음 배치/회차 끝에서 재시도
                 commit_wait_s += time.monotonic() - t_commit
                 if not conn.in_transaction:
-                    pending_writes = 0
+                    pending_rows = 0
                     for _ys, _c in pending_visits:
                         round_visited.append(_ys)
                         last_visit[_c] = int(time.time())
@@ -887,14 +1048,14 @@ try:
                 pass
         time.sleep(yahoo_pause)
 
-    if pending_writes:
+    if pending_rows:
         t_commit = time.monotonic()
         try:
             conn.commit()
         except Exception:
             pass
         commit_wait_s += time.monotonic() - t_commit
-        pending_writes = 0
+        pending_rows = 0
     if not conn.in_transaction:
         for _ys, _c in pending_visits:
             round_visited.append(_ys)
@@ -1048,9 +1209,12 @@ try:
                       "yahoo_requests": yahoo_requests, "yahoo_429": yahoo_429,
                       "naver_symbols": naver_syms, "naver_seconds": naver_sec,
                       "t_universe_s": t_universe_s, "t_after_naver_s": t_after_naver_s,
-                      "commit_every": COMMIT_EVERY, "commit_wait_s": round(commit_wait_s, 2),
-                      "rotation_s": round(time.monotonic() - START_MONO - t_after_naver_s, 1)},
+                      "commit_rows": COMMIT_ROWS, "commit_wait_s": round(commit_wait_s, 2),
+                      "rotation_s": round(time.monotonic() - ROT_T0, 1)},
             "budget_s": TIME_BUDGET_SEC,
+            "rotation_budget_s": TIME_BUDGET_SEC,
+            "hard_stop_s": HARD_STOP_SEC,
+            "ts_support": ts_support,
             "elapsed_s": round(time.monotonic() - START_MONO, 1),
             "source": "scheduled-actions/🇰🇷-한국주식-패턴-분석/check.sh",
         })

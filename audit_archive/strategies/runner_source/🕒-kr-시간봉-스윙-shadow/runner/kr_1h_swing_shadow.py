@@ -95,9 +95,9 @@ LOOKBACK_DAYS = 240
 MATURITY_CLOSED = 25
 MATURITY_DAYS = 21
 LATE_HOURS = 3.0            # 신호봉 마감 후 이보다 늦게 판단하면 소급 진입하지 않는다
-FETCH_BATCH = 100
+FETCH_BATCH = 35
 FETCH_MAX_BATCHES = 3
-FETCH_BUDGET_S = 30.0
+FETCH_BUDGET_S = 10.0
 
 OPS = {"<=": np.less_equal, ">=": np.greater_equal, ">": np.greater, "<": np.less}
 
@@ -585,7 +585,7 @@ def fetch_yf(symbols, period="5d"):
     t0 = time.time()
     try:
         df = yf.download(tickers=list(symbols), period=period, interval="1h", auto_adjust=True,
-                         threads=8, progress=False, group_by="column", actions=False)
+                         threads=8, progress=False, group_by="column", actions=False, timeout=10)
     except Exception:
         return {}
     if df is None or len(df) == 0:
@@ -1374,9 +1374,9 @@ def cmd_tick(state_dir, verbose=False):
     s = state_paths(state_dir)
     now = now_kst()
     overlay = open_overlay(state_dir)
-    series0 = load_series(overlay, now)
     led = jload(s["ledger"], None)
     if not isinstance(led, dict) or led.get("version") != VERSION:
+        series0 = load_series(overlay, now)
         led = new_ledger(now, series0)
     lock = s["lock"]
     try:

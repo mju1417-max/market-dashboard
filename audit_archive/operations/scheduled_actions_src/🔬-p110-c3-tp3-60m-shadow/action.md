@@ -1,6 +1,7 @@
 ---
 title: "🔬 P110 C3(TP3/60m) Shadow"
 kind: scheduled-action
+paused: true
 schedule:
   - repeat: interval
     every: "5m"

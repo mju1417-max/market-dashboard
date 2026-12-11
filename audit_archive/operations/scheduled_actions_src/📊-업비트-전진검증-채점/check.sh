@@ -22,6 +22,9 @@
 CHECK_DIR=$(cd "$(dirname "$0")" && pwd)
 UPBIT_STATE="$CHECK_DIR/../📈-업비트-모의투자-분석/state"
 FT_STATE="$CHECK_DIR/state"
+# [2026-12-09] 체결 틱 수집 로그 경로는 ②-1 로그 정리 단계보다 먼저 정의한다(미정의면 `> .tmp` 를 CWD 에 쓰려다 실패).
+TR_LOG="$FT_STATE/trades_hf.log"
+TR_ERR="$FT_STATE/trades_hf.err"
 T0=$(date +%s 2>/dev/null || echo 0)
 mkdir -p "$FT_STATE" 2>/dev/null || true
 
@@ -43,9 +46,9 @@ RESEARCH_REFRESH_AT=${RESEARCH_REFRESH_AT:-$((RESEARCH_TTL - 300))}
 CACHE_MTIME=$(stat -c %Y "$RESEARCH_CACHE" 2>/dev/null || echo 0)
 CACHE_AGE=$(( $(date +%s 2>/dev/null || echo 0) - CACHE_MTIME ))
 if [ ! -f "$RESEARCH_CACHE" ] || [ "$CACHE_AGE" -ge "$RESEARCH_REFRESH_AT" ]; then
-    # timeout 18: 실측 재생성 비용은 2~4초지만 원장 잠금·동시 수집 회차에서 12초를 넘긴 실측이
-    #   있었다(2026-11-26 19:46·19:47 research=124). 12초는 종전 문서의 상한(4~14초)보다 짧다.
-    DASH_STATE_DIR="$FT_STATE" timeout 18 python3 \
+    # timeout 24: 실측 재생성 비용은 6초대지만 동시 수집 회차(:05/:10)에서 18초를 넘겨
+    #   연속 타임아웃(124)으로 캐시 TTL이 풀리지 않는 사례를 막기 위해 24초로 여유를 둔다.
+    DASH_STATE_DIR="$FT_STATE" timeout 24 python3 \
         "$CHECK_DIR/../../research/monitor_research_20261120.py" --refresh --max-age "$RESEARCH_REFRESH_AT" --quiet \
         >> "$RESEARCH_LOG" 2>&1
     RESEARCH_RC=$?
@@ -139,6 +142,10 @@ tail -n 200 "$P91_LOG" > "$P91_LOG.tmp" 2>/dev/null \
     && mv "$P91_LOG.tmp" "$P91_LOG" 2>/dev/null || rm -f "$P91_LOG.tmp" 2>/dev/null
 tail -n 200 "$SCAN_LOG" > "$SCAN_LOG.tmp" 2>/dev/null \
     && mv "$SCAN_LOG.tmp" "$SCAN_LOG" 2>/dev/null || rm -f "$SCAN_LOG.tmp" 2>/dev/null
+tail -n 400 "$TR_LOG" > "$TR_LOG.tmp" 2>/dev/null \
+    && mv "$TR_LOG.tmp" "$TR_LOG" 2>/dev/null || rm -f "$TR_LOG.tmp" 2>/dev/null
+tail -n 200 "$TR_ERR" > "$TR_ERR.tmp" 2>/dev/null \
+    && mv "$TR_ERR.tmp" "$TR_ERR" 2>/dev/null || rm -f "$TR_ERR.tmp" 2>/dev/null
 
 # ③ 공개 대시보드(status.json, 3개 시장 한 번에) 갱신.
 #    research 갱신으로 45초 이상 썼을 때만 60초 상한 보호를 위해 건너뛴다.
@@ -150,7 +157,7 @@ case "$DASH_STREAK" in ''|*[!0-9]*) DASH_STREAK=0 ;; esac
 DASH_RC=0
 DASH_SKIP=0
 if [ "$ELAPSED_BEFORE_DASH" -lt 38 ]; then
-    DASH_BUDGET=$((51 - ELAPSED_BEFORE_DASH))
+    DASH_BUDGET=$((54 - ELAPSED_BEFORE_DASH))
     if [ "$DASH_BUDGET" -gt 25 ]; then DASH_BUDGET=25; fi
     DASH_STATE_DIR="$FT_STATE" DASH_EXPORT_LOG="$FT_STATE/dashboard_export.log" \
         timeout "$DASH_BUDGET" python3 "$CHECK_DIR/../../research/push_dashboard_api.py" >/dev/null 2>&1
@@ -172,6 +179,86 @@ ELAPSED_BEFORE_SCAN_PUSH=$(( $(date +%s 2>/dev/null || echo 0) - T0 ))
 if [ "$SCAN_REFRESHED" -eq 1 ] && [ "$ELAPSED_BEFORE_SCAN_PUSH" -lt 44 ]; then
     timeout 8 python3 "$CHECK_DIR/../../research/push_scan_coverage_api.py" \
         --state-dir "$FT_STATE" >> "$SCAN_LOG" 2>&1 || true
+fi
+
+# ③-2 [2026-12-09] 업비트 **공개 체결 틱** — 유동성 상위 30마켓 7일(days_ago 1~7) 소급 백필 + 상시 수집.
+#   · 왜 여기인가: `⚡-업비트-호가-고빈도-수집` 은 회차 42~48초/50초로 이미 포화라 같은 창에 넣으면 rc=124 다.
+#     이 액션은 평시 3~6초만 쓰므로 **맨 뒤**에 붙이고, 위 단계들이 쓴 시간을 빼고 남은 만큼만 준다(최대 20초).
+#     경과 30초가 넘은 회차는 통째로 건너뛴다 — 기존 채점·알림·대시보드 예산을 절대 잡아먹지 않는다.
+#   · 쓰기는 이 액션 state/ (upbit_trades_hf.db) 뿐. AI 호출 0, 업비트 trades 그룹 7/s(한도 10/s) 준수.
+#   · 3회 연속 실패해야 exit 2 로 올린다(일시적 429·잠금으로 AI 턴을 열지 않는다).
+TR_LOG="$FT_STATE/trades_hf.log"
+TR_ERR="$FT_STATE/trades_hf.err"
+TR_SUM="skip"
+TR_RC=0
+TR_RAN=0
+STREAK_FILE="$FT_STATE/trades_streak"
+STREAK_BUMPED=0
+# [R58b 2026-12-10] 연속 실패 카운터는 **회차당 1회**만 올린다.
+#   종전에는 수집 실패(+1)와 감시 실패(+1)가 같은 파일에 각각 더해져 한 회차에 2가 올라갔다(A292 ⑧).
+bump_streak() {
+    if [ "$STREAK_BUMPED" -eq 1 ]; then return 0; fi
+    STREAK_BUMPED=1
+    _s=$(cat "$STREAK_FILE" 2>/dev/null || echo 0)
+    case "$_s" in ''|*[!0-9]*) _s=0 ;; esac
+    printf '%s' "$((_s + 1))" > "$STREAK_FILE" 2>/dev/null || true
+}
+ELAPSED_TR=$(( $(date +%s 2>/dev/null || echo 0) - T0 ))
+if [ "$ELAPSED_TR" -le 30 ]; then
+    TR_RAN=1
+    # 총 48초 안에서만 쓴다(플랫폼 회차 60초 상한 · 이 액션은 대시보드가 25초까지 쓸 수 있다).
+    #   [R58b] 수집기 끝에 붙는 감시(전역+마켓별, 실측 1~4초)가 예산 밖으로 나가지 않게 바깥 timeout 을 +9 로 늘렸다.
+    TR_BUDGET=$((48 - ELAPSED_TR))
+    if [ "$TR_BUDGET" -gt 20 ]; then TR_BUDGET=20; fi
+    : > "$TR_ERR" 2>/dev/null || true
+    TR_SUM=$(timeout "$((TR_BUDGET + 9))" python3 "$CHECK_DIR/trades_hf_collect.py" \
+        --state-dir "$FT_STATE" --budget-s "$TR_BUDGET" --rate 7 --quiet 2>>"$TR_ERR")
+    TR_RC=$?
+    if [ -z "$TR_SUM" ]; then TR_SUM="rc=$TR_RC"; fi
+    printf '%s\t%s\n' "$(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M:%S KST' 2>/dev/null)" "$TR_SUM" >> "$TR_LOG" 2>/dev/null || true
+    if [ "$TR_RC" -eq 0 ]; then
+        printf '0' > "$STREAK_FILE" 2>/dev/null || true
+    else
+        bump_streak
+    fi
+fi
+
+# ③-3 [R58·R58b] 분 단위 커버리지 감시 — **읽기 전용**. 커서(bf_done)가 아니라 데이터를 보고 판정한다.
+#   · 전역 + 마켓별(유니버스 30마켓, 1분봉 volume>0 대조)을 같은 모듈이 판정한다.
+#   · [R58b] 수집기가 돈 회차는 **건너뛴다** — 수집기 끝 감사가 같은 일을 해서 같은 결과를 두 줄 남겼다(A292 ⑥).
+#     이 블록은 수집 단계가 예산으로 skip 된 회차의 보험이다.
+#   · [R58b] 감시 exit 3(감시 예외)·timeout(124)도 실패로 센다(A292 ⑦ — 종전엔 rc=2 만 streak).
+#   · 모듈이 없으면 **fail-closed**: 감시 없이 조용히 넘기지 않는다.
+CG_RC=0
+# [R58b] 수집기가 예산 때문에 감시를 건너뛰었으면(`guard=skip`) 이 회차는 여기서 감시한다.
+case "$TR_SUM" in *"guard=skip"*) TR_RAN=0 ;; esac
+if [ "$TR_RAN" -eq 1 ]; then
+    printf '%s\t%s\n' "$(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M:%S KST' 2>/dev/null)" \
+        "skip collector_ran trades[$TR_SUM]" >> "$FT_STATE/coverage_guard.log" 2>/dev/null || true
+elif [ -f "$CHECK_DIR/coverage_guard.py" ]; then
+    ELAPSED_CG=$(( $(date +%s 2>/dev/null || echo 0) - T0 ))
+    if [ "$ELAPSED_CG" -le 42 ]; then
+        CG_SUM=$(timeout 10 python3 "$CHECK_DIR/coverage_guard.py" --state-dir "$FT_STATE" \
+            --window-h 6 --min-gap 3 --market-window-h 2 2>>"$TR_ERR")
+        CG_RC=$?
+        if [ -z "$CG_SUM" ]; then CG_SUM="rc=$CG_RC"; fi
+        printf '%s\t%s\n' "$(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M:%S KST' 2>/dev/null)" "$CG_SUM" \
+            >> "$FT_STATE/coverage_guard.log" 2>/dev/null || true
+        if [ "$CG_RC" -ne 0 ]; then
+            bump_streak
+            TR_RC=2
+        fi
+    else
+        printf '%s\t%s\n' "$(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M:%S KST' 2>/dev/null)" \
+            "skip elapsed=${ELAPSED_CG}s" >> "$FT_STATE/coverage_guard.log" 2>/dev/null || true
+    fi
+else
+    CG_RC=3
+    echo "coverage_guard.py 없음 — 커버리지 감시 불가(fail-closed)" >&2
+    printf '%s\t%s\n' "$(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M:%S KST' 2>/dev/null)" \
+        "MISSING coverage_guard.py" >> "$FT_STATE/coverage_guard.log" 2>/dev/null || true
+    bump_streak
+    TR_RC=2
 fi
 
 # ④ 무과금 하트비트 1줄(시각<TAB>상태<TAB>소요초) — 수집 액션과 같은 형식.
@@ -210,6 +297,13 @@ if [ ! -f "$SCAN_OUT" ] || [ "$SCAN_AGE_END" -gt 3600 ]; then
 fi
 if [ -n "$FT_FAIL" ]; then STATE="ft-fail($FT_FAIL)"; fi
 if [ "$DASH_RC" -ne 0 ]; then STATE="$STATE dash=$DASH_RC(streak=$DASH_STREAK)"; fi
+# [2026-12-09] 체결 틱 수집 상태·연속 실패를 하트비트에 남긴다(침묵 실패 방지).
+TR_STREAK=0
+if [ -f "$FT_STATE/trades_streak" ]; then TR_STREAK=$(cat "$FT_STATE/trades_streak" 2>/dev/null || echo 0); fi
+case "$TR_STREAK" in ''|*[!0-9]*) TR_STREAK=0 ;; esac
+STATE="$STATE trades[$TR_SUM]"
+if [ "$CG_RC" -ne 0 ]; then STATE="$STATE cg=$CG_RC"; fi
+if [ "$TR_STREAK" -gt 0 ]; then STATE="$STATE trades_streak=$TR_STREAK"; fi
 # 매시 00분 회차에 로그를 2,000줄로 줄인다(무한 증가 방지).
 MIN=$(TZ=Asia/Seoul date '+%M' 2>/dev/null) || MIN="00"
 if [ "$MIN" = "00" ]; then
@@ -222,6 +316,12 @@ RC=1
 if [ -n "$FT_FAIL" ]; then RC=2; fi
 if [ "$TG_RC" -gt 1 ]; then RC=2; fi
 if [ "$DASH_STREAK" -ge 3 ]; then RC=2; fi
+# [2026-12-09] 체결 틱 수집이 3회 연속 실패하면 실제 오류로 올린다(1~2회는 조용히 넘긴다).
+if [ "$TR_STREAK" -ge 3 ] && [ "$RC" -ne 2 ]; then
+    echo "trades_hf 3회 연속 실패 (streak=$TR_STREAK) — 마지막: $TR_SUM" >&2
+    tail -n 3 "$TR_ERR" >&2 2>/dev/null
+    RC=2
+fi
 # [96차 D1] P91 집계 사본이 30분 넘게 갱신되지 않으면 실제 오류로 올린다(3 TTL).
 #   한두 회차 실패는 조용히 넘긴다 — 일시적 DB 잠금으로 AI 턴을 열지 않는다.
 if [ "$P91_STALE_ALERT" -eq 1 ]; then

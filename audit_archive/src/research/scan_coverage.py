@@ -249,14 +249,37 @@ def kr_block(cut_hhmm: str, date_str: str, detail: bool = False) -> dict:
         if cut_hhmm < "09:05":
             completed, basis = 0, "preopen(세션 전)"
         else:
-            # ①봉 보유: ix_candles_1m_ts 인덱스를 탄 범위 COUNT(DISTINCT symbol) (~1초)
+            # ①봉 보유 — A248(2026-12-08)부터 **session_symbols 표**를 먼저 읽는다.
+            #   종전에는 ts 단독 인덱스를 탄 범위 COUNT(DISTINCT symbol)(0.2초)이었는데,
+            #   수집기 쓰기 비용의 대부분이 그 인덱스 유지라 A248 P1 에서 지웠다(1,801행 3.79→0.18초).
+            #   인덱스가 없으면 같은 질의가 콜드에서 5.7~13.8초라 10초 예산을 넘기므로, 수집기가
+            #   (KST 일자, 종목)마다 최초·최종 봉 시각을 유지하는 표로 대신 센다(표 조회는 수 ms).
+            #   db_meta 에 백필 표시가 없으면(다른 DB로 교체·백필 전) 종전 봉 기준으로 되돌아간다.
             con = ro(db)
             try:
                 _hi = kst_epoch(date_str, cut_hhmm) + 60
-                completed = with_deadline(con, 10.0, lambda: con.execute(
-                    "SELECT COUNT(DISTINCT symbol) FROM candles_1m WHERE ts_utc>=? AND ts_utc<?",
-                    (sess_open, _hi)).fetchone()[0])
-                basis = "bars_in_session(candles_1m_idx)"
+                try:
+                    ready = bool(con.execute(
+                        "SELECT value FROM db_meta WHERE key='session_symbols_bootstrapped'").fetchone())
+                    if ready:
+                        # 보관 구간 밖 날짜는 라이브 봉이 지워져 있는데 표에는 남아 있다 → 종전(봉 기준)으로.
+                        _mn = con.execute("SELECT value FROM db_meta WHERE key='min_ts_utc'").fetchone()
+                        _mnd = (datetime.fromtimestamp(int(_mn[0]), KST).strftime("%Y-%m-%d")
+                                if _mn and str(_mn[0] or "").strip() else None)
+                        if _mnd and date_str < _mnd:
+                            ready = False
+                except (sqlite3.Error, ValueError, TypeError):
+                    ready = False
+                if ready:
+                    completed = con.execute(
+                        "SELECT COUNT(*) FROM session_symbols WHERE day=? AND last_ts>=? AND first_ts<?",
+                        (date_str, sess_open, _hi)).fetchone()[0]
+                    basis = "bars_in_session(session_symbols)"
+                else:
+                    completed = with_deadline(con, 10.0, lambda: con.execute(
+                        "SELECT COUNT(DISTINCT symbol) FROM candles_1m WHERE ts_utc>=? AND ts_utc<?",
+                        (sess_open, _hi)).fetchone()[0])
+                    basis = "bars_in_session(candles_1m_idx)"
             except sqlite3.Error as exc:
                 completed = visited_session
                 basis = "visited_session(fetch_log fallback:%s)" % type(exc).__name__
@@ -266,17 +289,50 @@ def kr_block(cut_hhmm: str, date_str: str, detail: bool = False) -> dict:
         con = ro(db)
         try:
             cut_ep = kst_epoch(date_str, cut_hhmm) + 60
-            held = con.execute("SELECT COUNT(DISTINCT symbol) FROM candles_1m WHERE ts_utc>=? AND ts_utc<?",
-                               (sess_open, cut_ep)).fetchone()[0]
-            on_time = con.execute(
-                "SELECT COUNT(*) FROM (SELECT DISTINCT c.symbol FROM candles_1m c "
-                "JOIN bar_receipts r ON r.symbol=c.symbol AND r.bar_ts=c.ts_utc "
-                "WHERE c.ts_utc>=? AND c.ts_utc<? AND (r.received_at - c.ts_utc) <= 120)",
-                (sess_open, cut_ep)).fetchone()[0]
-            fresh = con.execute(
-                "SELECT COUNT(*) FROM (SELECT symbol, MAX(ts_utc) AS m FROM candles_1m "
-                "WHERE ts_utc>=? AND ts_utc<? GROUP BY symbol) WHERE ? - m <= 300",
-                (sess_open, cut_ep, cut_ep - 60)).fetchone()[0]
+            try:
+                ready = bool(con.execute(
+                    "SELECT value FROM db_meta WHERE key='session_symbols_bootstrapped'").fetchone())
+                if ready:
+                    _mn = con.execute("SELECT value FROM db_meta WHERE key='min_ts_utc'").fetchone()
+                    _mnd = (datetime.fromtimestamp(int(_mn[0]), KST).strftime("%Y-%m-%d")
+                            if _mn and str(_mn[0] or "").strip() else None)
+                    if _mnd and date_str < _mnd:
+                        ready = False
+            except (sqlite3.Error, ValueError, TypeError):
+                ready = False
+            if ready:
+                held = con.execute(
+                    "SELECT COUNT(*) FROM session_symbols WHERE day=? AND last_ts>=? AND first_ts<?",
+                    (date_str, sess_open, cut_ep)).fetchone()[0]
+                fresh = con.execute(
+                    "SELECT COUNT(*) FROM session_symbols WHERE day=? AND last_ts>=? AND first_ts<? "
+                    "AND ? - last_ts <= 300",
+                    (date_str, sess_open, cut_ep, cut_ep - 60)).fetchone()[0]
+            else:
+                held = con.execute("SELECT COUNT(DISTINCT symbol) FROM candles_1m WHERE ts_utc>=? AND ts_utc<?",
+                                   (sess_open, cut_ep)).fetchone()[0]
+                fresh = con.execute(
+                    "SELECT COUNT(*) FROM (SELECT symbol, MAX(ts_utc) AS m FROM candles_1m "
+                    "WHERE ts_utc>=? AND ts_utc<? GROUP BY symbol) WHERE ? - m <= 300",
+                    (sess_open, cut_ep, cut_ep - 60)).fetchone()[0]
+            try:
+                if ready:
+                    # A248: ts 인덱스가 없으면 봉 기준 수신 조인은 콜드 11.3초, 수신 원장(ix_bar_receipts_at)
+                    #   기준으로 돌리면 같은 값(실측 221 vs 221)이 콜드 2.7초·웜 0.02초다.
+                    on_time = with_deadline(con, 5.0, lambda: con.execute(
+                        "SELECT COUNT(*) FROM (SELECT DISTINCT r.symbol FROM bar_receipts r "
+                        "JOIN candles_1m c ON c.symbol=r.symbol AND c.ts_utc=r.bar_ts "
+                        "WHERE r.received_at>=? AND r.received_at<? AND c.ts_utc>=? AND c.ts_utc<? "
+                        "AND (r.received_at - r.bar_ts) <= 120)",
+                        (sess_open, cut_ep, sess_open, cut_ep)).fetchone()[0])
+                else:
+                    on_time = with_deadline(con, 4.0, lambda: con.execute(
+                        "SELECT COUNT(*) FROM (SELECT DISTINCT c.symbol FROM candles_1m c "
+                        "JOIN bar_receipts r ON r.symbol=c.symbol AND r.bar_ts=c.ts_utc "
+                        "WHERE c.ts_utc>=? AND c.ts_utc<? AND (r.received_at - c.ts_utc) <= 120)",
+                        (sess_open, cut_ep)).fetchone()[0])
+            except sqlite3.Error:
+                on_time = None      # A248: 전 구간 스캔이 예산을 넘을 수 있다(상세 모드 전용 값)
         finally:
             con.close()
         if basis != "collector_ledger(scan_coverage_round.json)":
@@ -310,7 +366,8 @@ def kr_block(cut_hhmm: str, date_str: str, detail: bool = False) -> dict:
         "coverage_pct": pct(int(completed), target_rows),
         "unprocessed_pct": pct(max(0, int(target_rows) - int(completed)), target_rows),
         "completed_ledger": ledger_completed,
-        "ledger_gap_note": ("원장(방문) − 봉 기준 차이는 '방문했으나 봉 0' 종목이다"
+        "ledger_gap_note": ("원장(방문) − 봉 기준 차이는 ① 네이버 실시간 보강이 넣은 봉(방문 원장에 남지 않는다) "
+                            "② 방문했으나 봉 0 종목이다 — 12-08 15:45 실측 412 vs 267 = 네이버 145 + 봉 0 8"
                             if ledger_completed is not None else None),
         "fetch_errors": int(err_rows),
         "round": {
@@ -331,7 +388,21 @@ def kr_block(cut_hhmm: str, date_str: str, detail: bool = False) -> dict:
             import kr_coverage_compare as KCC
             con = KCC.open_db(db)
             try:
-                held_set = KCC.stage_counts(con, date_str, cut_hhmm, 120, 5)["held"]
+                # A248: ts 인덱스를 지운 뒤 `stage_counts`(봉 전 구간 + 수신 조인)는 이 DB 에서
+                #   15초가 걸렸다(실측). session_symbols 가 있으면 그 표로 held 집합을 만들고,
+                #   표에 없는 '제때 수신'은 이 경로에서 비운다(상세 값은 위에서 따로 센다).
+                try:
+                    ready2 = bool(con.execute(
+                        "SELECT value FROM db_meta WHERE key='session_symbols_bootstrapped'").fetchone())
+                except sqlite3.Error:
+                    ready2 = False
+                if ready2:
+                    _b = kst_epoch(date_str, cut_hhmm) + 60
+                    held_set = set(r[0] for r in con.execute(
+                        "SELECT symbol FROM session_symbols WHERE day=? AND last_ts>=? AND first_ts<?",
+                        (date_str, sess_open, _b)))
+                else:
+                    held_set = KCC.stage_counts(con, date_str, cut_hhmm, 120, 5)["held"]
                 out["attribution"] = KCC.visit_split(con, date_str, held_set)
             finally:
                 con.close()

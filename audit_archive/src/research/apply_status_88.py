@@ -117,26 +117,32 @@ def chk_us_reconcile():
 
 
 def _us_unified_fast():
-    """라이브+부품 고유 건수(겹침 조인만 — 캐시된 파일 크기 사용). 실패하면 None."""
+    """라이브+부품 고유 건수(겹침 조인만 — 캐시된 파일 크기 사용). 20초 초과 또는 실패 시 None/오류."""
+    import time as _time
     try:
         import us_history
         files = [Path(p) for p in us_history.history_files()]
         live = US_STATE / "us_1m.db"
         c = sqlite3.connect("file:%s?mode=ro" % live, uri=True, timeout=20)
         c.execute("PRAGMA busy_timeout=20000")
-        rows = c.execute("select count(*) from candles_1m").fetchone()[0]
-        for i, p in enumerate(files):
-            c.execute("ATTACH DATABASE ? AS h%d" % i, ("file:%s?mode=ro" % p,))
-            rows += c.execute("select count(*) from h%d.candles_1m" % i).fetchone()[0]
-        ov = 0
-        for i in range(len(files)):
-            ov += c.execute("select count(*) from main.candles_1m m join h%d.candles_1m h "
-                            "on h.symbol=m.symbol and h.ts_utc=m.ts_utc" % i).fetchone()[0]
-            for j in range(i + 1, len(files)):
-                ov += c.execute("select count(*) from h%d.candles_1m a join h%d.candles_1m b "
-                                "on b.symbol=a.symbol and b.ts_utc=a.ts_utc" % (i, j)).fetchone()[0]
-        c.close()
-        return {"unique": rows - ov, "live_plus_parts": rows, "overlap": ov, "parts": len(files)}
+        deadline = _time.time() + 20.0
+        c.set_progress_handler(lambda: 1 if _time.time() > deadline else 0, 20000)
+        try:
+            rows = c.execute("select count(*) from candles_1m").fetchone()[0]
+            for i, p in enumerate(files):
+                c.execute("ATTACH DATABASE ? AS h%d" % i, ("file:%s?mode=ro" % p,))
+                rows += c.execute("select count(*) from h%d.candles_1m" % i).fetchone()[0]
+            ov = 0
+            for i in range(len(files)):
+                ov += c.execute("select count(*) from main.candles_1m m join h%d.candles_1m h "
+                                "on h.symbol=m.symbol and h.ts_utc=m.ts_utc" % i).fetchone()[0]
+                for j in range(i + 1, len(files)):
+                    ov += c.execute("select count(*) from h%d.candles_1m a join h%d.candles_1m b "
+                                    "on b.symbol=a.symbol and b.ts_utc=a.ts_utc" % (i, j)).fetchone()[0]
+            return {"unique": rows - ov, "live_plus_parts": rows, "overlap": ov, "parts": len(files)}
+        finally:
+            c.set_progress_handler(None, 0)
+            c.close()
     except Exception as exc:
         return {"error": "%s: %s" % (type(exc).__name__, str(exc)[:120])}
 

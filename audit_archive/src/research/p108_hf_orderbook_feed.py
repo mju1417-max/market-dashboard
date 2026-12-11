@@ -297,31 +297,141 @@ class HFIndex:
         return x, snap, lag
 
 
-def summarize(db: Path = HF_DB, lookback_s: int | None = None) -> dict:
+def summarize(db: Path = HF_DB, lookback_s: int | None = None, chunk: int = 16,
+              sample_cap: int = 200_000) -> dict:
+    """커버리지·피처 분포 1줄 JSON.
+
+    2026-12-08 수리(A262 ③ 결함 C) — 종전에는 `load_hf_frame()` 로 **전 구간을 한 프레임**으로 만들었다
+    (7일 290만 행 × 16 피처 = 371MB + pandas 사본). 이 박스는 `ulimit -d` 2GiB 라 344MB 할당이
+    `numpy ArrayMemoryError` 로 죽었다(`--lookback-h 6` 은 정상).
+    지금은 **종목 16개씩 청크로 읽어 피처를 바로 집계**한다(청크당 ~20MB, 최대 5MB 표본 버퍼).
+      · n·비율·평균·0 비율 = 전수 정확.
+      · p10/p50/p90 = **계통 표본**(stride k, 피처당 상한 20만). 범위가 작으면 k=1 = 전수.
+        표본 방식과 stride 를 결과에 남긴다.
+    """
     t0 = time.monotonic()
-    frame, meta = load_hf_frame(lookback_s=lookback_s, db=db)
-    out = dict(meta=meta)
-    if frame is None:
+    out: dict = {"meta": {}}
+    if not Path(db).exists():
+        out["meta"] = {"error": "hf_db_missing", "db": str(db)}
         out["sec"] = round(time.monotonic() - t0, 2)
         return out
+    lo = None if lookback_s is None else int(time.time()) - int(lookback_s)
+    nf = len(FHF)
+    try:
+        c = _ro(Path(db), deadline=None)
+    except Exception as exc:
+        out["meta"] = {"error": "%s: %s" % (type(exc).__name__, exc), "db": str(db)}
+        out["sec"] = round(time.monotonic() - t0, 2)
+        return out
+    try:
+        # 행 수·범위는 `snaps`(스냅숏 단위 1만 행)에서 — `ob_hf` 전 구간 COUNT 는 냉간 26~85초.
+        if lo is None:
+            est_rows, n_snaps = c.execute("SELECT COALESCE(SUM(n_rows),0), COUNT(*) FROM snaps").fetchone()
+        else:
+            est_rows, n_snaps = c.execute(
+                "SELECT COALESCE(SUM(n_rows),0), COUNT(*) FROM snaps WHERE snap_ts>=?", (lo,)).fetchone()
+        db_min = c.execute("SELECT MIN(snap_ts) FROM snaps").fetchone()[0]
+        db_max = c.execute("SELECT MAX(snap_ts) FROM snaps").fetchone()[0]
+        markets = [r[0] for r in c.execute("SELECT DISTINCT market FROM ob_hf") if r[0] not in STABLE]
+        est_rows = int(est_rows or 0)
+        stride = max(1, int(est_rows // max(1, int(sample_cap))))
+
+        cnt = np.zeros(nf, dtype=np.int64)
+        ssum = np.zeros(nf, dtype=np.float64)
+        ssq = np.zeros(nf, dtype=np.float64)
+        zeros = np.zeros(nf, dtype=np.int64)
+        samp: list[list[np.ndarray]] = [[] for _ in range(nf)]
+        total = 0
+        seen: set = set()
+        for i in range(0, len(markets), max(1, int(chunk))):
+            part = markets[i:i + max(1, int(chunk))]
+            sql = ("select market, ts, ask1, bid1, spread_bp10, ask5_krw, bid5_krw, imb_all_bp from ob_hf"
+                   " where market in (%s)" % ",".join("?" * len(part)))
+            params: list = list(part)
+            if lo is not None:
+                sql += " and ts >= ?"
+                params.append(lo)
+            df = pd.read_sql_query(sql, c, params=tuple(params))
+            if df.empty:
+                continue
+            mats = []
+            for _mk, g in df.groupby("market", sort=False):
+                g = g[g.bid5_krw.notna() & g.ask5_krw.notna() & g.ask1.notna() & g.bid1.notna()]
+                if g.empty:
+                    continue
+                ts = g.ts.values.astype(np.int64)
+                mid = (g.ask1.values.astype(np.float64) + g.bid1.values.astype(np.float64)) / 2.0
+                mats.append((len(g), _features_one(
+                    ts, g.bid5_krw.values.astype(np.float64), g.ask5_krw.values.astype(np.float64),
+                    g.imb_all_bp.values.astype(np.float64),
+                    g.spread_bp10.values.astype(np.float64) / 10.0, mid)))
+                seen.add(_mk)
+            if not mats:
+                continue
+            total += sum(n for n, _ in mats)
+            x = np.concatenate([m for _, m in mats], axis=0)
+            del mats
+            fin = np.isfinite(x)
+            cnt += fin.sum(axis=0)
+            xz = np.where(fin, x, 0.0)
+            ssum += xz.sum(axis=0)
+            ssq += (xz * xz).sum(axis=0)
+            zeros += ((np.abs(xz) < 1e-12) & fin).sum(axis=0)
+            if stride == 1:
+                for j in range(nf):
+                    v = x[:, j]
+                    v = v[np.isfinite(v)]
+                    if v.size:
+                        samp[j].append(v)
+            else:
+                sub = x[::stride, :]
+                for j in range(nf):
+                    v = sub[:, j]
+                    v = v[np.isfinite(v)]
+                    if v.size:
+                        samp[j].append(v)
+            del x, xz, fin
+    finally:
+        try:
+            c.close()
+        except Exception:
+            pass
+
     q = {}
-    for f in FHF:
-        v = frame[f].values.astype(np.float64)
-        ok = np.isfinite(v)
-        q[f] = dict(n=int(ok.sum()), pct=round(float(ok.mean()) * 100, 1),
-                    mean=round(float(np.nanmean(v)), 5) if ok.any() else None,
-                    p10=round(float(np.nanpercentile(v, 10)), 5) if ok.any() else None,
-                    p50=round(float(np.nanpercentile(v, 50)), 5) if ok.any() else None,
-                    p90=round(float(np.nanpercentile(v, 90)), 5) if ok.any() else None,
-                    zero_pct=(round(float((np.abs(v[ok]) < 1e-12).mean()) * 100, 1) if ok.any() else None))
+    for j, f in enumerate(FHF):
+        n = int(cnt[j])
+        arr = np.concatenate(samp[j]) if samp[j] else np.empty(0)
+        q[f] = dict(
+            n=n,
+            pct=round(100.0 * n / total, 1) if total else 0.0,
+            mean=round(float(ssum[j] / n), 5) if n else None,
+            p10=round(float(np.percentile(arr, 10)), 5) if arr.size else None,
+            p50=round(float(np.percentile(arr, 50)), 5) if arr.size else None,
+            p90=round(float(np.percentile(arr, 90)), 5) if arr.size else None,
+            zero_pct=round(100.0 * int(zeros[j]) / n, 1) if n else None,
+            sample_n=int(arr.size),
+        )
     out["features"] = q
+    out["meta"] = {
+        "ok": total > 0, "db": str(db), "rows": int(total), "markets": len(seen),
+        "snaps": int(n_snaps or 0), "db_min_ts": int(db_min) if db_min else None,
+        "db_max_ts": int(db_max) if db_max else None, "ts_from": lo, "ts_to": None,
+        "filtered": bool(markets), "est_rows_snaps": est_rows,
+        "quantile_method": "systematic_stride%d" % stride, "sample_cap": int(sample_cap),
+        "read_sec": round(time.monotonic() - t0, 2),
+    }
     out["sec"] = round(time.monotonic() - t0, 2)
     return out
 
 
-def _selftest(db: Path = HF_DB) -> int:
-    """단위 + **미래 스냅숏 불변성**: T 이후 스냅숏을 교란해도 T 시점 피처가 비트 단위로 같아야 한다."""
-    frame, meta = load_hf_frame(lookback_s=None, db=db, keep_raw=True)
+def _selftest(db: Path = HF_DB, lookback_s: int | None = 24 * 3600) -> int:
+    """단위 + **미래 스냅숏 불변성**: T 이후 스냅숏을 교란해도 T 시점 피처가 비트 단위로 같아야 한다.
+
+    2026-12-08: 종전엔 전 구간(`lookback_s=None`) 프레임을 만들어 2.1M 행×16 피처를 한 번에 잡았고
+    (A262 결함 C 와 같은 원인) `ArrayMemoryError: 256 MiB` 로 항상 죽었다. 기본 창을 24시간으로 둔다
+    — 검사 내용(재계산 동일성·미래 교란 불변·수동 대조)은 그대로다.
+    """
+    frame, meta = load_hf_frame(lookback_s=lookback_s, db=db, keep_raw=True)
     if frame is None:
         print(json.dumps(dict(ok=False, error=meta.get("error")), ensure_ascii=False))
         return 1
@@ -366,7 +476,8 @@ def _selftest(db: Path = HF_DB) -> int:
     res = dict(ok=bool(same and fut_free and no_future and manual >= 3), market=mk,
                repeat_identical=bool(same), future_perturbation_invariant=bool(fut_free),
                no_future_snapshot=no_future, manual_matches=manual, rows=int(len(frame)),
-               markets=int(frame.market.nunique()), db_max_ts=meta.get("db_max_ts"))
+               markets=int(frame.market.nunique()), db_max_ts=meta.get("db_max_ts"),
+               window_s=lookback_s)
     print(json.dumps(res, ensure_ascii=False))
     return 0 if res["ok"] else 1
 
@@ -377,10 +488,13 @@ def main(argv=None):
     ap.add_argument("--summary", action="store_true")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--lookback-h", type=float, default=None)
+    ap.add_argument("--selftest-hours", type=float, default=24.0,
+                    help="--selftest 가 읽는 창(시간). 기본 24시간")
     a = ap.parse_args(argv)
     lb = None if a.lookback_h is None else int(a.lookback_h * 3600)
     if a.selftest:
-        return _selftest(Path(a.db))
+        sl = None if not a.selftest_hours or a.selftest_hours <= 0 else int(a.selftest_hours * 3600)
+        return _selftest(Path(a.db), sl)
     print(json.dumps(summarize(Path(a.db), lb), ensure_ascii=False, default=str))
     return 0
 

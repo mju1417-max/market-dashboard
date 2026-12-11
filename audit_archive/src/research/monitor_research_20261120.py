@@ -316,8 +316,25 @@ def _candle_window(conn, mkt):
         #   `SCAN candles_1m USING COVERING INDEX`(전 구간) 로 떨어진다 — 인덱스가 있어도
         #   실측 US 12.57초(구 19.48초)·KR 4.53초. 둘을 나누면 각각 인덱스 양 끝 seek 이라
         #   US 0.003/0.004초·KR 0.008/0.006초(3,000배 이상). 같은 값, 같은 읽기 전용 상한.
-        mn = conn.execute("SELECT MIN(ts_utc) FROM candles_1m").fetchone()[0]
-        mx = conn.execute("SELECT MAX(ts_utc) FROM candles_1m").fetchone()[0]
+        # A248(2026-12-08): ts 단독 인덱스를 지운 시장(KR)은 MIN/MAX 가 전 구간 스캔(콜드 10초)이라
+        #   예산을 넘긴다. 수집기가 커밋마다 유지하는 `db_meta`(min_ts_utc·max_ts_utc)를 먼저 읽고,
+        #   표가 없는 DB(UP= TEXT 시각)는 종전 인덱스 seek 로 돌아간다.
+        _meta = {}
+        try:
+            for _k, _v in conn.execute(
+                    "SELECT key, value FROM db_meta WHERE key IN ('min_ts_utc','max_ts_utc')"):
+                try:
+                    _meta[_k] = int(_v)
+                except (TypeError, ValueError):
+                    pass
+        except sqlite3.Error:
+            _meta = {}
+        mn = _meta.get("min_ts_utc")
+        mx = _meta.get("max_ts_utc")
+        if mn is None:
+            mn = conn.execute("SELECT MIN(ts_utc) FROM candles_1m").fetchone()[0]
+        if mx is None:
+            mx = conn.execute("SELECT MAX(ts_utc) FROM candles_1m").fetchone()[0]
     except sqlite3.OperationalError as exc:
         mess = str(exc)
         base = {"candle_window_method": ("stale_cache" if rec.get("last") is not None else "unmeasured"),

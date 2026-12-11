@@ -24,7 +24,7 @@ timeout 40 python3 <WORKSPACE>/research/fullauto/cli.py probe \
   --baseline-from "$DRAIN_STATE/ledger_cursor.json" \
   --sheet-id-file "$STATE/sheet_id.json" \
   --window "4:180,16:180" \
-  --self-interval-h 6 \
+  --self-interval-h 24 \
   --min-new-forward 20
 RC=$?
 if [ "$RC" -eq 124 ]; then

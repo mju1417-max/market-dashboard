@@ -307,9 +307,14 @@ print("p108=st=%s tested=%s(new=%s,ref=%s) pass=%s watch=%s w=%s rows=%s ev=%s i
     else
         # ①-b P108 동결 5공식(A~E) 비거래 Shadow — **새 예약 슬롯 없이** 같은 회차 안에서 관측만 기록한다.
         #   실주문·추천·예산집행 경로 없음(live_enabled=false). 실패해도 P108 회차를 죽이지 않는다.
-        SA_OUT=$(timeout 6 python3 "$WS/research/p108_shadow_arms.py" --state "$STATE" --budget 4 --quiet \
-            2>>"$STATE/p108_err.log")
-        SA_LINE=$(printf '%s' "$SA_OUT" | python3 -c '
+        _n_sa=$(date +%s 2>/dev/null || echo 0)
+        _el_sa=$((_n_sa - T0))
+        [ "$_el_sa" -lt 0 ] && _el_sa=0
+        _rem_sa=$((50 - _el_sa))
+        if [ "$_rem_sa" -ge 18 ]; then
+            SA_OUT=$(timeout 5 python3 "$WS/research/p108_shadow_arms.py" --state "$STATE" --budget 4 --quiet \
+                2>>"$STATE/p108_err.log")
+            SA_LINE=$(printf '%s' "$SA_OUT" | python3 -c '
 import sys, json
 raw = sys.stdin.read().strip()
 try:
@@ -319,7 +324,10 @@ except Exception:
 d = d or {}
 print("sa=%s/f%s" % (d.get("status", "-"), d.get("fwd", "-")))
 ' 2>/dev/null)
-        if [ -n "$SA_LINE" ]; then P108_LINE="$P108_LINE $SA_LINE"; fi
+            if [ -n "$SA_LINE" ]; then P108_LINE="$P108_LINE $SA_LINE"; fi
+        else
+            P108_LINE="$P108_LINE sa=skip(el=${_el_sa}s)"
+        fi
     fi
 fi
 
@@ -327,21 +335,38 @@ fi
 #   셸 timeout > 내부 예산+2초 여유가 되게 둔다(작으면 rotate 가 중간에 SIGKILL 되어 JSON 이 사라진다).
 #   P122: 따라잡기 회차는 커서 시장이 아니라 **백로그가 가장 큰 시장**을 직결로 돌린다.
 #   (커서가 US 인 15분 동안 KR 적재는 아무 진전도 없었다 — 그동안 시장은 계속 러를 끼고 있었다.)
+#   60초 벽시계 상한 가드: 잔여 시간(50 - 경과)에 맞춰 PROD_TIMEOUT·PROD_BUDGET 을 상한 제한한다.
 PROD_TRACE_ENV=""
 if [ "$ROT_SKIP" = "1" ]; then
-    case "$CATCHUP" in
-        1) case "$CU_MKT" in
-               KR|US) PROD_ARGS="--stage rotate --market $CU_MKT" ;;
-               # UP 만 추적 해제(2026-12-04 B 배포). KR/US 는 기본값(추적 유지) 그대로 — 시장이
-               # 확정된 경우에만 env 를 붙인다. `--stage next` 는 시장이 check.sh 밖에서 정해지므로 붙이지 않는다.
-               UP) PROD_ARGS="--stage rotate --market UP"; PROD_TRACE_ENV="AR_TRACE_ALLOC=0" ;;
-               *) PROD_ARGS="--stage next" ;;
-           esac ;;
-        *) PROD_ARGS="--stage next" ;;
-    esac
-    PROD_OUT=$(env $PROD_TRACE_ENV timeout "$PROD_TIMEOUT" python3 "$WS/research/production_connected.py" $PROD_ARGS \
-        --db "$LEDGER" --budget "$PROD_BUDGET" --quiet 2>>"$STATE/auto_researcher_err.log")
-    printf '%s' "$PROD_OUT" > "$STATE/.prod_last.json" 2>/dev/null || true
+    _n_prod=$(date +%s 2>/dev/null || echo 0)
+    _el_prod=$((_n_prod - T0))
+    [ "$_el_prod" -lt 0 ] && _el_prod=0
+    _rem_prod=$((50 - _el_prod))
+    if [ "$_rem_prod" -lt 6 ]; then
+        PROD_OUT=""
+    else
+        if [ "$PROD_TIMEOUT" -gt "$_rem_prod" ]; then
+            PROD_TIMEOUT="$_rem_prod"
+        fi
+        _max_pb=$((_rem_prod - 8))
+        [ "$_max_pb" -lt 2 ] && _max_pb=2
+        if [ "$PROD_BUDGET" -gt "$_max_pb" ]; then
+            PROD_BUDGET="$_max_pb"
+        fi
+        case "$CATCHUP" in
+            1) case "$CU_MKT" in
+                   KR|US) PROD_ARGS="--stage rotate --market $CU_MKT" ;;
+                   # UP 만 추적 해제(2026-12-04 B 배포). KR/US 는 기본값(추적 유지) 그대로 — 시장이
+                   # 확정된 경우에만 env 를 붙인다. `--stage next` 는 시장이 check.sh 밖에서 정해지므로 붙이지 않는다.
+                   UP) PROD_ARGS="--stage rotate --market UP"; PROD_TRACE_ENV="AR_TRACE_ALLOC=0" ;;
+                   *) PROD_ARGS="--stage next" ;;
+               esac ;;
+            *) PROD_ARGS="--stage next" ;;
+        esac
+        PROD_OUT=$(env $PROD_TRACE_ENV timeout "$PROD_TIMEOUT" python3 "$WS/research/production_connected.py" $PROD_ARGS \
+            --db "$LEDGER" --budget "$PROD_BUDGET" --quiet 2>>"$STATE/auto_researcher_err.log")
+        printf '%s' "$PROD_OUT" > "$STATE/.prod_last.json" 2>/dev/null || true
+    fi
 fi
 
 # ── ③ 유지보수 회차: 세대교체 회전(auto_researcher 272 격자 + 원장 단계)
@@ -356,12 +381,27 @@ if [ "$ROT_SKIP" = "1" ]; then
     ROT_NOTE="rot=skipped(p108-round)"
     : > "$STATE/.rot_skipped_ts" 2>/dev/null || true
 else
-    OUT=$(AR_TRACE_ALLOC=0 timeout "$ROT_TIMEOUT" python3 "$WS/research/generation_rotation.py" --market upbit \
-            --budget "$ROT_BUDGET" --total-budget "$ROT_TOTAL" --state-dir "$STATE" \
-            --run-origin "$ORIGIN" --origin-evidence "$OEVID" \
-            --db "$LEDGER" --quiet 2>>"$STATE/auto_researcher_err.log")
-    RC=$?
-    ROT_NOTE=""
+    _n_rot=$(date +%s 2>/dev/null || echo 0)
+    _el_rot=$((_n_rot - T0))
+    [ "$_el_rot" -lt 0 ] && _el_rot=0
+    _rem_rot=$((50 - _el_rot))
+    if [ "$_rem_rot" -lt 8 ]; then
+        OUT=""
+        RC=0
+        ROT_NOTE="rot=skip(el=${_el_rot}s)"
+    else
+        [ "$ROT_TIMEOUT" -gt "$_rem_rot" ] && ROT_TIMEOUT="$_rem_rot"
+        _max_rt=$((_rem_rot - 4)); [ "$_max_rt" -lt 4 ] && _max_rt=4
+        [ "$ROT_TOTAL" -gt "$_max_rt" ] && ROT_TOTAL="$_max_rt"
+        _max_rb=$((_rem_rot - 8)); [ "$_max_rb" -lt 3 ] && _max_rb=3
+        [ "$ROT_BUDGET" -gt "$_max_rb" ] && ROT_BUDGET="$_max_rb"
+        OUT=$(AR_TRACE_ALLOC=0 timeout "$ROT_TIMEOUT" python3 "$WS/research/generation_rotation.py" --market upbit \
+                --budget "$ROT_BUDGET" --total-budget "$ROT_TOTAL" --state-dir "$STATE" \
+                --run-origin "$ORIGIN" --origin-evidence "$OEVID" \
+                --db "$LEDGER" --quiet 2>>"$STATE/auto_researcher_err.log")
+        RC=$?
+        ROT_NOTE=""
+    fi
 fi
 
 # ── ③-2 P123 기호 회귀 증분 진화 (0원 파이썬, 일반 회차 한정 · 60초 상한 가드)
@@ -566,6 +606,83 @@ fi
 printf '%s\t%s\t%ss\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\torigin=%s(%s) cu=%s/%s ingest=%s\t%s\t%s\t%s\n' \
     "$TS" "$ST" "$ELAPSED" "state" "research=$R_ACCESS" "$LINE" "$P108_LINE" "${BN_LINE:--}" "$PROD_LINE" \
     "round=$DEC" "$ROT_NOTE" "$ORIGIN" "$OEVID" "$CATCHUP" "$CATCHUP_INFO" "$ROTATE_ROUND" "$P123_LINE" "$P119_LINE" "$STAG_LINE" >> "$LOG" 2>/dev/null || true
+
+# ── ⑥ Drive VALIDATION 15분 0원 감시(새 파일 → 텔레그램 직송, AI 0원)
+_n_drv=$(date +%s 2>/dev/null || echo 0)
+_el_drv=$((_n_drv - T0))
+[ "$_el_drv" -lt 0 ] && _el_drv=0
+if [ "$((50 - _el_drv))" -ge 8 ]; then
+    timeout 6 python3 - "$STATE" "$WS/research/.telegram_config.json" <<'PYDRV' >/dev/null 2>&1 || true
+import json, os, subprocess, sys, urllib.request
+from pathlib import Path
+
+st_dir = Path(sys.argv[1])
+tg_cfg_path = Path(sys.argv[2])
+seen_path = st_dir / "drive_validation_seen.json"
+FOLDER_ID = "1mtJ5J3qEqPoIfhi_zXxMflkPHhysLU1I"
+
+r = subprocess.run(
+    ["gog", "--readonly", "drive", "ls", "--parent", FOLDER_ID, "--max", "25"],
+    capture_output=True, text=True, timeout=5
+)
+if r.returncode != 0:
+    sys.exit(0)
+raw = r.stdout
+# Strip external untrusted wrapper if present
+lines = [ln for ln in raw.splitlines() if ln.strip().startswith("{")]
+if not lines:
+    sys.exit(0)
+doc = json.loads(lines[-1])
+files = ((doc.get("data") or {}).get("files") or []) if doc.get("ok") else []
+if not files:
+    sys.exit(0)
+
+try:
+    seen = json.loads(seen_path.read_text(encoding="utf-8")) if seen_path.exists() else None
+except Exception:
+    seen = None
+
+cur = {f["id"]: {"name": f.get("name", ""), "mod": f.get("modifiedTime", ""), "url": f.get("webViewLink", "")} for f in files if f.get("id")}
+
+if seen is None:
+    tmp = str(seen_path) + ".tmp"
+    Path(tmp).write_text(json.dumps(cur, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(tmp, seen_path)
+    sys.exit(0)
+
+new_items = []
+for fid, meta in cur.items():
+    prev = seen.get(fid)
+    if not prev or prev.get("mod") != meta["mod"]:
+        new_items.append(meta)
+
+if new_items and tg_cfg_path.exists():
+    tg = json.loads(tg_cfg_path.read_text(encoding="utf-8"))
+    tok, cid = tg.get("bot_token"), tg.get("chat_id")
+    if tok and cid:
+        # Notify only external / collaborator files or up to 5 newest items
+        ext = [x for x in new_items if any(x["name"].upper().startswith(p) for p in ("MUSE_", "DOTS_", "MARS_", "GPT_"))]
+        targets = ext if ext else new_items
+        body_lines = ["📂 [드라이브 VALIDATION 새 파일]"]
+        for x in targets[:5]:
+            body_lines.append(f"• {x['name']}")
+        if len(targets) > 5:
+            body_lines.append(f"외 {len(targets)-5}건")
+        text = "\n".join(body_lines)
+        req = urllib.request.Request(
+            f"https://api.telegram.org/bot{tok}/sendMessage",
+            data=json.dumps({"chat_id": cid, "text": text}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+        )
+        urllib.request.urlopen(req, timeout=3).read()
+
+merged = dict(seen)
+merged.update(cur)
+tmp = str(seen_path) + ".tmp"
+Path(tmp).write_text(json.dumps(merged, ensure_ascii=False, indent=1), encoding="utf-8")
+os.replace(tmp, seen_path)
+PYDRV
+fi
 
 case "$LINE" in
     *"status=busy_skip"*) exit 1 ;;

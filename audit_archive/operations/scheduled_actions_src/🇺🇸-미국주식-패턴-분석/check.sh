@@ -36,7 +36,7 @@ TEST_MODE = os.environ.get("US_TEST_MODE") == "1"
 
 # 2026-12-02 P1: 순환 몫 보장(ROT_EVERY)으로 오래된 종목의 큰 창을 받기 시작해 회차 총소요가
 #   40→44~51초로 늘었다(실측 18:09·18:17·18:25). 60초 상한 여유를 확보하려고 수집 예산만 2초 줄인다.
-TIME_BUDGET_SEC = 28.0   # 60초 벽시계 여유 확보(06:50 59s·07:00 초과 방지): 수집 28s + 후처리·셸 ≤ 약 50s
+TIME_BUDGET_SEC = 25.0   # 60초 벽시계 여유 확보(07:07 60s 초과 방지): 수집 25s + 후처리·셸 ≤ 약 47s
 FETCH_CAP_DEFAULT = 250      # symbols per run while Yahoo is healthy
 FETCH_CAP_CEILING = 280
 FETCH_CAP_THROTTLED = 90     # after a 429 episode

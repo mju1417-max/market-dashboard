@@ -1,127 +1,285 @@
 {
- "at": "2026-12-08 05:07:52 KST",
+ "at": "2026-12-12 03:22:29 KST",
  "market": "UP",
- "status": "budget_stop",
- "checkpoint_status": "partial_checkpoint",
- "run_status": "partial",
- "rotation_id": "ROT_b9131ab1ef37",
- "stop_reason": "timeout_guard",
+ "status": "no_new_data",
+ "checkpoint_status": "ok",
+ "run_status": "no_new_data",
+ "rotation_id": "ROT_451df468f75b",
+ "stop_reason": "no_new_data",
  "eval_pending": false,
- "eval_gate": null,
+ "eval_gate": "same_dev_signature",
  "deferred_steps": [],
- "stages": [],
- "budget": null,
- "engine": {
-  "status": null,
-  "new_rows": null,
-  "panel_total": null,
-  "tested": null,
-  "passed": null,
-  "sec": null,
-  "sec_ingest": null,
-  "sec_eval": null,
-  "ingest_done": null,
-  "run_key": null,
-  "eval_needed": null,
-  "eval_gate": null,
-  "prior_status_of_run_key": null
- },
- "error": "timeout_guard",
- "note": "하드 마감(예산+35.2s) 도달 — 셸 timeout 으로 SIGKILL 되기 전에 JSON 을 남겼다. 미수행 단계는 다음 회차가 체크포인트/원장에서 이어한다.",
- "resume": null,
- "production": {
-  "market": "US",
-  "stage": "shadow_sync",
-  "status": "ok",
-  "sec": 0.1,
-  "detail": {
-   "candidates": 0,
-   "registered": 0,
-   "prod_ids": []
+ "stages": [
+  {
+   "name": "connect",
+   "status": "ok",
+   "budget_s": 2.0,
+   "elapsed_s": 0.07
+  },
+  {
+   "name": "preserve_baseline",
+   "status": "ok",
+   "budget_s": 1.0,
+   "elapsed_s": 0.01,
+   "rows": 309122,
+   "cached": true
+  },
+  {
+   "name": "ingest_confirm",
+   "status": "ok",
+   "budget_s": 26.0,
+   "elapsed_s": 5.27,
+   "engine_status": "no_new_data",
+   "new_rows": 270,
+   "ingest_done": true,
+   "resume_at": null
+  },
+  {
+   "name": "features_eval",
+   "status": "ok",
+   "budget_s": 26.0,
+   "elapsed_s": 11.42,
+   "tested": 0,
+   "passed": 0,
+   "engine_status": "no_new_data"
+  },
+  {
+   "name": "preserve",
+   "status": "ok",
+   "budget_s": 3.0,
+   "elapsed_s": 1.9,
+   "rows_before": 309122,
+   "rows_after": 309122,
+   "sample_checked": 300,
+   "sample_missing": 0,
+   "sample_changed": 0
+  },
+  {
+   "name": "store_pass_fail",
+   "status": "ok",
+   "budget_s": 1.0,
+   "elapsed_s": 0.03,
+   "run_key": "2bbf09a7278c575a"
+  },
+  {
+   "name": "shadow_register",
+   "status": "ok",
+   "budget_s": 2.0,
+   "elapsed_s": 0.02,
+   "registered": 0
+  },
+  {
+   "name": "failure_link",
+   "status": "ok",
+   "budget_s": 1.0,
+   "elapsed_s": 0.04
+  },
+  {
+   "name": "recollection",
+   "status": "ok",
+   "budget_s": 2.0,
+   "elapsed_s": 0.01
   }
+ ],
+ "budget": {
+  "total_s": 34.0,
+  "engine_s": 26.0,
+  "used_s": 22.05,
+  "remaining_s": 11.95
+ },
+ "engine": {
+  "status": "no_new_data",
+  "new_rows": 270,
+  "panel_total": 309716,
+  "tested": 0,
+  "passed": 0,
+  "sec": 16.69,
+  "sec_ingest": 5.27,
+  "sec_eval": 11.42,
+  "ingest_done": true,
+  "run_key": "2bbf09a7278c575a",
+  "eval_needed": false,
+  "eval_gate": "same_dev_signature",
+  "prior_status_of_run_key": "completed"
+ },
+ "error": null,
+ "note": null,
+ "resume": {
+  "from_rotation_id": "ROT_55589d982606",
+  "deferred_steps": [
+   5,
+   6,
+   7,
+   8
+  ],
+  "run_key": "2bbf09a7278c575a",
+  "source": "checkpoint",
+  "at": "2026-12-12 02:37:46"
+ },
+ "production": {
+  "market": null,
+  "stage": null,
+  "status": null,
+  "sec": null,
+  "detail": null
  },
  "checkpoint": {
   "market": "UP",
-  "rotation_id": "ROT_b9131ab1ef37",
-  "at": "2026-12-08 05:07:51",
-  "checkpoint_status": "partial_checkpoint",
-  "status": "budget_stop",
-  "run_status": "partial",
+  "rotation_id": "ROT_451df468f75b",
+  "at": "2026-12-12 03:22:29",
+  "checkpoint_status": "ok",
+  "status": "no_new_data",
+  "run_status": "no_new_data",
   "deferred_steps": [],
-  "stop_reason": "timeout_guard",
+  "stop_reason": "no_new_data",
   "eval_pending": false,
-  "run_key": null,
-  "run_key_source": null,
-  "input_snapshot_id": "91af2678e9a0be80",
-  "data_cutoff": 1796665800,
+  "eval_gate": "same_dev_signature",
+  "run_key": "2bbf09a7278c575a",
+  "input_snapshot_id": "0817e26cba69c172",
+  "data_cutoff": 1797009600,
   "resume_decision": {
-   "decision": "timeout_guard",
-   "note": "체크포인트의 run_key·엔진 요약은 보존된다(덮어쓰지 않음)"
+   "decision": "resume_checkpoint",
+   "rotation_id": "ROT_55589d982606",
+   "deferred_steps": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "at": "2026-12-12 02:37:46",
+   "same_snapshot": true
   },
   "run_origin": "scheduled",
   "origin_evidence": "slot_within_180s",
   "engine": {
-   "run_key": null,
-   "data_sig": null,
-   "status": "budget_stop",
-   "tested": 0,
+   "run_key": "2bbf09a7278c575a",
+   "data_sig": "2bbf09a7278c575a",
+   "status": "no_new_data",
+   "tested": 272,
    "passed": 0,
-   "rejected": 0,
+   "rejected": 272,
    "frozen": [],
-   "baselines": null,
-   "n_dev_rows": null,
-   "n_dev_days": null,
-   "base_rate": null,
+   "baselines": {
+    "ACCEL": {
+     "n_sel": 317,
+     "per_day": 9.91,
+     "tp": 96,
+     "precision": 0.3028,
+     "mean_net": -0.3947,
+     "median_net": -3.2,
+     "win": 0.3659,
+     "n_days_sel": 32,
+     "n_days_pos": 10,
+     "n_sig": 6712
+    },
+    "ZVOL2.5": {
+     "n_sel": 316,
+     "per_day": 9.88,
+     "tp": 92,
+     "precision": 0.2911,
+     "mean_net": -0.6548,
+     "median_net": -3.2,
+     "win": 0.3133,
+     "n_days_sel": 32,
+     "n_days_pos": 5,
+     "n_sig": 4010
+    }
+   },
+   "n_dev_rows": 299126,
+   "n_dev_days": 32,
+   "base_rate": 0.1096327300201253,
    "p_threshold": null,
-   "new_rows": 62,
-   "panel_total": 271369,
-   "sec": 26.74,
-   "sec_ingest": 5.42,
-   "sec_eval": 21.32
+   "new_rows": 270,
+   "panel_total": 309716,
+   "sec": 16.69,
+   "sec_ingest": 5.27,
+   "sec_eval": 11.42
   },
-  "sec": 35.2,
+  "resumed": {
+   "from_rotation_id": "ROT_55589d982606",
+   "deferred_steps": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "run_key": "2bbf09a7278c575a",
+   "source": "checkpoint",
+   "at": "2026-12-12 02:37:46"
+  },
+  "sec": 22.02,
   "total_budget_s": 34.0,
+  "remaining_s": 11.97,
   "stages": [
    {
     "name": "connect",
     "status": "ok",
     "budget_s": 2.0,
-    "elapsed_s": 0.03
+    "elapsed_s": 0.07
    },
    {
     "name": "preserve_baseline",
     "status": "ok",
     "budget_s": 1.0,
     "elapsed_s": 0.01,
-    "rows": 270367,
+    "rows": 309122,
     "cached": true
    },
    {
     "name": "ingest_confirm",
     "status": "ok",
     "budget_s": 26.0,
-    "elapsed_s": 5.68,
-    "engine_status": "budget_stop",
-    "new_rows": 264,
+    "elapsed_s": 5.27,
+    "engine_status": "no_new_data",
+    "new_rows": 270,
     "ingest_done": true,
     "resume_at": null
    },
    {
     "name": "features_eval",
-    "status": "partial",
+    "status": "ok",
     "budget_s": 26.0,
-    "elapsed_s": 20.39,
+    "elapsed_s": 11.42,
     "tested": 0,
     "passed": 0,
-    "engine_status": "budget_stop"
+    "engine_status": "no_new_data"
    },
    {
-    "name": "timeout_guard",
-    "status": "deferred",
-    "budget_s": 35.2,
-    "elapsed_s": 35.2,
-    "deferred_steps": [],
-    "eval_pending": false
+    "name": "preserve",
+    "status": "ok",
+    "budget_s": 3.0,
+    "elapsed_s": 1.9,
+    "rows_before": 309122,
+    "rows_after": 309122,
+    "sample_checked": 300,
+    "sample_missing": 0,
+    "sample_changed": 0
+   },
+   {
+    "name": "store_pass_fail",
+    "status": "ok",
+    "budget_s": 1.0,
+    "elapsed_s": 0.03,
+    "run_key": "2bbf09a7278c575a"
+   },
+   {
+    "name": "shadow_register",
+    "status": "ok",
+    "budget_s": 2.0,
+    "elapsed_s": 0.02,
+    "registered": 0
+   },
+   {
+    "name": "failure_link",
+    "status": "ok",
+    "budget_s": 1.0,
+    "elapsed_s": 0.04
+   },
+   {
+    "name": "recollection",
+    "status": "ok",
+    "budget_s": 2.0,
+    "elapsed_s": 0.01
    }
   ],
   "pending": [],

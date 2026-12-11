@@ -377,10 +377,22 @@ def _bars_count(db_path, sym_col, key=None):
         #   (11:12:59 거래량 0)을 시장 최신봉으로 게시해 10~33분 틀린 값이 나갔다. 이제
         #   ① 이 실제로 성공하고(KR/US `ix_candles_1m_ts` 생성, 실측 0.03초), 인덱스가 없거나
         #   쿼리가 막히더라도 ③ 이 O(1) 로 같은 정의(MAX(ts_utc))를 제공한다.
-        got = _guarded(conn, "SELECT MAX(ts_utc) FROM candles_1m", 1.0, fetch="scalar")
+        # A248(2026-12-08): KR 라이브 DB 에서 `ix_candles_1m_ts` 를 지웼다(수집 쓰기 1,801행 3.79→0.18초).
+        #   인덱스가 없으면 MAX(ts_utc) 는 전 구간 스캔(콜드 실측 10.3초)이라 1.0초 예산을 넘기고
+        #   곧바로 rowid 꼬리(과거 10~33분 오차 사고의 그 값)로 떨어진다. 수집기가 커밋마다 갱신하는
+        #   `db_meta.max_ts_utc` 를 먼저 읽는다(1행 PK 조회, 표가 없는 DB 는 종전 경로).
+        meta_last = None
+        try:
+            _row = conn.execute("SELECT value FROM db_meta WHERE key='max_ts_utc'").fetchone()
+            if _row and str(_row[0] or "").strip():
+                meta_last = int(_row[0])
+        except (sqlite3.Error, TypeError, ValueError):
+            meta_last = None
+        got = meta_last if meta_last is not None else _guarded(
+            conn, "SELECT MAX(ts_utc) FROM candles_1m", 1.0, fetch="scalar")
         if got is not None:
             last = _iso_ts(got)
-            out["window_last_source"] = "measured_max_ts"
+            out["window_last_source"] = ("db_meta.max_ts_utc" if meta_last is not None else "measured_max_ts")
             out["last_exact"], out["last_exact_at"] = last, time.time()
         elif rec.get("last_exact") and rowid is not None and rec.get("rowid") == rowid:
             last = rec["last_exact"]

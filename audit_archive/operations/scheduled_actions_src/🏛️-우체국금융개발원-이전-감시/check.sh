@@ -13,6 +13,7 @@ import sys
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -26,6 +27,14 @@ QUERIES = [
     "우체국금융개발원 이전",
     "우체국금융개발원 공공기관 이전",
     "우체국금융개발원",
+]
+PUBLIC_QUERIES = [
+    "공공기관 2차 이전",
+    "공공기관 지방이전",
+]
+WORK45_QUERIES = [
+    "주 4.5일제",
+    "4.5일제 시행",
 ]
 KEYWORDS = ("이전", "공공기관", "지방", "사옥", "청사", "2차", "혁신도시")
 
@@ -48,7 +57,7 @@ def fetch_bytes(url):
         url,
         headers={"User-Agent": "Mozilla/5.0 (compatible; PosidWatch/1.0)"},
     )
-    with urllib.request.urlopen(req, timeout=12) as resp:
+    with urllib.request.urlopen(req, timeout=6) as resp:
         return resp.read(2_097_152)
 
 
@@ -63,20 +72,53 @@ try:
     seen_data = load_json(SEEN_PATH, {"initialized": False, "seen_ids": []})
     seen_set = set(seen_data.get("seen_ids", []))
     is_init = not seen_data.get("initialized", False)
+    is_public_seed = not seen_data.get("public_reloc_seeded", False)
+    is_work45_seed = not seen_data.get("work45_seeded", False)
 
     new_items = []
+    all_queries = QUERIES + PUBLIC_QUERIES + WORK45_QUERIES
 
-    for q in QUERIES:
-        url = f"https://news.google.com/rss/search?q={urllib.parse.quote(q)}&hl=ko&gl=KR&ceid=KR:ko"
+    tasks = []
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        fmap = {}
+        for q in all_queries:
+            gurl = f"https://news.google.com/rss/search?q={urllib.parse.quote(q)}&hl=ko&gl=KR&ceid=KR:ko"
+            fmap[pool.submit(fetch_bytes, gurl)] = ("google", q)
+            nurl = f"https://search.naver.com/search.naver?where=news&query={urllib.parse.quote(q)}&sort=1"
+            fmap[pool.submit(fetch_bytes, nurl)] = ("naver", q)
+        fmap[pool.submit(fetch_bytes, "https://www.posid.or.kr")] = ("posid", "")
+        fetched = {}
         try:
-            root = ET.fromstring(fetch_bytes(url))
+            for fut in as_completed(fmap, timeout=25):
+                kind, q = fmap[fut]
+                try:
+                    fetched[(kind, q)] = fut.result()
+                except Exception:
+                    pass
+        except Exception:
+            pass
+
+    for q in all_queries:
+        is_public_q = q in PUBLIC_QUERIES
+        is_work45_q = q in WORK45_QUERIES
+        raw = fetched.get(("google", q))
+        if not raw:
+            continue
+        try:
+            root = ET.fromstring(raw)
             for it in root.findall(".//item"):
                 title = (it.findtext("title") or "").strip()
                 link = (it.findtext("link") or "").strip()
                 pub = (it.findtext("pubDate") or "").strip()
                 if not title:
                     continue
-                if "우체국금융개발원" not in title and "우체국금융개발원" not in q:
+                if is_work45_q:
+                    if "4.5일제" not in title:
+                        continue
+                elif is_public_q:
+                    if not ("공공기관" in title and ("이전" in title or "지방이전" in title)):
+                        continue
+                elif "우체국금융개발원" not in title and "우체국금융개발원" not in q:
                     continue
                 is_recent = True
                 if pub:
@@ -91,9 +133,10 @@ try:
                 item_id = hashlib.sha1(f"{title}|{link}".encode("utf-8")).hexdigest()[:16]
                 if item_id not in seen_set:
                     seen_set.add(item_id)
-                    if is_recent:
+                    if is_recent and not (is_public_q and is_public_seed) and not (is_work45_q and is_work45_seed):
+                        src = "GoogleNews(4.5일제)" if is_work45_q else ("GoogleNews(공공기관이전)" if is_public_q else "GoogleNews")
                         new_items.append({
-                            "source": "GoogleNews",
+                            "source": src,
                             "title": title,
                             "pubDate": pub,
                             "link": link,
@@ -102,29 +145,35 @@ try:
             pass
 
     # Check POSID official homepage for any notice/banner mentioning relocation
-    try:
-        html = fetch_bytes("https://www.posid.or.kr").decode("utf-8", errors="ignore")
-        for m in re.findall(r">([^<>]{6,120}(?:이전|청사|사옥|공공기관)[^<>]{0,60})<", html):
-            clean = re.sub(r"\s+", " ", m).strip()
-            if len(clean) < 8:
-                continue
-            item_id = hashlib.sha1(f"posid|{clean}".encode("utf-8")).hexdigest()[:16]
-            if item_id not in seen_set:
-                seen_set.add(item_id)
-                new_items.append({
-                    "source": "POSID 공식홈",
-                    "title": clean,
-                    "pubDate": now.strftime("%Y-%m-%d %H:%M KST"),
-                    "link": "https://www.posid.or.kr",
-                })
-    except Exception:
-        pass
+    posid_raw = fetched.get(("posid", ""))
+    if posid_raw:
+        try:
+            html = posid_raw.decode("utf-8", errors="ignore")
+            for m in re.findall(r">([^<>]{6,120}(?:이전|청사|사옥|공공기관)[^<>]{0,60})<", html):
+                clean = re.sub(r"\s+", " ", m).strip()
+                if len(clean) < 8:
+                    continue
+                item_id = hashlib.sha1(f"posid|{clean}".encode("utf-8")).hexdigest()[:16]
+                if item_id not in seen_set:
+                    seen_set.add(item_id)
+                    new_items.append({
+                        "source": "POSID 공식홈",
+                        "title": clean,
+                        "pubDate": now.strftime("%Y-%m-%d %H:%M KST"),
+                        "link": "https://www.posid.or.kr",
+                    })
+        except Exception:
+            pass
 
     # Check Naver News search (latest sort=1)
-    for q in QUERIES:
-        nurl = f"https://search.naver.com/search.naver?where=news&query={urllib.parse.quote(q)}&sort=1"
+    for q in all_queries:
+        is_public_q = q in PUBLIC_QUERIES
+        is_work45_q = q in WORK45_QUERIES
+        nraw = fetched.get(("naver", q))
+        if not nraw:
+            continue
         try:
-            nhtml = fetch_bytes(nurl).decode("utf-8", errors="ignore")
+            nhtml = nraw.decode("utf-8", errors="ignore")
             for href, body in re.findall(r'<a[^>]+href="(https?://[^"]+)"[^>]*>(.*?)</a>', nhtml, re.S):
                 if "search.naver.com" in href:
                     continue
@@ -132,24 +181,34 @@ try:
                 title = re.sub(r"새 창 열림$", "", re.sub(r"\s+", " ", title)).strip()
                 if len(title) < 12 or len(title) > 160:
                     continue
-                if "우체국금융개발원" not in title:
+                if is_work45_q:
+                    if "4.5일제" not in title:
+                        continue
+                elif is_public_q:
+                    if not ("공공기관" in title and ("이전" in title or "지방이전" in title)):
+                        continue
+                elif "우체국금융개발원" not in title:
                     continue
                 item_id = hashlib.sha1(f"naver|{href}".encode("utf-8")).hexdigest()[:16]
                 if item_id not in seen_set:
                     seen_set.add(item_id)
-                    new_items.append({
-                        "source": "NaverNews",
-                        "title": title,
-                        "pubDate": now.strftime("%Y-%m-%d %H:%M KST"),
-                        "link": href,
-                    })
+                    if not (is_public_q and is_public_seed) and not (is_work45_q and is_work45_seed):
+                        src = "NaverNews(4.5일제)" if is_work45_q else ("NaverNews(공공기관이전)" if is_public_q else "NaverNews")
+                        new_items.append({
+                            "source": src,
+                            "title": title,
+                            "pubDate": now.strftime("%Y-%m-%d %H:%M KST"),
+                            "link": href,
+                        })
         except Exception:
             pass
 
     save_json(SEEN_PATH, {
         "initialized": True,
+        "public_reloc_seeded": True,
+        "work45_seeded": True,
         "last_checked_at": now.isoformat(),
-        "seen_ids": sorted(seen_set)[-2000:],
+        "seen_ids": sorted(seen_set)[-3000:],
     })
 
     if is_init or not new_items:

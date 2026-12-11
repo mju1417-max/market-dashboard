@@ -21,6 +21,11 @@
 진입 = 신호일 t 의 **다음 거래일 시가**. 청산 = 목표가(당일 고가 도달 시 max(시가, 목표)) 또는 H번째 봉 종가.
 손절 없음(원 연구 결론). 손익은 왕복 비용 차감 후 = 순손익. 동시 5슬롯 · 종목당 자본 1/5.
 
+R70 3팔 (2026-12-11 부착 · 기록 전용 · 승격 없음)
+  KR_G1_TP11 / KR_G1_TP12 / KR_G1_TP14 — KR_G1 과 **같은 거래**를 청산 tp 만 0.11/0.12/0.14 로 바꿔 기록한다.
+  진입·게이트·비용·보유는 KR_G1 과 동일하고 슬롯 대표도 KR_G1(rank 2)이라 이 3팔은 dup_symbol 이다
+  (계좌·포트폴리오 영향 0, 실주문·발송 0). 팔 원장은 `_g1_sync_arms` 가 멱등 복제한다.
+
 미래참조 금지: 신호는 t일 종가까지, t+1 봉은 확정된 시각 이후에만 쓴다(시장별 CONFIRM 상수).
 """
 import argparse
@@ -82,8 +87,33 @@ RULES = {
                                 target="hit_flag", label=dict(H=10, TP=0.05)),
                      p120="research/reports/p120_long_horizon_mlp_swing_20261129.md §7 E · §10",
                      p120_oos="+2.03%/건 (CI +0.71~+3.24, 470건/221일, 승률 65.1%, 상위5일 제외 +1.62%, 5슬롯 +93% MDD −30.6%)"),
+    # R42 G1 — KR Vh75(WF-EXP 확장 75%p) + 코스피 종가 > 코스피 200일선 · H20 · TP+10% · 비용 0.25% · 무손절.
+    # 2026-12-09 정욱님 승인(#42653)으로 전진 Shadow 등록. 규칙·문턱은 R34/R42 고정값이며 이 파일에서 바꾸지 않는다.
+    "KR_G1": dict(market="KR", label="KR Vh75+KS11>MA200 (R42 G1)", H=20, tp=0.10, cost=0.0025, rank=2,
+                  conds=[], custom="g1",
+                  src="R42 G1(IDX_MA200) · R34 Vh75 WF-EXP — 대표일 t 종가까지 정보, t+1 시가 진입, 실주문 0",
+                  oos="R42 판정창 3,194건 +1.983%/건·승률 65.25%·d +0.959%p CI[+0.440,+1.669]·10슬롯 +278.2%/MDD 11.1% "
+                      "(2017~2026 · 사후 설계·승률 여유 0.25%p 취약점 병기)"),
+    # R70 후속(2026-12-11 정욱님 승인) — KR G1 익절 문턱 3팔 **병기**. 신호·게이트·진입·비용·보유는 KR_G1 과
+    # 같고 **청산 목표가(tp)만** 다르다. R70 10년 판정이 TP 가족 PASS 0 / CONDITIONAL 4 라 운영은 TP10 유지이고,
+    # 이 3팔은 앞으로의 **순수 미래 전진 구간만** 축적하는 비거래·0원 기록 전용이다(실주문·텔레그램 0).
+    # rank 를 KR_G1(2) 보다 크게 두어 슬롯 대표는 항상 KR_G1 이고, 이 3팔은 dup_symbol 로만 남는다
+    # → 계좌·포트폴리오·기존 KR_G1 신호에 영향 0.
+    "KR_G1_TP11": dict(market="KR", label="KR G1 R70 TP11", H=20, tp=0.11, cost=0.0025, rank=3,
+                       conds=[], custom="g1", arm_of="KR_G1",
+                       src="R70 §3·§4 — 짝 Δnet +0.202%p CI[+0.098,+0.298] · maxT 0.030(TP 가족 유일 유의)",
+                       oos="R70 0.25% 비용 건당 +2.185%·승률 63.71%·PF 1.4941·10칸 +292.05%·엄격 MTM 17.45"),
+    "KR_G1_TP12": dict(market="KR", label="KR G1 R70 TP12", H=20, tp=0.12, cost=0.0025, rank=4,
+                       conds=[], custom="g1", arm_of="KR_G1",
+                       src="R70 §3·§5 — 짝 Δnet +0.185%p CI[+0.013,+0.350] · maxT 0.573·argmax 0.05%(사후 선택 위험 최대)",
+                       oos="R70 0.25% 비용 건당 +2.169%·승률 61.65%·PF 1.4638·10칸 +330.48%(최대)·엄격 MTM 16.20"),
+    "KR_G1_TP14": dict(market="KR", label="KR G1 R70 TP14", H=20, tp=0.14, cost=0.0025, rank=5,
+                       conds=[], custom="g1", arm_of="KR_G1",
+                       src="R70 §3·§8 — 짝 Δnet +0.454%p CI[+0.210,+0.692] · maxT 0.066·argmax 98.65%(가장 견고한 방향)",
+                       oos="R70 0.25% 비용 건당 +2.437%·승률 58.86%·PF 1.4925·10칸 +296.59%·엄격 MTM 14.79·캘마 12.53"),
 }
 MODEL_RULES = tuple(k for k, v in RULES.items() if v.get("model"))
+G1_ARMS = tuple(k for k, v in RULES.items() if v.get("arm_of") == "KR_G1")   # R70 TP11·TP12·TP14(기록 전용)
 P120_MAX_DAYS = 10         # 한 회차에 채점하는 일자 상한(밀린 경우 최근 10일부터)
 P120_LOOKBACK_BARS_D = 320 # 일봉 피처 최장 창 252봉 + 여유
 MAXGAP_D = 0.05            # P120 fill_ok_daily 와 같은 값
@@ -641,6 +671,197 @@ def _detect_model_e(led, series, ref, now, notes, base_last, dth, latest):
     return hits
 
 
+# ------------------------------------------------------------------ R42 G1 (KR Vh75 + KS11 > MA200)
+G1_MIN_EVENTS = 100      # WF-EXP 임계: t 이전 돌파 이벤트가 100건 미만이면 신호 없음(R34 고정)
+G1_PCT = 75.0            # WF-EXP 75백분위(R34 고정)
+G1_LIQ_MIN = 5e8         # 20일 평균 거래대금(당일 포함) ≥ 5억원
+G1_PRICE_MIN = 1000.0    # 종가 ≥ 1,000원
+G1_CRASH = -0.04         # ^KS11 또는 ^KQ11 5거래일 수익률 ≤ −4% 인 날은 신호 폐기
+G1_CAP = 5               # 하루 신호 상한(volx20 내림차순)
+
+
+def _g1_symbol_events(s, idx_ks, idx_kq, ds_from=None):
+    """종목 1개의 R34 Vh75 특징 — 반환 (dates, base_mask, volx20, mean20_value).
+
+    · brk55(t)  : 종가 > 직전 55거래일 고가 최댓값(t−55 … t−1, 당일 제외)
+    · volx20(t) : 거래대금(t) ÷ mean(거래대금(t−20 … t−1)) — 분모에서 당일 제외
+    · elig(t)   : 60봉 이상 · 종가 ≥ 1,000원 · 20일 평균 거래대금(당일 포함) ≥ 5억원
+    · crash(t)  : ^KS11 또는 ^KQ11 5일 수익률 ≤ −4%
+    """
+    c, h, val, ds = s["c"], s["h"], s["val"], s["d"]
+    n = len(c)
+    out = np.zeros(n, bool)
+    if n < 61:
+        return ds, out, np.full(n, np.nan), np.full(n, np.nan)
+    rmax55_prev = np.full(n, np.nan)
+    rmax55_prev[1:] = roll_max(h, 55)[:-1]                 # [i-55, i) 의 최댓값
+    mean20_prev = np.full(n, np.nan)
+    mean20_prev[1:] = roll_mean(val, 20)[:-1]             # [i-20, i)
+    mean20_incl = roll_mean(val, 20)                      # [i-19, i]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        volx = val / mean20_prev
+    brk = np.isfinite(rmax55_prev) & (c > rmax55_prev)
+    elig = (c >= G1_PRICE_MIN) & (mean20_incl >= G1_LIQ_MIN)
+    idx5 = np.full(n, np.nan)
+    idx5[:] = np.nan
+    crash = np.zeros(n, bool)
+    for iv in (idx_ks, idx_kq):
+        if not iv:
+            continue
+        ic = _idx_asof(iv[0], iv[1], ds)
+        r5 = np.full(n, np.nan)
+        if n > 5:
+            r5[5:] = ic[5:] / ic[:-5] - 1
+        crash |= np.isfinite(r5) & (r5 <= G1_CRASH)
+    base = brk & elig & ~crash
+    return ds, base, volx, mean20_incl
+
+
+def _g1_index(ref, ticker):
+    s = (ref or {}).get(ticker)
+    if not s or len(s["d"]) < 60:
+        return None
+    return (s["d"], s["c"])
+
+
+def _g1_gate(ref, days):
+    """G1 게이트 `KS(t) > MA200_KS(t)` — 날짜별 bool. 200봉이 없는 날은 False."""
+    s = (ref or {}).get(IDX_TICKER["KR"])
+    if not s or len(s["d"]) < 201:
+        return {}
+    c = s["c"]
+    ma200 = roll_mean(c, 200)
+    with np.errstate(invalid="ignore"):
+        above = np.isfinite(ma200) & (c > ma200)
+    return {d: bool(above[i]) for i, d in enumerate(s["d"])}
+
+
+def _g1_scan(series, ref, day_from, day_to, now=None, base_last=None, market="KR", complete=None):
+    """R34/R42 G1 신호 스캔 — 반환 {day: [dict(sym, volx20, liq20, T), ...]} (하루 5종목 상한 적용).
+
+    T(t) = t **이전** 모든 돌파 이벤트(elig·비급락·brk55, 상한 전)의 volx20 75백분위(R34 WF-EXP).
+    신호 = brk55 & elig & ~crash & volx20 ≥ T(t) & KS(t) > MA200(t).
+    """
+    idx_ks = _g1_index(ref, "^KS11")
+    idx_kq = _g1_index(ref, "^KQ11")
+    gate = _g1_gate(ref, None)
+    ev = []                       # (day, volx20) — WF-EXP 임계의 원천
+    cand = []                     # (day, sym, volx20, liq20)
+    for sym, s in series.items():
+        ds, base, volx, liq = _g1_symbol_events(s, idx_ks, idx_kq)
+        if not base.any():
+            continue
+        for i in np.flatnonzero(base):
+            v = float(volx[i])
+            if not np.isfinite(v):
+                continue
+            d = ds[int(i)]
+            ev.append((d, v))
+            if day_from < d <= day_to:
+                if complete is not None and not complete(sym, s, int(i)):
+                    continue
+                if not gate.get(d):
+                    continue
+                cand.append((d, sym, v, float(liq[int(i)])))
+    if not cand:
+        return {}
+    ev.sort(key=lambda x: x[0])
+    ev_days = np.array([x[0] for x in ev])
+    ev_vals = np.array([x[1] for x in ev], float)
+    out = {}
+    for d in sorted({c[0] for c in cand}):
+        prior = ev_vals[ev_days < d]
+        if len(prior) < G1_MIN_EVENTS:
+            continue
+        T = float(np.percentile(prior, G1_PCT))
+        hits = [c for c in cand if c[0] == d and c[2] >= T]
+        if not hits:
+            continue
+        hits.sort(key=lambda x: (-x[2], -x[3], x[1]))
+        out[d] = [dict(sym=h[1], volx20=h[2], liq20=h[3], T=T, n_prior=int(len(prior))) for h in hits[:G1_CAP]]
+    return out
+
+
+def _g1_open_syms(led):
+    """KR 시장에서 보유·대기 중인 종목 — **3팔(TP11·TP12·TP14)은 제외**한다.
+
+    팔은 KR_G1 과 같은 거래를 기록만 하므로, 팔의 청산일이 tp 때문에 다르더라도 KR_G1
+    새 신호 탐지에 영향을 주면 안 된다(기존 KR_G1 동작 불변).
+    """
+    return {x["symbol"] for x in led["signals"]
+            if x.get("market") == "KR" and x.get("status") in ("entered", "pending")
+            and not RULES[x["rule"]].get("arm_of")}
+
+
+def _g1_arm_records(sym, sig_date, name, liq20, feat):
+    """KR G1 거래 1건 → 3팔 신호 기록(값은 KR_G1 과 같고 rule·청산 tp 만 다르다).
+
+    status=pending 으로 넣고 기존 (b) 진입·청산 경로가 각 팔의 tp 로 다시 계산한다.
+    진입일·진입가·체결필터는 KR_G1 과 동일하고 청산만 다르다.
+    """
+    out = []
+    for ak in G1_ARMS:
+        out.append(dict(id="%s|%s|%s" % (ak, sym, sig_date), market="KR", rule=ak, symbol=sym,
+                        name=name or "", sig_date=sig_date, status="pending",
+                        liq20=liq20, arm_of="KR_G1", arm_tp=RULES[ak]["tp"],
+                        feat=dict(feat or {})))
+    return out
+
+
+def _g1_sync_arms(led):
+    """원장의 KR_G1 신호마다 3팔 기록이 없으면 같은 거래로 채운다(멱등).
+
+    부착 전에 잡혔던 KR_G1 신호(대기·보유·청산)도 팔 비교에 포함되어, 3팔 원장이
+    KR_G1 원장과 항상 같은 거래집합을 갖게 된다. 이미 있는 기록은 건근리지 않는다.
+    """
+    if not G1_ARMS:
+        return 0
+    known = {(x["rule"], x["symbol"], x["sig_date"]) for x in led["signals"]}
+    base = [x for x in led["signals"] if x.get("rule") == "KR_G1"]
+    n = 0
+    for x in sorted(base, key=lambda r: (r["sig_date"], r["symbol"])):
+        for rec in _g1_arm_records(x["symbol"], x["sig_date"], x.get("name"),
+                                   x.get("liq20"), x.get("feat")):
+            key = (rec["rule"], rec["symbol"], rec["sig_date"])
+            if key in known:
+                continue
+            led["signals"].append(rec)
+            known.add(key)
+            n += 1
+    return n
+
+
+def _detect_g1(led, series, ref, now, notes, base_last, dth, latest):
+    """R42 G1 전진 Shadow — KR 확정 일봉에서 신호를 찾아 원장에 남긴다(진입·청산은 기존 경로)."""
+    rk = "KR_G1"
+
+    def complete(sym, s, i):
+        return _bar_complete("KR", s["d"][i], s["ts"][i], base_last, now)
+
+    scan = _g1_scan(series, ref, dth, latest, now=now, base_last=base_last, complete=complete)
+    known = {(x["rule"], x["symbol"], x["sig_date"]) for x in led["signals"]}
+    # 3팔(R70 TP11·12·14)은 KR_G1 과 같은 거래를 기록만 하므로 보유·대기 집합에서 제외한다.
+    open_syms = _g1_open_syms(led)
+    hits = 0
+    for d in sorted(scan):
+        for h in scan[d]:
+            sym = h["sym"]
+            if (rk, sym, d) in known or sym in open_syms:
+                continue
+            if (now.date() - date.fromisoformat(d)).days > 40:
+                continue
+            led["signals"].append(dict(
+                id="%s|%s|%s" % (rk, sym, d), market="KR", rule=rk, symbol=sym,
+                name=(led["names"].get("KR") or {}).get(sym, ""), sig_date=d, status="pending",
+                liq20=round(math.log10(h["liq20"] + 1.0), 3) if h.get("liq20") else None,
+                feat=dict(volx20=round(h["volx20"], 4), T=round(h["T"], 4),
+                          n_prior=h["n_prior"], gate="KS11>MA200")))
+            known.add((rk, sym, d))
+            open_syms.add(sym)
+            hits += 1
+    return hits
+
+
 # ------------------------------------------------------------------ 통계
 def boot_ci(x, days, n_boot=1200, seed=7):
     x = np.asarray(x, float)
@@ -793,6 +1014,8 @@ def _rule_spec(v):
     return dict(market=v["market"], label=v["label"], H=v["H"], tp=v["tp"], cost=v["cost"],
                 conds=[list(c) for c in v["conds"]], filters=v.get("filters"),
                 p120=v.get("p120"), p120_oos=v.get("p120_oos"),
+                custom=v.get("custom"), src=v.get("src"), oos=v.get("oos"),
+                arm_of=v.get("arm_of"),
                 model=(dict(v["model"]) if v.get("model") else None))
 
 
@@ -807,6 +1030,8 @@ def sync_spec(led):
         elif v.get("model"):
             sp[rk].update(model=dict(v["model"]), p120=v.get("p120"), p120_oos=v.get("p120_oos"),
                           filters=v.get("filters"))
+        elif v.get("custom"):
+            sp[rk].update(custom=v.get("custom"), src=v.get("src"), oos=v.get("oos"))
     led["spec_synced_at"] = now_kst().isoformat(timespec="seconds")
 
 
@@ -898,6 +1123,10 @@ def cmd_tick(state_dir, verbose=False):
             rc = 2
     if led.pop("p120_fail", None):        # 신경망 규칙(E) 채점 실패 = 수리 턴
         notes.append("p120_e_err")
+        if not verdict:
+            rc = 2
+    if led.pop("g1_fail", None):          # G1 검출기 예외 = 수리 턴(규칙·문턱은 건드리지 않는다)
+        notes.append("KR_G1_err")
         if not verdict:
             rc = 2
 
@@ -1051,7 +1280,7 @@ def process_market(led, overlay, market, now, notes):
                 continue
             feats = calc_feats(s, idx_src, IDX_TICKER[market], idx_ma)
             for rk, rv in rules.items():
-                if rv.get("model"):      # 신경망 규칙(E)은 _detect_model_e 가 따로 처리한다
+                if rv.get("model") or rv.get("custom"):   # 신경망(E)·G1 은 전용 검출기가 따로 처리한다
                     continue
                 m = sig_mask(feats, rv["conds"], len(s["c"]))
                 for i in np.flatnonzero(m):
@@ -1093,10 +1322,32 @@ def process_market(led, overlay, market, now, notes):
                 notes.append("US_E_err")
             if led.get("p120_skip"):
                 notes.append("US_E_skip=%d" % led.pop("p120_skip"))
+        if market == "KR" and RULES.get("KR_G1"):
+            # 2026-12-09 등록 — R42 G1(KR Vh75 + KS11>MA200) 전진 Shadow. 진입·청산·슬롯은 기존 경로 그대로.
+            try:
+                n_g = _detect_g1(led, series, ref, now, notes, base_last, dth, latest)
+                if n_g:
+                    notes.append("KR_G1_sig+%d" % n_g)
+                led["g1"] = dict(last_ok_at=now.isoformat(timespec="seconds"), last_error=None,
+                                 last_detected_through=latest)
+                led.pop("g1_fail", None)
+            except Exception as exc:
+                led["g1"] = dict(led.get("g1") or {},
+                                 last_error="%s:%s" % (type(exc).__name__, str(exc)[:160]),
+                                 last_error_at=now.isoformat(timespec="seconds"))
+                led["g1_fail"] = True
+                notes.append("KR_G1_err")
         if ratio >= COVERAGE_MIN or (now.date() - date.fromisoformat(latest)).days > 3:
             led["detected_through"][market] = latest
         else:
             notes.append("%s_cov=%.2f" % (market, ratio))
+
+    # (a2) R70 3팔 동기화 — KR_G1 거래집합을 TP11·TP12·TP14 원장에 그대로 복제(멱등 · 기록 전용).
+    #      진입·청산은 바로 아래 (b) 가 각 팔의 tp 로 계산한다. 별도 신호·게시·알림은 없다.
+    if market == "KR" and G1_ARMS:
+        n_a = _g1_sync_arms(led)
+        if n_a:
+            notes.append("KR_G1_arms+%d" % n_a)
 
     # (b) 진입·청산 (확정 봉만, 멱등 재계산)
     for sg in led["signals"]:
@@ -1378,7 +1629,7 @@ def cmd_selftest(state_dir):
 
     parity = {}
     for rk, rv in RULES.items():
-        if rv.get("model"):            # 신경망 규칙(E)은 아래 p120 검사에서 따로 본다
+        if rv.get("model") or rv.get("custom"):   # 신경망(E)·G1 은 전용 검사에서 따로 본다
             continue
         mk = rv["market"]
         series = load_series(mk, overlay, now=now, lookback_days=1400)
@@ -1403,7 +1654,7 @@ def cmd_selftest(state_dir):
     causal = {}
     rng = np.random.default_rng(11)
     for rk, rv in RULES.items():
-        if rv.get("model"):            # 신경망 규칙은 점수 비트 불변성으로 따로 본다
+        if rv.get("model") or rv.get("custom"):   # 신경망·G1 은 점수/스캔 불변성으로 따로 본다
             continue
         mk = rv["market"]
         series = load_series(mk, overlay, now=now, lookback_days=700)
@@ -1427,10 +1678,13 @@ def cmd_selftest(state_dir):
         causal[rk] = dict(checked=checked, diffs=int(diffs), pass_=diffs == 0)
     res["checks"]["causality"] = causal
     res["checks"]["slots"] = _slot_selftest()
+    res["checks"]["g1"] = _g1_selftest(overlay, now)
+    res["checks"]["g1_arms"] = _g1_arms_slot_selftest()
     res["checks"]["p120"] = _p120_selftest()
     res["checks"]["p120_rank"] = _rank_selftest()
     res["pass"] = (all(v["pass_"] for v in parity.values()) and all(v["pass_"] for v in causal.values())
-                   and res["checks"]["slots"]["pass_"]
+                   and res["checks"]["slots"]["pass_"] and res["checks"]["g1"]["pass_"]
+                   and res["checks"]["g1_arms"]["pass_"]
                    and res["checks"]["p120"]["pass_"] and res["checks"]["p120_rank"]["pass_"])
     atomic_json(state_paths(state_dir)["selftest"], res)
     overlay.close()
@@ -1440,9 +1694,151 @@ def cmd_selftest(state_dir):
                                  ref_win=v["ref"]["win"], pass_=v["pass_"])
                          for k, v in parity.items()},
                  causality=causal, slots=res["checks"]["slots"], p120=res["checks"]["p120"],
+                 g1=res["checks"]["g1"], g1_arms=res["checks"]["g1_arms"],
                  p120_rank=res["checks"]["p120_rank"], pass_=res["pass"])
     print(json.dumps(brief, ensure_ascii=False, indent=1))
     return 0 if res["pass"] else 3
+
+
+def _g1_selftest(overlay, now=None):
+    """KR_G1 검사 — ① 절단 불변(미래참조 0) ② 역사 재생(진단).
+
+    R42 G1 의 원 판정(3,194건 +1.983%·승률 65.25%, 2017~2026·281종목)은 다른 유니버스·기간이라
+    여기서는 재생 수치를 진단으로만 싣고, pass 는 절단 불변과 재생 성립(신호>0)으로 본다.
+    """
+    rv = RULES["KR_G1"]
+    out = dict(rule="KR_G1", H=rv["H"], tp=rv["tp"], cost=rv["cost"],
+               min_events=G1_MIN_EVENTS, pct=G1_PCT, cap=G1_CAP)
+    series = load_series("KR", overlay, now=now, lookback_days=1400)
+    ref = load_series("REF", overlay, now=now, lookback_days=1400)
+    if not series:
+        out.update(pass_=False, error="no KR series")
+        return out
+    latest = max(s["d"][-1] for s in series.values())
+    first = min(s["d"][0] for s in series.values())
+    scan = _g1_scan(series, ref, "0000-00-00", latest, complete=None)
+    n_sig = sum(len(v) for v in scan.values())
+    out["hist"] = dict(days=len(scan), signals=n_sig, first_day=first, last_day=latest)
+
+    trades = []
+    for d, hs in scan.items():
+        for h in hs:
+            s = series.get(h["sym"])
+            if not s:
+                continue
+            pos = int(np.searchsorted(s["d"], d))
+            if pos >= len(s["d"]) or s["d"][pos] != d:
+                continue
+            trades.append((d, h["sym"], s, pos))
+
+    def _replay(rv_x):
+        rows_x = []
+        for d, sym, s, pos in trades:
+            tr = trade_at(s, pos, rv_x["H"], rv_x["tp"])
+            if tr:
+                rows_x.append(dict(sym=sym, d=d, net=tr["exit"] / tr["entry"] - 1.0 - rv_x["cost"],
+                                   hit=bool(tr["hit"]), exit_idx=int(tr["exit_idx"])))
+        return rows_x
+
+    base_rows = _replay(rv)
+    if base_rows:
+        arr = np.array([r["net"] for r in base_rows], float)
+        out["replay"] = dict(n=int(len(arr)), mean=round(float(arr.mean()), 6),
+                             win=round(float((arr > 0).mean()), 4),
+                             tp_hit=round(float(np.mean([r["hit"] for r in base_rows])), 4),
+                             median=round(float(np.median(arr)), 6))
+    else:
+        out["replay"] = dict(n=0)
+
+    # R70 3팔 — 같은 거래집합·같은 진입에서 청산 tp 만 달라졌을 때의 기계적 성질(진단 · 미래참조 0).
+    #  기대: 거래 수 동일 · 청산일이 빨라지지 않음 · TP 적중률 TP11 ≥ TP12 ≥ TP14 · 평균수익은 tp 와 함께 오름.
+    arms = {}
+    if G1_ARMS and base_rows:
+        base_by = {(r["d"], r["sym"]): r for r in base_rows}
+        for ak in G1_ARMS:
+            rs = _replay(RULES[ak])
+            nets = np.array([r["net"] for r in rs], float)
+            later = sum(1 for r in rs if (r["d"], r["sym"]) in base_by
+                        and r["exit_idx"] >= base_by[(r["d"], r["sym"])]["exit_idx"])
+            arms[ak] = dict(tp=RULES[ak]["tp"], n=int(len(rs)),
+                            mean=(round(float(nets.mean()), 6) if len(nets) else None),
+                            win=(round(float((nets > 0).mean()), 4) if len(nets) else None),
+                            tp_hit=(round(float(np.mean([r["hit"] for r in rs])), 4) if rs else None),
+                            exit_not_earlier=int(later))
+        tol = 0.002      # 0.2%p — 표본 잠음 허용(기계적 단조성만 본다)
+        ok_n = all(v["n"] == out["replay"].get("n") for v in arms.values())
+        ok_hit = all(arms[a]["tp_hit"] >= arms[b]["tp_hit"] for a, b in zip(G1_ARMS, G1_ARMS[1:]))
+        ok_exit = all(v["exit_not_earlier"] == v["n"] for v in arms.values())
+        ok_mean = (arms[G1_ARMS[0]]["mean"] >= out["replay"]["mean"] - tol
+                   and arms[G1_ARMS[-1]]["mean"] >= arms[G1_ARMS[0]]["mean"] - tol)
+        out["arms"] = dict(per_arm=arms, same_trades=bool(ok_n), tp_hit_ordered=bool(ok_hit),
+                          exit_not_earlier=bool(ok_exit), mean_ordered=bool(ok_mean),
+                          pass_=bool(ok_n and ok_hit and ok_exit and ok_mean))
+    else:
+        out["arms"] = dict(per_arm=arms, pass_=False, note="no replay trades")
+
+    days = sorted(scan)
+    if len(days) >= 3:
+        pick = [days[int(len(days) * k / 4)] for k in (1, 2, 3)]
+    else:
+        pick = days
+    diffs = []
+    for t in pick:
+        tr_series = {}
+        for sym, s in series.items():
+            i = int(np.searchsorted(s["d"], t, side="right"))
+            if i <= 0:
+                continue
+            tr_series[sym] = dict(d=s["d"][:i], o=s["o"][:i], h=s["h"][:i], l=s["l"][:i],
+                                  c=s["c"][:i], v=s["v"][:i], val=s["val"][:i], ts=s["ts"][:i])
+        tr_ref = {}
+        for k, s in (ref or {}).items():
+            i = int(np.searchsorted(s["d"], t, side="right"))
+            if i <= 0:
+                continue
+            tr_ref[k] = dict(d=s["d"][:i], o=s["o"][:i], h=s["h"][:i], l=s["l"][:i],
+                             c=s["c"][:i], v=s["v"][:i], val=s["val"][:i], ts=s["ts"][:i])
+        a = sorted(h["sym"] for h in scan.get(t, []))
+        b_scan = _g1_scan(tr_series, tr_ref, "0000-00-00", t, complete=None)
+        b = sorted(h["sym"] for h in b_scan.get(t, []))
+        if a != b:
+            diffs.append(dict(day=t, full=a[:5], truncated=b[:5]))
+    out["causal"] = dict(checked=len(pick), diffs=len(diffs), detail=diffs[:3])
+    out["pass_"] = bool(len(diffs) == 0 and n_sig > 0 and (out.get("arms") or {}).get("pass_"))
+    return out
+
+
+def _g1_arms_slot_selftest():
+    """R70 3팔의 기록 규칙 검사 — ① 부착 복제는 멱등 ② 슬롯 대표는 항상 KR_G1 ③ 팔은 기록만.
+
+    데이터 없이 구조만 본다: 같은 종목·진입일이면 KR_G1(rank 2)이 대표로 남고
+    TP11·TP12·TP14 는 dup_symbol 이 되어 계좌·포트폴리오를 바꾸지 않는다.
+    """
+    led = dict(signals=[dict(id="KR_G1|X|2026-11-02", market="KR", rule="KR_G1", symbol="X",
+                             name="X", sig_date="2026-11-02", status="closed",
+                             entry_date="2026-11-03", exit_date="2026-11-20", liq20=8.1,
+                             feat={"volx20": 3.2, "T": 2.9, "n_prior": 412}, net=0.10, slot_status=None)])
+    n1 = _g1_sync_arms(led)
+    n2 = _g1_sync_arms(led)
+    arms = [x for x in led["signals"] if x.get("arm_of")]
+    base_rec = led["signals"][0]
+    # 실제 순서대로: 팔도 진입·청산이 끝난 뒤 슬롯을 배정한다(같은 종목·진입일).
+    for x in arms:
+        x.update(status="closed", entry_date="2026-11-03", exit_date="2026-11-20",
+                 net=0.10 + (x["arm_tp"] - 0.10), slot_status=None)
+    _assign_slots(led, "KR")
+    ok_sync = (n1 == len(G1_ARMS) and n2 == 0 and len(arms) == len(G1_ARMS))
+    ok_ids = len({x["id"] for x in led["signals"]}) == len(led["signals"])
+    ok_slot = (base_rec.get("slot_status") == "filled"
+               and all(x.get("slot_status") == "dup_symbol" for x in arms))
+    ok_tp = all(abs(x["arm_tp"] - RULES[x["rule"]]["tp"]) < 1e-12 for x in arms)
+    ok_same = all((x["symbol"], x["sig_date"], x["feat"]) ==
+                  (base_rec["symbol"], base_rec["sig_date"], base_rec["feat"]) for x in arms)
+    return dict(added=n1, again=n2, n_arms=len(arms), base_slot=base_rec.get("slot_status"),
+                arm_slots=sorted({x.get("slot_status") for x in arms}),
+                sync=bool(ok_sync), ids=bool(ok_ids), slot=bool(ok_slot), tp=bool(ok_tp),
+                same_trade=bool(ok_same),
+                pass_=bool(ok_sync and ok_ids and ok_slot and ok_tp and ok_same))
 
 
 def _p120_selftest():
