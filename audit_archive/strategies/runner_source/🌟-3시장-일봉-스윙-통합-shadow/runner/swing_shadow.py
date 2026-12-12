@@ -27,6 +27,13 @@ R70 3팔 (2026-12-11 부착 · 기록 전용 · 승격 없음)
   (계좌·포트폴리오 영향 0, 실주문·발송 0). 팔 원장은 `_g1_sync_arms` 가 멱등 복제한다.
 
 미래참조 금지: 신호는 t일 종가까지, t+1 봉은 확정된 시각 이후에만 쓴다(시장별 CONFIRM 상수).
+
+P-US-PARITY-RECEIPT-02 (2026-12-12) — as-of 정직 로더/수신 게이트
+  · load_series 는 as-of(기본 now) 날짜 상한을 강제하고, overlay 봉은 fetched_at <= as-of 인 것만 채택한다
+    (수신시각 미상·as-of 이후 수신은 거부하고 검증된 base 원본을 남긴다).
+  · _bar_complete 는 확정시각 <= cutoff, overlay 는 확정 <= 수신 <= cutoff, base 는 봉인 원본만 fallback.
+  · cmd_selftest 의 parity 는 fixed(봉인 원본 창·고정 분할 → PASS/FAIL)와
+    rolling drift(현재 데이터·롤링 창 → 관측 경보) 두 잣대로 나눠 판정한다.
 """
 import argparse
 import json
@@ -121,6 +128,7 @@ MAXBAR_D = 0.25
 SLOTS = 5
 WEIGHT = 1.0 / SLOTS
 LOOKBACK_DAYS = 900
+BASE_SEALED_TS = -1.0    # base(봉인 스냅샷) 봉의 수신시각 표식 — 원본이라 실제 수신시각이 없다(ts<0)
 MATURITY_CLOSED = 25
 MATURITY_DAYS = 21
 COVERAGE_MIN = 0.90      # 신호일 확정 커버리지(유니버스 대비) — 미달이면 커서를 넘기지 않는다
@@ -217,23 +225,47 @@ def base_through(market, mx_date, now=None):
     return d.isoformat()
 
 
-def load_series(market, overlay_con, now=None, lookback_days=LOOKBACK_DAYS):
-    """기준 DB + overlay 병합 → {symbol: dict(d, o,h,l,c,v,val, ts)}. overlay 가 덮는다."""
+def load_series(market, overlay_con, now=None, lookback_days=LOOKBACK_DAYS, as_of=None, diag=None):
+    """기준 DB + overlay 병합 → {symbol: dict(d, o,h,l,c,v,val, ts)}. overlay 가 덮는다.
+
+    P-US-PARITY-RECEIPT-02 — as-of 정직 로더(읽기 전용):
+      · **as-of 날짜 상한**: `date <= as_of`(기본 now) 밖의 봉은 싣지 않는다 → 과거 재생에 미래 봉 유입 0
+      · **overlay 수신 게이트**: `fetched_at <= as_of` 인 overlay 봉만 채택한다. 수신시각 미상(ts=0)이거나
+        as-of 이후 수신(미래 개정)이면 그 행은 버리고, 같은 날짜의 **검증된 base 원본**을 남긴다
+        (거부된 overlay 가 base 를 가려 봉이 사라지는 일이 없다).
+      · base 봉의 ts = BASE_SEALED_TS(-1) — `_bar_complete` 가 '봉인 원본'으로 판별한다.
+    """
     now = now or now_kst()
-    lo = (now.date() - timedelta(days=lookback_days)).isoformat()
+    cut = as_of or now
+    cut_e = cut.timestamp()
+    hi = cut.date().isoformat()
+    lo = (cut.date() - timedelta(days=lookback_days)).isoformat()
     rows = {}
     con = _base_con()
     try:
         for sym, ds, o, h, l, c, v, val in con.execute(
                 "select symbol,date,open,high,low,close,volume,value from bars "
-                "where market=? and date>=? order by symbol,date", (market, lo)):
-            rows.setdefault(sym, {})[ds] = (o, h, l, c, v, val, 0.0)
+                "where market=? and date>=? and date<=? order by symbol,date", (market, lo, hi)):
+            rows.setdefault(sym, {})[ds] = (o, h, l, c, v, val, BASE_SEALED_TS)
     finally:
         con.close()
+    n_ok = n_late = n_unk = 0
     for sym, ds, o, h, l, c, v, val, fa in overlay_con.execute(
             "select symbol,date,open,high,low,close,volume,value,fetched_at from bars "
-            "where market=? and date>=? order by symbol,date", (market, lo)):
-        rows.setdefault(sym, {})[ds] = (o, h, l, c, v, val, _epoch(fa))
+            "where market=? and date>=? and date<=? order by symbol,date", (market, lo, hi)):
+        t = _epoch(fa)
+        if not t:
+            n_unk += 1
+            continue                                   # 수신시각 미상 → 승인 금지(base 유지)
+        if t > cut_e:
+            n_late += 1
+            continue                                   # as-of 이후 수신(미래 개정) → 거부(base 유지)
+        rows.setdefault(sym, {})[ds] = (o, h, l, c, v, val, t)
+        n_ok += 1
+    if diag is not None:
+        diag.update(as_of=cut.isoformat(timespec="seconds"), date_hi=hi, date_lo=lo,
+                    base_bars=sum(len(m) for m in rows.values()), overlay_accepted=n_ok,
+                    overlay_rejected_late=n_late, overlay_rejected_unknown=n_unk)
     out = {}
     for sym, mp in rows.items():
         ds = sorted(mp)
@@ -253,12 +285,27 @@ def _epoch(s):
 
 
 def _bar_complete(market, dstr, ts, base_last, now):
-    """봉이 확정 데이터인가 — overlay 로 확정시각 이후 받았거나, 기준 DB 의 확정 구간."""
-    if not is_confirmed(market, dstr, now):
+    """봉이 **as-of 시점에 실제로 확정·수신돼 있던** 데이터인가 — P-US-PARITY-RECEIPT-02 정직 게이트.
+
+    eligible(b, cutoff):
+      · 확정시각(confirm_time) > cutoff            → False  (아직 완성되지 않은 봉)
+      · base 봉(ts = BASE_SEALED_TS < 0)           → dstr <= base_last 일 때만 True
+                                                     (검증된 base 원본에만 fallback 허용)
+      · overlay 봉 — 수신시각 미상(ts = 0/None)     → False  (언제 받았는지 모르는 봉은 승인하지 않는다)
+                    — 확정 전 수신(ts < 확정시각)  → False  (미완성 봉을 받은 것)
+                    — as-of 이후 수신(ts > cutoff) → False  (미래 개정)
+                    — 그 외                       → True
+    """
+    now = now or now_kst()
+    ct = confirm_time(market, dstr).timestamp()
+    cut = now.timestamp()
+    if ct > cut:
         return False
-    if ts and ts >= confirm_time(market, dstr).timestamp():
-        return True
-    return base_last is not None and dstr <= base_last
+    if ts is not None and ts < 0:
+        return base_last is not None and dstr <= base_last
+    if not ts:
+        return False
+    return ct <= ts <= cut
 
 
 # ------------------------------------------------------------------ 특징
@@ -1621,35 +1668,110 @@ def maybe_verdict(led, now):
 
 
 # ------------------------------------------------------------------ 자체 검증
+# P-US-PARITY — 셀프테스트 parity 를 두 잣대로 나눈다(2026-12-12 · 규칙·문턱·비용 변경 0).
+#   fixed : 원본 P118 봉인 스냅샷(고정 창·고정 분할·base 전용) → PASS/FAIL 판정
+#   drift : 지금 데이터(overlay·롤링 창·65% 재계산) → 관측 경보(판정에 넣지 않는다)
+FIXED_PARITY = {
+    "US": dict(end="2026-11-27", as_of="2026-11-27T23:59:59+09:00", split="2025-11-10", n_days=753,
+               ref=dict(n=142, mean=0.027730842315984407, win=0.8169014084507042),
+               tol=dict(mean=5e-7, win=1e-6),
+               src="research/.p118/finalists.json US_DROPGAP H10_tp5 oos(2026-11-29) · "
+                   "2023-11-28~2026-11-27 753거래일 · 65% 분할 인덱스 489"),
+}
+PARITY_TOL = dict(n=0.02, n_abs=3, mean=0.006, win=0.02)
+
+
+def _parity_fixed(rk, rv, fin, overlay, now):
+    """① Fixed parity — 봉인 원본 창·고정 분할·base 전용 재계산 ↔ finalists.json.
+
+    US 는 원본 753거래일·고정 분할(2025-11-10)·142건을 **정확 일치**(n 동일, 평균 5e-7)로 요구한다.
+    그 밖의 규칙은 base 스냅샷(무변경 DB)의 확정 마지막 봉을 창 끝, 65% 인덱스를 고정 분할로 쓴다.
+    봉인 base 스냅샷만 읽으므로(overlay 는 as-of 수신 게이트가 전부 거부) 매일 같은 값이 나온다.
+    """
+    mk = rv["market"]
+    spec = FIXED_PARITY.get(rk)
+    if spec:
+        end, split_fix = spec["end"], spec["split"]
+        as_of = datetime.fromisoformat(spec["as_of"])
+    else:
+        _syms, mx = base_meta()
+        end = base_through(mk, mx[mk], now)
+        split_fix = None
+        as_of = datetime.combine(date.fromisoformat(end), dtime(23, 59, 59), KST)
+    diag = {}
+    ser = load_series(mk, overlay, now=now, lookback_days=1400, as_of=as_of, diag=diag)
+    ref = load_series("REF", overlay, now=now, lookback_days=1400, as_of=as_of)
+    idx_ma = idx_regime(ser if mk == "UP" else ref, IDX_TICKER[mk])
+    rows, info = _backtest(mk, ser, ref, idx_ma, rv, split=split_fix)
+    got = summarize(rows) if rows else dict(n=0)
+    days = sorted({d for s in ser.values() for d in s["d"]})
+    design = "H%d_tp%d" % (rv["H"], round(rv["tp"] * 100))
+    fk = next((k for k in fin if fin[k].get("market") == mk and fin[k].get("name") == _fin_name(rk)), None)
+    refstat = ((fin.get(fk) or {}).get("designs") or {}).get(design, {}).get("oos", {}) if fk else {}
+    ref_v = (spec["ref"] if spec else
+             dict(n=refstat.get("n"), mean=refstat.get("mean"), win=refstat.get("win_rate")))
+    tol = spec["tol"] if spec else dict(mean=PARITY_TOL["mean"], win=PARITY_TOL["win"])
+    n_tol = 0 if spec else max(PARITY_TOL["n_abs"], PARITY_TOL["n"] * (ref_v.get("n") or 0))
+    ok = bool(got.get("n") and ref_v.get("n")
+              and abs(got["n"] - ref_v["n"]) <= n_tol
+              and abs(got["mean"] - ref_v["mean"]) <= tol["mean"]
+              and abs(got["win"] - ref_v["win"]) <= tol["win"])
+    note = None
+    if spec and spec.get("n_days") and len(days) != spec["n_days"]:
+        ok, note = False, "base 스냅샷 거래일 %d≠%d(봉인 원본이 바뀌었다)" % (len(days), spec["n_days"])
+    rec = dict(design=design, window="%s~%s" % (days[0] if days else "-", end), n_days=len(days),
+               split=info["split"], n_raw=info["n_raw"],
+               got={k: got.get(k) for k in ("n", "mean", "win", "median", "ci_lo", "ci_hi",
+                                            "mean_ex_top5", "pf")},
+               ref=dict(n=ref_v.get("n"), mean=ref_v.get("mean"), win=ref_v.get("win")),
+               tol=dict(n=n_tol, mean=tol["mean"], win=tol["win"]), loader=diag,
+               src=(spec.get("src") if spec else "base 봉인 스냅샷 · 65% 인덱스 고정"),
+               pass_=ok)
+    if note:
+        rec["note"] = note
+    return rec, {"%s|%s" % (r["symbol"], r["sig_date"]) for r in rows}
+
+
+def _parity_checks(overlay, now, fin):
+    """(fixed, drift) — fixed 만 PASS/FAIL 로 판정하고 drift 는 경보로만 남긴다."""
+    fixed, drift = {}, {}
+    for rk, rv in RULES.items():
+        if rv.get("model") or rv.get("custom"):   # 신경망(E)·G1 은 전용 검사에서 따로 본다
+            continue
+        mk = rv["market"]
+        frec, fids = _parity_fixed(rk, rv, fin, overlay, now)
+        ser = load_series(mk, overlay, now=now, lookback_days=1400)
+        ref = load_series("REF", overlay, now=now, lookback_days=1400)
+        idx_ma = idx_regime(ser if mk == "UP" else ref, IDX_TICKER[mk])
+        rows, info = _backtest(mk, ser, ref, idx_ma, rv)
+        got = summarize(rows) if rows else dict(n=0)
+        dids = {"%s|%s" % (r["symbol"], r["sig_date"]) for r in rows}
+        added, removed = sorted(dids - fids), sorted(fids - dids)
+        dn = (got.get("n") or 0) - frec["got"]["n"]
+        fixed[rk] = frec
+        drift[rk] = dict(split=info["split"], n_raw=info["n_raw"],
+                         got={k: got.get(k) for k in ("n", "mean", "win")},
+                         vs_fixed=dict(n=dn, mean=(got.get("mean") or 0.0) - (frec["got"]["mean"] or 0.0),
+                                       added=len(added), removed=len(removed),
+                                       added_sample=added[:5], removed_sample=removed[:5]),
+                         warning=bool(added or removed or dn),
+                         note="현재 overlay·롤링 창·65% 재계산 — 데이터가 늘면 OOS 경계가 움직이는 것이 정상"
+                              "(판정에 넣지 않는다)")
+    return fixed, drift
+
+
 def cmd_selftest(state_dir):
     now = now_kst()
     overlay = open_overlay(state_dir)
     fin = jload(FINALISTS, {}) or {}
     res = dict(at=now.isoformat(timespec="seconds"), checks={})
 
-    parity = {}
-    for rk, rv in RULES.items():
-        if rv.get("model") or rv.get("custom"):   # 신경망(E)·G1 은 전용 검사에서 따로 본다
-            continue
-        mk = rv["market"]
-        series = load_series(mk, overlay, now=now, lookback_days=1400)
-        ref = load_series("REF", overlay, now=now, lookback_days=1400)
-        idx_ma = idx_regime(series if mk == "UP" else ref, IDX_TICKER[mk])
-        rows, info = _backtest(mk, series, ref, idx_ma, rv)
-        fk = next((k for k in fin if fin[k].get("market") == mk and fin[k].get("name") == _fin_name(rk)), None)
-        design = "H%d_tp%d" % (rv["H"], round(rv["tp"] * 100))
-        refstat = ((fin.get(fk) or {}).get("designs") or {}).get(design, {}).get("oos", {}) if fk else {}
-        got = summarize(rows) if rows else dict(n=0)
-        ok = bool(got.get("n") and refstat.get("n")
-                  and abs(got["n"] - refstat["n"]) <= max(3, 0.02 * refstat["n"])
-                  and abs(got["mean"] - refstat["mean"]) <= 0.006
-                  and abs(got["win"] - refstat["win_rate"]) <= 0.02)
-        parity[rk] = dict(design=design, split=info["split"], n_raw=info["n_raw"],
-                          got={k: got.get(k) for k in ("n", "mean", "win", "median", "ci_lo", "ci_hi",
-                                                       "mean_ex_top5", "pf")},
-                          ref=dict(n=refstat.get("n"), mean=refstat.get("mean"),
-                                   win=refstat.get("win_rate")), pass_=ok)
-    res["checks"]["parity"] = parity
+    fixed, drift = _parity_checks(overlay, now, fin)
+    par_pass = all(v["pass_"] for v in fixed.values())
+    res["checks"]["parity"] = dict(
+        basis="fixed=봉인 원본 창·고정 분할·base 전용(PASS/FAIL) | "
+              "drift=현재 데이터·롤링 창·65% 재계산(관측 경보 · 판정 제외)",
+        fixed=fixed, drift=drift, pass_=par_pass)
 
     causal = {}
     rng = np.random.default_rng(11)
@@ -1682,21 +1804,36 @@ def cmd_selftest(state_dir):
     res["checks"]["g1_arms"] = _g1_arms_slot_selftest()
     res["checks"]["p120"] = _p120_selftest()
     res["checks"]["p120_rank"] = _rank_selftest()
-    res["pass"] = (all(v["pass_"] for v in parity.values()) and all(v["pass_"] for v in causal.values())
+    res["pass"] = (par_pass and all(v["pass_"] for v in causal.values())
                    and res["checks"]["slots"]["pass_"] and res["checks"]["g1"]["pass_"]
                    and res["checks"]["g1_arms"]["pass_"]
                    and res["checks"]["p120"]["pass_"] and res["checks"]["p120_rank"]["pass_"])
     atomic_json(state_paths(state_dir)["selftest"], res)
     overlay.close()
 
-    brief = dict(parity={k: dict(n=v["got"]["n"], mean=v["got"]["mean"], ref_n=v["ref"]["n"],
-                                 ref_mean=v["ref"]["mean"], win=v["got"]["win"],
-                                 ref_win=v["ref"]["win"], pass_=v["pass_"])
-                         for k, v in parity.items()},
+    def _pct(x, d=4):
+        return (("%%.%df%%%%" % d) % (100.0 * x)) if isinstance(x, (int, float)) else "-"
+
+    fl = ["%s %s n=%s/%s mean=%s/%s win=%s/%s" % (
+              rk, "PASS" if v["pass_"] else "FAIL", v["got"]["n"], v["ref"]["n"],
+              _pct(v["got"]["mean"]), _pct(v["ref"]["mean"]),
+              _pct(v["got"]["win"], 2), _pct(v["ref"]["win"], 2))
+          for rk, v in fixed.items()]
+    dl = ["%s %s n=%s(%+d) mean=%s added=%d removed=%d split=%s" % (
+              rk, "WARN" if v["warning"] else "flat", v["got"]["n"], v["vs_fixed"]["n"],
+              _pct(v["got"]["mean"]), v["vs_fixed"]["added"], v["vs_fixed"]["removed"], v["split"])
+          for rk, v in drift.items()]
+    line_fixed = "FIXED parity  : %s | %s" % ("PASS" if par_pass else "FAIL", " | ".join(fl))
+    line_drift = "ROLLING drift : %s | %s" % ("WARN" if any(v["warning"] for v in drift.values()) else "flat",
+                                              " | ".join(dl))
+    brief = dict(parity=dict(fixed=fixed, drift=drift, pass_=par_pass,
+                             fixed_line=line_fixed, drift_line=line_drift),
                  causality=causal, slots=res["checks"]["slots"], p120=res["checks"]["p120"],
                  g1=res["checks"]["g1"], g1_arms=res["checks"]["g1_arms"],
                  p120_rank=res["checks"]["p120_rank"], pass_=res["pass"])
     print(json.dumps(brief, ensure_ascii=False, indent=1))
+    print(line_fixed)
+    print(line_drift)
     return 0 if res["pass"] else 3
 
 
@@ -1948,8 +2085,11 @@ def _fin_name(rk):
     return {"KR_M": "KR_DROPGAP_M", "KR_S": "KR_DROPGAP_S", "US": "US_DROPGAP", "UP": "UP_BREAK60"}[rk]
 
 
-def _backtest(market, series, ref, idx_ma, rv):
-    """전체 이력 → P118 과 같은 65% 분할 OOS 구간 신호 (규칙 내 종목 중복 진입 제거)."""
+def _backtest(market, series, ref, idx_ma, rv, split=None):
+    """전체 이력 → P118 과 같은 65% 분할 OOS 구간 신호 (규칙 내 종목 중복 진입 제거).
+
+    split 을 주면 그 날짜를 고정 분할로 쓴다(fixed parity). None 이면 로드된 날짜의 65% 인덱스(원본 동작).
+    """
     sigs = []
     for sym, s in series.items():
         if len(s["d"]) < 70:
@@ -1964,7 +2104,7 @@ def _backtest(market, series, ref, idx_ma, rv):
                              days=tr["days"], hit=tr["hit"],
                              net=tr["exit"] / tr["entry"] - 1.0 - rv["cost"]))
     all_days = sorted({d for sym in series for d in series[sym]["d"]})
-    split = all_days[int(len(all_days) * 0.65)] if all_days else None
+    split = split or (all_days[int(len(all_days) * 0.65)] if all_days else None)
     n_raw = len(sigs)
     if split:
         sigs = [r for r in sigs if r["sig_date"] >= split]

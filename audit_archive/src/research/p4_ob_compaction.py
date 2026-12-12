@@ -90,6 +90,32 @@ def day_bounds(day):
     return int(d0.timestamp()), int(d0.timestamp()) + 86400
 
 
+def raw_parts():
+    """`state/archive` 이력 파트(최근 우선). 2026-12-12 원자료 보존·분할 이후 필요하다."""
+    try:
+        if os.path.join(WS, "research") not in sys.path:
+            sys.path.insert(0, os.path.join(WS, "research"))
+        import ob_history
+        return [str(x) for x in ob_history.parts("ob")]
+    except Exception:
+        return []
+
+
+def source_for_day(day, src=SRC):
+    """그 날짜의 원자료가 **있는** 파일 — 라이브 → 최근 파트 순. 없으면 라이브."""
+    lo, hi = day_bounds(day)
+    for path in [src] + raw_parts()[:4]:
+        try:
+            c = sqlite3.connect("file:%s?mode=ro" % path, uri=True, timeout=20)
+            n = c.execute("select count(*) from ob_hf where ts>=? and ts<?", (lo, hi)).fetchone()[0]
+            c.close()
+        except Exception:
+            continue
+        if n:
+            return path
+    return src
+
+
 def load_day(conn_src, day):
     lo, hi = day_bounds(day)
     rows = conn_src.execute(
@@ -190,9 +216,16 @@ def build(days, out=OUT, src=SRC, quiet=False, cand=None, micro=None, min_tv5=No
     t0 = time.time()
     min_tv5 = MIN_TV5 if min_tv5 is None else float(min_tv5)
     conn = db(out)
-    cs = sqlite3.connect("file:%s?mode=ro" % src, uri=True)
-    stats = dict(days=[], buckets=0, events=0, src_rows=0)
+    cs, cur_src = None, None
+    stats = dict(days=[], buckets=0, events=0, src_rows=0, sources={})
     for day in days:
+        sday = source_for_day(day, src)          # 라이브에 없으면 아카이브 파트에서 읽는다
+        if sday != cur_src:
+            if cs is not None:
+                cs.close()
+            cs = sqlite3.connect("file:%s?mode=ro" % sday, uri=True)
+            cur_src = sday
+        stats["sources"][day] = os.path.basename(sday)
         rows, lo, hi = load_day(cs, day)
         agg = aggregate(rows, lo)
         r5, r1, tv, buy = market_context(day, cand, micro)
@@ -245,7 +278,8 @@ def build(days, out=OUT, src=SRC, quiet=False, cand=None, micro=None, min_tv5=No
         if not quiet:
             print("[%s] %s buckets=%d events=%d src_rows=%d" % (time.strftime("%H:%M:%S"), day,
                                                                 len(recs), len(events), len(rows)))
-    cs.close()
+    if cs is not None:
+        cs.close()
     conn.commit()
     conn.execute("pragma wal_checkpoint(TRUNCATE)")
     size = os.path.getsize(out)
@@ -263,10 +297,17 @@ def build(days, out=OUT, src=SRC, quiet=False, cand=None, micro=None, min_tv5=No
 def due_days(src=SRC, out=OUT, max_days=3, min_age_hours=26):
     """원본에 있고 아직 압축되지 않은 **완결된** KST 날짜를 고른다(오늘 제외)."""
     import datetime as dt
-    s = sqlite3.connect("file:%s?mode=ro" % src, uri=True)
-    raw_days = [r[0] for r in s.execute(
-        "select distinct date(ts,'unixepoch','+9 hours') d from ob_hf order by d")]
-    s.close()
+    # 2026-12-12: 라이브 + 아카이브 파트를 모두 본다 — 분할로 라이브에서 빠진 날도 압축 대상이다.
+    raw = set()
+    for path in [src] + raw_parts():
+        try:
+            s = sqlite3.connect("file:%s?mode=ro" % path, uri=True)
+            raw |= {r[0] for r in s.execute(
+                "select distinct date(ts,'unixepoch','+9 hours') d from ob_hf")}
+            s.close()
+        except Exception:
+            continue
+    raw_days = sorted(raw)
     done = set()
     if os.path.exists(out):
         c = sqlite3.connect("file:%s?mode=ro" % out, uri=True)

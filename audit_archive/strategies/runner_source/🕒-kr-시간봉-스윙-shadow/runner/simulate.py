@@ -21,6 +21,7 @@ import kr_1h_swing_shadow as M
 
 KST = M.KST
 BASE = 9800.0          # 평시 종가(±2% 레인지) — 신호봉과 함께 24봉 레인지 21.4%+ 를 만든다
+IDX_BASE = 2500.0      # 합성 지수(^KS11) 평시 값 — 마지막 봉에서만 급락시켜 idx_r24 를 만든다
 SPIKE = dict(o=10000.0, h=12420.0, l=10010.0, c=12400.0, v=9000.0)   # 몸통 +24% (<25%), 고점 −0.16%
 
 
@@ -51,6 +52,43 @@ def synth(last_dt, nbars=180, spike=SPIKE):
     return rows
 
 
+def synth_index(last_dt, nbars=180, dip=None):
+    """`synth` 와 같은 시각 슬롯의 합성 지수(^KS11) 봉 — 마지막 봉만 dip 만큼 급락.
+
+    idx_r24 는 봉 시각 as-of 정렬 뒤 **배열 24칸 전** 값과 비교하므로(같은 슬롯 6봉/일),
+    24칸 전 = 4거래일 전 09:00 봉 = IDX_BASE 가 되어 idx_r24 = dip 이 된다.
+    """
+    slots, d = [], last_dt
+    while len(slots) < nbars:
+        if d.weekday() < 5 and 9 <= d.hour <= 14:
+            slots.append(d)
+        d = _prev_slot(d)
+    slots.reverse()
+    rows = []
+    for i, dt in enumerate(slots):
+        c = IDX_BASE * (1.0 + dip) if (dip is not None and i == len(slots) - 1) else IDX_BASE
+        rows.append((int(dt.timestamp()), c, c * 1.001, c * 0.999, c, 1e6, c * 1e6))
+    return rows
+
+
+def sim_sig_bar():
+    """기준 DB 마지막 봉 **다음 거래일 09:00**(KST) — DB 가 자라도 모의 신호봉이 커서 뒤에 남는다.
+
+    2026-12-13 이전 고정일(11-30)로 만들었을 때는 DB 가 12-11 까지 자라자 커서가 모의 봉을
+    지나쳐 신호가 0건이 되었다(기존 코드로도 재현). 그래서 날짜를 DB 에서 계산한다.
+    """
+    con = M.base_con()
+    try:
+        last = con.execute("select max(ts) from bars where market=? and interval='1h'",
+                           (M.MARKET,)).fetchone()[0]
+    finally:
+        con.close()
+    d = datetime.fromtimestamp(int(last), KST).date() + timedelta(days=1)
+    while d.weekday() >= 5:
+        d += timedelta(days=1)
+    return datetime(d.year, d.month, d.day, 9, 0, tzinfo=KST)
+
+
 def seed(state_dir, series_by_symbol):
     con = M.open_overlay(state_dir)
     for sym, bars in series_by_symbol.items():
@@ -79,7 +117,7 @@ def main():
         shutil.rmtree(st)
     st.mkdir(parents=True)
 
-    sig_dt = datetime(2026, 11, 30, 9, 0, tzinfo=KST)      # 월요일 09:00 — 신호봉
+    sig_dt = sim_sig_bar()                                   # 기준 DB 다음 거래일 09:00 — 신호봉
     data = {sym: synth(sig_dt) for sym in ("A.KS", "B.KS", "C.KS")}
     seed(st, data)
 
@@ -162,6 +200,31 @@ def main():
     out.append(("D 청산가 = 72h 안 마지막 봉 종가",
                 abs((sg3.get("exit_px") or 0) - last[4]) < 1e-6))
     out.append(("D 목표 미달 · 손절 없음", sg3.get("hit") is False))
+
+    # --- 5번째 규칙 KR_INDEXDIP_DEEP5 — 지수 급락 깊이에 따른 태그 경쟁(합성 · 우선순위)
+    def tag_case(name, dip):
+        stx = Path("%s_%s" % (st, name))
+        if stx.exists():
+            shutil.rmtree(stx)
+        stx.mkdir(parents=True)
+        seed(stx, {"E.KS": synth(sig_dt)})
+        con = M.open_overlay(stx)
+        M.write_rows(con, "REF", {M.IDX_TICKER: synth_index(sig_dt, dip=dip)},
+                     "2026-11-01T00:00:00+09:00")
+        con.close()
+        run_tick(stx, sig_dt.replace(hour=9, minute=40))
+        run_tick(stx, sig_dt.replace(hour=10, minute=5))
+        led = json.load(open(stx / "kr_1h_swing_shadow.json"))
+        return [s["rule"] for s in led["signals"]]
+
+    seen = tag_case("deep5", -0.06)
+    out.append(("지수 −6% 급락 + 레인지 21%↑ → DEEP5 태그(같은 봉의 RANGE·BREAK 를 이긴다)",
+                seen == ["KR_INDEXDIP_DEEP5"]))
+    seen2 = tag_case("deep4", -0.04)
+    out.append(("지수 −4%(DEEP5 문턱 −5% 미달) → RANGE 태그", seen2 == ["KR_INDEXDIP_RANGE"]))
+    out.append(("DEEP5 기대수치 문서 연결",
+                str(M.RULES["KR_INDEXDIP_DEEP5"].get("f2", "")).endswith("§10")
+                and "+3.70%" in str(M.RULES["KR_INDEXDIP_DEEP5"].get("f2_oos"))))
 
     # --- 판정 턴 문턱(사전 고정 4기준) + 정체 판정
     def vchecks():

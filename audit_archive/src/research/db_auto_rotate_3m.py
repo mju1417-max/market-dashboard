@@ -20,9 +20,17 @@
   · KR : key=`symbol`, ts=`ts_utc`(INTEGER epoch), 일자=KST, DELETE, 장중만, 매니페스트 parts
   · US : key=`symbol`, ts=`ts_utc`(INTEGER epoch), 일자=ET(세션), DELETE, extra `partial_minutes`
 
+확장(2026-12-12 정욱님 "싹다 500언더로해서 연속되게해")
+  · 호가 `upbit_ob_hf.db`(ob)·마이크로구조 `upbit_micro.db`(micro)도 같은 7단계로 분할한다.
+    스키마가 달라(`ob_hf`/`snaps`/`meta`, `micro_5m`/`micro_runs`/`micro_meta`) 규칙은
+    `research/db_rotate_parts.py` 어댑터에 있고, 이 파일이 유일한 진입점으로 위임한다:
+      --market ob|micro   → db_rotate_parts 로 위임
+      --market all        → 3시장 + ob + micro 를 모두 '다음 단계' 하나씩
+
 사용
   python3 research/db_auto_rotate_3m.py --market kr --phase all --apply
   python3 research/db_auto_rotate_3m.py --market all --phase plan          # 임계치 점검만
+  python3 research/db_auto_rotate_3m.py --market ob --phase plan           # 호가 DB 점검
   python3 research/db_auto_rotate_3m.py --selftest                        # 격리 합성 DB 자체시험
   옵션: --base DIR(격리 리허설), --keep-days N, --threshold-mib N, --force, --json
 """
@@ -40,7 +48,6 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
-
 ROOT = Path("/workspace")
 WORK_ROOT = ROOT / "research" / "db_rotate_3m"
 # SQLite 임시 b-tree 는 128MB tmpfs(/tmp)를 넘기면 'disk is full' 이 난다(p88 실측).
@@ -1293,6 +1300,21 @@ def next_phase_of(st):
     return None
 
 
+EXTRA_SERIES = ("ob", "micro")   # db_rotate_parts.py 어댑터가 담당(호가·마이크로구조)
+
+
+def _delegate_parts(codes, args, threshold=None):
+    """호가·마이크로 DB 는 공통 어댑터로 넘긴다(검증 단계·경계 동일).
+    threshold=None 이면 시리즈별 기본값(390MiB)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import db_rotate_parts as P
+    if getattr(args, "next", False):
+        return P.run_next_codes(list(codes), args.apply, args.force, args.keep_days, None, args.base)
+    if args.phase == "plan":
+        return P.plan_codes(list(codes), args.keep_days, threshold, args.base)
+    return P.run_next_codes(list(codes), args.apply, args.force, args.keep_days, None, args.base)
+
+
 def run_next(args):
     """각 시장의 '다음 단계' 하나씩만 실행하고 남은 일을 보고한다.
     셀·예약 실행 1회 상한(300초)을 넘지 않게 예약 액션이 이 모드를 반복 호출한다."""
@@ -1375,27 +1397,57 @@ def run_next(args):
                      "next": next_phase_of(st)})
         if next_phase_of(st):
             todo.append({"market": code, "next_phase": next_phase_of(st)})
+    if args.market == "all" and args.base == str(ROOT):
+        try:
+            extra = _delegate_parts(EXTRA_SERIES, args)
+            done += extra.get("done", [])
+            todo += extra.get("remaining", [])
+        except Exception as e:
+            todo.append({"series": "ob/micro", "delegate_error": "%s: %s" % (type(e).__name__, e)})
     out = {"done": done, "remaining": todo, "nothing_to_do": not todo}
     print(json.dumps(out, ensure_ascii=False, indent=1))
     return out
 
 
+def _parts_argv(a, series):
+    """db_auto_rotate_3m 의 옵션을 db_rotate_parts.main() 의 argv 로 옮긴다(진입점 하나 유지)."""
+    v = ["--series", series, "--phase", a.phase]
+    if a.apply:
+        v.append("--apply")
+    if a.force:
+        v.append("--force")
+    if a.keep_days:
+        v += ["--keep-days", str(a.keep_days)]
+    if a.threshold_mib is not None:
+        v += ["--threshold-mib", str(a.threshold_mib)]
+    v += ["--base", str(a.base)]
+    if a.next:
+        v.append("--next")
+    return v
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--market", default="all", help="up|kr|us|all")
+    ap.add_argument("--market", default="all", help="up|kr|us|ob|micro|all")
     ap.add_argument("--phase", default="plan",
                     choices=["plan", "preflight", "snapshot", "build", "verify", "verifykey",
                              "swap", "post", "all"])
     ap.add_argument("--apply", action="store_true", help="실제 교체까지 실행")
     ap.add_argument("--force", action="store_true", help="임계치 미만이어도 실행")
     ap.add_argument("--keep-days", type=int, default=None)
-    ap.add_argument("--threshold-mib", type=float, default=DEFAULT_THRESHOLD_MIB)
+    ap.add_argument("--threshold-mib", type=float, default=None, help="기본 400(3시장)·390(호가/마이크로)")
     ap.add_argument("--base", default=str(ROOT), help="격리 리허설 루트")
     ap.add_argument("--next", action="store_true", help="시장별 '다음 단계' 하나만 실행(예약 실행용)")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
     if a.selftest:
         sys.exit(selftest())
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    if a.market in EXTRA_SERIES:                      # 호가·마이크로: 어댑터가 전체 동작을 맡는다
+        import db_rotate_parts as P
+        sys.exit(P.main(_parts_argv(a, a.market)))
+    if a.threshold_mib is None:                       # 3시장 기존 기본값 유지
+        a.threshold_mib = DEFAULT_THRESHOLD_MIB
     if a.next:
         run_next(a)
         return
@@ -1411,6 +1463,11 @@ def main():
             p["over_threshold"] = p["mib"] >= a.threshold_mib
             p["needs_rotate"] = p["over_threshold"]
             rep.append(p)
+        if a.market == "all":
+            try:
+                rep += _delegate_parts(EXTRA_SERIES, a)
+            except Exception as e:
+                rep.append({"series": "ob/micro", "delegate_error": str(e)[:200]})
         print(json.dumps(rep, ensure_ascii=False, indent=1))
         return
     for c in codes:

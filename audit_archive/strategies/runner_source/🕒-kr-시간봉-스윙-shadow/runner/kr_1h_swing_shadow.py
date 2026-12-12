@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""🕒 KR 1시간봉 스윙 통합 Shadow — P119 통과 3공식 전진 관측 엔진 (비거래 · AI 호출 0).
+"""🕒 KR 1시간봉 스윙 통합 Shadow — P119 통과 3공식 + P120 A + F2 DEEP5 전진 관측 엔진 (비거래 · AI 호출 0).
 
 고정 규칙 (research/.p119/finalists.json · lib119.py 와 같은 수식 · 이 파일에서 바꾸지 않는다)
   KR_INDEXDIP_RANGE  idx_r24 <= -0.035364 & rng24 >= 0.21448          → 72h · +10% 지정가 · 비용 0.25%   [주력]
@@ -8,6 +8,9 @@
   KR_PARAB_H72       rng24  >=  0.21448  & hh24  >= -0.0046083        → 72h · +10% · 0.25%             [후보]
   KR_INDEXDIP_MLP_A  위 KR_INDEXDIP_RANGE ∩ P120 MLP알파 횡단면 상위 1%  → 72h · +10% · 0.25%       [P120 A · 전진검증]
                      (research/.p120/models/p120_kr1h_mlp_alpha.joblib · 피처 34개 ↔ lib119.compute 동일)
+  KR_INDEXDIP_DEEP5  KR_INDEXDIP_RANGE 조건 ∩ idx_r24 <= -0.05          → 72h · +10% · 0.25%       [F2 · 전진검증 · 최우선 태그]
+                     (work_kr_1h_f2/KR_1H_F2_RESULT.md §4 · §10 — 기존 5슬롯·72h 락을 공유하는 태그일 뿐,
+                      별도 계좌·추가 슬롯 없음. 같은 봉에서 RANGE 와 겹치면 rank 최소(=우선)인 DEEP5 로 남는다)
 
 특징 정의 (lib119.compute KR 1h · 봉 오프셋 = 거래시간 봉 수, float32 비교)
   rng24   = (max(high,24) - min(low,24)) / close
@@ -80,6 +83,15 @@ RULES = {
                    target="day_neutral_payoff", label=dict(H=72, TP=0.10)),
         p120="research/reports/p120_long_horizon_mlp_swing_20261129.md §7 A · §10",
         p120_oos="+3.39%/건 (CI +1.74~+4.89, 406건/74일, 승률 67.2%, 상위5일 제외 +2.23%, 5슬롯 +144% MDD −20.7%) · 규칙 단독 +1.99% 대비 +1.40%p"),
+    # 2026-12-13 F2 재검증 통과분 — KR_INDEXDIP_RANGE 의 **부분집합**(더 깊은 지수급락)에 붙이는 5번째 규칙(태그).
+    # 별도 계좌·슬롯을 만들지 않고 같은 5슬롯·종목당 1/5·비복리·72h 락을 그대로 공유한다(결과 문서 §10).
+    # 청산은 RANGE 와 동일(72h · +10% 지정가 · 무손절)이고 rank 를 가장 낮춰(최우선) 태그 경쟁에서 이긴다.
+    # 근거: work_kr_1h_f2/KR_1H_F2_RESULT.md §4(C1~C6 전부 통과) · §9(위험) · §10(부착 방식) · §7-2(전진 기대치는 A3).
+    "KR_INDEXDIP_DEEP5": dict(
+        label="KR 깊은급락+레인지", role="F2(전진검증)", H=72, tp=0.10, cost=0.0025, rank=-1,
+        conds=[("idx_r24", "<=", -0.05), ("rng24", ">=", 0.21448)],
+        f2="work_kr_1h_f2/KR_1H_F2_RESULT.md §4 · §10",
+        f2_oos="+3.70%/건 (CI +2.38~+4.77, 2,736건/71일, 승률 71.2%, 상위5일 제외 +2.54%, 5슬롯 +123.3% MDD −15.4%) · 전진 기대 +2.3%/건·승률 64%(A3) · 월 2.4일 희소"),
 }
 
 SLOTS = 5
@@ -203,6 +215,14 @@ def open_overlay(state_dir):
 
 def base_con():
     return sqlite3.connect("file:%s?mode=ro" % BASE_DB, uri=True, timeout=15)
+
+
+def _empty_overlay():
+    """overlay 없이 병합하는 빈 대역 — 동결 기준 DB 만으로 재현·검증할 때 쓴다."""
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE bars(market TEXT, symbol TEXT, ts INTEGER, open REAL, high REAL, "
+                "low REAL, close REAL, volume REAL, value REAL, fetched_at TEXT)")
+    return con
 
 
 def base_universe():
@@ -696,11 +716,17 @@ def refresh(led, overlay, now, notes, verbose=False):
 
 # ------------------------------------------------------------------ 원장
 def _rule_spec(v):
-    return dict(label=v["label"], role=v["role"], H=v["H"], tp=v["tp"], cost=v["cost"],
-                conds=[list(c) for c in v["conds"]],
-                p119=v.get("p119"), p119_oos=v.get("p119_oos"),
-                p120=v.get("p120"), p120_oos=v.get("p120_oos"),
-                model=(dict(v["model"]) if v.get("model") else None))
+    out = dict(label=v["label"], role=v["role"], H=v["H"], tp=v["tp"], cost=v["cost"],
+               conds=[list(c) for c in v["conds"]],
+               p119=v.get("p119"), p119_oos=v.get("p119_oos"),
+               p120=v.get("p120"), p120_oos=v.get("p120_oos"),
+               model=(dict(v["model"]) if v.get("model") else None))
+    if "rank" in v:
+        out["rank"] = v["rank"]
+    if v.get("f2"):
+        out["f2"] = v["f2"]
+        out["f2_oos"] = v.get("f2_oos")
+    return out
 
 
 def sync_spec(led):
@@ -771,6 +797,17 @@ def _last_complete(ts, now):
     return None
 
 
+def _rules_by_priority():
+    """규칙을 **우선순위(rank 오름차순)** 로 돌려준다 — 태그 경쟁의 순서다.
+
+    같은 종목·같은 봉이 여러 규칙에 걸리면 먼저 평가된 규칙이 신호를 가져가고,
+    나머지는 `_prior_block`(같은 종목 72h)에 걸려 원장에 남지 않는다. 즉 이 순서가
+    곧 "어떤 규칙의 태그로 남는가"이고, 포지션·슬롯·청산은 어느 쪽이든 같은 경로다.
+    DEEP5(rank −1)가 RANGE(0)보다 앞이라, 깊은 급락 봉은 DEEP5 태그가 된다.
+    """
+    return sorted(RULES.items(), key=lambda kv: (int(kv[1].get("rank", 99)), kv[0]))
+
+
 def detect(led, series, ikeys, ivals, now, notes):
     """신호 탐지 — 확정 봉만, 커서 이후만. 멱등(id 중복 금지) · 에피소드 억제."""
     cursor = int(led.get("detected_through_ts") or 0)
@@ -789,7 +826,7 @@ def detect(led, series, ikeys, ivals, now, notes):
             i_from = int(np.searchsorted(ts, cursor, side="right"))
             if i_from < len(ts):
                 f = feats(s, ikeys, ivals)
-                for rk, rv in RULES.items():
+                for rk, rv in _rules_by_priority():
                     if rv.get("model"):          # 모델 규칙(A)은 detect_model_a 가 따로 처리한다
                         continue
                     m = sig_mask(f, rv["conds"], len(ts))
@@ -1591,14 +1628,19 @@ def cmd_selftest(state_dir):
         con.close()
     t0, t1 = int(row[0]), min(int(row[1]), PARITY_LAST_TS)
     cut = int(t0 + 0.65 * (t1 - t0))
-    overlay = open_overlay(state_dir)
-    series = load_series(overlay, now, lookback_days=4000, upto=t1)
-    ikeys, ivals = load_index(overlay, now, lookback_days=4000)
-    overlay.close()
+    # 파리티는 **동결 기준 DB만**으로 본다. overlay 는 수정주가를 오늘 기준으로 다시 받은 값이라
+    # 같은 봉의 가격 기준이 달라져 OOS 창에 겹치면 ±3건 흔들린다(2026-12-13 실측: overlay 포함
+    # BREAK 130·PARAB 657 vs 기준 DB만 134·660). 수식 재현 검사는 P119 원자료로 해야 의미가 있다.
+    overlay_only = _empty_overlay()
+    series = load_series(overlay_only, now, lookback_days=4000, upto=t1)
+    ikeys, ivals = load_index(overlay_only, now, lookback_days=4000)
+    overlay_only.close()
     ref = {r["id"]: r for r in (jload(FINALISTS, {}) or {}).get("KR", [])}
     parity = {}
     for rk, rv in RULES.items():
         if rv.get("model"):          # 신경망 규칙은 아래 5) p120 검사에서 따로 검증한다
+            continue
+        if rk not in ref:            # P119 finalists 에 없는 규칙(DEEP5)은 아래 6) deep5 검사에서 따로 본다
             continue
         rows = _replay(series, ikeys, ivals, rv, cut)
         got = summarize(rows)
@@ -1655,10 +1697,13 @@ def cmd_selftest(state_dir):
     # ---- 5) P120 방안 A — 피처·모델 추론 재현 · 순위 규칙 · 점수 비트 불변성
     res["checks"]["p120"] = _p120_selftest()
     res["checks"]["p120_rank"] = _rank_selftest()
+    # ---- 6) DEEP5(F2 5번째 규칙) — RANGE 부분집합 · 더 깊은 문턱 · 최우선 태그
+    res["checks"]["deep5"] = _deep5_selftest(series_now, ikeys2, ivals2)
     res["pass_"] = (all(v["pass_"] for v in parity.values())
                     and all(v["pass_"] for v in causal.values())
                     and res["checks"]["slots"]["pass_"] and res["checks"]["filters"]["pass_"]) \
-        and res["checks"]["p120"]["pass_"] and res["checks"]["p120_rank"]["pass_"]
+        and res["checks"]["p120"]["pass_"] and res["checks"]["p120_rank"]["pass_"] \
+        and res["checks"]["deep5"]["pass_"]
     atomic_json(state_paths(state_dir)["selftest"], res)
     print(json.dumps(dict(parity={k: dict(n=v["got"]["n"], mean=v["got"]["mean"], ref_n=v["ref"]["n"],
                                           ref_mean=v["ref"]["mean"], win=v["got"]["win"],
@@ -1668,7 +1713,8 @@ def cmd_selftest(state_dir):
                           delay2={k: v["delay2_mean"] for k, v in parity.items()},
                           causality=causal, slots=res["checks"]["slots"],
                           filters=res["checks"]["filters"], p120=res["checks"]["p120"],
-                          p120_rank=res["checks"]["p120_rank"], pass_=res["pass_"]),
+                          p120_rank=res["checks"]["p120_rank"], deep5=res["checks"]["deep5"],
+                          pass_=res["pass_"]),
                      ensure_ascii=False, indent=1))
     return 0 if res["pass_"] else 3
 
@@ -1761,6 +1807,42 @@ def _p120_selftest():
                causality=caus)
     out["pass_"] = bool(n_feat >= 5 and feat_max <= 1e-6 and nan_mis == 0 and sc_max <= 1e-6
                         and caus["checked"] >= 3 and caus["diffs"] == 0)
+    return out
+
+
+def _deep5_selftest(series, ikeys, ivals, n_sym=30):
+    """KR_INDEXDIP_DEEP5(F2 5번째 규칙) — RANGE 부분집합·더 깊은 문턱·최우선 태그(네트워크 0).
+
+    · 정의: `idx_r24 <= -0.05`(문턱 그대로 · float32 비교) `&` `rng24 >= 0.21448`(RANGE 와 같은 문턱)
+    · 포함관계: 표본 종목 전 봉에서 DEEP5 마스크 == (RANGE 마스크 & `idx_r24 <= -0.05`)
+    · 우선순위: 태그 경쟁 순서 첫 규칙이 DEEP5(rank 최소) — 같은 봉에서 RANGE 를 이긴다
+    · 부분집합: DEEP5 봉이 존재하고 RANGE 봉보다 적다(별도 계좌 없이 같은 슬롯을 쓰는 근거)
+    """
+    rv, base = RULES["KR_INDEXDIP_DEEP5"], RULES["KR_INDEXDIP_RANGE"]
+    order = [rk for rk, _ in _rules_by_priority()]
+    ok_thr = bool(rv["conds"][0][0] == "idx_r24" and rv["conds"][0][1] == "<="
+                  and float(rv["conds"][0][2]) == -0.05
+                  and rv["conds"][1][0] == base["conds"][1][0] and rv["conds"][1][1] == base["conds"][1][1]
+                  and float(rv["conds"][1][2]) == float(base["conds"][1][2])
+                  and int(rv.get("rank", 99)) < min(int(RULES[k].get("rank", 99)) for k in RULES if k != "KR_INDEXDIP_DEEP5"))
+    syms = [x for x in sorted(series) if len(series[x]["ts"]) > 200]
+    rng = np.random.default_rng(23)
+    pick = [syms[i] for i in rng.permutation(len(syms))[:n_sym]] if syms else []
+    n_deep = n_base = n_bad = 0
+    for sym in pick:
+        s = series[sym]
+        f = feats(s, ikeys, ivals)
+        m_base = sig_mask(f, base["conds"], len(s["ts"]))
+        m_deep = sig_mask(f, rv["conds"], len(s["ts"]))
+        want = m_base & np.isfinite(f["idx_r24"]) & OPS["<="](f["idx_r24"], -0.05)
+        n_bad += int((m_deep != want).sum())
+        n_deep += int(m_deep.sum())
+        n_base += int(m_base.sum())
+    out = dict(conds=[list(c) for c in rv["conds"]], rank=rv.get("rank"),
+               priority_order=order, threshold_ok=ok_thr, symbols=len(pick),
+               bars_deep5=n_deep, bars_range=n_base, mask_mismatch=n_bad)
+    out["pass_"] = bool(ok_thr and pick and n_deep > 0 and n_deep < n_base and n_bad == 0
+                        and order and order[0] == "KR_INDEXDIP_DEEP5")
     return out
 
 

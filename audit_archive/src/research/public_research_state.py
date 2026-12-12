@@ -242,8 +242,9 @@ def forward_shadows():
         [("KR_M", "KR 급락갭(정밀)"), ("KR_S", "KR 급락갭(완화)"), ("US", "US 급락갭"),
          ("UP", "UP 신고가 돌파"), ("US_HGB_E", "P120 E (US 일봉 HGB)")]))
     out.append(_rules_shadow(
-        SHADOW_DIRS["kr1h"], "P119_KR_1H", "P119 / P120", "KR",
-        [("KR_INDEXDIP_RANGE", "KR 지수급락 반등"), ("KR_BREAK_VR25", "KR 신고가 돌파"),
+        SHADOW_DIRS["kr1h"], "P119_KR_1H", "P119 / P120 / F2", "KR",
+        [("KR_INDEXDIP_DEEP5", "KR 깊은급락(F2·최우선 태그)"),
+         ("KR_INDEXDIP_RANGE", "KR 지수급락 반등"), ("KR_BREAK_VR25", "KR 신고가 돌파"),
          ("KR_PARAB_H72", "KR 파라볼릭"), ("KR_INDEXDIP_MLP_A", "P120 A (KR 1h MLP∩규칙)")]))
     out.append(_p120_ae())
     return out

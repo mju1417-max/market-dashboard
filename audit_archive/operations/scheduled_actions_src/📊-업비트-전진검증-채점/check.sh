@@ -204,14 +204,18 @@ bump_streak() {
     printf '%s' "$((_s + 1))" > "$STREAK_FILE" 2>/dev/null || true
 }
 ELAPSED_TR=$(( $(date +%s 2>/dev/null || echo 0) - T0 ))
-if [ "$ELAPSED_TR" -le 30 ]; then
+if [ "$ELAPSED_TR" -le 26 ]; then
     TR_RAN=1
-    # 총 48초 안에서만 쓴다(플랫폼 회차 60초 상한 · 이 액션은 대시보드가 25초까지 쓸 수 있다).
-    #   [R58b] 수집기 끝에 붙는 감시(전역+마켓별, 실측 1~4초)가 예산 밖으로 나가지 않게 바깥 timeout 을 +9 로 늘렸다.
-    TR_BUDGET=$((48 - ELAPSED_TR))
-    if [ "$TR_BUDGET" -gt 20 ]; then TR_BUDGET=20; fi
+    # 총 55초 안에서만 쓴다(플랫폼 회차 60초 상한).
+    #   수집기 끝 감시(CG.audit + quick_coverage + commit)가 FUSE 부하 시 ~15초 걸릴 수 있으므로
+    #   경과 26초 이하 회차만 진입하고, --budget-s 는 (남은시간 - 16), 바깥 timeout 은 +16초를 준다.
+    TR_REM=$((55 - ELAPSED_TR))
+    TR_BUDGET=$((TR_REM - 16))
+    if [ "$TR_BUDGET" -lt 8 ]; then TR_BUDGET=8; fi
+    if [ "$TR_BUDGET" -gt 16 ]; then TR_BUDGET=16; fi
+    TR_OUTER=$((TR_BUDGET + 16))
     : > "$TR_ERR" 2>/dev/null || true
-    TR_SUM=$(timeout "$((TR_BUDGET + 9))" python3 "$CHECK_DIR/trades_hf_collect.py" \
+    TR_SUM=$(timeout "$TR_OUTER" python3 "$CHECK_DIR/trades_hf_collect.py" \
         --state-dir "$FT_STATE" --budget-s "$TR_BUDGET" --rate 7 --quiet 2>>"$TR_ERR")
     TR_RC=$?
     if [ -z "$TR_SUM" ]; then TR_SUM="rc=$TR_RC"; fi
@@ -237,8 +241,8 @@ if [ "$TR_RAN" -eq 1 ]; then
         "skip collector_ran trades[$TR_SUM]" >> "$FT_STATE/coverage_guard.log" 2>/dev/null || true
 elif [ -f "$CHECK_DIR/coverage_guard.py" ]; then
     ELAPSED_CG=$(( $(date +%s 2>/dev/null || echo 0) - T0 ))
-    if [ "$ELAPSED_CG" -le 42 ]; then
-        CG_SUM=$(timeout 10 python3 "$CHECK_DIR/coverage_guard.py" --state-dir "$FT_STATE" \
+    if [ "$ELAPSED_CG" -le 40 ]; then
+        CG_SUM=$(timeout 14 python3 "$CHECK_DIR/coverage_guard.py" --state-dir "$FT_STATE" \
             --window-h 6 --min-gap 3 --market-window-h 2 2>>"$TR_ERR")
         CG_RC=$?
         if [ -z "$CG_SUM" ]; then CG_SUM="rc=$CG_RC"; fi

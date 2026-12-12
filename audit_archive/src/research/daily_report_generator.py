@@ -101,7 +101,9 @@ SWING_STATE = SA_SWING / "state" / "swing_shadow.json"
 SA_KRSW = SA / "🕒-kr-시간봉-스윙-shadow"
 KRSW_STATE = SA_KRSW / "state" / "kr_1h_swing_shadow.json"
 KRSW_RULES = (("KR_INDEXDIP_RANGE", "주력"), ("KR_BREAK_VR25", "돌파"), ("KR_PARAB_H72", "파라볼릭"),
-              ("KR_INDEXDIP_MLP_A", "신경망A"))
+              ("KR_INDEXDIP_MLP_A", "신경망A"),
+              # 2026-12-13 F2 재검증 통과분 — 기존 5슬롯·72h 락을 공유하는 5번째 규칙(태그, rank 최우선)
+              ("KR_INDEXDIP_DEEP5", "깊은급락"))
 # 2026-11-30 P121: US 1시간봉 신경망(Z, 경계 후보) 전진 Shadow — 04시 보고 머리에 1줄.
 SA_US1H = SA / "🇺🇸-us-시간봉-신경망-shadow"
 US1H_STATE = SA_US1H / "state" / "us_1h_mlp_shadow.json"

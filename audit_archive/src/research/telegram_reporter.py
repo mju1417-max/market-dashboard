@@ -129,7 +129,7 @@ SEND_TIMEOUT = 5.0          # check.sh 60초 예산 안에서 끝나야 한다
 
 # 2026-11-19 3순위: 알림 Off Shadow 트랙. 장부는 계속 기록되고 대시보드에도 남지만,
 # 텔레그램 체결·청산 알림에서는 뺸다(판정이 끝난 트랙의 잠음 제거).
-SHADOW_NO_ALERT = {"UPBIT_GEN3"}
+SHADOW_NO_ALERT = {"UPBIT_GEN2", "UPBIT_GEN3", "UP_ZVOL_GATE"}
 MAX_TEXT = 3900             # 텔레네이텔그램 상한 4096자, 여유를 둔다
 
 # 시장 키 -> (state 디렉터리, 표기)

@@ -1,26 +1,30 @@
 {
- "at": "2026-12-12 03:22:29 KST",
+ "at": "2026-12-13 03:25:35 KST",
  "market": "UP",
- "status": "no_new_data",
- "checkpoint_status": "ok",
- "run_status": "no_new_data",
- "rotation_id": "ROT_451df468f75b",
- "stop_reason": "no_new_data",
+ "status": "budget_stop",
+ "checkpoint_status": "partial_checkpoint",
+ "run_status": "partial",
+ "rotation_id": "ROT_620065f9198c",
+ "stop_reason": "budget_stop",
  "eval_pending": false,
- "eval_gate": "same_dev_signature",
- "deferred_steps": [],
+ "eval_gate": "dev_hash_partial",
+ "deferred_steps": [
+  6,
+  7,
+  8
+ ],
  "stages": [
   {
    "name": "connect",
    "status": "ok",
    "budget_s": 2.0,
-   "elapsed_s": 0.07
+   "elapsed_s": 0.04
   },
   {
    "name": "preserve_baseline",
    "status": "ok",
    "budget_s": 1.0,
-   "elapsed_s": 0.01,
+   "elapsed_s": 0.0,
    "rows": 309122,
    "cached": true
   },
@@ -28,26 +32,26 @@
    "name": "ingest_confirm",
    "status": "ok",
    "budget_s": 26.0,
-   "elapsed_s": 5.27,
-   "engine_status": "no_new_data",
-   "new_rows": 270,
+   "elapsed_s": 5.19,
+   "engine_status": "budget_stop",
+   "new_rows": 304,
    "ingest_done": true,
    "resume_at": null
   },
   {
    "name": "features_eval",
-   "status": "ok",
+   "status": "partial",
    "budget_s": 26.0,
-   "elapsed_s": 11.42,
+   "elapsed_s": 18.63,
    "tested": 0,
    "passed": 0,
-   "engine_status": "no_new_data"
+   "engine_status": "budget_stop"
   },
   {
    "name": "preserve",
    "status": "ok",
    "budget_s": 3.0,
-   "elapsed_s": 1.9,
+   "elapsed_s": 3.24,
    "rows_before": 309122,
    "rows_after": 309122,
    "sample_checked": 300,
@@ -55,67 +59,51 @@
    "sample_changed": 0
   },
   {
-   "name": "store_pass_fail",
-   "status": "ok",
-   "budget_s": 1.0,
-   "elapsed_s": 0.03,
-   "run_key": "2bbf09a7278c575a"
-  },
-  {
    "name": "shadow_register",
-   "status": "ok",
-   "budget_s": 2.0,
-   "elapsed_s": 0.02,
-   "registered": 0
+   "status": "deferred",
+   "budget_s": 0.8,
+   "elapsed_s": 0.01,
+   "reason": "budget"
   },
   {
    "name": "failure_link",
-   "status": "ok",
-   "budget_s": 1.0,
-   "elapsed_s": 0.04
+   "status": "deferred",
+   "budget_s": 0.6,
+   "elapsed_s": 0.05,
+   "reason": "budget"
   },
   {
    "name": "recollection",
-   "status": "ok",
-   "budget_s": 2.0,
-   "elapsed_s": 0.01
+   "status": "deferred",
+   "budget_s": 0.8,
+   "elapsed_s": 0.0,
+   "reason": "budget"
   }
  ],
  "budget": {
   "total_s": 34.0,
   "engine_s": 26.0,
-  "used_s": 22.05,
-  "remaining_s": 11.95
+  "used_s": 35.56,
+  "remaining_s": -1.56
  },
  "engine": {
-  "status": "no_new_data",
-  "new_rows": 270,
-  "panel_total": 309716,
+  "status": "budget_stop",
+  "new_rows": 304,
+  "panel_total": 316443,
   "tested": 0,
   "passed": 0,
-  "sec": 16.69,
-  "sec_ingest": 5.27,
-  "sec_eval": 11.42,
+  "sec": 23.82,
+  "sec_ingest": 5.19,
+  "sec_eval": 18.63,
   "ingest_done": true,
-  "run_key": "2bbf09a7278c575a",
-  "eval_needed": false,
-  "eval_gate": "same_dev_signature",
-  "prior_status_of_run_key": "completed"
+  "run_key": null,
+  "eval_needed": true,
+  "eval_gate": "dev_hash_partial",
+  "prior_status_of_run_key": null
  },
  "error": null,
  "note": null,
- "resume": {
-  "from_rotation_id": "ROT_55589d982606",
-  "deferred_steps": [
-   5,
-   6,
-   7,
-   8
-  ],
-  "run_key": "2bbf09a7278c575a",
-  "source": "checkpoint",
-  "at": "2026-12-12 02:37:46"
- },
+ "resume": null,
  "production": {
   "market": null,
   "stage": null,
@@ -125,103 +113,63 @@
  },
  "checkpoint": {
   "market": "UP",
-  "rotation_id": "ROT_451df468f75b",
-  "at": "2026-12-12 03:22:29",
-  "checkpoint_status": "ok",
-  "status": "no_new_data",
-  "run_status": "no_new_data",
-  "deferred_steps": [],
-  "stop_reason": "no_new_data",
+  "rotation_id": "ROT_620065f9198c",
+  "at": "2026-12-13 03:25:34",
+  "checkpoint_status": "partial_checkpoint",
+  "status": "budget_stop",
+  "run_status": "partial",
+  "deferred_steps": [
+   6,
+   7,
+   8
+  ],
+  "stop_reason": "budget_stop",
   "eval_pending": false,
-  "eval_gate": "same_dev_signature",
-  "run_key": "2bbf09a7278c575a",
-  "input_snapshot_id": "0817e26cba69c172",
-  "data_cutoff": 1797009600,
+  "eval_gate": "dev_hash_partial",
+  "run_key": null,
+  "input_snapshot_id": null,
+  "data_cutoff": 1797095820,
   "resume_decision": {
-   "decision": "resume_checkpoint",
-   "rotation_id": "ROT_55589d982606",
-   "deferred_steps": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "at": "2026-12-12 02:37:46",
-   "same_snapshot": true
+   "decision": "no_pending",
+   "reason": "run_key_absent"
   },
-  "run_origin": "scheduled",
-  "origin_evidence": "slot_within_180s",
+  "run_origin": "test",
+  "origin_evidence": "off_slot",
   "engine": {
-   "run_key": "2bbf09a7278c575a",
-   "data_sig": "2bbf09a7278c575a",
-   "status": "no_new_data",
-   "tested": 272,
+   "run_key": null,
+   "data_sig": null,
+   "status": "budget_stop",
+   "tested": 0,
    "passed": 0,
-   "rejected": 272,
+   "rejected": 0,
    "frozen": [],
-   "baselines": {
-    "ACCEL": {
-     "n_sel": 317,
-     "per_day": 9.91,
-     "tp": 96,
-     "precision": 0.3028,
-     "mean_net": -0.3947,
-     "median_net": -3.2,
-     "win": 0.3659,
-     "n_days_sel": 32,
-     "n_days_pos": 10,
-     "n_sig": 6712
-    },
-    "ZVOL2.5": {
-     "n_sel": 316,
-     "per_day": 9.88,
-     "tp": 92,
-     "precision": 0.2911,
-     "mean_net": -0.6548,
-     "median_net": -3.2,
-     "win": 0.3133,
-     "n_days_sel": 32,
-     "n_days_pos": 5,
-     "n_sig": 4010
-    }
-   },
-   "n_dev_rows": 299126,
-   "n_dev_days": 32,
-   "base_rate": 0.1096327300201253,
+   "baselines": null,
+   "n_dev_rows": null,
+   "n_dev_days": null,
+   "base_rate": null,
    "p_threshold": null,
-   "new_rows": 270,
-   "panel_total": 309716,
-   "sec": 16.69,
-   "sec_ingest": 5.27,
-   "sec_eval": 11.42
+   "new_rows": 304,
+   "panel_total": 316443,
+   "sec": 23.82,
+   "sec_ingest": 5.19,
+   "sec_eval": 18.63
   },
-  "resumed": {
-   "from_rotation_id": "ROT_55589d982606",
-   "deferred_steps": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "run_key": "2bbf09a7278c575a",
-   "source": "checkpoint",
-   "at": "2026-12-12 02:37:46"
-  },
-  "sec": 22.02,
+  "resumed": null,
+  "sec": 35.5,
   "total_budget_s": 34.0,
-  "remaining_s": 11.97,
+  "remaining_s": -1.5,
   "stages": [
    {
     "name": "connect",
     "status": "ok",
     "budget_s": 2.0,
-    "elapsed_s": 0.07
+    "elapsed_s": 0.04
    },
    {
     "name": "preserve_baseline",
     "status": "ok",
     "budget_s": 1.0,
-    "elapsed_s": 0.01,
+    "elapsed_s": 0.0,
     "rows": 309122,
     "cached": true
    },
@@ -229,26 +177,26 @@
     "name": "ingest_confirm",
     "status": "ok",
     "budget_s": 26.0,
-    "elapsed_s": 5.27,
-    "engine_status": "no_new_data",
-    "new_rows": 270,
+    "elapsed_s": 5.19,
+    "engine_status": "budget_stop",
+    "new_rows": 304,
     "ingest_done": true,
     "resume_at": null
    },
    {
     "name": "features_eval",
-    "status": "ok",
+    "status": "partial",
     "budget_s": 26.0,
-    "elapsed_s": 11.42,
+    "elapsed_s": 18.63,
     "tested": 0,
     "passed": 0,
-    "engine_status": "no_new_data"
+    "engine_status": "budget_stop"
    },
    {
     "name": "preserve",
     "status": "ok",
     "budget_s": 3.0,
-    "elapsed_s": 1.9,
+    "elapsed_s": 3.24,
     "rows_before": 309122,
     "rows_after": 309122,
     "sample_checked": 300,
@@ -256,30 +204,25 @@
     "sample_changed": 0
    },
    {
-    "name": "store_pass_fail",
-    "status": "ok",
-    "budget_s": 1.0,
-    "elapsed_s": 0.03,
-    "run_key": "2bbf09a7278c575a"
-   },
-   {
     "name": "shadow_register",
-    "status": "ok",
-    "budget_s": 2.0,
-    "elapsed_s": 0.02,
-    "registered": 0
+    "status": "deferred",
+    "budget_s": 0.8,
+    "elapsed_s": 0.01,
+    "reason": "budget"
    },
    {
     "name": "failure_link",
-    "status": "ok",
-    "budget_s": 1.0,
-    "elapsed_s": 0.04
+    "status": "deferred",
+    "budget_s": 0.6,
+    "elapsed_s": 0.05,
+    "reason": "budget"
    },
    {
     "name": "recollection",
-    "status": "ok",
-    "budget_s": 2.0,
-    "elapsed_s": 0.01
+    "status": "deferred",
+    "budget_s": 0.8,
+    "elapsed_s": 0.0,
+    "reason": "budget"
    }
   ],
   "pending": [],

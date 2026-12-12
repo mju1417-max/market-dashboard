@@ -1,5 +1,5 @@
 #!/bin/sh
-# ⚡ 업비트 호가 고빈도 수집 — 회차 1번에 /v1/orderbook 전종목을 13초 간격 4번(≈39초 커버).
+# ⚡ 업비트 호가 고빈도 수집 — 회차 1번에 /v1/orderbook 전종목을 8초 간격 6번(≈40초 커버).
 #  · AI 호출 0: 이 스크립트는 어떤 경우에도 회차(사용량)를 열지 않는다. 정상·부분실패 모두 exit 1.
 #  · 예외 하나: **3회 연속 전멸**(15분간 스냅숏 0개)이면 exit 2로 수리 회차를 연다(무성 정지 방지).
 #  · 60초 상한: python 내부 마감 44초 + timeout 50초. 마지막 스냅숏(39초) 뒤 정리·로그는 1초 미만.
@@ -7,8 +7,10 @@
 #  · 2026-12-08 수리(A262 결함 A): 회차가 timeout 으로 잘려 stdout 이 비면 `--mark-fail` 로
 #    fail_streak 을 올린다. 종전엔 비어 있는 출력에서 streak=0 을 읽어 전멸이어도 수리가 안 열렸다.
 #  · 2026-12-08 수리(A262 결함 B): 보관 정리는 하루 1회 **별도 회차**로 뺐다(`--prune-due` → `--prune-only`).
-#    수집 회차 안에서 하던 `DELETE` 는 26초/12.6만 행(실측)이라 회차 60초에 못 들어갔고,
-#    그 회차가 timeout 으로 잘리면 정리 자체가 영영 돌지 않았다(12-05 04:03 이후 중단).
+#  · 2026-12-12 폐기(정욱님 "싹다 500언더로해서 연속되게해"): **보관 삭제를 하지 않는다.**
+#    원자료 100% 보존. 파일이 380MiB 를 넘으면 `🗄️-3시장-db-자동분할` 액션이
+#    state/archive/ 파트로 무손실 분할한다(라이브 최근 3일 유지, 500MiB 언더 보장).
+#    500MiB 에 닿으면 이 수집기가 새 스냅숏만 잠시 멈춘다(삭제 아님, 분할 후 자동 재개).
 set -u
 DIR=$(cd "$(dirname "$0")" && pwd)
 STATE="$DIR/state"
@@ -16,31 +18,13 @@ mkdir -p "$STATE" 2>/dev/null || true
 T0=$(date +%s 2>/dev/null || echo 0)
 NOWSTAMP=$(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M:%S KST' 2>/dev/null)
 
-# ── 0) 보관 정리 회차인가 (하루 1회·파일 320MiB 초과·실패 재시도 2시간 간격) ──────────
-DUE=$(timeout -k 1 5 python3 "$DIR/hf_ob_collect.py" --prune-due --state-dir "$STATE" --quiet \
-        2>>"$STATE/hf_ob.err" | head -n 1)
-if [ "${DUE:-0}" = "1" ]; then
-    # 정리 회차는 스냅숏을 안 받으므로 60초 상한을 거의 다 쓴다(실측 38.5초 — 재구축+검증).
-    OUT=$(timeout -k 2 52 python3 "$DIR/hf_ob_collect.py" --prune-only --state-dir "$STATE" \
-            --retain-days 7 --budget-s 50 --quiet 2>>"$STATE/hf_ob.err")
-    RC=$?
-    if [ -z "$OUT" ]; then
-        # 정리가 잘렸다: 시도 시각만 남기고(재시도 2시간 간격) heartbeat 에 표시한다.
-        timeout -k 1 4 python3 "$DIR/hf_ob_collect.py" --mark-fail --fail-reason prune_timeout \
-            --state-dir "$STATE" --quiet >/dev/null 2>&1 || true
-        LB="prune-timeout"
-    else
-        LB="prune-rc=$RC $OUT"
-    fi
-    NOW=$(date +%s 2>/dev/null || echo 0)
-    printf '%s\tprune\t%ss\t%s\n' "$NOWSTAMP" "$(( NOW - ${T0:-$NOW} ))" "$LB" \
-        >> "$STATE/check_heartbeat.log" 2>/dev/null || true
-    exit 1                      # 정리 회차는 스냅숏이 없는 게 정상 — 사용량을 열지 않는다
-fi
+# ── 0) 보관 정리 회차 없음(삭제 금지) ────────────────────────────────────────
+#   종전에는 여기서 `--prune-due` → `--prune-only` 로 7일 경과분을 지웠다.
+#   2026-12-12 부터 원자료를 지우지 않는다(분할로 500MiB 미만 유지). 분할은 별도 액션이 한다.
 
 # ── 1) 수집 회차 ─────────────────────────────────────────────────────────────
 OUT=$(timeout -k 2 50 python3 "$DIR/hf_ob_collect.py" \
-        --state-dir "$STATE" --budget-s 44 --spacing 13 --snapshots 4 --quiet \
+        --state-dir "$STATE" --budget-s 44 --spacing 8 --snapshots 6 --quiet \
         2>>"$STATE/hf_ob.err")
 RC=$?
 NOW=$(date +%s 2>/dev/null || echo 0)
@@ -75,6 +59,9 @@ fi
 HB_STATE=quiet
 if [ "$EXIT" -eq 2 ]; then HB_STATE="rc=2"; fi
 LB_STATE="ok"
+case "$OUT" in
+    *'"stop"'*) LB_STATE="stopped-500mib(분할 대기)"; HB_STATE="stopped" ;;
+esac
 if [ "$RC" -ne 0 ]; then
     # 데이터·요약이 남았으면 실패가 아니라 "늦게 끝남"(timeout 이 종료코드만 바꾼 경우).
     if [ "${RUNOK:-false}" = "true" ]; then LB_STATE="late(rc=$RC)"; else LB_STATE="fail"; fi
