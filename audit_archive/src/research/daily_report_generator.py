@@ -3981,8 +3981,16 @@ def kr_1h_swing_shadow_block(ctx):
     port = st.get("portfolio") if isinstance(st.get("portfolio"), dict) else {}
     tier = st.get("tier") if isinstance(st.get("tier"), str) else "전진검증 중 · 비거래"
     bits = []
+    ep_rules = []
     for rk, short in KRSW_RULES:
         r = rules.get(rk) or {}
+        # 정의가 바뀐 규칙(RANGE·DEEP5, 2026-12-13 H1 필터)은 **적용 이후 표본**(`epoch`)으로 그리고,
+        # 적용 전 누적은 `legacy` 로 뒤에 함께 적는다(규칙 판정은 epoch 쪽만 본다).
+        ep = r.get("epoch") if isinstance(r.get("epoch"), dict) else None
+        if ep is not None:
+            ep_rules.append((short, r))
+            r = ep
+            short = short + "(H1)"
         nc = r.get("n_closed") or 0
         no = r.get("n_open") or 0
         if not nc and not no:
@@ -3995,6 +4003,16 @@ def kr_1h_swing_shadow_block(ctx):
             short, n(nc), ("+보유%d" % no if no else ""), f(100 * (r.get("mean") or 0)),
             ("승률 %s%%" % f((r.get("win") or 0) * 100, 1, sign=False)), _ci))
     tail = []
+    if ep_rules:
+        _ep_at = next((r.get("def_epoch") for _, r in ep_rules if r.get("def_epoch")), None) or "-"
+        _lg = []
+        for short, r in ep_rules:
+            lg = r.get("legacy") or {}
+            if lg.get("n_closed"):
+                _lg.append("%s 적용전 %s청산 %s%%(승률 %s%%)" % (
+                    short, n(lg.get("n_closed")), f(100 * (lg.get("mean") or 0)),
+                    f((lg.get("win") or 0) * 100, 1, sign=False)))
+        tail.append("H1 필터 `idx_ma60≤0` %s 적용%s" % (_ep_at, ("(" + " · ".join(_lg) + ")") if _lg else ""))
     if port.get("n_filled"):
         tail.append("슬롯5 %s%%(MDD %s%%, 최대동시 %s)" % (
             f(port.get("return_pct")), f(port.get("mdd_pct"), 1, sign=False),

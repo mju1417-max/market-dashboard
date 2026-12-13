@@ -334,6 +334,28 @@ P112 심층 분석에서 `p108` 신호가 **청산 틀 때문에** 적자 처리
 - 이 액션의 **세대교체 원장**은 `state/knowledge.db` 로 고정이다(예약 샌드박스에서 `state/` 밖은 읽기전용).
   경로를 바꾸면 체크포인트·홀드아웃 장부가 갈라져 같은 OOS 를 다시 보게 된다.
 - **P108 원장**은 `state/p108_engine.db` 로 분리한다(세대교체 원장과 섞지 않는다).
+- **2026-12-13 분할(500MiB 언더 연속 보관)**: `p108_engine.db` 는 최근 21일만 라이브에 두고,
+  그보다 오래된 행(`p108_samples`·`p108_trials`·`p108_candidates`·`p108_census`·`p108_rounds`)은
+  `state/p108_archive/` 파트로 **무손실 이동**된다(`research/p108_split.py`, `🗄️-3시장-db-자동분할` 이 실행).
+  종전 12일·7일 **삭제 로직은 폐기**했다. 엔진은 회차 시작에 `state/.p108_split.lock` 을 보고 분할 중이면
+  그 회차를 건너뛰며, 누적 수치는 `research/p108_history.py` 의 `*_all` 통합 뷰로 센다.
+
+## knowledge.db 500MiB 관리 (2026-12-13 분할 적용)
+
+- 원장 `state/knowledge.db` 의 93%는 `research_panel` 이고 하루 약 8.5MiB씩 컸다. 512MiB 한도에서 쓰기가
+  `disk I/O error` 로 깨지므로 400MiB 를 넘으면 분할한다. **2026-12-13 10:40 적용 완료**: 362.73 → 226.91MiB,
+  `research_panel` 11-09~11-22(381,939행)를 `state/knowledge_parts/knowledge_panel_001.db`(130.0MiB)로 옮겼다.
+  **행은 하나도 지우지 않았다**(라이브 484,821 + 파트 381,939 = 866,760 = 분할 전).
+- 읽기: `research/knowledge_parts.py` 의 `connect_ledger()`(또는 `install_panel_shadow()`)가 파트를 ATTACH 하고
+  **`research_panel` 이라는 TEMP VIEW** 를 깐다 → 기존 SELECT 문은 고치지 않고 전체 이력을 본다.
+  쓰기는 `main.research_panel` 로 명시해야 한다(뷰에 쓰면 즉시 `cannot modify ... because it is a view`).
+  엔진(`auto_researcher.py`·`generation_rotation.py`)은 `research/knowledge_split_patch.py` 로 이미 패치됐다.
+- 회차: `check.sh` 는 `state/.split_in_progress` 표식이 살아 있으면 이번 회차를 열지 않는다(잃는 행 0).
+  heartbeat 끝에 `split=mib=<현재>/512 due=<0|1> floor=<day_i> parts=<n> cov=<ok|BAD>` 를 남기고,
+  due 이거나 구간검사가 실패하면 `state/.split_due.json` 을 만든다(04시 보고·자동분할이 읽는다).
+- 분할 실행은 `🗄️-3시장-db-자동분할`(4시간 점검)이 "넘었다"고 보고할 때만 `research/knowledge_split.py apply`
+  로 한다(콜드 3~5분, 검증 실패 시 라이브 무변경). 파트는 삭제·수정 금지.
+- 직접 원장을 여는 새 스크립트는 반드시 `connect_ledger()` 를 써야 한다(그냥 sqlite3 로 열면 라이브만 보인다).
 - 운영 DB(`scheduled-actions/📈-업비트-모의투자-분석/state/upbit_1m.db`, `upbit_micro.db`)는 **mode=ro 전용**.
 - AI 턴에서 상태를 볼 때: `python3 research/p108_engine.py --state "<이 폴더>/state" --budget 1 --batch 1 --batches 1`
   는 쓰지 말고, `state/p108_status.json` 과 `state/p108_engine.db` 를 직접 읽는다.

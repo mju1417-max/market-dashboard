@@ -216,6 +216,8 @@ def _rules_shadow(path, label, lineage, market, labels):
         })
     tot_sig = sum(int((st.get(k) or {}).get("n_sig") or 0) for k, _ in labels)
     tot_closed = sum(int((st.get(k) or {}).get("n_closed") or 0) for k, _ in labels)
+    ep = {k: (st.get(k) or {}).get("def_epoch") for k, _ in labels
+          if (st.get(k) or {}).get("def_epoch")}
     cov = d.get("coverage")
     return {
         "id": label,
@@ -226,6 +228,7 @@ def _rules_shadow(path, label, lineage, market, labels):
         "n_signals": tot_sig,
         "n_closed": tot_closed,
         "rules": rules,
+        "def_epoch_rules": ep,
         "coverage": cov,
         "last_tick_at": d.get("last_tick_at"),
         "maturity_note": "청산 25건 · 21일",
@@ -243,8 +246,8 @@ def forward_shadows():
          ("UP", "UP 신고가 돌파"), ("US_HGB_E", "P120 E (US 일봉 HGB)")]))
     out.append(_rules_shadow(
         SHADOW_DIRS["kr1h"], "P119_KR_1H", "P119 / P120 / F2", "KR",
-        [("KR_INDEXDIP_DEEP5", "KR 깊은급락(F2·최우선 태그)"),
-         ("KR_INDEXDIP_RANGE", "KR 지수급락 반등"), ("KR_BREAK_VR25", "KR 신고가 돌파"),
+        [("KR_INDEXDIP_DEEP5", "KR 깊은급락(F2·최우선 태그·H1)"),
+         ("KR_INDEXDIP_RANGE", "KR 지수급락 반등(H1)"), ("KR_BREAK_VR25", "KR 신고가 돌파"),
          ("KR_PARAB_H72", "KR 파라볼릭"), ("KR_INDEXDIP_MLP_A", "P120 A (KR 1h MLP∩규칙)")]))
     out.append(_p120_ae())
     return out

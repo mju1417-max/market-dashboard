@@ -39,6 +39,12 @@
 #   P108 은 자기 원장 state/p108_engine.db 를 따로 쓴다(세대교체 원장과 섞지 않는다).
 #   운영 DB(upbit_1m.db, upbit_micro.db)는 **mode=ro** 로만 읽는다.
 #
+# P108 원장 분할(2026-12-13 정욱님 "p108·knowledge 분할도 착수해 줘")
+#   · p108_engine.db 는 최근 21일만 라이브에 두고, 그보다 오래된 행은 `🗄️-3시장-db-자동분할` 이
+#     state/p108_archive/ 파트로 **무손실 이동**한다(삭제 없음). 표별 500MiB 미만 유지.
+#   · 엔진은 회차 시작에 state/.p108_split.lock 을 보고, 있으면 이번 회차를 건너뛴다(잃는 행 0).
+#   · 종전 12일(p108_trials)·7일(p108_candidates/census) **삭제 로직은 폐기**했다.
+#
 # 종료: 항상 exit 1(quiet) — 어떤 경우에도 AI를 깨우지 않는다. 이상은 heartbeat 줄에 상태로 남긴다.
 
 CHECK_DIR=$(cd "$(dirname "$0")" && pwd)
@@ -53,6 +59,27 @@ PROBE="$WS/research/.ar_probe_$$"
 if (: > "$PROBE") 2>/dev/null; then
     rm -f "$PROBE" 2>/dev/null
     R_ACCESS="rw"
+fi
+# 2026-12-13 knowledge.db 패널 분할: 분할 스크립트가 도는 동안은 회차를 열지 않는다.
+#   (분할은 한 스냅숏을 새 파일로 다시 만들어 교체하므로, 그 사이에 들어온 쓰기는 새 파일에 없다)
+if [ -f "$STATE/.split_in_progress" ]; then
+    _sm=$(python3 - "$STATE/.split_in_progress" <<'PYSPLIT' 2>/dev/null || echo 999999
+import json, sys, time
+try:
+    at = json.load(open(sys.argv[1], encoding="utf-8")).get("at", "")
+    t = time.mktime(time.strptime(at, "%Y-%m-%d %H:%M:%S"))
+except Exception:
+    t = 0
+print(int(time.time() - t))
+PYSPLIT
+)
+    if [ "${_sm:-999999}" -lt 1800 ]; then
+        printf '%s\t%s\tstate\t분할진행중(%ss)\n' "$(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M:%S')" "${_sm:-0}" \
+            >> "$STATE/check_heartbeat.log" 2>/dev/null || true
+        exit 1
+    fi
+    # 30분 넘은 표식은 크래시 잔재 — 지우고 정상 진행
+    rm -f "$STATE/.split_in_progress" 2>/dev/null || true
 fi
 printf '%s\n' "$LEDGER" > "$STATE/ledger_path.txt" 2>/dev/null || true
 # SQLITE_CANTOPEN(14) 재발 방지 — 임시파일을 state/ 안 디스크로 돌린다(기본 TMPDIR 이 작은 tmpfs).
@@ -603,9 +630,40 @@ if [ "$(TZ=Asia/Seoul date '+%M' 2>/dev/null)" = "00" ]; then
     tail -n 2000 "$STATE/p123_err.log" > "$STATE/p123_err.log.tmp" 2>/dev/null \
         && mv "$STATE/p123_err.log.tmp" "$STATE/p123_err.log" 2>/dev/null || true
 fi
-printf '%s\t%s\t%ss\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\torigin=%s(%s) cu=%s/%s ingest=%s\t%s\t%s\t%s\n' \
+# ── ⑤-3 knowledge.db 크기·파트 구간 감시(0원, ~0.5초) — 04시 보고·자동분할이 같은 사실을 본다.
+#   `split=mib=<현재>/<한도> due=<0|1> floor=<day_i> parts=<n> cov=<ok|BAD>`
+SPLIT_LINE=$(timeout 6 python3 - "$STATE" <<'PYSPLITMON' 2>/dev/null
+import json, os, sys
+# 파일 크기·매니페스트만 본다(stat 만 — DB 스캔하지 않는다). 회차 시간에 영향 0.
+#   전수 구간검사(coverage)는 4시간마다 도는 🗄️-3시장-db-자동분할 이 한다.
+sd = sys.argv[1]
+db = os.path.join(sd, "knowledge.db")
+pd = os.path.join(sd, "knowledge_parts")
+mib = os.path.getsize(db) / 1048576 if os.path.exists(db) else -1
+try:
+    man = json.load(open(os.path.join(pd, "manifest.json"), encoding="utf-8"))
+except Exception:
+    man = {}
+parts = man.get("parts") or []
+floor = man.get("floor_day_i")
+missing = [p.get("file") for p in parts
+           if not os.path.exists(os.path.join(pd, str(p.get("file") or "")))]
+cov = "ok" if not missing else "BAD(missing:%d)" % len(missing)
+print("split=mib=%d/512 due=%d floor=%s parts=%d cov=%s" % (
+    int(mib), 1 if mib >= 400 else 0, floor, len(parts), cov))
+PYSPLITMON
+)
+[ -z "$SPLIT_LINE" ] && SPLIT_LINE="split=err(no-output)"
+# 400MiB 도달 또는 구간 검사 실패를 파일로 남긴다(04시 보고·자동분할 액션이 읽는다).
+case "$SPLIT_LINE" in
+    *"due=1"*|*"cov=BAD"*|*"split=err"*)
+        printf '%s\n' "$SPLIT_LINE" > "$STATE/.split_due.json" 2>/dev/null || true ;;
+    *) rm -f "$STATE/.split_due.json" 2>/dev/null || true ;;
+esac
+
+printf '%s\t%s\t%ss\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\torigin=%s(%s) cu=%s/%s ingest=%s\t%s\t%s\t%s\t%s\n' \
     "$TS" "$ST" "$ELAPSED" "state" "research=$R_ACCESS" "$LINE" "$P108_LINE" "${BN_LINE:--}" "$PROD_LINE" \
-    "round=$DEC" "$ROT_NOTE" "$ORIGIN" "$OEVID" "$CATCHUP" "$CATCHUP_INFO" "$ROTATE_ROUND" "$P123_LINE" "$P119_LINE" "$STAG_LINE" >> "$LOG" 2>/dev/null || true
+    "round=$DEC" "$ROT_NOTE" "$ORIGIN" "$OEVID" "$CATCHUP" "$CATCHUP_INFO" "$ROTATE_ROUND" "$P123_LINE" "$P119_LINE" "$STAG_LINE" "$SPLIT_LINE" >> "$LOG" 2>/dev/null || true
 
 # ── ⑥ Drive VALIDATION 15분 0원 감시(새 파일 → 텔레그램 직송, AI 0원)
 _n_drv=$(date +%s 2>/dev/null || echo 0)

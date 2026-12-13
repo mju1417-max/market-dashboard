@@ -66,6 +66,12 @@ sys.path.insert(0, str(RESEARCH))
 
 import online_evaluator as OE          # noqa: E402  (표준 온라인 평가기: 선택·시뮬·설정 재사용)
 import knowledge_ledger as KL          # noqa: E402  (영구 지식 원장 스키마 재사용)
+import knowledge_parts as KP           # noqa: E402  (2026-12-13 지식 원장 패널 파트 분할)
+
+# 2026-12-13 지식 원장 패널 분할(500MiB 언더 연속 보관). 파트가 있으면 connect() 가
+# `research_panel` 이름의 TEMP VIEW 로 라이브+파트를 합친다 → 기존 SELECT 는 무수정으로 전체
+# 이력을 읽는다. 쓰기는 반드시 아래 PANEL_SRC(=라이브 테이블)로 한다(뷰 쓰기는 즉시 오류).
+PANEL_SRC = "main.research_panel"
 
 ENGINE_VERSION = "auto_researcher/1.0.0"
 PANEL_VERSION = "panel/1.0.0"
@@ -510,6 +516,9 @@ def connect(db, init=True):
         pass
     if init:
         ensure_schema(c)
+    # 2026-12-13: 파트가 있으면 `research_panel` 이름을 라이브+파트 합성뷰로 덮는다.
+    #   파트가 없으면 no-op(동작 무변경). 파트가 있는데 실패하면 조용히 넘기지 않는다.
+    KP.install_panel_shadow(c, KP.state_dir_of_conn(c))
     return c
 
 
@@ -1105,7 +1114,8 @@ def panel_rows(code, sym, A, lo, hi, dopen=None):
     return out
 
 
-INSERT_PANEL = ("insert or ignore into research_panel(market,symbol,bar_ts,day,day_i,tod,price,"
+INSERT_PANEL = ("insert or ignore into " + PANEL_SRC
+                + "(market,symbol,bar_ts,day,day_i,tod,price,"
                 + ",".join(f"f{i}" for i in range(FEAT_COLS))
                 + ",lab,net_d0,code_d0,fwd_max,panel_version,inserted_at)"
                 + " values(" + ",".join("?" * (7 + FEAT_COLS + 6)) + ")")
@@ -2299,9 +2309,19 @@ def repanel(c, code, log, gen_label=None, start="db"):
         if first is None:
             log(f"    재패널 생략: {code} 패널·아카이브가 비어 있다")
             return dict(archived=arch, deleted=0)
+        _floor = None
+        try:
+            _floor = KP.split_floor_day_i(KP.state_dir_of_conn(c) or Path("."))
+        except Exception:
+            _floor = None
+        if _floor is not None and int(first) <= int(_floor):
+            # 2026-12-13 분할 패치: 파트에 있는 날(day_i<=floor)은 라이브로 다시 적재하지 않는다.
+            #   (파트는 그 세대의 원자료로 보존되고, 읽기는 research_panel 뷰가 합친다)
+            log(f"    재패널 하한: day_i {first} → {int(_floor) + 1} (파트 보존 구간)")
+            first = int(_floor) + 1
         lo = day_start_ts(code, int(first)) - 60
         first_day = int(first)
-    n_del = c.execute("delete from research_panel where market=?", (code,)).rowcount
+    n_del = c.execute("delete from " + PANEL_SRC + " where market=?", (code,)).rowcount
     set_ckpt(c, code, "panel", lo, 0, hashlib.sha1(f"repanel|{now_s()}".encode()).hexdigest()[:16])
     prev_gen = int(meta_get(c, code, "panel_generation", 1) or 1)
     meta_set(c, code, "panel_generation", prev_gen + 1)

@@ -84,7 +84,7 @@ UP_STATE = WS / "scheduled-actions" / "📈-업비트-모의투자-분석" / "st
 BARS_DB = Path(os.environ.get("P108_BARS_DB") or (UP_STATE / "upbit_1m.db"))
 MICRO_DB = Path(os.environ.get("P108_MICRO_DB") or (UP_STATE / "upbit_micro.db"))
 
-ENGINE_VERSION = "p108/1.5.1"
+ENGINE_VERSION = "p108/1.6.0"
 FEATURE_VERSION = "feat/1m18+micro12+hf16"
 EXIT_VERSION = "exit/tp456-nostop-120m-slots3-ep"
 
@@ -318,7 +318,8 @@ def db_open(path: Path) -> sqlite3.Connection:
     path.parent.mkdir(parents=True, exist_ok=True)
     # 잠금 대기는 C 안에서 돌아 SIGALRM 핸들러가 늦게 실행된다 — 8초까지 잡으면 회차가 통째로
     # 셸 timeout 에 잘린다(2026-12-01 12:23 실측). 짧게 잡고 다음 회차가 이어받는다.
-    c = sqlite3.connect(str(path), timeout=3)
+    # uri=True: 아카이브 파트를 `file:...?mode=ro` 로 ATTACH 하기 위한 것(p108_history).
+    c = sqlite3.connect(str(path), timeout=3, uri=True)
     c.execute("pragma journal_mode=WAL")
     c.execute("pragma temp_store=MEMORY")
     c.execute("pragma synchronous=NORMAL")
@@ -1463,6 +1464,15 @@ def _run_lane_backfill(c, b, mk_all, *, stats, end_ts, days, lane_end, now=None,
         mins = dict(c.execute("select symbol, min(bar_ts) from p108_samples group by symbol").fetchall())
     except sqlite3.Error:
         mins = {}
+    # 2026-12-13 분할: 21일보다 오래된 표본은 파트로 옮겨졌다. 종목별 최초 봉을 파트에서 이어받지
+    #   않으면 backfill 이 '처음 보는 구간'으로 착각해 옛 구간을 다시 적재한다(라이브 재비대).
+    try:
+        _fl = json.loads(meta_get(c, "archive_floor", "{}") or "{}")
+        for _k, _v in (((_fl.get("p108_samples") or {}).get("min_ts_by_symbol")) or {}).items():
+            if _v and (_k not in mins or int(_v) < int(mins[_k])):
+                mins[_k] = int(_v)
+    except Exception:
+        pass
     try:
         latf = dict(c.execute("select market, floor_ts from p108_latest").fetchall())
     except sqlite3.Error:
@@ -3611,15 +3621,30 @@ def run_round(c, budget, batch, batches, rebuild_days, quiet=False, rebuild=Fals
         st["families"]["hf"] = dict(status="error", error=f"{type(exc).__name__}: {exc}")
     ph["mx_hf"] = round(time.monotonic() - _tp, 2)
     _tp = time.monotonic()
-    # ⑦ 오래된 시험 기록 정리(원장 비대 방지) — 남은 시간이 있을 때만
+    # ⑦ 오래된 시험 기록 — **삭제하지 않는다**(2026-12-13 정욱님: 원자료는 지우지 않고 500MiB 언더로
+    #    쪼개서 연속 보관). 21일보다 오래된 행은 `research/p108_split.py` 가
+    #    `state/p108_archive/` 파트로 무손실 이동한다(🗄️-3시장-db-자동분할 이 실행).
+    #    여기서는 남은 시간이 있으면 '넘길 양'만 세어 상태에 남긴다(0원, 즉시).
     if _left() > 0.7:
         try:
-            cut12 = (datetime.now(timezone(timedelta(hours=9))) - timedelta(days=12)).strftime("%Y-%m-%d %H:%M:%S")
-            cut7 = (datetime.now(timezone(timedelta(hours=9))) - timedelta(days=7)).strftime("%Y-%m-%d %H:%M:%S")
-            c.execute("delete from p108_trials where evaluated_at < ?", (cut12,))
-            c.execute("delete from p108_candidates where created_at < ?", (cut7,))
-            c.execute("delete from p108_census where created_at < ?", (cut7,))
-            c.commit()
+            cut = (datetime.now(timezone(timedelta(hours=9))) - timedelta(days=21)).strftime("%Y-%m-%d %H:%M:%S")
+            cutd = cut[:10]
+            st["cleanup"] = dict(mode="archive_delegated", keep_days=21, cutoff=cut,
+                                 trials_older=int(c.execute(
+                                     "select count(*) from p108_trials where evaluated_at < ?",
+                                     (cut,)).fetchone()[0]),
+                                 candidates_older=int(c.execute(
+                                     "select count(*) from p108_candidates where created_at < ?",
+                                     (cut,)).fetchone()[0]),
+                                 census_older=int(c.execute(
+                                     "select count(*) from p108_census where created_at < ?",
+                                     (cut,)).fetchone()[0]),
+                                 rounds_older=int(c.execute(
+                                     "select count(*) from p108_rounds where at < ?",
+                                     (cut,)).fetchone()[0]),
+                                 samples_older=int(c.execute(
+                                     "select count(*) from p108_samples where day < ?",
+                                     (cutd,)).fetchone()[0]))
         except Exception:
             pass
     ph["cleanup"] = round(time.monotonic() - _tp, 2)
@@ -3698,6 +3723,27 @@ def _final_alarm(_s, _f):
         os._exit(0)
 
 
+def _split_lock_info(state: Path) -> dict:
+    """아카이브 분할이 진행 중인지(`research/p108_split.py` 협조 잠금).
+
+    잠금 파일은 TTL(기본 900초)을 넘으면 무시한다 — 분할 프로세스가 죽어도 15분 뒤 자동 재개.
+    """
+    lk = state / ".p108_split.lock"
+    try:
+        age = time.time() - lk.stat().st_mtime
+    except OSError:
+        return {"active": False}
+    if age > 900:
+        return {"active": False, "stale_s": round(age, 1)}
+    info = {}
+    try:
+        info = json.loads(lk.read_text(encoding="utf-8"))
+    except Exception:
+        pass
+    info.update(active=True, age_s=round(age, 1))
+    return info
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--state", required=True)
@@ -3726,7 +3772,29 @@ def main(argv=None):
         pass
     state = Path(a.state)
     os.environ["P108_STATE"] = str(state)
+    # 2026-12-13: 아카이브 분할 중에는 DB 를 열지 않고 이번 회차를 건너뛴다(잃는 행 0).
+    _split = _split_lock_info(state)
+    if _split.get("active"):
+        st = dict(ok=True, engine=ENGINE_VERSION, at=now_kst(), note="split_lock",
+                  skip_reason="archive_split_running", split_lock=_split,
+                  sec=round(time.monotonic() - T0, 2))
+        _emit_line(st)
+        if a.json_out:
+            try:
+                with open(a.json_out, "w", encoding="utf-8") as f:
+                    json.dump(st, f, ensure_ascii=False, default=str, indent=1)
+            except Exception:
+                pass
+        return 0
     c = db_open(state / "p108_engine.db")
+    # 아카이브 파트를 붙여 `*_all` TEMP VIEW 를 만든다(라이브 표 이름·쓰기 경로는 그대로).
+    _arch = None
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import p108_history as _PH
+        _arch = _PH.attach_parts(c, state_dir=state, uri_ok=True)
+    except Exception as _e:
+        _arch = {"error": "%s: %s" % (type(_e).__name__, _e)}
     if a.ledger:
         os.environ["P108_LEDGER"] = a.ledger
     try:
@@ -3751,6 +3819,8 @@ def main(argv=None):
     except Exception:
         pass
     st["total_sec"] = round(time.monotonic() - T0, 2)
+    if _arch:
+        st["archive"] = _arch
     # ── 꼬리 단계도 기한을 둔다. 여기서 한 번 더 늦으면(실측: 큐 동기화 2.7초 + 원장 쓰기 3.5초)
     #    셸 timeout 에 잘려 stdout 이 비었다. 마지막 알람은 **무조건 한 줄을 내고 끝난다**.
     _LIVE["st"] = st
@@ -3767,12 +3837,34 @@ def main(argv=None):
         except Exception:
             pass
     install_deadline(c, time.monotonic() + 1.0)
+    # 누적 수치는 **라이브+파트 통합 뷰**로 센다(2026-12-13 분할). 뷰가 없으면 라이브만.
+    _tbl_t, _tbl_s = "p108_trials", "p108_samples"
+    try:
+        if c.execute("select 1 from temp.sqlite_master where type='view' and name='p108_trials_all'").fetchone():
+            _tbl_t = "p108_trials_all"
+        if c.execute("select 1 from temp.sqlite_master where type='view' and name='p108_samples_all'").fetchone():
+            _tbl_s = "p108_samples_all"
+    except Exception:
+        pass
     try:
         tot = c.execute("select count(*), coalesce(sum(verdict='promoted'),0), coalesce(sum(verdict='watch'),0)"
-                        " from p108_trials").fetchone()
-        st["lifetime"] = dict(trials=int(tot[0]), promoted=int(tot[1]), watch=int(tot[2]))
-        n_s = c.execute("select count(*) from p108_samples").fetchone()[0]
-        st["samples_total"] = int(n_s)
+                        " from %s" % _tbl_t).fetchone()
+        st["lifetime"] = dict(trials=int(tot[0]), promoted=int(tot[1]), watch=int(tot[2]),
+                              source=_tbl_t)
+        # 표본 누적 = 라이브 + 파트(매니페스트 rows 합). 통합 뷰 count 는 27만 행에서 1초 예산을
+        #   넘겨 꼬리 단계에서 잘리므로(2026-12-13 실측) 라이브 count + 파트 기재값으로 센다.
+        n_live_s = int(c.execute("select count(*) from p108_samples").fetchone()[0])
+        n_arch_s = 0
+        try:
+            _mp = state / "p108_archive" / "p108_history_manifest.json"
+            _mm = json.loads(_mp.read_text(encoding="utf-8"))
+            n_arch_s = sum(int((x.get("rows") or {}).get("p108_samples", 0))
+                           for x in (_mm.get("parts") or []))
+        except Exception:
+            n_arch_s = 0
+        st["samples_total"] = int(n_live_s) + int(n_arch_s)
+        st["samples_live"] = int(n_live_s)
+        st["samples_archived"] = int(n_arch_s)
     except Exception:
         pass
     finally:

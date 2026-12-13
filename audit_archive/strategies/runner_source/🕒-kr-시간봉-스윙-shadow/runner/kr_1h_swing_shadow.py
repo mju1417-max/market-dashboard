@@ -3,12 +3,16 @@
 """🕒 KR 1시간봉 스윙 통합 Shadow — P119 통과 3공식 + P120 A + F2 DEEP5 전진 관측 엔진 (비거래 · AI 호출 0).
 
 고정 규칙 (research/.p119/finalists.json · lib119.py 와 같은 수식 · 이 파일에서 바꾸지 않는다)
-  KR_INDEXDIP_RANGE  idx_r24 <= -0.035364 & rng24 >= 0.21448          → 72h · +10% 지정가 · 비용 0.25%   [주력]
+  KR_INDEXDIP_RANGE  idx_r24 <= -0.035364 & rng24 >= 0.21448 & idx_ma60 <= 0 → 72h · +10% · 0.25%   [주력]
+                     2026-12-13 11:14 KST 에 H1 필터(idx_ma60 <= 0 = 지수 ≤ 60일선)를 추가했다.
+                     정의 변경 시각·이전 조건은 원장 `rule_changes`·`spec.<rule>.conds` 에 남고,
+                     변경 전 신호는 `def_epoch` 없이 그대로 보존된다(stats.rules.<rule>.legacy).
   KR_BREAK_VR25      hh120  >= -0.005    & vr6_24 >= 2.5              → 72h · +10% · 0.25%             [후보]
   KR_PARAB_H72       rng24  >=  0.21448  & hh24  >= -0.0046083        → 72h · +10% · 0.25%             [후보]
   KR_INDEXDIP_MLP_A  위 KR_INDEXDIP_RANGE ∩ P120 MLP알파 횡단면 상위 1%  → 72h · +10% · 0.25%       [P120 A · 전진검증]
                      (research/.p120/models/p120_kr1h_mlp_alpha.joblib · 피처 34개 ↔ lib119.compute 동일)
   KR_INDEXDIP_DEEP5  KR_INDEXDIP_RANGE 조건 ∩ idx_r24 <= -0.05          → 72h · +10% · 0.25%       [F2 · 전진검증 · 최우선 태그]
+                     (= idx_r24 <= -0.05 & rng24 >= 0.21448 & idx_ma60 <= 0 — H1 필터를 RANGE 와 똑같이 상속)
                      (work_kr_1h_f2/KR_1H_F2_RESULT.md §4 · §10 — 기존 5슬롯·72h 락을 공유하는 태그일 뿐,
                       별도 계좌·추가 슬롯 없음. 같은 봉에서 RANGE 와 겹치면 rank 최소(=우선)인 DEEP5 로 남는다)
 
@@ -18,6 +22,7 @@
   hh120   = close / max(high,120) - 1
   vr6_24  = mean(volume,6) / mean(volume,24)
   idx_r24 = KOSPI(^KS11) 봉 종가 / 24봉 전 값 - 1     (봉 시각 기준 as-of 정렬)
+  idx_ma60 = KOSPI(^KS11) 봉 종가 / 지수 360봉(≈60거래일) 단순평균 - 1  (H1 필터 · 특성 2026-12-13 실측 확인)
 
 체결 (§10 명세)
   진입  = 신호봉 다음 봉 시가 (spec)  /  실제 관측은 판단 시각 J 의 최신가(장중일 때) — 둘 다 기록한다.
@@ -51,6 +56,13 @@ P120_MODELS = P120 / "models"
 P120_FEAT = P119_FEAT
 
 VERSION = "kr_1h_swing_shadow/v1"
+# H1 필터 — 지수(^KS11)가 60일선(360봉 단순평균) 이하인 봉에서만 급락을 산다.
+# 근거: work_kr_1h_f2b/KR_1H_F2B_RESULT.md §8-1 A안(유일한 실효안 — 태그는 부분집합이라 효과 0),
+#       2026-12-13 정욱님 승인. idx_ma60 은 feats() 가 이미 계산하므로 신규 특징 코드가 없다.
+H1_FILTER = ("idx_ma60", "<=", 0.0)
+H1_EPOCH = "2026-12-13"          # 정의 변경일(KST) — 이 날 이후 신호에 def_epoch 로 표시한다
+H1_NOTE = ("H1 필터 적용: idx_ma60 <= 0 (지수 ≤ 60일선) — "
+           "work_kr_1h_f2b KR_1H_F2B_RESULT.md §8-1 A안 · 2026-12-13 승인")
 TIER = "전진검증 중 · 비거래"
 MARKET = "KR"
 IDX_TICKER = "^KS11"
@@ -61,7 +73,9 @@ PARITY_LAST_TS = 1795755600
 RULES = {
     "KR_INDEXDIP_RANGE": dict(
         label="KR 주력 시장급락+레인지", role="주력", H=72, tp=0.10, cost=0.0025, rank=0,
-        conds=[("idx_r24", "<=", -0.035364), ("rng24", ">=", 0.21448)],
+        conds=[("idx_r24", "<=", -0.035364), ("rng24", ">=", 0.21448), H1_FILTER],
+        parity_conds=[("idx_r24", "<=", -0.035364), ("rng24", ">=", 0.21448)],
+        epoch=H1_EPOCH, epoch_note=H1_NOTE, h1=True,
         p119="research/reports/p119_intraday_swing_long_discovery_20261129.md §6.1",
         p119_oos="+2.02%/건 (CI +0.48~+3.38, 3,917건/83일, 승률 62%, 5슬롯 +80% MDD −17%)"),
     "KR_BREAK_VR25": dict(
@@ -89,7 +103,8 @@ RULES = {
     # 근거: work_kr_1h_f2/KR_1H_F2_RESULT.md §4(C1~C6 전부 통과) · §9(위험) · §10(부착 방식) · §7-2(전진 기대치는 A3).
     "KR_INDEXDIP_DEEP5": dict(
         label="KR 깊은급락+레인지", role="F2(전진검증)", H=72, tp=0.10, cost=0.0025, rank=-1,
-        conds=[("idx_r24", "<=", -0.05), ("rng24", ">=", 0.21448)],
+        conds=[("idx_r24", "<=", -0.05), ("rng24", ">=", 0.21448), H1_FILTER],
+        epoch=H1_EPOCH, epoch_note=H1_NOTE, h1=True,
         f2="work_kr_1h_f2/KR_1H_F2_RESULT.md §4 · §10",
         f2_oos="+3.70%/건 (CI +2.38~+4.77, 2,736건/71일, 승률 71.2%, 상위5일 제외 +2.54%, 5슬롯 +123.3% MDD −15.4%) · 전진 기대 +2.3%/건·승률 64%(A3) · 월 2.4일 희소"),
 }
@@ -110,6 +125,18 @@ LATE_HOURS = 3.0            # 신호봉 마감 후 이보다 늦게 판단하면
 FETCH_BATCH = 35
 FETCH_MAX_BATCHES = 3
 FETCH_BUDGET_S = 10.0
+
+# ---- 지수 봉 결측 감시(2026-12-13 수리) -------------------------------------------------
+# 위험: RANGE·DEEP5·MLP_A 는 지수(^KS11) 봉이 없거나 뒤처지면 idx_r24·idx_ma60 이
+#       NaN(또는 낡은 값)이 되어 신호가 0건이 되는데, 기존 경로는 그대로 quiet(rc=1)로
+#       지나가 "신호 없음"과 "지수 데이터 없음"이 구별되지 않았다(조용한 침묵).
+# 수리: (a) 결측/지연을 매 회차 측정해 `idx_guard`·`state/idx_health.txt`·`tick.log` 에 남기고,
+#       (b) 결측봉이 아직 살 수 있는 시간(LATE_HOURS) 안이면 **커서를 붙잡아** 지수 봉이 늦게 와도
+#           그 봉의 신호를 잃지 않게 하고(지수 봉 도착 뒤 재평가),
+#       (c) 장중 실제 결측이 연속 확인되면 rc=2(수리 턴)로 명시 경보한다.
+IDX_GUARD_RECENT_BARS = 30   # 결측을 훑는 최근 확정 종목봉 수(하루 6봉 → ≈5거래일)
+IDX_GUARD_TICKS_ALERT = 2    # 연속 2회차(15분×2 = 30분) 확인되면 수리 턴
+IDX_GUARD_HOLD_HOURS = LATE_HOURS   # 이 시간 안의 결측만 커서를 붙잡는다(그 뒤엔 소급 진입 불가)
 
 OPS = {"<=": np.less_equal, ">=": np.greater_equal, ">": np.greater, "<": np.less}
 
@@ -178,7 +205,8 @@ def state_paths(state_dir):
     s = Path(state_dir)
     return dict(dir=s, ledger=s / "kr_1h_swing_shadow.json", overlay=s / "overlay.db",
                 log=s / "tick.log", err=s / "runner.err", verdict=s / "verdict_pending.json",
-                selftest=s / "selftest.json", lock=s / "tick.lock")
+                selftest=s / "selftest.json", lock=s / "tick.lock",
+                idx_txt=s / "idx_health.txt")
 
 
 def atomic_json(path, obj):
@@ -296,6 +324,79 @@ def load_index(overlay, now, lookback_days=LOOKBACK_DAYS):
     return ks, np.array([mp[k] for k in ks], float)
 
 
+# ------------------------------------------------------------------ 지수 봉 결측 감시
+def index_health(series, ikeys, now, n_recent=IDX_GUARD_RECENT_BARS):
+    """지수(^KS11) 봉이 종목 봉과 같은 시각에 있는지 매 회차 확인한다(네트워크 0).
+
+    종목 봉 시각 집합은 **정각 봉을 2종목 이상이 본 시각**만 쓴다(꼬리 종목의
+    들쭉날쭉한 봉 때문에 없는 결측을 만들지 않는다). 판정
+      · OK      — 최근 확정 종목봉마다 지수 봉이 있다
+      · MISSING — 지수 봉이 뒤처졌거나(lag_bars>0) 최근 창에 빠진 봉이 있다
+      · EMPTY   — 종목 봉은 있는데 지수 봉이 **하나도** 없다(idx 특징 전부 NaN → 지수 규칙 0건)
+      · NO_DATA — 비교할 종목 봉이 아직 없다(첫 회차 등) — 경보 아님
+    `hold_ts` 는 커서를 붙잡을 종목봉 시각(결측 첫 봉의 **직전** 종목봉)이다. 결측봉이
+    아직 살 수 있는 시간(IDX_GUARD_HOLD_HOURS) 안일 때만 채운다 — 그 뒤엔 소급 진입이
+    불가능하므로 커서를 붙잡아 봐야 신호를 못 살리고 다른 규칙만 늦어진다.
+    """
+    h = dict(status="NO_DATA", at=now.isoformat(timespec="seconds"),
+             last_idx_ts=None, last_stock_ts=None, lag_bars=0, missing_n=0, missing=[])
+    if not series:
+        return h
+    lo = now.timestamp() - 15 * 86400
+    cnt = {}
+    for s in series.values():
+        for t in s["ts"]:
+            if t >= lo:
+                t = int(t)
+                cnt[t] = cnt.get(t, 0) + 1
+    # 정각 봉 + **2종목 이상**이 본 시각만 기준으로 삼는다(한 종목짜리 이상치 시각 배제).
+    # 실측 2026-10~12: 1h 종목봉 시각 299개 전부 정각이고 최소 커버리지 277/281종목 —
+    # 2종목 기준은 한 종목의 늦은/이상 봉으로 없는 결측을 만들지 않는다.
+    need = 2
+    stock_ts = [t for t in sorted(cnt)
+                if cnt[t] >= need and is_complete(t, now) and kst(t).minute == 0]
+    if stock_ts:
+        h["last_stock_ts"] = stock_ts[-1]
+        h["last_stock_kst"] = hhmm(stock_ts[-1])
+    if not ikeys.size:
+        h["status"] = "EMPTY" if stock_ts else "NO_DATA"
+        return h
+    last_idx = int(ikeys[-1])
+    h["last_idx_ts"] = last_idx
+    h["last_idx_kst"] = hhmm(last_idx)
+    if not stock_ts:
+        return h
+    idx_set = set(int(x) for x in ikeys)
+    recent = stock_ts[-int(max(1, n_recent)):]
+    miss = [t for t in recent if t not in idx_set]
+    lag = sum(1 for t in stock_ts if t > last_idx)
+    h["lag_bars"] = int(lag)
+    h["missing_n"] = len(miss)
+    h["missing"] = [hhmm(t) for t in miss[-6:]]
+    h["checked"] = len(recent)
+    h["status"] = "OK"
+    if miss or lag:
+        h["status"] = "MISSING"
+        first = miss[0] if miss else min(t for t in stock_ts if t > last_idx)
+        h["first_missing_kst"] = hhmm(first)
+        prev = [t for t in stock_ts if t < first]
+        fresh = (now.timestamp() - bar_close_ts(first)) <= IDX_GUARD_HOLD_HOURS * 3600
+        h["hold_ts"] = (prev[-1] if (prev and fresh) else None)
+    return h
+
+
+def _idx_tag(ih):
+    """tick.log·state 한 줄 표기."""
+    st = ih.get("status")
+    if st == "EMPTY":
+        return "idx_empty"
+    if st == "MISSING":
+        return "idx_missing(lag=%d,miss=%d%s)" % (
+            int(ih.get("lag_bars") or 0), int(ih.get("missing_n") or 0),
+            (",last_idx=%s" % ih.get("last_idx_kst")) if ih.get("last_idx_kst") else "")
+    return "idx_ok"
+
+
 # ------------------------------------------------------------------ 특징 (lib119 동일 · float32 비교)
 def rmean(a, n):
     ok = ~np.isnan(a)
@@ -410,6 +511,15 @@ def sig_mask(f, conds, n):
             return np.zeros(n, bool)
         m &= np.isfinite(col) & OPS[op](col, th)
     return m
+
+
+def epoch_tag(rv):
+    """정의 에포크 표시 — 정의가 바뀐 규칙(RANGE·DEEP5)의 신호에만 붙는다.
+
+    변경 전에 쌓인 신호는 이 필드가 없으므로, 통계·성숙 판정에서 `legacy` 로 갈린다.
+    """
+    ep = rv.get("epoch")
+    return {"def_epoch": ep} if ep else {}
 
 
 # ------------------------------------------------------------------ P120 (MLP알파) 재현
@@ -726,25 +836,60 @@ def _rule_spec(v):
     if v.get("f2"):
         out["f2"] = v["f2"]
         out["f2_oos"] = v.get("f2_oos")
+    if v.get("parity_conds"):
+        out["parity_conds"] = [list(c) for c in v["parity_conds"]]
+    if v.get("epoch"):
+        out["epoch"] = v["epoch"]
+        out["epoch_note"] = v.get("epoch_note")
     return out
 
 
+def _conds_of(x):
+    return [list(c) for c in (x or [])]
+
+
 def sync_spec(led):
-    """룰 사양을 원장에 반영한다 — 기존 항목·신호·커서는 건드리지 않고 빠진 항목만 더한다."""
+    """룰 사양을 원장에 반영한다 — 기존 항목·신호·커서는 건드리지 않고 빠진 항목만 더한다.
+
+    정의(`conds`)가 바뀌었으면 **이전 조건을 지우지 않고** `rule_changes` 에
+    (적용 시각 · 이전 조건 · 새 조건)을 1회 기록하고, 원장의 spec 만 새 정의로 맞춘다.
+    이미 기록된 신호는 손대지 않는다 — 그 신호의 `def_epoch` 가 변경 전후를 가른다.
+    """
     sp = led.get("spec")
     if not isinstance(sp, dict):
         sp = led["spec"] = {}
-    added = []
+    added, changed = [], []
     for rk, v in RULES.items():
+        new_sp = _rule_spec(v)
         if rk not in sp:
-            sp[rk] = _rule_spec(v)
+            sp[rk] = new_sp
             added.append(rk)
-        elif v.get("model") and sp[rk].get("model") != dict(v["model"]):
+            continue
+        cur = sp[rk] if isinstance(sp[rk], dict) else {}
+        if _conds_of(cur.get("conds")) != _conds_of(new_sp["conds"]):
+            hist = led.get("rule_changes")
+            if not isinstance(hist, list):
+                hist = led["rule_changes"] = []
+            if not any(h.get("rule") == rk and h.get("conds_after") == new_sp["conds"] for h in hist):
+                hist.append(dict(at=now_kst().isoformat(timespec="seconds"), rule=rk,
+                                 defined_from=v.get("epoch") or today_str(),
+                                 conds_before=_conds_of(cur.get("conds")),
+                                 conds_after=_conds_of(new_sp["conds"]),
+                                 note=v.get("epoch_note") or "정의 변경"))
+            sp[rk] = dict(cur, **new_sp)
+            changed.append(rk)
+        elif v.get("model") and cur.get("model") != dict(v["model"]):
             sp[rk]["model"] = dict(v["model"])
             sp[rk]["p120"] = v.get("p120")
             sp[rk]["p120_oos"] = v.get("p120_oos")
+        else:
+            # 신호 채점에 쓰지 않는 표기(근거 문구·에포크 표시)만 맞춘다
+            for k_ in ("label", "role", "rank", "parity_conds", "epoch", "epoch_note",
+                       "p119", "p119_oos", "p120", "p120_oos", "f2", "f2_oos"):
+                if k_ in new_sp and cur.get(k_) != new_sp[k_]:
+                    sp[rk][k_] = new_sp[k_]
     led["spec_synced_at"] = now_kst().isoformat(timespec="seconds")
-    return added
+    return added, changed
 
 
 def new_ledger(now, series=None):
@@ -808,8 +953,12 @@ def _rules_by_priority():
     return sorted(RULES.items(), key=lambda kv: (int(kv[1].get("rank", 99)), kv[0]))
 
 
-def detect(led, series, ikeys, ivals, now, notes):
-    """신호 탐지 — 확정 봉만, 커서 이후만. 멱등(id 중복 금지) · 에피소드 억제."""
+def detect(led, series, ikeys, ivals, now, notes, hold_ts=None):
+    """신호 탐지 — 확정 봉만, 커서 이후만. 멱등(id 중복 금지) · 에피소드 억제.
+
+    `hold_ts` 가 주어지면(지수 봉 결측·지연) 커서를 그 봉에서 멈춘다 — 지수 봉이 늦게
+    와도 그 봉의 지수 규칙 신호를 재평가해 잃지 않게 한다(살 수 있는 시간 안일 때만).
+    """
     cursor = int(led.get("detected_through_ts") or 0)
     known = {s["id"] for s in led["signals"]}
     latest = None
@@ -822,7 +971,12 @@ def detect(led, series, ikeys, ivals, now, notes):
             continue
         if latest is None or last_done > latest:
             latest = last_done
-        if last_done > cursor:
+        # 지수 봉 결측 구간은 아예 평가하지 않는다 — 지수 규칙이 0건이 된 상태에서
+        # 를 지수 조건이 없는 규칙(PARAB·BREAK)이 먼저 태그를 가져가면, 지수 봉이 늦게 와도
+        # 72h 락에 막혀 정작 지수 규칙 신호를 잃는다. 지수 봉이 온 뒤 그 봉을 처음부터
+        # 평가해야 우선순위(DEEP5 → RANGE → PARAB)가 제대로 동작한다.
+        stop = last_done if (hold_ts is None or int(hold_ts) >= last_done) else int(hold_ts)
+        if last_done > cursor and stop > cursor:
             i_from = int(np.searchsorted(ts, cursor, side="right"))
             if i_from < len(ts):
                 f = feats(s, ikeys, ivals)
@@ -832,7 +986,7 @@ def detect(led, series, ikeys, ivals, now, notes):
                     m = sig_mask(f, rv["conds"], len(ts))
                     for i in np.flatnonzero(m):
                         i = int(i)
-                        if ts[i] <= cursor or ts[i] > last_done:
+                        if ts[i] <= cursor or ts[i] > stop:
                             continue
                         sid = "%s|%s|%d" % (rk, sym, int(ts[i]))
                         if sid in known:
@@ -850,9 +1004,9 @@ def detect(led, series, ikeys, ivals, now, notes):
                             name=(led["names"] or {}).get(sym, ""), sig_ts=int(ts[i]),
                             sig_kst=kst(int(ts[i])).isoformat(timespec="minutes"),
                             sig_close=round(float(s["c"][i]), 4), status="pending_entry",
-                            judge_at=None,
+                            judge_at=None, **epoch_tag(rv),
                             feat={k: round(float(f[k][i]), 5) for k in
-                                  ("rng24", "hh24", "hh120", "vr6_24", "idx_r24", "liq24")
+                                  ("rng24", "hh24", "hh120", "vr6_24", "idx_r24", "idx_ma60", "liq24")
                                   if np.isfinite(f[k][i])},
                             liq24=round(float(f["liq24"][i]), 3) if np.isfinite(f["liq24"][i]) else None))
                         known.add(sid)
@@ -867,7 +1021,10 @@ def detect(led, series, ikeys, ivals, now, notes):
                                ratio=round(n_ver / nuni, 4))
         led["latest_confirmed_ts"] = latest
         if n_ver / nuni >= 0.90 or (now.timestamp() - bar_close_ts(latest)) > 2 * 86400:
-            led["detected_through_ts"] = max(cursor, latest)
+            adv = latest
+            if hold_ts is not None and int(hold_ts) < latest:
+                adv = max(cursor, int(hold_ts))      # 지수 봉 없는 구간 — 재평가할 수 있게 멈춘다
+            led["detected_through_ts"] = max(cursor, adv)
     if hits:
         notes.append("sig+%d" % hits)
     return hits
@@ -881,7 +1038,7 @@ def _session_close(dt):
     return datetime.combine(dt.date(), dtime(15, 30), KST)
 
 
-def detect_model_a(led, series, ikeys, ivals, now, notes):
+def detect_model_a(led, series, ikeys, ivals, now, notes, hold_ts=None):
     """P120 방안 A — KR_INDEXDIP_RANGE 조건 ∩ MLP알파 **봉 단위 횡단면 상위 1%**.
 
     순위는 그 봉 시각에 유효 점수가 있는 전 유니버스(기본 마스크 통과 종목) 안에서만 매긴다
@@ -895,11 +1052,16 @@ def detect_model_a(led, series, ikeys, ivals, now, notes):
     win = int(mdl.get("lookback_bars") or P120_LOOKBACK_BARS)
     # ① 아직 살 수 있는 시간이 남은 봉만 채점 대상(늦은 봉은 다른 규칙처럼 소급 진입하지 않는다)
     cand = set()
+    stop_all = None if hold_ts is None else int(hold_ts)
     for sym, s in series.items():
         ts = s["ts"]
         ld = _last_complete(ts, now)
         if ld is None or ld <= cursor:
             continue
+        if stop_all is not None:
+            ld = min(int(ld), stop_all)      # 지수 결측 구간은 채점하지 않는다(detect 와 같은 이유)
+            if ld <= cursor:
+                continue
         i0 = int(np.searchsorted(ts, cursor, side="right"))
         i1 = int(np.searchsorted(ts, ld, side="right"))
         cand.update(int(t) for t in ts[i0:i1])
@@ -962,7 +1124,7 @@ def detect_model_a(led, series, ikeys, ivals, now, notes):
         led["signals"].append(dict(
             id=sid, rule=rk, symbol=sym, name=(led["names"] or {}).get(sym, ""), sig_ts=int(t),
             sig_kst=kst(int(t)).isoformat(timespec="minutes"), sig_close=round(float(s["c"][i]), 4),
-            status="pending_entry", judge_at=None,
+            status="pending_entry", judge_at=None, **epoch_tag(rv),
             model=dict(key=mdl["key"], score=round(float(sc[k]), 6), rank_pct=round(float(rp[k]), 5),
                        n_rank=n_by_t.get(int(t), 0), pct=mdl["pct"]),
             feat={nm: round(float(Frow[idx]), 5) for nm, idx in
@@ -1268,29 +1430,18 @@ def summarize(rows, key="net"):
 def compute_stats(led, now):
     rules_out = {}
     for rk in RULES:
+        rv = RULES[rk]
         sigs = [s for s in led["signals"] if s["rule"] == rk]
-        closed = [s for s in sigs if s.get("status") == "closed"]
-        opened = [s for s in sigs if s.get("status") == "open"]
-        void = [s for s in sigs if str(s.get("status", "")).startswith("no_fill")]
-        st = summarize(closed) if closed else dict(n=0)
-        st.update(n_sig=len(sigs), n_open=len(opened), n_closed=len(closed), n_void=len(void),
-                  n_filled=len([s for s in sigs if s.get("slot_status") == "filled"
-                                and s.get("status") in ("open", "closed")]),
-                  n_skip_slot=len([s for s in sigs if s.get("slot_status") == "skipped_slot"
-                                   and s.get("status") in ("open", "closed")]),
-                  n_spec_closed=len([s for s in sigs if (s.get("spec") or {}).get("net") is not None]),
-                  void_reasons={})
-        for s in void:
-            st["void_reasons"][s["status"]] = st["void_reasons"].get(s["status"], 0) + 1
-        spec_closed = [s for s in sigs if (s.get("spec") or {}).get("net") is not None]
-        if spec_closed:
-            sb = [dict(sig_ts=s["sig_ts"], net=s["spec"]["net"], hit=s["spec"].get("hit"),
-                       days_hours=(s["spec"].get("exit_ts", 0) - s["spec"]["entry_ts"]) / 3600.0)
-                  for s in spec_closed]
-            st["spec"] = summarize(sb)
-        if closed:
-            fc = [s for s in closed if s.get("slot_status") == "filled"]
-            st["slot5"] = summarize(fc) if fc else dict(n=0)
+        st = _rule_block(sigs)
+        ep = rv.get("epoch")
+        if ep:
+            # 정의 변경 규칙 — 전체(승계)와 분리해 **변경 이후** 표본을 따로 낸다.
+            # 판정(4기준)·성숙도 이 `epoch` 쪽을 본다(`_eff`). `legacy` 는 지우지 않고 보존한다.
+            cur = [s for s in sigs if s.get("def_epoch") == ep]
+            pre = [s for s in sigs if s.get("def_epoch") != ep]
+            st["def_epoch"] = ep
+            st["epoch"] = dict(_rule_block(cur), scope="%s 이후 신호만" % ep)
+            st["legacy"] = dict(_rule_block(pre), scope="%s 이전(정의 변경 전)" % ep)
         rules_out[rk] = st
 
     filled = [s for s in led["signals"] if s.get("slot_status") == "filled" and s.get("live")
@@ -1298,7 +1449,10 @@ def compute_stats(led, now):
     port = dict(slots=SLOTS, n_filled=len(filled), n_closed=0, max_concurrent=0,
                 return_pct=0.0, mdd_pct=0.0, n_skip=len([s for s in led["signals"]
                                                          if s.get("slot_status") == "skipped_slot"]),
-                capital_model="초기자본 100 · 슬롯5 · 종목당 20% · 비복리 · 실현+보유평가")
+                capital_model="초기자본 100 · 슬롯5 · 종목당 20% · 비복리 · 실현+보유평가",
+                def_epochs={rk: v.get("def_epoch") for rk, v in rules_out.items() if v.get("def_epoch")},
+                def_epoch_note="H1 적용(2026-12-13) 전에 청산된 포지션도 이 연속 계좌에 포함된다 "
+                               "(규칙 판정은 stats.rules.<rule>.epoch 참조).")
     if filled:
         pts = sorted({int(s["live"]["entry_ts"]) for s in filled} |
                      {int(s.get("exit_ts") or s["live"]["entry_ts"]) for s in filled})
@@ -1350,6 +1504,39 @@ def compute_stats(led, now):
                 portfolio=port)
 
 
+def _rule_block(sigs):
+    """규칙 1개의 원장 요약 — compute_stats 가 전체/에포크/레거시에 같은 식으로 쓴다."""
+    closed = [s for s in sigs if s.get("status") == "closed"]
+    opened = [s for s in sigs if s.get("status") == "open"]
+    void = [s for s in sigs if str(s.get("status", "")).startswith("no_fill")]
+    st = summarize(closed) if closed else dict(n=0)
+    st.update(n_sig=len(sigs), n_open=len(opened), n_closed=len(closed), n_void=len(void),
+              n_filled=len([s for s in sigs if s.get("slot_status") == "filled"
+                            and s.get("status") in ("open", "closed")]),
+              n_skip_slot=len([s for s in sigs if s.get("slot_status") == "skipped_slot"
+                               and s.get("status") in ("open", "closed")]),
+              n_spec_closed=len([s for s in sigs if (s.get("spec") or {}).get("net") is not None]),
+              void_reasons={})
+    for s in void:
+        st["void_reasons"][s["status"]] = st["void_reasons"].get(s["status"], 0) + 1
+    spec_closed = [s for s in sigs if (s.get("spec") or {}).get("net") is not None]
+    if spec_closed:
+        sb = [dict(sig_ts=s["sig_ts"], net=s["spec"]["net"], hit=s["spec"].get("hit"),
+                   days_hours=(s["spec"].get("exit_ts", 0) - s["spec"]["entry_ts"]) / 3600.0)
+              for s in spec_closed]
+        st["spec"] = summarize(sb)
+    if closed:
+        fc = [s for s in closed if s.get("slot_status") == "filled"]
+        st["slot5"] = summarize(fc) if fc else dict(n=0)
+    return st
+
+
+def _eff(st):
+    """판정에 실제로 쓸 블록 — 정의가 바뀐 규칙은 변경 이후(`epoch`) 표본만 본다."""
+    ep = (st or {}).get("epoch")
+    return ep if isinstance(ep, dict) else (st or {})
+
+
 def _stale_days(last_ts, now):
     if not last_ts:
         return None
@@ -1367,17 +1554,24 @@ def _stale_days(last_ts, now):
 
 def maturity_state(led, rules_out, now):
     days = (now.date() - date.fromisoformat(led["created_at"][:10])).days
-    per = {rk: v.get("n_closed", 0) for rk, v in rules_out.items()}
+    # 정의가 바뀐 규칙(RANGE·DEEP5)은 **변경 이후 표본**으로만 성숙을 센다(`_eff`).
+    per = {rk: _eff(v).get("n_closed", 0) for rk, v in rules_out.items()}
     need = "청산 %d건 · %d일" % (MATURITY_CLOSED, MATURITY_DAYS)
-    ready = [rk for rk, v in rules_out.items() if v.get("n_closed", 0) >= MATURITY_CLOSED]
+    ready = [rk for rk, v in rules_out.items() if _eff(v).get("n_closed", 0) >= MATURITY_CLOSED]
     ready = [rk for rk in ready if v_ok(rules_out[rk])]
+    epoch_rules = {rk: v.get("def_epoch") for rk, v in rules_out.items() if v.get("def_epoch")}
     if days < MATURITY_DAYS or not ready:
-        return dict(state="미성숙", need=need, days=days, per_rule=per)
-    return dict(state="판정 가능", need=need, days=days, ready_rules=ready, per_rule=per)
+        return dict(state="미성숙", need=need, days=days, per_rule=per, def_epoch_rules=epoch_rules)
+    return dict(state="판정 가능", need=need, days=days, ready_rules=ready, per_rule=per,
+                def_epoch_rules=epoch_rules)
 
 
 def v_ok(st):
-    """사전 고정 4기준(비용차감 평균>0 · 일블록 CI 하한>0 · 상위5일 제외>0 · 슬롯5>0)."""
+    """사전 고정 4기준(비용차감 평균>0 · 일블록 CI 하한>0 · 상위5일 제외>0 · 슬롯5>0).
+
+    정의가 바뀐 규칙은 변경 이후(`epoch`) 표본으로만 판정한다.
+    """
+    st = _eff(st)
     if not st or not st.get("n"):
         return False
     slot = (st.get("slot5") or {})
@@ -1392,14 +1586,14 @@ def maybe_verdict(led, now):
     marker = led.setdefault("verdict_marker", {})
     fired = []
     for rk in mat.get("ready_rules") or []:
-        n = (led["stats"]["rules"].get(rk) or {}).get("n_closed", 0)
+        n = _eff(led["stats"]["rules"].get(rk)).get("n_closed", 0)
         prev = marker.get(rk)
         if prev is None or n >= int(prev) + MATURITY_CLOSED:
             fired.append(rk)
     if not fired:
         return None
     for rk in mat.get("ready_rules") or []:
-        marker[rk] = (led["stats"]["rules"].get(rk) or {}).get("n_closed", 0)
+        marker[rk] = _eff(led["stats"]["rules"].get(rk)).get("n_closed", 0)
     led["verdict_created_at"] = now.isoformat(timespec="seconds")
     return dict(kind="verdict", at=now.isoformat(timespec="seconds"), fired_for=fired, maturity=mat,
                 stats=led["stats"], portfolio=led["portfolio"],
@@ -1427,18 +1621,42 @@ def cmd_tick(state_dir, verbose=False):
         pass
     notes = []
 
-    sync_spec(led)
+    added, changed = sync_spec(led)
+    if added:
+        notes.append("spec+%d" % len(added))
+    if changed:
+        # 정의가 바뀐 회차 — 원장 rule_changes 에 시각·이전/새 조건이 남는다(신호는 보존)
+        notes.append("spec_changed=%s" % ",".join(r.replace("KR_", "") for r in changed))
     refresh(led, overlay, now, notes, verbose)
     series = load_series(overlay, now)
     ikeys, ivals = load_index(overlay, now)
 
-    # ---- 기존 3규칙 신호 탐지(확정 봉·멱등·에피소드)
+    # ---- 지수 봉 결측·지연 감시(2026-12-13 수리) — 신호 0건이 "데이터 없음"인지 구분한다
+    ih = index_health(series, ikeys, now)
+    guard = led.get("idx_guard") if isinstance(led.get("idx_guard"), dict) else {}
+    if ih["status"] in ("OK", "NO_DATA"):
+        if guard.get("status") not in (None, "OK", "NO_DATA"):
+            notes.append("idx_recovered")
+        guard = dict(status=ih["status"], consecutive=0, since=None,
+                     last_ok_at=now.isoformat(timespec="seconds"))
+    else:
+        since = guard.get("since") if guard.get("status") not in (None, "OK", "NO_DATA") \
+            else now.isoformat(timespec="seconds")
+        consecutive = int(guard.get("consecutive") or 0) + 1 \
+            if guard.get("status") not in (None, "OK", "NO_DATA") else 1
+        guard = dict(status=ih["status"], consecutive=consecutive, since=since,
+                     last_alert_at=now.isoformat(timespec="seconds"))
+        notes.append(_idx_tag(ih))
+    guard["last"] = ih
+    led["idx_guard"] = guard
+
+    # ---- 기존 3규칙 신호 탐지(확정 봉·멱등·에피소드 · 지수 결측이면 커서 유지)
     if series and ikeys.size:
-        detect(led, series, ikeys, ivals, now, notes)
+        detect(led, series, ikeys, ivals, now, notes, hold_ts=ih.get("hold_ts"))
     # ---- 방안 A(P120): 규칙 ∩ MLP알파 횡단면 상위 1% — 모델 규칙은 별도 패스에서 처리한다
     if series and ikeys.size:
         try:
-            n_a = detect_model_a(led, series, ikeys, ivals, now, notes)
+            n_a = detect_model_a(led, series, ikeys, ivals, now, notes, hold_ts=ih.get("hold_ts"))
             if n_a:
                 notes.append("sigA+%d" % n_a)
         except Exception as exc:
@@ -1456,6 +1674,8 @@ def cmd_tick(state_dir, verbose=False):
 
         process_positions(led, series, now, notes)
         assign_slots(led)
+    elif not ikeys.size:
+        notes.append("no_index")        # 종목 봉은 있는데 지수 봉이 없다 — idx_guard 가 경보한다
     else:
         notes.append("no_series")
 
@@ -1484,10 +1704,27 @@ def cmd_tick(state_dir, verbose=False):
     if led.get("p120_fail"):            # 신경망 규칙이 채점에 실패하면 수리 턴을 연다
         if not verdict:
             rc = 2
+    # 지수 봉 결측 — 장중 실제 결측이 확인될 때만(연속 2회차, EMPTY 는 즉시)
+    if guard.get("status") in ("MISSING", "EMPTY") and not verdict:
+        need = 1 if guard.get("status") == "EMPTY" else IDX_GUARD_TICKS_ALERT
+        if int(guard.get("consecutive") or 0) >= need:
+            rc = 2
     led["last_tick_at"] = now.isoformat(timespec="seconds")
     led["last_status"] = dict(code=rc, note=" ".join(notes)[:400])
     atomic_json(s["ledger"], led)
     _trim(s)
+    # check.sh·사람이 바로 볼 수 있는 1줄(결측일 때만 남는다 · 정상이면 지운다)
+    try:
+        if guard.get("status") in ("MISSING", "EMPTY"):
+            txt = "%s %s %s consecutive=%d since=%s last_idx=%s last_stock=%s\n" % (
+                now.strftime("%Y-%m-%dT%H:%M"), guard.get("status"), _idx_tag(ih),
+                int(guard.get("consecutive") or 0), guard.get("since") or "-",
+                ih.get("last_idx_kst") or "-", ih.get("last_stock_kst") or "-")
+            s["idx_txt"].write_text(txt, encoding="utf-8")
+        elif s["idx_txt"].exists():
+            s["idx_txt"].unlink()
+    except Exception:
+        pass
     with open(s["log"], "a", encoding="utf-8") as fh:
         fh.write("%s rc=%d %s | %s\n" % (now.strftime("%Y-%m-%dT%H:%M"), rc, _short(led),
                                          " ".join(notes)[:180]))
@@ -1530,9 +1767,13 @@ def cmd_summary(state_dir):
 
 
 # ------------------------------------------------------------------ 자체 검증
-def _replay(series, ikeys, ivals, rv, cut, delay=0, upto=PARITY_LAST_TS):
-    """P119 final.py 경로 재현 — exec_filter → episodes → exact(delay). OOS(ts>=cut)만."""
+def _replay(series, ikeys, ivals, rv, cut, delay=0, upto=PARITY_LAST_TS, conds=None):
+    """P119 final.py 경로 재현 — exec_filter → episodes → exact(delay). OOS(ts>=cut)만.
+
+    conds 를 주면 그 조건으로 평가한다(파리티는 H1 필터 이전의 동결 조건 `parity_conds` 로 본다).
+    """
     rows = []
+    cd = [tuple(c) for c in (conds if conds is not None else rv["conds"])]
     for sym, s in series.items():
         ts = s["ts"]
         keep = np.flatnonzero(ts <= upto)
@@ -1541,7 +1782,7 @@ def _replay(series, ikeys, ivals, rv, cut, delay=0, upto=PARITY_LAST_TS):
         s2 = dict(ts=ts[keep], o=s["o"][keep], h=s["h"][keep], l=s["l"][keep],
                   c=s["c"][keep], v=s["v"][keep], val=s["val"][keep])
         f = feats(s2, ikeys, ivals)
-        m = sig_mask(f, rv["conds"], len(s2["ts"]))
+        m = sig_mask(f, cd, len(s2["ts"]))
         ent = np.full(len(s2["ts"]), np.nan)
         ent[:-1] = s2["o"][1:]
         valid = m & np.isfinite(ent) & (ent >= MIN_PX) & (s2["ts"] >= cut) & (s2["c"] > 0)
@@ -1642,17 +1883,18 @@ def cmd_selftest(state_dir):
             continue
         if rk not in ref:            # P119 finalists 에 없는 규칙(DEEP5)은 아래 6) deep5 검사에서 따로 본다
             continue
-        rows = _replay(series, ikeys, ivals, rv, cut)
+        rows = _replay(series, ikeys, ivals, rv, cut, conds=rv.get("parity_conds"))
         got = summarize(rows)
         rf = (ref.get(rk) or {}).get("oos") or {}
         ok = bool(got.get("n") and rf.get("n")
                   and abs(got["n"] - rf["n"]) <= 2
                   and abs(got["mean"] - rf["mean"]) <= 0.002
                   and abs(got["win"] - rf["win_rate"]) <= 0.01)
-        d1 = summarize(_replay(series, ikeys, ivals, rv, cut, delay=1))
-        d2 = summarize(_replay(series, ikeys, ivals, rv, cut, delay=2))
+        d1 = summarize(_replay(series, ikeys, ivals, rv, cut, delay=1, conds=rv.get("parity_conds")))
+        d2 = summarize(_replay(series, ikeys, ivals, rv, cut, delay=2, conds=rv.get("parity_conds")))
         parity[rk] = dict(
             cut_kst=kst(cut).isoformat(timespec="minutes"),
+            conds_used=[list(c) for c in (rv.get("parity_conds") or rv["conds"])],
             got={k: got.get(k) for k in ("n", "mean", "win", "ci_lo", "ci_hi", "mean_ex_top5", "pf")},
             ref=dict(n=rf.get("n"), mean=rf.get("mean"), win=rf.get("win_rate"),
                      ci_lo=rf.get("ci_lo"), ci_hi=rf.get("ci_hi"), mean_ex_top5=rf.get("mean_ex_top5"),
@@ -1699,11 +1941,16 @@ def cmd_selftest(state_dir):
     res["checks"]["p120_rank"] = _rank_selftest()
     # ---- 6) DEEP5(F2 5번째 규칙) — RANGE 부분집합 · 더 깊은 문턱 · 최우선 태그
     res["checks"]["deep5"] = _deep5_selftest(series_now, ikeys2, ivals2)
+    # ---- 7) H1 필터(2026-12-13 적용) — 식·마스크 포함관계·60일선 위 0건
+    res["checks"]["h1"] = _h1_selftest(series_now, ikeys2, ivals2)
+    # ---- 8) 지수 봉 결측 감시(2026-12-13 수리) — 상태 판정·커서 유지·신호 복구
+    res["checks"]["idx_guard"] = _idx_guard_selftest()
     res["pass_"] = (all(v["pass_"] for v in parity.values())
                     and all(v["pass_"] for v in causal.values())
                     and res["checks"]["slots"]["pass_"] and res["checks"]["filters"]["pass_"]) \
         and res["checks"]["p120"]["pass_"] and res["checks"]["p120_rank"]["pass_"] \
-        and res["checks"]["deep5"]["pass_"]
+        and res["checks"]["deep5"]["pass_"] and res["checks"]["h1"]["pass_"] \
+        and res["checks"]["idx_guard"]["pass_"]
     atomic_json(state_paths(state_dir)["selftest"], res)
     print(json.dumps(dict(parity={k: dict(n=v["got"]["n"], mean=v["got"]["mean"], ref_n=v["ref"]["n"],
                                           ref_mean=v["ref"]["mean"], win=v["got"]["win"],
@@ -1714,9 +1961,75 @@ def cmd_selftest(state_dir):
                           causality=causal, slots=res["checks"]["slots"],
                           filters=res["checks"]["filters"], p120=res["checks"]["p120"],
                           p120_rank=res["checks"]["p120_rank"], deep5=res["checks"]["deep5"],
+                          h1=res["checks"]["h1"], idx_guard=res["checks"]["idx_guard"],
                           pass_=res["pass_"]),
                      ensure_ascii=False, indent=1))
     return 0 if res["pass_"] else 3
+
+
+def _h1_selftest(series, ikeys, ivals, n_sym=25):
+    """H1 필터(2026-12-13 적용) 검사 — 네트워크 0.
+
+    · 식: `idx_ma60` 이 지수 / 지수 360봉 단순평균 − 1 인가(러너 feats 와 독립 재계산, 오차 ≤ 1e-6)
+    · 포함관계: RANGE·DEEP5 의 새 마스크 == (H1 이전 조건 마스크) & (idx_ma60 ≤ 0) — 봉 단위 완전 일치
+    · 60일선 위: 새 마스크에서 idx_ma60 > 0 인 봉이 정확히 0건
+    · 정의: 두 규칙 conds 에 H1 필터가 실제로 들어 있는가 + DEEP5 가 새 RANGE 의 부분집합인가
+    """
+    R, D = RULES["KR_INDEXDIP_RANGE"], RULES["KR_INDEXDIP_DEEP5"]
+    h1 = tuple(H1_FILTER)
+    rng = np.random.default_rng(29)
+    syms = [x for x in sorted(series) if len(series[x]["ts"]) > 400]
+    pick = [syms[i] for i in rng.permutation(len(syms))[:n_sym]] if syms else []
+    formula_diff = 0.0
+    nan_mis = mask_bad = above_hits = deep_not_sub = checked = 0
+    n_new = n_old = 0
+    for sym in pick:
+        s = series[sym]
+        f = feats(s, ikeys, ivals)
+        # 1) 식 — 지수 as-of 정렬 뒤 마지막 360봉 평균으로 직접 재계산
+        pos = np.searchsorted(ikeys, s["ts"], side="right") - 1
+        ic = np.where(pos >= 0, ivals[np.maximum(pos, 0)], np.nan)
+        icf = ic.copy()
+        lastv = np.nan
+        for k in range(len(icf)):
+            if np.isnan(icf[k]):
+                icf[k] = lastv
+            else:
+                lastv = icf[k]
+        man = np.full(len(icf), np.nan)
+        fin_i = np.flatnonzero(~np.isnan(icf))
+        if len(fin_i):
+            first = int(fin_i[0])
+            sums = np.concatenate([[0.0], np.cumsum(np.nan_to_num(icf))])
+            idx_ = np.arange(len(icf))
+            okw = (idx_ >= 359) & ((idx_ - 359) >= first)
+            man[okw] = icf[okw] / ((sums[idx_[okw] + 1] - sums[idx_[okw] - 359]) / 360.0) - 1
+        got = f["idx_ma60"].astype(float)
+        formula_diff = max(formula_diff, float(np.abs(np.nan_to_num(got - man, nan=0.0)).max()))
+        nan_mis += int((np.isnan(got) != np.isnan(man)).sum())
+        # 2) 포함관계·60일선 위 0건
+        base = R.get("parity_conds") or [c for c in R["conds"] if tuple(c) != h1]
+        m_old = sig_mask(f, base, len(s["ts"]))
+        m_new = sig_mask(f, R["conds"], len(s["ts"]))
+        fin = np.isfinite(got)
+        want = m_old & fin & (got <= 0)
+        mask_bad += int((m_new != want).sum())
+        above_hits += int((m_new & fin & (got > 0)).sum())
+        n_new += int(m_new.sum())
+        n_old += int(m_old.sum())
+        m_deep = sig_mask(f, D["conds"], len(s["ts"]))
+        deep_not_sub += int((m_deep & ~m_new).sum())
+        checked += len(s["ts"])
+    conds_ok = bool(h1 in [tuple(c) for c in R["conds"]] and h1 in [tuple(c) for c in D["conds"]])
+    out = dict(h1=list(h1), epoch=H1_EPOCH, symbols=len(pick), bars=checked,
+               formula_max_abs_diff=formula_diff, formula_nan_mismatch=nan_mis,
+               mask_mismatch=mask_bad, above_ma60_hits=above_hits,
+               bars_old_signal=n_old, bars_new_signal=n_new, deep5_outside_range=deep_not_sub,
+               conds_applied=conds_ok)
+    out["pass_"] = bool(pick and conds_ok and formula_diff <= 1e-6 and nan_mis == 0
+                        and mask_bad == 0 and above_hits == 0 and deep_not_sub == 0
+                        and n_new > 0 and n_new < n_old)
+    return out
 
 
 def _p120_selftest():
@@ -1824,6 +2137,8 @@ def _deep5_selftest(series, ikeys, ivals, n_sym=30):
                   and float(rv["conds"][0][2]) == -0.05
                   and rv["conds"][1][0] == base["conds"][1][0] and rv["conds"][1][1] == base["conds"][1][1]
                   and float(rv["conds"][1][2]) == float(base["conds"][1][2])
+                  and tuple(H1_FILTER) in [tuple(c) for c in rv["conds"]]
+                  and tuple(H1_FILTER) in [tuple(c) for c in base["conds"]]
                   and int(rv.get("rank", 99)) < min(int(RULES[k].get("rank", 99)) for k in RULES if k != "KR_INDEXDIP_DEEP5"))
     syms = [x for x in sorted(series) if len(series[x]["ts"]) > 200]
     rng = np.random.default_rng(23)
@@ -1929,6 +2244,107 @@ def _filter_selftest():
     ok_nosl = ex5.get("open") is True
     return dict(gap=ok_gap, lock=ok_lock, thin=ok_thin, accept=ok_ok, tp=ok_tp, no_stop=ok_nosl,
                 pass_=all([ok_gap, ok_lock, ok_thin, ok_ok, ok_tp, ok_nosl]))
+
+
+def _idx_guard_selftest():
+    """지수 봉 결측 감시 검사(합성 봉 · 네트워크 0) — 2026-12-13 수리.
+
+    · 정렬(지수·종목 봉 시각 일치) → OK
+    · 마지막 지수 봉만 빠짐 → MISSING(lag=1) · hold_ts = 직전 종목봉
+    · 지수 봉이 아예 없음 → EMPTY
+    · 결측이 오래됨(>3h) → MISSING 이지만 hold_ts 없음(소급 진입 불가)
+    · 끝에서 끝까지: 지수 봉 결측 상태로 커서를 붙잡아 두면, 지수 봉이 늦게 왔을 때
+      그 봉의 급락 신호가 살아나고 — 커서를 넘겨 버린 경로(수리 전)에서는 같은 신호가 사라진다.
+    """
+    out = dict(pass_=False)
+    try:
+        KST_ = KST
+        d0 = datetime(2026, 12, 10, 14, 0, tzinfo=KST_)      # 목요일 마지막 봉
+        now0 = datetime(2026, 12, 10, 15, 40, tzinfo=KST_)   # 장 마감 뒤(확정 봉만)
+
+        def prev_slot(dt):
+            if dt.hour > 9:
+                return dt - timedelta(hours=1)
+            dd = dt.date() - timedelta(days=1)
+            while dd.weekday() >= 5:
+                dd -= timedelta(days=1)
+            return datetime(dd.year, dd.month, dd.day, 14, 0, tzinfo=KST_)
+
+        slots, dcur = [], d0
+        while len(slots) < 400:
+            if dcur.weekday() < 5 and 9 <= dcur.hour <= 14:
+                slots.append(dcur)
+            dcur = prev_slot(dcur)
+        slots.reverse()
+        n = len(slots)
+
+        def bars_spike():
+            ts = np.array([int(dt.timestamp()) for dt in slots], np.int64)
+            last = n - 1
+            return dict(ts=ts,
+                        o=np.array([10000.0 if i == last else 9849.0 for i in range(n)], float),
+                        h=np.array([12420.0 if i == last else 9996.0 for i in range(n)], float),
+                        l=np.array([10010.0 if i == last else 9604.0 for i in range(n)], float),
+                        c=np.array([12400.0 if i == last else 9800.0 for i in range(n)], float),
+                        v=np.array([9000.0 if i == last else 8000.0 for i in range(n)], float),
+                        val=np.array([12400.0 * 9000.0 if i == last else 9800.0 * 8000.0
+                                      for i in range(n)], float))
+
+        series = {"A.KS": bars_spike(), "B.KS": bars_spike(), "C.KS": bars_spike()}
+
+        def idx_arr(dip=-0.04, upto=None):
+            ts = np.array([int(dt.timestamp()) for dt in slots if upto is None or dt <= upto], np.int64)
+            vals = np.array([2500.0] * len(ts), float)
+            vals[-1] = 2500.0 * (1.0 + dip)
+            return ts, vals
+
+        ikeys_full, ivals_full = idx_arr()
+        ih_ok = index_health(series, ikeys_full, now0)
+        ih_miss = index_health(series, ikeys_full[:-1], now0)
+        ih_empty = index_health(series, np.array([], np.int64), now0)
+        # 결측이 오래된 경우(마지막 8봉 빠짐 · 7시간 뒤) → hold 없음
+        ih_old = index_health(series, ikeys_full[:-8], now0 + timedelta(hours=7))
+
+        # 끝에서 끝까지 — 같은 신호봉에 지수 봉이 늦게 도착
+        led = new_ledger(now0)
+        led["universe"] = ["A.KS", "B.KS", "C.KS"]
+        led["names"] = {}
+        led["detected_through_ts"] = int(slots[-2].timestamp())
+        notes = []
+        n_hold = detect(led, series, ikeys_full[:-1], ivals_full[:-1], now0, notes,
+                        hold_ts=ih_miss.get("hold_ts"))
+        held = led["detected_through_ts"]
+        # 같은 봉을 커서 너머로 넘겼던(수리 전) 경로를 그대로 재현
+        led_old = new_ledger(now0)
+        led_old["universe"] = ["A.KS", "B.KS", "C.KS"]
+        led_old["names"] = {}
+        led_old["detected_through_ts"] = int(slots[-1].timestamp())
+        n_lost = detect(led_old, series, ikeys_full, ivals_full, now0, [])
+        # 지수 봉이 도착한 다음 회차 — 커서를 붙잡았으면 그 봉의 신호가 살아난다
+        n_recover = detect(led, series, ikeys_full, ivals_full, now0, [], hold_ts=None)
+        rules_hit = sorted({s["rule"] for s in led["signals"]})
+
+        checks = dict(
+            ok_status=(ih_ok["status"] == "OK" and ih_ok["lag_bars"] == 0),
+            missing=(ih_miss["status"] == "MISSING" and ih_miss["lag_bars"] == 1
+                     and ih_miss.get("first_missing_kst") == hhmm(int(slots[-1].timestamp()))),
+            hold_ts=(ih_miss.get("hold_ts") == int(slots[-2].timestamp())),
+            empty=(ih_empty["status"] == "EMPTY"),
+            stale_no_hold=(ih_old["status"] == "MISSING" and ih_old.get("hold_ts") is None),
+            detect_holds=(n_hold == 0 and held == int(slots[-2].timestamp())),
+            old_path_loses_signal=(n_lost == 0),
+            signal_recovers=(n_recover > 0 and "KR_INDEXDIP_RANGE" in rules_hit),
+        )
+        out.update(checks)
+        out["detail"] = dict(ok=_idx_tag(ih_ok), miss=_idx_tag(ih_miss), empty=_idx_tag(ih_empty),
+                             old=_idx_tag(ih_old),
+                             n_hold=n_hold, held_kst=hhmm(held) if held else None,
+                             n_lost=n_lost, n_recover=n_recover, rules=rules_hit)
+        out["pass_"] = all(checks.values())
+    except Exception as exc:
+        out["error"] = "%s:%s" % (type(exc).__name__, str(exc)[:200])
+        out["pass_"] = False
+    return out
 
 
 def main(argv=None):

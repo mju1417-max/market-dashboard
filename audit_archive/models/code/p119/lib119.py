@@ -20,6 +20,14 @@ TPS = [3, 5, 8, 10]
 SLS = [None, 3, 5]
 IDX_TICKER = {"UP": "KRW-BTC", "KR": "^KS11", "US": "^GSPC"}
 
+# 시장 국면 — 열 번호(위치)는 **바꾸지 않는다**(저장된 .npz·피처 행렬·기존 보고가 위치 기반이다).
+# 2026-12-13 수리: 31·32번 이름이 뒤바뀌어 있던 것을 바로잡았다(계산식은 원래대로, 이름만 정정).
+#   31번 = 지수 / 지수 360봉(≈60거래일) 단순평균 − 1   → `idx_ma60`
+#   32번 = 지수 / 지수 480봉(≈20거래일) 고점 − 1      → `idx_dd20`
+# 수리 전에는 이름과 식이 뒤바뀌어(FI["idx_dd20"] 이 31번, FI["idx_ma60"] 이 32번) 
+# 이름으로 찾는 코드가 다른 식을 읽었다. 과거에 그 이름으로 저장된 규칙 문자열(예:
+# US_INDEXDD_PULL "idx_dd20<=-0.051402")은 31번 열로 채점되었으므로, 그 재현은
+# 아래 `LEGACY_FI`/`fi(..., frozen=True)` 로 한다.
 FEATS = [
     # 모멘텀(봉 오프셋 = 거래시간)
     "r1", "r3", "r6", "r12", "r24", "r72",
@@ -30,12 +38,21 @@ FEATS = [
     # 일봉 문맥(전일까지)
     "d_ret1", "d_ret5", "d_ret20", "d_gap", "d_dd20", "d_hh60", "d_rs5", "d_liq20", "d_sq5_20", "d_up10",
     # 시장 국면
-    "idx_r24", "idx_r120", "idx_ma20_60", "idx_dd20", "idx_ma60",
+    "idx_r24", "idx_r120", "idx_ma20_60", "idx_ma60", "idx_dd20",
     # 시간대
     "tod",
 ]
 NF = len(FEATS)
 FI = {k: i for i, k in enumerate(FEATS)}
+# 2026-12-13 수리 전 열 번호 — 그때 저장된 규칙 문자열·성적표를 **그대로 재현**할 때만 쓴다.
+LEGACY_FI = {"idx_dd20": 31}   # 수리 전 idx_dd20 은 idx_ma60 식(지수/60봉 평균−1) 열이었다
+
+
+def fi(name, frozen=False):
+    """특징 이름 → 열 번호. `frozen=True` 면 2026-12-13 수리 전 저장 규칙의 열 번호."""
+    if frozen and name in LEGACY_FI:
+        return LEGACY_FI[name]
+    return FI[name]
 
 
 def _fit(a):
@@ -250,10 +267,10 @@ def compute(d, idxmap):
                     lastv = icf[k]
             ma20 = rmean(icf, 120); ma60 = rmean(icf, 360)
             with np.errstate(divide="ignore", invalid="ignore"):
-                F[a:b, 30] = ma20 / ma60 - 1
-                F[a:b, 31] = icf / ma60 - 1
+                F[a:b, 30] = ma20 / ma60 - 1          # idx_ma20_60
+                F[a:b, 31] = icf / ma60 - 1           # idx_ma60  (= 지수/60거래일선 − 1)
                 # 지수 20일 고점 대비 (봉 480개)
-                F[a:b, 32] = icf / rmax(icf, 480) - 1
+                F[a:b, 32] = icf / rmax(icf, 480) - 1  # idx_dd20  (= 20일 고점 대비 낙폭)
         F[a:b, 33] = (tt % 86400) / 86400.0
         day[a:b] = (tt // 86400).astype(np.int32)
     return F, day

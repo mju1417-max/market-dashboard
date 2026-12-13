@@ -276,6 +276,13 @@ def connect(db, busy_ms=None):
     c.commit()
     _ensure_busy_cols(c)
     _ensure_recollection_cols(c)
+    # 2026-12-13 지식 원장 패널 분할: 파트가 있으면 `research_panel` 이름을
+    #   라이브+파트 합성뷰로 덮는다(읽기 문장 무수정 · 전체 이력). 파트가 없으면 no-op.
+    try:
+        import knowledge_parts as _kp
+        _kp.install_panel_shadow(c, _kp.state_dir_of_conn(c))
+    except ImportError:
+        pass
     return c
 
 

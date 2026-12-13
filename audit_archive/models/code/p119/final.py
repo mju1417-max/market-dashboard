@@ -26,11 +26,17 @@ def parse_cond(label):
     return mm.group(1), mm.group(2), float(mm.group(3))
 
 
-def mask_label(F, label):
+def mask_label(F, label, frozen=True):
+    """조건 문자열 하나 → 마스크.
+
+    `frozen=True`(기본) — 이 스크립트가 재현하는 것은 **2026-12-13 이전에 저장된 규칙 문자열**이다.
+    그때 `idx_dd20` 은 이름과 달리 `idx_ma60` 식(지수/60봉 평균−1) 열로 채점됐다(2026-12-13 수리 기록).
+    그래서 수리 후에도 같은 열을 읽어 성적표를 똑같이 재현한다(`lib119.LEGACY_FI`). 새 의미로 보려면 `frozen=False`.
+    """
     c = parse_cond(label)
     if c is None:
         return None
-    x = F[:, L.FI[c[0]]]
+    x = F[:, L.fi(c[0], frozen=frozen)]
     m = (x <= c[2]) if c[1] == "<=" else (x >= c[2])
     return m & np.isfinite(x)
 

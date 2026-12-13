@@ -16,6 +16,12 @@ if [ -f state/runner.err ] && [ "$(wc -c < state/runner.err)" -gt 1000000 ]; the
 fi
 timeout 50 python3 runner/kr_1h_swing_shadow.py tick --state state > state/last_tick.out 2>> state/runner.err
 RC=$?
+# 지수(^KS11) 봉 결측/지연 경보 — 러너가 **실제 결측일 때만** 남기는 1줄(정상이면 파일이 없다).
+# 이 경우 지수 규칙(주력·DEEP5·MLP_A)은 신호가 0건이 되므로 "신호 없음"과 구별해야 한다.
+if [ -f state/idx_health.txt ]; then
+    echo "경고: 지수 봉 결측/지연 — 지수 조건 규칙(주력·DEEP5·MLP_A)은 신호 0건일 수 있다" >&2
+    cat state/idx_health.txt >&2 2>/dev/null
+fi
 if [ "$RC" -eq 0 ]; then
     cat state/last_tick.out 2>/dev/null
     rm -f state/last_tick.out

@@ -21,11 +21,14 @@
   · US : key=`symbol`, ts=`ts_utc`(INTEGER epoch), 일자=ET(세션), DELETE, extra `partial_minutes`
 
 확장(2026-12-12 정욱님 "싹다 500언더로해서 연속되게해")
+  · 2026-12-13: p108 연구 원장 `p108_engine.db`(p108)도 편입한다 — 전용 엔진
+    `research/p108_split.py` 로 위임(최근 21일 라이브 + 45일/390MiB 파트, 삭제 없음).
   · 호가 `upbit_ob_hf.db`(ob)·마이크로구조 `upbit_micro.db`(micro)도 같은 7단계로 분할한다.
     스키마가 달라(`ob_hf`/`snaps`/`meta`, `micro_5m`/`micro_runs`/`micro_meta`) 규칙은
     `research/db_rotate_parts.py` 어댑터에 있고, 이 파일이 유일한 진입점으로 위임한다:
       --market ob|micro   → db_rotate_parts 로 위임
-      --market all        → 3시장 + ob + micro 를 모두 '다음 단계' 하나씩
+      --market p108       → p108_split 로 위임
+      --market all        → 3시장 + ob + micro + p108 을 모두 '다음 단계' 하나씩
 
 사용
   python3 research/db_auto_rotate_3m.py --market kr --phase all --apply
@@ -1301,6 +1304,20 @@ def next_phase_of(st):
 
 
 EXTRA_SERIES = ("ob", "micro")   # db_rotate_parts.py 어댑터가 담당(호가·마이크로구조)
+P108_SERIES = "p108"             # p108_split.py 가 담당(연구 원장)
+
+
+def _delegate_p108(args, threshold=None):
+    """p108_engine.db 는 전용 엔진(research/p108_split.py)이 맡는다 — 같은 7단계 경계."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import p108_split as P108
+    if getattr(args, "next", False):
+        one = P108.run_next(args.base, args.apply, args.force, args.keep_days,
+                            threshold, None, None)
+        done = [dict(series="p108", **one)] if one else []
+        rem = [dict(series="p108", next_phase=one.get("next"))] if one.get("next") else []
+        return {"done": done, "remaining": rem}
+    return []
 
 
 def _delegate_parts(codes, args, threshold=None):
@@ -1404,6 +1421,12 @@ def run_next(args):
             todo += extra.get("remaining", [])
         except Exception as e:
             todo.append({"series": "ob/micro", "delegate_error": "%s: %s" % (type(e).__name__, e)})
+        try:
+            extra = _delegate_p108(args, getattr(args, "threshold_user", None))
+            done += extra.get("done", [])
+            todo += extra.get("remaining", [])
+        except Exception as e:
+            todo.append({"series": "p108", "delegate_error": "%s: %s" % (type(e).__name__, e)})
     out = {"done": done, "remaining": todo, "nothing_to_do": not todo}
     print(json.dumps(out, ensure_ascii=False, indent=1))
     return out
@@ -1428,7 +1451,7 @@ def _parts_argv(a, series):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--market", default="all", help="up|kr|us|ob|micro|all")
+    ap.add_argument("--market", default="all", help="up|kr|us|ob|micro|p108|all")
     ap.add_argument("--phase", default="plan",
                     choices=["plan", "preflight", "snapshot", "build", "verify", "verifykey",
                              "swap", "post", "all"])
@@ -1440,12 +1463,27 @@ def main():
     ap.add_argument("--next", action="store_true", help="시장별 '다음 단계' 하나만 실행(예약 실행용)")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
+    a.threshold_user = a.threshold_mib          # 사용자가 준 경우에만 전용 엔진에 그대로 넘긴다
     if a.selftest:
         sys.exit(selftest())
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     if a.market in EXTRA_SERIES:                      # 호가·마이크로: 어댑터가 전체 동작을 맡는다
         import db_rotate_parts as P
         sys.exit(P.main(_parts_argv(a, a.market)))
+    if a.market == P108_SERIES:                       # 연구 원장: 전용 엔진이 전체 동작을 맡는다
+        import p108_split as P108
+        v = ["--base", str(a.base), "--phase", a.phase]
+        if a.apply:
+            v.append("--apply")
+        if a.force:
+            v.append("--force")
+        if a.keep_days:
+            v += ["--keep-days", str(a.keep_days)]
+        if a.threshold_mib is not None:
+            v += ["--threshold-mib", str(a.threshold_mib)]
+        if a.next:
+            v.append("--next")
+        sys.exit(P108.main(v))
     if a.threshold_mib is None:                       # 3시장 기존 기본값 유지
         a.threshold_mib = DEFAULT_THRESHOLD_MIB
     if a.next:
@@ -1468,6 +1506,17 @@ def main():
                 rep += _delegate_parts(EXTRA_SERIES, a)
             except Exception as e:
                 rep.append({"series": "ob/micro", "delegate_error": str(e)[:200]})
+            try:
+                import p108_split as P108
+                s108 = P108.Splitter(a.base, a.keep_days, getattr(a, "threshold_user", None))
+                pl = s108.plan()
+                rep.append({"series": "p108", "mib": pl["mib"], "threshold_mib": pl["threshold_mib"],
+                            "keep_days": pl["keep_days"], "cutoff_day": pl["cutoff_day"],
+                            "est_arch_mib": pl["est_arch_mib"],
+                            "part_decision": pl["part_decision"],
+                            "over_threshold": pl["over_threshold"]})
+            except Exception as e:
+                rep.append({"series": "p108", "delegate_error": str(e)[:200]})
         print(json.dumps(rep, ensure_ascii=False, indent=1))
         return
     for c in codes:
