@@ -1,0 +1,44 @@
+{
+ "epoch": "PICKLE-APPLY-P123V3-DELIST-GUARD-20261213-01",
+ "applied_at": "2026-12-13T22:03:14+0900",
+ "applied_by": "Pickle 서브에이전트(handoff: 🛡️-p123-v3-유의-상폐-종목-진입-차단-적용)",
+ "what": "P123 v3 UP Shadow 러너에 업비트 투자유의·거래지원 종료(상폐) 예정 종목 신규 진입 차단(SKIP_WARNING_DELIST) 추가",
+ "files": {
+  "runner_before": {
+   "path": "research/p123_v3/_backup/shadow_up_v3.20261213_pre_delist_guard.py",
+   "sha16": "df996bae1e70f50c"
+  },
+  "runner_after": {
+   "path": "research/p123_v3/shadow_up_v3.py",
+   "sha16": "6874bfe391d28a43"
+  },
+  "guard_module": {
+   "path": "research/p123_v3/delist_guard.py",
+   "sha16": "6d3fdc9bf69e7022"
+  },
+  "check_sh": {
+   "path": "scheduled-actions/🌟-p123-v3-up-shadow/check.sh",
+   "sha16": "174845ee1526084a"
+  }
+ },
+ "rules_unchanged": true,
+ "live_enabled": false,
+ "ledger_before": {
+  "signals": 129,
+  "sha16": "0055c58926508cb1",
+  "last_decision_ts": 1797159600
+ },
+ "guard": {
+  "version": "delist-guard-1.0",
+  "sources": [
+   "api.upbit.com/v1/market/all?is_details=true",
+   "api-manager.upbit.com/api/v1/announcements?category=trade"
+  ],
+  "block_rule": "warning==true ∪ 거래지원 종료 시각 미도래",
+  "caution_policy": "caution 플래그는 기록만(차단하지 않음)",
+  "ttl_s": 1800,
+  "seed": "state/notices_seed_20261213.json"
+ },
+ "note": "epoch 가 없는 과거 신호가 '적용 전' 집단이다. 이후 신호에는 signal['guard']['epoch'] 가 붙는다.",
+ "updated_at": "2026-12-13T22:31:14+0900"
+}

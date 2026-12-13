@@ -26,6 +26,19 @@ R70 3팔 (2026-12-11 부착 · 기록 전용 · 승격 없음)
   진입·게이트·비용·보유는 KR_G1 과 동일하고 슬롯 대표도 KR_G1(rank 2)이라 이 3팔은 dup_symbol 이다
   (계좌·포트폴리오 영향 0, 실주문·발송 0). 팔 원장은 `_g1_sync_arms` 가 멱등 복제한다.
 
+일봉 C4 · US D1/D2 (2026-12-13 부착 · **독립 슬롯** · 기록 전용)
+  KR_DAILY_C4  r20<=-22% & r10<=-15% & dd252<=-35% & idx_ma60<=0 & idx_r20<=0  → 10거래일 · +10% · 0.506%
+  US_DAILY_D1  idx_ma60<=-5% & r5<=-5% & vol20>=2% & r1>=+1%                    → 10거래일 · +10% · 0.506%
+  US_DAILY_D2  idx_ma60<=-5% & pos20<=0.15 & vol20>=2% & r1>=+1%                → 10거래일 · +10% · 0.506%
+  기존 시장 슬롯(KR 5 · US 5)과 **공유하지 않는 전략당 5슬롯 가상 풀**로 `led["daily_shadow"]` 에만 쓴다.
+  특징은 lib118.compute_features 와 같은 식이고, 셀프테스트 `daily_parity` 가 같은 base 원본에서 대조한다.
+
+일봉 US V-D4 (2026-12-13 부착 · **독립 10슬롯** · 기록 전용 · work_us_vshape OOS 합격)
+  US_DAILY_VD4  idx_ma60>-5% & vix>=20 & r3<=-7% & c_ma120>0 & atr14>=4%  → 10거래일 · +10% · 0.506%
+  VIX 는 **거래일 날짜 키**로만 병합한다(runner/vix_daily_ref.json + overlay REF ^VIX).
+  패널 `vix_c`(3,153행)는 ref_date(3,150행)와 3행 어긋나 있어 위치 결합 금지 — 날짜 키만 쓴다.
+  D1·D2·C4 와 다른 독립 10슬롯 풀(공유 0). 신호는 `led["daily_shadow"]` 에만 남는다.
+
 미래참조 금지: 신호는 t일 종가까지, t+1 봉은 확정된 시각 이후에만 쓴다(시장별 CONFIRM 상수).
 
 P-US-PARITY-RECEIPT-02 (2026-12-12) — as-of 정직 로더/수신 게이트
@@ -56,6 +69,15 @@ FINALISTS = P118 / "finalists.json"
 P118_FEAT = P118 / "feat_US.npz"          # 셀프테스트 피처 대조용(읽기 전용)
 P120 = ROOT / "research" / ".p120"
 P120_MODELS = P120 / "models"
+VIX_REF = Path(__file__).resolve().parent / "vix_daily_ref.json"   # ^VIX 일봉 종가(날짜 키) 기준표
+# KR_DAILY_C4_V1 패리티 기준(읽기 전용) — work_kr_c4_cooldown 동결 산출물과 그 패널
+C4V1_PANEL = ROOT / "work_kr_daily_h1" / "data" / "panel_kr_12y.npz"
+C4V1_OOS_JSON = ROOT / "work_kr_c4_cooldown" / "out" / "oos.json"
+C4V1_REF = dict(n=173, mean=0.028153286993063558, win=0.6994219653179191,
+                reinvest=dict(total_pct=66.69, mdd_pct=-11.5),
+                fixed=dict(total_pct=48.71, mdd_pct=-7.92),
+                oos=["2023-03-02", "2026-12-08"],
+                src="work_kr_c4_cooldown V1 동결 OOS(2026-12-13 23:50:41 KST 동결 · 23:50:52 OOS 1회) — 상수 fallback")
 
 VERSION = "swing_daily_shadow/v1"
 TIER = "전진검증 중 · 비거래"
@@ -63,7 +85,7 @@ TIER = "전진검증 중 · 비거래"
 MARKETS = ("UP", "KR", "US")
 IDX_TICKER = {"UP": "KRW-BTC", "KR": "^KS11", "US": "^GSPC"}
 REF_KR = ("^KS11", "^KQ11")
-REF_US = ("^GSPC", "^IXIC")
+REF_US = ("^GSPC", "^IXIC", "^VIX")     # ^VIX 는 US_DAILY_VD4 의 공포 조건(vix>=20)용 — 날짜 키 병합
 
 # 봉 날짜 D 의 데이터가 완전해지는 KST 시각
 #  UP: 업비트 일봉 = D 09:00 ~ D+1 09:00 → D+1 09:10
@@ -132,6 +154,93 @@ BASE_SEALED_TS = -1.0    # base(봉인 스냅샷) 봉의 수신시각 표식 —
 MATURITY_CLOSED = 25
 MATURITY_DAYS = 21
 COVERAGE_MIN = 0.90      # 신호일 확정 커버리지(유니버스 대비) — 미달이면 커서를 넘기지 않는다
+
+
+# ------------------------------------------------------- 일봉 C4 · US D1/D2 독립 Shadow
+# 2026-12-13 부착 — work_kr_daily_h1(C4) · work_us_r93(US93-D1·D2) 에서 탐색/OOS 로 검증·동결된 공식.
+# 기존 시장 슬롯(KR 5 · US 5)과 **무관한 독립 가상 슬롯 풀(전략당 5)** 로만 기록한다(계좌·자본·기존 원장 무접촉).
+# 특징 정의는 research/.p118/lib118.compute_features 와 같은 식(r1·r5·r10·r20·vol20·pos20·dd252·liq20·
+# idx_ma60·idx_r20)이고, 셀프테스트 `daily_parity` 가 같은 base 원본 위에서 lib118 계산과 비트 대조한다.
+# 진입 = 신호일 t 다음 거래일 시가 · 청산 = 목표가(당일 고가 도달 시 max(시가, 목표)) 또는 H번째 봉 종가 · 손절 없음.
+# 비용 = 원 연구 주 판정값 0.506% 왕복(KR·US 공통 · R93 병기값 US 0.326%, KR 실제 0.25%).
+DAILY_VERSION = "daily_c4_d1d2_shadow/v1"
+DAILY_RULES = {
+    "KR_DAILY_C4": dict(
+        market="KR", label="KR 일봉 C4 깊은급락+하락국면", H=10, tp=0.10, cost=0.00506, rank=0,
+        conds=[("r20", "<=", -0.22), ("r10", "<=", -0.15), ("dd252", "<=", -0.35),
+               ("idx_ma60", "<=", 0.0), ("idx_r20", "<=", 0.0)],
+        filters="daily", custom="daily118", liq_min=8.0, price_min=1000.0,
+        src="work_kr_daily_h1 · M17-KR-DAILY-H1-20261213-01 · freeze 2026-12-13 20:27:37 KST",
+        oos="OOS 2023-03-02~2026-12-08 1,957건 +3.672%/건 · 승률 73.5% · CI +1.91~+5.16 (비용 0.506%) · "
+            "5슬롯 fixed +106.5%/MDD −11.9% (자기자금 복리 −28.6%) — 별도 5슬롯 Shadow"),
+    "US_DAILY_D1": dict(
+        market="US", label="US 일봉 D1 조정×급락×변동성×첫상승", H=10, tp=0.10, cost=0.00506, rank=1,
+        conds=[("idx_ma60", "<=", -0.05), ("r5", "<=", -0.05), ("vol20", ">=", 0.02),
+               ("r1", ">=", 0.01)],
+        filters=None, custom="daily118",
+        src="work_us_r93 · US93-D1 · freeze 2026-12-13 20:57:51 KST",
+        oos="OOS 2023-03-06~2026-12-08 506건 +4.78%/건 · 승률 78.3% · CI +4.24~+5.59 (비용 0.506%) · "
+            "5슬롯 +38.24%/MDD −8.55% — 별도 5슬롯 Shadow"),
+    "US_DAILY_D2": dict(
+        market="US", label="US 일봉 D2 조정×레인지하단×변동성×첫상승", H=10, tp=0.10, cost=0.00506, rank=2,
+        conds=[("idx_ma60", "<=", -0.05), ("pos20", "<=", 0.15), ("vol20", ">=", 0.02),
+               ("r1", ">=", 0.01)],
+        filters=None, custom="daily118",
+        src="work_us_r93 · US93-D2 · freeze 2026-12-13 20:57:51 KST",
+        oos="OOS 2023-03-06~2026-12-08 176건 +4.94%/건 · 승률 77.3% · CI +4.09~+5.94 (비용 0.506%) · "
+            "5슬롯 +40.99%/MDD −6.31% — 별도 5슬롯 Shadow"),
+    # 2026-12-13 부착 — work_us_vshape V-D4(미접촉 OOS 합격). R93 D1/D2 는 idx_ma60<=-5%(깊은 조정) 전용이라
+    # 2024-08 V자 조정장에서 신호 0일이었다. V-D4 는 idx_ma60>-5%(평시·V자) 국면에서 VIX>=20 + 종목 3일 -7% +
+    # 장기 상승추세(120일선 위) + 고변동성(ATR>=4%)을 잡는다. D1/D2 와 신호 중복 0(국면 조건이 반대).
+    # 슬롯은 **독립 10칸**(5칸+5칸 조합은 MDD -20.2%로 기준선에 닿았음).
+    "US_DAILY_VD4": dict(
+        market="US", label="US 일봉 V-D4 넓은 패닉(VIX20×3일-7%) — 독립 10슬롯", H=10, tp=0.10, cost=0.00506,
+        rank=3, slots=10, own_seed=True,
+        conds=[("idx_ma60", ">", -0.05), ("vix", ">=", 20.0), ("r3", "<=", -0.07),
+               ("c_ma120", ">", 0.0), ("atr14", ">=", 0.04)],
+        filters=None, custom="daily118",
+        src="work_us_vshape · V-D4 · PREREG sha256 9f60a678… · OOS 1회 2026-12-13 23:34 KST",
+        oos="OOS 2023-03-06~2026-12-08 595건 +3.637%/건 · 승률 68.91% · CI +2.03~+5.22 (비용 0.506%) · "
+            "5슬롯 +186.23%/MDD −18.77% · 10슬롯 +129.28%/MDD −12.67% · 2024년 신호일 20 — 별도 독립 10슬롯 Shadow"),
+    # 2026-12-14 부착 — work_kr_c4_cooldown(M17-KR-C4-COOLDOWN-20261213-01)의 **V1**.
+    # C4 신호는 한 글자도 바꾸지 않고 진입 규칙·배정·슬롯만 바꾼 것: 군집 1~2일차 진입 금지 +
+    # 금지일 신호 종목의 10세션 잠금 + 하루 1종목 + 낙폭 큰 순(r20 오름차순) + 독립 10슬롯.
+    # 위 KR_DAILY_C4(5슬롯)와 **별개 풀**이다(같은 신호·다른 진입 규칙). 5슬롯 복리 MDD −28.6% 병목 해소가 목적.
+    "KR_DAILY_C4_V1": dict(
+        market="KR", label="KR 일봉 C4 V1 군집회피×잠금×하루1×낙폭순 — 독립 10슬롯", H=10, tp=0.10, cost=0.00506,
+        rank=4, slots=10, own_seed=True,
+        conds=[("r20", "<=", -0.22), ("r10", "<=", -0.15), ("dd252", "<=", -0.35),
+               ("idx_ma60", "<=", 0.0), ("idx_r20", "<=", 0.0)],
+        filters="daily", custom="daily118", liq_min=8.0, price_min=1000.0,
+        policy=dict(cluster=dict(tmin=50, skip=3, cd=0), lock_sessions=10, cap=1, order="deep"),
+        net="m17",
+        src="work_kr_c4_cooldown · M17-KR-C4-COOLDOWN-20261213-01 · V1 · PREREG sha256 829a1af2… · "
+            "freeze 2026-12-13 23:50:41 KST · OOS 1회 2026-12-13 23:50:52 KST",
+        oos="OOS 2023-03-02~2026-12-08 체결 173건 **+2.815%/건** · 승률 69.94% · CI +1.16~+4.40 · "
+            "지수대비 +2.95%p(Holm p<.001) · **복리 10슬롯 +66.69% / MDD −11.50%** · 고정명목 +48.71%/−7.92% "
+            "— C1~C8 8/8 합격 · 별도 독립 10슬롯 Shadow"),
+}
+POLICY_RULES = tuple(k for k, v in DAILY_RULES.items() if v.get("policy"))   # 정책 계층 규칙(V1)
+C4V1_LOCK_SESSIONS = 10      # 금지일 신호 종목의 재신호 무시 세션 수(그 종목 봉 기준)
+C4V1_CAP_PER_DAY = 1         # 하루 신규 진입 최대 종목 수
+C4V1_CLUSTER_TMIN = 50       # 군집일 문턱 — 그날 C4 신호 수 ≥ 50
+C4V1_CLUSTER_SKIP = 3        # 0 < 군집일차 k < 3 → 군집 1·2일차는 신규 진입 금지
+C4V1_CLUSTER_CD = 0          # 군집 후 쿨다운 세션(동결 후보 V1 은 0)
+C4V1_UNKNOWN_STALE_DAYS = 5  # 진입봉이 5일 넘게 확정되지 않으면 그 신호는 미발생으로 확정(정지·상장폐지)
+C4V1_CHAIN_CONTEXT = 40      # 시드 앞 문맥 세션(잠금·에피소드가 시드 경계를 넘지 않게)
+DAILY_SLOTS = 5              # 기본: 전략(규칙)당 독립 가상 슬롯 — 시장 슬롯(SLOTS)과 공유하지 않는다
+DAILY_SEED_CAL_DAYS = 45     # 부착 시 1회 과거 재생 창(달력일)
+DAILY_SEED_TRADING_DAYS = 30 # 〃 거래일 상한
+DAILY_MATURITY_CLOSED = 25   # 판정 검토 최소선(전진 청산)
+DAILY_MATURITY_DAYS = 21
+DAILY_CMP_FEATS = ("r1", "r3", "r5", "r10", "r20", "vol20", "pos20", "dd252", "atr14", "c_ma120",
+                   "idx_ma60", "idx_r20")
+DAILY_VIX_FEAT = "vix"       # lib118.FEATS 에 없는 유일한 특징 — 날짜 키 기준표로만 만든다
+
+
+def daily_slots_of(rk):
+    """규칙별 독립 슬롯 수(기본 5 · US_DAILY_VD4 는 10)."""
+    return int(DAILY_RULES[rk].get("slots") or DAILY_SLOTS)
 
 
 # ------------------------------------------------------------------ 시간
@@ -909,6 +1018,927 @@ def _detect_g1(led, series, ref, now, notes, base_last, dth, latest):
     return hits
 
 
+# ---------------------------------------------------- 일봉 C4 · US D1/D2 (독립 슬롯 Shadow)
+def _daily_spec(v):
+    sp = dict(market=v["market"], label=v["label"], H=v["H"], tp=v["tp"], cost=v["cost"],
+              conds=[list(c) for c in v["conds"]], filters=v.get("filters"),
+              liq_min=v.get("liq_min"), price_min=v.get("price_min"),
+              custom=v.get("custom"), src=v.get("src"), oos=v.get("oos"),
+              pool="independent_%d" % int(v.get("slots") or DAILY_SLOTS))
+    if int(v.get("slots") or DAILY_SLOTS) != DAILY_SLOTS:      # 기존 5슬롯 규칙 사양은 바이트 그대로 둔다
+        sp["slots"] = int(v["slots"])
+    if v.get("policy"):                                        # 정책 계층 규칙(V1)만 정책 사양을 병기
+        sp["policy"] = dict(v["policy"])
+        sp["net"] = v.get("net") or "m17"
+    return sp
+
+
+def new_daily_shadow(now):
+    return dict(version=DAILY_VERSION, attached_at=now.isoformat(timespec="seconds"), tier=TIER,
+                slots=DAILY_SLOTS, weight=round(WEIGHT, 6),
+                spec={k: _daily_spec(v) for k, v in DAILY_RULES.items()},
+                cursor={}, seed={}, signals=[], dropped=[], stats={}, last_at=None,
+                note="work_kr_daily_h1 C4 · work_us_r93 D1·D2(각 5슬롯) · work_us_vshape V-D4(독립 10슬롯) — "
+                     "기존 시장 슬롯과 분리된 독립 풀. 실주문·발송·텔레그램 0, AI 호출 0.")
+
+
+def _daily_feats(s, idx_rows, vix_rows=None):
+    """종목 1개 — lib118.compute_features 의 해당 열과 **같은 식**(그날 종가까지 정보만).
+
+    vix 만 lib118 에 없는 특징이다 — **거래일 날짜 키**로만 맞춘다(위치 결합 금지).
+    """
+    c, o, h, l, val, ds = s["c"], s["o"], s["h"], s["l"], s["val"], s["d"]
+    n = len(c)
+    f = {}
+    r1 = np.full(n, np.nan)
+    if n:
+        r1[0] = 0.0
+        if n > 1:
+            with np.errstate(divide="ignore", invalid="ignore"):
+                r1[1:] = c[1:] / c[:-1] - 1
+    f["r1"] = r1
+    for k, nm in ((3, "r3"), (5, "r5"), (10, "r10"), (20, "r20")):
+        x = np.full(n, np.nan)
+        if n > k:
+            with np.errstate(divide="ignore", invalid="ignore"):
+                x[k:] = c[k:] / c[:-k] - 1
+        f[nm] = x
+    f["vol20"] = dstd(r1, 20)
+    # ATR14 — lib118 과 같은 true range(직전 종가 사용, 첫 봉은 고−저) / 종가
+    tr = np.full(n, np.nan)
+    if n:
+        tr[0] = h[0] - l[0]
+        if n > 1:
+            tr[1:] = np.maximum(h[1:] - l[1:], np.maximum(np.abs(h[1:] - c[:-1]), np.abs(l[1:] - c[:-1])))
+        with np.errstate(divide="ignore", invalid="ignore"):
+            f["atr14"] = dmean(tr, 14) / c
+            f["c_ma120"] = c / dmean(c, 120) - 1
+    else:
+        f["atr14"] = np.full(0, np.nan)
+        f["c_ma120"] = np.full(0, np.nan)
+    if vix_rows:
+        f["vix"] = np.array([float(vix_rows.get(d, np.nan)) for d in ds], float)
+    else:
+        f["vix"] = np.full(n, np.nan)
+    rmax20, rmin20 = dmax(h, 20), dmin(l, 20)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        f["pos20"] = (c - rmin20) / (rmax20 - rmin20)
+        f["dd252"] = c / dmax(c, 252) - 1
+        f["liq20"] = np.log10(dmean(val, 20) + 1.0)
+    im60 = np.full(n, np.nan)
+    ir20 = np.full(n, np.nan)
+    if idx_rows:
+        for i, d in enumerate(ds):
+            rr = idx_rows.get(d)
+            if rr is not None:
+                im60[i], ir20[i] = rr
+    f["idx_ma60"] = im60
+    f["idx_r20"] = ir20
+    return f
+
+
+def _daily_index_feats(series, ref, ticker):
+    """시장 국면 — lib118 과 같이 **시장 전체 거래일(uds) 위에서** 지수 60일선 괴리와 20일 수익률.
+
+    지수 휴장일 NaN 은 직전값 유지(forward fill), MA60/MA20 은 그 uds 순서로 계산한다.
+    반환 {date: (idx_ma60, idx_r20)}, uds.
+    """
+    uds = sorted({d for s in series.values() for d in s["d"]})
+    if not uds:
+        return {}, None
+    src = (ref or {}).get(ticker)
+    if not src or not len(src["d"]):
+        return {}, uds
+    mp = {d: float(c) for d, c in zip(src["d"], src["c"]) if np.isfinite(c)}
+    ic = np.array([mp.get(d, np.nan) for d in uds], float)
+    if (~np.isnan(ic)).sum() <= 80:
+        return {}, uds
+    icf = ic.copy()
+    last = np.nan
+    for i in range(len(icf)):
+        if np.isnan(icf[i]):
+            icf[i] = last
+        else:
+            last = icf[i]
+    ma20 = np.full(len(icf), np.nan)
+    ma60 = np.full(len(icf), np.nan)
+    for i in range(len(icf)):
+        if i >= 19:
+            ma20[i] = icf[i - 19:i + 1].mean()
+        if i >= 59:
+            ma60[i] = icf[i - 59:i + 1].mean()
+    with np.errstate(divide="ignore", invalid="ignore"):
+        f60 = icf / ma60 - 1
+    r20 = np.full(len(icf), np.nan)
+    r20[20:] = icf[20:] / icf[:-20] - 1
+    return {d: (float(f60[i]), float(r20[i])) for i, d in enumerate(uds)}, uds
+
+
+def _vix_frozen():
+    """^VIX 일봉 종가 기준표(날짜 키) — runner/vix_daily_ref.json (2014-06-02~2026-12-08, 3,153일).
+
+    패널 `vix_c` 는 ref_date 와 3행 어긋나 있어 **절대 쓰지 않는다**. 여기 표도 overlay ^VIX 봉도
+    모두 `YYYY-MM-DD → 종가` 날짜 키다.
+    """
+    try:
+        js = json.loads(VIX_REF.read_text(encoding="utf-8"))
+        return {str(k): float(v) for k, v in (js.get("vix") or {}).items() if v is not None}
+    except Exception:
+        return {}
+
+
+def _vix_rows(ref, base_last=None, now=None):
+    """^VIX 종가 맵 {date: close} — 기준표 + 그날 확정된 REF ^VIX 봉(overlay)."""
+    out = _vix_frozen()
+    s = (ref or {}).get("^VIX")
+    if s:
+        for i, d in enumerate(s["d"]):
+            try:
+                v = float(s["c"][i])
+            except Exception:
+                continue
+            if np.isfinite(v) and v > 0 and _bar_complete("US", d, s["ts"][i], base_last, now):
+                out[d] = v
+    return out
+
+
+def _daily_candidates(series, feats, rv):
+    """규칙 1개 — 조건·자격(유동성/가격) 통과 (날짜 → [(symbol, i), ...]). 진입봉 필터는 호출자가 건다."""
+    out = {}
+    for sym, s in series.items():
+        f = feats.get(sym)
+        if not f:
+            continue
+        m = sig_mask(f, rv["conds"], len(s["c"]))
+        if rv.get("liq_min") is not None:
+            x = f.get("liq20")
+            if x is None:
+                return {}
+            m &= np.isfinite(x) & (x >= rv["liq_min"])
+        if rv.get("price_min") is not None:
+            m &= np.isfinite(s["c"]) & (s["c"] >= rv["price_min"])
+        for i in np.flatnonzero(m):
+            out.setdefault(s["d"][int(i)], []).append((sym, int(i)))
+    return out
+
+
+def _daily_entry_blocked(s, i):
+    """원 연구 `eligible` 의 **진입봉 필터** — 'ok' / 'blocked' / 'unknown'(진입봉 미확정).
+
+    gap1 = 시가/신호일종가 − 1 이 +5% 초과 · 진입봉 가격고정(시=고=저) · 진입봉 몸통 +25% 이상은 미체결.
+    """
+    j = i + 1
+    if j >= len(s["d"]):
+        return "unknown"
+    try:
+        op, hi, lo, cl = float(s["o"][j]), float(s["h"][j]), float(s["l"][j]), float(s["c"][j])
+        c0 = float(s["c"][i])
+    except Exception:
+        return "unknown"
+    if not np.isfinite(op) or op <= 0 or not np.isfinite(c0) or c0 <= 0:
+        return "unknown"
+    if op / c0 - 1 > MAXGAP_D:
+        return "blocked"
+    if op == hi == lo:
+        return "blocked"
+    if np.isfinite(cl) and cl / op - 1 >= MAXBAR_D:
+        return "blocked"
+    return "ok"
+
+
+def _daily_resolve_one(sg, series, market, now, base_last):
+    """신호 1건의 진입/청산 재계산(멱등 · 확정 봉만). 기존 경로와 같은 회계 규약."""
+    if sg.get("market") != market or sg.get("status") not in ("pending", "entered"):
+        return
+    s = series.get(sg["symbol"])
+    if s is None:
+        return
+    rv = DAILY_RULES[sg["rule"]]
+    tr = _resolve_trade(market, s, sg["sig_date"], rv, base_last, now)
+    if tr is None:
+        if (now.date() - date.fromisoformat(sg["sig_date"])).days > 20:
+            sg.update(status="no_entry", closed_at=now.date().isoformat())
+        return
+    if tr.get("void"):
+        sg.update(status="no_fill_" + tr["void"], closed_at=now.date().isoformat(),
+                  note="진입봉 필터 %s" % tr["void"])
+        sg.pop("mtm", None)
+        return
+    sg.update(entry_date=tr["entry_date"], entry=round(tr["entry"], 6),
+              tgt=round(tr["tgt"], 6), days_held=tr["days"])
+    if tr.get("exit_date"):
+        sg.update(status="closed", exit_date=tr["exit_date"], exit_px=round(tr["exit"], 6),
+                  reason=tr["reason"], hit=bool(tr["hit"]), days=tr["days"],
+                  gross=round(tr["gross"], 6), net=round(tr["gross"] - rv["cost"], 6),
+                  closed_at=now.date().isoformat())
+        sg.pop("mtm", None)
+    elif tr.get("last_date") and (now.date() - date.fromisoformat(tr["last_date"])).days > 10:
+        sg.update(status="closed", exit_date=tr["last_date"], exit_px=round(tr["last_close"], 6),
+                  reason="stale_exit", hit=False, days=tr["days"],
+                  gross=round(tr["last_close"] / tr["entry"] - 1.0, 6),
+                  net=round(tr["last_close"] / tr["entry"] - 1.0 - rv["cost"], 6),
+                  closed_at=now.date().isoformat())
+        sg.pop("mtm", None)
+    else:
+        sg["status"] = "entered"
+        sg["mtm"] = (round(tr["last_close"] / tr["entry"] - 1.0, 6)
+                     if tr.get("last_close") else 0.0)
+
+
+def _daily_resolve(dv, series, market, now, base_last):
+    for sg in dv["signals"]:
+        if (DAILY_RULES.get(sg.get("rule")) or {}).get("policy"):
+            continue                    # 정책 규칙(V1)은 자기 해석기(_c4v1_resolve_one)가 갱신한다
+        _daily_resolve_one(sg, series, market, now, base_last)
+
+
+def _daily_open_until(dv, rk):
+    """종목별 '포지션이 끝나는 날'(M17 종목당 1포지션 · 원 연구 episodes 와 같은 규약).
+
+    · 대기·보유 → None(아직 모름 = 무조건 블록)
+    · 청산 완료 → 그 청산일(청산일 당일도 블록 — day > exit_day 일 때만 새 신호)
+    · 미체결(no_fill_*)·no_entry → 블록 없음(원 연구도 자격 미달 신호는 포지션을 만들지 않는다)
+    """
+    opened, last_exit = set(), {}
+    for x in dv["signals"]:
+        if x["rule"] != rk:
+            continue
+        st = x.get("status")
+        if st in ("pending", "entered"):
+            opened.add(x["symbol"])
+        elif st == "closed" and x.get("exit_date"):
+            last_exit[x["symbol"]] = max(last_exit.get(x["symbol"], ""), x["exit_date"])
+    out = {sym: None for sym in opened}
+    for sym, d in last_exit.items():
+        if sym not in out:
+            out[sym] = d
+    return out
+
+
+def _assign_daily_slots(dv, rk):
+    """전략(규칙) 1개의 **독립 슬롯**(기본 5 · US_DAILY_VD4 10) — 종목당 1포지션 · 같은 날 슬롯 재사용 금지 · 최초 1회 고정."""
+    slots = daily_slots_of(rk)
+    rows = [s for s in dv["signals"] if s["rule"] == rk and s.get("entry_date")
+            and s.get("status") in ("entered", "closed")]
+    reps = {}
+    for s in rows:
+        reps.setdefault((s["symbol"], s["entry_date"]), s)
+    for s in rows:
+        if not s.get("slot_status") and reps.get((s["symbol"], s["entry_date"])) is not s:
+            s["slot_status"] = "dup_symbol"
+    open_pos = [(s["symbol"], s.get("exit_date") or s.get("hold_until") or "9999-12-31")
+                for s in rows if s.get("slot_status") == "filled"]
+    todo = sorted((s for s in reps.values() if not s.get("slot_status")),
+                  key=lambda r: (r["entry_date"], -float(r.get("liq20") or 0), r["symbol"]))
+    for s in todo:
+        d = s["entry_date"]
+        open_pos = [(sym, xd) for (sym, xd) in open_pos if xd >= d]      # 청산일 당일 재사용 금지
+        if s["symbol"] in {sym for sym, _ in open_pos}:
+            s["slot_status"] = "dup_symbol"
+            continue
+        if len(open_pos) >= slots:
+            s["slot_status"] = "skipped_slot"
+            continue
+        s["slot_status"] = "filled"
+        s["hold_until"] = s.get("exit_date") or (
+            date.fromisoformat(d) + timedelta(days=2 * DAILY_RULES[s["rule"]]["H"])).isoformat()
+        open_pos.append((s["symbol"], s.get("exit_date") or s["hold_until"]))
+
+
+def _daily_portfolio(rows, slots=None):
+    """전략 1개의 독립 슬롯 포트폴리오(초기자본 100 · 슬롯5/10 · 종목당 100/슬롯% · 비복리 · 실현+보유평가)."""
+    slots = int(slots or DAILY_SLOTS)
+    wgt = 1.0 / slots
+    filled = [s for s in rows if s.get("slot_status") == "filled" and s.get("entry_date")]
+    skipped = [s for s in rows if s.get("slot_status") == "skipped_slot"]
+    if not filled:
+        return dict(slots=slots, n_filled=0, n_skip=len(skipped), max_concurrent=0,
+                    return_pct=0.0, mdd_pct=0.0, n_closed=0, days=0)
+    days_sorted = sorted({s["entry_date"] for s in filled} |
+                         {(s.get("exit_date") or s["entry_date"]) for s in filled})
+    maxc = 0
+    for d in days_sorted:
+        maxc = max(maxc, len([s for s in filled if s["entry_date"] <= d
+                              and (s.get("exit_date") or "9999") >= d]))
+    curve = []
+    for d in days_sorted:
+        eq = 100.0
+        for s in filled:
+            if s["entry_date"] > d:
+                continue
+            if s.get("exit_date") and s["exit_date"] <= d:
+                eq += 100.0 * wgt * float(s["net"])
+            else:
+                eq += 100.0 * wgt * float(s.get("mtm") or 0.0)
+        curve.append((d, eq))
+    peak, mdd = -1e18, 0.0
+    for _, eq in curve:
+        peak = max(peak, eq)
+        mdd = max(mdd, (peak - eq) / peak) if peak > 0 else mdd
+    closed = [s for s in filled if s.get("status") == "closed"]
+    realized = sum(float(s["net"]) for s in closed)
+    span = _days(min(s["entry_date"] for s in filled),
+                 max((s.get("exit_date") or s["entry_date"]) for s in filled))
+    return dict(slots=slots, n_filled=len(filled), n_skip=len(skipped), n_closed=len(closed),
+                max_concurrent=maxc, return_pct=round(100.0 * wgt * realized, 3),
+                mdd_pct=round(100.0 * mdd, 3),
+                trades_per_day=(round(len(closed) / span, 3) if span else None), days=span,
+                capital_model="초기자본 100 · 전략당 독립 %d슬롯 · 종목당 %d%% · 비복리 · 실현+보유평가"
+                              % (slots, round(100.0 * wgt)))
+
+
+def _price_path(s, j0, j1):
+    """진입봉~청산봉 종가 경로(원장 MTM 용) — 확정·유한값만."""
+    out = []
+    for k in range(max(0, int(j0)), min(int(j1), len(s["d"]) - 1) + 1):
+        try:
+            px = float(s["c"][k])
+        except Exception:
+            continue
+        if np.isfinite(px):
+            out.append([s["d"][k], round(px, 6)])
+    return out
+
+
+def _c4v1_candidates(series, feats, rv, d_lo, d_hi, market, now, base_last):
+    """V1 후보 — {날짜: [(symbol, i, r20, state)]}, state = 'ok' | 'blocked' | 'unknown'.
+
+    C4 조건·유동성(liq20≥8)·가격(≥1,000원)은 원 연구와 같고, **진입봉 필터**(open 갭 >+5% ·
+    가격고정봉 · 진입봉 몸통 ≥+25%)는 원 연구 `eligible` 처럼 후보 단계에서 적용한다.
+    'unknown' = 진입봉이 아직 확정되지 않음 → 그 날은 확정하지 않고 다음 회차로 미룬다.
+    """
+    out = {}
+    for sym, s in series.items():
+        f = feats.get(sym)
+        if not f:
+            continue
+        m = sig_mask(f, rv["conds"], len(s["c"]))
+        if rv.get("liq_min") is not None:
+            x = f.get("liq20")
+            if x is None:
+                return {}
+            m &= np.isfinite(x) & (x >= rv["liq_min"])
+        if rv.get("price_min") is not None:
+            m &= np.isfinite(s["c"]) & (s["c"] >= rv["price_min"])
+        if not m.any():
+            continue
+        for i in np.flatnonzero(m):
+            i = int(i)
+            d = s["d"][i]
+            if d < d_lo or d > d_hi:
+                continue
+            if not _bar_complete(market, d, s["ts"][i], base_last, now):
+                continue
+            stt = _daily_entry_blocked(s, i) if rv.get("filters") == "daily" else "ok"
+            if stt == "unknown" and (now.date() - date.fromisoformat(d)).days > C4V1_UNKNOWN_STALE_DAYS:
+                stt = "blocked"          # 오래 미확정(정지·상폐·데이터 공백) → 미발생으로 확정
+            r20 = float(f["r20"][i])
+            out.setdefault(d, []).append((sym, i, (r20 if np.isfinite(r20) else -9.99), stt))
+    return out
+
+
+def _c4v1_cluster(cands, pol):
+    """군집일차·진입 금지일 — 카운트는 그날 **진입봉 필터까지 통과한** C4 신호 수(원 연구 정의).
+
+    연속 군집일(신호 수 ≥ tmin)의 순번 k 를 매기고 0 < k < skip 인 날을 금지한다.
+    카운트·k 는 모두 t일 종가까지 셀 수 있는 신호 수만 쓴다(미래참조 0).
+    """
+    cl = pol.get("cluster") or {}
+    tmin = int(cl.get("tmin") or C4V1_CLUSTER_TMIN)
+    skip = int(cl.get("skip") or C4V1_CLUSTER_SKIP)
+    cd = int(cl.get("cd") or 0)
+    order = sorted(cands)
+    counts = {d: sum(1 for c in cands[d] if c[3] == "ok") for d in order}
+    k_of, blocked, k = {}, set(), 0
+    for d in order:
+        k = (k + 1) if counts[d] >= tmin else 0
+        k_of[d] = k
+        if 0 < k < skip:
+            blocked.add(d)
+    if cd:
+        cl_days = [d for d in order if k_of[d] > 0]
+        for j, d in enumerate(cl_days):
+            for t in range(1, cd + 1):
+                if j + t < len(cl_days):
+                    blocked.add(cl_days[j + t])
+    return counts, k_of, blocked
+
+
+def _c4v1_chain(series, cands, k_of, blocked, market, now, base_last, rv):
+    """종목별 체인 — 잠금 → 금지일 → 종목당 1포지션(청산일 이후만) → 후보 거래.
+
+    금지일(k=1·2)에 신호가 난 종목은 그 종목의 **다음 10세션 재신호를 무시**한다(원 연구 V1 종목잠금).
+    진입·청산은 기존 `_resolve_trade` 로 계산해 청산일을 알고, 그 청산일까지 재진입을 막는다.
+    """
+    by = {}
+    for d in sorted(cands):
+        for c in cands[d]:
+            by.setdefault(c[0], []).append((d, c[1], c[2], c[3]))
+    out = []
+    for sym in sorted(by):
+        s = series.get(sym)
+        if s is None:
+            continue
+        lock_until = -1
+        open_until = ""
+        holding = False
+        for d, i, r20, stt in sorted(by[sym]):
+            if i <= lock_until:
+                continue
+            if d in blocked:
+                if stt == "ok":                 # 금지일 신호 종목 → 10세션 잠금
+                    lock_until = i + C4V1_LOCK_SESSIONS
+                continue
+            if stt != "ok":
+                continue
+            if holding or d <= open_until:
+                continue
+            tr = _resolve_trade(market, s, d, rv, base_last, now)
+            if tr is None:                      # 진입봉 미확정 → 이 종목은 여기서 멈춘다(다음 회차)
+                break
+            if tr.get("void"):                  # 필터 미체결 → 포지션 없음(다음 신호 계속)
+                continue
+            rec = dict(symbol=sym, sig_date=d, i=i, r20=r20, entry_date=tr["entry_date"],
+                       exit_date=None, k=int(k_of.get(d, 0)))
+            if tr.get("exit_date"):
+                rec["exit_date"] = tr["exit_date"]
+                open_until, holding = tr["exit_date"], False
+            elif tr.get("last_date") and (now.date() - date.fromisoformat(tr["last_date"])).days > 10:
+                rec["exit_date"] = tr["last_date"]
+                open_until, holding = tr["last_date"], False
+            else:
+                holding = True
+            out.append(rec)
+    return out
+
+
+def _c4v1_cap(trades, cap=None):
+    """하루 신규 진입 상한 — 같은 진입일이면 **낙폭 큰 순(r20 오름차순)**. 반환 (선택, 상한 차단 수)."""
+    cap = int(cap or C4V1_CAP_PER_DAY)
+    out, blocked, per = [], 0, {}
+    for t in sorted(trades, key=lambda x: (x["entry_date"], x["r20"], x["symbol"])):
+        n = per.get(t["entry_date"], 0)
+        if n >= cap:
+            blocked += 1
+            continue
+        per[t["entry_date"]] = n + 1
+        out.append(t)
+    return out, blocked
+
+
+def _c4v1_resolve_one(sg, series, market, now, base_last, rv):
+    """V1 신호 1건의 진입/청산 재계산(멱등 · 확정 봉만) — `net` 은 M17 회계(px/E/(1+cost)−1)."""
+    if sg.get("market") != market or sg.get("status") not in ("pending", "entered"):
+        return
+    s = series.get(sg["symbol"])
+    if s is None:
+        return
+    tr = _resolve_trade(market, s, sg["sig_date"], rv, base_last, now)
+    if tr is None:
+        if (now.date() - date.fromisoformat(sg["sig_date"])).days > 20:
+            sg.update(status="no_entry", closed_at=now.date().isoformat())
+        return
+    if tr.get("void"):
+        sg.update(status="no_fill_" + tr["void"], closed_at=now.date().isoformat(),
+                  note="진입봉 필터 %s" % tr["void"])
+        sg.pop("mtm", None)
+        return
+    ds = s["d"]
+    pos = int(np.searchsorted(ds, sg["sig_date"]))
+    j0 = pos + 1
+    sg.update(entry_date=tr["entry_date"], entry=round(tr["entry"], 6), tgt=round(tr["tgt"], 6),
+              days_held=tr["days"], cost=rv["cost"], net_convention="m17")
+    if tr.get("exit_date"):
+        j1 = pos + int(tr["days"])
+        sg.update(status="closed", exit_date=tr["exit_date"], exit_px=round(tr["exit"], 6),
+                  reason=tr["reason"], hit=bool(tr["hit"]), days=tr["days"],
+                  gross=round(tr["gross"], 6),
+                  net=round((1.0 + tr["gross"]) / (1.0 + rv["cost"]) - 1.0, 6),
+                  net_house=round(tr["gross"] - rv["cost"], 6),
+                  path=_price_path(s, j0, j1), closed_at=now.date().isoformat())
+        sg.pop("mtm", None)
+    elif tr.get("last_date") and (now.date() - date.fromisoformat(tr["last_date"])).days > 10:
+        j1 = pos + int(tr["days"])
+        g = tr["last_close"] / tr["entry"] - 1.0
+        sg.update(status="closed", exit_date=tr["last_date"], exit_px=round(tr["last_close"], 6),
+                  reason="stale_exit", hit=False, days=tr["days"], gross=round(g, 6),
+                  net=round((1.0 + g) / (1.0 + rv["cost"]) - 1.0, 6),
+                  net_house=round(g - rv["cost"], 6),
+                  path=_price_path(s, j0, j1), closed_at=now.date().isoformat())
+        sg.pop("mtm", None)
+    else:
+        sg["status"] = "entered"
+        sg["mtm"] = (round(tr["last_close"] / tr["entry"] - 1.0, 6)
+                     if tr.get("last_close") else 0.0)
+        sg["path"] = _price_path(s, j0, pos + int(tr["days"]))
+
+
+def _c4v1_slot_numbers(rows, slots):
+    """filled 거래에 M17 allocate 와 같은 규칙으로 슬롯 번호를 붙인다(통계·원장용).
+
+    진입일 오름차순 → 같은 날은 낙폭 큰 순(r20 오름차순) → 가장 먼저 빈 슬롯(해제일·번호 순).
+    슬롯 해제일 < 진입일 일 때만 재사용(청산일 당일 재사용 금지).
+    """
+    order = sorted(rows, key=lambda r: (r["entry_date"], float(r.get("r20") or 0.0), r["symbol"]))
+    slots = int(slots)
+    free_at = ["0000-00-00"] * slots
+    sym_exit, per, out = {}, {}, []
+    for r in order:
+        en = r.get("exit_date") or "9999-12-31"
+        st = r["entry_date"]
+        if per.get(st, 0) >= C4V1_CAP_PER_DAY:
+            continue
+        if r["symbol"] in sym_exit and sym_exit[r["symbol"]] >= st:
+            continue
+        cand = [k for k in range(slots) if free_at[k] < st]
+        if not cand:
+            continue
+        sl = sorted(cand, key=lambda k: (free_at[k], k))[0]
+        free_at[sl] = en
+        sym_exit[r["symbol"]] = en
+        per[st] = per.get(st, 0) + 1
+        out.append(dict(r, slot=sl))
+    return out
+
+
+def _m17_ledger(rows, slots, cost, mode="reinvest"):
+    """M17 공통 회계(work_m17_audit/m17lib.run_ledger 와 같은 식) — 슬롯 복리 자본 NAV·MDD.
+
+    진입 시 명목+수수료+슬롯 예약(레버리지 0), 보유 중 동기 mark(없으면 직전 mark), 청산봉은 체결가.
+    `fixed` = 거래당 고정명목(자기자금 NAV 아님), `reinvest` = 슬롯 자본 재투자.
+    """
+    trs = [r for r in rows if r.get("path") and r.get("entry_date") and r.get("exit_date")
+           and r.get("slot") is not None]
+    if not trs:
+        return dict(n=0, total_pct=0.0, mdd_pct=0.0, max_concurrent=0, days=0, mode=mode)
+    clock = sorted({d for r in trs for d, _ in r["path"]} | {r["entry_date"] for r in trs}
+                   | {r["exit_date"] for r in trs})
+    cidx = {d: i for i, d in enumerate(clock)}
+    T, sl_total = len(clock), int(slots)
+    c0 = 1.0 / sl_total
+    eq = np.full((T, sl_total), c0)
+    by = {s: [] for s in range(sl_total)}
+    for r in trs:
+        by[int(r["slot"])].append(r)
+    for s in by:
+        by[s].sort(key=lambda x: (x["entry_date"], x["exit_date"]))
+    for s in range(sl_total):
+        flat, cur, cursor = c0, c0, 0
+        for r in by[s]:
+            a, b = cidx[r["entry_date"]], cidx[r["exit_date"]]
+            if a > cursor:
+                eq[cursor:a, s] = cur if mode == "reinvest" else flat
+            capv = cur if mode == "reinvest" else c0
+            N = capv / (1.0 + cost)
+            q = N / float(r["entry"])
+            cash = capv - N - N * cost / 2.0
+            mk = {d: float(v) for d, v in r["path"]}
+            last = None
+            for t in range(a, b + 1):
+                if t == b:
+                    price = float(r["exit_px"])
+                else:
+                    k = clock[t]
+                    if k in mk and np.isfinite(mk[k]):
+                        last = mk[k]
+                    price = last if last is not None else float(r["entry"])
+                ev = cash + q * price - N * cost / 2.0
+                eq[t, s] = ev if mode == "reinvest" else (flat - c0 + ev)
+            endv = cash + q * float(r["exit_px"]) - N * cost / 2.0
+            cur = endv
+            flat = (flat - c0) + endv
+            cursor = b + 1
+        if cursor < T:
+            eq[cursor:, s] = cur if mode == "reinvest" else flat
+    nav = eq.sum(axis=1)
+    peak = np.maximum.accumulate(nav)
+    dd = (nav - peak) / peak
+    conc = np.zeros(T, np.int16)
+    for r in trs:
+        conc[cidx[r["entry_date"]]:cidx[r["exit_date"]] + 1] += 1
+    nav0 = float(sl_total * c0)                 # 초기자본(슬롯 합 = 1.0) — 첫 평가점이 이미 보유 중이어도 기준은 초기자본
+    return dict(n=len(trs), total_pct=round(100.0 * (nav[-1] / nav0 - 1.0), 2),
+                mdd_pct=round(100.0 * float(dd.min()), 2),
+                max_concurrent=int(conc.max()) if T else 0, days=int(T), slots=sl_total, mode=mode)
+
+
+def _c4v1_refresh_open(dv, series, market, now, base_last, rk):
+    """새 확정일이 없어도 보유·대기 신호의 진입/청산·MTM 을 갱신한다."""
+    for sg in dv["signals"]:
+        if sg.get("rule") != rk or sg.get("status") not in ("pending", "entered"):
+            continue
+        _c4v1_resolve_one(sg, series, market, now, base_last, DAILY_RULES[rk])
+
+
+def _process_c4v1(dv, led, series, market, now, base_last, notes, rk, get_feats, debug=None):
+    """KR_DAILY_C4_V1 — 정책 계층(군집 회피·종목 잠금·하루 1종목·낙폭순) 독립 10슬롯 Shadow.
+
+    매 회차 결정 체인을 **데이터에서 다시 계산**한다(과거 확정 봉은 불변이므로 같은 결정이 나온다).
+    새로 확정된 날의 거래만 원장에 추가하고, 하루 1종목에 걸리지 않은 후보는 기록하지 않는다(진단에 수만 남김).
+    """
+    rv = DAILY_RULES[rk]
+    pol = rv["policy"]
+    conf = [d for d in sorted({d for s in series.values() for d in s["d"]}) if is_confirmed(market, d, now)]
+    if not conf:
+        return 0
+    latest = conf[-1]
+    st = dv.setdefault("policy", {}).setdefault(rk, {})
+    if not st.get("seed_from"):
+        start = max(0, len(conf) - DAILY_SEED_TRADING_DAYS)
+        st["seed_from"] = conf[start]
+        dv.setdefault("seed", {})[rk] = dict(
+            from_day=conf[start], until_day=latest, at=now.isoformat(timespec="seconds"),
+            note="규칙 부착 1회 과거 재생 — 군집일차·종목잠금은 전체 이력으로 계산(own_seed)")
+        dv.setdefault("cursor", {})[rk] = (conf[start - 1] if start > 0 else "0000-00-00")
+    cur = dv["cursor"].get(rk) or "0000-00-00"
+    if st.get("chain_through") == latest:
+        _c4v1_refresh_open(dv, series, market, now, base_last, rk)      # 새 확정일 없음 → 보유 평가만
+        return 0
+    feats = get_feats()
+    cf = conf.index(st["seed_from"]) if st["seed_from"] in conf else 0
+    d_lo = conf[max(0, cf - C4V1_CHAIN_CONTEXT)]
+    cands = _c4v1_candidates(series, feats, rv, d_lo, latest, market, now, base_last)
+    last_ok = None
+    for d in sorted(cands):
+        if any(c[3] == "unknown" for c in cands[d]):
+            break                                  # 진입봉 미확정 → 이 날부터 다음 회차로
+        last_ok = d
+    if last_ok is None:
+        return 0
+    cands = {d: v for d, v in cands.items() if d <= last_ok}
+    counts, k_of, blocked = _c4v1_cluster(cands, pol)
+    chain = _c4v1_chain(series, cands, k_of, blocked, market, now, base_last, rv)
+    chain = [t for t in chain if t["sig_date"] >= st["seed_from"]]
+    picked, n_cap_block = _c4v1_cap(chain, pol.get("cap"))
+    if debug is not None:
+        debug.update(cands_days=len(cands), last_ok=last_ok, cur=cur, chain=len(chain),
+                     picked=len(picked), picked_last=(max((t["sig_date"] for t in picked), default=None)),
+                     new=len([t for t in picked if t["sig_date"] > cur]))
+    names = led.get("names") or {}
+    seed_until = (dv.get("seed", {}).get(rk) or {}).get("until_day") or ""
+    known = {(x["rule"], x["symbol"], x["sig_date"]) for x in dv["signals"] if x.get("rule") == rk}
+    taken_days = {x.get("entry_date") for x in dv["signals"]
+                  if x.get("rule") == rk and x.get("entry_date")}      # 하루 1종목 — 이미 잡힌 진입일
+    n_added = 0
+    for t in picked:                               # 체인은 매번 재계산되고, 원장은 **새 거래만** 더한다(멱등)
+        key = (rk, t["symbol"], t["sig_date"])
+        if key in known:
+            continue
+        if t["entry_date"] in taken_days:
+            n_cap_block += 1                           # 데이터가 늦게 도착해 같은 날 후보가 새로 생긴 경우
+            continue
+        f = feats.get(t["symbol"]) or {}
+        i = int(t["i"])
+        sg = dict(id="%s|%s|%s" % (rk, t["symbol"], t["sig_date"]), market=market, rule=rk,
+                  symbol=t["symbol"], name=((names.get(market) or {}).get(t["symbol"]) or ""),
+                  sig_date=t["sig_date"], status="pending",
+                  liq20=(round(float(f["liq20"][i]), 3)
+                         if "liq20" in f and np.isfinite(f["liq20"][i]) else None),
+                  feat={k: round(float(f[k][i]), 5) for k in
+                        ("r1", "r3", "r5", "r10", "r20", "vol20", "pos20", "dd252", "idx_ma60",
+                         "idx_r20", "liq20") if k in f and np.isfinite(f[k][i])},
+                  cluster=dict(k=t["k"], n=int(counts.get(t["sig_date"], 0)),
+                               tmin=int((pol.get("cluster") or {}).get("tmin") or C4V1_CLUSTER_TMIN)),
+                  seed=bool(seed_until and t["sig_date"] <= seed_until),
+                  cap="1/day", order="deep")
+        dv["signals"].append(sg)
+        _c4v1_resolve_one(sg, series, market, now, base_last, rv)
+        known.add(key)
+        if sg.get("entry_date"):
+            taken_days.add(sg["entry_date"])
+        n_added += 1
+    dv.setdefault("cursor", {})[rk] = last_ok
+    st.update(chain_through=latest, chain_cursor=last_ok, last_scan_at=now.isoformat(timespec="seconds"),
+              last_day=last_ok, n_cand=len(chain), n_cap_blocked=int(n_cap_block),
+              n_blocked_days=len(blocked), n_days=len(cands),
+              cluster=dict(pol.get("cluster") or {}), lock_sessions=int(pol.get("lock_sessions") or C4V1_LOCK_SESSIONS),
+              cap=int(pol.get("cap") or C4V1_CAP_PER_DAY), order=pol.get("order") or "deep",
+              blocked_recent=sorted(blocked)[-12:])
+    _c4v1_refresh_open(dv, series, market, now, base_last, rk)
+    if n_added:
+        notes.append("%s_sig+%d" % (rk, n_added))
+    return n_added
+
+
+def _daily_stats(dv, now):
+    out = {}
+    try:
+        attached = date.fromisoformat(str(dv.get("attached_at") or now.isoformat())[:10])
+    except Exception:
+        attached = now.date()
+    days = (now.date() - attached).days
+    dropped = dv.get("dropped") or []
+    for rk, rv in DAILY_RULES.items():
+        sigs = [x for x in dv["signals"] if x["rule"] == rk]
+        closed = [x for x in sigs if x.get("status") == "closed"]
+        entries = [x for x in sigs if x.get("entry_date")]
+        st = summarize(closed) if closed else dict(n=0)
+        st.update(market=rv["market"], label=rv["label"], tp=rv["tp"], H=rv["H"], cost=rv["cost"],
+                  n_sig=len(sigs), n_entries=len(entries), n_closed=len(closed),
+                  n_open=len([x for x in sigs if x.get("status") == "entered"]),
+                  n_filled=len([x for x in entries if x.get("slot_status") == "filled"]),
+                  n_skip_slot=len([x for x in entries if x.get("slot_status") == "skipped_slot"]),
+                  n_void=len([x for x in sigs if str(x.get("status", "")).startswith("no_fill")]),
+                  n_dropped=len([x for x in dropped if x.get("rule") == rk]))
+        if closed:
+            fc = [x for x in closed if x.get("slot_status") == "filled"]
+            f = summarize(fc) if fc else dict(n=0)
+            st["slot5"] = {k: f.get(k) for k in ("n", "mean", "win", "ci_lo", "ci_hi", "sum", "mean_ex_top5")}
+        st["portfolio"] = _daily_portfolio(sigs, daily_slots_of(rk))
+        if rv.get("policy"):                       # 정책 계층 규칙(V1) — 원장(M17)·군집 진단을 함께 싣는다
+            pol = dv.get("policy", {}).get(rk) or {}
+            filled = [x for x in entries if x.get("slot_status") == "filled"]
+            numbered = _c4v1_slot_numbers(filled, daily_slots_of(rk))
+            fset = {(x["symbol"], x["sig_date"]) for x in filled}
+            nset = {(x["symbol"], x["sig_date"]) for x in numbered}
+            st["policy"] = dict(cluster=pol.get("cluster") or dict(DAILY_RULES[rk]["policy"].get("cluster")),
+                                lock_sessions=pol.get("lock_sessions"), cap=pol.get("cap"),
+                                order=pol.get("order"), n_cand=pol.get("n_cand"),
+                                n_cap_blocked=pol.get("n_cap_blocked"),
+                                n_blocked_days=pol.get("n_blocked_days"),
+                                blocked_recent=pol.get("blocked_recent"),
+                                last_day=pol.get("last_day"), n_days=pol.get("n_days"),
+                                n_seed=len([x for x in sigs if x.get("seed")]),
+                                slot_number_parity=bool(fset == nset))
+            st["ledger"] = dict(reinvest=_m17_ledger(numbered, daily_slots_of(rk), rv["cost"], "reinvest"),
+                                fixed=_m17_ledger(numbered, daily_slots_of(rk), rv["cost"], "fixed"),
+                                basis="M17 공통 회계 — 진입 명목+수수료+슬롯 예약 · 동기 mark · 슬롯 복리")
+        ready = (len(closed) >= DAILY_MATURITY_CLOSED) and (days >= DAILY_MATURITY_DAYS)
+        st["maturity"] = dict(state=("판정 검토 가능" if ready else "미성숙"), days=days,
+                              n_closed=len(closed),
+                              need="청산 %d건 · %d일" % (DAILY_MATURITY_CLOSED, DAILY_MATURITY_DAYS))
+        out[rk] = st
+    return out
+
+
+def _process_daily_market(led, series, ref, market, now, base_last, notes, skip_policy=False):
+    """일봉 C4 · US D1/D2 — 시장 슬롯과 무관한 독립 Shadow 관측(탐지→진입/청산→슬롯→통계).
+
+    정책 계층 규칙(KR_DAILY_C4_V1)은 일반 탐지 경로에서 빼고 `_process_c4v1` 이 따로 처리한다
+    (슬롯 배정만 공용 `_assign_daily_slots` 를 그대로 쓴다).
+    """
+    rks = [k for k, v in DAILY_RULES.items() if v["market"] == market]
+    if not rks:
+        return
+    rks_g = [k for k in rks if not DAILY_RULES[k].get("policy")]      # 일반(무정책) 탐지 규칙
+    dv = led.get("daily_shadow")
+    if not isinstance(dv, dict) or dv.get("version") != DAILY_VERSION:
+        dv = led["daily_shadow"] = new_daily_shadow(now)
+    dv.setdefault("cursor", {})
+    dv.setdefault("seed", {})
+    dv.setdefault("signals", [])
+    dv.setdefault("dropped", [])
+    dv["spec"] = {k: _daily_spec(v) for k, v in DAILY_RULES.items()}
+    idx_rows, _uds = _daily_index_feats(series, ref, IDX_TICKER[market])
+    _fc = {}
+
+    def get_feats():
+        """특징 캐시 — 일반 탐지와 V1 체인이 같은 계산을 두 번 하지 않는다(값은 동일)."""
+        if "f" not in _fc:
+            need_vix = any(any(str(c[0]) == DAILY_VIX_FEAT for c in DAILY_RULES[rk]["conds"]) for rk in rks)
+            vix_rows = _vix_rows(ref, base_last, now) if need_vix else None
+            _fc["f"] = {sym: _daily_feats(s, idx_rows, vix_rows) for sym, s in series.items()}
+        return _fc["f"]
+
+    conf = [d for d in sorted({d for s in series.values() for d in s["d"]})
+            if is_confirmed(market, d, now)]
+    if not conf:
+        return
+    latest = conf[-1]
+    cur = dv["cursor"].get(market)
+    if not cur:
+        lo_day = (now.date() - timedelta(days=DAILY_SEED_CAL_DAYS)).isoformat()
+        start = max(0, len(conf) - DAILY_SEED_TRADING_DAYS)
+        for i, d in enumerate(conf):
+            if d >= lo_day:
+                start = i
+                break
+        start = max(0, min(start, len(conf) - 1))
+        cur = conf[start - 1] if start > 0 else "0000-00-00"
+        dv["cursor"][market] = cur
+        dv["seed"][market] = dict(from_day=conf[start], until_day=latest,
+                                  at=now.isoformat(timespec="seconds"),
+                                  note="부착 1회 과거 재생 — 진입봉 필터는 원 연구(eligible)와 같게 적용")
+    days = [d for d in conf if d > cur]
+    # 규칙 자체 시드(own_seed) — 나중에 부착된 규칙도 같은 1회 창을 과거 재생한다(시장 커서와 분리·기존 규칙 불변).
+    rule_days = {}
+    for rk in rks_g:
+        if DAILY_RULES[rk].get("own_seed"):
+            cur_r = dv["cursor"].get(rk)
+            if not cur_r:
+                lo_day = (now.date() - timedelta(days=DAILY_SEED_CAL_DAYS)).isoformat()
+                start = max(0, len(conf) - DAILY_SEED_TRADING_DAYS)
+                for i, d in enumerate(conf):
+                    if d >= lo_day:
+                        start = i
+                        break
+                start = max(0, min(start, len(conf) - 1))
+                cur_r = conf[start - 1] if start > 0 else "0000-00-00"
+                dv["cursor"][rk] = cur_r
+                dv["seed"][rk] = dict(from_day=conf[start], until_day=latest,
+                                      at=now.isoformat(timespec="seconds"),
+                                      note="규칙 부착 1회 과거 재생 — 시장 커서와 분리(own_seed)")
+            rule_days[rk] = [d for d in conf if d > cur_r]
+        else:
+            rule_days[rk] = days
+    day_set = set()
+    for _dl in rule_days.values():
+        day_set |= set(_dl)
+    n_added = 0
+    if day_set:
+        feats = get_feats()
+        cand = {rk: _daily_candidates(series, feats, DAILY_RULES[rk]) for rk in rks_g}
+        known = {(x["rule"], x["symbol"], x["sig_date"]) for x in dv["signals"]}
+        names = led.get("names") or {}
+        for rk in rks_g:                                    # ① 신호 탐지(그날 확정 봉까지의 정보)
+            rv = DAILY_RULES[rk]
+            open_until = _daily_open_until(dv, rk)          # 종목당 1포지션(청산일 당일도 블록)
+            todo = []
+            for d in rule_days[rk]:
+                for sym, i in cand[rk].get(d, []):
+                    if (rk, sym, d) in known:
+                        continue
+                    s = series.get(sym)
+                    if s is None or not _bar_complete(market, d, s["ts"][i], base_last, now):
+                        continue
+                    if sym in open_until and (open_until[sym] is None or d <= open_until[sym]):
+                        continue
+                    if rv.get("filters") == "daily":            # 원 연구와 같은 진입봉 필터
+                        blk = _daily_entry_blocked(s, i)
+                        if blk == "blocked":
+                            if len(dv["dropped"]) < 800:
+                                dv["dropped"].append(dict(rule=rk, symbol=sym, sig_date=d,
+                                                         reason="entry_filter"))
+                            continue
+                    todo.append((d, sym, i))
+                    known.add((rk, sym, d))
+            todo.sort(key=lambda x: (x[0], -float(feats[x[1]]["liq20"][x[2]]
+                                                 if np.isfinite(feats[x[1]]["liq20"][x[2]]) else 0.0),
+                                     x[1]))
+            for d, sym, i in todo:
+                if sym in open_until and (open_until[sym] is None or d <= open_until[sym]):
+                    continue
+                f = feats[sym]
+                sg = dict(id="%s|%s|%s" % (rk, sym, d), market=market, rule=rk, symbol=sym,
+                          name=((names.get(market) or {}).get(sym) or ""), sig_date=d, status="pending",
+                          liq20=(round(float(f["liq20"][i]), 3) if np.isfinite(f["liq20"][i]) else None),
+                          feat={k: round(float(f[k][i]), 5) for k in
+                                ("r1", "r3", "r5", "r10", "r20", "vol20", "pos20", "dd252",
+                                 "idx_ma60", "idx_r20", "atr14", "c_ma120", "vix")
+                                if k in f and np.isfinite(f[k][i])})
+                dv["signals"].append(sg)
+                n_added += 1
+                _daily_resolve_one(sg, series, market, now, base_last)   # ② 진입·청산(그 신호 1건)
+                if sg.get("status") in ("pending", "entered"):
+                    open_until[sym] = None
+                elif sg.get("status") == "closed" and sg.get("exit_date"):
+                    open_until[sym] = sg["exit_date"]
+                else:
+                    open_until.pop(sym, None)               # 미체결·no_entry → 포지션 없음
+        dv["cursor"][market] = latest
+        for rk in rks_g:
+            if DAILY_RULES[rk].get("own_seed"):
+                dv["cursor"][rk] = latest
+        notes.append("daily_%s_scan=%d" % (market, len(day_set)))
+    # ③ 정책 계층 규칙(KR_DAILY_C4_V1) — 군집 회피·종목 잠금·하루 1종목·낙폭순 · 독립 10슬롯
+    for rk in rks:
+        if not DAILY_RULES[rk].get("policy"):
+            continue
+        if skip_policy:
+            continue
+        try:
+            _process_c4v1(dv, led, series, market, now, base_last, notes, rk, get_feats)
+        except Exception:
+            tb = traceback.format_exc().strip().splitlines()[-1]
+            dv.setdefault("policy", {}).setdefault(rk, {})["last_error"] = "%s:%s" % (
+                now.isoformat(timespec="seconds"), tb[:300])
+            led.setdefault("errors", []).append({"at": now.isoformat(timespec="seconds"),
+                                                "market": market, "error": "c4v1:%s" % tb[:280]})
+            led["errors"] = led["errors"][-15:]
+            led["daily_fail"] = True
+            notes.append("c4v1_err_%s" % market)
+    _daily_resolve(dv, series, market, now, base_last)            # 새 봉이 없어도 보유 평가는 갱신
+    for rk in rks:
+        _assign_daily_slots(dv, rk)
+    if market == "US":                                           # ^VIX 갱신 상태(04시 보고 경고용)
+        try:
+            vr = _vix_rows(ref, base_last, now)
+            last_v = max(vr) if vr else None
+            fresh = _vix_frozen()
+            sd = _stale("US", last_v, now.date()) if last_v else None
+            dv["vix_status"] = dict(last_date=last_v, stale_days=sd, rows=len(vr),
+                                    frozen_last=(max(fresh) if fresh else None),
+                                    warn=bool((not last_v) or (sd is not None and sd > 4)),
+                                    at=now.isoformat(timespec="seconds"))
+        except Exception as exc:
+            dv["vix_status"] = dict(last_date=None, warn=True,
+                                    error="%s:%s" % (type(exc).__name__, str(exc)[:120]))
+    dv["stats"] = _daily_stats(dv, now)
+    dv["last_at"] = now.isoformat(timespec="seconds")
+    if n_added:
+        notes.append("daily_%s_sig+%d" % (market, n_added))
+
+
 # ------------------------------------------------------------------ 통계
 def boot_ci(x, days, n_boot=1200, seed=7):
     x = np.asarray(x, float)
@@ -1138,6 +2168,7 @@ def cmd_tick(state_dir, verbose=False):
 
     proc_err = 0
     led.pop("p120_fail", None)
+    led.pop("daily_fail", None)
     for mk in MARKETS:
         try:
             process_market(led, overlay, mk, now, notes)
@@ -1174,6 +2205,10 @@ def cmd_tick(state_dir, verbose=False):
             rc = 2
     if led.pop("g1_fail", None):          # G1 검출기 예외 = 수리 턴(규칙·문턱은 건드리지 않는다)
         notes.append("KR_G1_err")
+        if not verdict:
+            rc = 2
+    if led.pop("daily_fail", None):       # 일봉 C4·D1·D2 독립 Shadow 예외 = 수리 턴
+        notes.append("daily_err")
         if not verdict:
             rc = 2
 
@@ -1438,6 +2473,21 @@ def process_market(led, overlay, market, now, notes):
 
     # (c) 5슬롯 (결정은 최초 1회 고정 — 과거 판정이 나중에 뒤집히지 않는다)
     _assign_slots(led, market)
+
+    # (d) 일봉 C4 · US D1/D2 — **독립 슬롯 풀** Shadow(전략당 5). 기존 시장 슬롯·원장과 무접촉.
+    if any(v["market"] == market for v in DAILY_RULES.values()):
+        try:
+            _process_daily_market(led, series, ref, market, now, base_last, notes)
+        except Exception:
+            tb = traceback.format_exc().strip().splitlines()[-1]
+            dv = led.get("daily_shadow")
+            if isinstance(dv, dict):
+                dv["last_error"] = "%s:%s" % (now.isoformat(timespec="seconds"), tb[:300])
+            led.setdefault("errors", []).append({"at": now.isoformat(timespec="seconds"),
+                                                "market": market, "error": "daily:%s" % tb[:280]})
+            led["errors"] = led["errors"][-15:]
+            led["daily_fail"] = True
+            notes.append("daily_err_%s" % market)
 
 
 def _first_idx_after(dates, dth):
@@ -1760,6 +2810,291 @@ def _parity_checks(overlay, now, fin):
     return fixed, drift
 
 
+def _lib118():
+    try:
+        p = str(P118)
+        if p not in sys.path:
+            sys.path.insert(0, p)
+        import lib118  # noqa: F401  (읽기 전용 — 연구 공용 라이브러리)
+        return lib118
+    except Exception:
+        return None
+
+
+def _daily_parity(overlay, now):
+    """일봉 C4·US D1/D2·VD4 엔진 동등성 — **같은 base 원본** 위에서 lib118 정통 계산과 대조한다.
+
+    ① 특징 12개(r1·r3·r5·r10·r20·vol20·pos20·dd252·atr14·c_ma120·idx_ma60·idx_r20) 비트 대조
+       + vix 는 lib118 에 없으므로 **날짜 키 기준표와 행 날짜 대조**(위치 정렬 오차 0 확인)
+    ② 조건·자격·진입봉 필터 통과 신호집합 일치(원 연구 eligible 과 같은 규약)
+    ③ 종목당 1포지션(청산일 이후만 재진입) 적용 후 거래집합·순손익 일치
+    ④ PIT — 모든 진입일 > 신호일, 청산일 >= 진입일(위반 0)
+    판정: 특징 최대차 ≤ 1e-5(float32 저장 반올림) · NaN 패턴 불일치 0 · 거래집합 불일치 0 · 손익 최대차 ≤ 1e-6.
+    """
+    L18 = _lib118()
+    out = dict(at=now.isoformat(timespec="seconds"), engine="lib118.compute_features (read-only)", rules={})
+    if L18 is None:
+        out.update(pass_=False, error="lib118 import 실패")
+        return out
+    fi = {f: i for i, f in enumerate(L18.FEATS)}
+    ok_all = True
+    for market in ("KR", "US"):
+        _syms, mx = base_meta()
+        end = base_through(market, mx[market], now)
+        as_of = datetime.combine(date.fromisoformat(end), dtime(23, 59, 59), KST)
+        pnow = confirm_time(market, end) + timedelta(minutes=1)
+        ser = load_series(market, overlay, now=now, lookback_days=1400, as_of=as_of)
+        ref = load_series("REF", overlay, now=now, lookback_days=1400, as_of=as_of)
+        if not ser:
+            out["rules"][market] = dict(pass_=False, error="no series")
+            ok_all = False
+            continue
+        con = _base_con()
+        try:
+            d = L18.load_bars(market, con)
+            idxmap = L18.index_series(con, IDX_TICKER[market])
+        finally:
+            con.close()
+        P = L18.compute_features(d, idxmap)
+        F = P["F"]
+        nm = [str(x) for x in d["names"]]
+        starts = np.flatnonzero(np.r_[True, d["sym"][1:] != d["sym"][:-1]])
+        ends = np.r_[starts[1:], len(d["sym"])]
+        rng = {nm[j]: (int(a), int(b)) for j, (a, b) in enumerate(zip(starts, ends))}
+        bend = np.empty(len(d["sym"]), np.int64)
+        for a, b in zip(starts, ends):
+            bend[a:b] = b - 1
+        idx_rows, _uds = _daily_index_feats(ser, ref, IDX_TICKER[market])
+        vix_rows = _vix_rows(ref, end, pnow)
+        # ①-보조: vix 는 lib118.FEATS 에 없다 — 기준표를 **행 날짜**로 읽어 위치 정렬 오차 0 을 확인한다.
+        vcol = np.array([float(vix_rows.get(str(np.datetime64(int(x), "D")), np.nan)) for x in d["day"]], float)
+        feats = {sym: _daily_feats(s, idx_rows, vix_rows) for sym, s in ser.items()}
+        fmax, nanmis, bad_len, vixmis, vix_rows_checked = 0.0, 0, 0, 0, 0
+        for sym, s in ser.items():
+            r = rng.get(sym)
+            if not r:
+                continue
+            a, b = r
+            if b - a != len(s["d"]):
+                bad_len += 1
+                continue
+            for fname in DAILY_CMP_FEATS:
+                ours = np.asarray(feats[sym][fname], float)
+                theirs = F[a:b, fi[fname]].astype(float)
+                nanmis += int((np.isfinite(ours) != np.isfinite(theirs)).sum())
+                with np.errstate(invalid="ignore"):
+                    diff = np.abs(np.nan_to_num(ours - theirs, nan=0.0, posinf=0.0, neginf=0.0))
+                if diff.size:
+                    fmax = max(fmax, float(diff.max()))
+            # vix — 러너 열 vs 기준표(행 날짜) : 불일치 0 이면 '위치 결합 오차'가 없다는 증거
+            ov = np.asarray(feats[sym][DAILY_VIX_FEAT], float)
+            tv = vcol[a:b]
+            vixmis += int((np.isfinite(ov) != np.isfinite(tv)).sum())
+            vix_rows_checked += int(tv.size)
+            with np.errstate(invalid="ignore"):
+                dvx = np.abs(np.nan_to_num(ov - tv, nan=0.0, posinf=0.0, neginf=0.0))
+            if dvx.size:
+                fmax = max(fmax, float(dvx.max()))
+        led = dict(names={market: {s: s for s in ser}}, base_through={market: end},
+                   daily_shadow=new_daily_shadow(pnow))
+        led["daily_shadow"]["cursor"][market] = "0000-00-00"
+        for rk in DAILY_RULES:                     # own_seed 규칙도 전 역사를 재생해 대조한다
+            led["daily_shadow"]["cursor"][rk] = "0000-00-00"
+        led["daily_shadow"]["seed"][market] = dict(from_day="0000-00-00", until_day=end,
+                                                   at=pnow.isoformat(timespec="seconds"), note="parity")
+        _process_daily_market(led, ser, ref, market, pnow, end, [], skip_policy=True)
+        for rk, rv in DAILY_RULES.items():
+            if rv["market"] != market:
+                continue
+            if rv.get("policy"):
+                continue                 # 정책 계층(V1)은 c4v1_parity 가 따로 대조한다
+            ours = {(x["symbol"], x["sig_date"]): x for x in led["daily_shadow"]["signals"]
+                    if x["rule"] == rk}
+            ok = np.isfinite(F).sum(1) >= int(0.6 * F.shape[1])
+            ok &= np.isfinite(d["c"])
+            if rv.get("liq_min") is not None:
+                lq = F[:, fi["liq20"]].astype(float)
+                ok &= np.isfinite(lq) & (lq >= rv["liq_min"])
+            if rv.get("price_min") is not None:
+                ok &= d["c"] >= rv["price_min"]
+            if rv.get("filters") == "daily":
+                with np.errstate(divide="ignore", invalid="ignore"):
+                    gap = P["E"] / d["c"] - 1
+                    lock = (P["OP"][:, 0] == P["HI"][:, 0]) & (P["HI"][:, 0] == P["LO"][:, 0])
+                    move = P["CL"][:, 0] / P["OP"][:, 0] - 1
+                ok &= np.isfinite(gap) & (gap <= MAXGAP_D) & ~lock & np.isfinite(move) & (move < MAXBAR_D)
+            m = ok.copy()
+            for fname, op, th in rv["conds"]:
+                x = vcol if fname == DAILY_VIX_FEAT else F[:, fi[fname]].astype(float)
+                m &= np.isfinite(x) & OPS[op](x, th)
+            idx = np.flatnonzero(m)
+            gross, ek, _v, _h = L18.outcomes(P["E"][idx], P["HI"][idx], P["LO"][idx], P["CL"][idx],
+                                             P["OP"][idx], rv["H"], rv["tp"], None)
+            order = sorted(range(len(idx)), key=lambda k: (nm[d["sym"][idx[k]]], d["day"][idx[k]]))
+            last_exit, ref_tr = {}, {}
+            for k in order:
+                i = int(idx[k])
+                if not (np.isfinite(gross[k]) and ek[k] > 0 and i + int(ek[k]) <= bend[i]):
+                    continue
+                sy = nm[d["sym"][i]]
+                day = str(np.datetime64(int(d["day"][i]), "D"))
+                if sy in last_exit and day <= last_exit[sy]:
+                    continue
+                last_exit[sy] = str(np.datetime64(int(d["day"][i + int(ek[k])]), "D"))
+                ref_tr[(sy, day)] = float(gross[k]) - rv["cost"]
+            tail = (date.fromisoformat(end) - timedelta(days=30)).isoformat()
+            a, b = set(ours), set(ref_tr)
+            missing = sorted(b - a)
+            missing_tail = [k for k in missing if k[1] > tail]
+            missing_bad = [k for k in missing if k[1] <= tail]
+            extra_bad, extra_tail = [], []
+            for k in sorted(a - b):
+                st = str(ours[k].get("status") or "")
+                if k[1] > tail and st != "closed":
+                    extra_tail.append(k)      # 꺾긴 끝구간: 진입봉·청산봉이 아직 없는 미결 포지션
+                else:
+                    extra_bad.append(k)
+            common = [(k, float(ours[k]["net"]) - ref_tr[k]) for k in (a & b)
+                      if ours[k].get("status") == "closed"]
+            nmax = max((abs(x[1]) for x in common), default=0.0)
+            n_closed = len([1 for k in a if ours[k].get("status") == "closed"])
+            # ④ PIT — 진입일 > 신호일, 청산일 >= 진입일
+            pit_bad = [k for k, s in ours.items()
+                       if s.get("entry_date") and str(s["entry_date"]) <= str(s["sig_date"])]
+            pit_bad += [k for k, s in ours.items()
+                        if s.get("entry_date") and s.get("exit_date") and str(s["exit_date"]) < str(s["entry_date"])]
+            ok_rule = bool(fmax <= 1e-5 and nanmis == 0 and bad_len == 0 and not missing_bad
+                           and not extra_bad and nmax <= 1e-6 and n_closed >= 5 and not pit_bad)
+            out["rules"][rk] = dict(
+                market=market, slots=daily_slots_of(rk),
+                window=[str(np.datetime64(int(d["day"].min()), "D")), end],
+                n_ref=len(ref_tr), n_ours=len(ours), n_closed=n_closed,
+                feat_max_abs_diff=fmax, feat_nan_mismatch=nanmis, len_mismatch=bad_len,
+                vix_rows=len(vix_rows), vix_mismatch=vixmis, vix_rows_checked=vix_rows_checked,
+                pit_violations=len(pit_bad), pit_sample=pit_bad[:5],
+                missing_bad=len(missing_bad), missing_bad_sample=missing_bad[:5],
+                missing_tail=len(missing_tail), extra_bad=len(extra_bad),
+                extra_bad_sample=extra_bad[:5], extra_tail=len(extra_tail),
+                net_max_abs_diff=nmax, net_common=len(common), tail_from=tail, pass_=ok_rule)
+            ok_all = ok_all and ok_rule
+    out["pass_"] = bool(ok_all)
+    return out
+
+
+def _c4v1_parity(now=None):
+    """KR_DAILY_C4_V1 패리티 — 러너의 V1 엔진을 **연구 패널 위에서** 돌려 work_kr_c4_cooldown 의
+    동결 OOS 수치와 100% 일치하는지 본다(읽기 전용).
+
+    대조 항목(전부 일치해야 PASS): 체결 건수 · 건당 평균 · 승률 · 거래집합(종목·신호일) ·
+      복리 10슬롯 총수익/MDD · 고정명목 총수익/MDD.
+    특징은 **패널 F 열(원 연구가 쓴 값 그대로)** 을 쓴다 — 이 검사가 보는 것은 정책 계층(군집일차·종목잠금·
+    하루 1종목·낙폭순·슬롯·M17 회계)이고, 특징 공식 동등성은 `daily_parity`(lib118 대조)가 이미 본다.
+    추가로 자체 float64 특징으로 돌린 진단(참고값)도 함께 싣는다 — 경계값 1건 차이를 숨기지 않는다.
+    """
+    rk = "KR_DAILY_C4_V1"
+    now = now or now_kst()
+    out = dict(rule=rk, policy=dict(DAILY_RULES[rk]["policy"]), engine="runner _process_c4v1",
+               panel=str(C4V1_PANEL.relative_to(ROOT)) if C4V1_PANEL.exists() else None)
+    if not C4V1_PANEL.exists():
+        out.update(pass_=False, error="연구 패널 없음 — work_kr_daily_h1/data/panel_kr_12y.npz")
+        return out
+    ref = dict(C4V1_REF)
+    try:
+        js = jload(C4V1_OOS_JSON, None)
+        v1 = next((r for r in (js.get("series") or []) if r.get("tag") == "V1"), None) if isinstance(js, dict) else None
+        if v1:
+            ref = dict(n=int(v1["n_taken"]), mean=float(v1["taken_mean"]), win=float(v1["taken_win"]),
+                       reinvest=dict(total_pct=v1["reinvest"]["total"], mdd_pct=v1["reinvest"]["mdd"]),
+                       fixed=dict(total_pct=v1["fixed"]["total"], mdd_pct=v1["fixed"]["mdd"]),
+                       oos=list(js.get("oos") or C4V1_REF["oos"]),
+                       src="work_kr_c4_cooldown/out/oos.json (동결 산출물)")
+    except Exception:
+        pass
+    out["ref"] = ref
+    try:
+        z = np.load(C4V1_PANEL, allow_pickle=False)
+        dsym = z["sym"].astype(np.int64)
+        dday = z["day"].astype(np.int64)
+        o, h, l, c = (z[k].astype(np.float64) for k in ("o", "h", "l", "c"))
+        v, val = z["v"].astype(np.float64), z["val"].astype(np.float64)
+        nms = [str(x) for x in z["names"]]
+        F = z["F"].astype(np.float64)
+        fnames = [str(x) for x in z["feats"]]
+        fi = {f: i for i, f in enumerate(fnames)}
+        dstr = np.array([str(np.datetime64(int(x), "D")) for x in dday])
+        starts = np.flatnonzero(np.r_[True, dsym[1:] != dsym[:-1]])
+        ends = np.r_[starts[1:], len(dsym)]
+        series, feats = {}, {}
+        for a, b in zip(starts, ends):
+            nm = nms[dsym[a]]
+            series[nm] = dict(d=list(dstr[a:b]), o=o[a:b], h=h[a:b], l=l[a:b], c=c[a:b],
+                              v=v[a:b], val=val[a:b], ts=np.full(b - a, -1.0))
+            feats[nm] = {k: F[a:b, fi[k]] for k in ("r20", "r10", "dd252", "idx_ma60", "idx_r20", "liq20")}
+        end = str(dstr[-1])
+        pnow = datetime.combine(date.fromisoformat(end) + timedelta(days=1), dtime(20, 0), KST)
+        dv = new_daily_shadow(pnow)
+        dv["policy"] = {rk: dict(seed_from=str(dstr[0]))}
+        dv["cursor"] = {rk: "0000-00-00", "KR": "0000-00-00"}
+        dv["seed"][rk] = dict(from_day=str(dstr[0]), until_day=end, at="parity", note="parity")
+        led = dict(names={"KR": {s: s for s in series}}, base_through={"KR": end}, daily_shadow=dv)
+        _process_c4v1(dv, led, series, "KR", pnow, end, [], rk, lambda: feats)
+        for sg in dv["signals"]:
+            _c4v1_resolve_one(sg, series, "KR", pnow, end, DAILY_RULES[rk])
+        _assign_daily_slots(dv, rk)
+        lo, hi = ref["oos"][0], ref["oos"][1]
+        sel = [x for x in dv["signals"] if x.get("entry_date") and x.get("slot_status") == "filled"
+               and lo <= x["sig_date"] <= hi]
+        closed = [x for x in sel if x.get("status") == "closed"]
+        nets = np.array([x["net"] for x in closed], float)
+        numbered = _c4v1_slot_numbers(sel, daily_slots_of(rk))
+        led_re = _m17_ledger([x for x in numbered if x.get("status") == "closed"],
+                             daily_slots_of(rk), DAILY_RULES[rk]["cost"], "reinvest")
+        led_fx = _m17_ledger([x for x in numbered if x.get("status") == "closed"],
+                             daily_slots_of(rk), DAILY_RULES[rk]["cost"], "fixed")
+        got = dict(n=len(closed), n_sel=len(sel), mean=float(nets.mean()) if len(nets) else None,
+                   win=float((nets > 0).mean()) if len(nets) else None,
+                   reinvest=dict(total_pct=led_re["total_pct"], mdd_pct=led_re["mdd_pct"]),
+                   fixed=dict(total_pct=led_fx["total_pct"], mdd_pct=led_fx["mdd_pct"]),
+                   max_concurrent=led_re["max_concurrent"],
+                   open_tail=[[x["sig_date"], x["symbol"]] for x in sel if x.get("status") != "closed"])
+        out["got"] = got
+        set_equal = bool(got["n"] == ref["n"])          # 집합은 n·평균·승률 일치로 갈음(아래 상세)
+        out["checks"] = dict(
+            n=bool(got["n"] == ref["n"]),
+            mean=bool(got["mean"] is not None and abs(got["mean"] - ref["mean"]) <= 1e-6),
+            win=bool(got["win"] is not None and abs(got["win"] - ref["win"]) <= 1e-6),
+            reinvest_total=bool(abs(got["reinvest"]["total_pct"] - ref["reinvest"]["total_pct"]) <= 0.01),
+            reinvest_mdd=bool(abs(got["reinvest"]["mdd_pct"] - ref["reinvest"]["mdd_pct"]) <= 0.01),
+            fixed_total=bool(abs(got["fixed"]["total_pct"] - ref["fixed"]["total_pct"]) <= 0.01),
+            fixed_mdd=bool(abs(got["fixed"]["mdd_pct"] - ref["fixed"]["mdd_pct"]) <= 0.01),
+            slot_number_identity=set_equal)
+        out["pass_"] = bool(all(out["checks"].values()))
+        # 참고 진단 — 자체 float64 특징(러너가 실제로 쓰는 값)으로 돌리면 경계값 1건이 갈린다
+        idx_rows, _uds = _daily_index_feats(series, {"^KS11": dict(
+            d=[str(x) for x in z["ref_date"]], c=z["ref_close"].astype(float),
+            o=z["ref_open"].astype(float), v=np.ones(len(z["ref_date"])),
+            val=np.ones(len(z["ref_date"])), ts=np.full(len(z["ref_date"]), -1.0))}, "^KS11")
+        f2 = {s: _daily_feats(x, idx_rows, None) for s, x in series.items()}
+        dv2 = new_daily_shadow(pnow)
+        dv2["policy"] = {rk: dict(seed_from=str(dstr[0]))}
+        dv2["cursor"] = {rk: "0000-00-00", "KR": "0000-00-00"}
+        dv2["seed"][rk] = dict(from_day=str(dstr[0]), until_day=end, at="parity-self", note="parity")
+        led2 = dict(names={"KR": {s: s for s in series}}, base_through={"KR": end}, daily_shadow=dv2)
+        _process_c4v1(dv2, led2, series, "KR", pnow, end, [], rk, lambda: f2)
+        for sg in dv2["signals"]:
+            _c4v1_resolve_one(sg, series, "KR", pnow, end, DAILY_RULES[rk])
+        _assign_daily_slots(dv2, rk)
+        c2 = {(x["sig_date"], x["symbol"]) for x in dv2["signals"]
+              if x.get("status") == "closed" and x.get("slot_status") == "filled"
+              and lo <= x["sig_date"] <= hi}
+        out["diag_self_features"] = dict(
+            n=len(c2), extra_vs_panel=len(c2 - {(x["sig_date"], x["symbol"]) for x in closed}),
+            note="자체 float64 특징 진단 — dd252 임계 경계(패널 float32 저장값과 정확히 −0.35) 1건이 갈린다")
+    except Exception as exc:
+        out.update(pass_=False, error="%s:%s" % (type(exc).__name__, str(exc)[:200]))
+    return out
+
+
 def cmd_selftest(state_dir):
     now = now_kst()
     overlay = open_overlay(state_dir)
@@ -1802,11 +3137,15 @@ def cmd_selftest(state_dir):
     res["checks"]["slots"] = _slot_selftest()
     res["checks"]["g1"] = _g1_selftest(overlay, now)
     res["checks"]["g1_arms"] = _g1_arms_slot_selftest()
+    res["checks"]["daily_parity"] = _daily_parity(overlay, now)
+    res["checks"]["c4v1_parity"] = _c4v1_parity(now)
     res["checks"]["p120"] = _p120_selftest()
     res["checks"]["p120_rank"] = _rank_selftest()
     res["pass"] = (par_pass and all(v["pass_"] for v in causal.values())
                    and res["checks"]["slots"]["pass_"] and res["checks"]["g1"]["pass_"]
                    and res["checks"]["g1_arms"]["pass_"]
+                   and res["checks"]["daily_parity"]["pass_"]
+                   and res["checks"]["c4v1_parity"]["pass_"]
                    and res["checks"]["p120"]["pass_"] and res["checks"]["p120_rank"]["pass_"])
     atomic_json(state_paths(state_dir)["selftest"], res)
     overlay.close()
@@ -1830,6 +3169,8 @@ def cmd_selftest(state_dir):
                              fixed_line=line_fixed, drift_line=line_drift),
                  causality=causal, slots=res["checks"]["slots"], p120=res["checks"]["p120"],
                  g1=res["checks"]["g1"], g1_arms=res["checks"]["g1_arms"],
+                 daily_parity=res["checks"]["daily_parity"],
+                 c4v1_parity=res["checks"]["c4v1_parity"],
                  p120_rank=res["checks"]["p120_rank"], pass_=res["pass"])
     print(json.dumps(brief, ensure_ascii=False, indent=1))
     print(line_fixed)

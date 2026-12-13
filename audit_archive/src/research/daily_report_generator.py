@@ -3955,6 +3955,118 @@ def swing_daily_shadow_block(ctx):
     return {"lines": [line], "data": data, "sources": [rel]}
 
 
+DAILY_INDEP_RULES = (("KR_DAILY_C4", "KR C4", 5), ("KR_DAILY_C4_V1", "KR C4 V1", 10),
+                     ("US_DAILY_D1", "US D1", 5), ("US_DAILY_D2", "US D2", 5),
+                     ("US_DAILY_VD4", "US V-D4", 10))
+
+
+def swing_daily_indep_block(ctx):
+    """🌟 일봉 독립 슬롯 Shadow(C4 · C4_V1 · D1 · D2 · V-D4) — 04시 보고 **1블록**.
+
+    `swing_shadow.json` 의 **`daily_shadow` 키만** 읽는다(기존 시장 슬롯 원장·통계·포트폴리오는 보지 않는다).
+    규칙별 전진 표본(청산·체결)·비용차감 평균·승률·95%CI·독립 슬롯 자본수익/MDD 와 성숙도
+    (판정선 = **전진 청산 25건 + 경과 21일**)를 그대로 싣고, `^VIX` 갱신이 낡았으면 경고를 붙인다.
+    수치는 러너가 계산한 `stats` 를 재계산하지 않고 그대로 쓴다. 읽기 실패는 `미확인` 1줄로 격리한다.
+    """
+    rel = _micro_rel(SWING_STATE)
+    try:
+        if not SWING_STATE.exists():
+            return {"lines": ["**📊 일봉 독립 슬롯 Shadow** — 상태 파일 없음 → **미확인**(첫 회차 전)"],
+                    "data": {"status": "missing", "path": rel}, "sources": [rel]}
+        st = jload(SWING_STATE, None)
+        if not isinstance(st, dict):
+            raise ValueError("state json is not an object")
+    except Exception as exc:
+        return {"lines": ["**📊 일봉 독립 슬롯 Shadow** — 상태 읽기 실패 `%s:%s` → **미확인**"
+                          % (type(exc).__name__, exc)],
+                "data": {"status": "unreadable", "path": rel,
+                         "error": "%s:%s" % (type(exc).__name__, exc)}, "sources": [rel]}
+    dv = st.get("daily_shadow") if isinstance(st.get("daily_shadow"), dict) else None
+    if not dv:
+        return {"lines": ["**📊 일봉 독립 슬롯 Shadow** — `daily_shadow` 원장 없음 → **미확인**(부착 전)"],
+                "data": {"status": "missing_daily", "path": rel}, "sources": [rel]}
+    stats = dv.get("stats") if isinstance(dv.get("stats"), dict) else {}
+    tier = dv.get("tier") if isinstance(dv.get("tier"), str) else "전진검증 중 · 비거래"
+    pol = dv.get("policy") if isinstance(dv.get("policy"), dict) else {}
+    rows, data_rules = [], {}
+    for rk, short, slots in DAILY_INDEP_RULES:
+        r = stats.get(rk) or {}
+        nc = r.get("n_closed") or 0
+        nf = r.get("n_filled") or 0
+        mat = r.get("maturity") if isinstance(r.get("maturity"), dict) else {}
+        pf_ = r.get("portfolio") or {}
+        if not nc and not r.get("n_sig"):
+            rows.append("· `%s` %d칸 — 표본 0건(부착 직후)" % (rk, slots))
+            data_rules[rk] = {"n_closed": 0, "n_filled": 0, "maturity": mat}
+            continue
+        ci = ""
+        sl = r.get("slot5") or {}
+        if sl.get("ci_lo") is not None:
+            ci = " · CI %s~%s" % (f(100 * sl.get("ci_lo")), f(100 * sl.get("ci_hi")))
+        def _mdd(v):
+            if v is None:
+                return "-"
+            x = -abs(float(v))
+            return f(x, 1) if abs(x) >= 0.05 else f(0.0, 1, sign=False)
+        bits = ["청산 %s · 체결 %s" % (n(nc), n(nf))]
+        if sl.get("n") and nf and int(sl.get("n")) != int(nc):
+            bits.append("체결분 평균 **%s%%**/건(승률 %s%%%s)" % (
+                f(100 * (sl.get("mean") or 0)), f((sl.get("win") or 0) * 100, 1, sign=False), ci))
+            bits.append("전체 평균 %s%%/건(승률 %s%%)" % (f(100 * (r.get("mean") or 0)),
+                                                    f((r.get("win") or 0) * 100, 1, sign=False)))
+        else:
+            bits.append("평균 **%s%%**/건(승률 %s%%%s)" % (f(100 * (r.get("mean") or 0)),
+                                                   f((r.get("win") or 0) * 100, 1, sign=False), ci))
+        if pf_.get("n_filled"):
+            bits.append("슬롯%s %s%%/MDD %s%%" % (pf_.get("slots") or slots, f(pf_.get("return_pct")),
+                                                _mdd(pf_.get("mdd_pct"))))
+        lg = r.get("ledger") if isinstance(r.get("ledger"), dict) else {}
+        if (lg.get("reinvest") or {}).get("n"):
+            bits.append("복리 %s%%/%s%%" % (f(lg["reinvest"].get("total_pct")),
+                                          _mdd(lg["reinvest"].get("mdd_pct"))))
+        polr = r.get("policy") if isinstance(r.get("policy"), dict) else {}
+        if polr:
+            cl = polr.get("cluster") or {}
+            bits.append("군집 %s·skip%s·잠금%s세션·하루%s·%s" % (
+                n(cl.get("tmin")), n(cl.get("skip")), n(polr.get("lock_sessions")),
+                n(polr.get("cap")), "낙폭순" if polr.get("order") == "deep" else (polr.get("order") or "-")))
+            if polr.get("n_cand") is not None:
+                bits.append("후보 %s(상한 차단 %s·금지일 %s)" % (n(polr.get("n_cand")),
+                                                          n(polr.get("n_cap_blocked")),
+                                                          n(polr.get("n_blocked_days"))))
+            if polr.get("n_seed"):
+                bits.append("시드 %s건" % n(polr.get("n_seed")))
+        bits.append("판정 **%s**(%s %s일·%s)" % (mat.get("state") or "미성숙",
+                                              "경과", n(mat.get("days")),
+                                              mat.get("need") or "청산 25건 · 21일"))
+        if pol.get(rk, {}).get("last_error"):
+            bits.append("⚠ 오류 `%s`" % str(pol[rk]["last_error"])[:60])
+        rows.append("· `%s` %d칸 — %s%s" % (rk, slots, " · ".join(bits),
+                                            " *(원 연구 OOS +2.815%/건 · 복리 +66.69%/MDD −11.50%)*"
+                                            if rk == "KR_DAILY_C4_V1" else ""))
+        data_rules[rk] = {"n_closed": nc, "n_filled": nf, "mean": r.get("mean"), "win": r.get("win"),
+                          "ci": [sl.get("ci_lo"), sl.get("ci_hi")], "portfolio": pf_, "ledger": lg,
+                          "maturity": mat, "policy": polr}
+    head = ("**📊 일봉 독립 슬롯 Shadow — 5전략(C4·C4 V1·D1·D2·V-D4)** (`%s` · %s · 실주문 0 · AI 0) "
+            "— 판정선 = 규칙별 **전진 청산 25건 + 21일**, 그 전에는 승격 없음" % (rel, tier))
+    vix = dv.get("vix_status") if isinstance(dv.get("vix_status"), dict) else {}
+    if vix and vix.get("last_date"):
+        warn = bool(vix.get("warn"))
+        froze = vix.get("frozen_last") or "-"
+        vixline = ("· `^VIX` 갱신 — 기준일 **%s**(%s일 전) · %s일%s · %s"
+                   % (vix.get("last_date"), n(vix.get("stale_days")), n(vix.get("rows")),
+                      ("· overlay 갱신" if str(froze) < str(vix.get("last_date")) else ""),
+                      ("⚠ **지연 — VD4 공포조건 확인 필요**" if warn else "정상")))
+    elif vix:
+        vixline = "· `^VIX` 갱신 — ⚠ **값 없음**(VD4 공포조건 vix≥20 확인 불가)"
+    else:
+        vixline = "· `^VIX` 갱신 — 미확인(러너 다음 회차에 기록)"
+    lines = [head] + rows + [vixline]
+    data = {"status": "ok", "path": rel, "tier": tier, "rules": data_rules, "vix": vix,
+            "last_at": dv.get("last_at"), "line_text": lines[0], "lines": lines, "sources": [rel]}
+    return {"lines": lines, "data": data, "sources": [rel]}
+
+
 def kr_1h_swing_shadow_block(ctx):
     """🕒 KR 1시간봉 72h 스윙 Shadow 현황 — 04시 보고 머리 **1줄**.
 
@@ -4298,6 +4410,17 @@ def build_report(ctx):
         A("- 3시장 일봉 스윙 Shadow 현황 블록 실패: `%s:%s`" % (type(_exc).__name__, _exc))
         A("")
         ctx["swing_daily_shadow"] = {"error": "%s:%s" % (type(_exc).__name__, _exc)}
+    # ── 2026-12-14 일봉 독립 슬롯 Shadow(C4·C4 V1·D1·D2·V-D4) 현황 — 아래 **1블록** ─────
+    try:
+        _di = swing_daily_indep_block(ctx)
+        ctx["swing_daily_indep"] = _di.get("data") or {}
+        for _ln in _di["lines"]:
+            A(_ln)
+        A("")
+    except Exception as _exc:                    # 이 블록이 보고 작성을 깨지 않는다
+        A("- 일봉 독립 슬롯 Shadow 현황 블록 실패: `%s:%s`" % (type(_exc).__name__, _exc))
+        A("")
+        ctx["swing_daily_indep"] = {"error": "%s:%s" % (type(_exc).__name__, _exc)}
     # ── 2026-11-29 P119: KR 1시간봉 72h 스윙 Shadow 전진 현황 — 아래 **1줄** ─────
     try:
         _ks = kr_1h_swing_shadow_block(ctx)

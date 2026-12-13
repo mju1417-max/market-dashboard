@@ -1,0 +1,319 @@
+{
+ "attached_at": "2026-12-14T00:41:59+09:00",
+ "rule": "KR_DAILY_C4_V1",
+ "spec": {
+  "market": "KR",
+  "label": "KR 일봉 C4 V1 군집회피×잠금×하루1×낙폭순 — 독립 10슬롯",
+  "H": 10,
+  "tp": 0.1,
+  "cost": 0.00506,
+  "conds": [
+   [
+    "r20",
+    "<=",
+    -0.22
+   ],
+   [
+    "r10",
+    "<=",
+    -0.15
+   ],
+   [
+    "dd252",
+    "<=",
+    -0.35
+   ],
+   [
+    "idx_ma60",
+    "<=",
+    0.0
+   ],
+   [
+    "idx_r20",
+    "<=",
+    0.0
+   ]
+  ],
+  "filters": "daily",
+  "liq_min": 8.0,
+  "price_min": 1000.0,
+  "custom": "daily118",
+  "src": "work_kr_c4_cooldown · M17-KR-C4-COOLDOWN-20261213-01 · V1 · PREREG sha256 829a1af2… · freeze 2026-12-13 23:50:41 KST · OOS 1회 2026-12-13 23:50:52 KST",
+  "oos": "OOS 2023-03-02~2026-12-08 체결 173건 **+2.815%/건** · 승률 69.94% · CI +1.16~+4.40 · 지수대비 +2.95%p(Holm p<.001) · **복리 10슬롯 +66.69% / MDD −11.50%** · 고정명목 +48.71%/−7.92% — C1~C8 8/8 합격 · 별도 독립 10슬롯 Shadow",
+  "pool": "independent_10",
+  "slots": 10,
+  "policy": {
+   "cluster": {
+    "tmin": 50,
+    "skip": 3,
+    "cd": 0
+   },
+   "lock_sessions": 10,
+   "cap": 1,
+   "order": "deep"
+  },
+  "net": "m17"
+ },
+ "pool": {
+  "slots": 10,
+  "own_seed": true,
+  "independent_of": [
+   "KR_DAILY_C4",
+   "US_DAILY_D1",
+   "US_DAILY_D2",
+   "US_DAILY_VD4",
+   "market_KR_5",
+   "main_ledger"
+  ]
+ },
+ "source_round": {
+  "id": "M17-KR-C4-COOLDOWN-20261213-01",
+  "prereg_sha256": "829a1af26121d54f…",
+  "frozen_at": "2026-12-13 23:50:41 KST",
+  "oos_scored_at": "2026-12-13 23:50:52 KST",
+  "oos": [
+   "2023-03-02",
+   "2026-12-08"
+  ],
+  "published": {
+   "n": 173,
+   "mean": 0.028153286993063558,
+   "win": 0.6994219653179191,
+   "reinvest": {
+    "total_pct": 66.69,
+    "mdd_pct": -11.5
+   },
+   "fixed": {
+    "total_pct": 48.71,
+    "mdd_pct": -7.92
+   },
+   "pass": "8/8"
+  }
+ },
+ "parity": {
+  "checks": {
+   "n": true,
+   "mean": true,
+   "win": true,
+   "reinvest_total": true,
+   "reinvest_mdd": true,
+   "fixed_total": true,
+   "fixed_mdd": true,
+   "slot_number_identity": true
+  },
+  "pass": true,
+  "got": {
+   "n": 173,
+   "n_sel": 174,
+   "mean": 0.02815325433526012,
+   "win": 0.6994219653179191,
+   "reinvest": {
+    "total_pct": 66.69,
+    "mdd_pct": -11.5
+   },
+   "fixed": {
+    "total_pct": 48.71,
+    "mdd_pct": -7.92
+   },
+   "max_concurrent": 8,
+   "open_tail": [
+    [
+     "2026-12-01",
+     "009140.KS"
+    ]
+   ]
+  },
+  "ref": {
+   "n": 173,
+   "mean": 0.028153286993063558,
+   "win": 0.6994219653179191,
+   "reinvest": {
+    "total_pct": 66.69,
+    "mdd_pct": -11.5
+   },
+   "fixed": {
+    "total_pct": 48.71,
+    "mdd_pct": -7.92
+   },
+   "oos": [
+    "2023-03-02",
+    "2026-12-08"
+   ],
+   "src": "work_kr_c4_cooldown/out/oos.json (동결 산출물)"
+  },
+  "diag_self_features": {
+   "n": 174,
+   "extra_vs_panel": 1,
+   "note": "자체 float64 특징 진단 — dd252 임계 경계(패널 float32 저장값과 정확히 −0.35) 1건이 갈린다"
+  },
+  "engine": "runner _process_c4v1 (+ _c4v1_chain/_c4v1_cap/_c4v1_slot_numbers/_m17_ledger)",
+  "feature_source": "work_kr_daily_h1/data/panel_kr_12y.npz F 열(float32) — 정책 계층만 대조",
+  "panel_sha256_16": "677b82fbefcdddcb"
+ },
+ "pit_note": {
+  "cluster_count_definition": "원 연구 eligible(진입봉 필터 포함) — 그날 라벨은 다음 거래일 진입봉 마감 뒤 확정",
+  "live_close_only_count": {
+   "n": 172,
+   "mean": 0.028072,
+   "win": 0.6977,
+   "reinvest": {
+    "total_pct": 60.25,
+    "mdd_pct": -14.17
+   }
+  },
+  "measured_at": "2026-12-14"
+ },
+ "independence_check": {
+  "baseline_snapshot": "2026-12-14T00:19 KST(부착 전)",
+  "daily_shadow_signals_existing_identical": true,
+  "daily_shadow_signals_existing_rows": 398,
+  "daily_shadow_spec_existing_identical": true,
+  "daily_shadow_stats_existing_identical": true,
+  "daily_shadow_cursor_seed_existing_identical": true,
+  "main_ledger_identical": true,
+  "main_ledger_rows": 68,
+  "daily_shadow_dropped_identical": true,
+  "new_keys": [
+   "daily_shadow.policy",
+   "daily_shadow.vix_status",
+   "daily_shadow.cursor.KR_DAILY_C4_V1",
+   "daily_shadow.seed.KR_DAILY_C4_V1",
+   "daily_shadow.spec.KR_DAILY_C4_V1",
+   "daily_shadow.stats.KR_DAILY_C4_V1"
+  ]
+ },
+ "initial_forward_sample": {
+  "seed": true,
+  "seed_window": {
+   "from_day": "2026-11-02",
+   "until_day": "2026-12-11",
+   "at": "2026-12-14T00:27:48+09:00",
+   "note": "규칙 부착 1회 과거 재생 — 군집일차·종목잠금은 전체 이력으로 계산(own_seed)"
+  },
+  "n_sig": 16,
+  "n_closed": 15,
+  "mean": 0.03220886666666666,
+  "win": 0.7333333333333333,
+  "n_open": 1,
+  "ledger": {
+   "reinvest": {
+    "n": 15,
+    "total_pct": 5.1,
+    "mdd_pct": -5.56,
+    "max_concurrent": 8,
+    "days": 22,
+    "slots": 10,
+    "mode": "reinvest"
+   },
+   "fixed": {
+    "n": 15,
+    "total_pct": 4.83,
+    "mdd_pct": -5.53,
+    "max_concurrent": 8,
+    "days": 22,
+    "slots": 10,
+    "mode": "fixed"
+   },
+   "basis": "M17 공통 회계 — 진입 명목+수수료+슬롯 예약 · 동기 mark · 슬롯 복리"
+  },
+  "policy": {
+   "cluster": {
+    "tmin": 50,
+    "skip": 3,
+    "cd": 0
+   },
+   "lock_sessions": 10,
+   "cap": 1,
+   "order": "deep",
+   "n_cand": 86,
+   "n_cap_blocked": 70,
+   "n_blocked_days": 6,
+   "last_day": "2026-12-09",
+   "n_days": 44,
+   "n_seed": 16,
+   "slot_number_parity": true
+  },
+  "note": "부착 1회 과거 재생 — 전진 표본은 2026-12-14 장 종료분부터"
+ },
+ "vix_status": {
+  "last_date": "2026-12-08",
+  "stale_days": 4,
+  "rows": 3153,
+  "frozen_last": "2026-12-08",
+  "warn": false,
+  "at": "2026-12-14T00:39:35+09:00"
+ },
+ "selftest": {
+  "pass": true,
+  "at": "2026-12-14T00:39:44+09:00",
+  "captured_at": "2026-12-14T00:42:00+09:00",
+  "checks": {
+   "parity": true,
+   "causality": null,
+   "slots": true,
+   "g1": true,
+   "g1_arms": true,
+   "daily_parity": true,
+   "c4v1_parity": true,
+   "p120": true,
+   "p120_rank": true
+  }
+ },
+ "check_sh": {
+  "sha256": "ffd48a1e0bb2a93b736eef27b645bda73bb1bd886607e5cb51d3380c6e7975af",
+  "unchanged": true,
+  "last_rc": 1,
+  "note": "rc=1 quiet(정상)"
+ },
+ "live_enabled": {
+  "path": "research/.p84_track_b/rec_send_gate.json",
+  "sha256_16": "7a20819846a335cc",
+  "all_markets_enabled": false
+ },
+ "runner_sha256_16": "2feacf9f3a8d9db9",
+ "report_generator_sha256_16": "a1ae82690b2fb93d",
+ "report_block": {
+  "function": "swing_daily_indep_block",
+  "inserted_after": "🌟 3시장 일봉 스윙 Shadow 1줄",
+  "rules": [
+   "KR_DAILY_C4",
+   "KR_DAILY_C4_V1",
+   "US_DAILY_D1",
+   "US_DAILY_D2",
+   "US_DAILY_VD4"
+  ],
+  "dryrun": "research/daily_report_generator.py --out-md(미발송) 성공 2026-12-14",
+  "vix_warning": true
+ },
+ "outbox": {
+  "row": 478,
+  "message_id": "PICKLE-APPLY-KR-C4V1-AND-REPORT-20261214-01",
+  "kind": "APPLY",
+  "priority": "HIGH",
+  "created_at_kst": "2026-12-14 00:49:09 KST",
+  "reply_to": "PICKLE-RESULT-KR-C4-COOLDOWN-20261213-01",
+  "evidence_url": "https://drive.google.com/file/d/1zTDphtx5IPsUbs9KhKsMBQ7nTj4gPPF8/view",
+  "evidence_json_id": "1ucjC9of8JIa_m4SfOKrXYLSjppBHFjmN",
+  "body_len": 2294,
+  "verified_at": "2026-12-14 00:58 KST",
+  "note": "쓰기 후 재조회가 429 로 실패 → A477:H478 직접 재조회로 행·본문(2,294자) 일치 확인. 477행은 동시에 진행된 다른 라운드(PICKLE-RESULT-KR-SURVIVORSHIP-20261213-01)가 먼저 채웠다."
+ },
+ "incremental_check": {
+  "what": "회차를 하루씩 전진시키며 쌓은 원장 == 한 번에 돌린 원장",
+  "window": "2025-01-02 ~ 2026-12-08 (KR 471거래일, 매 회차 같은 now 로 2회 호출 포함)",
+  "one_shot_records": 60,
+  "incremental_records": 60,
+  "identical": true,
+  "stats": {
+   "closed": 59,
+   "mean": 0.013187,
+   "win": 0.677966,
+   "reinvest": {
+    "total_pct": 9.27,
+    "mdd_pct": -10.6
+   }
+  },
+  "note": "첫 구현은 커서가 '해석 불가능한 경계일'을 먼저 넘어가 그 날 거래를 영구히 건너뛰는 결함이 있었다(증분 0건 vs 일괄 60건, 2026-12-14 01:00 실측). 커서 의존을 없애고 '체인 재계산 + 미기록 거래만 추가(하루 1종목 가드)' 로 고친 뒤 일치 확인.",
+  "script": "work_kr_c4_v1_shadow/proto6.py · out/incremental_check.json"
+ }
+}

@@ -1,20 +1,20 @@
 {
- "at": "2026-12-13 14:58:56 KST",
+ "at": "2026-12-14 01:42:48 KST",
  "market": "UP",
- "status": "no_new_data",
+ "status": "completed",
  "checkpoint_status": "ok",
- "run_status": "no_new_data",
- "rotation_id": "ROT_db11bc452124",
- "stop_reason": "no_new_data",
+ "run_status": "completed",
+ "rotation_id": "ROT_2ee72cedb100",
+ "stop_reason": "completed",
  "eval_pending": false,
- "eval_gate": "same_dev_signature",
+ "eval_gate": "eval_needed",
  "deferred_steps": [],
  "stages": [
   {
    "name": "connect",
    "status": "ok",
    "budget_s": 2.0,
-   "elapsed_s": 0.15
+   "elapsed_s": 0.04
   },
   {
    "name": "preserve_baseline",
@@ -28,9 +28,9 @@
    "name": "ingest_confirm",
    "status": "ok",
    "budget_s": 26.0,
-   "elapsed_s": 2.25,
-   "engine_status": "no_new_data",
-   "new_rows": 579,
+   "elapsed_s": 0.79,
+   "engine_status": "completed",
+   "new_rows": 392,
    "ingest_done": true,
    "resume_at": null
   },
@@ -38,16 +38,16 @@
    "name": "features_eval",
    "status": "ok",
    "budget_s": 26.0,
-   "elapsed_s": 5.16,
-   "tested": 0,
+   "elapsed_s": 9.09,
+   "tested": 272,
    "passed": 0,
-   "engine_status": "no_new_data"
+   "engine_status": "completed"
   },
   {
    "name": "preserve",
    "status": "ok",
    "budget_s": 3.0,
-   "elapsed_s": 0.4,
+   "elapsed_s": 0.19,
    "rows_before": 317422,
    "rows_after": 317422,
    "sample_checked": 300,
@@ -55,45 +55,52 @@
    "sample_changed": 0
   },
   {
+   "name": "store_pass_fail",
+   "status": "ok",
+   "budget_s": 1.0,
+   "elapsed_s": 0.02,
+   "run_key": "23d1e631c2f0334c"
+  },
+  {
    "name": "shadow_register",
    "status": "ok",
    "budget_s": 2.0,
-   "elapsed_s": 0.04,
+   "elapsed_s": 0.02,
    "registered": 0
   },
   {
    "name": "failure_link",
    "status": "ok",
    "budget_s": 1.0,
-   "elapsed_s": 0.12
+   "elapsed_s": 0.06
   },
   {
    "name": "recollection",
    "status": "ok",
    "budget_s": 2.0,
-   "elapsed_s": 0.03
+   "elapsed_s": 0.01
   }
  ],
  "budget": {
   "total_s": 34.0,
   "engine_s": 26.0,
-  "used_s": 8.44,
-  "remaining_s": 25.56
+  "used_s": 10.39,
+  "remaining_s": 23.61
  },
  "engine": {
-  "status": "no_new_data",
-  "new_rows": 579,
-  "panel_total": 319163,
-  "tested": 0,
+  "status": "completed",
+  "new_rows": 392,
+  "panel_total": 324444,
+  "tested": 272,
   "passed": 0,
-  "sec": 7.41,
-  "sec_ingest": 2.25,
-  "sec_eval": 5.16,
+  "sec": 9.88,
+  "sec_ingest": 0.79,
+  "sec_eval": 9.09,
   "ingest_done": true,
-  "run_key": "933ac481c01f397b",
-  "eval_needed": false,
-  "eval_gate": "same_dev_signature",
-  "prior_status_of_run_key": "completed"
+  "run_key": "23d1e631c2f0334c",
+  "eval_needed": true,
+  "eval_gate": "eval_needed",
+  "prior_status_of_run_key": null
  },
  "error": null,
  "note": null,
@@ -107,52 +114,77 @@
  },
  "checkpoint": {
   "market": "UP",
-  "rotation_id": "ROT_db11bc452124",
-  "at": "2026-12-13 14:58:55",
+  "rotation_id": "ROT_2ee72cedb100",
+  "at": "2026-12-14 01:42:48",
   "checkpoint_status": "ok",
-  "status": "no_new_data",
-  "run_status": "no_new_data",
+  "status": "completed",
+  "run_status": "completed",
   "deferred_steps": [],
-  "stop_reason": "no_new_data",
+  "stop_reason": "completed",
   "eval_pending": false,
-  "eval_gate": "same_dev_signature",
-  "run_key": "933ac481c01f397b",
-  "input_snapshot_id": "e6544281899d339c",
-  "data_cutoff": 1797137520,
+  "eval_gate": "eval_needed",
+  "run_key": "23d1e631c2f0334c",
+  "input_snapshot_id": "82b3ea4cddee9ddc",
+  "data_cutoff": 1797176160,
   "resume_decision": {
    "decision": "no_pending"
   },
   "run_origin": "scheduled",
   "origin_evidence": "slot_within_180s",
   "engine": {
-   "run_key": "933ac481c01f397b",
-   "data_sig": "933ac481c01f397b",
-   "status": "no_new_data",
-   "tested": 0,
+   "run_key": "23d1e631c2f0334c",
+   "data_sig": "23d1e631c2f0334c",
+   "status": "completed",
+   "tested": 272,
    "passed": 0,
-   "rejected": 0,
+   "rejected": 272,
    "frozen": [],
-   "baselines": null,
-   "n_dev_rows": null,
-   "n_dev_days": null,
-   "base_rate": null,
-   "p_threshold": null,
-   "new_rows": 579,
-   "panel_total": 319163,
-   "sec": 7.41,
-   "sec_ingest": 2.25,
-   "sec_eval": 5.16
+   "baselines": {
+    "ACCEL": {
+     "n_sel": 337,
+     "per_day": 9.91,
+     "tp": 103,
+     "precision": 0.3056,
+     "mean_net": -0.4561,
+     "median_net": -3.2,
+     "win": 0.3591,
+     "n_days_sel": 34,
+     "n_days_pos": 10,
+     "n_sig": 7067
+    },
+    "ZVOL2.5": {
+     "n_sel": 336,
+     "per_day": 9.88,
+     "tp": 99,
+     "precision": 0.2946,
+     "mean_net": -0.6264,
+     "median_net": -3.2,
+     "win": 0.3155,
+     "n_days_sel": 34,
+     "n_days_pos": 6,
+     "n_sig": 4188
+    }
+   },
+   "n_dev_rows": 315904,
+   "n_dev_days": 34,
+   "base_rate": 0.1087608893841167,
+   "p_threshold": 0.0001838235294117647,
+   "new_rows": 392,
+   "panel_total": 324444,
+   "sec": 9.88,
+   "sec_ingest": 0.79,
+   "sec_eval": 9.09
   },
   "resumed": null,
-  "sec": 8.36,
+  "sec": 10.35,
   "total_budget_s": 34.0,
-  "remaining_s": 25.61,
+  "remaining_s": 23.64,
   "stages": [
    {
     "name": "connect",
     "status": "ok",
     "budget_s": 2.0,
-    "elapsed_s": 0.15
+    "elapsed_s": 0.04
    },
    {
     "name": "preserve_baseline",
@@ -166,9 +198,9 @@
     "name": "ingest_confirm",
     "status": "ok",
     "budget_s": 26.0,
-    "elapsed_s": 2.25,
-    "engine_status": "no_new_data",
-    "new_rows": 579,
+    "elapsed_s": 0.79,
+    "engine_status": "completed",
+    "new_rows": 392,
     "ingest_done": true,
     "resume_at": null
    },
@@ -176,16 +208,16 @@
     "name": "features_eval",
     "status": "ok",
     "budget_s": 26.0,
-    "elapsed_s": 5.16,
-    "tested": 0,
+    "elapsed_s": 9.09,
+    "tested": 272,
     "passed": 0,
-    "engine_status": "no_new_data"
+    "engine_status": "completed"
    },
    {
     "name": "preserve",
     "status": "ok",
     "budget_s": 3.0,
-    "elapsed_s": 0.4,
+    "elapsed_s": 0.19,
     "rows_before": 317422,
     "rows_after": 317422,
     "sample_checked": 300,
@@ -193,23 +225,30 @@
     "sample_changed": 0
    },
    {
+    "name": "store_pass_fail",
+    "status": "ok",
+    "budget_s": 1.0,
+    "elapsed_s": 0.02,
+    "run_key": "23d1e631c2f0334c"
+   },
+   {
     "name": "shadow_register",
     "status": "ok",
     "budget_s": 2.0,
-    "elapsed_s": 0.04,
+    "elapsed_s": 0.02,
     "registered": 0
    },
    {
     "name": "failure_link",
     "status": "ok",
     "budget_s": 1.0,
-    "elapsed_s": 0.12
+    "elapsed_s": 0.06
    },
    {
     "name": "recollection",
     "status": "ok",
     "budget_s": 2.0,
-    "elapsed_s": 0.03
+    "elapsed_s": 0.01
    }
   ],
   "pending": [],

@@ -3,6 +3,11 @@
 #
 #   research/p123_v3/shadow_up_v3.py tick --state state 1회 실행.
 #   · 판단봉 = 이미 끝난 마지막 1시간봉. 업비트 공개 60분봉(확정 봉)만 받는다(요청 135회/판단, 초당 6.5 상한).
+#   · 유의·상폐 가드(2026-12-13): 판단 회차에 시장 코드·공지 목록을 1회 조회해(KST 403 시 캐시)
+#     투자유의·거래지원 종료 종목의 **신규 진입만** SKIP_WARNING_DELIST 로 막는다(기존 포지션 불변).
+#   · U_AB(V0·V1) 독립 Shadow(2026-12-13, epoch PICKLE-APPLY-UP-UAB-SHADOW-20261213-01): 같은 tick 안에서
+#     별도 원장(state/uab_shadow_ledger.json)·별도 가상 5슬롯으로 U_AB 를 관측한다. 기존 원장·포지션 불변,
+#     U_AB 신규 진입에도 같은 유의·상폐 가드를 적용. 요약은 상태 JSON 의 `uab_shadow` 키에 있다.
 #   · 원천(research/.p119/bars.db)은 mode=ro 로만 읽고, 쓰기는 이 폴더 state/ 뿐이다.
 #   · 주문·추천 발송·텔레그램 없음(관측 전용). 원장은 state/shadow_ledger_up_v3.json.
 #   · timeout 56s(플랫폼 상한 60s) — 실측 무거운 회차 29~40s, 조용한 회차 0.3s.
