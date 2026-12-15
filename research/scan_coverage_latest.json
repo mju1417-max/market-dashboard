@@ -1,9 +1,9 @@
 {
  "kind": "scan_coverage",
  "schema": 1,
- "as_of": "2026-12-15T14:17:02+09:00",
+ "as_of": "2026-12-15T16:29:54+09:00",
  "date": "2026-12-15",
- "cut": "14:17",
+ "cut": "15:45",
  "definitions": {
   "target": "감시 대상 = 수집기 fetch_log 고유 종목(유니버스)",
   "completed": "완료 = 대상 중 해당 세션(장중) 1분봉을 가진 종목",
@@ -25,7 +25,7 @@
    "coverage_pct": 98.4,
    "unprocessed_pct": 1.6,
    "fetch_errors": 0,
-   "last_bar_kst": "2026-12-15T14:15:00",
+   "last_bar_kst": "2026-12-15T16:10:00",
    "stale_examples": [
     "KRW-BLUR",
     "KRW-CPOOL",
@@ -38,37 +38,37 @@
    "listed_raw": null,
    "excluded_note": "KRW 마켓만 감시(BTC/USDT 마켓 제외) — 원천 목록 수는 수집기가 남기지 않음",
    "round": {
-    "last_batch_processed": 192,
-    "last_unique_fetched": 192,
+    "last_batch_processed": 0,
+    "last_unique_fetched": 0,
     "last_dedup_skipped": 0,
-    "missing_markets": 114
+    "missing_markets": 0
    },
    "db": {
-    "candles_1m": 3423874,
-    "db_bytes": 368361472
+    "candles_1m": 3435288,
+    "db_bytes": 371113984
    },
    "source": "scheduled-actions/📈-업비트-모의투자-분석/state/{upbit_1m.db,dashboard_stats.json}"
   },
   "KR": {
    "market": "KR",
    "date": "2026-12-15",
-   "cut": "14:17",
+   "cut": "15:45",
    "ok": true,
-   "session_state": "in_session",
-   "target": 3248,
-   "target_snapshot": 3162,
-   "completed": 994,
+   "session_state": "postclose",
+   "target": 3249,
+   "target_snapshot": 3168,
+   "completed": 1239,
    "completed_basis": "bars_in_session(session_symbols)",
    "on_time": null,
    "fresh": null,
-   "visited_today": 972,
-   "visited_session": 972,
-   "unprocessed": 2254,
-   "excluded": 1170,
+   "visited_today": 1227,
+   "visited_session": 1227,
+   "unprocessed": 2010,
+   "excluded": 1163,
    "listed_raw": 4332,
    "excluded_by_reason": {
     "non_code": 449,
-    "price_under_1000": 139,
+    "price_under_1000": 132,
     "etf_etn_spac_pref": 582
    },
    "quarantined": 5,
@@ -82,21 +82,21 @@
     "265690.KS",
     "377460.KQ"
    ],
-   "quarantine_updated_at": "2026-12-15T14:13:59+09:00",
+   "quarantine_updated_at": "2026-12-15T15:33:42+09:00",
    "quarantine_note": "야후 404 격리 종목 — 순환 재시도에서 제외(네이버 실시간 보강은 유지), 1·2·4·7일 간격으로 자동 재시도. 사유: 봉 0 + 404 / 연속 3회 404 / 유니버스 밖 잔존",
-   "coverage_pct": 30.6,
-   "unprocessed_pct": 69.4,
-   "completed_ledger": 969,
+   "coverage_pct": 38.1,
+   "unprocessed_pct": 61.9,
+   "completed_ledger": 1223,
    "ledger_gap_note": "원장(방문) − 봉 기준 차이는 ① 네이버 실시간 보강이 넣은 봉(방문 원장에 남지 않는다) ② 방문했으나 봉 0 종목이다 — 12-08 15:45 실측 412 vs 267 = 네이버 145 + 봉 0 8",
    "fetch_errors": 0,
    "round": {
-    "visited": 59,
-    "rotation": 56,
+    "visited": 54,
+    "rotation": 51,
     "priority": 3,
     "budget_s": 36.0,
-    "elapsed_s": 48.9,
-    "naver_seconds": 11.72,
-    "at": "2026-12-15T14:13:59+09:00",
+    "elapsed_s": 47.8,
+    "naver_seconds": 10.02,
+    "at": "2026-12-15T15:33:42+09:00",
     "order_mode": "lru",
     "pending_priority": 0
    },
@@ -132,16 +132,37 @@
  },
  "candidate_zero_suffix": {
   "UP": "평가 범위 306/311(98.4%) · 미처리 5종목(1.6%) — 스캔 미완료",
-  "KR": "평가 범위 994/3,248(30.6%) · 미처리 2,254종목(69.4%) — 스캔 미완료 · 404 격리 5종목",
+  "KR": "평가 범위 1,239/3,249(38.1%) · 미처리 2,010종목(61.9%) — 스캔 미완료 · 404 격리 5종목",
   "US": "평가 범위 104/1,400(7.4%) · 미처리 1,296종목(92.6%) — 스캔 미완료"
  },
- "cut_note": null,
+ "cut_note": "장 마감 후 — 15:45 마감 컷",
  "cut_in_future": false,
- "alerts": [],
+ "alerts": [
+  {
+   "kind": "carryover_repeat",
+   "market": "KR",
+   "severity": "alert",
+   "evidence": {
+    "days": [
+     "2026-12-08",
+     "2026-12-15"
+    ],
+    "unprocessed_pct": [
+     87.3,
+     61.9
+    ],
+    "threshold_pct": 25.0
+   },
+   "cause": "KR 스캔 미완료: 최근 회차 순환 처리 51종목(예산 36.0s, 회차 47.8s, 네이버 보강 10.02s) → 예산·선행비용(유니버스+네이버) 대비 순환 처리량 부족",
+   "sig": "SCAN_C2FA6534D9",
+   "date": "2026-12-15",
+   "detected_at": "2026-12-15T16:29:54+09:00"
+  }
+ ],
  "producer": {
   "script": "research/scan_coverage.py",
   "mode": "light",
-  "elapsed_s": 1.34
+  "elapsed_s": 2.51
  },
  "written": {
   "out": "/workspace/scheduled-actions/📊-업비트-전진검증-채점/state/scan_coverage_latest.json"
