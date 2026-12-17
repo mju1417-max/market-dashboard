@@ -1,0 +1,74 @@
+name: pickle-survive
+
+# Pickle 파이프라인 데드맨 스위치 (공개 저장소용 · 비밀키 0 · 읽기 전용)
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pickle-survive
+  cancel-in-progress: false
+
+jobs:
+  deadman:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Heartbeat freshness (MAX_AGE_MIN)
+        env:
+          MAX_AGE_MIN: "90"
+          HEARTBEAT_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, sys, urllib.request
+          from datetime import datetime, timezone
+
+          REPO = os.environ.get("GITHUB_REPOSITORY", "mju1417-max/market-dashboard")
+          FPATH = "survival/heartbeat.json"
+          LIMIT = float(os.environ.get("MAX_AGE_MIN", "90"))
+          token = os.environ.get("HEARTBEAT_TOKEN", "")
+
+          def fail(msg):
+              print("::error::" + msg)
+              sys.exit(1)
+
+          url = "https://api.github.com/repos/%s/contents/%s?ref=main" % (REPO, FPATH)
+          req = urllib.request.Request(url, headers={
+              "Authorization": "Bearer " + token,
+              "Accept": "application/vnd.github+json",
+              "X-GitHub-Api-Version": "2022-11-28",
+              "User-Agent": "pickle-survive",
+          })
+          try:
+              with urllib.request.urlopen(req, timeout=20) as r:
+                  doc = json.loads(r.read().decode("utf-8"))
+          except Exception as exc:
+              fail("heartbeat 파일을 읽을 수 없음 (%s: %s)" % (type(exc).__name__, exc))
+
+          try:
+              hb = json.loads(base64.b64decode((doc.get("content") or "").strip()).decode("utf-8"))
+          except Exception as exc:
+              fail("heartbeat JSON 파싱 실패 (%s)" % type(exc).__name__)
+
+          at = hb.get("updated_at_utc")
+          if not at:
+              fail("heartbeat 에 updated_at_utc 가 없음")
+          try:
+              t = datetime.strptime(at, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+          except ValueError:
+              fail("updated_at_utc 형식 오류: %r" % (at,))
+
+          age = (datetime.now(timezone.utc) - t).total_seconds() / 60.0
+          print("heartbeat updated_at_utc=%s age=%.0f분 limit=%.0f분 status=%s checks=%s"
+                % (at, age, LIMIT, hb.get("status"), json.dumps(hb.get("checks"), ensure_ascii=False)))
+          if age > LIMIT:
+              fail("STALE — 하트비트가 %.0f분째 갱신되지 않았습니다(기준 %.0f분). "
+                   "Pickle 파이프라인/예약이 멈췄을 수 있습니다." % (age, LIMIT))
+          if hb.get("status") != "ok":
+              fail("UNHEALTHY — 마지막 하트비트 상태가 %r 입니다." % (hb.get("status"),))
+          print("OK")
+          PY
