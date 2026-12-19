@@ -93,6 +93,31 @@
   .banner{display:none;margin:0 0 14px;padding:10px 12px;border-radius:10px;font-size:12px;
           background:rgba(255,95,95,.08);border:1px solid rgba(255,95,95,.3);color:#ffb3b3}
   .banner.show{display:block}
+
+  /* 2026-12-20: 통합 C 모의계좌 hero */
+  .hero{background:linear-gradient(135deg,#13212e 0%,#101a24 55%,#131a23 100%);border:1px solid var(--line);border-radius:var(--radius);padding:16px 16px 14px;margin-bottom:12px}
+  .hero-top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 22px}
+  .hero-main .k{font-size:11.5px;color:var(--dim)}
+  .hero-main .v{font-size:36px;font-weight:800;letter-spacing:-1px;line-height:1.05;margin-top:2px;font-variant-numeric:tabular-nums}
+  .hero-main .u{font-size:11.5px;color:var(--dim-2);margin-top:4px}
+  .hero-grid{display:grid;grid-template-columns:repeat(4,minmax(70px,1fr));gap:8px;flex:1 1 280px;min-width:0}
+  .hero-grid .stat .v{font-size:16px}
+  .spark{display:block;width:100%;height:44px;margin-top:10px}
+  .split{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .mini{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:10px;padding:8px 9px;min-width:0}
+  .mini .mk{font-size:10.5px;font-weight:700;color:var(--dim-2);letter-spacing:.3px}
+  .mini .mv{font-size:15px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+  .mini .ms{font-size:10.5px;color:var(--dim);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sect-title{font-size:12px;font-weight:700;color:var(--dim);margin:14px 0 7px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 7px}
+  .sect-title .hint{font-weight:400;font-size:10.5px;color:var(--dim-2)}
+  table.compact{min-width:0}
+  table.compact th{text-align:right}
+  table.compact td,table.compact th{padding:5px 6px}
+  @media (max-width:640px){
+    .hero-grid{grid-template-columns:repeat(4,1fr);gap:6px}
+    .hero-main .v{font-size:32px}
+    .mini .mv{font-size:14px}
+  }
 </style>
 </head>
 <body>
@@ -106,6 +131,9 @@
 
 <div class="banner" id="banner"></div>
 
+<h2>통합 C 모의계좌</h2>
+<div id="paper-hero"><div class="card empty">불러오는 중…</div></div>
+
 <div class="kpis" id="kpis">
   <div class="kpi"><div class="k">1분봉 누적</div><div class="v" id="k-candles">–</div><div class="u">3개 시장 합계</div></div>
   <div class="kpi"><div class="k">추적 종목</div><div class="v" id="k-symbols">–</div><div class="u">1분봉 보유 종목</div></div>
@@ -113,7 +141,7 @@
   <div class="kpi"><div class="k">전진검증 신호</div><div class="v" id="k-signals">–</div><div class="u">청산 <span id="k-closed">–</span>건</div></div>
 </div>
 
-<h2>시장 수집기</h2>
+<h2>3시장 수집 · DB 상태</h2>
 <div class="grid" id="markets"></div>
 
 <h2>모의 전진검증 (Forward paper trading)</h2>
@@ -133,6 +161,7 @@
 
 <footer>
   <div>※ 공개 대시보드 — 시장 데이터와 모의검증 통계만 게시합니다. 개인정보·계정정보는 게시하지 않습니다.</div>
+  <div>※ 통합 C 모의계좌 — 1억 원·10칸 등액·비복리 가정, 가상 체결이며 실제 주문이 아닙니다.</div>
   <div>※ 실제 주문이 아닌 가상 체결이며, 손익은 수수료·슬리피지·거래세를 반영한 순손익입니다.</div>
   <div>※ 60초마다 자동 갱신 · 스냅샷 생성 시각 <span id="gen" class="mono">–</span></div>
 </footer>
@@ -195,8 +224,100 @@
 
   var data = null;
 
+  function sparkline(curve){
+    var vals = curve.map(function(c){ return Number(c.ret_pct) || 0; });
+    var mn = Math.min.apply(null, vals.concat([0])), mx = Math.max.apply(null, vals.concat([0]));
+    var w = 320, h = 44, pad = 3, span = (mx - mn) || 1;
+    var pts = vals.map(function(v, i){
+      var x = pad + (w - pad * 2) * (vals.length === 1 ? 0.5 : i / (vals.length - 1));
+      var y = h - pad - (h - pad * 2) * ((v - mn) / span);
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    }).join(' ');
+    var col = vals[vals.length - 1] >= 0 ? '#3ddc84' : '#ff5f5f';
+    return '<svg class="spark" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true">'
+      + '<polyline fill="none" stroke="' + col + '" stroke-width="2" points="' + pts + '"/></svg>';
+  }
+
+  function renderPaper(){
+    var host = $('paper-hero');
+    if(!host) return;
+    var pa = data.paper_account, ic = data.integrated_c;
+    if(!pa || !pa.available){
+      host.innerHTML = '<div class="card empty">통합 C 모의계좌 데이터가 아직 없습니다 (다음 스냅샷 갱신 대기)</div>';
+      return;
+    }
+    var t = pa.totals || {}, at = pa.after_tax || {}, bm = pa.by_market || {};
+    var retAt = at.after_tax_pct, fwd = pa.fwd_path_pct;
+    var capTxt = pa.capital_krw === 100000000 ? '1억 원' : (num(pa.capital_krw / 10000) + '만원');
+    var h = '<div class="hero">';
+    h += '<div class="hero-top">';
+    h += '<div class="hero-main"><div class="k">세후 누적 수익률 · 확정 ' + num(t.n_closed) + '건</div>'
+      + '<div class="v ' + cls(retAt) + '">' + pct(retAt, 2) + '</div>'
+      + '<div class="u">세전 누적 ' + pct(fwd, 2) + ' (보유 평가 포함) · ' + capTxt + ' · ' + num(pa.slots) + '칸 등액</div></div>';
+    h += '<div class="hero-grid">'
+      + '<div class="stat"><div class="k">승률</div><div class="v">' + (t.win_pct == null ? '–' : Number(t.win_pct).toFixed(1) + '%') + '</div></div>'
+      + '<div class="stat"><div class="k">건당 순손익</div><div class="v ' + cls(t.mean_pct) + '">' + pct(t.mean_pct, 2) + '</div></div>'
+      + '<div class="stat"><div class="k">PF</div><div class="v">' + (t.pf == null ? '–' : Number(t.pf).toFixed(2)) + '</div></div>'
+      + '<div class="stat"><div class="k">MDD</div><div class="v down">' + (pa.mdd_pct == null ? '–' : Number(pa.mdd_pct).toFixed(2) + '%') + '</div></div>'
+      + '</div></div>';
+    h += '<div class="rows" style="margin-top:10px">'
+      + '<div class="k">칸 사용</div><div class="v">' + num(pa.used) + ' / ' + num(pa.slots) + '칸'
+      + ' <span class="muted">(KR ' + num((bm.KR || {}).n_open) + ' · US ' + num((bm.US || {}).n_open) + ' · UP ' + num((bm.UP || {}).n_open) + ')</span></div>'
+      + '<div class="k">보유 평가</div><div class="v ' + cls(t.open_mean_pct) + '">' + pct(t.open_mean_pct, 2) + ' <span class="muted">(' + num(t.n_open) + '종목)</span></div>'
+      + '<div class="k">10칸 밖 보유(규칙별 풀)</div><div class="v muted">' + num(pa.refused) + '건</div>'
+      + '<div class="k">갱신</div><div class="v muted">' + esc(hm(pa.as_of)) + '</div>'
+      + '</div>';
+    h += '<div class="split">';
+    [['KR', '한국'], ['US', '미국'], ['UP', '업비트']].forEach(function(pair){
+      var st = bm[pair[0]] || {};
+      h += '<div class="mini"><div class="mk">' + pair[1] + '</div>'
+        + '<div class="mv ' + cls(st.mean_pct) + '">' + pct(st.mean_pct, 2) + '</div>'
+        + '<div class="ms">' + num(st.n_closed || 0) + '건 · 승률 ' + (st.win_pct == null ? '–' : Number(st.win_pct).toFixed(1) + '%') + '</div></div>';
+    });
+    h += '</div>';
+    if(pa.curve && pa.curve.length > 1) h += sparkline(pa.curve);
+
+    var br = pa.by_rule || {}, keys = Object.keys(br);
+    h += '<div class="sect-title">전략별 적중률 <span class="hint">모의계좌 청산 · 비용·환율 차감 후</span></div>';
+    if(keys.length){
+      h += '<div class="tbl-wrap"><table class="compact"><thead><tr><th>전략(규칙)</th><th>청산</th><th>승률</th><th>건당</th></tr></thead><tbody>';
+      keys.forEach(function(rule){
+        var r = br[rule];
+        h += '<tr><td class="name">' + esc(rule) + '</td><td>' + num(r.n) + '</td><td>'
+          + (r.win_pct == null ? '–' : Number(r.win_pct).toFixed(1) + '%') + '</td><td class="' + cls(r.mean_pct) + '">'
+          + pct(r.mean_pct, 2) + '</td></tr>';
+      });
+      h += '</tbody></table></div>';
+    }
+    if(ic && ic.available){
+      var fbr = ((ic.forward || {}).by_rule) || {}, fk = Object.keys(fbr);
+      if(fk.length){
+        h += '<div class="sect-title">C 규칙 전진 원장 <span class="hint">규칙별 독립 풀 · ' + num((ic.forward || {}).n_total) + '건 청산 · 세후 '
+          + pct(((ic.forward_tax || {}).after_tax_pct), 2) + '</span></div>';
+        h += '<div class="tbl-wrap"><table class="compact"><thead><tr><th>규칙</th><th>청산</th><th>승률</th><th>건당</th></tr></thead><tbody>';
+        fk.forEach(function(rule){
+          var r = fbr[rule];
+          h += '<tr><td class="name">' + esc(r.label || rule) + '</td><td>' + num(r.n) + '</td><td>'
+            + (r.win_pct == null ? '–' : Number(r.win_pct).toFixed(1) + '%') + '</td><td class="' + cls(r.mean_pct) + '">'
+            + pct(r.mean_pct, 2) + '</td></tr>';
+        });
+        h += '</tbody></table></div>';
+      }
+      var oo = ic.oos || {}, v = oo.variants || {};
+      if(v.C_543 && v.C_433){
+        h += '<div class="rule" style="margin-top:10px">과거 OOS 참고(' + esc((oo.window || []).join(' ~ ')) + ', M17 복리·환전 0.5%·양도세 반영) — '
+          + 'C 5/4/3 <b>' + pct(v.C_543.fx.ret, 1) + '</b> (MDD ' + (v.C_543.fx.mdd == null ? '–' : Number(v.C_543.fx.mdd).toFixed(1) + '%') + ', 세후 ' + pct(v.C_543.after_tax.ret_at, 1) + ') · '
+          + '4/3/3 <b>' + pct(v.C_433.fx.ret, 1) + '</b> (MDD ' + (v.C_433.fx.mdd == null ? '–' : Number(v.C_433.fx.mdd).toFixed(1) + '%') + ', 세후 ' + pct(v.C_433.after_tax.ret_at, 1) + ')</div>';
+      }
+    }
+    h += '<div class="rule" style="margin-top:10px">' + esc(pa.note || '') + '</div>';
+    h += '</div>';
+    host.innerHTML = h;
+  }
+
   function render(){
     if(!data) return;
+    renderPaper();
     var t = data.totals || {};
     $('k-candles').textContent = num(t.candles_1m);
     $('k-symbols').textContent = num(t.symbols);
@@ -205,19 +326,29 @@
     $('k-closed').textContent = num(t.forward_closed);
     $('gen').textContent = data.generated_at_display || data.generated_at || '–';
 
-    // 시장 카드
+    // 시장 카드 (2026-12-20: DB 상태·분석 커버리지 추가, 휴장 시 '지연' 오표시 제거)
     var mk = data.markets || {};
+    var scAll = (data.scan_coverage || {}).markets || {};
     var mh = MARKET_ORDER.map(function(key){
       var m = mk[key]; if(!m) return '';
       var age = ago(m.collector_last_run_at || m.last_fetched_at);
+      var sc = scAll[key] || m.scan_coverage || {};
+      var offSession = sc.judged === false || sc.session_state === 'holiday'
+                    || sc.session_state === 'preopen' || sc.session_state === 'closed';
       var state = m.db_ok === false ? ['err','DB 오류']
-                : (age != null && age > STALE_MIN ? ['off', (key === 'kr' ? '장 마감/대기' : '지연')] : ['on','수집 중']);
+                : (offSession ? ['off','휴장·대기']
+                : (age != null && age > STALE_MIN ? ['off','지연'] : ['on','수집 중']));
+      var covTxt = sc.judged === false ? '<span class="muted">휴장·개장 전</span>'
+                 : (sc.coverage_pct == null ? '–'
+                 : Number(sc.coverage_pct).toFixed(1) + '% <span class="muted">(' + num(sc.completed) + '/' + num(sc.target) + ')</span>');
       var s = m.surges || {};
       return '<div class="card">'
         + '<div class="card-head"><div class="name"><span class="tag">' + esc(m.short) + '</span>'
         + '<span class="nm">' + esc(m.label) + '</span></div>'
         + '<span class="chip ' + state[0] + '">' + state[1] + '</span></div>'
         + '<div class="rows">'
+        + '<div class="k">DB 상태</div><div class="v ' + (m.db_ok === false ? 'down' : 'up') + '">' + (m.db_ok === false ? '오류' : '정상') + '</div>'
+        + '<div class="k">분석 커버리지</div><div class="v">' + covTxt + '</div>'
         + '<div class="k">감시 종목</div><div class="v">' + num(m.universe || m.symbols_with_candles) + ' 종목</div>'
         + '<div class="k">1분봉</div><div class="v">' + num(m.candles_1m) + ' 개</div>'
         + '<div class="k">데이터 범위</div><div class="v muted">' + esc(hm(m.candle_from)) + ' ~ ' + esc(hm(m.candle_to)) + '</div>'
