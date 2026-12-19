@@ -15,7 +15,8 @@
   B) out/<date>/<market>/<date>/bars.csv.gz  (여러 날 수집: --mode recent, --out out)
 
 발행 규칙
-  · --date 를 주면 그 날짜만, 비우면 out/ 아래 날짜를 전부 훑어 **아직 릴리스가 없는 날짜만** 올린다.
+  · --date 를 주면 그 날짜만, 비우면 out/ 아래 날짜를 전부 훑는다. 릴리스가 이미 있어도
+    날짜 전체를 건너뛰지 않고 **없는 시장 자산만** 추가 업로드한다(--force 면 전부 교체).
   · 릴리스 `backup-YYYY-MM-DD` 의 자산: upbit.tar.gz / kr.tar.gz / us.tar.gz
   · --keep-days(기본 60) 보다 오래된 `backup-*` 릴리스는 지운다.
   · 마지막 상태를 `data-backup` 브랜치의 status/latest.json·status/days.json 에 남긴다.
@@ -94,12 +95,29 @@ def upload_asset(repo, release_id, path, name, existing_assets):
 def publish_date(repo, date_str, root, summary, force=False):
     tag = f"backup-{date_str}"
     existing = get_release(repo, tag)
-    if existing and not force:
-        return {"date": date_str, "skipped": "exists", "release": existing.get("html_url")}
 
     assets = make_tarballs(root, Path("dist") / date_str, date_str)
     if not assets:
-        return {"date": date_str, "skipped": "no rows"}
+        result = {"date": date_str, "skipped": "no rows"}
+        if existing:
+            result["release"] = existing.get("html_url")
+        return result
+
+    # 릴리스가 이미 있어도 날짜 전체를 건너뛰지 않는다. 먼저 만들어진 릴리스(예: kr/us
+    # recent 스캔)에 나중에 수집된 시장(예: upbit 하루치)이 붙지 못하는 결함 방지:
+    # 이미 있는 시장 자산만 건너뛰고 누락 자산은 추가 업로드한다.
+    present = {a["name"]: a["id"] for a in (existing or {}).get("assets", [])}
+    present_sizes = {a["name"][: -len(".tar.gz")]: a.get("size")
+                     for a in (existing or {}).get("assets", [])
+                     if a.get("name", "").endswith(".tar.gz")}
+    to_upload = [a for a in assets
+                 if force or f"{a['market']}.tar.gz" not in present]
+    already = [{"market": a["market"], "bytes": present_sizes.get(a["market"]),
+                "already_present": True}
+               for a in assets if a not in to_upload]
+    if existing and not to_upload:
+        return {"date": date_str, "skipped": "exists",
+                "release": existing.get("html_url"), "assets": already}
 
     rows_for_date = 0
     for m in (summary.get("markets") or {}).values():
@@ -113,15 +131,14 @@ def publish_date(repo, date_str, root, summary, force=False):
             f"--src <받은 tar.gz> --db <로컬 DB>`\n")
 
     rel = existing or create_release(repo, tag, f"backup {date_str}", body)
-    present = {a["name"]: a["id"] for a in rel.get("assets", [])}
     uploaded = []
-    for asset in assets:
+    for asset in to_upload:
         name = Path(asset["path"]).name
         res = upload_asset(repo, rel["id"], asset["path"], name, present)
         uploaded.append({"market": asset["market"], "bytes": asset["bytes"],
                          "url": res.get("browser_download_url")})
     return {"date": date_str, "release": rel.get("html_url") or f"https://github.com/{repo}/releases/tag/{tag}",
-            "assets": uploaded}
+            "assets": uploaded + already}
 
 
 def prune(repo, keep_days):
@@ -167,6 +184,24 @@ def ensure_branch(repo, branch):
        "-f", f"ref=refs/heads/{branch}", "-f", f"sha={main_sha}")
 
 
+def merge_days(days, published):
+    """days.json 자산 기록 병합 — 이번 회차에 없는 시장의 기존 기록을 지우지 않는다.
+
+    skip(자산 이미 존재)된 날짜를 빈 assets 로 덮어써 실제 자산과 어긋나던 결함 방지.
+    """
+    merged = dict(days) if isinstance(days, dict) else {}
+    for item in published:
+        if not item.get("release"):
+            continue
+        entry = merged.get(item["date"]) or {}
+        assets = dict(entry.get("assets") or {})
+        for a in item.get("assets", []):
+            if a.get("bytes") is not None:
+                assets[a["market"]] = a["bytes"]
+        merged[item["date"]] = {"assets": assets, "release": item["release"]}
+    return merged
+
+
 def update_status(repo, branch, date_str, published, keep_days):
     ensure_branch(repo, branch)
     latest = {"updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -182,10 +217,7 @@ def update_status(repo, branch, date_str, published, keep_days):
             days = {}
     if not isinstance(days, dict):
         days = {}
-    for item in published:
-        if item.get("release"):
-            days[item["date"]] = {"assets": {a["market"]: a["bytes"] for a in item.get("assets", [])},
-                                  "release": item["release"]}
+    days = merge_days(days, published)
     days = dict(sorted(days.items())[-120:])
     put_file(repo, branch, "status/days.json", days, f"status: days index {date_str}")
 
