@@ -142,8 +142,9 @@ def yahoo_symbol(symbol):
 
 # ────────────────────────────── 수집 ──────────────────────────────
 def upbit_bars(market, start_ts, end_ts, limiter):
-    rows = []
+    rows_by_ts = {}
     cursor = datetime.fromtimestamp(end_ts, UTC).strftime("%Y-%m-%dT%H:%M:%S")
+    prev_oldest = None
     for _ in range(120):
         url = (f"{UPBIT_CANDLE_URL}?market={urllib.parse.quote(market)}"
                f"&count=200&to={urllib.parse.quote(cursor)}")
@@ -157,14 +158,19 @@ def upbit_bars(market, start_ts, end_ts, limiter):
             if oldest is None or ts < oldest:
                 oldest = ts
             if start_ts <= ts < end_ts:
-                rows.append((market, ts, float(bar["opening_price"]), float(bar["high_price"]),
-                             float(bar["low_price"]), float(bar["trade_price"]),
-                             float(bar["candle_acc_trade_volume"])))
+                rows_by_ts[ts] = (market, ts, float(bar["opening_price"]), float(bar["high_price"]),
+                                  float(bar["low_price"]), float(bar["trade_price"]),
+                                  float(bar["candle_acc_trade_volume"]))
         if oldest is None or oldest <= start_ts:
             break
-        cursor = datetime.fromtimestamp(oldest - 60, UTC).strftime("%Y-%m-%dT%H:%M:%S")
-    rows.reverse()
-    return rows
+        if prev_oldest is not None and oldest >= prev_oldest:
+            break  # 커서가 전진하지 않으면 무한 반복 방지
+        prev_oldest = oldest
+        # to 는 배타적 경계라 cursor=oldest 여야 다음 페이지가 oldest-60 부터 이어진다.
+        # oldest-60 으로 잡으면 페이지 경계마다 1분이 누락된다. 경계 봉이 겹쳐 와도
+        # rows_by_ts 가 중복을 제거한다.
+        cursor = datetime.fromtimestamp(oldest, UTC).strftime("%Y-%m-%dT%H:%M:%S")
+    return [rows_by_ts[ts] for ts in sorted(rows_by_ts)]
 
 
 def yahoo_bars(symbol, start_ts, end_ts, prepost, limiter):
