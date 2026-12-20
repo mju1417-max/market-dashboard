@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0f14">
 <meta name="robots" content="noindex, nofollow">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="시장 대시보드">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
 <title>시장 급등 · 전진검증 대시보드</title>
 <style>
   :root{
@@ -147,6 +154,9 @@
 
 <h2>모의 전진검증 (Forward paper trading)</h2>
 <div class="grid" id="tracks"></div>
+
+<h2>장외 오프로드 · CI</h2>
+<div class="grid" id="offload"></div>
 
 <h2>최근 +5% 급등</h2>
 <div class="card">
@@ -316,9 +326,73 @@
     host.innerHTML = h;
   }
 
+  function renderOffload(){
+    var host = $('offload');
+    if(!host) return;
+    var off = data.offload_last;
+    if(!off || !off.available){
+      host.innerHTML = '<div class="card empty">장외 오프로드·CI 기록이 아직 없습니다'
+        + (off && off.reason ? ' <span class="muted">(' + esc(off.reason) + ')</span>' : '') + '</div>';
+      return;
+    }
+    var lo = off.last_offload || {}, sm = lo.summary || {};
+    var wf = off.last_by_workflow || {};
+    function stateChip(concl, status){
+      if(status && status !== 'completed') return ['off', '진행 중'];
+      if(concl === 'success') return ['on', '성공'];
+      if(concl === 'failure') return ['err', '실패'];
+      return ['', concl ? esc(concl) : '–'];
+    }
+    var chip = stateChip(lo.conclusion, lo.status);
+    var h = '<div class="card">';
+    h += '<div class="card-head"><div class="name"><span class="tag">OFFLOAD</span><span class="nm">비공개 CI · 장외 백테스트</span></div>'
+      + '<span class="chip ' + chip[0] + '">' + chip[1] + (off.stale ? ' · 캐시' : '') + '</span></div>';
+    if(sm && sm.closed != null){
+      var ci = (sm.ci95_low_pct != null && sm.ci95_high_pct != null)
+        ? '[' + Number(sm.ci95_low_pct).toFixed(2) + '%, ' + Number(sm.ci95_high_pct).toFixed(2) + '%]' : '–';
+      h += '<div class="stats">'
+        + '<div class="stat"><div class="k">청산</div><div class="v">' + num(sm.closed) + '</div></div>'
+        + '<div class="stat"><div class="k">승률</div><div class="v">' + (sm.win_rate_pct == null ? '–' : Number(sm.win_rate_pct).toFixed(1) + '%') + '</div></div>'
+        + '<div class="stat"><div class="k">건당 순손익</div><div class="v ' + cls(sm.mean_net_pct) + '">' + pct(sm.mean_net_pct, 2) + '</div></div>'
+        + '</div>';
+      h += '<div class="rows">'
+        + '<div class="k">전략 · 모드</div><div class="v">' + esc(sm.strategy || '–') + ' · ' + esc(sm.mode || '–') + '</div>'
+        + '<div class="k">신호 / 진입 / 청산</div><div class="v">' + num(sm.signals_total) + ' / ' + num(sm.entered) + ' / ' + num(sm.closed) + '</div>'
+        + '<div class="k">TP / 만기 청산</div><div class="v">' + num(sm.tp) + ' / ' + num(sm.time_exit) + '</div>'
+        + '<div class="k">중앙값 · 95% CI</div><div class="v">' + pct(sm.median_net_pct, 2) + ' · ' + ci + '</div>'
+        + '<div class="k">에피소드 청산</div><div class="v">' + num(sm.episodes_closed) + '건'
+        + (sm.promotion_allowed === false ? ' <span class="muted">(승격 전)</span>' : '') + '</div>'
+        + '<div class="k">적재 거래일</div><div class="v">' + num(sm.days_loaded) + ' / ' + num(sm.days_requested) + '일</div>'
+        + '</div>';
+    }else{
+      h += '<div class="rule">최근 실행 결과 요약을 아직 불러오지 못했습니다'
+        + (lo.artifact_reason ? ' (' + esc(lo.artifact_reason) + ')' : '') + ' — 다음 갱신에서 다시 시도합니다.</div>';
+    }
+    var ciw = wf['strategy-ci'] || {};
+    h += '<div class="rows" style="margin-top:10px">'
+      + '<div class="k">최근 오프로드 실행</div><div class="v muted">' + esc(hm(lo.created_at)) + (lo.duration_s != null ? ' · ' + num(lo.duration_s) + '초' : '') + '</div>'
+      + '<div class="k">strategy-ci</div><div class="v">' + (ciw.n_runs ? (esc(ciw.conclusion || '–') + ' <span class="muted">(' + num(ciw.n_success) + '성공/' + num(ciw.n_failure) + '실패)</span>') : '–') + '</div>'
+      + '<div class="k">요약 갱신</div><div class="v muted">' + esc(hm(off.as_of)) + '</div>'
+      + '</div>';
+    var runs = off.runs || [];
+    if(runs.length){
+      h += '<div class="tbl-wrap" style="margin-top:10px"><table class="compact"><thead><tr><th>워크플로</th><th>결과</th><th>시각</th><th>소요</th></tr></thead><tbody>';
+      runs.slice(0, 4).forEach(function(r){
+        var c = stateChip(r.conclusion, r.status);
+        var cl = c[0] === 'on' ? 'up' : (c[0] === 'err' ? 'down' : '');
+        h += '<tr><td class="name">' + esc(r.workflow) + '</td><td class="' + cl + '">' + c[1] + '</td>'
+          + '<td class="muted">' + esc(hm(r.created_at)) + '</td><td class="muted">' + (r.duration_s == null ? '–' : num(r.duration_s) + '초') + '</td></tr>';
+      });
+      h += '</tbody></table></div>';
+    }
+    h += '</div>';
+    host.innerHTML = h;
+  }
+
   function render(){
     if(!data) return;
     renderPaper();
+    renderOffload();
     var t = data.totals || {};
     $('k-candles').textContent = num(t.candles_1m);
     $('k-symbols').textContent = num(t.symbols);
@@ -471,6 +545,11 @@
   }
 
   load();
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    });
+  }
   document.addEventListener('visibilitychange', function(){
     if(document.visibilityState === 'visible' && (!data || ago(data.generated_at) > 2)) load();
   });
