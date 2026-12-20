@@ -371,7 +371,7 @@
     var ciw = wf['strategy-ci'] || {};
     h += '<div class="rows" style="margin-top:10px">'
       + '<div class="k">최근 오프로드 실행</div><div class="v muted">' + esc(hm(lo.created_at)) + (lo.duration_s != null ? ' · ' + num(lo.duration_s) + '초' : '') + '</div>'
-      + '<div class="k">strategy-ci</div><div class="v">' + (ciw.n_runs ? (esc(ciw.conclusion || '–') + ' <span class="muted">(' + num(ciw.n_success) + '성공/' + num(ciw.n_failure) + '실패)</span>') : '–') + '</div>'
+      + '<div class="k">strategy-ci</div><div class="v">' + (ciw.n_runs ? ((ciw.status && ciw.status !== 'completed' ? '진행 중' : esc(ciw.conclusion || '–')) + ' <span class="muted">(' + num(ciw.n_success) + '성공/' + num(ciw.n_failure) + '실패)</span>') : '–') + '</div>'
       + '<div class="k">요약 갱신</div><div class="v muted">' + esc(hm(off.as_of)) + '</div>'
       + '</div>';
     var runs = off.runs || [];
